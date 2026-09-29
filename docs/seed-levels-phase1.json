@@ -1,0 +1,308 @@
+{
+  "$schema": "prebuilt_levels_phase1_schema",
+  "curriculumSource": {
+    "name": "Kết nối tri thức với cuộc sống — Lớp 1",
+    "legalBasis": "Quyết định số 3588/QĐ-BGDĐT (Bộ SGK Thống Nhất Toàn Quốc từ 2026–2027)",
+    "nationalFramework": "Chương trình GDPT 2018 (Thông tư 32/2018/TT-BGDĐT)"
+  },
+  "worldId": "number_forest",
+  "worldNameVi": "Rừng Số Học",
+  "totalLevels": 10,
+  "levels": [
+    {
+      "levelId": "nf_001",
+      "worldId": "number_forest",
+      "order": 1,
+      "nameVi": "Đếm Táo Ngọt Cùng Nene",
+      "cognitiveLevel": 1,
+      "cognitiveLabelVi": "Nhận Biết Nhanh Nhạy",
+      "symbol": "leaf",
+      "mechanicType": "tap_count",
+      "topic": "Chủ đề 1: Các số từ 0 đến 10",
+      "topicNumber": 1,
+      "targetSkillId": "count_0_5",
+      "questionPromptVi": "Bé hãy chạm vào từng quả táo đỏ trên cành cây để cùng bạn Nene đếm xem có bao nhiêu quả táo nhé!",
+      "gameplayData": {
+        "targetCount": 4,
+        "objectType": "apple_red",
+        "spawnPositions": [
+          { "x": 420, "y": 480 },
+          { "x": 600, "y": 380 },
+          { "x": 820, "y": 450 },
+          { "x": 1020, "y": 400 }
+        ]
+      },
+      "deterministicValidation": {
+        "expectedAnswer": 4,
+        "calculation": "1 + 1 + 1 + 1 = 4",
+        "isValid": true
+      },
+      "starThresholds": {
+        "threeStarTimeSec": 45,
+        "maxMistakesForThreeStars": 0
+      }
+    },
+    {
+      "levelId": "nf_002",
+      "worldId": "number_forest",
+      "order": 2,
+      "nameVi": "Thu Hoạch Quả Sồi Vàng",
+      "cognitiveLevel": 1,
+      "cognitiveLabelVi": "Nhận Biết Nhanh Nhạy",
+      "symbol": "leaf",
+      "mechanicType": "tap_count",
+      "topic": "Chủ đề 1: Các số từ 0 đến 10",
+      "topicNumber": 1,
+      "targetSkillId": "count_6_10",
+      "questionPromptVi": "Những quả sồi thơm lừng đã rơi xuống thảm cỏ. Con hãy chạm đếm đủ 7 quả sồi giúp Nene nào!",
+      "gameplayData": {
+        "targetCount": 7,
+        "objectType": "acorn_gold",
+        "spawnCount": 7
+      },
+      "deterministicValidation": {
+        "expectedAnswer": 7,
+        "calculation": "7 items counted",
+        "isValid": true
+      },
+      "starThresholds": {
+        "threeStarTimeSec": 60,
+        "maxMistakesForThreeStars": 0
+      }
+    },
+    {
+      "levelId": "nf_003",
+      "worldId": "number_forest",
+      "order": 3,
+      "nameVi": "Khu Vườn Hình Phẳng Kỳ Diệu",
+      "cognitiveLevel": 1,
+      "cognitiveLabelVi": "Nhận Biết Nhanh Nhạy",
+      "symbol": "leaf",
+      "mechanicType": "puzzle_gate",
+      "topic": "Chủ đề 2: Làm quen với một số hình phẳng",
+      "topicNumber": 2,
+      "targetSkillId": "identify_flat_shapes",
+      "questionPromptVi": "Con hãy giúp bạn Nene đặt đúng chiếc bánh hình tròn và hình vuông vào đĩa gỗ tương ứng nhé!",
+      "gameplayData": {
+        "availableShapes": ["circle", "square", "triangle", "rectangle"],
+        "targetSlots": ["slot_circle", "slot_square"]
+      },
+      "deterministicValidation": {
+        "slotsMapping": {
+          "slot_circle": "shape_circle",
+          "slot_square": "shape_square"
+        },
+        "isValid": true
+      },
+      "starThresholds": {
+        "threeStarTimeSec": 60,
+        "maxMistakesForThreeStars": 0
+      }
+    },
+    {
+      "levelId": "nf_004",
+      "worldId": "number_forest",
+      "order": 4,
+      "nameVi": "Bên Nào Nhiều Quả Hơn?",
+      "cognitiveLevel": 1,
+      "cognitiveLabelVi": "Nhận Biết Nhanh Nhạy",
+      "symbol": "leaf",
+      "mechanicType": "compare_balance",
+      "topic": "Chủ đề 1: Các số từ 0 đến 10",
+      "topicNumber": 1,
+      "targetSkillId": "compare_quantities_visual",
+      "questionPromptVi": "Đĩa bên trái có 5 quả dâu tây, đĩa bên phải có 3 củ cà rốt. Đĩa nào có nhiều thức ăn hơn con nhỉ?",
+      "gameplayData": {
+        "leftItemsCount": 5,
+        "leftItemType": "strawberry",
+        "rightItemsCount": 3,
+        "rightItemType": "carrot"
+      },
+      "deterministicValidation": {
+        "leftValue": 5,
+        "rightValue": 3,
+        "correctSide": "left",
+        "comparisonFormula": "5 > 3",
+        "isValid": true
+      },
+      "starThresholds": {
+        "threeStarTimeSec": 45,
+        "maxMistakesForThreeStars": 0
+      }
+    },
+    {
+      "levelId": "nf_005",
+      "worldId": "number_forest",
+      "order": 5,
+      "nameVi": "Gộp Quả Vào Giỏ Thần Kỳ",
+      "cognitiveLevel": 2,
+      "cognitiveLabelVi": "Tính Toán Vững Vàng",
+      "symbol": "branch",
+      "mechanicType": "drag_drop",
+      "topic": "Chủ đề 3: Phép cộng trong phạm vi 10",
+      "topicNumber": 3,
+      "targetSkillId": "addition_concept_combine",
+      "questionPromptVi": "Trong giỏ đã có 3 quả táo đỏ. Bé hãy kéo thêm 2 quả táo trên bàn vào giỏ xem được tất cả mấy quả?",
+      "gameplayData": {
+        "initialCount": 3,
+        "addCount": 2,
+        "objectType": "apple_red"
+      },
+      "deterministicValidation": {
+        "operation": "addition",
+        "formula": "3 + 2 = 5",
+        "expectedAnswer": 5,
+        "isValid": true
+      },
+      "starThresholds": {
+        "threeStarTimeSec": 60,
+        "maxMistakesForThreeStars": 0
+      }
+    },
+    {
+      "levelId": "nf_006",
+      "worldId": "number_forest",
+      "order": 6,
+      "nameVi": "Chia Sẻ Cà Rốt Cho Thỏ Trắng",
+      "cognitiveLevel": 2,
+      "cognitiveLabelVi": "Tính Toán Vững Vàng",
+      "symbol": "branch",
+      "mechanicType": "drag_drop",
+      "topic": "Chủ đề 4: Phép trừ trong phạm vi 10",
+      "topicNumber": 4,
+      "targetSkillId": "subtraction_concept_remove",
+      "questionPromptVi": "Bạn Nene có 6 củ cà rốt giòn ngọt, Nene tặng bạn Thỏ 2 củ. Hỏi Nene còn lại mấy củ cà rốt?",
+      "gameplayData": {
+        "initialCount": 6,
+        "removeCount": 2,
+        "objectType": "carrot"
+      },
+      "deterministicValidation": {
+        "operation": "subtraction",
+        "formula": "6 - 2 = 4",
+        "expectedAnswer": 4,
+        "isValid": true
+      },
+      "starThresholds": {
+        "threeStarTimeSec": 60,
+        "maxMistakesForThreeStars": 0
+      }
+    },
+    {
+      "levelId": "nf_007",
+      "worldId": "number_forest",
+      "order": 7,
+      "nameVi": "Cán Cân Bập Bênh Thăng Bằng",
+      "cognitiveLevel": 2,
+      "cognitiveLabelVi": "Tính Toán Vững Vàng",
+      "symbol": "branch",
+      "mechanicType": "compare_balance",
+      "topic": "Chủ đề 1: Các số từ 0 đến 10",
+      "topicNumber": 1,
+      "targetSkillId": "compare_signs",
+      "questionPromptVi": "Bé hãy kéo dấu thích hợp (>, < hoặc =) vào giữa bập bênh để so sánh số 6 và số 8 nhé!",
+      "gameplayData": {
+        "leftValue": 6,
+        "rightValue": 8,
+        "availableSigns": [">", "<", "="]
+      },
+      "deterministicValidation": {
+        "leftValue": 6,
+        "rightValue": 8,
+        "expectedSign": "<",
+        "statement": "6 < 8",
+        "isValid": true
+      },
+      "starThresholds": {
+        "threeStarTimeSec": 45,
+        "maxMistakesForThreeStars": 0
+      }
+    },
+    {
+      "levelId": "nf_008",
+      "worldId": "number_forest",
+      "order": 8,
+      "nameVi": "Bước Nhảy Trên Phiến Đá Sỏi",
+      "cognitiveLevel": 2,
+      "cognitiveLabelVi": "Tính Toán Vững Vàng",
+      "symbol": "branch",
+      "mechanicType": "number_line",
+      "topic": "Chủ đề 1: Các số từ 0 đến 10",
+      "topicNumber": 1,
+      "targetSkillId": "number_sequence_missing",
+      "questionPromptVi": "Dòng suối có các phiến đá ghi số: 4, 5, [?], 7. Con hãy đặt phiến đá mang số đúng vào chỗ trống để Nene nhảy qua suối!",
+      "gameplayData": {
+        "sequence": [4, 5, null, 7],
+        "options": [3, 6, 8]
+      },
+      "deterministicValidation": {
+        "missingNumber": 6,
+        "fullSequence": [4, 5, 6, 7],
+        "isValid": true
+      },
+      "starThresholds": {
+        "threeStarTimeSec": 60,
+        "maxMistakesForThreeStars": 0
+      }
+    },
+    {
+      "levelId": "nf_009",
+      "worldId": "number_forest",
+      "order": 9,
+      "nameVi": "Câu Đố Giúp Bác Gấu Nâu",
+      "cognitiveLevel": 3,
+      "cognitiveLabelVi": "Thử Thách Thông Minh",
+      "symbol": "star",
+      "mechanicType": "compare_balance",
+      "topic": "Chủ đề 3: Phép cộng trong phạm vi 10 (Toán đố)",
+      "topicNumber": 3,
+      "targetSkillId": "word_problem_reasoning",
+      "questionPromptVi": "Bác Gấu hái được 4 quả lê, bạn Nhím hái được 5 quả lê. Bé hãy tính tổng số quả lê của cả hai bác cháu và gắn phiến đá số thích hợp nhé!",
+      "gameplayData": {
+        "narrative": "Bác Gấu có 4 quả lê, Nhím có 5 quả lê.",
+        "bearPears": 4,
+        "hedgehogPears": 5
+      },
+      "deterministicValidation": {
+        "formula": "4 + 5 = 9",
+        "expectedAnswer": 9,
+        "isValid": true
+      },
+      "starThresholds": {
+        "threeStarTimeSec": 90,
+        "maxMistakesForThreeStars": 0
+      }
+    },
+    {
+      "levelId": "nf_010",
+      "worldId": "number_forest",
+      "order": 10,
+      "nameVi": "Thử Thách Boss Thần Rừng Cổ Thụ",
+      "cognitiveLevel": 3,
+      "cognitiveLabelVi": "Thử Thách Thông Minh",
+      "symbol": "star",
+      "mechanicType": "boss_review",
+      "topic": "Chủ đề 6: Ôn tập tổng hợp Rừng Số Học",
+      "topicNumber": 6,
+      "targetSkillId": "forest_boss_mastery",
+      "questionPromptVi": "Thần Rừng thử thách con giải câu đố chuỗi 3 bước: đếm số nấm, tính phép tính gộp và chọn dấu so sánh để dọn cây đổ mở đường sang Làng Phép Cộng!",
+      "gameplayData": {
+        "bossName": "Thần Rừng Cổ Thụ",
+        "roundsCount": 3
+      },
+      "deterministicValidation": {
+        "steps": [
+          { "step": 1, "task": "count_mushrooms", "answer": 8 },
+          { "step": 2, "task": "addition_puzzle", "formula": "5 + 3 = 8", "answer": 8 },
+          { "step": 3, "task": "compare_final", "statement": "8 = 8", "answer": "=" }
+        ],
+        "allStepsVerified": true,
+        "isValid": true
+      },
+      "starThresholds": {
+        "threeStarTimeSec": 120,
+        "maxMistakesForThreeStars": 0
+      }
+    }
+  ]
+}

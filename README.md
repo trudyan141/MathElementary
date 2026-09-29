@@ -1,0 +1,284 @@
+# 🌲 Math for Kids — Rừng Số Học & Vương Quốc Lớp 1
+
+> **Tựa game phiêu lưu toán học 2D Canvas đích thực dành cho trẻ em lớp 1 (5–7 tuổi) và gia đình Việt Nam.**  
+> Bám sát chuẩn chương trình SGK thống nhất toàn quốc **"Kết nối tri thức với cuộc sống"** (căn cứ **Quyết định 3588/QĐ-BGDĐT** & Chương trình GDPT 2018).
+
+---
+
+## 📌 1. Giới Thiệu Dự Án & Triết Lý Thiết Kế
+
+**Math for Kids** không phải là một "web app trắc nghiệm số hóa bài tập", mà là một **tựa game 2D đích thực** được thiết kế từ gốc nhằm mang lại niềm vui, sự tự tin và trải nghiệm học toán không áp lực cho trẻ em bước vào Lớp 1:
+
+1. **Định Vị Game Client Đích Thực (Canvas 2D Phaser 4.2.1):**
+   - 100% đồ họa phong cách **Chibi Storybook ấm áp**, viền nét vẽ tay màu nâu sô-cô-la `#5C3D2E` (3–4px).
+   - **Tuyệt đối không dùng icon HTML/SVG web, font icon (Lucide, FontAwesome...) hay Unicode thô**. Toàn bộ icon (sao, quả sồi, chiếc lá, cành cây, trái tim, nút bấm...) là Game Sprites vẽ tay riêng biệt.
+   - Phản hồi xúc giác sống động (**Game Juice**): Squash & Stretch nảy co dãn đàn hồi khi chạm, nam châm hút khi kéo-thả đúng ($< 50\text{px}$), rung nhẹ jiggle và âm thanh *bloop* dịu êm khi chưa đúng.
+2. **Thiết Kế Thân Thiện Tâm Lý Trẻ (Zero-Text UI & Voice First):**
+   - Vùng cảm ứng lớn (Hitbox $\ge 64\text{px} \times 88\text{px}$), phù hợp ngón tay nhỏ của trẻ trên màn hình cảm ứng.
+   - Không áp lực chữ viết: Giọng đọc tiếng Việt chuẩn (Google Cloud TTS `vi-VN`) tự động hỗ trợ sau 3 giây bé dừng tay.
+3. **Đánh Giá Năng Lực 3 Mức Độ Dịu Êm & Nút "Làm Lại Câu Sai":**
+   - Áp dụng thang 3 mức độ nhận thức của Bộ GD&ĐT nhưng chuyển hóa thành biểu tượng thiên nhiên ấm áp:
+     - 🍃 **Mức 1: Chiếc lá** *(Nhận biết nhanh nhạy)*
+     - 🪵 **Mức 2: Cành cây** *(Tính toán vững vàng)*
+     - ⭐ **Mức 3: Ngôi sao** *(Thử thách thông minh)*
+   - Không dùng điểm số % khô khan, không có dấu X đỏ hay âm thanh buzzer phạt.
+   - Nút to bản **"LÀM LẠI CÂU SAI"** tại màn kết quả và Sổ nhật ký: **chỉ gom đúng các câu bé làm chưa đúng** trong lượt vừa chơi để ôn luyện tức thì, bảo toàn các câu đã làm đúng.
+4. **Trải Nghiệm Thống Nhất Trẻ Em & Cha Mẹ:**
+   - Bé và cha mẹ cùng dùng chung tài khoản/hồ sơ trên Game Client.
+   - Mở **Sổ Nhật Ký Thám Hiểm (Màn 07)** trực tiếp từ avatar nhân vật trên bản đồ để theo dõi tiến độ, thời gian chơi và lời khuyên ấm áp từ Sóc Nene.
+   - Không tách dashboard SaaS riêng cho phụ huynh. Phân hệ `apps/web` đảm nhận vai trò Backend API & Authentication (Next.js Route Handlers: `/api/auth/*`, `/api/child-profile`, `/api/learning/sync-attempts`) tích hợp Better Auth với Google OAuth và cơ sở dữ liệu Neon Postgres từ Phase 1; giao diện Admin CMS Web UI chỉ dành riêng cho quản trị viên ở Phase 2. Bé và phụ huynh tuyệt đối không sửa nội dung game.
+5. **Tối Ưu Hóa Hình Ảnh & Hiệu Năng Vận Hành (Performance & Asset Optimization):**
+   - **Định dạng tối ưu:** Toàn bộ sprite và token dùng **WebP có kênh Alpha trong suốt** (giảm $40\%–60\%$ dung lượng so với PNG), fallback PNG-32 nén qua `oxipng`/`pngquant`. Tranh nền WebP nén $80\%–85\%$, tách lớp Parallax mỏng.
+   - **Kích thước Native & Texture Atlas:** Đóng gói toàn bộ sprite vào **Texture Atlas $\le 2048 \times 2048\text{px}$** (Power of Two) để tối ưu Draw Calls $\le 25$ calls/scene; cấm atlas 4096px tránh sập GPU di động. Vẽ đúng tỉ lệ hiển thị (Native scale 1x/2x), không tạo ảnh 2K/4K rồi scale nhỏ bằng code.
+   - **Ngân sách dung lượng & VRAM:** Preload bundle mỗi màn chơi $< 4\text{MB}$ (mục tiêu $1.5–2.5\text{MB}$); tổng bộ nhớ texture trên GPU $\le 100\text{MB}$; dọn sạch texture cache (`this.textures.remove()`) khi đổi cảnh.
+   - **Mục tiêu hiệu năng:** Đạt ổn định **60 FPS** trên thiết bị di động/tablet cấu hình thấp; chống giật lag bằng Object Pooling; Web CMS đạt Core Web Vitals (LCP $\le 2.5\text{s}$, INP $\le 200\text{ms}$).
+6. **Tính Đồng Nhất Nhân Vật Xuyên Suốt (Character Continuity Guarantee):**
+   - Nhân vật mà bé đã chọn ở Màn 01 (`chosenAvatarId` trong 12 mẫu Chibi) **BẮT BUỘC PHẢI LÀ NHÂN VẬT ĐỒNG HÀNH VÀ HIỂN THỊ XUYÊN SUỐT TRONG TẤT CẢ CÁC MÀN CHƠI**: từ Bản đồ thế giới, 10 màn chơi mini-game cốt lõi, Màn khen thưởng, Màn làm lại câu sai, Tủ đồ đến Sổ nhật ký.
+   - Tuyệt đối **KHÔNG hardcode một nhân vật mẫu (như Bé Bo)** vào các màn chơi khi chạy thực tế. Toàn bộ các Scene Phaser Canvas 4.2.1 phải nạp động asset sprite tương ứng với `chosenAvatarId` từ hồ sơ `ChildProfile` của bé.
+
+---
+
+## 🗂️ 2. Cấu Trúc Monorepo (pnpm Workspace)
+
+```text
+MathElementary/
+├── apps/
+│   ├── game/                  # 🎮 Game Client Canvas 2D (Vite + Phaser 4.2.1 pinned)
+│   │   ├── src/               # Gameplay scenes, logic, juice & state
+│   │   └── package.json       # Phụ thuộc phaser: 4.2.1
+│   └── web/                   # 🖥️ Backend API & Auth (Next.js Route Handlers — Phase 1) & Admin CMS UI [Phase 2]
+│       ├── src/               # Route Handlers, CMS Pages, OCR review, Game bank CRUD
+│       └── package.json       # Phụ thuộc next: 14.2.13, tailwindcss
+├── packages/
+│   └── shared-types/          # 📦 Typescript Schemas dùng chung (Game Blueprint, Level, User)
+│       └── src/index.ts
+├── docs/                      # 📚 Toàn bộ tài liệu quy chuẩn & đặc tả
+│   ├── MASTER_PLAN.md         # Kế hoạch tổng thể Master Plan v2.4 (Single Source of Truth)
+│   ├── FULL_SCREEN_FLOW.md    # Bản đồ toàn bộ màn hình Game Client & Admin CMS
+│   ├── art-bible.md           # Quy chuẩn mỹ thuật 2D Chibi Storybook & Color Tokens
+│   ├── skills-lock.md         # Khóa phiên bản kỹ năng Agent & Phaser 4.2.1
+│   ├── agent-skill-validation.md # Báo cáo kết quả smoke test các kỹ năng AI
+│   ├── seed-levels-phase1.json# 10 màn chơi tạo sẵn Phase 1 (Rừng Số Học)
+│   ├── smoke-tests/           # 4 file mẫu kiểm thử độc lập cho các kỹ năng
+│   └── ui-mockups/            # 5 màn hình benchmark phối cảnh + 4 sheet Golden References rời chuẩn §N.1
+│       ├── golden_ref_nene_turnaround.jpg # Nene 3 góc nhìn (Front, Side, Back)
+│       ├── golden_ref_nene_expressions.jpg # Nene 4 biểu cảm (idle, think, celebrate, puzzled)
+│       ├── golden_ref_props_discrete.jpg   # 9 props tương tác rời
+│       └── golden_ref_dos_and_donts.jpg    # Bảng đối chiếu Đúng vs Sai
+├── router/
+│   └── AGENTS.md              # Bộ quy tắc điều hướng kỹ năng tự động cho AI Agent
+├── scripts/
+│   └── validate-seed.cjs      # Script tự động kiểm tra seed data khớp 100% schema
+├── package.json               # Monorepo root package.json (pnpm workspace)
+├── pnpm-lock.yaml             # Lockfile cố định chính xác toàn bộ dependency
+├── AGENTS.md                  # Quy tắc cốt lõi cho AI Workspace
+└── README.md                  # Tài liệu hướng dẫn dự án & quy tắc cập nhật
+```
+
+---
+
+## ⚙️ 3. Yêu Cầu Môi Trường & Cài Đặt (Prerequisites & Setup)
+
+### 3.1 Yêu cầu hệ thống
+- **Node.js:** `>= 18.0.0` (khuyến nghị Node v18.18.2 hoặc LTS mới nhất).
+- **Trình quản lý gói:** `pnpm >= 9.0.0` (khóa version `pnpm@9.1.0`).
+
+Kiểm tra phiên bản trong terminal:
+```bash
+node -v   # v18.x.x trở lên
+pnpm -v   # 9.x.x
+```
+
+### 3.2 Cài đặt dependencies
+Dự án sử dụng monorepo với lockfile đã được ghim cứng. Để cài đặt toàn bộ workspace:
+```bash
+pnpm install
+```
+
+> **Lưu ý:** Tuyệt đối không tự ý chạy `pnpm update` hoặc thay đổi phiên bản `phaser` ngoài version **4.2.1** đã được khóa trong `docs/skills-lock.md`.
+
+---
+
+## 🚀 4. Hướng Dẫn Khởi Chạy & Kiểm Thử (Running & Testing)
+
+### 4.1 Khởi chạy Game Client (`apps/game` — Canvas 2D Phaser 4.2.1)
+Phân hệ game chính cho bé và gia đình trải nghiệm:
+```bash
+pnpm dev:game
+```
+- Máy chủ phát triển Vite sẽ khởi động tại: `http://localhost:5173` (hoặc cổng hiển thị trên terminal).
+
+### 4.2 Khởi chạy Backend API & Web Server (`apps/web` — Next.js Route Handlers & CMS)
+Khởi chạy máy chủ Next.js cung cấp Backend API & Auth cho Game Client (từ Phase 1) và giao diện Admin CMS (Phase 2):
+```bash
+pnpm dev:web
+```
+- Máy chủ Next.js sẽ khởi động tại: `http://localhost:3000` (cung cấp API endpoints `/api/auth/*`, `/api/child-profile`, `/api/learning/sync-attempts`).
+
+### 4.3 Kiểm tra Seed Data 10 màn chơi Phase 1
+Để xác nhận tính hợp lệ của toàn bộ 10 bản ghi màn chơi tạo sẵn với TypeScript schema:
+```bash
+pnpm validate:seed
+```
+Hoặc:
+```bash
+node scripts/validate-seed.cjs
+```
+- Kết quả mong đợi: `✅ ALL 10 PREBUILT LEVELS PASSED SCHEMA VALIDATION!` với đầy đủ phân bổ (4 Mức 1, 4 Mức 2, 2 Mức 3).
+
+### 4.4 Kiểm tra Typecheck toàn bộ Monorepo
+```bash
+pnpm typecheck
+```
+
+---
+
+## 🔑 5. Cấu Hình Biến Môi Trường (Environment Variables)
+
+Dự án cung cấp sẵn file mẫu [`.env.example`](.env.example). Tạo file `.env` tại thư mục gốc:
+```bash
+cp .env.example .env
+```
+
+Toàn bộ dịch vụ dưới đây **đều sử dụng gói Miễn Phí (Free Tier)**, không phát sinh chi phí cho phạm vi phát triển hiện tại:
+
+```env
+# 1. Google Cloud Text-to-Speech (Giọng đọc chuẩn tiếng Việt vi-VN — Cần cho Phase 1)
+GOOGLE_CLOUD_PROJECT_ID=your-project-id
+GOOGLE_CLOUD_API_KEY=AIzaSyYourGeneratedApiKeyHere
+
+# 2. Xác thực Google OAuth & Better Auth (Cần cho đăng nhập gia đình qua Next.js Route Handlers trong apps/web)
+GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=GOCSPX-your-google-client-secret
+BETTER_AUTH_SECRET=your-random-32-character-secret-key
+BETTER_AUTH_URL=http://localhost:3000
+
+# 3. Cơ sở dữ liệu Neon Postgres (Lưu attempts, tiến độ, tài khoản — Cần cho Phase 1)
+DATABASE_URL=postgres://user:password@ep-xyz-123456.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
+
+# 4. Cloudflare R2 (Lưu file đề thi tạm thời trong Phase 2 — Phase 1 chưa cần)
+R2_ACCOUNT_ID=your-r2-account-id
+R2_ACCESS_KEY_ID=your-access-key-id
+R2_SECRET_ACCESS_KEY=your-secret-access-key
+R2_BUCKET_NAME=math-kids-temp-docs
+```
+
+---
+
+### 📖 Hướng Dẫn Từng Bước Lấy Thông Số & Đường Dẫn Đăng Ký (Chi Tiết 100%)
+
+#### 🟢 5.1 Google Cloud Text-to-Speech (Cần cho Phase 1 — Đọc đề tiếng Việt cho trẻ)
+*Hạn mức miễn phí chính thức: **4.000.000 ký tự/tháng** (4 triệu ký tự) cho giọng Standard `vi-VN`.*
+1. **Truy cập:** [Google Cloud Console](https://console.cloud.google.com/) và đăng nhập bằng tài khoản Google.
+2. **Tạo Project mới:**
+   - Bấm vào thanh menu chọn Project ở góc trên cùng bên trái $\rightarrow$ Chọn **"New Project"**.
+   - Đặt tên project: `math-for-kids` $\rightarrow$ Bấm **Create**.
+   - Giá trị **`GOOGLE_CLOUD_PROJECT_ID`** chính là **Project ID** hiển thị trên Dashboard (ví dụ: `math-for-kids-452109`).
+3. **Bật Text-to-Speech API:**
+   - Trên thanh tìm kiếm đầu trang, gõ `Cloud Text-to-Speech API` $\rightarrow$ Chọn API đó và bấm nút **"ENABLE"** (Bật).
+4. **Tạo API Key (`GOOGLE_CLOUD_API_KEY`):**
+   - Vào menu bên trái: **APIs & Services** $\rightarrow$ **Credentials** (Thông tin xác thực).
+   - Bấm **"+ CREATE CREDENTIALS"** ở thanh trên cùng $\rightarrow$ Chọn **"API key"**.
+   - Copy chuỗi ký tự vừa sinh ra (bắt đầu bằng `AIzaSy...`) và dán vào `GOOGLE_CLOUD_API_KEY`.
+   - *(Khuyến nghị bảo mật)*: Bấm nút **"Edit API key"** $\rightarrow$ tại mục **API restrictions**, chọn chỉ cho phép gọi `Cloud Text-to-Speech API` $\rightarrow$ Bấm **Save**.
+
+---
+
+#### 🟢 5.2 Google OAuth 2.0 & Better Auth Secret (Cần cho Đăng nhập Phụ huynh)
+*Cho phép cha mẹ đăng nhập 1-chạm bằng tài khoản Google để đồng bộ tiến trình học tập của con qua Next.js Route Handlers trong `apps/web`.*
+1. **Truy cập:** [Google Cloud Console - Credentials](https://console.cloud.google.com/apis/credentials) (dùng chung Project đã tạo ở bước 5.1).
+2. **Thiết lập OAuth consent screen:**
+   - Vào **APIs & Services** $\rightarrow$ **OAuth consent screen** $\rightarrow$ Chọn User Type là **External** $\rightarrow$ Bấm **Create**.
+   - Điền thông tin cơ bản:
+     - **App name:** `Math for Kids`
+     - **User support email:** (email Google của bạn)
+     - **Developer contact information:** (email của bạn)
+   - Bấm **Save and Continue** qua các bước Scopes $\rightarrow$ Bấm **Back to Dashboard**.
+3. **Tạo OAuth Client ID:**
+   - Vào mục **Credentials** $\rightarrow$ Bấm **"+ CREATE CREDENTIALS"** $\rightarrow$ Chọn **"OAuth client ID"**.
+   - **Application type:** Chọn **Web application**.
+   - **Name:** `Math for Kids Web Client`.
+   - **Authorized JavaScript origins (Nguồn được phép):**
+     - `http://localhost:5173` (Game Client Vite)
+     - `http://localhost:3000` (Next.js Backend API & Route Handlers)
+   - **Authorized redirect URIs (URI chuyển hướng):**
+     - `http://localhost:3000/api/auth/callback/google`
+   - Bấm **CREATE**.
+4. **Lấy Client ID & Secret:**
+   - Cửa sổ bật lên hiển thị:
+     - **Client ID** (dạng `xxx.apps.googleusercontent.com`) $\rightarrow$ Dán vào `GOOGLE_CLIENT_ID`.
+     - **Client Secret** (dạng `GOCSPX-xxx`) $\rightarrow$ Dán vào `GOOGLE_CLIENT_SECRET`.
+5. **Tạo `BETTER_AUTH_SECRET`:**
+   - Mở terminal và chạy lệnh:
+     ```bash
+     openssl rand -base64 32
+     ```
+   - Copy chuỗi kết quả (32 ký tự ngẫu nhiên) dán vào `BETTER_AUTH_SECRET`.
+   - Cấu hình `BETTER_AUTH_URL=http://localhost:3000` trỏ vào Next.js Route Handlers trong `apps/web`.
+
+---
+
+#### 🟢 5.3 Cơ Sở Dữ Liệu Neon Postgres (Cần cho Phase 1 — Lưu attempts, sao, tiến độ)
+*Serverless Postgres miễn phí vĩnh viễn (Free Tier: 0.5 GiB lưu trữ, không giới hạn số lượng truy vấn, tự động co giãn).*
+1. **Truy cập:** [Neon.tech](https://neon.tech/) $\rightarrow$ Bấm **"Sign Up"** (đăng nhập nhanh bằng GitHub hoặc Google).
+2. **Khởi tạo Database Project:**
+   - Bấm nút **"Create project"**.
+   - **Name:** `math-for-kids`.
+   - **Region:** Chọn `ap-southeast-1` (Singapore) để có độ trễ mạng thấp nhất tới người dùng Việt Nam.
+   - Bấm **"Create Project"**.
+3. **Lấy Connection String (`DATABASE_URL`):**
+   - Ngay tại trang Dashboard chính, tìm khung **"Connection Details"**.
+   - Chọn dropdown: **Connection string** hoặc **Node.js** (đảm bảo đã bật nút `Pooled connection` nếu dùng serverless).
+   - Copy chuỗi kết nối đầy đủ dạng:
+     ```text
+     postgres://neondb_owner:npg_xxxx@ep-cool-fog-123456.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
+     ```
+   - Dán toàn bộ chuỗi này vào biến `DATABASE_URL`.
+
+---
+
+#### 🟡 5.4 Cloudflare R2 Object Storage (CHỈ CẦN KHI TRIỂN KHAI PHASE 2 — Nạp đề thi)
+*Lưu trữ tệp trường học tải lên tạm thời (PDF/DOCX/Ảnh) để AI trích xuất câu hỏi; miễn phí 10 GB lưu trữ và 0đ phí tải ra (Zero egress). **Phase 1 dùng 10 game tạo sẵn nên chưa cần cấu hình ngay**.*
+1. **Truy cập:** [Cloudflare Dashboard](https://dash.cloudflare.com/) và đăng nhập/đăng ký tài khoản miễn phí.
+2. **Tạo R2 Bucket:**
+   - Ở thanh điều hướng bên trái, chọn **R2 Object Storage**.
+   - Bấm **"Create bucket"** $\rightarrow$ Đặt tên: `math-kids-temp-docs` $\rightarrow$ Bấm **Create Bucket**.
+   - Tên này chính là **`R2_BUCKET_NAME`**.
+3. **Lấy Account ID (`R2_ACCOUNT_ID`):**
+   - Tại trang tổng quan R2, nhìn sang cột bên phải mục **Account Details**, copy chuỗi **Account ID** (32 ký tự hex) dán vào `R2_ACCOUNT_ID`.
+4. **Tạo API Token (`R2_ACCESS_KEY_ID` & `R2_SECRET_ACCESS_KEY`):**
+   - Tại trang R2, bấm vào liên kết **"Manage R2 API Tokens"** ở cột bên phải.
+   - Bấm **"Create API token"**.
+   - **Token name:** `math-kids-r2-token`.
+   - **Permissions:** Chọn **Object Read & Write**.
+   - Bấm **"Create API Token"** ở cuối trang.
+   - Cloudflare sẽ hiển thị 1 lần duy nhất:
+     - **Access Key ID** $\rightarrow$ Dán vào `R2_ACCESS_KEY_ID`.
+     - **Secret Access Key** $\rightarrow$ Dán vào `R2_SECRET_ACCESS_KEY`.
+
+---
+
+## 🗺️ 6. Lộ Trình Triển Khai (Roadmap Overview)
+
+| Giai Đoạn | Tên Giai Đoạn | Trọng Tâm Triển Khai | Trạng Thái |
+|:---:|---|---|:---:|
+| **Phase 0** | **Thiết Kế & Hạ Tầng Skill** | Khởi tạo Monorepo, khóa `pnpm-lock.yaml`, xác thực schema & seed data, hoàn tất 9/9 Golden References (5 màn cảnh + 4 sheet rời), cấu hình TS sạch 100%, 4 bài smoke test mẫu. | ✅ **Hoàn tất 100% — Đã qua Cổng R.1** |
+| **Phase 1** | **Vertical Slice / Core Game MVP** | 10 màn chơi cốt lõi Rừng Số Học tạo sẵn trên Canvas 2D Phaser 4.2.1, Zero-Text UI, giọng đọc tiếng Việt 3s, Sổ nhật ký 3 mức độ, nút **"Làm lại câu sai"**. | 🟢 **Sẵn sàng triển khai** |
+| **Phase 2** | **School Platform & Admin CMS** | Admin tải PDF/DOCX/ảnh lên R2 tạm, Gemini Vision OCR, đối chiếu câu gốc, Review Canvas chơi thử, CRUD kho game, xóa file nguồn R2 ngay sau khi duyệt. | ⏳ **Đã quy hoạch đặc tả** |
+| **Phase 3** | **Hoàn Thiện Toàn Bộ Lớp 1** | Mở khóa trọn vẹn 6 Vùng đất Vương Quốc Lớp 1 bao phủ toàn bộ 13 chủ đề SGK Kết Nối Tri Thức. | ⏳ **Kế hoạch dài hạn** |
+| **Phase 4** | **Mở Rộng Lớp 2 Đến Lớp 5** | Mở rộng 4 hòn đảo Lớp 2–5 trên Bản đồ thế giới; kế thừa Core Game Engine và Pipeline. | ⏳ **Kế hoạch dài hạn** |
+
+---
+
+## 📜 7. Quy Tắc Bắt Buộc Khi Cập Nhật Dự Án (Documentation Update Rule)
+
+> ⚠️ **BẮT BUỘC CHO TẤT CẢ DEVELOPERS VÀ AI AGENTS (ANTIGRAVITY):**
+> 
+> Bất cứ khi nào có thay đổi, bổ sung hoặc điều chỉnh liên quan đến:
+> 1. **Cấu trúc thư mục, packages hoặc dependencies** (thêm/sửa script, thêm package, nâng cấp thư viện...).
+> 2. **Lệnh khởi chạy, biến môi trường hoặc cách cấu hình dự án**.
+> 3. **Phân kỳ tính năng, tiến độ Phase hoặc nghiệm thu các Cổng Quyết Định (Gates)**.
+> 4. **Bổ sung màn hình game mới hoặc luồng điều hướng mới**.
+> 
+> 👉 **BẮT BUỘC PHẢI ĐỒNG BỘ VÀ CẬP NHẬT TRỰC TIẾP VÀO FILE `README.md` NÀY NGAY TRONG LƯỢT THAO TÁC ĐÓ.**  
+> Tuyệt đối không để xảy ra tình trạng code đã thay đổi nhưng `README.md` hướng dẫn sai lệnh chạy hoặc sai hiện trạng.

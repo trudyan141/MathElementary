@@ -1,0 +1,43 @@
+{
+  "testTarget": "create-game-assets smoke test",
+  "levelId": "nf_001",
+  "world": "number_forest",
+  "layersDecomposition": [
+    {
+      "layerIndex": 1,
+      "name": "parallax_background",
+      "assets": ["sky_gradient_warm.png", "far_hills_trees.png", "forest_ground_grass.png"],
+      "type": "static_texture"
+    },
+    {
+      "layerIndex": 2,
+      "name": "world_props",
+      "assets": ["apple_tree_trunk.png", "basket_woven_wood.png"],
+      "type": "static_prop"
+    },
+    {
+      "layerIndex": 3,
+      "name": "interactive_tokens",
+      "assets": ["apple_red_01.png", "sparkle_star_particle.png"],
+      "type": "interactive_entity",
+      "hitbox": { "width": 80, "height": 80 }
+    },
+    {
+      "layerIndex": 4,
+      "name": "characters",
+      "assets": ["nene_idle_spritesheet.png", "nene_celebrate_spritesheet.png"],
+      "type": "actor_spritesheet"
+    },
+    {
+      "layerIndex": 5,
+      "name": "diegetic_ui",
+      "assets": ["wooden_sign_title.png", "star_counter_hud.png", "button_leaf_pause.png"],
+      "type": "game_sprite_ui"
+    }
+  ],
+  "validationRules": {
+    "zeroCompositeScreens": true,
+    "allTransparentPng": true,
+    "packagingFormat": "TexturePacker JSON Atlas"
+  }
+}

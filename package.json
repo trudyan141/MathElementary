@@ -1,0 +1,24 @@
+{
+  "name": "math-for-kids",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Math for Kids — 2D Chibi Adventure Game for Vietnamese Grade 1 Children",
+  "packageManager": "pnpm@9.1.0",
+  "scripts": {
+    "dev:game": "pnpm --filter @math-for-kids/game dev",
+    "dev:web": "pnpm --filter @math-for-kids/web dev",
+    "build:game": "pnpm --filter @math-for-kids/game build",
+    "build:web": "pnpm --filter @math-for-kids/web build",
+    "validate:seed": "node scripts/validate-seed.cjs",
+    "lint": "pnpm -r run lint",
+    "typecheck": "pnpm -r run typecheck"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}

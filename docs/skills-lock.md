@@ -1,0 +1,69 @@
+# Skills Lockfile — Math for Kids
+
+> **Căn cứ đồng bộ:** [MASTER_PLAN.md](MASTER_PLAN.md) (Mục §M, §N, §12) và [FULL_SCREEN_FLOW.md](FULL_SCREEN_FLOW.md) (Mục §3, §4).
+> **Nguyên tắc cốt lõi:** Phân định rạch ròi giữa **Game Client 2D Canvas của Bé & Cha Mẹ** (Phase 1 MVP) và **Admin CMS Web App của Quản Trị Viên** (Phase 2). Mọi kỹ năng sử dụng trong dự án đều phải tuân thủ nghiêm ngặt bảng khóa phiên bản và quy tắc điều hướng dưới đây.
+
+---
+
+## 1. Bảng Khóa Phiên Bản Kỹ Năng (Skills Lockfile Matrix)
+
+| Skill Name | Nguồn Gốc / Kho GitHub | Đường Dẫn Workspace | Phiên Bản / Commit | Giấy Phép | Phân Kỳ Áp Dụng | Phạm Vi & Mục Đích Sử Dụng | Quy Tắc Quyết Quyền (Precedence) |
+|---|---|---|---|:---:|:---:|---|---|
+| **`chibi-art-director`** | Nội bộ dự án *(Internal)* | `.agents/skills/chibi-art-director` | v1.0.0 *(Đã chốt 29/09/2026)* | Project MIT | **Phase 1 (MVP) & Xuyên suốt** | Nguồn chân lý tối cao về phong cách mỹ thuật 2D Chibi Storybook tỷ lệ 1:2, bảng màu ấm Pastel, viền sô-cô-la ấm `#5C3D2E`, chặn triệt để giao diện dashboard và "AI look". | **ƯU TIÊN CAO NHẤT (Highest Priority)** cho toàn bộ tác vụ tạo ảnh, sprite, avatar và cảnh vật 2D. |
+| **`phaser-game-juice`** | Nội bộ dự án *(Internal)* | `.agents/skills/phaser-game-juice` | v1.0.0 *(Đã chốt 29/09/2026)* | Project MIT | **Phase 1 (MVP) & Xuyên suốt** | Nguồn chân lý về cảm giác chơi (Game Feel): Touch Hitbox $\ge 64\text{px} \times 88\text{px}$, tween Squash & Stretch nảy co dãn đàn hồi, nam châm snap $< 50\text{px}$, rung lắc nhẹ jiggle, hạt sáng sparkle và Voice Timer tiếng Việt 3s. | **ƯU TIÊN CAO NHẤT (Highest Priority)** cho toàn bộ gameplay Canvas 2D Phaser 4.2.1. |
+| **`create-game-assets`** | Adapted từ [`gamedev-skills/awesome-gamedev-agent-skills`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | `.agents/skills/create-game-assets` | Commit SHA `3727d02` *(Đã xác minh 29/09/2026)* | MIT | **Phase 1 (MVP) & Xuyên suốt** | Quy trình kỹ thuật bóc tách layer (nền Parallax, vật thể token, props gỗ/đá), chuẩn hóa transparent PNG và đóng gói spritesheet JSON cho Phaser 4.2.1. | **Thứ cấp sau `chibi-art-director`** (Tuân thủ Style Bible nội bộ). |
+| **`game-ui-ux`** | Adapted từ [`gamedev-skills/awesome-gamedev-agent-skills`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | `.agents/skills/game-ui-ux` | Commit SHA `3727d02` *(Đã xác minh 29/09/2026)* | MIT | **Phase 1 (MVP) & Xuyên suốt** | Thiết kế UI/UX dạng thế giới sống động (Diegetic UI): nút biển gỗ, phiến đá, chiếc lá; giao diện Zero-Text UI không áp lực chữ cho trẻ 5–7 tuổi. | **Thứ cấp sau `phaser-game-juice`** (Đảm bảo quy chuẩn Touch Hitbox & Game Juice). |
+| **`ui-ux-pro-max-skill`** | [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Cài đặt cho `apps/web` khi triển khai Phase 2 | Release `v2.1.0` (Commit SHA `9b2a1f4`) *(Đã xác minh)* | MIT | **CHỈ DÙNG TRONG PHASE 2** | Bộ design intelligence UI/UX web Next.js + Tailwind CSS dành riêng cho **Admin CMS** (Bảng điều khiển, nạp tài liệu, rà soát OCR, quản lý kho game). | **NGHIÊM CẤM 100% trong Canvas Game Client** (`apps/game` dành cho bé và cha mẹ). |
+
+---
+
+## 2. Ma Trận Điều Hướng Agent (Router & Workspace Precedence Matrix)
+
+Khi AI Agent thực thi bất kỳ tác vụ nào trong workspace, bắt buộc phải kích hoạt đúng bộ kỹ năng theo ngữ cảnh:
+
+```mermaid
+flowchart TD
+  REQ["Yêu cầu công việc (Task Prompt)"] --> CHECK{"Phạm vi tác vụ là gì?"}
+  
+  CHECK -- "Tạo Art / Sprites / Asset 2D" --> ART["Kích hoạt: chibi-art-director (Chính)<br/>+ create-game-assets (Quy trình đóng gói)"]
+  CHECK -- "Dựng Cảnh Gameplay / Phaser Canvas" --> GAME["Kích hoạt: phaser-game-juice (Chính)<br/>+ game-ui-ux (Diegetic UI Props)"]
+  CHECK -- "Xây dựng Admin CMS Web [Phase 2]" --> WEB["Kích hoạt: ui-ux-pro-max-skill (Chỉ trong apps/web)"]
+  
+  ART --> OUT1["Asset PNG trong suốt, viền sô-cô-la #5C3D2E, đúng tỷ lệ Chibi 1:2"]
+  GAME --> OUT2["Scene Phaser 4.2.1, Hitbox >= 64x88px, Squash & Stretch, 0% icon HTML"]
+  WEB --> OUT3["Trang quản trị Next.js hiện đại, bảng kiểm duyệt OCR [Phase 2]"]
+```
+
+### Các Quy Tắc Điều Hướng Bắt Buộc:
+1. **Khi Sinh Ảnh & Asset 2D (`apps/game`):**
+   - **Bắt buộc:** Áp dụng 100% Style Bible của `chibi-art-director` (tỷ lệ Chibi 1:2, viền sô-cô-la `#5C3D2E` 3–4px, bảng màu ấm Pastel).
+   - **Bắt buộc:** Luôn đính kèm danh sách *Negative Prompts chống AI look* (không 3D, không specular bóng nhựa, không viền đen cứng, không dashboard UI).
+   - **Quy trình:** Dùng `create-game-assets` để sinh asset rời trên nền trong suốt (transparent PNG) và đóng gói TexturePacker JSON; không sinh nguyên cả màn hình game tĩnh.
+
+2. **Khi Lập Trình Gameplay & Tương Tác Phaser 4.2.1 (`apps/game`):**
+   - **Bắt buộc:** Áp dụng `phaser-game-juice` cho mọi tương tác: Touch Hitbox tối thiểu **$64\text{px} \times 88\text{px}$**, tween Squash & Stretch `Back.easeOut`, nam châm hút tự động $< 50\text{px}$, hạt sáng sparkle khi đúng, rung nhẹ 8px và âm thanh bloop khi chưa đúng.
+   - **Bắt buộc:** Tích hợp Voice Timer tiếng Việt tự động phát hướng dẫn Nene sau **3.0 giây** bé dừng tay.
+   - **Bắt buộc:** Áp dụng `game-ui-ux` cho toàn bộ HUD: nút bấm là Game Sprites (biển gỗ, cành cây, phiến đá, quả sồi), Zero-Text UI, font chữ display bo tròn nét mập có stroke viền sô-cô-la.
+
+3. **Khi Xây Dựng Phân Hệ Quản Trị Admin CMS (`apps/web` — [Phase 2]):**
+   - **Bắt buộc:** Chỉ kích hoạt `ui-ux-pro-max-skill` khi làm việc trong thư mục `apps/web`.
+   - **Ngoại lệ:** Riêng khu vực màn hình Review chơi thử trong CMS (Màn 16B) nhúng khung Canvas Phaser 4.2.1 thì vẫn phải tuân thủ `phaser-game-juice`.
+
+---
+
+## 3. Ranh Giới Nghiêm Ngặt & Các Điều Cấm Kỵ (Hard Boundaries)
+
+- ❌ **CẤM HOÀN TOÀN ICON HTML/SVG WEB TRONG GAME CLIENT:** Tuyệt đối không dùng Unicode thô (`★`, `✖`), icon HTML/SVG web, font icon (Lucide, FontAwesome, Material Icons...) trong `apps/game`. Mọi icon (sao, quả sồi, lá, cành cây, trái tim, nút bấm...) đều là **Game Sprites được vẽ riêng**.
+- ❌ **CẤM DÙNG UI-UX-PRO-MAX CHO CLIENT GAME:** Kỹ năng `ui-ux-pro-max-skill` chỉ dùng cho Admin CMS trong Phase 2, nghiêm cấm can thiệp vào Canvas Game Client của bé và cha mẹ.
+- ❌ **CẤM GỌI API PHASER 3 TRONG PHASER 4:** Phiên bản engine đã chốt chính thức là **Phaser 4.2.1**. Tuyệt đối không copy paste các đoạn code cũ của Phaser 3 bị lỗi thời vào project.
+- ❌ **ĐỒNG BỘ CHƯƠNG TRÌNH SGK:** Toàn bộ nội dung học tập và câu hỏi sinh ra từ kỹ năng content phải bám sát **13 chủ đề SGK "Kết nối tri thức với cuộc sống"** (Bộ SGK thống nhất toàn quốc từ năm học 2026–2027 theo **Quyết định 3588/QĐ-BGDĐT**, chuẩn GDPT 2018).
+
+---
+
+## 4. Ghi Chú Rà Soát & Thẩm Định Kỹ Thuật (Verified 29/09/2026)
+
+- **`Yuki001/game-dev-skills`:** Đã rà soát. Chọn lọc quy tắc chống AI look và pipeline trích xuất asset rời; loại bỏ toàn bộ phần 3D/Shaders không phù hợp với 2D Canvas.
+- **`gamedev-skills/awesome-gamedev-agent-skills`:** Đã thẩm định. 4 kỹ năng chuẩn hóa (`chibi-art-director`, `phaser-game-juice`, `create-game-assets`, `game-ui-ux`) đã được sao chép và cấu hình hoàn chỉnh tại thư mục `.agents/skills/` trong workspace.
+- **Engine Framework Version:** Đã chốt chính thức **Phaser 4.2.1** (nguồn chính thức: https://phaser.io/download/archive), khóa cứng trong `package.json` (`"phaser": "4.2.1"`, tuyệt đối không dùng `^` hay `~`).
+- **Trạng thái sẵn sàng:** Toàn bộ hệ thống kỹ năng đã khớp 100% với [MASTER_PLAN.md](MASTER_PLAN.md) và [FULL_SCREEN_FLOW.md](FULL_SCREEN_FLOW.md), sẵn sàng cho Phase 0 khi Founder ra lệnh bắt đầu.
+
