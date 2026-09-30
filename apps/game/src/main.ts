@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
+import { LoadingBootstrapScene } from './scenes/LoadingBootstrapScene';
+import { InitialLoadingScene } from './scenes/InitialLoadingScene';
+import { HomeLandingScene } from './scenes/HomeLandingScene';
 
-/**
- * Temporary Phaser bootstrap only. Phase 1 presentation has been removed while
- * the approved art and per-screen assets are specified/generated.
- * Source of truth: docs/ANTIGRAVITY_PHASE1_UI_UX_BUILD_BRIEF.md and
- * docs/PHASE1_ASSET_GENERATION_PROMPTS.md.
- */
+if (typeof window !== 'undefined') {
+  (window as unknown as { Phaser: typeof Phaser }).Phaser = Phaser;
+}
+
 export const gameConfig: Phaser.Types.Core.GameConfig = {
   type: Phaser.CANVAS,
   parent: 'game-container',
@@ -20,7 +21,8 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
     antialias: true,
     roundPixels: true,
   },
-  scene: []
+  loader: { timeout: 15000, maxRetries: 1 },
+  scene: [LoadingBootstrapScene, InitialLoadingScene, HomeLandingScene]
 };
 
 export function launchGame() {

@@ -1,21 +1,40 @@
 # Phase 1 — MVP Client
 
-**Goal:** deliver the complete 22-screen/state child-and-family client using 10 prebuilt curated Grade 1 game content entries, reviewed art assets, and the animation/interaction behavior in the build brief. Every screen must work smoothly on phones as well as larger displays.
+**Goal:** deliver the complete **23 client screen/state IDs**, including new `00C` initial loading, with 10 prebuilt Grade 1 content entries, reviewed reusable art and real interaction/animation on phones, tablets and desktop. IDs are not a count of separate Phaser scenes; `02` has two sequential views.
 
-## Ordered work packages
+## Design gate, then screen-by-screen delivery
 
-1. [01 — Screen inventory and mockups](01-screen-mockups.md)
-2. [02 — Asset generation and review](02-asset-generation.md)
-3. [03 — Client pages, scenes, components, and animation](03-client-ui-animation.md)
+1. [01 — Whole-phase screen inventory and mockup references](01-screen-mockups.md): settle scope/flow/layout and the asset-to-screen/animation plan for all 23 IDs before generation.
+2. For **each screen/view**, repeat [02 — Generate/review missing assets](02-asset-generation.md) → [03 — Implement that screen and run it for Founder QA](03-client-ui-animation.md) → feedback/fix/accept, then advance to the next dependency.
+3. At phase completion, audit full asset/animation/12-avatar/responsive and end-to-end coverage. No whole-phase asset pack is required before the first screen's code.
 
-Each package has its own input, output, exclusions, and approval gate. Finish and review one before beginning the next. The 22 IDs are screen/state entries, not a claim of 22 separate Phaser scenes.
+Follow [shared-asset-screen-workflow.md](../shared-asset-screen-workflow.md). Plan canonical families across the whole phase; generate only what the first/current consumer needs. Founder manually tests game experience; no autonomous Chrome/browser testing without explicit permission (AGENTS Rule 8).
 
 ## Scope
 
-- Client screens: `00A`, `00B`, `01`, `02`, `03`, `03A–03G`, `04`, `04B`, `05`, `06`, `07`, `08`, `18`, `20B`, `20C`, `20D`.
-- World Map screen `02` must show all six Grade 1 regions from Phase 1. Rừng Số Học is active and opens the ten seeded levels; the other five are visible as gray/locked, unavailable regions and cannot launch gameplay. Phase 3 activates those same map nodes without replacing the map architecture.
-- Preserve the already approved Phase 1 boundaries: child/parent cannot edit game content; the 3 reporting levels remain in MVP; admin document ingestion/CMS is Phase 2; API/auth decisions remain unchanged.
-- Map all 10 prebuilt game entries to the gameplay templates in Full Screen Flow before implementation; preserve the distinction between content entries and screen/mechanic templates.
-- Mobile is a first-class target, not a desktop layout shrunk to fit: design, generate any needed screen-specific assets, and implement/test all 22 IDs in portrait and landscape phone layouts, plus tablet/desktop. Keep gameplay controls reachable and readable, prevent clipping/overlap, and support touch without hover-only behavior.
+- Client IDs: `00A`, `00B`, **`00C`**, `01`, `02`, `03`, `03A–03G`, `04`, `04B`, `05`, `06`, `07`, `08`, `18`, `20B`, `20C`, `20D`. `19` is shared feedback, not a separate screen.
+- Initial entry: bootstrap pack → `00C/initial-loading` → `00A`; auth/profile routing remains at landing. Loading uses real progress, separate track/fill/actors, Nene-only until profile/selected avatar assets are ready, and safe error/retry. Phase 3 reuses the loader/components.
+- `02/world-overview`: six Grade 1 regions, only Forest active; enter → separate scrollable `02/region-level-path`. Runtime uses ordered level data, repeatable trail/node components and explicit `isBoss` flag, without a fixed node-count/endpoint. Phase 1 has 10 Forest entries; Phase 3 reuses the template for each region.
+- Preserve child/parent read-only content, three reporting levels, Phase 2-only CMS/upload/OCR and existing API/auth architecture. Map all 10 seeds to the reusable mechanics.
+- Portrait/landscape phone, tablet and desktop are acceptance targets; no hover-only interaction. Generate responsive variants only where existing family art cannot safely reframe.
+- Mockups, including the character sheet, communicate style/layout; canonical identity specs and approved models/families govern runtime. Reuse avatar frames, controls, actors/actions, rewards/tokens/props and same-context backgrounds by shared IDs/files across Phase 1/3. Backgrounds may be generated anew for actual composition/animation needs.
 
-The mockup references under `docs/ui-mockups/` are references only. Generated assets and prompts belong to the asset package. Runtime implementation belongs to the third package and must consume approved assets.
+## Current Status & Review Gate
+
+- **Current artifacts:** [screen-inventory.md](screen-inventory.md), 4-viewport matrix, seed mapping, mockup sidecars in [mockups/](mockups/). The three map images and `00C_loading.png` are now present; loading expands the prior 22-ID inventory to 23.
+- **Approved seed decision:** keep original seed JSON; runtime Data Adapter maps `nf_009` to `03E — Missing Number`, never `03A` or `03C`.
+- **Current gate — 00A & 00C IMPLEMENTED & AWAITING FOUNDER QA (30/09/2026):**
+  - **Asset Delivery:** Đã hoàn thành bộ asset độc lập chuẩn phong cách Chibi Storybook viền nâu `#5C3D2E` cho 00A & 00C (Sky, Clouds, Far Hills, Mid Trees có táo đỏ, Ground, Nene mascot model/idle/wave, Wooden sign plate, CTA play plate, CTA parent plate, Leaf particle) được bóc tách nền alpha trong suốt lưu tại `apps/game/public/assets/shared/` và `apps/game/public/assets/phase1/` kèm sidecar prompt đầy đủ.
+  - **Implementation 00A (Home Landing):** Parallax đa tầng, Nene mascot thở idle, chớp mắt 110ms mỗi 3.8s bằng `nene_blink` shared với 00C (không chớp khi vẫy tay/reduced-motion; resize/shutdown hủy blink) & vẫy tay chào khi hover/chạm kèm âm thanh pop và giọng đọc tiếng Việt, bảng gỗ đong đưa con lắc, nút BẮT ĐẦU to bản ($\ge 64\times 88\text{px}$) có Squash & Stretch `Back.easeOut`, nút Gia Đình, nút Audio Fallback (20C) bật/tắt âm thanh trực quan, và hỗ trợ Reduced-Motion.
+  - **00C rework theo phản hồi Founder (30/09/2026):** Bản cũ dựng UI sau preload và ghép layer 00A, không được nghiệm thu. Đã tạo riêng `loading_forest_clearing`, `loading_mint_fill` và pose `nene_blink` theo đúng canonical idle identity bằng built-in image_gen; source PNG/provenance/alpha/frame dimensions lưu trong shared manifest, không copy ảnh mockup. Camera rừng bên trong khác cảnh đồi landing nên có family riêng; Nene/sign/track/leaf/CTA reuse đúng file chuẩn.
+  - **Implementation 00C:** `LoadingBootstrapScene` nạp art 00C → `InitialLoadingScene.create()` vẽ UI/actor → bắt đầu loader landing khi scene đang chạy → chỉ ready/100% khi đủ required textures → 00A. File thiếu giữ scene, retry chỉ gap; cache sẵn không delay giả. Reflow dọc/ngang trong loading, restore canvas landing trước transition; Nene có pose chớp mắt riêng 110ms; reduced-motion tĩnh. Chưa có selected-avatar assets nên Nene-only, không hardcode bé mẫu.
+  - **00C art review:** Agent xem ảnh gốc, kiểm tra style/isolation/alpha và frame/padding; source ảnh không chỉnh/crop, named texture frames chỉ bỏ padding của sprite production, default frames dùng ở 00A không đổi. Runtime/viewport vẫn chờ Founder manual QA.
+  - **00C checks:** Typecheck/build PASS; fixture headless kiểm tra cold/cache, UI trước download, lỗi chặn ready/100%, retry chỉ file thiếu, preview/reduced-motion, bounds dọc/ngang và boot pack lỗi. Đây là kiểm tra logic với Phaser stub, không thay thế chạy/xem browser. HTTP dev server 5174 trả 200.
+  - **00C review entry:** [http://localhost:5174/?preview=loading](http://localhost:5174/?preview=loading) là dev-only: tải required assets thật, sau ready giữ màn ở 100% để xem bố cục. Luồng game thường/production không hold. Test luồng thật tại `/`; Founder kiểm tra thêm cold/cached/slow network, asset lỗi/retry, offline và hai hướng màn hình.
+  - **Bug Fixes:**
+    - Khắc phục triệt để lỗi modal bật mở liên tục (bổ sung backdrop overlay chặn click xuyên thấu, cờ `isDialogOpen` và chuyển nút đóng sang sự kiện `pointerup`).
+    - Khắc phục lỗi clipping chữ BẮT ĐẦU (bổ sung padding rộng rãi cho Text Object của Phaser để không bị cắt cụt dấu `Ắ`, `Ầ` và viền nét sô-cô-la).
+  - **Verification:** Typecheck sạch 100% (`tsc --noEmit`), build production pass (`pnpm build:game` thành công trong 5.16s), seed validator pass 10/10 màn.
+  - **Dev Server URL:** Đang chạy tại `http://localhost:5174/` sẵn sàng cho Founder Manual QA (tuân thủ nghiêm ngặt Rule 8: không tự động mở trình duyệt).
+  - **Trạng thái:** `00A & 00C implemented-awaiting-Founder-QA`.
+- **Next allowed work:** Chờ phản hồi manual QA của Founder cho màn 00A và 00C. Tiếp tục triển khai **00B Google Auth 1-chạm** (`00B_google_auth.png`) và **01 Chọn Nhân Vật** (`01_character_select.png`) theo đúng dependency graph.

@@ -49,6 +49,9 @@
    - **Tranh Nền Chuẩn Mực Từng Màn Chơi:** Tích hợp trọn bộ hình nền Storybook độ phân giải cao trích xuất từ bộ Mockup tổng hợp chuẩn mực (`math_for_kids_mock.png`), giải quyết triệt để lỗi màn hình đen sọc xanh.
    - **Bộ Đếm Giỏ Mây & Đĩa Kê Táo:** Bộ đếm tiến độ chuyển thành giỏ mây đựng quả `basket_apples` nảy giật Squash & Stretch khi nhận quả; táo/sồi được đặt trang trọng trên đĩa gỗ sồi, nảy hạt sao lấp lánh khi chạm.
    - **Hiệu Ứng Tương Tác Sống Động (Game Feel & Juice):** Toàn bộ các nút bấm và trạm chơi đều hỗ trợ hiệu ứng Hover (phóng to $1.08\times – 1.15\times$, nghiêng góc $2^\circ – 3^\circ$, đổi màu sáng nhẹ), Click (Squash & Stretch giật nảy), bụi tiên (Fairy Dust Sparkles) bay lượn và Sóc Nene đổi biểu cảm ăn mừng khi rê chuột.
+10. **Quy Chuẩn Kiểm Tra & Tạo Asset Bắt Buộc Trước Khi Code Từng Màn (Mandatory Asset Check & Generation Before Screen Coding):**
+   - **Đọc kỹ đặc tả trong `docs/`:** Bắt buộc tra cứu `docs/phases/phase-01-mvp-client/02-asset-generation.md` (§8A, §8B), `03-client-ui-animation.md`, `screen-inventory.md` và mở ảnh mockup gốc trong `docs/ui-mockups/<screen_id>.png` để nắm chuẩn bố cục, tỉ lệ và linh hồn mỹ thuật trước khi viết code.
+   - **Kiểm kê Asset Hiện Có & Tạo Asset Thiếu (Asset Gap Resolution):** Tuyệt đối không nhảy vào code ngay hoặc lấy tạm/chắp vá asset của màn khác. Nếu asset chưa có trong `public/assets/shared/` hoặc `public/assets/phase1/`, bắt buộc phải tạo/generate riêng từng sprite độc lập viền nâu sô-cô-la `#5C3D2E`, tách nền Alpha trong suốt sạch sẽ, đăng ký vào `asset-manifest.json` rồi mới được code scene. Tuyệt đối không crop thô thiển từ mockup làm runtime art.
 
 ---
 
@@ -74,7 +77,7 @@ MathElementary/
 │   ├── agent-skill-validation.md # Báo cáo kết quả smoke test các kỹ năng AI
 │   ├── seed-levels-phase1.json# 10 màn chơi tạo sẵn Phase 1 (Rừng Số Học)
 │   ├── smoke-tests/           # 4 file mẫu kiểm thử độc lập cho các kỹ năng
-│   └── ui-mockups/            # 5 màn hình benchmark phối cảnh + 4 sheet Golden References rời chuẩn §N.1
+│   └── ui-mockups/            # 25 ảnh màn cho 23 client IDs + character style/design sheet; chỉ reference
 │       ├── golden_ref_nene_turnaround.jpg # Nene 3 góc nhìn (Front, Side, Back)
 │       ├── golden_ref_nene_expressions.jpg # Nene 4 biểu cảm (idle, think, celebrate, puzzled)
 │       ├── golden_ref_props_discrete.jpg   # 9 props tương tác rời
@@ -120,9 +123,12 @@ Phân hệ game chính cho bé và gia đình trải nghiệm:
 ```bash
 pnpm dev:game
 ```
-- Máy chủ phát triển Vite sẽ khởi động tại: `http://localhost:5173` (hoặc cổng hiển thị trên terminal).
-- `apps/game/src/main.ts` hiện là Phaser bootstrap trống. UI Phase 1 cũ, ảnh runtime lấy từ mockup và sprite crop đã được gỡ để chuyển sang quy trình tạo asset độc lập.
-- Mockup gốc chỉ là style/layout reference. Phase 1 tách đặc tả màn, assets và implementation; toàn bộ phase route nằm ở [`docs/phases/README.md`](docs/phases/README.md). Phase 3 có gói riêng cho inventory/flow → prompt mockup → prompt assets → review → implementation tại [`docs/phases/phase-03-grade1-expansion/README.md`](docs/phases/phase-03-grade1-expansion/README.md). Dùng `.agents/skills/phase-workflow-navigator/SKILL.md` để đọc đúng tài liệu theo phase/gate, không nạp cả thư mục docs/skills.
+- Máy chủ phát triển Vite sẽ khởi động tại: `http://localhost:5174` (hoặc cổng hiển thị trên terminal).
+- **Màn 00A — Home Landing (Cổng vào thế giới game)**: Đã hoàn tất triển khai trên Canvas 2D Phaser 4.2.1 với đầy đủ Parallax layers tách rời (Sky, Clouds, Far Hills, Mid Trees, Ground), nhân vật Nene Mascot tương tác (nhịp thở idle, chớp mắt 110ms mỗi 3.8s bằng pose shared với loading, vẫy tay chào khi hover/chạm, giọng đọc tiếng Việt), bảng gỗ cổ tích đu đưa nhẹ, nút BẮT ĐẦU lớn $\ge 64\times 88\text{px}$ với Squash & Stretch, nút Gia Đình, nút Audio Fallback (20C) và hỗ trợ Reduced-Motion. Trạng thái hiện tại: `implemented-awaiting-Founder-QA`.
+- **Màn 00C — Loading (sửa theo phản hồi Founder 30/09/2026):** Đã generate mới nền khoảng rừng, fill mint và pose Nene chớp mắt theo canonical identity bằng built-in image_gen, lưu trong shared registry kèm prompt gốc; reuse Nene, khung gỗ và lá. `LoadingBootstrapScene` nạp art loading trước, `InitialLoadingScene` vẽ UI rồi tải landing bằng loader thật; file lỗi chặn ready/100% và có thử lại, cache sẵn chuyển ngay không delay giả. Loading reflow dọc/ngang, reduced-motion không tween. Xem riêng ở dev tại [loading preview](http://localhost:5174/?preview=loading): tải thật xong giữ màn ở 100% để Founder xem; production không giữ màn. Asset/code được agent kiểm tra, browser/manual QA chưa nghiệm thu.
+- Mockup chỉ là style/layout reference, có thể không nhất quán. Runtime reuse canonical asset IDs/files (avatar frame, UI, actors/actions, props/tokens và background cùng context) trong shared registry xuyên Phase 1/3. Background có thể generate mới; theo [`shared-asset-screen-workflow.md`](docs/phases/shared-asset-screen-workflow.md), plan toàn phase rồi lặp missing assets → review → code màn/view → chạy server cho Founder manual QA → sửa/accept, không tạo hết assets trước code. Phase 1 có 23 IDs, gồm `00C` initial loading theo `00C_loading.png`, bootstrap nhỏ và progress thật trước 00A; Phase 3 dùng lại loader. Phase 1 tách đặc tả màn, assets và implementation; toàn bộ phase route nằm ở [`docs/phases/README.md`](docs/phases/README.md). Phase 3 có design gates inventory/flow/animation/mockup rồi lặp prompt assets → review → implementation/Founder QA theo từng màn tại [`docs/phases/phase-03-grade1-expansion/README.md`](docs/phases/phase-03-grade1-expansion/README.md). Dùng `.agents/skills/phase-workflow-navigator/SKILL.md` để đọc đúng tài liệu theo phase/gate, không nạp cả thư mục docs/skills.
+
+Founder trực tiếp manual test màn vừa triển khai; không tự mở Chrome/browser hoặc gọi browser subagent khi chưa có permission rõ ràng (AGENTS Rule 8). Build/typecheck không thay thế nghiệm thu trải nghiệm.
 
 ### 4.2 Khởi chạy Backend API & Web Server (`apps/web` — Next.js Route Handlers & CMS)
 Khởi chạy máy chủ Next.js cung cấp Backend API & Auth cho Game Client (từ Phase 1) và giao diện Admin CMS (Phase 2):
@@ -142,7 +148,23 @@ node scripts/validate-seed.cjs
 ```
 - Kết quả mong đợi: `✅ ALL 10 PREBUILT LEVELS PASSED SCHEMA VALIDATION!` với đầy đủ phân bổ (4 Mức 1, 4 Mức 2, 2 Mức 3).
 
-### 4.4 Kiểm tra Typecheck toàn bộ Monorepo
+### 4.4 Tự Động Hóa Tạo Game Assets Hàng Loạt (`scripts/batch-generate-assets.py`)
+Script chuyên dụng hỗ trợ tạo hàng loạt assets game theo đúng Art Bible Chibi Storybook viền nâu `#5C3D2E`, tự động bóc tách nền Alpha trong suốt và đăng ký manifest cho tất cả các màn hình (Phase 1 & Phase 3):
+- **Xem danh mục asset các màn:**
+  ```bash
+  python3 scripts/batch-generate-assets.py --list
+  ```
+- **Chạy thử nghiệm (Dry Run) kiểm tra prompt & thư mục (không tốn quota):**
+  ```bash
+  python3 scripts/batch-generate-assets.py --screen 00C --dry-run
+  ```
+- **Sinh asset thật qua Google Gemini Imagen 3 hoặc OpenAI DALL-E 3:**
+  ```bash
+  export GEMINI_API_KEY="AIzaSy..."   # Hoặc export OPENAI_API_KEY="sk-..."
+  python3 scripts/batch-generate-assets.py --screen 00C
+  ```
+
+### 4.5 Kiểm tra Typecheck toàn bộ Monorepo
 ```bash
 pnpm typecheck
 ```
@@ -279,9 +301,9 @@ R2_BUCKET_NAME=math-kids-temp-docs
 | Giai Đoạn | Tên Giai Đoạn | Trọng Tâm Triển Khai | Trạng Thái |
 |:---:|---|---|:---:|
 | **Phase 0** | **Thiết Kế & Hạ Tầng Skill** | Khởi tạo Monorepo, khóa `pnpm-lock.yaml`, xác thực schema & seed data, hoàn tất 9/9 Golden References (5 màn cảnh + 4 sheet rời), cấu hình TS sạch 100%, 4 bài smoke test mẫu. | ✅ **Hoàn tất 100% — Đã qua Cổng R.1** |
-| **Phase 1** | **Vertical Slice / Core Game MVP** | Game Client Canvas 2D Phaser 4.2.1, 10 seed levels và Backend API/Auth đã có trong workspace. UI Phase 1 đang được dựng lại theo bộ `docs/ui-mockups/`; bản hiện tại là preview tương tác, chưa nghiệm thu thành phẩm UI. | 🛠️ **Đang dựng lại UI theo mockup** |
+| **Phase 1** | **Vertical Slice / Core Game MVP** | Game Client Canvas 2D Phaser 4.2.1, 10 seed levels và Backend API/Auth đã có trong workspace. Đã hoàn thành mốc **00A Home Landing** và **00C Initial Loading** (đã sửa theo phản hồi Founder: generated forest clearing/fill riêng, bootstrap trước UI loading, tiến độ thật/error/retry/cache và preview dev), đã fix lỗi modal lặp và font clipping. Đang chạy dev server tại `http://localhost:5174` để Founder manual test. Trạng thái: `00A & 00C implemented-awaiting-Founder-QA`. | 🟡 **00A & 00C awaiting-Founder-QA** |
 | **Phase 2** | **School Platform & Admin CMS** | Admin tải PDF/DOCX/ảnh lên R2 tạm, Gemini Vision OCR, đối chiếu câu gốc, Review Canvas chơi thử, CRUD kho game, xóa file nguồn R2 ngay sau khi duyệt. | ⏳ **Đã quy hoạch đặc tả** |
-| **Phase 3** | **Hoàn Thiện Toàn Bộ Lớp 1** | Hoàn thiện 64 level trên 6 vùng; quy trình gồm curriculum/screen inventory → client animation contract → mockup → assets → asset review → implementation. Mapping topic/outcome theo đúng ấn bản SGK 2026–2027 phải qua gate trước khi tạo mockup/assets. | ⏳ **Kế hoạch dài hạn** |
+| **Phase 3** | **Hoàn Thiện Toàn Bộ Lớp 1** | Hoàn thiện 64 level trên 6 vùng; quy trình gồm curriculum/screen inventory → client animation contract → mockup; sau đó lặp asset gap → review → code/run/Founder QA từng màn, dùng lại canonical Phase 1/shared assets và 00C loading. Coverage tổng thể ở cuối phase. Mapping topic/outcome theo đúng ấn bản SGK 2026–2027 phải qua gate trước khi tạo mockup/assets. | ⏳ **Kế hoạch dài hạn** |
 | **Phase 4** | **Mở Rộng Lớp 2 Đến Lớp 5** | Mở rộng 4 hòn đảo Lớp 2–5 trên Bản đồ thế giới; kế thừa Core Game Engine và Pipeline. | ⏳ **Kế hoạch dài hạn** |
 
 > **Lưu ý kiểm thử Phase 1 khi chưa cấu hình `.env` thật:**

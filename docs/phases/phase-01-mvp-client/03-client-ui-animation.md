@@ -16,11 +16,11 @@ Game cần có animation hoạt hình có chủ đích cho từng màn: vào mà
 
 - Coi phần triển khai **UI/UX và presentation của Phase 1 hiện tại là bản bị từ chối**. Không tiếp tục vá hoặc giữ nguyên layout, cách ghép màn hình, component UI, asset phẳng hay animation cũ chỉ vì chúng đã được làm xong.
 - Gỡ bỏ presentation/UI Phase 1 cũ trong apps/game (scene UI, components, procedural placeholder art và ảnh runtime crop từ mockup). Giữ app bootstrap/config tối thiểu, services/API/audio, seed/data, workspace/build setup, mockup gốc và tài liệu không liên quan. Không xóa backend/auth/API hoặc ảnh tham chiếu mới trong docs/ui-mockups.
-- Trước tiên, đọc toàn bộ brief này cùng các tài liệu/skills được liệt kê; kiểm tra mockup, art references, cấu trúc code và dữ liệu game. Thực hiện đúng thứ tự: **Phase 1A — tạo và duyệt toàn bộ asset cần thiết; Phase 1B — dựng lại đầy đủ UI/animation 22 màn bằng các asset đã duyệt.** Không bắt đầu Phase 1B khi Phase 1A chưa qua cổng nghiệm thu.
+- Trước tiên, đọc toàn bộ brief này cùng các tài liệu/skills được liệt kê; kiểm tra mockup, art references, cấu trúc code và dữ liệu game. Thực hiện đúng thứ tự: **inventory/registry toàn phase → với từng màn, tạo/review gap assets → code màn đó → chạy cho Founder xem → sửa/accept → màn kế tiếp.** Không có cổng asset pack toàn phase trước code.
 - Không xem quyết định, giả định, prompt hoặc cách làm trong lần triển khai UI trước là yêu cầu chuẩn. Chỉ tái sử dụng component, animation hoặc asset cũ khi đã kiểm tra trực tiếp và xác nhận nó phù hợp với brief mới; nếu không phù hợp thì thay thế.
 - “Làm lại” áp dụng cho phạm vi **presentation/UI/UX của game client Phase 1**. Bảo toàn backend/auth/API, schema và seed dữ liệu đã chốt, lưu trữ tiến độ, logic nghiệp vụ đúng, cấu hình build, tài liệu không liên quan và mọi phần Phase 2. Không xóa cả app, reset repository, xóa dữ liệu người dùng, xóa lịch sử Git hay xóa file ngoài phạm vi này.
 - Trước khi thay thế hoặc xóa file UI/asset cũ, liệt kê file nào sẽ bị thay, file nào sẽ được giữ/tái sử dụng và lý do. Giữ nguyên bản nguồn/mockup tham chiếu. Nếu có thay đổi ngoài phạm vi UI/UX cần thiết để kết nối component mới với dữ liệu, nêu rõ trong audit và giữ thay đổi đó nhỏ nhất có thể.
-- Sau audit, hoàn thiện prompt catalog và tạo/review asset trước; không triển khai UI code cho tới khi Founder duyệt bộ asset. Nếu vướng mâu thuẫn với Master Plan/Full Screen Flow hay thiếu asset không thể tự tạo đúng, ghi rõ blocker nhưng vẫn hoàn thành prompt cho phần độc lập; không tự ý bỏ màn hình hoặc quay lại thiết kế cũ.
+- Sau audit và gate design, lập family registry toàn phase; generate/review chỉ gap của màn hiện tại, code màn đó và chạy cho Founder manual xem rồi sửa/accept trước màn tiếp theo. Không yêu cầu duyệt asset pack toàn phase trước code. Nếu vướng mâu thuẫn với Master Plan/Full Screen Flow hay thiếu asset không thể tự tạo đúng, ghi rõ blocker nhưng vẫn hoàn thành prompt cho phần độc lập; không tự ý bỏ màn hình hoặc quay lại thiết kế cũ.
 
 ## 2. Ranh giới Phase 1 và nguồn chuẩn
 
@@ -28,8 +28,8 @@ Game cần có animation hoạt hình có chủ đích cho từng màn: vào mà
 - Bé và phụ huynh không chỉnh nội dung game. Bé có thể xem nhận xét, kết quả theo Mức 1/2/3 trong MVP và làm lại đúng các câu đã trả lời sai.
 - Giữ nhãn 3 mức độ đã chốt: Mức 1 — Chiếc lá; Mức 2 — Cành cây; Mức 3 — Ngôi sao. Không dùng “Mastery 0–100” làm chỉ số MVP.
 - Màn 19 trong Full Screen Flow là quy chuẩn phản hồi xúc giác dùng xuyên game, không phải một màn hình độc lập.
-- Full Screen Flow có **22 mã màn client**: `00A`, `00B`, `01`, `02`, `03`, `03A`–`03G`, `04`, `04B`, `05`, `06`, `07`, `08`, `18`, `20B`, `20C`, `20D`. Bộ mockup hiện có ảnh tham chiếu cho đủ 22 mã màn. Màn `02` từ Phase 1 phải hiển thị đủ sáu vùng Lớp 1: Rừng Số Học active; Làng Phép Cộng, Dòng Sông Phép Trừ, Thành Phố Hình Khối, Đỉnh Núi Đo Lường và Lâu Đài Thời Gian grayscale/locked, không thể vào chơi. Phase 3 sẽ kích hoạt các node này và bổ sung level path/region content bằng cùng kiến trúc map.
-- `CS_character_reference_sheet.png` là sheet tham chiếu nhân vật, không phải màn hình. `summary_board.png` là ảnh tổng hợp, không phải màn hình. Hiện chưa thấy `summary_board.png` trong `docs/ui-mockups/`; hãy xác minh và báo rõ nếu thiếu. Không tính chúng vào 22 màn.
+- Full Screen Flow có **23 mã màn client**: `00A`, `00B`, `00C`, `01`, `02`, `03`, `03A`–`03G`, `04`, `04B`, `05`, `06`, `07`, `08`, `18`, `20B`, `20C`, `20D`. Mã `02` có hai view riêng và đi tuần tự: `world-overview` chỉ hiển thị sáu vùng; bé chọn/đi vào Rừng Số Học active rồi mới thấy `region-level-path?regionId=number_forest`. Path tạo node theo từng level record, lặp path segments và cuộn theo nội dung; 10 level Phase 1 là count catalog hiện tại, không phải giới hạn layout. Boss chỉ hiện cờ theo `isBoss: true`. Năm vùng Lớp 1 còn lại ở overview bị khóa, không thể enter. Phase 3 giữ cấu trúc này nhưng thay `regionId`, art và data. Overview và path map không cùng xuất hiện/chồng lên nhau.
+- `CS_character_reference_sheet.png` là sheet tham chiếu nhân vật, không phải màn hình. `summary_board.png` là ảnh tổng hợp, không phải màn hình. Hiện chưa thấy `summary_board.png` trong `docs/ui-mockups/`; hãy xác minh và báo rõ nếu thiếu. Không tính chúng vào 23 màn.
 
 ## 3. Kiểm kê ảnh trước khi triển khai
 
@@ -40,8 +40,9 @@ Game cần có animation hoạt hình có chủ đích cho từng màn: vào mà
 | CS | `CS_character_reference_sheet.png` |
 | 00A | `00A_home_landing.png` |
 | 00B | `00B_google_auth.png` |
+| 00C | `00C_loading.png` — initial loading; style/layout only |
 | 01 | `01_character_select.png` |
-| 02 | `02_world_map.png` |
+| 02 | `02_world_map.png` (`world-overview`, six regions, no nodes) + `02_region_level_path.png` (Forest path landscape sample, extendable) + `02_region_level_path_portrait.png` (independent extendable phone composition) |
 | 03 | `03_tap_and_count.png` |
 | 03A | `03A_drag_and_drop.png` |
 | 03B | `03B_number_line.png` |
@@ -66,13 +67,13 @@ Nếu file tham chiếu bị thiếu hoặc không đọc được, không tạo
 
 ### Quy định bắt buộc về asset nhân vật và animation
 
-- Ảnh trong `docs/ui-mockups/` chỉ là tham chiếu bố cục/màu/cảm xúc. `CS_character_reference_sheet.png` chỉ dùng làm tham chiếu nhận dạng và style. **Không crop, bóc nền, trace hoặc cắt nhân vật từ ảnh UI/mockup hay character reference sheet để làm runtime character/pose.**
-- Đọc từng dòng storyboard ở Mục 8 rồi lập **Asset-to-Animation Matrix cho đủ 22 màn** trước khi code: mỗi chuyển động phải trỏ tới asset cụ thể (background layer, sprite/pose/frame, prop, particle) và animation key. Không ghi chung chung “thêm animation”; ghi file nào sẽ sinh, state/frame nào cần, dùng ở màn nào. Mục 8A bên dưới là tối thiểu bắt buộc, không phải giới hạn.
+- Ảnh trong `docs/ui-mockups/` chỉ là tham chiếu bố cục/màu/cảm xúc. `CS_character_reference_sheet.png` chỉ tham khảo design/style; đặc tả Nene/Phụ lục K và approved models khóa identity. **Không crop, bóc nền, trace hoặc cắt nhân vật từ ảnh UI/mockup hay character reference sheet để làm runtime character/pose.**
+- Đọc từng dòng storyboard ở Mục 8 rồi lập **Asset-to-Animation Matrix cho đủ 23 màn** trước khi code: mỗi chuyển động phải trỏ tới asset cụ thể (background layer, sprite/pose/frame, prop, particle) và animation key. Không ghi chung chung “thêm animation”; ghi file nào sẽ sinh, state/frame nào cần, dùng ở màn nào. Mục 8A bên dưới là tối thiểu bắt buộc, không phải giới hạn.
 - Tạo riêng asset raster của từng nhân vật cần hiển thị động, trên nền trong suốt. Mỗi pose/biểu cảm phải là một ảnh độc lập hoặc frame của spritesheet được tạo có chủ đích; không lấy crop từ screenshot để thế vào. Giữ nhất quán model, mặt, màu, trang phục, tỷ lệ đầu/thân, độ dày nét và baseline giữa mọi pose.
 - Với mỗi nhân vật, trước hết tạo **model reference riêng đã được duyệt**, sau đó tạo pose cần cho các màn thực sự dùng nhân vật. Tối thiểu cho Nene: `idle`, `blink`, `greet/wave`, `look-left`, `look-right`, `think`, `encourage`, `celebrate/jump`. Avatar bé được chọn cần `idle`, `blink`, `think`, `celebrate/jump`; nếu một trạng thái không xuất hiện trong Phase 1 thì không cần sinh thừa.
 - Với idle/blink/wave lặp, ưu tiên spritesheet hoặc atlas frame nhất quán (cùng kích thước frame, anchor, baseline và khoảng cách); với state đổi pose có thể dùng các PNG trong suốt riêng rồi blend/cross-fade. Không giả lập vẫy tay bằng cách lắc cả ảnh, không dùng scale/rotation để thay cho pose/biểu cảm nhân vật.
 - Mỗi prompt sinh asset phải chỉ rõ nhân vật/model reference nào được khóa nhận dạng, state/pose, hướng nhìn, hành động, nền trong suốt, góc máy, kích thước/khung, vùng an toàn quanh silhouette, phong cách Chibi Storybook của art bible và negative constraints (không chữ, UI, watermark, nền cảnh, đổi trang phục hoặc đổi thiết kế). Sinh **mỗi nhân vật/pose hoặc sheet riêng**; không prompt tạo nguyên màn game rồi crop nhân vật.
-- Bàn giao asset vào `apps/game/public/assets/phase1/` theo quy ước trong Prompt Catalog (characters/, backgrounds/, props/, fx/), kèm sidecar/atlas/metadata cạnh đó; cập nhật manifest ghi prompt, model reference, kích thước, frame count, animation key, scene sử dụng và trạng thái review. Kiểm tra alpha thật, biên cắt, silhouette, độ nhất quán giữa frame và preview trước khi tích hợp.
+- Bàn giao shared families vào `apps/game/public/assets/shared/` và asset riêng Phase 1 vào `apps/game/public/assets/phase1/` theo quy ước trong Prompt Catalog (characters/, backgrounds/, props/, fx/), kèm sidecar/atlas/metadata cạnh đó; cập nhật manifest ghi prompt, model reference, kích thước, frame count, animation key, scene sử dụng và trạng thái review. Kiểm tra alpha thật, biên cắt, silhouette, độ nhất quán giữa frame và preview trước khi tích hợp.
 - Các sprite nhân vật crop cũ đã được gỡ khỏi runtime. Asset nhân vật mới phải được tạo độc lập theo Prompt Catalog; không có crop tạm nào được tính là animation hoàn tất hoặc nghiệm thu landing.
 - Nếu công cụ tạo ảnh không khả dụng, không thay bằng crop, ảnh SVG/code vẽ giả, hay tuyên bố asset đã sinh. Ghi rõ công cụ/asset nào bị chặn, chuẩn bị prompt cụ thể trong manifest, và đánh dấu màn/animation phụ thuộc asset là chưa nghiệm thu.
 
@@ -130,6 +131,8 @@ Không dùng skill biến ảnh tham chiếu thành sprite bằng cách tách/cr
 
 ## 5. Quy tắc hình ảnh và tách component
 
+Theo [shared workflow](../shared-asset-screen-workflow.md), mockup khác avatar frame/nút/nhân vật/nền không tạo bản runtime khác. Tra manifest và reuse canonical family/ID/file, kể cả Phase 3. Background có thể generate lại, share cùng context/camera; variant chỉ khi có lý do animation/responsive. Layout và asset quality được review theo spec, không bắt giống pixel mockup.
+
 1. Dùng mockup để tham khảo bố cục, màu, tỷ lệ, cách vẽ Chibi và cảm xúc. Không dùng pixel/crop nào từ mockup làm production/runtime asset; hãy sinh lại background, nhân vật, props và UI dưới dạng asset độc lập theo Prompt Catalog.
 2. Không dùng ảnh chụp toàn màn làm một sprite phẳng cho gameplay. Tất cả foreground cần đổi trạng thái hoặc tương tác phải tách riêng: nhân vật, Nene, bảng, nút, token/câu trả lời, giỏ/tổ/cân/cổng, huy hiệu, bộ đếm, feedback và hiệu ứng.
 3. Chữ phải được render động bằng text object/font đã có trong dự án; không để chữ, đáp án, số lượng câu hỏi hay trạng thái điểm bị dính vào ảnh. Không dùng HTML/SVG icon hoặc font icon. Tạo hình bằng asset raster riêng hoặc hình vẽ Phaser phù hợp với art bible.
@@ -173,10 +176,12 @@ Không dùng skill biến ảnh tham chiếu thành sprite bằng cách tách/cr
 
 | Màn | Animation và phản hồi cần triển khai |
 |---|---|
+| **00C — Initial Loading** | Bootstrap pack nhỏ hiển thị Nene idle/blink, background và track/fill riêng trước bulk loading. Fill/progress thật, ready → 00A; cached start không delay giả. Chưa có profile/avatar ready chỉ Nene; sau đó đúng chosenAvatarId. Required failure có retry/20C; offline đủ cache theo 20B; reduced-motion tĩnh, không phụ thuộc autoplay. Không bake bé mẫu/0% vào nền. |
 | **00A — Home Landing** | Fade/ánh nắng dịu; mây parallax chậm trên nền nhiều layer; hoa/lá sway rất nhẹ và lá rơi thưa. Nene là sprite riêng hít thở/chớp mắt, thỉnh thoảng vẫy tay; pointer-near thì mắt/đầu nhìn theo rồi Nene chào một nhịp. Nút chính idle bob rất nhẹ; hover phản hồi tinh tế, press lún/nảy rồi chuyển cảnh. Nền phải sạch dưới Nene/bảng/nút. Không dùng viền neon/viền sáng dày hoặc di chuyển riêng một lớp còn dính với background. Touch có phản hồi tương đương. Asset/prompt bắt buộc: `02-asset-generation.md`, mục 5–6.
 | **00B — Google Auth** | Modal giấy da xuất hiện bằng scale/fade ngắn, dừng ổn định; chìa khóa Nene phát glint thưa. Google CTA có hover/focus/pressed/disabled/loading; lúc đăng nhập chờ, hiện tiến trình thân thiện, khóa xoay khi thành công và chuyển cảnh. Lỗi/mất mạng hiển thị câu giải thích ngắn và hành động thử lại; giữ nguyên flow OAuth an toàn qua API, không đưa secret lên client.
 | **01 — Character Select** | Thẻ nhân vật vào theo nhóm nhỏ, không stagger dài; avatar idle thở/chớp mắt. Khi hover/focus, thẻ nổi nhẹ; click/tap chọn thì nảy một nhịp và avatar vẫy/chào hoặc đổi biểu cảm. Chỉ một thẻ được chọn, trạng thái chọn luôn thấy được. Nickname/tag cập nhật tức thì; xác nhận có loading và phản hồi hoàn thành. Cần đủ animation/avatar cho 12 lựa chọn hoặc mô tả rõ fallback cùng chuẩn.
-| **02 — World Map** | Đường đi/điểm đang mở phát sáng theo nhịp chậm; mây đảo khóa trôi nhẹ. Token avatar + Nene idle có tương tác nhìn/vẫy khi con trỏ gần. Hover trạm hiện nổi/viền; chọn trạm làm token nhảy/bước tới trạm rồi mở đúng blueprint. Mailbox/balo/avatar có phản hồi riêng khi hover/nhấn; đảo khóa không được phát tín hiệu như có thể chơi.
+| **02 — World Overview (6 vùng)** | Chỉ hiển thị sáu landmark vùng, không có node level hay đường tiến độ. Mây/lớp cảnh chuyển động rất nhẹ; avatar bé và Nene idle (thở/chớp mắt), khi pointer đến gần thì nhìn theo và Nene vẫy một nhịp. Chỉ landmark Rừng Số Học đang mở có phản hồi hover/focus/touch cục bộ, nhẹ và không làm xô bố cục; năm vùng khóa hoàn toàn bất động, không glow/pulse/hover/click giả như có thể chơi. Chọn Rừng → avatar/Nene đi qua cổng hoặc có chuyển cảnh ngắn → mở view path riêng; tuyệt đối không mở blueprint level từ overview.
+| **02 — Region Level Path (path của một vùng)** | Đây mới là view có trail và node level cuộn theo data; không khóa số node hay endpoint. Node hiện tại/đang mở có nhịp nhấn rất nhẹ, không dùng viền sáng dày. Hover/focus/touch node khả dụng làm node nhô/lún nhẹ tại chỗ, không dịch chuyển các node khác. Avatar bé + Nene idle gần node hiện tại; khi pointer đến gần có thể nhìn/vẫy. Chọn node đã mở làm token bước/nhảy một đoạn ngắn tới đúng node rồi mở blueprint đã map; node khóa bất hoạt. Cờ boss nhỏ chỉ xuất hiện từ `isBoss: true` trên node chuẩn. Scroll/pan không kích nhầm node, camera theo node được chọn mượt và giữ vị trí khi quay lại. Mailbox/balo/avatar (nếu hiện trên view) có hover/pressed feedback riêng, độc lập với trail.
 | **03 — Tap & Count** | Token idle đung đưa thưa; chạm táo thì táo squash nhẹ, số đếm xuất hiện/pop lên rồi settle; đọc đúng số một lần. Token đã đếm có viền/glow khác để tránh đếm lặp. Đúng nhịp, avatar/Nene gật đầu/vỗ tay; hoàn tất đủ mục tiêu thì có kết thúc ngắn và đi Màn 04. Không dùng bàn tay chỉ liên tục nếu người chơi đã bắt đầu.
 | **03A — Drag & Drop** | Token nâng lên khi kéo, có bóng; giỏ/dropzone sáng khi đúng loại token ở gần. Snap đúng, giỏ đàn hồi và số lượng/phép tính cập nhật bằng text động; Nene/nhân vật phản ứng vui. Drop sai trả token về vị trí với wobble rất nhẹ và gợi ý; cho phép thử lại, không mất điểm tùy tiện.
 | **03B — Number Line** | Điểm đến hợp lệ sáng nhẹ; avatar nhảy theo cung parabol tới node, đáp xuống làm phiến đá nén rồi nảy. Sai thì avatar dừng/quay lại node an toàn với biểu cảm suy nghĩ và gợi ý; đúng thì bụi/sao nhỏ và Nene theo sau. Không tự di chuyển qua node không được chọn bởi câu hỏi.
@@ -196,7 +201,10 @@ Không dùng skill biến ảnh tham chiếu thành sprite bằng cách tách/cr
 | **20C — Audio/Asset Fallback** | Nene ra hiệu thay lời đọc; icon âm thanh lỗi có trạng thái tĩnh dễ hiểu, không nhấp nháy cảnh báo. Chuyển sang phụ đề/hint hình ảnh; khi asset tải lại, chỉ khôi phục âm thanh theo cài đặt và không phát lại voice không đúng lúc. Dùng `docs/ui-mockups/20C_audio_or_asset_fallback.png` làm tham chiếu layout/style; icon và pose Nene vẫn là asset rời.
 | **20D — Expired Session** | Modal/notice nhẹ, game state vẫn được bảo toàn; chìa khóa bụi được lau/sáng lên ngắn khi cha mẹ đăng nhập lại. OAuth đang chạy có loading, thành công đóng modal và sync tiếp; hủy/lỗi không xóa dữ liệu local hoặc attempt.
 
-**Màn 02 — trạng thái sáu vùng xuyên Phase 1/3:** Phase 1 phải thể hiện sáu vùng Lớp 1 trong cùng bản đồ; chỉ Rừng Số Học active và mở level path 10 node. Năm vùng chưa triển khai phải grayscale/locked, node đứng yên, không hover/focus/press, không xử lý click/touch để đi vào gameplay; không diễn hoạt chúng như vùng có thể chọn. Nền cảnh vẫn được sway/parallax rất nhẹ để bản đồ không bị chết. Phase 3 giữ nguyên scene/component/map layout, bỏ trạng thái locked cho 5 vùng và tải palette, environment, level nodes, boss badge, progression data tương ứng. Với mobile, cho phép pan/scroll giới hạn hoặc reflow thành đường đi dọc, nhưng vùng khóa vẫn không thể chọn.
+**Màn 02 — hai map view tuần tự xuyên Phase 1/3 (animation tách theo đúng view):**
+- `world-overview`: sáu landmark vùng, không level node/path. Chỉ cảnh nền có ambient motion rất nhẹ; avatar/Nene idle và phản hồi nhìn/vẫy khi pointer đến gần. Rừng Số Học là landmark duy nhất có phản hồi chọn/enter ở Phase 1. Năm vùng khóa không chuyển động để thu hút chú ý và không nhận hover/click. Chọn vùng chỉ chạy hiệu ứng enter rồi mở path; không chọn level/blueprint tại đây.
+- `region-level-path?regionId=...`: trail/node được dựng theo từng level record, lặp path segment và cuộn theo nội dung không giới hạn 10/12 node hoặc endpoint. Node khả dụng phản hồi tại chỗ; node khóa inert. Chọn node khả dụng chạy bước/nhảy ngắn của token đến node rồi mở đúng blueprint. Boss chỉ có cờ nhỏ theo `isBoss: true` trên node chuẩn. Scroll/pan mobile không kích nhầm node; camera follow êm, giữ vị trí khi quay lại. Mailbox/balo/avatar (nếu có) phản hồi độc lập với map.
+- Không overlay hai view, không làm các phần tử rung khiến chúng lệch khỏi nền/anchor, không dùng viền sáng dày; hỗ trợ reduced motion và touch tương đương.
 
 ### 8A. Danh mục asset phải tạo để thực hiện storyboard
 
@@ -204,6 +212,7 @@ Danh sách dưới đây buộc mỗi chuyển động có hình/layer tương �
 
 | Màn | Asset/layer raster riêng cần có trước khi nghiệm thu animation |
 |---|---|
+| **00C** | Minimal boot pack: same-context background family hoặc justified variant, shared wooden banner/progress-track và fill riêng; Nene idle/blink; leaf/star/acorn FX reused. Actor bé chỉ load đúng chosenAvatarId khi ready; không full screenshot/percent/title trong raster. Prompt `LOADING-*` ở catalog; Phase 3 reuse. |
 | **00A** | Nền 16:9 tách layer khớp nhau; Nene model/animation riêng; bảng/nút và chữ tách khỏi background; hoa/lá rời. Prompt copy-ready nằm trong `02-asset-generation.md`, mục 5–7. |
 | **00B** | Nền/modal giấy da, chìa khóa Nene riêng có frame glint/turn, Google mark, nút/loading/error state; không gắn các trạng thái vào ảnh modal. |
 | **01** | 12 avatar riêng (model chuẩn + `idle/blink/select-greet` tối thiểu); card frame `default/selected/disabled`; icon/tên render ngoài ảnh. |
@@ -247,18 +256,18 @@ Mỗi actor/component cần khai báo animation key/frame thật sự có trong 
 
 ## 10. Quy trình thực hiện
 
-1. Đọc `AGENTS.md`, `router/AGENTS.md` nếu liên quan, skill `chibi-art-director`, `game-ui-ux`, `phaser-game-juice`, `docs/MASTER_PLAN.md`, `docs/FULL_SCREEN_FLOW.md`, art bible, schema/seed Phase 1, code scene và toàn bộ asset hiện có.
-2. Viết ngắn một audit trước khi sửa: 22 màn nào đã có scene/component/asset; những gì thiếu; file mockup nào dùng làm tham chiếu; animation/pose nào cần sinh mới; mâu thuẫn giữa brief, flow và code (nếu có). Giữ nguyên nội dung không liên quan.
-3. Lập component map và asset manifest; xác định phần nào là nền tĩnh, phần nào là sprite/component động, event/state nào nối dữ liệu blueprint với giao diện.
-4. Tạo/bổ sung asset còn thiếu trước khi ghép animation. Tạo model reference và pose/frame nhân vật độc lập theo Prompt Catalog; không cắt nhân vật từ screen mockup hay character reference sheet. Giữ model, màu, line weight và tỷ lệ đồng nhất; không để text/đáp án trong ảnh. Màn 20C có mockup tham chiếu `20C_audio_or_asset_fallback.png`; dùng làm style/layout reference, không làm source asset.
-5. **Phase 1A — Asset production (bắt buộc làm trước code UI):** hoàn thiện asset manifest cho toàn bộ animation/screen; xác minh các file tham chiếu thật trong workspace; sinh trước 1–3 asset mẫu có rủi ro style/identity cao (Nene và một avatar), review với Founder để khóa chất lượng; sau khi chuẩn style được chấp thuận, tạo theo batch nhỏ toàn bộ asset dùng chung, 12 hero và asset riêng từng màn. Mỗi ảnh có prompt sidecar, provenance, consumer screen, dimensions/anchor/frame metadata và trạng thái review. Không dùng crop mockup/procedural placeholder để lấp asset thiếu. Kết thúc bằng coverage audit: mọi animation/screen trong brief phải có asset ID/frame hoặc ghi chính xác thiếu gì; chỉ chuyển giai đoạn khi asset pack được Founder duyệt.
-6. **Phase 1B — Full client implementation (chỉ sau cổng duyệt 1A):** đọc manifest làm danh sách asset chuẩn; tích hợp asset vào Phaser và dựng lại toàn bộ 22 màn client theo `FULL_SCREEN_FLOW.md`, storyboard Mục 8 và component/asset matrix Mục 8A. Dùng background đúng layer; character/props/UI/text/counters/interactions là components riêng. Cả 12 `chosenAvatarId` phải nạp được đúng model cùng các pose/action state đã sinh. Mỗi interaction/animation nối event/data thật; không để action chỉ là mock, screenshot phẳng, hoặc transform một ảnh tĩnh thay sprite animation. Triển khai theo lát cắt kỹ thuật nhưng không được dừng ở một màn demo: shared components/input → mechanics 03–03G → victory/summary/retry/quest → landing/profile/map/closet/settings/system states; hoàn thành tất cả màn bắt buộc và kiểm tra chúng trên browser.
-7. Nghiệm thu Phase 1B bằng checklist đủ 22 screen, 12 avatar identity/pose load, asset-to-animation mapping, dynamic question data, mouse/touch/focus/reduced-motion, responsive layout và lưu tiến độ. Báo cáo rõ màn nào chạy thật, asset nào còn thiếu và bằng chứng kiểm tra; không đánh dấu Phase 1 hoàn tất nếu thiếu screen/animation/asset bắt buộc.
-8. Cập nhật manifest/README và ghi các phần chưa thể hoàn thành. Không bắt đầu Phase 2/CMS/OCR hoặc thay đổi kiến trúc auth/API đã chốt trong khi làm UI Phase 1.
+Áp dụng [shared-asset-screen-workflow.md](../shared-asset-screen-workflow.md); giữ đủ scope nhưng lặp production theo màn.
+
+1. Audit 23 IDs, code/assets hiện tại, seed mapping, screen dependencies và toàn bộ asset-to-animation consumers. Chốt design/layout/flow gate và registry `reuse/extend/new`; không generate cả inventory.
+2. Chuẩn bị shared style/model/family tối thiểu cho màn đầu `00A`; dựng/review/run landing trước. Sau accept 00A mới dựng `00C` với đích chuyển scene thật; runtime dùng boot pack trước bulk assets và vẫn đi 00C → 00A. Review art cần cho màn rồi code màn đó. Đến `01` phải có đủ 12 identity/selection poses; đến gameplay phải có đủ required actions cho mọi selectable hero, không pose placeholder.
+3. Thứ tự triển khai theo dependency (khác thứ tự runtime): `00A` → `00C` → `00B` → `01` → `02/world-overview` → `02/region-level-path` → từng mechanic `03–03G` cùng result/retry consumers cần cho play loop → `04/04B/05/06/07/08/18/20B–20D`. Ghi thứ tự thực trong handoff nếu đổi theo dependency; không coi list là quyền bỏ một màn. Shared status/loading components được tích hợp ngay khi consumer đầu cần.
+4. Với mỗi màn/view: tra canonical assets → generate gap từ approved model/family → review alpha/style/frame/responsive → implement data/input/animation → build/typecheck/check phù hợp và chạy dev server. Cung cấp URL/entry/state cho Founder manual xem. Không tự mở browser/Chrome/test browser/subagent khi chưa có permission rõ ràng (AGENTS Rule 8).
+5. Sửa feedback rồi ghi art approval, code/checks, viewport/input đã Founder xem, blocker và acceptance trong inventory/handoff. Chưa xem = `implemented-awaiting-Founder-QA`; chỉ tiếp màn sau khi accepted. Thay shared asset phải check các consumer đã làm bị ảnh hưởng. Asset màn sau có thể planned và không chặn code màn hiện tại.
+6. Cuối Phase 1 audit coverage 23 IDs, 12 avatars/actions, responsive, navigation/auth/offline/persistence và full flow. Không đánh dấu hoàn tất phần chưa có asset/animation/QA evidence.
 
 ## 11. Tiêu chí nghiệm thu UI Phase 1
 
-### Mobile and responsive acceptance (required for all 22 screen/state IDs)
+### Mobile and responsive acceptance (required for all 23 screen/state IDs)
 
 - Treat phone as a first-class target, not a desktop canvas scaled down. Support phone portrait and landscape, tablet portrait/landscape, and desktop. Record actual CSS viewport dimensions in the screen inventory/review notes.
 - Review at minimum: narrow phone portrait (320–375 CSS px), common phone portrait (390–430 CSS px), short phone landscape, tablet portrait/landscape, and desktop 16:9. Handle safe areas/notches and browser chrome; keep the game canvas and primary controls inside the usable viewport.
@@ -270,7 +279,8 @@ Mỗi actor/component cần khai báo animation key/frame thật sự có trong 
 - Add separate mobile-oriented mockup or generated asset variants only when responsive composition genuinely requires different framing/crop/layering. Keep identity, palette, anchors, and prompt provenance consistent; do not create a flattened mobile screenshot as runtime art.
 - Handoff includes viewport captures or a review checklist showing all screen IDs across required viewport classes, touch interaction evidence, and known remaining issues. Do not mark Phase 1 complete when any mandatory viewport has layout or interaction failures.
 
-- Đối chiếu đủ 22 mã màn client trong Full Screen Flow; trạng thái chung Màn 19 được triển khai như feedback system chứ không phải scene riêng. Không bỏ 20C.
+- Loading `00C` có progress/ready thật, cold/cached/failure/retry/offline/profile states; bootstrap không phụ thuộc bulk packs. Phase 3 reuse loader và shared families.
+- Đối chiếu đủ 23 mã màn client trong Full Screen Flow; trạng thái chung Màn 19 được triển khai như feedback system chứ không phải scene riêng. Không bỏ 20C.
 - Mockup toàn màn không được dùng làm một texture phẳng cho nội dung gameplay. Background có thể là tranh tĩnh; foreground, text, tokens, nhân vật, nút, counters, feedback và kết quả là thành phần riêng có state.
 - Cùng một scene/mechanic có thể render câu hỏi khác nhau bằng data/blueprint mà không sửa ảnh nền hoặc hardcode đáp án.
 - Avatar đã chọn thay đúng trên các scene; asset/animation missing được ghi và bổ sung có kiểm soát.
@@ -278,15 +288,17 @@ Mỗi actor/component cần khai báo animation key/frame thật sự có trong 
 - Mỗi màn có các animation trong storyboard phù hợp, gồm idle và phản hồi action; victory có chuỗi sao/rương/nhân vật; sai trả phản hồi êm; pointer proximity và hover hoạt động trên desktop, touch có phản hồi tương đương. Nhân vật dùng asset pose/frame riêng đã review, không dùng crop từ screen/reference sheet hoặc transform ảnh tĩnh thay animation.
 - Mức 1/2/3, phần thưởng, retry queue, settings, offline và session-expired phản ánh state thật; không hiển thị nội dung ví dụ cố định khi dữ liệu khác.
 - Reduce motion, thời gian gợi ý 3 giây, hitbox và dispose tween/listener tuân theo tài liệu/skills hiện hữu.
-- Trình bày trực quan được so với mockup ở cùng tỷ lệ; chữ không tràn bảng, nút không chồng nhau, nhân vật không bị bóp méo/cắt cụt.
+- Trình bày trực quan được Founder so với style/layout intent của mockup và canonical asset family ở cùng tỷ lệ (không yêu cầu pixel giống ảnh); chữ không tràn bảng, nút không chồng nhau, nhân vật không bị bóp méo/cắt cụt.
 - Kết thúc bằng báo cáo file thay đổi, asset tạo mới, danh sách màn/animation hoàn tất và mục còn thiếu. Nếu có đề xuất thay đổi phạm vi/kiến trúc, ghi thành câu hỏi riêng; không tự ý bỏ các màn hoặc đổi quyết định sản phẩm.
 
 ## 12. Báo cáo bắt buộc của Antigravity
 
 Khi hoàn tất, trả lời ngắn theo mẫu:
 
-1. **Màn hình:** `x/22` hoàn tất; mã còn thiếu và lý do.
+1. **Màn hình:** `x/23` hoàn tất; mã còn thiếu và lý do.
 2. **Component/data:** component dùng chung, mechanic nào đã tách data; xác nhận đổi câu hỏi không cần thay background.
 3. **Animation:** per-screen state đã làm; asset/sprite mới đã tạo; animation nào còn thiếu.
-4. **Mockup/asset:** ảnh đã dùng, file mới, file tham chiếu còn thiếu (đặc biệt `summary_board.png`; xác minh lại sự hiện diện của 20C khi chạy).
+4. **Mockup/asset:** refs style/layout, canonical IDs reused/new, file/pose gap thật; `summary_board.png` không cần tạo riêng vì 04B/07 đã bao phủ. 00C và ba map refs hiện đã có.
 5. **Kiểm tra trực quan:** viewport/resolution đã xem và vấn đề còn lại. Không tuyên bố đã xác minh phần nào chưa thực sự chạy/xem.
+
+5. **Per-screen QA:** URL/entry, checks, art review, viewport/input Founder đã xem, feedback và acceptance; chưa manual xem không tính done. Global coverage là gate cuối phase.

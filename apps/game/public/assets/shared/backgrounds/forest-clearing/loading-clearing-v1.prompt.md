@@ -1,0 +1,11 @@
+# Loading asset — generated 30/09/2026
+
+Opaque 1672×941 environment only. New interior clearing camera differs from landing hill layers; no actors/UI/data baked in. Agent inspected original; Founder runtime QA pending. Tool: built-in image_gen; exact model identifier not exposed. Runtime uses cover scale, no image editing. Consumers: 00C Phase 1, inherited 00C Phase 3. Original generation: exec-166bcead-a39f-4d69-b9ee-0b130a03f048.png.
+
+## Exact generation prompt
+
+Use case: illustration-story. Asset type: ONE original raster environment background layer for a 2D children's Phaser game, NOT a game UI screenshot.
+Reference image: the supplied 00C_loading.png is STYLE, LIGHTING and SETTING reference only. Do not copy, crop, trace, extract or repaint its pixels. Invent a new clean woodland clearing from scratch in its warm hand drawn storybook style.
+Primary request: a landscape 16:9 forest interior clearing at golden morning light, soft sage and moss green canopy and honey brown tree trunks framing the left and right OUTER edges, pale warm sunlight streaming through distant woodland into a wide quiet central clearing. A softly grassy ochre-green ground occupies bottom quarter with a small unobtrusive flat stone on lower center for a separate squirrel sprite to stand on. Smaller stylized bushes and rounded stones near outer lower edges. Keep central 60% very open and calm from top to bottom for separate title board, progress bar and actors. Large simple readable silhouettes, layered depth, matte flat painted color with at most two soft shadow tones, warm cream and butter yellow sky, soft chocolate brown #5C3D2E outlines, clean premium 2D illustrated picture book look matching the reference. Allow safe center cropping for portrait without losing quiet middle. Full bleed rectangular 1920x1080-style composition.
+Constraints: ENVIRONMENT ONLY. No character, squirrel, person, silhouette, signboard, wood panel, ribbon, progress bar, leaf token, star token, acorn token, UI, text, numbers, percentage, English words, logos, watermark, screenshot border, rounded screen corners or black vignette. Foreground actors, props, UI, floating FX will be drawn separately by the game. No glossy 3D, neon, photorealism or busy fine texture. This layer is opaque.
+

@@ -57,36 +57,32 @@
 - **12 Nhân vật Chibi người chơi:** Đặc tả chi tiết tại [Mục 3.1 & Phụ lục K của MASTER_PLAN.md](MASTER_PLAN.md).
 
 ### 3.2 5 Màn Hình Benchmark Chuẩn Hóa (Nghiệm Thu Mức Native Scale)
-Năm màn hình dưới đây là **chuẩn mực đối chiếu trực quan (Visual Benchmarks)**. Mọi scene mới dựng bằng code Phaser Canvas đều phải đối chiếu chất lượng không được thấp hơn:
+Năm nhóm dưới đây là **benchmark về style/layout và chất lượng hình ảnh**, không phải hợp đồng sao chép component/identity/background. Runtime dùng canonical families/model đã duyệt theo [shared workflow](phases/shared-asset-screen-workflow.md); mockup độc lập có thể không nhất quán. Background có thể generate mới, cùng context thì share; animation/UI/props dùng lại IDs/files xuyên Phase 1/3. Review asset và code/Founder QA theo từng màn, không asset-first toàn phase:
 
-1. **Benchmark 1 — Tạo & Chọn Nhân Vật:** [`01_player_character_select.jpg`](ui-mockups/01_player_character_select.jpg)
+1. **Benchmark 1 — Tạo & Chọn Nhân Vật:** [`01_character_select.png`](ui-mockups/01_character_select.png)
    - *Tiêu chuẩn:* Khung cảnh đồng cỏ ngập tràn hoa lá, 12 nhân vật xoay quanh bục gỗ, 1 ô input duy nhất bằng phiến gỗ to bản bo tròn.
-2. **Benchmark 2 — Bản Đồ Thế Giới:** [`02_player_world_map.jpg`](ui-mockups/02_player_world_map.jpg)
-   - *Tiêu chuẩn:* Đại lục Vương Quốc Lớp 1 với đường mòn sỏi đá nối 6 vùng đất; 4 đảo Lớp 2–5 khóa mây mờ; Nhân vật của bé cõng Nene (ảnh benchmark dùng mẫu minh họa Bé Bo; trong game engine Phaser 4.2.1 thực tế, nhân vật là Sprite động tải theo đúng `chosenAvatarId` trong 12 mẫu Chibi mà bé đã chọn ở Màn 01); quỹ Sao vàng và Quả sồi.
-3. **Benchmark 3 — Gameplay Cán Cân So Sánh:** [`03_player_gameplay_compare.jpg`](ui-mockups/03_player_gameplay_compare.jpg)
+2. **Benchmark 2 — Bản Đồ Thế Giới:** [`02_world_map.png`](ui-mockups/02_world_map.png)
+   - *Tiêu chuẩn:* Overview Vương Quốc Lớp 1 gồm sáu vùng, không level nodes; enter vùng rồi mở path riêng theo `02_region_level_path.png` / `02_region_level_path_portrait.png`, không fixed count/endpoint; Nhân vật của bé cõng Nene (ảnh benchmark dùng mẫu minh họa Bé Bo; trong game engine Phaser 4.2.1 thực tế, nhân vật là Sprite động tải theo đúng `chosenAvatarId` trong 12 mẫu Chibi mà bé đã chọn ở Màn 01); quỹ Sao vàng và Quả sồi.
+3. **Benchmark 3 — Gameplay Cán Cân So Sánh:** [`03C_compare_balance.jpg`](ui-mockups/03C_compare_balance.jpg)
    - *Tiêu chuẩn:* Cán cân bập bênh bằng cành cây gỗ tự nhiên, giỏ táo hai bên, thẻ dấu `>`, `<`, `=` bằng phiến gỗ chạm khắc sắc nét, Nene đứng quan sát.
-4. **Benchmark 4 — Khen Thưởng Sau Màn Chơi:** [`04_player_victory_screen.jpg`](ui-mockups/04_player_victory_screen.jpg)
+4. **Benchmark 4 — Khen Thưởng Sau Màn Chơi:** [`04_victory_screen.png`](ui-mockups/04_victory_screen.png)
    - *Tiêu chuẩn:* Biển gỗ "HOAN HÔ CON!", 3 sao vàng phát sáng sparkle, rương kho báu mở nắp nảy quả sồi, nút to bản "TIẾP TỤC" và "CHƠI LẠI".
-5. **Benchmark 5 — Nhiệm Vụ Bổ Trợ Nene:** [`05_player_remediation_quest.jpg`](ui-mockups/05_player_remediation_quest.jpg)
+5. **Benchmark 5 — Nhiệm Vụ Bổ Trợ Nene:** [`05_remediation_quest.png`](ui-mockups/05_remediation_quest.png)
    - *Tiêu chuẩn:* Cây cổ thụ rung rinh, cuộn giấy da cổ tích thỏ hái cà rốt ($5 - 3 = ?$), nút "BẮT ĐẦU!" thưởng x2 quả sồi.
 
-### 3.3 Bảng Kiểm Kê Bộ Tham Chiếu Vàng (Golden References Inventory Audit)
+### 3.3 Kiểm kê tham chiếu hiện tại và canonical asset authority
 
-Đối chiếu trung thực theo yêu cầu tại **Mục §N.1 của MASTER_PLAN.md**:
+Kiểm kê ngày 30/09/2026: `docs/ui-mockups/` có 25 ảnh màn cho 23 ID client (thêm `00C`, `02` có hai path compositions), cùng `CS_character_reference_sheet.png`. File loading và ba map refs đã được Founder bổ sung; path filenames đã đúng chiều. Xem [mockup manifest](phases/phase-01-mvp-client/mockups/README.md) cho kích thước/vai trò/review.
 
-| Hạng Mục Golden Reference | Tệp Hiện Có Trong `ui-mockups/` | Trạng Thái Kiểm Kê | Ghi Chú Kỹ Thuật |
-|---|---|:---:|---|
-| **5 Màn Benchmark Toàn Cảnh** | `01_player_character_select.jpg`<br/>`02_player_world_map.jpg`<br/>`03_player_gameplay_compare.jpg`<br/>`04_player_victory_screen.jpg`<br/>`05_player_remediation_quest.jpg` | ✅ **ĐÃ CÓ (5/5)** | Đầy đủ 5 màn benchmark ở quy mô toàn cảnh (Scene-level), làm chuẩn đối chiếu tổng thể không gian, màu sắc và bố cục. |
-| **Nhân Vật Người Chơi (12 Mẫu Chibi)** | Thể hiện trong `01_player_character_select.jpg` | ✅ **ĐÃ CÓ** | Đã có hình mẫu 12 nhân vật Chibi và đặc tả chi tiết trong Phụ lục K của Master Plan. |
-| **Mảng Nền Thế Giới & Bối Cảnh** | Thể hiện trong `02_player_world_map.jpg` | ✅ **ĐÃ CÓ** | Bản đồ 6 vùng đất Vương Quốc Lớp 1 và 4 đảo khóa mây mờ. |
-| **Cảnh Gameplay Mẫu** | Thể hiện trong `03_player_gameplay_compare.jpg` | ✅ **ĐÃ CÓ** | Bối cảnh tương tác cán cân bập bênh gỗ, giỏ táo hai bên và thẻ dấu so sánh. |
-| **Nene Turnaround Sheet (Trước / Nghiêng / Sau)** | `golden_ref_nene_turnaround.jpg` | ✅ **ĐÃ CÓ (100%)** | Đầy đủ 3 góc nhìn (Front, 3/4 Side, Back) theo tỷ lệ Chibi 1:2, viền sô-cô-la `#5C3D2E`, sẵn sàng dựng sprite. |
-| **Bảng Biểu Cảm Nene (4 Trạng Thái)** | `golden_ref_nene_expressions.jpg` | ✅ **ĐÃ CÓ (100%)** | Đầy đủ 4 trạng thái cảm xúc: IDLE, THINKING, CELEBRATE, GENTLE PUZZLED. |
-| **Bộ Props Rời Rạc (Discrete Props Sheet)** | `golden_ref_props_discrete.jpg` | ✅ **ĐÃ CÓ (100%)** | Đầy đủ 9 props tương tác rời (táo, sồi, giỏ, cán cân, đá số 5, sao, nút gỗ, cuộn giấy, biển gỗ). |
-| **Ví Dụ Trực Quan Đúng vs Sai (DOs & DONTs)** | `golden_ref_dos_and_donts.jpg` | ✅ **ĐÃ CÓ (100%)** | 3 cặp đối chiếu trực quan rõ nét: Viền nâu vs Viền đen; Pastel matte vs Neon glow; Nút gỗ vẽ tay vs Web SVG. |
+| Reference | Vai trò | Runtime authority |
+|---|---|---|
+| Screen mockups, kể cả loading/maps | Style/layout/palette/chất liệu/mood; khác biệt frame/actor/nút/background có thể do generator | Flow/spec + canonical shared component/family; không dùng pixel ảnh |
+| `CS_character_reference_sheet.png` | Design/style reference cho Nene/nhân vật; không spritesheet | Nene spec/Master Plan Phụ lục K + approved model riêng từng ID |
+| Approved generated models/actions/UI/props/backgrounds | Identity/frame/anchor/palette chuẩn, reuse cùng file/ID giữa các consumer và Phase 1/3 | `apps/game/public/assets/shared/asset-manifest.json` và phase consumer manifests |
 
-> **✅ TIÊU CHUẨN GOLDEN REFERENCES ĐÃ ĐẠT 100%:**
-> Cả 5 màn benchmark toàn cảnh và 4 sheet bóc tách rời đã được kiểm nghiệm thực tế, đáp ứng đầy đủ yêu cầu của Cổng nghiệm thu R.1 tại §N.1 và sẵn sàng làm chuẩn mực chuyển giao sang Phase 1.
+Tên `golden_ref_nene_turnaround.jpg`, `golden_ref_nene_expressions.jpg`, `golden_ref_props_discrete.jpg`, `golden_ref_dos_and_donts.jpg` thuộc hồ sơ Phase 0 trước đây, không hiện có trong folder đang kiểm kê. Giữ lịch sử nghiệm thu Phase 0; không khẳng định các file đó tồn tại hiện tại hoặc là runtime asset đã duyệt. Dùng reference thật/spec để generate canonical models và thiếu hụt của từng màn, giữ provenance và review.
+
+Không generate lại một family vì mockup khác nhau, không crop/trace/extract ảnh màn hoặc character sheet thành sprite. Layer nền có thể generate lại phù hợp animation/responsive và share cùng context/camera; không cần giống pixel ảnh benchmark.
 
 ---
 
@@ -132,7 +128,9 @@ Mọi file đồ họa và âm thanh đưa vào kho `assets/` đều phải có 
 
 ## 5. Quy Trình Kiểm Thẩm Mỹ Thuật (Art Direction Gate Checklist)
 
-Trước khi một asset được đưa vào `apps/game/assets/`:
+Trước khi một asset được tích hợp vào runtime (canonical shared family hoặc asset riêng phase trong `apps/game/public/assets/`):
+- [ ] Tra canonical registry, reuse/extend family trước tạo mới; consumers/variants/lineage đã ghi.
+- [ ] So với approved siblings/models, không lấy mockup không nhất quán làm authority; shared revision đã kiểm tra affected consumers.
 - [ ] Không có chữ tiếng Anh hoặc ký tự vô nghĩa (Zero unwanted text).
 - [ ] Viền là màu nâu sô-cô-la `#5C3D2E`, độ dày 3–4px; không viền đen cứng.
 - [ ] Nền hoàn toàn trong suốt (Alpha thresholding sạch sẽ, không có viền răng cưa trắng).

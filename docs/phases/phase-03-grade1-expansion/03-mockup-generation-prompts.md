@@ -7,19 +7,21 @@ Use this package only after 03.1 has approved `curriculum-level-map.md`, `screen
 Read these project files directly:
 
 - `docs/art-bible.md` — canonical illustration style, palette, linework and material rules.
-- `docs/ui-mockups/CS_character_reference_sheet.png` — character identity/proportions and chibi rendering reference.
+- `docs/ui-mockups/CS_character_reference_sheet.png` — character design/style/proportion reference; specs and approved models govern runtime identity.
 - `docs/ui-mockups/00A_home_landing.png` — current storybook world/style reference only.
-- `docs/ui-mockups/02_world_map.png` — existing map layout and 6-region Phase 1 state reference.
+- Approved Phase 1 `docs/ui-mockups/02_world_map.png` — six-region world overview only; never use an obsolete map version.
+- Phase 1 `docs/ui-mockups/00C_loading.png` — inherited initial-loading style/layout only; reuse actual Phase 1 canonical loader assets, no new mockup needed if layout/behavior is unchanged.
+- Approved Phase 1 `docs/ui-mockups/02_region_level_path.png` — Forest path-map reference after entering the region; use its interaction structure, not its pixels, for Phase 3 path variants.
 - The Phase 1 mockup for each reused mechanic/result: `03_tap_and_count.png`, `03A_drag_and_drop.png`, `03B_number_line.png`, `03C_compare_balance.jpg`, `03D_sorting_eggs.png`, `03E_missing_number.png`, `03F_puzzle_gate.png`, `03G_friendly_boss.png`, `04_victory_screen.png`, `04B_summary_retry.png`, `05_remediation_quest.png`, and `07_adventure_journal.png`.
 - `docs/FULL_SCREEN_FLOW.md` and the approved Phase 3 `screen-inventory.md` — screen IDs, states and transitions; never override these with visual invention.
 
-**Reference distinction:** character sheet is the identity/style source; Art Bible is the style source; UI mockups show composition and interaction intent. Do not extract, crop, trace, paste, or use a screenshot as an image layer. The generated mockup is a new visual design/reference, not a shipped background or sprite.
+**Reference distinction:** all images under ui-mockups are design/style/layout references. Identity specs and approved canonical model/family assets govern runtime continuity; the character sheet cannot override those assets. Art Bible governs style; UI mockups show composition and interaction intent. Different avatar frames/buttons/actors/backgrounds across mockups do not imply separate production assets. Backgrounds may be generated anew, and same-context layers/components are shared. Follow [shared workflow](../shared-asset-screen-workflow.md). Do not extract, crop, trace, paste, or use a screenshot as an image layer. The generated mockup is a new visual design/reference, not a shipped background or sprite.
 
 ## Global prompt prefix
 
 Paste this prefix before each prompt below:
 
-> Create a polished, original 2D chibi storybook game UI concept for *Math for Kids*, following `docs/art-bible.md`. Use the supplied character sheet only to preserve Nene and the 12 child-avatar identities, proportions, warm chocolate-brown outlines, soft painterly texture and approved palette. The supplied UI images are layout/style references only: do not crop, trace, collage, or reproduce their pixels. This is a real game screen, not a web dashboard, not a poster, and not a full-screen illustration with controls baked into the background. Keep background, foreground set dressing, characters, gameplay objects, UI panels, labels, and controls visually separable in the composition. Avoid decorative text effects that float outside their sign/button. Vietnamese labels must be short, legible and inside their intended panel; prefer blank data slots for dynamic questions, answers, scores and names. Keep interactive objects visibly distinct and large enough for a child's finger. Show warm storybook materials and purposeful negative space. Deliver the requested screen only, no presentation mockup, device frame, watermark, extra screens, or invented features.
+> Create a polished, original 2D chibi storybook game UI concept for *Math for Kids*, following `docs/art-bible.md`. Use the supplied character sheet for design/style guidance, warm chocolate-brown outlines, soft texture and palette; preserve Nene/each avatar identity from project specs and approved canonical models/families, not inconsistent UI drawings. The supplied UI images are layout/style references only: do not crop, trace, collage, or reproduce their pixels. This is a real game screen, not a web dashboard, not a poster, and not a full-screen illustration with controls baked into the background. Keep background, foreground set dressing, characters, gameplay objects, UI panels, labels, and controls visually separable in the composition. Avoid decorative text effects that float outside their sign/button. Vietnamese labels must be short, legible and inside their intended panel; prefer blank data slots for dynamic questions, answers, scores and names. Keep interactive objects visibly distinct and large enough for a child's finger. Show warm storybook materials and purposeful negative space. Deliver the requested screen only, no presentation mockup, device frame, watermark, extra screens, or invented features.
 
 ## Output/viewport rule for every prompt
 
@@ -27,13 +29,13 @@ For each approved layout, create two independent compositions where the layout m
 
 ## Copy-ready prompts by screen/layout
 
-### P3-M01 — `02/world-overview` six-region map
+### P3-M01 — `02/world-overview` six-region world map
 
-> Design the Phase 3 world overview for Grade 1 with exactly six distinct lands: Rừng Số Học, Làng Phép Cộng, Dòng Sông Phép Trừ, Thành Phố Hình Khối, Đỉnh Núi Đo Lường, and Lâu Đài Thời Gian. Keep the already approved world-map composition and the selected child avatar plus Nene. Make the forest the first/current land; show region state through clear, storybook-native landmark treatment, not floating text. The screen must support locked, available, current, and completed states as runtime variations. Include one annotated state sheet that demonstrates those four states and an actual screen composition with data placeholders. For Phase 1 compatibility, include a variant with only the forest active and the other five landmarks desaturated and visibly locked, with no button-like hover affordance. For Phase 3, show availability driven by progression; do not imply that all five regions unlock at once. Maintain room for a concise region name, progress count, journal and inventory controls. Do not draw 64 level cards on this overview.
+> Design the Phase 3 world overview for Grade 1 with exactly six distinct lands: Rừng Số Học, Làng Phép Cộng, Dòng Sông Phép Trừ, Thành Phố Hình Khối, Đỉnh Núi Đo Lường, and Lâu Đài Thời Gian. Use the approved revised Phase 1 `02_world_map.png` as composition/style guidance; do not refer to the obsolete map composition. This view is only the world overview: show region landmarks and no level nodes/path. Make the forest the first/current land; show region state through clear, storybook-native landmark treatment, not floating text. The screen must support locked, available, current, and completed states as runtime variations. For Phase 1 compatibility, include a variant with only the forest active and the other five landmarks desaturated and visibly locked, with no button-like hover affordance. For Phase 3, show availability driven by progression; do not imply that all five regions unlock at once. Keep a clear enter affordance on available regions. Do not draw level cards or a region path on this overview.
 
 Outputs: `p3_02_world_overview_phase1` and `p3_02_world_overview_phase3` in both approved viewport classes.
 
-### P3-M02 — `02/region-level-path` reusable path, six art variants
+### P3-M02 — `02/region-level-path` separate map after entering a region; six art variants
 
 Generate one new composition for each region, while preserving the same navigation/component structure:
 
@@ -46,7 +48,7 @@ Generate one new composition for each region, while preserving the same navigati
 
 Append to each prompt:
 
-> Show the shared region-level path UI with exactly the approved region count: use 10 nodes for Forest, Shape City, Measurement Mountain, Time Castle; use 12 for Addition Village and Subtraction River. The last node is a boss and is already included in that count. Nodes represent `locked`, `available`, `current`, `completed`, and `boss` states, with visual examples in a small state key. Do not make one card/screen per level. Keep labels/data as blank runtime slots. Show how the path pans/scrolls without hiding avatar/Nene, back-to-world navigation, region identity and progress. Compose phone portrait for vertical traversal and landscape/desktop for a readable path; do not shrink nodes into tiny buttons.
+> Show a separate region-level path map that appears only after the child enters the selected land from `02/world-overview`; it must not include the six-region overview. This image is one representative viewport slice, not a complete map: show a winding route that continues past the viewport edges, with no drawn start/end boundary, final-node composition, fixed total, or hard-coded list length. The runtime generates one ordinary node per ordered region-level record, adds repeatable path segments as needed, and scrolls/pans the full content. The currently approved curriculum has 10 records for Forest/Shape City/Measurement Mountain/Time Castle and 12 for Addition Village/Subtraction River; those counts are curriculum data, not UI/image limits. Show `locked`, `available`, `current`, and `completed` as illustrative runtime states without baking numbers, stars, labels or progress. If an example boss is shown, use a small flag attached to an ordinary node and mark the concept `isBoss: true`; do not make a giant special platform, do not fix the flag to node 10 or the route endpoint. Existing curriculum may keep boss as its final record, but code and art state must follow explicit metadata. Include a back-to-world control, selected avatar/Nene as separate actors, safe dynamic HUD space, and a subtle scroll-continuation cue. Create independent phone portrait and landscape compositions with touch-safe nodes and controls; do not crop/scale one into the other.
 
 ### P3-M03 — approved new mechanic screens only
 
@@ -108,4 +110,4 @@ If the approved `screen-inventory.md` contains any additional `new` layout not c
 
 ## Required mockup manifest and gate
 
-Create `mockup-manifest.md` listing each approved screen/state, prompt ID, exact output filename, viewport, source references, review status, and downstream asset consumers. Coverage must match `screen-inventory.md` 1:1 for all `change`/`new` layouts; a shared state can use an annotated state sheet if composition stays the same. Do not proceed to asset generation until Founder review accepts the manifest and mockups.
+Create `mockup-manifest.md` listing each approved screen/state, prompt ID, exact output filename, viewport, source references, review status, and downstream asset consumers. Coverage must match `screen-inventory.md` 1:1 for all `change`/`new` layouts; a shared state can use an annotated state sheet if composition stays the same. Do not proceed to asset generation until Founder review accepts the design manifest/mockups. After that, repeat 03.4 → 03.5 → 03.6 per screen; do not require the whole-phase asset pack before code. Asset output follows approved canonical families rather than inconsistent mockup drawings.

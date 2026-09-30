@@ -48,6 +48,7 @@ European number glyphs with crossed 7, harsh shadows
 
 ## 3. Asset Normalization & Delivery Rules
 
+- **Canonical family over inconsistent mockups:** UI mockups are style/layout references only. Art Bible + identity specs + approved model/family assets govern runtime. Reuse the same avatar frame, controls, actors/animation, token/props and same-context backgrounds across screens/Phase 1–3. Generate backgrounds anew when needed, without copying the mockup; review family siblings together. Follow [shared-asset-screen-workflow.md](../../../docs/phases/shared-asset-screen-workflow.md) and deliver art/code/Founder QA per screen instead of producing the whole phase's art upfront.
 - **Zero Full-Screen Blind Generation:** Never generate a full finished game screen in a single prompt and dump it into production.
 - **Isolate Assets on Transparent Background:**
   1. Characters & Avatars (12 presets + Nene mascot in multiple emotional states: idle, think, celebrate, gentle puzzled).

@@ -1,4 +1,4 @@
-# Phase 3.5 — Asset Review, Manifest, and Coverage Gate
+# Phase 3.5 — Per-Screen Asset Review and Final Coverage
 
 ## Read first
 
@@ -7,11 +7,13 @@
 - `docs/art-bible.md`, `docs/ui-mockups/README.md`, `.agents/skills/chibi-art-director/SKILL.md`, `.agents/skills/create-game-assets/SKILL.md`, and relevant Phaser sprite/animation/loader skills.
 - Approved [`03-mockup-generation-prompts.md`](03-mockup-generation-prompts.md) outputs/manifest, [`02-client-ui-animation.md`](02-client-ui-animation.md), and [`04-asset-generation-prompts.md`](04-asset-generation-prompts.md); the latter is the canonical source for actual generation prompts.
 
+Apply [shared workflow](../shared-asset-screen-workflow.md). This review runs per screen/view after 03.4, before that screen’s 03.6 code, then repeats. Global coverage belongs to phase completion.
+
 ## Asset review rules
 
 1. Create an asset-to-region/screen/animation matrix before generation. Every new screen, state, region landmark, boss action, or mechanic motion must map to an asset, existing approved asset, or explicit Phaser component animation.
 2. Phase 1 must already contain individual landmarks for all six regions. Phase 1 forest is colored/active; the five future regions are gray/locked through a runtime grayscale/tint/lock treatment. In Phase 3, reuse these identities and replace/overlay the locked treatment with reviewed active palettes/props. Never crop landmarks from a full map mockup.
-3. Confirm five distinct regional environment packs exist for Village, River, Shape City, Measurement Mountain, and Time Castle. Each must have layered, reusable backgrounds (far scenery, midground, foreground frame/foliage) so actors, paths, UI, and particles remain separate. Forest assets are reused unless a documented defect/change is approved.
+3. For the current consumer, confirm the required regional environment assets exist; at phase completion confirm all five distinct packs exist for Village, River, Shape City, Measurement Mountain, and Time Castle. Each must have layered, reusable backgrounds (far scenery, midground, foreground frame/foliage) so actors, paths, UI, and particles remain separate. Forest assets are reused unless a documented defect/change is approved.
 4. Generate region props as independent assets: addition village props; subtraction river/bridges; plane/solid shape families and sockets; comparison/measurement objects and non-standard handspan units; analog clock hands/faces and weekday/calendar props. Generate only props justified by the 64-row blueprint/mocks.
 5. Reuse existing actor models and animation identities. Generate region-specific boss models/poses if the boss character changes; generate asset poses for all 12 selectable avatars only for new animation states that are actually needed. Keep actor appearance consistent.
 6. Each of six boss reviews needs a unique regional context and obstacle-cleared/reward asset states. Reuse the `03G` boss scene if screen inventory approves, but do not reuse one flattened generic boss image for every region.
@@ -20,13 +22,20 @@
 9. For every asset, save original generation prompt, actual reference image paths and their roles, tool/model, output dimensions, alpha status, palette/identity notes, anchors/pivots, responsive consumers, animation keys/frames, screen and level consumers, revision and approval state in a prompt sidecar/manifest. Preserve prior approved asset versions.
 10. For mobile, generate a separate asset variant only when the approved portrait/landscape layout requires materially different composition or safe framing. Keep same identity/anchor/palette and record why one shared asset cannot serve both orientations.
 
-## Deliverables and gate
+## Per-screen gate → code/run/Founder QA
+
+- Resolve the current screen’s canonical ID/path/revision, actors/actions, background/props/UI/FX and animation/responsive mappings. Reuse inherited `00C` loader and approved shared families; do not generate a new avatar frame/background because its mockup differs.
+- Review missing/generated additions against family siblings: alpha, camera/scale/anchors/baseline/frame timing, identity/palette, mobile readability and actual component bounds.
+- Art acceptance for the current screen permits its 03.6 implementation while future assets stay planned. Run checks/dev server and provide URL/entry for Founder manual test (no autonomous browser testing without explicit permission). Fix/accept the current screen before advancing.
+- Missing assets for this screen require 03.4 prompt/mapping fixes and repeat review; no mockup crops or placeholders. Shared asset revisions must recheck all affected implemented consumers.
+
+## Phase completion deliverables and gate
 
 - Phase 3 `asset-manifest.json` mapping every screen/region/level mechanic and animation to new or reused assets.
 - Five region art packs plus all confirmed mechanic/boss/feedback additions, with individual prompts and provenance.
 - Active and locked map variants/states for all six regions; demonstrated reuse of Phase 1 landmark identity.
 - Preview sheets/atlases and alpha/anchor/frame review for every generated animated asset.
 - Coverage report: all 64 level rows refer to reviewed asset IDs or declared shared assets; every storyboard motion has valid art or an explicit component animation plan.
-- Founder review of the complete asset set before Phase 3.6 implementation.
+- Full asset coverage and per-screen Founder manual QA records before declaring Phase 3 complete; not before the first 03.6 screen implementation.
 
-Do not start implementation or substitute mockup crops/placeholders while required assets are missing. If an asset is absent, revise its prompt in `04-asset-generation-prompts.md` and its animation mapping in `02-client-ui-animation.md`, generate it, and repeat this review gate.
+Do not implement a screen using missing/unreviewed required assets or substitute mockup crops/placeholders. Assets needed only by later screens do not block the current one. If an asset is absent, revise its prompt in `04-asset-generation-prompts.md` and its animation mapping in `02-client-ui-animation.md`, generate it, and repeat this review gate.

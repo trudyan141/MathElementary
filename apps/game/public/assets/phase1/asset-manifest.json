@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "version": "1.0.0",
+  "phase": "phase1",
+  "updatedAt": "2026-09-30",
+  "screens": {
+    "00A": {
+      "screenId": "00A",
+      "name": "Home Landing",
+      "backgroundFamily": "home_landing_forest",
+      "assets": {
+        "sky": {
+          "assetId": "00A_sky",
+          "path": "assets/phase1/backgrounds/00A/sky.png",
+          "status": "art-approved",
+          "dimensions": "1920x1080"
+        },
+        "clouds": {
+          "assetId": "00A_clouds",
+          "path": "assets/phase1/backgrounds/00A/clouds.png",
+          "status": "art-approved",
+          "dimensions": "1376x768"
+        },
+        "far_hills": {
+          "assetId": "00A_far_hills",
+          "path": "assets/phase1/backgrounds/00A/far-hills.png",
+          "status": "art-approved",
+          "dimensions": "1376x768"
+        },
+        "mid_trees": {
+          "assetId": "00A_mid_trees",
+          "path": "assets/phase1/backgrounds/00A/mid-trees.png",
+          "status": "art-approved",
+          "dimensions": "1376x768"
+        },
+        "ground": {
+          "assetId": "00A_ground",
+          "path": "assets/phase1/backgrounds/00A/ground.png",
+          "status": "art-approved",
+          "dimensions": "1376x768"
+        }
+      },
+      "reusedSharedAssets": [
+        "nene_idle",
+        "nene_wave",
+        "wooden_sign",
+        "cta_play_plate",
+        "cta_parent_plate",
+        "leaf_particle",
+        "nene_blink"
+      ]
+    },
+    "00C": {
+      "screenId": "00C",
+      "name": "Initial Loading",
+      "backgroundFamily": "forest_clearing",
+      "reusedSharedAssets": [
+        "loading_forest_clearing",
+        "loading_wood_track",
+        "loading_mint_fill",
+        "nene_idle",
+        "nene_wave",
+        "wooden_sign",
+        "leaf_particle",
+        "cta_play_plate",
+        "nene_blink"
+      ],
+      "status": "implemented-awaiting-Founder-QA",
+      "runtimeAcceptance": "Founder QA pending",
+      "newFamilyReason": "Interior sunny clearing camera required by loading reference; landing uses distant hills/fruit-tree camera. Existing canonical Nene/sign/track/leaf reused; no duplicate actors or UI textures.",
+      "reviewEntry": "http://localhost:5174/?preview=loading",
+      "runtimeEntry": "http://localhost:5174/",
+      "checks": {
+        "typecheck": "pass",
+        "build": "pass",
+        "headlessLifecycleFixture": "pass; Phaser stub, no browser rendering test",
+        "manualViewportQA": "pending"
+      }
+    }
+  }
+}

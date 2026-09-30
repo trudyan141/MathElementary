@@ -1,11 +1,22 @@
 ---
 name: create-game-assets
-description: Production pipeline for planning, prompting, slicing, and validating 2D game art assets for AI game development agents.
+description: Plan canonical reusable 2D game asset families, generate and validate missing assets, and deliver Phase 1/3 art with screen-by-screen implementation. Mockups are style/layout references, never sprite sources.
 ---
 
 # 2D Game Asset Production Pipeline (Adapted from gamedev-skills)
 
 This skill governs the systematic generation and delivery of 2D game assets, bridging AI image generation with game engine runtime requirements.
+
+## Phase 1/3 shared family and delivery contract
+
+Read [shared-asset-screen-workflow.md](../../../docs/phases/shared-asset-screen-workflow.md) for registry fields, paths, gates and initial loading `00C`.
+
+- Inventory the whole phase's screens/states, actors, backgrounds, UI, props, animation and viewports before the first asset job; plan coverage without generating every file upfront.
+- UI mockups may disagree. Use them only for style/layout/material/mood. Art Bible, identity specs and approved canonical model/family assets govern runtime identity, proportions, anchors and state naming. Generate fresh independent raster art; never crop/trace/extract mockup pixels.
+- Search shared/Phase 1 manifests before generating. Reuse canonical avatar frames, controls, actors/actions, rewards/tokens/props and backgrounds in the same setting/camera across screens and Phase 3. Same style alone does not mean same background. Record why a new family or responsive variant is necessary.
+- Backgrounds may be generated anew rather than matching a mockup exactly; keep approved setting/layout intent and separate actors, UI and dynamic data. Extend existing animation families from approved models, with stable frame size, baseline, camera/pivot and timing.
+- Generate only gaps for the current screen/view, review its assets, implement that screen, run checks/dev server, then provide the Founder a reviewable URL/entry. Founder manually tests; no autonomous browser/Chrome or browser subagent without explicit permission (AGENTS Rule 8). Fix and accept the current screen before advancing. Global coverage is the phase completion gate.
+- Store cross-screen/cross-phase assets once under `apps/game/public/assets/shared/` with prompt sidecars and the canonical manifest; phase manifests reference IDs/paths/versions. Preserve approved revisions and verify affected consumers when a shared family changes.
 
 ## 1. Asset Isolation Protocol
 
