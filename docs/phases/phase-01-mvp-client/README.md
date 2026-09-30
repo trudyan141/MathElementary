@@ -38,3 +38,9 @@ Follow [shared-asset-screen-workflow.md](../shared-asset-screen-workflow.md). Pl
   - **Dev Server URL:** Đang chạy tại `http://localhost:5174/` sẵn sàng cho Founder Manual QA (tuân thủ nghiêm ngặt Rule 8: không tự động mở trình duyệt).
   - **Trạng thái:** `00A & 00C accepted` (Founder xác nhận hai trang đầu ổn và yêu cầu tiếp tục toàn Phase 1).
 - **Next allowed work:** Founder đã duyệt 00A/00C ngày 30/09/2026. Tiếp tục triển khai **00B Google Auth 1-chạm** (`00B_google_auth.png`) và **01 Chọn Nhân Vật** (`01_character_select.png`) theo đúng dependency graph.
+
+## Region Level Path — 01/10/2026
+
+Founder yêu cầu review/sửa plan và thực hiện tương tác node/actor. Xem [plan đã chỉnh, asset audit và giới hạn gameplay](02-region-path-interaction-plan.md). Grounding, token hop, node access/focus, tap-vuốt, resize/back/shutdown và reduced-motion đã triển khai. Kiểm tra hành vi qua `node scripts/check-region-path.cjs`; manual review tại `http://localhost:5174/?scene=02_path`. Trạng thái: `implemented-awaiting-Founder-QA`. Các scene gameplay và bộ pose 12 hero vẫn chưa hoàn tất; không xem node selection là chơi xong hoặc là progress unlock.
+
+**Kiểm chứng Region Path 01/10/2026:** TypeScript, production build, 10/10 seed validation và headless interaction checks PASS; HTTP dev entry trả 200. Chưa chạy browser/visual QA tự động.

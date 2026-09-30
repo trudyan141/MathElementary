@@ -45,6 +45,14 @@
           "anchor": {
             "x": 0.5,
             "y": 0.9
+          },
+          "consumerAnchors": {
+            "02/region-level-path": {
+              "pixelX": 486,
+              "pixelY": 918,
+              "visibleHeightPx": 806,
+              "review": "Original PNG alpha bounds reviewed 01/10/2026; foot pivot for path grounding only, other consumers preserved."
+            }
           }
         },
         "nene_wave": {
@@ -397,6 +405,14 @@
           "anchor": {
             "x": 0.5,
             "y": 0.9
+          },
+          "consumerAnchors": {
+            "02/region-level-path": {
+              "pixelX": 102,
+              "pixelY": 309,
+              "visibleHeightPx": 310,
+              "review": "Original PNG alpha bounds reviewed 01/10/2026; foot pivot for path grounding only, other consumers preserved."
+            }
           }
         },
         "chibi_miu_cat": {
@@ -408,6 +424,14 @@
           "anchor": {
             "x": 0.5,
             "y": 0.9
+          },
+          "consumerAnchors": {
+            "02/region-level-path": {
+              "pixelX": 96,
+              "pixelY": 310,
+              "visibleHeightPx": 311,
+              "review": "Original PNG alpha bounds reviewed 01/10/2026; foot pivot for path grounding only, other consumers preserved."
+            }
           }
         },
         "chibi_dino": {
@@ -419,6 +443,14 @@
           "anchor": {
             "x": 0.5,
             "y": 0.9
+          },
+          "consumerAnchors": {
+            "02/region-level-path": {
+              "pixelX": 92,
+              "pixelY": 310,
+              "visibleHeightPx": 311,
+              "review": "Original PNG alpha bounds reviewed 01/10/2026; foot pivot for path grounding only, other consumers preserved."
+            }
           }
         }
       }

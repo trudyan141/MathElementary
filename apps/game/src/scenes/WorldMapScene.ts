@@ -17,6 +17,7 @@
 import Phaser from 'phaser';
 import { gameApi } from '../services/api';
 import { soundService } from '../services/audio';
+import { FOREST_CATALOG, layoutPath, levelAccess, resolveFocus, pathWidth, scrollForNode, hopPoint, blueprintForLevel, type LevelStepData, type LevelAccess } from '../models/regionPath';
 
 interface RegionData {
   id: string;
@@ -30,19 +31,21 @@ interface RegionData {
   hintLockedVi?: string;
 }
 
-interface LevelStepData {
-  levelId: string;
-  order: number;
-  nameVi: string;
-  x: number;
-  y: number;
-  isBoss: boolean;
+interface LevelNodeView {
+  container: Phaser.GameObjects.Container;
+  stepDisc: Phaser.GameObjects.Image;
+  numberText: Phaser.GameObjects.Text;
+  glow: Phaser.GameObjects.Image;
+  badge: Phaser.GameObjects.Image;
+  lock: Phaser.GameObjects.Image;
+  hit: Phaser.GameObjects.Zone;
+  access: LevelAccess;
 }
 
 export class WorldMapScene extends Phaser.Scene {
   // State
   private currentView: 'world-overview' | 'region-level-path' = 'world-overview';
-  private chosenAvatarKey: string = 'chibi_bo_superman';
+  private chosenAvatarKey: string = '';
   private childNickname: string = 'Bé Yêu';
   private totalStars: number = 0;
   private totalAcorns: number = 0;
@@ -71,8 +74,6 @@ export class WorldMapScene extends Phaser.Scene {
   private minScrollX: number = 0;
   private maxScrollX: number = 0;
   private isDraggingPath: boolean = false;
-  private dragStartX: number = 0;
-  private pathStartX: number = 0;
 
   // Top HUD Components
   private topBarContainer!: Phaser.GameObjects.Container;
@@ -84,19 +85,19 @@ export class WorldMapScene extends Phaser.Scene {
   // Danh sách Text cần cập nhật khi Font nạp xong
   private gameTexts: Phaser.GameObjects.Text[] = [];
 
-  // 10 Trạm chơi Rừng Số Học
-  private readonly forestLevels: LevelStepData[] = [
-    { levelId: 'nf_001', order: 1, nameVi: 'Đếm Táo Ngọt', x: 260, y: 780, isBoss: false },
-    { levelId: 'nf_002', order: 2, nameVi: 'Thu Hoạch Sồi', x: 500, y: 700, isBoss: false },
-    { levelId: 'nf_003', order: 3, nameVi: 'Vườn Hình Phẳng', x: 760, y: 790, isBoss: false },
-    { levelId: 'nf_004', order: 4, nameVi: 'Bên Nào Nhiều?', x: 1020, y: 680, isBoss: false },
-    { levelId: 'nf_005', order: 5, nameVi: 'Gộp Quả Vào Giỏ', x: 1280, y: 590, isBoss: false },
-    { levelId: 'nf_006', order: 6, nameVi: 'Chia Cà Rốt', x: 1540, y: 670, isBoss: false },
-    { levelId: 'nf_007', order: 7, nameVi: 'Cán Cân Bập Bênh', x: 1800, y: 570, isBoss: false },
-    { levelId: 'nf_008', order: 8, nameVi: 'Bước Nhảy Đá Sỏi', x: 2060, y: 660, isBoss: false },
-    { levelId: 'nf_009', order: 9, nameVi: 'Giúp Bác Gấu Nâu', x: 2320, y: 560, isBoss: false },
-    { levelId: 'nf_010', order: 10, nameVi: 'Thử Thách Thần Rừng', x: 2600, y: 490, isBoss: true }
-  ];
+  private forestLevels: LevelStepData[] = [];
+  private levelNodes = new Map<string, LevelNodeView>();
+  private pathActors!: Phaser.GameObjects.Container;
+  private pathShadow!: Phaser.GameObjects.Graphics;
+  private heroBody!: Phaser.GameObjects.Container;
+  private neneBody!: Phaser.GameObjects.Container;
+  private isMovingHero = false;
+  private fastTrack = false;
+  private reducedMotion = false;
+  private pathWidth = 0;
+  private gesture?: { id: number; x: number; y: number; scroll: number; dragged: boolean; levelId?: string };
+  private motionEpoch = 0;
+  private pathNotice!: Phaser.GameObjects.Text;
 
   // 6 Hòn Đảo Vùng Đất Đại lục Lớp 1 (Kích thước chuẩn không bị cắt clip)
   private readonly worldRegions: RegionData[] = [
@@ -257,10 +258,23 @@ export class WorldMapScene extends Phaser.Scene {
 
   create(): void {
     const { width } = this.scale;
+    this.currentView = 'world-overview';
+    this.isMovingHero = false;
+    this.gesture = undefined;
+    this.gameTexts = [];
+    this.regionGroups = [];
+    this.levelNodes.clear();
+    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.forestLevels = layoutPath(FOREST_CATALOG, this.scale.height);
 
     // 1. Đồng bộ thông tin nhân vật từ hồ sơ bé (Character Continuity Guarantee)
     const profile = gameApi.getProfile();
-    this.chosenAvatarKey = profile.chosenAvatarId || 'chibi_bo_superman';
+    this.chosenAvatarKey = profile.chosenAvatarId;
+    if (!this.chosenAvatarKey || !this.textures.exists(this.chosenAvatarKey)) {
+      this.scene.start('CharacterSelectScene');
+      return;
+    }
+    this.fastTrack = profile.isFastTrackEnabled;
     this.childNickname = profile.nickname || 'Bé Bo';
     this.totalStars = profile.totalStars || 0;
     this.totalAcorns = profile.totalAcorns || 0;
@@ -319,6 +333,7 @@ export class WorldMapScene extends Phaser.Scene {
 
     // Lắng nghe co giãn cửa sổ
     this.scale.on('resize', this.handleResize, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdown, this);
 
     // Giọng đọc lời chào dịu êm của Sóc Nene
     this.time.delayedCall(600, () => {
@@ -701,202 +716,265 @@ export class WorldMapScene extends Phaser.Scene {
   // ===========================================================================
   private createForestPathView(): void {
     const { width, height } = this.scale;
-    const totalPathWidth = 2880;
-
-    // Nền phong cảnh con đường rừng trải dài 2880px
+    this.pathWidth = pathWidth(this.forestLevels);
     this.pathBg = this.add.image(0, height / 2, '02_forest_path_panoramic_bg')
-      .setOrigin(0, 0.5)
-      .setDisplaySize(totalPathWidth, height);
+      .setOrigin(0, .5).setDisplaySize(this.pathWidth, height);
     this.pathContainer.add(this.pathBg);
-
-    // Vẽ đường nét đứt kết nối giữa các trạm chơi
-    const pathGraphics = this.add.graphics();
-    pathGraphics.lineStyle(8, 0xE0A96D, 0.7);
-
-    for (let i = 0; i < this.forestLevels.length - 1; i++) {
-      const p1 = this.forestLevels[i];
-      const p2 = this.forestLevels[i + 1];
-      pathGraphics.strokeLineShape(new Phaser.Geom.Line(p1.x, p1.y, p2.x, p2.y));
-    }
-    this.pathContainer.add(pathGraphics);
-
-    // Tìm trạm hiện tại của bé
-    const currentStep = this.forestLevels.find(s => s.levelId === this.currentLevelId) || this.forestLevels[0];
-
-    // Tạo 10 Trạm chơi
-    this.forestLevels.forEach((level) => {
-      this.createLevelNode(level, level.levelId === currentStep.levelId);
+    const trail = this.add.graphics().lineStyle(8, 0xE0A96D, .7);
+    this.forestLevels.slice(1).forEach((level, index) => {
+      const previous = this.forestLevels[index];
+      trail.strokeLineShape(new Phaser.Geom.Line(previous.x, previous.y, level.x, level.y));
     });
+    this.pathContainer.add(trail);
+    const saved = this.registry.get('number-forest-path-focus') as { levelId: string; scrollX: number } | undefined;
+    const step = resolveFocus(this.forestLevels, saved?.levelId || this.currentLevelId, this.completedLevels, this.fastTrack)!;
+    this.currentLevelId = step.levelId;
+    this.forestLevels.forEach(level => this.createLevelNode(level));
 
-    // Nhân vật của bé và Sóc Nene đứng ở Trạm Hiện Tại
-    this.pathHero = this.add.image(currentStep.x - 30, currentStep.y - 40, this.chosenAvatarKey)
-      .setDisplaySize(110, 150)
-      .setOrigin(0.5, 0.9)
-      .setDepth(15);
-
-    this.pathNene = this.add.image(currentStep.x + 35, currentStep.y - 30, 'nene_idle')
-      .setDisplaySize(70, 70)
-      .setOrigin(0.5, 0.9)
-      .setDepth(15);
-
-    this.pathContainer.add([this.pathHero, this.pathNene]);
-
-    // Nhún nhảy vui nhộn ở trạm hiện tại
-    this.tweens.add({
-      targets: [this.pathHero, this.pathNene],
-      y: '-=12',
-      duration: 900,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut'
-    });
-
-    // Thiết lập cơ chế Cuộn Ngang (Horizontal Drag / Touch Scroll)
-    this.setupPathScroll(width, totalPathWidth, currentStep.x);
+    // Foot coordinates use the visible artwork, not the bottom of its transparent canvas.
+    this.pathActors = this.add.container(step.x, step.y + 14);
+    const shadow = this.add.graphics().fillStyle(0x5C3D2E, .18);
+    this.pathShadow = shadow;
+    shadow.fillEllipse(-16, 0, 45, 13).fillEllipse(31, 0, 27, 9);
+    this.heroBody = this.add.container(-16, 0);
+    this.neneBody = this.add.container(31, 0);
+    this.pathHero = this.addFootAnchoredActor(this.chosenAvatarKey, 130);
+    this.pathNene = this.addFootAnchoredActor('nene_idle', 58);
+    this.heroBody.add(this.pathHero); this.neneBody.add(this.pathNene);
+    this.pathActors.add([shadow, this.heroBody, this.neneBody]);
+    this.pathContainer.add(this.pathActors);
+    this.startPathIdle();
+    this.setupPathScroll(width, this.pathWidth, step.x, saved?.scrollX);
+    this.pathNotice = this.add.text(width / 2, height - 46, '', {
+      fontFamily: "'Baloo 2', 'Fredoka', sans-serif", fontSize: '25px', color: '#FFF8EE',
+      stroke: '#5C3D2E', strokeThickness: 5, padding: { top: 8, bottom: 8 }, align: 'center'
+    }).setOrigin(.5).setVisible(false);
+    this.hudContainer.add(this.pathNotice);
   }
 
-  /**
-   * Tạo Đĩa Gỗ Dậm Bước Cho Từng Trạm Chơi
-   */
-  private createLevelNode(level: LevelStepData, isCurrent: boolean): void {
-    const nodeCont = this.add.container(level.x, level.y).setDepth(10);
+  private addFootAnchoredActor(key: string, visibleHeight: number): Phaser.GameObjects.Image {
+    const anchors: Record<string, { x: number; y: number; height: number }> = {
+      chibi_bo_superman: { x: 102, y: 309, height: 310 },
+      chibi_miu_cat: { x: 96, y: 310, height: 311 },
+      chibi_dino: { x: 92, y: 310, height: 311 },
+      nene_idle: { x: 486, y: 918, height: 806 }
+    };
+    const sprite = this.add.image(0, 0, key);
+    const anchor = anchors[key];
+    if (anchor) sprite.setOrigin(anchor.x / sprite.width, anchor.y / sprite.height).setScale(visibleHeight / anchor.height);
+    else sprite.setOrigin(.5, 1).setScale(visibleHeight / sprite.height);
+    return sprite;
+  }
 
-    // Hào quang vàng xoay tròn cho trạm hiện tại
-    if (isCurrent) {
-      const softGlow = this.add.image(0, 0, 'chibi_soft_glow')
-        .setDisplaySize(180, 180)
-        .setAlpha(0.7);
+  private startPathIdle(): void {
+    this.tweens.killTweensOf([this.heroBody, this.neneBody]);
+    this.heroBody.setScale(1); this.neneBody.setScale(1);
+    if (this.reducedMotion || this.currentView !== 'region-level-path') return;
+    // Breathe at the foot pivot; never bob the feet off their platform.
+    this.tweens.add({ targets: [this.heroBody, this.neneBody], scaleY: 1.015, duration: 1500,
+      yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  }
 
-      this.tweens.add({
-        targets: softGlow,
-        scale: 1.15,
-        alpha: 0.9,
-        duration: 2000,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.easeInOut'
-      });
-      nodeCont.add(softGlow);
-    }
-
-    // Đĩa đá dậm bước Chibi
-    const stepDisc = this.add.image(0, 0, 'path_step_node')
-      .setDisplaySize(115, 115)
-      .setInteractive({ useHandCursor: true });
-
-    // Số thứ tự màn chơi nổi khối (1..10)
-    const numberText = this.add.text(0, -2, level.order.toString(), {
-      fontFamily: "'Baloo 2', 'Fredoka', cursive, sans-serif",
-      fontSize: '40px',
-      fontStyle: '800',
-      color: isCurrent ? '#FFD54F' : '#FFFFFF',
-      stroke: '#5C3D2E',
-      strokeThickness: 6,
-      align: 'center'
-    }).setOrigin(0.5);
-    this.gameTexts.push(numberText);
-
-    // Cắm cờ Boss ở trạm số 10
-    if (level.isBoss) {
-      const bossFlag = this.add.image(38, -48, 'boss_flag_marker')
-        .setDisplaySize(68, 88);
-      nodeCont.add(bossFlag);
-
-      this.tweens.add({
-        targets: bossFlag,
-        angle: { from: -3, to: 3 },
-        duration: 1600,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.easeInOut'
-      });
-    }
-
-    // Bảng tên trạm chơi nhỏ bên dưới
-    const nameTag = this.add.image(0, 68, 'wooden_sign').setDisplaySize(145, 38);
-    const labelText = this.add.text(0, 67, level.nameVi, {
-      fontFamily: "'Baloo 2', 'Fredoka', cursive, sans-serif",
-      fontSize: '14px',
-      fontStyle: '700',
-      color: '#FFFFFF',
-      stroke: '#5C3D2E',
-      strokeThickness: 4,
-      align: 'center'
-    }).setOrigin(0.5);
-    this.gameTexts.push(labelText);
-
-    nodeCont.add([stepDisc, numberText, nameTag, labelText]);
-    this.pathContainer.add(nodeCont);
-
-    // Tương tác hover & click
-    stepDisc.on('pointerover', () => {
-      this.tweens.add({ targets: nodeCont, scale: 1.1, duration: 150, ease: 'Back.easeOut' });
+  private createLevelNode(level: LevelStepData): void {
+    const container = this.add.container(level.x, level.y);
+    const glow = this.add.image(0, 0, 'chibi_soft_glow').setDisplaySize(148, 148).setAlpha(.22);
+    const disc = this.add.image(0, 0, 'path_step_node').setDisplaySize(115, 115);
+    const numberText = this.add.text(0, 38, String(level.order), {
+      fontFamily: "'Baloo 2', 'Fredoka', sans-serif", fontSize: '28px', fontStyle: '800',
+      color: '#FFFFFF', stroke: '#5C3D2E', strokeThickness: 4,
+      padding: { top: 3, bottom: 3 }
+    }).setOrigin(.5);
+    const plate = this.add.image(0, 80, 'wooden_sign').setDisplaySize(188, 46);
+    const label = this.add.text(0, 80, level.nameVi, {
+      fontFamily: "'Baloo 2', 'Fredoka', sans-serif", fontSize: '17px', color: '#FFF8EE',
+      stroke: '#5C3D2E', strokeThickness: 3, align: 'center', wordWrap: { width: 174 },
+      padding: { top: 4, bottom: 4 }
+    }).setOrigin(.5);
+    const badge = this.add.image(53, 64, 'icon_star').setDisplaySize(22, 22);
+    const lock = this.add.image(30, 5, 'wooden_lock_small').setDisplaySize(40, 40);
+    const hit = this.add.zone(0, 14, 170, 170).setData('pathLevelId', level.levelId);
+    container.add([glow, disc, numberText, plate, label, badge, lock, hit]);
+    if (level.isBoss) container.add(this.add.image(64, -47, 'boss_flag_marker').setDisplaySize(58, 75));
+    this.gameTexts.push(numberText, label);
+    this.levelNodes.set(level.levelId, { container, stepDisc: disc, numberText, glow, badge, lock, hit,
+      access: levelAccess(this.forestLevels, level.levelId, this.completedLevels, this.fastTrack) });
+    this.pathContainer.add(container);
+    this.updateNodeState(level.levelId);
+    hit.on('pointerover', () => {
+      const node = this.levelNodes.get(level.levelId)!;
+      if (node.access === 'locked' || this.isMovingHero || this.gesture?.dragged || this.reducedMotion) return;
+      this.tweens.killTweensOf(container);
+      this.tweens.add({ targets: container, scale: 1.035, duration: 140, ease: 'Sine.easeOut' });
     });
-    stepDisc.on('pointerout', () => {
-      this.tweens.add({ targets: nodeCont, scale: 1.0, duration: 150, ease: 'Sine.easeOut' });
+    hit.on('pointerout', () => {
+      this.tweens.killTweensOf(container); container.setScale(1);
     });
+  }
 
-    stepDisc.on('pointerdown', () => {
-      soundService.playPop();
+  private updateNodeState(levelId: string): void {
+    const node = this.levelNodes.get(levelId);
+    if (!node) return;
+    const current = levelId === this.currentLevelId && node.access !== 'locked';
+    node.glow.setVisible(current);
+    node.badge.setVisible(node.access === 'completed');
+    node.lock.setVisible(node.access === 'locked');
+    node.stepDisc.setTint(node.access === 'locked' ? 0xB6ADA3 : 0xffffff).setAlpha(node.access === 'locked' ? .75 : 1);
+    node.numberText.setColor(current ? '#FFE49E' : '#FFF8EE');
+    // Locked stations are inert: no hover, click, shaking or misleading button states.
+    if (node.access === 'locked') node.hit.disableInteractive();
+    else node.hit.setInteractive({ useHandCursor: true });
+    node.container.setScale(1);
+  }
 
-      if (isCurrent) {
-        this.tweens.add({
-          targets: this.pathHero,
-          y: '-=40',
-          scaleY: 1.15,
-          scaleX: 0.9,
-          duration: 200,
-          yoyo: true,
-          ease: 'Back.easeOut',
+  private setupPathScroll(screenWidth: number, contentWidth: number, focusX: number, savedScroll?: number): void {
+    this.maxScrollX = 0; this.minScrollX = Math.min(0, screenWidth - contentWidth);
+    this.pathScrollX = savedScroll === undefined ? scrollForNode(focusX, screenWidth, contentWidth)
+      : Phaser.Math.Clamp(savedScroll, this.minScrollX, this.maxScrollX);
+    this.pathContainer.setX(this.pathScrollX);
+    this.input.on('pointerdown', this.onPathPointerDown, this);
+    this.input.on('pointermove', this.onPathPointerMove, this);
+    this.input.on('pointerup', this.onPathPointerUp, this);
+    this.input.on('pointerupoutside', this.onPathPointerOutside, this);
+    window.addEventListener('blur', this.onPathBlur);
+  }
+
+  private gestureDistance(pointer: Phaser.Input.Pointer): number {
+    return this.gesture ? Math.hypot(pointer.x - this.gesture.x, pointer.y - this.gesture.y) : 0;
+  }
+  private dragThreshold(): number { return 10 * this.scale.width / (this.scale.displaySize.width || this.scale.width); }
+  private onPathPointerDown(pointer: Phaser.Input.Pointer, objects: Phaser.GameObjects.GameObject[]): void {
+    if (this.currentView !== 'region-level-path' || this.isMovingHero || this.gesture || pointer.y < 185) return;
+    this.tweens.killTweensOf(this.pathContainer);
+    this.gesture = { id: pointer.id, x: pointer.x, y: pointer.y, scroll: this.pathContainer.x, dragged: false,
+      levelId: objects.find(object => object.getData('pathLevelId'))?.getData('pathLevelId') };
+  }
+  private onPathPointerMove(pointer: Phaser.Input.Pointer): void {
+    if (!this.gesture || pointer.id !== this.gesture.id || !pointer.isDown) return;
+    if (this.gestureDistance(pointer) >= this.dragThreshold()) this.gesture.dragged = true;
+    if (!this.gesture.dragged) return;
+    this.isDraggingPath = true;
+    this.pathScrollX = Phaser.Math.Clamp(this.gesture.scroll + pointer.x - this.gesture.x, this.minScrollX, this.maxScrollX);
+    this.pathContainer.setX(this.pathScrollX);
+  }
+  private onPathPointerUp(pointer: Phaser.Input.Pointer, objects: Phaser.GameObjects.GameObject[]): void {
+    if (!this.gesture || pointer.id !== this.gesture.id) return;
+    const gesture = this.gesture;
+    const dragged = gesture.dragged || this.gestureDistance(pointer) >= this.dragThreshold();
+    this.gesture = undefined; this.isDraggingPath = false;
+    this.savePathFocus();
+    const releasedLevel = objects.find(object => object.getData('pathLevelId'))?.getData('pathLevelId');
+    if (!dragged && gesture.levelId && gesture.levelId === releasedLevel) {
+      const target = this.forestLevels.find(level => level.levelId === gesture.levelId);
+      if (target) this.moveHeroToNode(target);
+    }
+  }
+  private onPathPointerOutside(pointer: Phaser.Input.Pointer): void {
+    if (pointer.id === this.gesture?.id) this.onPathBlur();
+  }
+  private onPathBlur = (): void => { this.gesture = undefined; this.isDraggingPath = false; this.savePathFocus(); };
+
+  private moveHeroToNode(target: LevelStepData): void {
+    const node = this.levelNodes.get(target.levelId);
+    if (this.isMovingHero || !node || node.access === 'locked' || this.currentView !== 'region-level-path') return;
+    this.isMovingHero = true;
+    const epoch = ++this.motionEpoch;
+    this.pathNotice.setVisible(false);
+    this.tweens.killTweensOf([this.heroBody, this.neneBody, this.pathActors, this.pathContainer]);
+    this.levelNodes.forEach(view => { this.tweens.killTweensOf(view.container); view.container.setScale(1); });
+    this.heroBody.setScale(1); this.neneBody.setScale(1);
+    const start = { x: this.pathActors.x, y: this.pathActors.y };
+    const end = { x: target.x, y: target.y + 14 };
+    const direction = end.x - start.x;
+    // Nene's asymmetric tail must remain on its canonical side; no full-body somersault.
+    if (direction) this.pathHero.setFlipX(direction < 0);
+    const finish = () => {
+      if (epoch !== this.motionEpoch || this.currentView !== 'region-level-path') return;
+      this.pathActors.setPosition(end.x, end.y);
+      this.pathShadow.setY(0).setAlpha(1);
+      this.heroBody.setScale(1); this.neneBody.setScale(1);
+      const old = this.currentLevelId; this.currentLevelId = target.levelId;
+      this.updateNodeState(old); this.updateNodeState(target.levelId);
+      this.isMovingHero = false; this.savePathFocus(); this.startPathIdle();
+      soundService.speakPrompt(`Chúng mình cùng khám phá ${target.nameVi} nhé!`);
+      this.openLevel(target);
+    };
+    if (this.reducedMotion) {
+      this.pathScrollX = scrollForNode(target.x, this.scale.width, this.pathWidth);
+      this.pathContainer.setX(this.pathScrollX); finish(); return;
+    }
+    soundService.playPop();
+    const duration = Phaser.Math.Clamp(Math.hypot(direction, end.y - start.y) * .65, 350, 550);
+    this.tweens.add({ targets: [this.heroBody, this.neneBody], scaleX: 1.06, scaleY: .94, duration: 80,
+      onComplete: () => {
+        if (epoch !== this.motionEpoch) return;
+        this.heroBody.setScale(1); this.neneBody.setScale(1);
+        const progress = { t: 0 };
+        this.pathHopTween = this.tweens.add({ targets: progress, t: 1, duration, ease: 'Linear',
+          onUpdate: () => {
+            const point = hopPoint(start, end, progress.t, 42);
+            this.pathActors.setPosition(point.x, point.y);
+            this.pathShadow.setY(4 * 42 * progress.t * (1 - progress.t)).setAlpha(1 - .4 * Math.sin(Math.PI * progress.t));
+          },
           onComplete: () => {
-            soundService.speakPrompt(`Bắt đầu bài chơi ${level.nameVi}!`);
-            gameApi.updateProfile({ currentLevel: level.levelId });
+            if (epoch !== this.motionEpoch) return;
+            this.pathActors.setPosition(end.x, end.y);
+            this.tweens.add({ targets: [this.heroBody, this.neneBody], scaleX: 1.05, scaleY: .95,
+              duration: 75, yoyo: true, onComplete: finish });
+            this.showLandingSparkles(target);
           }
         });
-      } else {
-        soundService.speakPrompt(`Đây là bài chơi ${level.nameVi}!`);
+        this.smoothPanToNode(target.x, duration + 150);
       }
     });
   }
-
-  /**
-   * Thiết lập cơ chế Cuộn Ngang (Horizontal Scroll)
-   */
-  private setupPathScroll(screenWidth: number, totalPathWidth: number, focusX: number): void {
-    this.maxScrollX = 0;
-    this.minScrollX = Math.min(0, screenWidth - totalPathWidth);
-
-    const initialTargetX = Math.max(this.minScrollX, Math.min(this.maxScrollX, screenWidth / 2 - focusX));
-    this.pathContainer.setX(initialTargetX);
-    this.pathScrollX = initialTargetX;
-
-    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      if (this.currentView !== 'region-level-path') return;
-      this.isDraggingPath = true;
-      this.dragStartX = pointer.x;
-      this.pathStartX = this.pathContainer.x;
+  private pathHopTween?: Phaser.Tweens.Tween;
+  private smoothPanToNode(nodeX: number, duration: number): void {
+    this.tweens.killTweensOf(this.pathContainer);
+    this.tweens.add({ targets: this.pathContainer, x: scrollForNode(nodeX, this.scale.width, this.pathWidth),
+      duration, ease: 'Sine.easeInOut', onUpdate: () => { this.pathScrollX = this.pathContainer.x; } });
+  }
+  private showLandingSparkles(target: LevelStepData): void {
+    [-28, 0, 28].forEach((x, index) => {
+      const star = this.add.image(target.x + x, target.y + 20, 'chibi_star_sparkle').setDisplaySize(14, 14);
+      this.pathContainer.add(star);
+      this.tweens.add({ targets: star, y: star.y - 22, alpha: 0, duration: 260, delay: index * 35,
+        onComplete: () => star.destroy() });
     });
-
-    this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
-      if (!this.isDraggingPath || this.currentView !== 'region-level-path') return;
-      const dx = pointer.x - this.dragStartX;
-      const newX = Phaser.Math.Clamp(this.pathStartX + dx, this.minScrollX - 60, this.maxScrollX + 60);
-      this.pathContainer.setX(newX);
-      this.pathScrollX = newX;
-    });
-
-    this.input.on('pointerup', () => {
-      if (!this.isDraggingPath) return;
-      this.isDraggingPath = false;
-      const clampedX = Phaser.Math.Clamp(this.pathScrollX, this.minScrollX, this.maxScrollX);
-      this.tweens.add({
-        targets: this.pathContainer,
-        x: clampedX,
-        duration: 250,
-        ease: 'Cubic.easeOut'
-      });
-      this.pathScrollX = clampedX;
-    });
+  }
+  private openLevel(level: LevelStepData): void {
+    const mapped = blueprintForLevel(level.levelId);
+    if (!mapped) return;
+    const request = { ...mapped, levelId: level.levelId, returnView: 'region-level-path', regionId: 'number_forest' };
+    const target = `Gameplay${mapped.screenId}Scene`;
+    // One handoff after the hop, including the nf_009 -> 03E approved adapter.
+    if (this.scene.manager.keys[target]) {
+      gameApi.updateProfile({ currentLevel: level.levelId });
+      this.scene.start(target, request);
+    } else {
+      this.game.events.emit('region-level-selected', request);
+      this.pathNotice.setText('Bài chơi đang được chuẩn bị. Con có thể chọn trạm đã mở khác nhé.').setVisible(true);
+    }
+  }
+  private savePathFocus(): void {
+    if (!this.pathContainer) return;
+    this.registry.set('number-forest-path-focus', { levelId: this.currentLevelId, scrollX: this.pathContainer.x });
+  }
+  private cancelPathMotion(): void {
+    const wasMoving = this.isMovingHero;
+    ++this.motionEpoch;
+    this.pathHopTween?.stop(); this.pathHopTween = undefined;
+    this.tweens.killTweensOf([this.pathContainer, this.pathActors, this.heroBody, this.neneBody].filter(Boolean));
+    this.gesture = undefined; this.isDraggingPath = false; this.isMovingHero = false;
+    const step = this.forestLevels.find(level => level.levelId === this.currentLevelId);
+    if (step && this.pathActors) {
+      this.pathActors.setPosition(step.x, step.y + 14);
+      if (wasMoving) {
+        this.pathScrollX = scrollForNode(step.x, this.scale.width, this.pathWidth);
+        this.pathContainer.setX(this.pathScrollX);
+      }
+    }
+    this.heroBody?.setScale(1); this.neneBody?.setScale(1);
+    this.pathShadow?.setY(0).setAlpha(1);
   }
 
   // ===========================================================================
@@ -904,6 +982,7 @@ export class WorldMapScene extends Phaser.Scene {
   // ===========================================================================
   private transitionToForestPath(): void {
     this.currentView = 'region-level-path';
+    this.startPathIdle();
 
     this.tweens.add({
       targets: this.overviewContainer,
@@ -928,6 +1007,9 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   private transitionToWorldOverview(): void {
+    this.cancelPathMotion();
+    this.savePathFocus();
+    this.pathNotice.setVisible(false);
     this.currentView = 'world-overview';
 
     this.tweens.add({
@@ -1123,17 +1205,27 @@ export class WorldMapScene extends Phaser.Scene {
     // Cập nhật scroll bounds cho Path
     if (this.pathContainer) {
       this.maxScrollX = 0;
-      this.minScrollX = Math.min(0, width - 2880);
+      this.cancelPathMotion();
+      this.minScrollX = Math.min(0, width - this.pathWidth);
       const clampedX = Phaser.Math.Clamp(this.pathContainer.x, this.minScrollX, this.maxScrollX);
       this.pathContainer.setX(clampedX);
       this.pathScrollX = clampedX;
+      this.pathNotice?.setPosition(width / 2, height - 46);
+      this.savePathFocus();
+      this.startPathIdle();
     }
   }
 
   shutdown(): void {
     this.scale.off('resize', this.handleResize, this);
-    this.input.off('pointerdown');
-    this.input.off('pointermove');
-    this.input.off('pointerup');
+    this.cancelPathMotion();
+    this.savePathFocus();
+    this.input.off('pointerdown', this.onPathPointerDown, this);
+    this.input.off('pointermove', this.onPathPointerMove, this);
+    this.input.off('pointerup', this.onPathPointerUp, this);
+    this.input.off('pointerupoutside', this.onPathPointerOutside, this);
+    window.removeEventListener('blur', this.onPathBlur);
+    this.avatarMaskShape?.destroy();
+    this.avatarMaskShape = undefined;
   }
 }

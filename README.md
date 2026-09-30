@@ -1,5 +1,8 @@
 # 🌲 Math for Kids — Rừng Số Học & Vương Quốc Lớp 1
 
+**Cập nhật 01/10/2026 — Region Level Path:** Đã sửa grounding theo alpha foot anchor, hop một lần tới trạm khả dụng, current/completed/locked, tap-vuốt và cancellation/reduced-motion. Catalog/path bounds từ data; `nf_009 → 03E`. [Plan đã chỉnh](docs/phases/phase-01-mvp-client/02-region-path-interaction-plan.md). Check hành vi: `node scripts/check-region-path.cjs`. Gameplay scenes chưa có nên handoff hiển thị bài đang chuẩn bị, không ghi tiến độ giả; chờ Founder manual QA tại `http://localhost:5174/?scene=02_path`.
+
+
 > **Tựa game phiêu lưu toán học 2D Canvas đích thực dành cho trẻ em lớp 1 (5–7 tuổi) và gia đình Việt Nam.**  
 > Bám sát chuẩn chương trình SGK thống nhất toàn quốc **"Kết nối tri thức với cuộc sống"** (căn cứ **Quyết định 3588/QĐ-BGDĐT** & Chương trình GDPT 2018).
 
@@ -391,3 +394,5 @@ _Lưu trữ tệp trường học tải lên tạm thời (PDF/DOCX/Ảnh) để
 >
 > 👉 **BẮT BUỘC PHẢI ĐỒNG BỘ VÀ CẬP NHẬT TRỰC TIẾP VÀO FILE `README.md` NÀY NGAY TRONG LƯỢT THAO TÁC ĐÓ.**  
 > Tuyệt đối không để xảy ra tình trạng code đã thay đổi nhưng `README.md` hướng dẫn sai lệnh chạy hoặc sai hiện trạng.
+
+**Kiểm chứng Region Path 01/10/2026:** TypeScript, production build, 10/10 seed validation và headless interaction checks PASS; HTTP dev entry trả 200. Chưa chạy browser/visual QA tự động.
