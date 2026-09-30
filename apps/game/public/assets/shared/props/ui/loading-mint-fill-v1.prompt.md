@@ -1,9 +1,0 @@
-# Loading asset — generated 30/09/2026
-
-2172×724 RGBA, genuine alpha (0–255); alpha >=8 visible bounds [142,229,1888,262]. Phaser named frame clips near-invisible generator specks and transparent padding at runtime without altering source pixels. Agent inspected original; Founder runtime QA pending. Tool: built-in image_gen; exact model identifier not exposed. Reference roles: 00C mockup style/layout/material, existing canonical track fitting reference. Consumers: 00C Phase 1/3; other loading components can reuse same family. Original generation: exec-9aa6dbaf-0de2-4f60-972a-877998ddf4c8.png.
-
-## Exact generation prompt
-
-Use case: illustration-story. Asset type: ONE isolated 2D game progress-fill sprite with genuine alpha transparency.
-Primary request: a single long horizontal rounded mint-green wooden inlay strip that fits INSIDE a honey-brown storybook loading-bar groove. Reference 00C_loading.png is color/material/style only, never extract its pixels. The existing loading-wood-track.png shows the groove this fill will sit inside. Generate a new fill only, from scratch. About 12:1 width-to-height silhouette, centered with small even transparent margin, maximum usable resolution. Smooth rounded caps, pale mint top and slightly deeper sage/mint lower rim, soft matte two-tone cel shading, thin soft chocolate-brown #5C3D2E hand drawn contour. Three tiny painted leaf motifs distributed across the strip, same storybook brush and warm palette as the reference. Front view, symmetrical horizontal alignment, clean crisp readable silhouette. No shine/plastic/neon. No brown outer wooden track, wood frame, percent, lettering, title, characters, squirrel, scene, detached objects, UI screenshot, watermark. This is the fully-filled strip at 100%; Phaser will crop its visible width according to real loading progress. Output just ONE strip on truly transparent background, no white rectangle, no drop-shadow outside silhouette, no checkerboard baked in.
-

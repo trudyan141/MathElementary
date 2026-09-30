@@ -227,7 +227,7 @@ export class CharacterSelectScene extends Phaser.Scene {
     const { width } = this.scale;
     // Tọa độ an toàn: neo cách mép trái 90px và mép trên 110px
     // Đảm bảo tuyệt đối không bị che bởi tai thỏ, Dynamic Island hay góc bo màn hình
-    const safeX = Math.round(Math.max(120, Math.min(220, (width - 1920) * 0.15 + 90)));
+    const safeX = Math.round(Math.max(90, Math.min(220, (width - 1920) * 0.15 + 90)));
     const safeY = 110;
     this.backButtonContainer = this.add.container(safeX, safeY).setDepth(20);
 
@@ -776,7 +776,7 @@ export class CharacterSelectScene extends Phaser.Scene {
     this.updateBackgroundSize();
     const { width } = this.scale;
     if (this.backButtonContainer) {
-      const safeX = Math.round(Math.max(120, Math.min(220, (width - 1920) * 0.15 + 130)));
+      const safeX = Math.round(Math.max(90, Math.min(220, (width - 1920) * 0.15 + 90)));
       this.backButtonContainer.setPosition(safeX, 110);
     }
     if (this.topSignContainer) this.topSignContainer.setX(width / 2);

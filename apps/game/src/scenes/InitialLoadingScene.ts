@@ -170,6 +170,10 @@ export class InitialLoadingScene extends Phaser.Scene {
             this.scene.start('CharacterSelectScene');
             return;
           }
+          if (target === '02' || target === '02_path' || target === 'world-map') {
+            this.scene.start('WorldMapScene');
+            return;
+          }
         }
         this.scene.start('HomeLandingScene');
       });

@@ -102,6 +102,85 @@
         "cta_green_plate"
       ],
       "status": "asset-prepared-and-registered"
+    },
+    "02": {
+      "screenId": "02",
+      "name": "Bản Đồ Thế Giới & Đường Đi Màn Chơi (World Map & Region Level Path)",
+      "backgroundFamily": "world_map_and_forest_path",
+      "assets": {
+        "world_overview_bg": {
+          "assetId": "02_world_overview_bg",
+          "path": "assets/phase1/backgrounds/02/world-overview.png",
+          "status": "art-approved",
+          "dimensions": "1920x1080"
+        },
+        "forest_path_bg": {
+          "assetId": "02_forest_path_bg",
+          "path": "assets/phase1/backgrounds/02/forest-path.png",
+          "status": "art-approved",
+          "dimensions": "1920x1080"
+        },
+        "forest_path_panoramic_bg": {
+          "assetId": "02_forest_path_panoramic_bg",
+          "path": "assets/phase1/backgrounds/02/forest-path-panoramic.png",
+          "status": "art-approved",
+          "dimensions": "2880x1080"
+        },
+        "island_number_forest": {
+          "assetId": "island_number_forest",
+          "path": "assets/phase1/props/nature/island-number-forest.png",
+          "status": "art-approved",
+          "dimensions": "467x516"
+        },
+        "island_addition_village": {
+          "assetId": "island_addition_village",
+          "path": "assets/phase1/props/nature/island-addition-village.png",
+          "status": "art-approved",
+          "dimensions": "440x287"
+        },
+        "island_subtraction_river": {
+          "assetId": "island_subtraction_river",
+          "path": "assets/phase1/props/nature/island-subtraction-river.png",
+          "status": "art-approved",
+          "dimensions": "450x253"
+        },
+        "island_shape_city": {
+          "assetId": "island_shape_city",
+          "path": "assets/phase1/props/nature/island-shape-city.png",
+          "status": "art-approved",
+          "dimensions": "440x274"
+        },
+        "island_measurement_mountain": {
+          "assetId": "island_measurement_mountain",
+          "path": "assets/phase1/props/nature/island-measurement-mountain.png",
+          "status": "art-approved",
+          "dimensions": "450x355"
+        },
+        "island_time_castle": {
+          "assetId": "island_time_castle",
+          "path": "assets/phase1/props/nature/island-time-castle.png",
+          "status": "art-approved",
+          "dimensions": "377x380"
+        }
+      },
+      "reusedSharedAssets": [
+        "hud_top_bar",
+        "cloud_modular",
+        "wooden_lock_small",
+        "path_step_node",
+        "boss_flag_marker",
+        "chibi_star_sparkle",
+        "chibi_soft_glow",
+        "wooden_sign",
+        "close_button",
+        "chibi_bo_superman",
+        "chibi_miu_cat",
+        "chibi_dino",
+        "nene_idle",
+        "nene_wave",
+        "leaf_particle"
+      ],
+      "status": "asset-prepared-and-registered"
     }
   }
 }

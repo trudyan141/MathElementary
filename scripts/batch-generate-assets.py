@@ -545,19 +545,6 @@ def process_item(item: Dict[str, Any], provider: str, gemini_key: Optional[str],
     clean_img.save(target_file, "PNG", optimize=True)
     print(f"   ✅ Đã lưu: {target_file} ({clean_img.width}x{clean_img.height})")
 
-    # Lưu sidecar prompt
-    sidecar_file = target_dir / f"{Path(filename).stem}.prompt.md"
-    sidecar_content = (
-        f"# Sidecar Prompt — {item_id}\n\n"
-        f"- File: `{rel_path}`\n"
-        f"- Provider: `{provider}`\n"
-        f"- Aspect Ratio: `{aspect_ratio}`\n"
-        f"- Prompt:\n```text\n{full_prompt}\n```\n"
-        f"- Negative Prompt:\n```text\n{GLOBAL_NEGATIVE_PROMPT}\n```\n"
-    )
-    with open(sidecar_file, "w", encoding="utf-8") as f:
-        f.write(sidecar_content)
-
     update_manifest(item, rel_path)
 
 # ==============================================================================

@@ -473,6 +473,88 @@
           "alpha": true
         }
       }
+    },
+    "map_and_path_props": {
+      "familyId": "map_and_path_props",
+      "description": "Shared props and HUD components for Screen 02 World Map & Region Level Path",
+      "consumers": [
+        "02",
+        "03",
+        "06",
+        "07"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "cloud_modular": {
+          "assetId": "cloud_modular",
+          "path": "assets/shared/props/nature/cloud-modular.png",
+          "dimensions": "836x594",
+          "alpha": true
+        },
+        "wooden_lock_small": {
+          "assetId": "wooden_lock_small",
+          "path": "assets/shared/props/ui/wooden-lock-small.png",
+          "dimensions": "136x136",
+          "alpha": true
+        },
+        "path_step_node": {
+          "assetId": "path_step_node",
+          "path": "assets/shared/props/ui/path-step-node.png",
+          "dimensions": "168x168",
+          "alpha": true
+        },
+        "boss_flag_marker": {
+          "assetId": "boss_flag_marker",
+          "path": "assets/shared/props/ui/boss-flag-marker.png",
+          "dimensions": "130x170",
+          "alpha": true
+        },
+        "hud_avatar_frame": {
+          "assetId": "hud_avatar_frame",
+          "path": "assets/shared/props/ui/hud-avatar-frame.png",
+          "dimensions": "168x168",
+          "alpha": true
+        },
+        "hud_star_plate": {
+          "assetId": "hud_star_plate",
+          "path": "assets/shared/props/ui/hud-star-plate.png",
+          "dimensions": "248x108",
+          "alpha": true
+        },
+        "hud_acorn_plate": {
+          "assetId": "hud_acorn_plate",
+          "path": "assets/shared/props/ui/hud-acorn-plate.png",
+          "dimensions": "248x108",
+          "alpha": true
+        },
+        "gold_glow_ring": {
+          "assetId": "gold_glow_ring",
+          "path": "assets/shared/fx/gold-glow-ring.png",
+          "dimensions": "256x256",
+          "alpha": true
+        },
+        "hud_top_bar": {
+          "assetId": "hud_top_bar",
+          "path": "assets/shared/props/ui/hud-top-bar.png",
+          "dimensions": "565x216",
+          "alpha": true
+        },
+        "chibi_star_sparkle": {
+          "assetId": "chibi_star_sparkle",
+          "path": "assets/shared/fx/chibi-star-sparkle.png",
+          "dimensions": "128x128",
+          "alpha": true
+        },
+        "chibi_soft_glow": {
+          "assetId": "chibi_soft_glow",
+          "path": "assets/shared/fx/chibi-soft-glow.png",
+          "dimensions": "256x256",
+          "alpha": true
+        }
+      }
     }
   }
 }
