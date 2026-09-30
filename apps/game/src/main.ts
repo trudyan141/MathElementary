@@ -7,6 +7,8 @@ import { InitialLoadingScene } from './scenes/InitialLoadingScene';
 import { HomeLandingScene } from './scenes/HomeLandingScene';
 import { CharacterSelectScene } from './scenes/CharacterSelectScene';
 import { WorldMapScene } from './scenes/WorldMapScene';
+import { PuzzleGateScene } from './scenes/PuzzleGateScene';
+import { SummaryRetryScene } from './scenes/SummaryRetryScene';
 
 if (typeof window !== 'undefined') {
   (window as unknown as { Phaser: typeof Phaser }).Phaser = Phaser;
@@ -48,7 +50,7 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
     roundPixels: true,
   },
   loader: { timeout: 15000, maxRetries: 1 },
-  scene: [LoadingBootstrapScene, InitialLoadingScene, HomeLandingScene, FamilyAuthScene, CharacterSelectScene, WorldMapScene, TapCountScene, VictoryScene]
+  scene: [LoadingBootstrapScene, InitialLoadingScene, HomeLandingScene, FamilyAuthScene, CharacterSelectScene, WorldMapScene, TapCountScene, PuzzleGateScene, SummaryRetryScene, VictoryScene]
 };
 
 export function setupResponsiveScale(game: Phaser.Game) {

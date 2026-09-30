@@ -206,8 +206,8 @@
         "tree_apple",
         "apple_counted"
       ],
-      "status": "implemented-awaiting-Founder-QA",
-      "runtimeAcceptance": "Founder QA pending",
+      "status": "accepted",
+      "runtimeAcceptance": "Founder passed review 2026-10-01",
       "reviewEntry": "http://localhost:5174/?scene=03&level=nf_001",
       "checks": {
         "typecheck": "pass",
@@ -239,8 +239,8 @@
         "chibi_dino_celebrate",
         "reward_chest_opening"
       ],
-      "status": "implemented-awaiting-Founder-QA",
-      "runtimeAcceptance": "Founder QA pending",
+      "status": "accepted",
+      "runtimeAcceptance": "Founder passed review 2026-10-01",
       "reviewEntry": "http://localhost:5174/?scene=03&level=nf_001",
       "checks": {
         "typecheck": "pass",
@@ -248,6 +248,73 @@
         "headlessCountingLoop": "pass; actual handlers with Phaser stubs, no browser rendering test"
       },
       "notes": "Same interior forest camera; canonical shared background/actors/UI reused. Only currently selectable Bo/Miu/Dino supported; twelve-avatar coverage remains open."
+    },
+    "03F": {
+      "screenId": "03F",
+      "name": "Puzzle gate — nf_003 circle/square targets",
+      "backgroundFamily": "forest_clearing",
+      "reusedSharedAssets": [
+        "loading_forest_clearing",
+        "puzzle_gate_leaf",
+        "socket_circle",
+        "socket_square",
+        "shape_circle",
+        "shape_square",
+        "shape_triangle",
+        "shape_rectangle",
+        "nene_idle",
+        "nene_wave",
+        "nene_think",
+        "chibi_star_sparkle",
+        "close_button",
+        "cta_play_plate",
+        "chibi_bo_superman",
+        "chibi_miu_cat",
+        "chibi_dino",
+        "chibi_bo_superman_celebrate",
+        "chibi_miu_cat_celebrate",
+        "chibi_dino_celebrate"
+      ],
+      "status": "implemented-awaiting-Founder-QA",
+      "runtimeAcceptance": "Founder manual QA pending",
+      "reviewEntry": "http://localhost:5174/?scene=03F&level=nf_003",
+      "checks": {
+        "typecheck": "pass",
+        "headlessPuzzleLoop": "pass; Phaser stubs, not browser/visual QA",
+        "build": "pass"
+      },
+      "notes": "Only current three selectable heroes. 03F seeded circle/square targets; four selectable shapes. 04B retries wrong puzzle slots only; other mechanic adapters remain open. No auto unlock from preview URL."
+    },
+    "04B": {
+      "screenId": "04B",
+      "name": "Summary / only-wrong-question retry — puzzle adapter",
+      "backgroundFamily": "forest_clearing",
+      "reusedSharedAssets": [
+        "loading_forest_clearing",
+        "parchment_modal",
+        "wooden_sign",
+        "cta_play_plate",
+        "close_button",
+        "number_glyphs",
+        "leaf_particle",
+        "cognitive_branch",
+        "icon_star",
+        "nene_think",
+        "shape_circle",
+        "shape_square",
+        "chibi_bo_superman",
+        "chibi_miu_cat",
+        "chibi_dino"
+      ],
+      "status": "implemented-awaiting-Founder-QA",
+      "runtimeAcceptance": "Founder manual QA pending",
+      "reviewEntry": "http://localhost:5174/?scene=03F&level=nf_003",
+      "checks": {
+        "typecheck": "pass",
+        "headlessPuzzleLoop": "pass; Phaser stubs, not browser/visual QA",
+        "build": "pass"
+      },
+      "notes": "Only current three selectable heroes. 03F seeded circle/square targets; four selectable shapes. 04B retries wrong puzzle slots only; other mechanic adapters remain open. No auto unlock from preview URL."
     }
   }
 }

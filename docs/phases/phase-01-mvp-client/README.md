@@ -37,7 +37,7 @@ Follow [shared-asset-screen-workflow.md](../shared-asset-screen-workflow.md). Pl
   - **Verification:** Typecheck sạch 100% (`tsc --noEmit`), build production pass (`pnpm build:game` thành công trong 5.16s), seed validator pass 10/10 màn.
   - **Dev Server URL:** Đang chạy tại `http://localhost:5174/` sẵn sàng cho Founder Manual QA (tuân thủ nghiêm ngặt Rule 8: không tự động mở trình duyệt).
   - **Trạng thái:** `00A & 00C accepted` (Founder xác nhận hai trang đầu ổn và yêu cầu tiếp tục toàn Phase 1).
-- **Current handoff:** 00B/01/02 already have implementations; 03 counting and dependent 04 result are now implemented for review. See the current loop status below; do not restart completed loading/landing work.
+- **Current handoff:** 00B/01/02 already have implementations; 03 counting and dependent 04 result passed Founder review on 01/10/2026. 03F and its dependent 04B puzzle retry adapter are now implemented for review. See loop status below; do not restart completed loading/landing work.
 
 ## Region Level Path — 01/10/2026
 
@@ -48,10 +48,21 @@ Founder yêu cầu review/sửa plan và thực hiện tương tác node/actor. 
 
 ## Counting loop 03 → 04 — 01/10/2026
 
-- **Implemented, Founder QA pending:** `nf_001` counts exactly four apples; `nf_002` counts seven acorns. Each token counts once, number sprites/voice update, hint after 3 seconds, then actual result → stars/chest/reward → path or replay. Locked URL entry does not unlock levels.
+- **Accepted by Founder 01/10/2026:** `nf_001` counts exactly four apples; `nf_002` counts seven acorns. Each token counts once, number sprites/voice update, hint after 3 seconds, then actual result → stars/chest/reward → path or replay. Locked URL entry does not unlock levels.
 - **Assets before code:** audited mockups/spec/shared registry; generated only missing counted apple, ten-digit atlas, three canonical celebrate poses and four-frame chest atlas. Independent originals, exact prompts, alpha/content frames and foot anchors registered in shared storage. Interior forest, UI, Nene, apple/acorn/FX reuse canonical IDs across 03/04 and Phase 3. No mockup pixels used.
 - **Character continuity:** runtime uses `chosenAvatarId` for all three currently selectable heroes. Celebration returns to that hero's idle; Nene returns to idle. Twelve-avatar coverage and full idle/walk/think/action spritesheets remain open.
 - **Reward policy for this mechanic:** all-correct counting gives 3 stars and 30 acorns on first completion, following Master Plan all-correct and inventory 04. Active duration/hints are recorded; this counting loop does not penalize slow counting. Existing seed timing thresholds are retained, not claimed as implemented grading. Replay records an attempt but awards zero additional acorns/stars. This guard is client-side, not a production server reward ledger.
 - **Checks:** game TypeScript/build, region-path regression and `node scripts/check-counting-loop.cjs` PASS. Fixtures cover duplicate taps, both seeds, all three heroes, reward replay, locked entry, actual result and return focus. HTTP dev entry returns 200. No browser/visual QA performed.
 - **Review:** [four apples](http://localhost:5174/?scene=03&level=nf_001), or enter the first node from [Region Path](http://localhost:5174/?scene=02_path). After completion, continue to the second node (seven acorns); direct locked URLs stay locked. Check touch/voice/resize/reduced-motion and chest alignment manually.
-- **Next dependency after current-screen review:** `03F` puzzle gate for `nf_003`, then remaining seed mechanics `03C/03A/03B/03E/03G`; `03D` is the unseeded template. Summary/retry, remediation, closet/journal/family/pause/fallback states, 12 heroes, real auth/Neon persistence and generated Vietnamese audio remain Phase 1 work. Phase 1 is incomplete.
+- **Next dependency (Founder authorized continuing on 01/10/2026):** `03F` puzzle gate for `nf_003`, then remaining seed mechanics `03C/03A/03B/03E/03G`; `03D` is the unseeded template. 04B adapters for other mechanics, remediation, closet/journal/family/pause/fallback states, 12 heroes, real auth/Neon persistence and generated Vietnamese audio remain Phase 1 work. Phase 1 is incomplete.
+
+
+## Puzzle gate 03F → 04 / 04B — 01/10/2026
+
+- 03/04 counting accepted by Founder; continuation authorized. [03F delivery contract](03F-puzzle-gate-delivery.md) records asset audit and seed mapping.
+- **03F implemented-awaiting-Founder-QA:** nf_003 uses four separate shape choices and two seed-defined sockets. Drag with one pointer, under-50px fit, select-then-tap and 1–4 / arrows / Enter alternative; explicit focus, matched shapes, sparse sparkles, Nene wave/think. Wrong/no-target returns gently. Both leaves reuse one mirrored canonical sprite and open independently.
+- **04B implemented for the puzzle adapter:** real first-answer outcomes for this run, three cognitive rows (other levels show unplayed), illustrated wrong slots, retry only those IDs, correct slots prefilled. Wrong-run summary gives no completion/reward; clean retry yields normal 04, first completion only. Summary validates child/hero/blueprint/queue, no mock result. Other mechanics' summary adapters remain outstanding.
+- Generated eight canonical originals with exact prompt sidecars: gate, four shape tokens, two sockets, Nene think; then generated only 04B's missing branch symbol after 03F code. Forest/hero/plates/parchment/leaf/star/FX reused; no mockup extraction. Assets and frame metadata registered for Phase 3 reuse.
+- Typecheck and `node scripts/check-puzzle-loop.cjs` PASS (also runs counting regression); headless tests cover locks, invalid mapping/queues, wrong-only retry, all three heroes, single pointer, outside drops, duplicates, resize model retention, replay idempotence and reduced-motion. No browser testing; visual/voice/touch experience still needs Founder QA.
+- [Review nf_003](http://localhost:5174/?scene=03F&level=nf_003), respecting progress locks: finish both counting nodes first. Deliberately put triangle into a socket, resolve targets, then check 04B retry only the wrong slot. Server remains port 5174. Next seeded dependency after review: **03C / nf_004**, shared later by nf_007.
+- Remaining phase scope stays open; 12 hero action coverage, recorded TTS, production auth/persistence and the full 23-ID acceptance matrix are not completed by this gate.

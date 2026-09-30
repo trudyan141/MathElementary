@@ -41,11 +41,11 @@ export function digit(scene: Phaser.Scene, x: number, y: number, number: number,
   const image = scene.add.image(x, y, 'number_glyphs', name);
   return image.setScale(height / image.height);
 }
-export function gameButton(scene: Phaser.Scene, x: number, y: number, label: string, action: () => void, reduced: boolean) {
+export function gameButton(scene: Phaser.Scene, x: number, y: number, label: string, action: () => void, reduced: boolean, width = 250) {
   const button = scene.add.container(x, y);
-  button.add([art(scene, 0, 0, 'cta_play_plate', 100).setDisplaySize(250, 100),
+  button.add([art(scene, 0, 0, 'cta_play_plate', 100).setDisplaySize(width, 100),
     scene.add.text(0, -3, label, { fontFamily: "'Baloo 2', Nunito, sans-serif", fontSize: '31px', color: '#5C3D2E', fontStyle: 'bold', padding: { top: 8, bottom: 8 } }).setOrigin(.5)]);
-  button.setSize(260, 120).setInteractive({ useHandCursor: true });
+  button.setSize(width + 10, 120).setInteractive({ useHandCursor: true });
   let down = false;
   button.on('pointerdown', () => { down = true; if (!reduced) button.setScale(1.04, .96); });
   button.on('pointerout', () => { down = false; button.setScale(1); });

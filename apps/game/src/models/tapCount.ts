@@ -27,6 +27,7 @@ export interface LevelResult {
   stars: number;
   acorns: number;
   firstCompletion: boolean;
+  incorrectQuestionIds?: string[];
 }
 // MVP correctness reward: counting is one completely correct question. No penalty for slower counting.
 // Inventory 04 defines +30 acorns; replay rewards are suppressed by the profile service.
