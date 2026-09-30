@@ -13,6 +13,8 @@
 | **`phaser-game-juice`** | Nội bộ dự án *(Internal)* | `.agents/skills/phaser-game-juice` | v1.0.0 *(Đã chốt 29/09/2026)* | Project MIT | **Phase 1 (MVP) & Xuyên suốt** | Nguồn chân lý về cảm giác chơi (Game Feel): Touch Hitbox $\ge 64\text{px} \times 88\text{px}$, tween Squash & Stretch nảy co dãn đàn hồi, nam châm snap $< 50\text{px}$, rung lắc nhẹ jiggle, hạt sáng sparkle và Voice Timer tiếng Việt 3s. | **ƯU TIÊN CAO NHẤT (Highest Priority)** cho toàn bộ gameplay Canvas 2D Phaser 4.2.1. |
 | **`create-game-assets`** | Adapted từ [`gamedev-skills/awesome-gamedev-agent-skills`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | `.agents/skills/create-game-assets` | Commit SHA `3727d02` *(Đã xác minh 29/09/2026)* | MIT | **Phase 1 (MVP) & Xuyên suốt** | Quy trình kỹ thuật bóc tách layer (nền Parallax, vật thể token, props gỗ/đá), chuẩn hóa transparent PNG và đóng gói spritesheet JSON cho Phaser 4.2.1. | **Thứ cấp sau `chibi-art-director`** (Tuân thủ Style Bible nội bộ). |
 | **`game-ui-ux`** | Adapted từ [`gamedev-skills/awesome-gamedev-agent-skills`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | `.agents/skills/game-ui-ux` | Commit SHA `3727d02` *(Đã xác minh 29/09/2026)* | MIT | **Phase 1 (MVP) & Xuyên suốt** | Thiết kế UI/UX dạng thế giới sống động (Diegetic UI): nút biển gỗ, phiến đá, chiếc lá; giao diện Zero-Text UI không áp lực chữ cho trẻ 5–7 tuổi. | **Thứ cấp sau `phaser-game-juice`** (Đảm bảo quy chuẩn Touch Hitbox & Game Juice). |
+| **Phaser runtime skill set** (`animations`, `sprites-and-images`, `loading-assets`, `input-keyboard-mouse-touch`, `tweens`, `particles`, `scenes`, `scale-and-responsive`) | [`phaserjs/phaser/skills`](https://github.com/phaserjs/phaser/tree/02d8931b626d9764c133cbb3fbf99966c03c757c/skills) | `.agents/skills/<skill-name>` (các thư mục đã cài) | Revision `02d8931b626d9764c133cbb3fbf99966c03c757c` | Theo license/attribution upstream | **Phase 1 & Phase 3**, nạp đúng skill theo task | Tài liệu tham khảo Phaser cho sprite/atlas, animation, pointer/touch, tween, particle, scene lifecycle, asset loading và responsive scale. | **Thứ cấp cho kỹ thuật/API**; tuân theo Phaser 4.2.1 và các quy tắc sản phẩm `phaser-game-juice`, `game-ui-ux` cùng animation contract của phase. |
+| **`phase-workflow-navigator`** | Nội bộ dự án *(Internal)* | `.agents/skills/phase-workflow-navigator` | v1.0.0 *(bổ sung 30/09/2026)* | Project MIT | **Mọi phase có work package nhiều bước** | Điều hướng đến đúng phase/gate/doc/skill; progressive disclosure để tránh bỏ sót nguồn chuẩn nhưng không nạp toàn bộ Markdown và skills vào mọi task. | **Thứ cấp cho workflow**; không thay Master Plan, Full Screen Flow hoặc skill chuyên môn của deliverable. |
 | **`ui-ux-pro-max-skill`** | [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Cài đặt cho `apps/web` khi triển khai Phase 2 | Release `v2.1.0` (Commit SHA `9b2a1f4`) *(Đã xác minh)* | MIT | **CHỈ DÙNG TRONG PHASE 2** | Bộ design intelligence UI/UX web Next.js + Tailwind CSS dành riêng cho **Admin CMS** (Bảng điều khiển, nạp tài liệu, rà soát OCR, quản lý kho game). | **NGHIÊM CẤM 100% trong Canvas Game Client** (`apps/game` dành cho bé và cha mẹ). |
 
 ---
@@ -27,10 +29,13 @@ flowchart TD
   
   CHECK -- "Tạo Art / Sprites / Asset 2D" --> ART["Kích hoạt: chibi-art-director (Chính)<br/>+ create-game-assets (Quy trình đóng gói)"]
   CHECK -- "Dựng Cảnh Gameplay / Phaser Canvas" --> GAME["Kích hoạt: phaser-game-juice (Chính)<br/>+ game-ui-ux (Diegetic UI Props)"]
+  CHECK -- "Animation / Input / Tween / Asset / Responsive Phaser" --> PHASER["Nạp đúng skill kỹ thuật Phaser<br/>animations · input · tweens · particles · scenes · sprites · loading · scale"]
   CHECK -- "Xây dựng Admin CMS Web [Phase 2]" --> WEB["Kích hoạt: ui-ux-pro-max-skill (Chỉ trong apps/web)"]
+  CHECK -- "Phase/gate nhiều tài liệu" --> ROUTE["Kích hoạt: phase-workflow-navigator<br/>phase README + package hiện tại + relevant anchors"]
   
   ART --> OUT1["Asset PNG trong suốt, viền sô-cô-la #5C3D2E, đúng tỷ lệ Chibi 1:2"]
   GAME --> OUT2["Scene Phaser 4.2.1, Hitbox >= 64x88px, Squash & Stretch, 0% icon HTML"]
+  PHASER --> OUT4["Sprite/animation/component lifecycle đúng Phaser 4.2.1; dùng skill theo phần đang làm"]
   WEB --> OUT3["Trang quản trị Next.js hiện đại, bảng kiểm duyệt OCR [Phase 2]"]
 ```
 
@@ -56,7 +61,7 @@ flowchart TD
 - ❌ **CẤM HOÀN TOÀN ICON HTML/SVG WEB TRONG GAME CLIENT:** Tuyệt đối không dùng Unicode thô (`★`, `✖`), icon HTML/SVG web, font icon (Lucide, FontAwesome, Material Icons...) trong `apps/game`. Mọi icon (sao, quả sồi, lá, cành cây, trái tim, nút bấm...) đều là **Game Sprites được vẽ riêng**.
 - ❌ **CẤM DÙNG UI-UX-PRO-MAX CHO CLIENT GAME:** Kỹ năng `ui-ux-pro-max-skill` chỉ dùng cho Admin CMS trong Phase 2, nghiêm cấm can thiệp vào Canvas Game Client của bé và cha mẹ.
 - ❌ **CẤM GỌI API PHASER 3 TRONG PHASER 4:** Phiên bản engine đã chốt chính thức là **Phaser 4.2.1**. Tuyệt đối không copy paste các đoạn code cũ của Phaser 3 bị lỗi thời vào project.
-- ❌ **ĐỒNG BỘ CHƯƠNG TRÌNH SGK:** Toàn bộ nội dung học tập và câu hỏi sinh ra từ kỹ năng content phải bám sát **13 chủ đề SGK "Kết nối tri thức với cuộc sống"** (Bộ SGK thống nhất toàn quốc từ năm học 2026–2027 theo **Quyết định 3588/QĐ-BGDĐT**, chuẩn GDPT 2018).
+- ❌ **ĐỒNG BỘ CHƯƠNG TRÌNH SGK:** Toàn bộ nội dung học tập phải bám sát đúng bộ SGK **Kết nối tri thức với cuộc sống** được chọn thống nhất toàn quốc từ năm học 2026–2027 theo **Quyết định 3588/QĐ-BGDĐT**. Dùng topic/lesson/page IDs của đúng ấn bản áp dụng; không hardcode số lượng/chủ đề hoặc mapping Topic 9/12 cho đến khi Phase 3.1 đối chiếu sách thật.
 
 ---
 
@@ -66,4 +71,3 @@ flowchart TD
 - **`gamedev-skills/awesome-gamedev-agent-skills`:** Đã thẩm định. 4 kỹ năng chuẩn hóa (`chibi-art-director`, `phaser-game-juice`, `create-game-assets`, `game-ui-ux`) đã được sao chép và cấu hình hoàn chỉnh tại thư mục `.agents/skills/` trong workspace.
 - **Engine Framework Version:** Đã chốt chính thức **Phaser 4.2.1** (nguồn chính thức: https://phaser.io/download/archive), khóa cứng trong `package.json` (`"phaser": "4.2.1"`, tuyệt đối không dùng `^` hay `~`).
 - **Trạng thái sẵn sàng:** Toàn bộ hệ thống kỹ năng đã khớp 100% với [MASTER_PLAN.md](MASTER_PLAN.md) và [FULL_SCREEN_FLOW.md](FULL_SCREEN_FLOW.md), sẵn sàng cho Phase 0 khi Founder ra lệnh bắt đầu.
-

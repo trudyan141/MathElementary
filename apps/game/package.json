@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@math-for-kids/shared-types": "workspace:*",
     "phaser": "4.2.1"
   },
   "devDependencies": {

@@ -1,0 +1,140 @@
+# Phase 3.2 — Client UI, Interaction, and Animation Contract
+
+## Purpose and authority
+
+This is the Phase 3 counterpart to [`Phase 1 03-client-ui-animation.md`](../phase-01-mvp-client/03-client-ui-animation.md). It defines how Phase 3 game screens, reusable components, interaction states, and animation must behave before mockup, asset, and implementation work proceeds.
+
+Read this after the Phase 3.1 outputs in [`01-screen-delta-mockups.md`](01-screen-delta-mockups.md) are accepted. `docs/FULL_SCREEN_FLOW.md` owns screen IDs and navigation; `screen-inventory.md` owns each Phase 3 reuse/change/new decision; the approved 64-row curriculum map owns learning tasks and mechanics. This file owns motion, interaction, actor-state, and animation-asset requirements. If those sources conflict, resolve the conflict in the owning document before downstream work.
+
+This contract applies to the child/family Phaser client. Admin CMS screens keep their existing web interaction conventions; an embedded Admin preview must render the same game animation contract as child play.
+
+## Non-negotiable animation rules
+
+- Do not treat a level as a unique screen. Reuse one mechanic layout and its components across level data; parameterize questions, answers, values, region art, rewards, and progress.
+- A screen mockup is a layout/style reference only. Never crop, slice, trace, or translate a flattened mockup to fake an animated actor, prop, or interface.
+- Separate the scene background, parallax/environment layers, actors, gameplay objects, controls, labels, feedback, and particles. Any independently animated or interactive foreground element must be a distinct approved asset, sprite/frame, rig, or code-rendered component.
+- Use sprite/rig pose changes for character actions. Never call a static full-character image “animated” by shaking, rotating, or scaling the whole image. Use tweens for suitable component motion and actual data state changes.
+- All content remains dynamic: question text, numbers, answers, labels, quantities, stars, scores, progress, and dates are runtime data, never baked into art.
+- Desktop mouse hover and pointer-near responses are optional enhancements. Every important action has equivalent touch feedback and is usable without hover. Respect keyboard focus where a control can receive it.
+- Motion is brief, readable, non-punitive, and consistent with the Chibi Storybook art direction. Avoid persistent glow borders, constant pulsing, excessive shake, rapid flashes, and decorative movement that competes with the math task.
+- `prefers-reduced-motion` and the in-game reduced-motion setting must replace large movement/particles with short fades, static state changes, or other low-motion cues. Mute/audio fallback must not block an action or state transition.
+
+## Required motion record
+
+For every animated component/state in `screen-inventory.md` or the Phase 3 animation matrix, record:
+
+| Field | Required value |
+|---|---|
+| Screen/state and component ID | Stable IDs from Full Screen Flow/screen inventory; do not invent a page per level |
+| Trigger/input | Entry, idle timer, pointer-near, hover/focus, press/touch, drag, answer validation, completion, pause/resume, unlock, or exit |
+| From → to | Named visual/interaction states and exact state change |
+| Runtime method | Sprite/atlas animation key, rig pose, Phaser tween, particle, or static state; identify the owner scene/component |
+| Timing | Duration, easing, delay/stagger, repeat/yoyo, and stop/cleanup condition; use a documented reusable preset when shared |
+| Data relationship | Which validated game value/state drives it; math-affecting movement must not be decorative-only |
+| Asset mapping | Approved existing asset ID or required new asset ID/prompt; name frame/pose/pivot/anchor where relevant |
+| Input equivalence | Mouse, keyboard focus if relevant, and touch feedback; specify what replaces hover on mobile |
+| Accessibility/responsive | Reduced-motion equivalent, minimum readable size, safe area and portrait/landscape behavior |
+| Review evidence | Mockup/sidecar, runtime scene, and acceptance state to inspect |
+
+Do not hand off prose such as “make it lively.” Every motion row must resolve to an asset or an explicit runtime component behavior and have a trigger, completion, interruption, and reduced-motion rule.
+
+## Shared motion presets
+
+Use these as initial tuning values for Phase 3. Keep a shared preset/key so all regions feel like one game; tune against actual Phaser 4.2.1 runtime and Founder visual review. A mechanic may override a value only when its motion needs different timing for clear math feedback.
+
+| Preset/key | Initial timing and behavior |
+|---|---|
+| `ui.hover` / `ui.focus` | 120–160 ms ease to a small local lift/scale or material change; return over 140–180 ms. No layout shift or detached text. Focus remains visibly identifiable without pulsing. |
+| `ui.press` | 70–100 ms press-down, 110–150 ms release/settle. Touch uses the same short tactile response on pointer down/up. |
+| `object.dragLift` / `object.return` | 90–130 ms lift/scale on drag start; invalid return 170–240 ms with a soft ease. Pointer position controls the dragged object while held. |
+| `object.snap` | 140–210 ms to the validated target, slight settle only; never animate a wrong placement into the target. |
+| `count.change` | 180–260 ms number transition per accepted count; spoken audio remains interruptible and does not delay the next tap. |
+| `avatar.jumpStep` | 70–110 ms anticipation + 180–280 ms jump/landing, then 80–130 ms settle. Position/value updates only at the validated landing event. |
+| `correct.confirm` | 140–220 ms squash/snap + 180–300 ms settle; particle burst, if approved, lasts at most 450 ms and does not obscure the answer. |
+| `incorrect.return` | 160–240 ms gentle return/reversal; optional local hint lasts 250–450 ms, then stops. No repeated shake loop. |
+| `region.unlock` | One-shot reveal of 350–550 ms, with badge/landmark transition tied to saved unlock state; do not replay after reload. |
+| `reward.reveal` | Reveal stars/badges one at a time with 120–180 ms stagger; actor celebration lasts about 500–850 ms then settles to idle. |
+| `scene.transition` | 180–280 ms fade or approved storybook transition; cancel/finish cleanly if interrupted by pause or navigation. |
+| `environment.ambient` | Slow non-interactive loop, typically 4–12 s per cycle with low displacement/contrast; pause with the scene and reduce or stop when reduced motion is enabled. |
+
+These are maximum/starting windows, not a demand to animate every control. Prefer a still state when motion adds no feedback or clarity.
+
+## Shared component and transition contracts
+
+| Component family | Required behavior |
+|---|---|
+| Region landmark and availability | Locked landmarks are inert in Phase 1. In Phase 3, an eligible region changes from locked to available/current/completed using the approved progression event; reveal with a short opacity/scale settle or approved sprite state. Do not show hover affordance before availability. Never encode progression by permanently replacing the source art. |
+| Level path nodes | Locked, available, current, completed, and boss states are data-bound. Current node may get a quiet attention cue; completed node displays its earned state; locked nodes stay inert. Pointer/focus/touch feedback affects the node component only, with no layout shift. Selecting an available node confirms selection, moves the chosen avatar/token to the node if storyboarded, then transitions to its gameplay scene. |
+| Region path/environment | Reuse one path layout. Swap region environment/art and mapped prop sets by region data. Ambient parallax, water, wind, foliage, or weather is slow, low contrast, pausable, and reduced-motion aware. Do not animate decorative layers over question/answer hit areas. |
+| Nene and chosen child avatar | Preserve the selected avatar ID and approved character identity across all regions. Actors may idle/blink/gesture/encourage/celebrate where storyboarded. Generate a missing pose/frame/rig state from the approved actor model; do not substitute a different avatar or fake a pose with the flattened mockup. |
+| Shared controls | Hover/focus raises or compresses the button slightly without separating it from its frame; press/touch gives a quick down/up tactile response; disabled controls remain still and visibly unavailable. Touch uses pointer-down/up feedback without requiring hover. Labels stay centered inside the component at all supported sizes. |
+| Correct / try-again feedback | Correct: brief squash-and-stretch or snap, positive audio if enabled, and a small controlled particle/reward cue. Incorrect: gently reverse/return the invalid object, show a visual hint, preserve the child's progress, and avoid punitive red X/buzzer. Correctness comes from deterministic validation, not animation completion. |
+| Scene transitions | Use short, consistent fades, wipes through a storybook prop, or avatar/path movement where the storyboard names it. Stop loops, tweens, timers, input listeners, and emitters on scene shutdown; restore the prior scene state on pause/resume. |
+| Results and rewards | Reveal stars/badges in a short ordered sequence; actors use a distinct happy pose/animation; controls become available after the reveal or at an explicit storyboard time. Reduced motion shows the final earned state immediately or with a short fade. Reward amounts come from validated attempt data. |
+
+## Phase 3 screen and mechanic animation storyboard
+
+The rows below are the minimum motion scope. Phase 3.1 may record a mechanic as `reuse`, `change`, or `new`; implement only the approved outcome. If an existing Phase 1 storyboard already specifies the same interaction, inherit it and add only Phase 3 region/data differences. `03H–03L` remain proposed until the adopted-edition curriculum map approves them.
+
+| Screen/mechanic | Entry / idle | Player input and response | Success / retry / exit |
+|---|---|---|---|
+| `02 / world-overview` | Show all six region landmarks with runtime availability. Ambient world motion may continue slowly; locked landmarks do not call attention to themselves. | Available/current landmark gets local pointer/focus/touch feedback. Confirming a region changes the shared `02` scene to its region-level-path state; back returns to overview. | Newly eligible region uses one unlock reveal keyed to progression. Completed region gets its earned badge state. No extra screen solely for region art. |
+| `02 / region-level-path` | Draw the approved node path and progress from region data. Chosen avatar/Nene can idle near the current node. | Local node feedback only; on select, marker/avatar travels along the path or the node gives a short confirm response, then opens the mapped mechanic. Scroll/pan is gesture-safe on phone and must not misfire node selection. | Returning from play updates exactly the completed/current/locked nodes from saved progress; no duplicate reward animation after reload/sync. |
+| `03` Tap & Count | Countable objects have stable idle poses; Nene/avatar may glance toward the active group. | One touched object compresses once, is marked counted, and the displayed count steps to the new validated value with the Vietnamese spoken count if audio is available. Prevent double count from one pointer gesture. | Completion confirms the final count, then routes through the approved result flow. Wrong/repeated taps receive a gentle local cue without resetting correct objects. |
+| `03A` Drag Objects | Source objects and target basket/area remain visually distinct. | Dragged item follows pointer/touch with stable anchor. Valid drop snaps into/out of the target and the grouped quantity/equation updates from blueprint data; invalid drop returns gently to origin. | Correct group completion triggers a short confirmation and enables next prompt; retry retains the same task. |
+| `03B` Number Line | Current position and allowed direction are clear before movement. | Each accepted step moves the chosen avatar/token exactly one node, with a short anticipation/jump/landing and stone compression. Update position/value on landing, not on animation start. | Correct endpoint celebrates briefly; invalid direction/landing gives a kind hint and returns to the last valid node. |
+| `03C` Compare Balance | Scale begins at the angle implied by the two actual quantities. | Adding/removing a piece changes the corresponding pan/see-saw angle based on validated quantity/weight mapping; dragged comparison sign snaps to a target only after release. No purely decorative “balance” that contradicts the numbers. | Correct relation settles at its true balance/tilt and gives a brief success cue; wrong sign returns gently and keeps objects in place. |
+| `03D` Sort | Each sortable item is distinct and has a stable source slot. | Drag/reorder animates neighboring items into their new order; target slots snap when released. Support touch drag and clear selected-item state. | Correct order opens the path/bridge once; incorrect order shows the first needed comparison cue without shuffling already-correct items unnecessarily. |
+| `03E` Missing Number | Empty slot and candidate number objects are visually distinct; equation values are data-driven. | Candidate follows pointer/touch and snaps into the blank slot; update the equation only after validation. | Correct placement completes the item/bridge state; wrong placement returns to the candidate tray with a gentle hint. |
+| `03F` Puzzle Gate | Shape sockets and pieces use stable, mathematically accurate silhouettes. | Selected piece lifts slightly; valid placement magnetically aligns to socket and settles into it. Invalid placement returns to its source without rotating into a misleading shape. | Correct set opens the gate with a short environment transition. Keep each shape and target separately rendered. |
+| `03G` Friendly Boss | Boss and obstacle use approved regional identity; boss welcomes and presents one review prompt at a time. | A correct answer visibly clears one obstacle segment and increments review progress; an incorrect answer makes the boss encourage/restate, never attack or punish. | When all required prompts validate, clear the path, celebrate, award the region badge once, then show approved `04`/region-complete route. Retry must not duplicate the badge. |
+| `03H` Place Value & Number Grid — proposed | Show bundles of ten and single units separately; number-grid cells are data/config-driven. | Manipulating bundles/units or selecting the approved grid location changes the displayed composition/position directly. Use separate asset/frame states for bundles and counters; numbers remain live text. | Validate the composed value/grid position; correct state settles representation, incorrect state reverses only invalid action. Implement only if Phase 3.1 approves this mechanic/layout. |
+| `03I` Length Measurement — proposed | Measurement object, tool and start/zero anchor are visible before action. | Estimate then align object/tool using exact pivot/scale; measurement value follows actual geometry/taught unit. Touch drag has a generous handle without obscuring the zero mark. | Correct endpoint/reading locks briefly at the true measure; incorrect alignment shows start/end hint and permits retry. Implement only if approved by Phase 3.1. |
+| `03J` Clock — proposed | Clock hands start in a known data state; target time is runtime content. | Only approved hand(s) move around the exact center pivot and snap to valid positions. Render the target/selected time from data; do not animate incorrect intermediate states as correct. | Validate the resulting time after release; wrong hand position receives a subtle return/hint. Implement only if the mapped lesson requires this interaction. |
+| `03K` Calendar — proposed | Weekday strip/grid shows only labels and date range approved by lesson mapping. | A selected day/date cell gives local pressed/selected feedback; reorder/navigation motion moves cells only when the specific task requires it. | Correct selection/order confirms the requested date/day; wrong choice gets a kind cue. Do not animate a calendar if the task is a simple static recognition item mapped to an existing template. |
+| `03L` Solids & Spatial Relations — proposed | Show only approved solids and clear spatial reference objects. | Selection/lift/place updates the object position in a stable 2D composition; depth cues must not alter the solid's identity or obscure front/behind/left/right relationships. | Correct placement snaps into the requested position; wrong placement returns smoothly and highlights the relevant relation. Implement only if approved by Phase 3.1. |
+| `04` Level victory / region complete | Use the Phase 1 victory component system and dynamic reward data. | Reveal earned stars/badge in order; actor animation uses a real celebrate/jump state. Primary and secondary buttons remain attached/aligned to their component frames. | Continue returns to the correct region path/next prerequisite. Replay restarts the same blueprint without duplicating completion rewards. Region boss completion has its own badge reveal but may reuse the same layout. |
+| `04B` Summary / retry | Settle into a calm report state with correct/incorrect counts and Mức 1/2/3 from attempt data. | Retry button includes only wrong questions; selecting it assembles a queue without editing the published blueprint. No-errors state has no misleading retry action. | Completion returns to the mapped level path and history. No scary/error animation for a low result. |
+| `05` Remediation quest | Envelope/quest prop may have one arrival cue; then show the linked region/skill and sequence. | Use the approved mechanic component for each recorded incorrect question; animate only the selected object/action and keep question order/data from the retry queue. | Completion marks the remediation attempt and returns to summary/path; do not invent replacement questions or alter the source game. |
+| `07` Adventure journal | Page opening/section switch uses a short paper/page motion or fade; progress graph/badges settle once from data. | Tab, page, filter, or region selection changes only the selected component. Avoid animated chart values that imply unsupported growth or mastery. | Retry action routes to recorded errors only. Offline/loading/empty variants settle into truthful data states. |
+
+## Asset and mockup handoff
+
+1. In Phase 3.1, map every approved screen/mechanic storyboard state to `animation_key`, a shared component preset, and asset IDs. Keep the screen inventory as the index; do not create one file per animation.
+2. In Phase 3.3 mockups, annotate the states that materially change composition/affordance, initial/final pose, transition direction, mobile equivalent, and reduced-motion variant. Do not ask an image generator to output a fake animation strip unless the asset prompt calls for a discrete actor/effect asset.
+3. In Phase 3.4 asset prompts, create only missing actor poses, sprite frames, region-specific animated props, or particle art. Reuse approved Nene/12-avatar identity assets; record exact reference roles. Component motion that is well expressed as a Phaser tween should remain code, not trigger unnecessary image generation.
+4. In Phase 3.5 review, audit every `animation_key` against asset ID/frame or the named runtime component and verify anchors/frame sizes, mobile readability, loop/stop rules, and reduced-motion behavior.
+5. In Phase 3.6 implementation, preserve the approved contract. If implementation reveals a missing/contradictory motion requirement, update this file, relevant mockup sidecar, asset prompt/manifest, and screen inventory before changing behavior.
+
+For each asset-backed motion, the sidecar/manifest must include screen IDs, region/level consumers, animation key, frame count or pose state, frame dimensions, anchor/pivot, loop/duration, input trigger, responsive consumers, prompt/reference provenance, and review status. Do not list a whole UI mockup as an asset.
+
+## Skills to apply by task
+
+Antigravity should invoke the project skill routing described in `phase-workflow-navigator`, then read only the skills that match the current task:
+
+| Task | Required project/Phaser skills |
+|---|---|
+| Style, actor identity, new art/pose/sprite | `chibi-art-director`, `create-game-assets`; use `game-ui-ux` for diegetic controls/layout |
+| Load/background/atlas/sprite component | `sprites-and-images`, `loading-assets` |
+| Character sprite frames and animation states/events | `animations`, `sprites-and-images`; use `scenes` for transition/lifecycle ownership |
+| Pointer-near, hover, focus, touch, drag/drop | `input-keyboard-mouse-touch`, `phaser-game-juice`; include equivalent mobile interaction |
+| Button/component transitions, parallax, object motion | `tweens`, `sprites-and-images`, `phaser-game-juice` |
+| Confetti/sparkle/environment particles | `particles`; only where a particle effect is approved by storyboard |
+| Scene entry/exit, pause/resume, cleanup | `scenes`, `animations`, `tweens` |
+| Phone/tablet/desktop and orientation changes | `scale-and-responsive`, `input-keyboard-mouse-touch` |
+
+All Phaser code/examples must match pinned Phaser 4.2.1 in the repository. Do not add runtime dependencies or new community skills just to create motion; use existing project and Phaser skills first. If an exact art-generation capability is unavailable, list the missing asset/prompt and mark that animation blocked; do not substitute a mockup crop or static-image shake.
+
+## Acceptance gate
+
+Before Phase 3.6 implementation begins:
+
+- Every approved Phase 3 client screen/state and mechanic has a storyboard row or an explicit inherited Phase 1 behavior reference.
+- Every motion names its trigger, from/to state, runtime technique, data effect, completion/interruption, input equivalence, reduced-motion rule, and asset/component mapping.
+- `03H–03L` are implemented only when screen inventory confirms them as `change` or `new`; rejected candidates have no production mockup or asset obligation.
+- Mockup sidecars and asset manifest match this contract; no animation depends on cropping/transforming a full-screen mockup.
+- Mouse, keyboard focus where relevant, and touch paths are defined; game remains usable without hover.
+- Actor identity is stable for any of 12 selected avatars across the six regions; missing required poses are explicitly generated or rigged and reviewed.
+- Region unlock/boss badge/reward events are idempotent; reload/offline replay cannot replay or duplicate earned progress incorrectly.
+- Phone portrait/landscape, tablet, and desktop layouts keep text, hit areas, selected objects, and important animation within safe areas; reduced-motion and audio fallback are defined.
+- Founder review accepts the complete animation contract before mockup generation; asset and implementation gates remain in order.

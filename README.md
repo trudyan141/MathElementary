@@ -32,9 +32,23 @@
    - **Kích thước Native & Texture Atlas:** Đóng gói toàn bộ sprite vào **Texture Atlas $\le 2048 \times 2048\text{px}$** (Power of Two) để tối ưu Draw Calls $\le 25$ calls/scene; cấm atlas 4096px tránh sập GPU di động. Vẽ đúng tỉ lệ hiển thị (Native scale 1x/2x), không tạo ảnh 2K/4K rồi scale nhỏ bằng code.
    - **Ngân sách dung lượng & VRAM:** Preload bundle mỗi màn chơi $< 4\text{MB}$ (mục tiêu $1.5–2.5\text{MB}$); tổng bộ nhớ texture trên GPU $\le 100\text{MB}$; dọn sạch texture cache (`this.textures.remove()`) khi đổi cảnh.
    - **Mục tiêu hiệu năng:** Đạt ổn định **60 FPS** trên thiết bị di động/tablet cấu hình thấp; chống giật lag bằng Object Pooling; Web CMS đạt Core Web Vitals (LCP $\le 2.5\text{s}$, INP $\le 200\text{ms}$).
-6. **Tính Đồng Nhất Nhân Vật Xuyên Suốt (Character Continuity Guarantee):**
+6. **Tính Đồng Nhất Nhân Vật Xuyên Suốt & Bộ Sưu Tập 12 Nhân Vật Chibi (Character Continuity Guarantee):**
+   - **Trọn bộ 12 hình mẫu Chibi 2D:** Thiết kế sẵn theo chuẩn Phụ lục K (`chibi_bo`, `chibi_miu`, `chibi_dino`, `chibi_tho`, `chibi_gautruc`, `chibi_duahau`, `chibi_caodo`, `chibi_phihanhgia`, `chibi_phuthuy`, `chibi_cuubong`, `chibi_hovan`, `chibi_rongcon`).
+   - **Màn 01 3D Carousel & Tùy biến:** Băng chuyền 3D xoay vòng mượt mà, hỗ trợ vuốt chạm cảm ứng, 2 nút mũi tên gỗ chạm khắc to bản (Hitbox $\ge 80\times 80\text{px}$), loại bỏ hoàn toàn vòng tròn bóng xám dưới chân; bảng tên cho phép bé gõ sửa tên tùy thích kèm khay gợi ý nhanh sạch viền 100%.
    - Nhân vật mà bé đã chọn ở Màn 01 (`chosenAvatarId` trong 12 mẫu Chibi) **BẮT BUỘC PHẢI LÀ NHÂN VẬT ĐỒNG HÀNH VÀ HIỂN THỊ XUYÊN SUỐT TRONG TẤT CẢ CÁC MÀN CHƠI**: từ Bản đồ thế giới, 10 màn chơi mini-game cốt lõi, Màn khen thưởng, Màn làm lại câu sai, Tủ đồ đến Sổ nhật ký.
-   - Tuyệt đối **KHÔNG hardcode một nhân vật mẫu (như Bé Bo)** vào các màn chơi khi chạy thực tế. Toàn bộ các Scene Phaser Canvas 4.2.1 phải nạp động asset sprite tương ứng với `chosenAvatarId` từ hồ sơ `ChildProfile` của bé.
+   - Tuyệt đối **KHÔNG hardcode một nhân vật mẫu (như Bé Bo)** vào các màn chơi khi chạy thực tế. Toàn bộ các Scene Phaser Canvas 4.2.1 nạp động asset sprite tương ứng với `chosenAvatarId` từ hồ sơ `ChildProfile` của bé.
+7. **Màn Hình Loading Sách Phép Thuật Diegetic (Zero WebApp UI):**
+   - Loại bỏ hoàn toàn hộp thoại chữ nhật và thanh progress bar kiểu web phẳng.
+   - Trực quan hóa 100% bằng Game Animation: Sóc Nene đứng nhún nhảy trên trang sách mở phép thuật, các rune số học (`+`, `-`, `=`, `1`, `2`, `3`) bay lượn từ trang giấy, thanh rãnh gỗ sồi hổ phách phát sáng dẫn lối bởi ngôi sao vàng xoay tròn và âm thanh ăn mừng thánh thót khi hoàn tất.
+8. **Khử Sạch Viền Trắng Toàn Diện (Zero White Halo Standard):**
+   - 100% sprites và props được xử lý qua pipeline bóc tách nền trung tính, cắt lọc Connected Component độc lập (không dính text/label hay sprite lân cận) và khử viền 2-pass unpremultiplication bảo toàn nét vẽ sô-cô-la `#5C3D2E`.
+9. **Chuyển Hóa 100% Sang Game Art & Tactile Juice (Zero WebApp Shapes):**
+   - **Xóa bỏ hoàn toàn hình học phẳng webapp:** Loại bỏ toàn bộ `this.add.rectangle()` và `this.add.circle()` trắng thô ở Top Bar, Trạm bản đồ, Khung lời thoại, Bộ đếm điểm và Nút quay lại.
+   - **Thanh Top Bar Gỗ Cổ Tích:** Bục gỗ sồi ấm áp hổ phách `0xFFF3D6` viền nâu sô-cô-la `#5C3D2E` 4px, ốc vít gỗ trang trí, avatar bé đặt trong huy hiệu gỗ tròn, số Sao/Sồi hiển thị kèm icon 3D Storybook nổi khối.
+   - **10 Trạm Chơi Bản Đồ:** Sử dụng đĩa gỗ sồi dậm bước `prop_wood_btn`, số thứ tự nổi khối sắc nét, nhãn tên màn trên dải cuộn giấy da cổ tích `prop_parchment` viền cong, hào quang sao vàng lấp lánh ở trạm hiện tại.
+   - **Tranh Nền Chuẩn Mực Từng Màn Chơi:** Tích hợp trọn bộ hình nền Storybook độ phân giải cao trích xuất từ bộ Mockup tổng hợp chuẩn mực (`math_for_kids_mock.png`), giải quyết triệt để lỗi màn hình đen sọc xanh.
+   - **Bộ Đếm Giỏ Mây & Đĩa Kê Táo:** Bộ đếm tiến độ chuyển thành giỏ mây đựng quả `basket_apples` nảy giật Squash & Stretch khi nhận quả; táo/sồi được đặt trang trọng trên đĩa gỗ sồi, nảy hạt sao lấp lánh khi chạm.
+   - **Hiệu Ứng Tương Tác Sống Động (Game Feel & Juice):** Toàn bộ các nút bấm và trạm chơi đều hỗ trợ hiệu ứng Hover (phóng to $1.08\times – 1.15\times$, nghiêng góc $2^\circ – 3^\circ$, đổi màu sáng nhẹ), Click (Squash & Stretch giật nảy), bụi tiên (Fairy Dust Sparkles) bay lượn và Sóc Nene đổi biểu cảm ăn mừng khi rê chuột.
 
 ---
 
@@ -107,6 +121,8 @@ Phân hệ game chính cho bé và gia đình trải nghiệm:
 pnpm dev:game
 ```
 - Máy chủ phát triển Vite sẽ khởi động tại: `http://localhost:5173` (hoặc cổng hiển thị trên terminal).
+- `apps/game/src/main.ts` hiện là Phaser bootstrap trống. UI Phase 1 cũ, ảnh runtime lấy từ mockup và sprite crop đã được gỡ để chuyển sang quy trình tạo asset độc lập.
+- Mockup gốc chỉ là style/layout reference. Phase 1 tách đặc tả màn, assets và implementation; toàn bộ phase route nằm ở [`docs/phases/README.md`](docs/phases/README.md). Phase 3 có gói riêng cho inventory/flow → prompt mockup → prompt assets → review → implementation tại [`docs/phases/phase-03-grade1-expansion/README.md`](docs/phases/phase-03-grade1-expansion/README.md). Dùng `.agents/skills/phase-workflow-navigator/SKILL.md` để đọc đúng tài liệu theo phase/gate, không nạp cả thư mục docs/skills.
 
 ### 4.2 Khởi chạy Backend API & Web Server (`apps/web` — Next.js Route Handlers & CMS)
 Khởi chạy máy chủ Next.js cung cấp Backend API & Auth cho Game Client (từ Phase 1) và giao diện Admin CMS (Phase 2):
@@ -263,10 +279,15 @@ R2_BUCKET_NAME=math-kids-temp-docs
 | Giai Đoạn | Tên Giai Đoạn | Trọng Tâm Triển Khai | Trạng Thái |
 |:---:|---|---|:---:|
 | **Phase 0** | **Thiết Kế & Hạ Tầng Skill** | Khởi tạo Monorepo, khóa `pnpm-lock.yaml`, xác thực schema & seed data, hoàn tất 9/9 Golden References (5 màn cảnh + 4 sheet rời), cấu hình TS sạch 100%, 4 bài smoke test mẫu. | ✅ **Hoàn tất 100% — Đã qua Cổng R.1** |
-| **Phase 1** | **Vertical Slice / Core Game MVP** | 10 màn chơi cốt lõi Rừng Số Học tạo sẵn trên Canvas 2D Phaser 4.2.1, Zero-Text UI, giọng đọc tiếng Việt 3s, Sổ nhật ký 3 mức độ, nút **"Làm lại câu sai"**. | 🟢 **Sẵn sàng triển khai** |
+| **Phase 1** | **Vertical Slice / Core Game MVP** | Game Client Canvas 2D Phaser 4.2.1, 10 seed levels và Backend API/Auth đã có trong workspace. UI Phase 1 đang được dựng lại theo bộ `docs/ui-mockups/`; bản hiện tại là preview tương tác, chưa nghiệm thu thành phẩm UI. | 🛠️ **Đang dựng lại UI theo mockup** |
 | **Phase 2** | **School Platform & Admin CMS** | Admin tải PDF/DOCX/ảnh lên R2 tạm, Gemini Vision OCR, đối chiếu câu gốc, Review Canvas chơi thử, CRUD kho game, xóa file nguồn R2 ngay sau khi duyệt. | ⏳ **Đã quy hoạch đặc tả** |
-| **Phase 3** | **Hoàn Thiện Toàn Bộ Lớp 1** | Mở khóa trọn vẹn 6 Vùng đất Vương Quốc Lớp 1 bao phủ toàn bộ 13 chủ đề SGK Kết Nối Tri Thức. | ⏳ **Kế hoạch dài hạn** |
+| **Phase 3** | **Hoàn Thiện Toàn Bộ Lớp 1** | Hoàn thiện 64 level trên 6 vùng; quy trình gồm curriculum/screen inventory → client animation contract → mockup → assets → asset review → implementation. Mapping topic/outcome theo đúng ấn bản SGK 2026–2027 phải qua gate trước khi tạo mockup/assets. | ⏳ **Kế hoạch dài hạn** |
 | **Phase 4** | **Mở Rộng Lớp 2 Đến Lớp 5** | Mở rộng 4 hòn đảo Lớp 2–5 trên Bản đồ thế giới; kế thừa Core Game Engine và Pipeline. | ⏳ **Kế hoạch dài hạn** |
+
+> **Lưu ý kiểm thử Phase 1 khi chưa cấu hình `.env` thật:**
+> - Hệ thống tự động kích hoạt chế độ **Dev Fallback / Mock Mode** an toàn cho Better Auth và In-Memory DB khi chưa có credentials Google OAuth hoặc Neon Postgres thật.
+> - Game Client có thể chơi ngay lập tức trên trình duyệt (`pnpm dev:game`), đồng bộ tiến độ với backend (`pnpm dev:web`).
+> - Quy chuẩn kiểu chữ số 1/4/7 tiếp tục được giữ nguyên trạng thái `[Cần xác minh]` và được xử lý linh hoạt bằng font hệ thống tròn trịa, không cản trở tiến độ phát triển Phase 1.
 
 ---
 
@@ -279,6 +300,8 @@ R2_BUCKET_NAME=math-kids-temp-docs
 > 2. **Lệnh khởi chạy, biến môi trường hoặc cách cấu hình dự án**.
 > 3. **Phân kỳ tính năng, tiến độ Phase hoặc nghiệm thu các Cổng Quyết Định (Gates)**.
 > 4. **Bổ sung màn hình game mới hoặc luồng điều hướng mới**.
+> 5. **Đọc tài liệu theo phase/gate:** Bắt đầu từ `phase-workflow-navigator`, `docs/phases/README.md` và package README/file của phase đích; tra các heading/screen IDs liên quan trong Master Plan/Full Screen Flow và chỉ nạp skill chuyên môn cần cho việc đang làm. Không đọc toàn bộ `docs/` và mọi skill mặc định. Giữ đúng scope/approval, kiểm tra nguồn khi có mâu thuẫn và tuân thủ Art Bible khi làm art/game.
+> 6. **Cấm Tự Tiện Chạy Trình Duyệt / Chrome Test (No Autonomous Browser Testing):** AI Agent TUYỆT ĐỐI KHÔNG được tự ý mở browser subagent hay Chrome để test tự động khi chưa có sự cho phép rõ ràng từ Founder. Quá trình kiểm thử do Founder tự thao tác manual test trên màn hình thực tế và gửi ảnh phản hồi lỗi/góp ý.
 > 
 > 👉 **BẮT BUỘC PHẢI ĐỒNG BỘ VÀ CẬP NHẬT TRỰC TIẾP VÀO FILE `README.md` NÀY NGAY TRONG LƯỢT THAO TÁC ĐÓ.**  
 > Tuyệt đối không để xảy ra tình trạng code đã thay đổi nhưng `README.md` hướng dẫn sai lệnh chạy hoặc sai hiện trạng.

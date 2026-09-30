@@ -104,7 +104,7 @@
 Math for Kids là một tựa game phiêu lưu 2D đích thực dành cho học sinh chuẩn bị vào lớp 1 và đang học lớp 1 tại Việt Nam (**5–7 tuổi**). Nền tảng gồm 4 tầng kết nối chặt chẽ theo lộ trình phân kỳ:
 
 1. Game engine 2D tương tác trực quan hướng đến trẻ em (Phaser 4.2.1 pinned).
-2. Hệ thống chương trình giảng dạy lấy bộ SGK **"Kết nối tri thức với cuộc sống"** (bộ SGK thống nhất toàn quốc từ năm học 2026–2027 theo **Quyết định 3588/QĐ-BGDĐT**) làm nguồn SGK duy nhất của sản phẩm hiện tại, bảo đảm đáp ứng 100% Yêu cầu cần đạt của Chương trình GDPT 2018.
+2. Hệ thống chương trình giảng dạy lấy bộ SGK **"Kết nối tri thức với cuộc sống"** (bộ SGK thống nhất toàn quốc từ năm học 2026–2027 theo **Quyết định 3588/QĐ-BGDĐT**) làm nguồn SGK duy nhất của sản phẩm hiện tại. Chỉ xác nhận mức độ bao phủ Yêu cầu cần đạt GDPT 2018 sau khi curriculum map theo đúng ấn bản áp dụng được hoàn tất và review.
 3. **Phân kỳ nội dung học tập:**
    - **Phase 1 (MVP):** Sử dụng **100% nội dung tạo sẵn (Pre-built curated games)** gồm 10 màn chơi cốt lõi của Rừng Số Học, gán sẵn nhãn 3 Mức độ nhận thức (Mức 1, 2, 3), chưa có tính năng tải tài liệu.
    - **Phase 2:** Pipeline nội dung AI hỗ trợ Admin nạp tài liệu đề thi, phiếu bài tập thực tế từ trường học dạng PDF/DOCX/ảnh.
@@ -199,14 +199,16 @@ Nền tảng phiêu lưu học toán thích ứng dành cho học sinh tiểu h�
 > **2. Quyết định Thống nhất Bộ SGK Toàn quốc từ Năm học 2026–2027:**
 > - Trước năm 2026, các địa phương và nhà trường được tự chọn giữa nhiều bộ SGK (Kết nối tri thức, Cánh diều, Chân trời sáng tạo...).
 > - **Căn cứ pháp lý mới nhất:** Theo **Quyết định số 3588/QĐ-BGDĐT** (do Bộ trưởng Bộ GD&ĐT ký ngày 26/12/2025, có hiệu lực từ ngày 01/01/2026), từ năm học **2026–2027**, bộ sách giáo khoa **"Kết nối tri thức với cuộc sống"** (Nhà xuất bản Giáo dục Việt Nam) được sử dụng **thống nhất trên toàn quốc**.
-> - **Quyết định của sản phẩm Math for Kids:** Chọn **"Kết nối tri thức với cuộc sống" làm nguồn SGK duy nhất** để xây dựng nội dung bài học, bảo đảm đáp ứng 100% Yêu cầu cần đạt của Chương trình GDPT 2018 và đồng bộ hoàn hảo với sách giáo khoa các em học sinh lớp 1 trên cả nước đang cầm trên tay trong năm học 2026–2027.
+> - **Quyết định của sản phẩm Math for Kids:** Chọn **"Kết nối tri thức với cuộc sống" làm nguồn SGK duy nhất** để xây dựng nội dung bài học. Đây là quyết định chọn nguồn; mức độ đáp ứng Yêu cầu cần đạt GDPT 2018 chỉ được tuyên bố sau khi curriculum map theo đúng ấn bản áp dụng được hoàn tất và review.
 >
-> **3. Yêu cầu Cần Đạt Trọng Tâm Môn Toán Lớp 1 (Năm học 2026–2027):**
-> - **Mạch 1: Số và Phép tính:** Nhận biết số tự nhiên 0–10, 10–20, đến 100; thực hiện thành thạo phép cộng, phép trừ (không nhớ) trong phạm vi 10, 20 và 100; so sánh nhiều hơn – ít hơn – bằng nhau (dấu `>`, `<`, `=`).
-> - **Mạch 2: Hình học và Đo lường:** Nhận dạng hình phẳng (vuông, tròn, tam giác, chữ nhật) và khối không gian (lập phương, hộp chữ nhật); thực hành đo độ dài bằng gang tay, bước chân và đơn vị xăng-ti-mét cm; đọc đúng giờ trên đồng hồ kim và nhận biết các ngày trong tuần.
-> - **Định hướng phương pháp 2026–2027:** Chú trọng năng lực tư duy trực quan, hoạt động trải nghiệm, tính tactile xúc giác và ứng dụng công nghệ (hoàn toàn khớp với triết lý tương tác vật lý 2D, zero-text UI của game Math for Kids).
+> **3. Các mạch nội dung dùng làm danh sách kiểm tra sơ bộ, không thay cho mapping:**
+> - **Mạch 1: Số và Phép tính (cần đối chiếu):** Các phạm vi số và phép tính trong bản kế hoạch trước là giả thuyết nội dung, chưa được xác nhận theo ấn bản áp dụng. Chỉ đưa vào level sau khi đối chiếu yêu cầu cần đạt và lesson/page thực tế.
+> - **Mạch 2: Hình học và Đo lường (cần đối chiếu):** Các mục tiêu hình phẳng/khối, độ dài/đơn vị, giờ/lịch là checklist cần kiểm tra, không phải khẳng định tất cả đều có trong SGK áp dụng hay cùng thuộc topic đã nêu.
+> - Các lựa chọn UX tactile, trực quan, zero-text là định hướng sản phẩm; không phải nội dung hay căn cứ curriculum.
 
-#### HỌC KỲ 1 — Tập 1 (Toán 1 — Kết Nối Tri Thức 2026–2027)
+> **Cảnh báo tính chính xác:** Hai bảng chủ đề/học kỳ bên dưới được giữ lại từ bản kế hoạch trước để truy vết, nhưng **chưa được đối chiếu với ấn bản Toán 1 áp dụng năm 2026–2027**. Không dùng tên, số thứ tự topic, học kỳ, phạm vi số hoặc nội dung trong các bảng này làm curriculum source hay dữ liệu build. Phase 3.1 phải thay bằng bảng trích dẫn từ sách thật, có edition/volume/topic/lesson/page; hiện topic count và các mapping cũ đều chưa xác minh.
+
+#### BẢN NHÁP CHỦ ĐỀ HỌC KỲ 1 — CHƯA XÁC MINH, KHÔNG DÙNG LÀM NGUỒN
 
 | # | Chủ đề SGK | Nội dung & Yêu cầu cần đạt | Mạch kiến thức |
 |---|---|---|:---:|
@@ -217,7 +219,7 @@ Nền tảng phiêu lưu học toán thích ứng dành cho học sinh tiểu h�
 | 5 | Một số hình khối | Khối lập phương, khối hộp chữ nhật (quan sát trực quan thực tế) | Hình học |
 | 6 | Ôn tập học kỳ 1 | Tổng kết và ôn luyện liên thông các chủ đề 1 đến 5 | Tổng hợp |
 
-#### HỌC KỲ 2 — Tập 2 (Toán 1 — Kết Nối Tri Thức 2026–2027)
+#### BẢN NHÁP CHỦ ĐỀ HỌC KỲ 2 — CHƯA XÁC MINH, KHÔNG DÙNG LÀM NGUỒN
 
 | # | Chủ đề SGK | Nội dung & Yêu cầu cần đạt | Mạch kiến thức |
 |---|---|---|:---:|
@@ -429,16 +431,23 @@ Toàn bộ thế giới Math for Kids được quy hoạch thành **5 Đại L�
 
 | Vùng đất Lớp 1 | Tên | Nội dung học tập | Chủ đề SGK | Số màn cốt lõi |
 |---|---|---|---|:---:|
-| 1 | **Rừng Số Học** (Number Forest) | Đếm, nhận biết số, so sánh lớn bé (MVP Phase 1) | Chủ đề 1 | **10 màn** |
-| 2 | **Làng Phép Cộng** (Addition Village) | Khái niệm thêm vào, phép cộng trong phạm vi 10 | Chủ đề 3 | **12 màn** |
-| 3 | **Dòng Sông Phép Trừ** (Subtraction River) | Khái niệm bớt đi, phép trừ trong phạm vi 10 | Chủ đề 4 | **12 màn** |
-| 4 | **Thành Phố Hình Khối** (Shape City) | Nhận biết hình phẳng & khối không gian đơn giản | Chủ đề 2 & 5 | **10 màn** |
-| 5 | **Đỉnh Núi Đo Lường** (Measurement Mountain) | So sánh dài ngắn, cao thấp, đo bằng gang tay | Chủ đề 9 | **10 màn** |
-| 6 | **Lâu Đài Thời Gian** (Time Castle) | Xem giờ đúng trên đồng hồ kim, thứ ngày trong tuần | Chủ đề 12 | **10 màn** |
-| **Tổng cộng** | **Toàn Bộ Vương Quốc Lớp 1** | **Bao phủ trọn vẹn chương trình Toán Lớp 1 SGK** | **Học kỳ 1 & 2** | **64 màn cốt lõi** |
+| 1 | **Rừng Số Học** (Number Forest) | Đếm, nhận biết số, so sánh lớn bé (MVP Phase 1) | Chủ đề/bài theo đúng ấn bản KNTT áp dụng — cần đối chiếu | **10 màn chơi/level** |
+| 2 | **Làng Phép Cộng** (Addition Village) | Khái niệm thêm vào, phép cộng theo phạm vi được dạy | Chủ đề/bài theo đúng ấn bản KNTT áp dụng — cần đối chiếu | **12 màn chơi/level** |
+| 3 | **Dòng Sông Phép Trừ** (Subtraction River) | Khái niệm bớt đi, phép trừ theo phạm vi được dạy | Chủ đề/bài theo đúng ấn bản KNTT áp dụng — cần đối chiếu | **12 màn chơi/level** |
+| 4 | **Thành Phố Hình Khối** (Shape City) | Nhận biết hình phẳng, khối không gian đơn giản và định hướng | Chủ đề/bài theo đúng ấn bản KNTT áp dụng — cần đối chiếu | **10 màn chơi/level** |
+| 5 | **Đỉnh Núi Đo Lường** (Measurement Mountain) | So sánh dài ngắn, cao thấp, ước lượng và đo theo đơn vị được dạy | Chủ đề/bài theo đúng ấn bản KNTT áp dụng — cần đối chiếu | **10 màn chơi/level** |
+| 6 | **Lâu Đài Thời Gian** (Time Castle) | Xem giờ đúng, thứ/ngày và lịch theo phạm vi được dạy | Chủ đề/bài theo đúng ấn bản KNTT áp dụng — cần đối chiếu | **10 màn chơi/level** |
+| **Tổng cộng** | **Toàn Bộ Vương Quốc Lớp 1** | **Mục tiêu: hoàn thiện chương trình Toán Lớp 1 theo ấn bản KNTT áp dụng; coverage phải qua gate xác minh ở Phase 3.1** | **Học kỳ 1 & 2** | **64 màn chơi/level cốt lõi; không phải 64 thiết kế UI riêng** |
+
+**Phân kỳ bản đồ:** ngay trong Phase 1, Màn 02 phải vẽ đủ sáu vùng Lớp 1 để không phải thay kiến trúc bản đồ về sau. Rừng Số Học có màu đầy đủ/active và chứa 10 level tạo sẵn. Năm vùng còn lại vẫn hiện như các landmark của thế giới nhưng phủ grayscale/locked, không có hover/click-to-play, không mở level path; ambient motion chỉ thuộc môi trường nền. Trong Phase 3, cùng các node nhận nội dung/art vùng tương ứng; chúng được mở theo prerequisite/progression đã duyệt, không mặc định tất cả cùng mở ngay từ ngày đầu.
+
+**Phân biệt số lượng:** 64 là level/content instances theo đúng phân bổ trong bảng. Mỗi vùng có một level boss cuối cùng, đã tính trong số lượng 10/12/12/10/10/10. Không tạo 64 layout/scene riêng; trước code phải map từng level sang mechanic template, mục tiêu SGK, data/blueprint, độ khó và asset consumers. Tạo UI/màn hình mới khi bố cục hoặc cách tương tác khác biệt thật sự.
+
+**Cổng kiểm tra coverage SGK:** bảng vùng từng gán measurement vào Topic 9, time vào Topic 12 và đồng thời tuyên bố có 13 chủ đề, nhưng các topic IDs/edition chưa được đối chiếu với bản KNTT áp dụng từ năm học 2026–2027. Không chốt hay lặp lại mapping đó như sự thật. Phase 3.1 phải đọc đúng ấn bản được chọn theo Quyết định 3588, ghi volume/topic/lesson/page cho từng outcome/level, xác nhận topic count và cập nhật sáu vùng, Admin curriculum tree, Full Screen Flow. Các mục tiêu số đến 100, cộng/trừ, đo độ dài, giờ/lịch, hình khối/định hướng phải được ánh xạ theo nguồn thật. Không nghiệm thu “đủ toàn bộ Toán Lớp 1” khi mapping còn mở.
 
 > **Quy tắc màn chơi trong mỗi vùng đất:**
-> - **Màn chơi cốt lõi (Core Levels):** Bé mở khóa tuần tự (mở màn tiếp theo khi vượt màn trước). Mỗi màn dài **2–3 phút**, tương tác vật lý (kéo thả, chạm đếm, cán cân) và bảo chứng code tính toán 100%. Riêng màn cuối mỗi vùng đất là **Màn Thử Thách Trùm Thân Thiện (Boss Review)** tổng hợp kiến thức của vùng đó.
+> - **Màn chơi cốt lõi (Core Levels):** Bé mở khóa tuần tự (mở level tiếp theo khi vượt level trước). Mỗi level dài **2–3 phút**, dùng mechanic/template có thể tái sử dụng với blueprint/câu hỏi khác nhau và bảo chứng code tính toán 100%. Số lượng theo bảng là level/content instances, không phải số màn UI phải vẽ riêng. Level cuối trong số lượng đã nêu của mỗi vùng là **Boss Review thân thiện**, tổng hợp kiến thức vùng đó; không cộng thêm boss thành level thứ 65–70.
+> - **Phase 1 World Map:** ngay ở MVP hiển thị đủ sáu vùng Lớp 1. Chỉ Rừng Số Học (10 level seed) active; năm vùng còn lại grayscale/locked, không vào chơi. Phase 3 kích hoạt các vùng này và thêm level path/content, không thay kiến trúc world map.
 > - **Ải thử thách động từ đề thi (Dynamic Exam Levels):** Khi Admin nạp đề thi/phiếu bài tập của trường (DOCX/PDF), AI bóc tách ra $N$ câu hỏi tương ứng $N$ mini-games. Các game này được gắn vào nhánh **"Đấu Trường Thử Thách"** của vùng đất tương ứng, giúp kho màn chơi của vùng liên tục phong phú mà không phá vỡ cấu trúc cốt lõi.
 
 2. **Kiến Trúc UI/UX Mở Rộng 4 Khối Lớp Tiếp Theo (Lớp 2 đến Lớp 5):**
@@ -462,6 +471,15 @@ Toàn bộ thế giới Math for Kids được quy hoạch thành **5 Đại L�
 | **Khối Số Còn Thiếu** (Missing Number) | Đặt khối đá số thích hợp vào chỗ trống trong phép tính |
 | **Cổng Xếp Hình** (Puzzle Gate) | Xếp các hình phẳng đúng vị trí để mở cửa thành |
 | **Thử Thách Boss Thân Thiện** (Boss Review Challenge) | Giúp bác Gấu Khổng Lồ hoặc Thần Rừng giải chuỗi câu đố để dọn dẹp đường đi |
+| **Bó Chục & Bảng Số** (Tens-and-Ones Workshop — đề xuất Phase 3: `03H`) | Tách/gộp bó chục và đơn vị, biểu diễn số đến 100 trên bảng số; dùng cùng blueprint để hỗ trợ các bài số có hai chữ số và phép tính không nhớ khi curriculum map yêu cầu. Phản hồi hiển thị số lượng chục/đơn vị thay đổi rõ ràng. |
+| **Đo Độ Dài** (Length Measure — đề xuất Phase 3: `03I`) | So sánh dài/ngắn; ước lượng rồi đặt vật trùng vạch 0 trên thước cm hoặc lặp đơn vị đo không chuẩn theo đúng bài SGK. Mốc đo và kết quả phải có tính hình học chính xác; không kéo đầu thước khỏi điểm 0. |
+| **Đồng Hồ Giờ Đúng** (Clock — đề xuất Phase 3: `03J`) | Kéo/xoay kim giờ độc lập quanh tâm để chỉ giờ đúng; lựa chọn/đọc thời điểm bằng câu hỏi động. Kim phút là asset riêng nhưng không được yêu cầu học phút nếu bài được map chỉ dạy giờ đúng. |
+| **Lịch & Thứ Trong Tuần** (Calendar — đề xuất Phase 3: `03K`) | Di chuyển theo ngày/thứ trên lịch tháng đơn giản và trả lời quan hệ hôm qua/hôm nay/ngày mai hoặc thứ trong tuần nếu có trong lesson mapping. Calendar selection là tương tác riêng, không giả làm thao tác xoay kim đồng hồ. |
+| **Hình Khối & Định Hướng** (Solids & Spatial Relations — đề xuất Phase 3: `03L`) | Nhận diện khối lập phương/khối hộp chữ nhật và vị trí/định hướng trong không gian bằng góc nhìn rõ, xếp/đặt vật vào vị trí được hỏi. Bổ sung cho `03F`, vốn chỉ mô tả hình phẳng; không dùng hiệu ứng xoay 3D nếu làm sai hình học hoặc khó nhận dạng. |
+
+**Đánh giá độ phủ cho Phase 3:** tám cơ chế đầu hiện mô tả tốt đếm, nhận biết số cơ bản, so sánh, cộng/trừ bằng vật thể, sắp xếp và ghép hình phẳng. Chúng **chưa đủ để tuyên bố bao phủ** các nội dung lớp 1 mở rộng trong sáu vùng: số đến 100/giá trị hàng, đo độ dài có đơn vị cm, xem giờ và lịch, hình khối/vị trí không gian. Năm cơ chế Phase 3 đề xuất ở trên là các khả năng tương tác cần được đưa vào ma trận 64 level. Chúng có thể được gộp/tái dùng với template cũ chỉ khi từng bài SGK, cách biểu diễn và input cho trẻ đều được chứng minh tương đương trong `curriculum-level-map.md` + `screen-inventory.md`; nếu không, giữ screen ID riêng, mockup và asset prompts trước khi code. Boss vẫn là một chuỗi review dùng lại mechanic phù hợp, không phải cơ chế thay thế các mechanic của vùng.
+
+**Ranh giới scope:** không đồng nghĩa cả 5 ID đề xuất đều phải thành layout cuối cùng. Phase 3.1 xác minh lesson/outcome, đối chiếu template và quyết định `reuse/change/new` cho từng mechanic; sau đó đồng bộ Master Plan, `FULL_SCREEN_FLOW.md`, mockup prompts và asset manifest. Không giữ mô tả “03H Measurement / 03I Clock / 03J Shape” cũ sau khi duyệt ID mới.
 
 ---
 
@@ -479,19 +497,19 @@ flowchart TD
     A0["Truy Cập Trang Chủ Landing Page<br/>(Cánh Cổng Vào Thế Giới Game)"] --> A01["Đăng Nhập Google OAuth<br/>(Lưu Tiến Độ Đám Mây)"]
     A01 --> B{"Đã có Hồ sơ Bé chưa?"}
     B -- "Chưa có" --> C["Màn hình Tạo & Chọn Nhân Vật<br/>- Vuốt chọn 1/12 Chibi<br/>- 1 Ô nhập: Tên hoặc Biệt danh<br/>- Khay thẻ chạm gợi ý nhanh"]
-    B -- "Đã có" --> D["Bản Đồ Thế Giới Phiêu Lưu (World Map)<br/>- Đại Lục Vương Quốc Lớp 1<br/>- 4 Đảo Lớp 2-5 Khóa Mây Mờ"]
+    B -- "Đã có" --> D["Màn 02 — World Overview<br/>Sáu vùng Lớp 1; Phase 1 chỉ Rừng Số Học active<br/>5 vùng còn lại xám/locked; 4 đảo Lớp 2–5 khóa"]
     C --> D
     
-    D --> E["Chọn Màn Chơi (Level Node)<br/>(10 game tạo sẵn đóng gói trước ở Phase 1; game Admin duyệt ở Phase 2)"]
+    D --> R["Chọn vùng đang mở<br/>Phase 1: Rừng Số Học; Phase 3: theo progression sáu vùng"]
+    R --> E["Màn 02 — Region Level Path<br/>Phase 1: 10 node Rừng; Phase 3: 64 node data-driven<br/>10/12/12/10/10/10; boss cuối đã tính trong count"]
+    E -->|Chọn level đã mở| F["Mechanic template theo blueprint<br/>03–03G; 03H–03L theo curriculum/screen delta đã duyệt"]
     D --> K["Tủ Đồ Của Bé (Closet)<br/>Thử mũ, áo choàng, balo từ Quả sồi & Sao"]
     
-    E --> F["Màn Chơi Gameplay 2D (Phaser Canvas)<br/>- Tương tác vật lý: Kéo thả, Cán cân, Trục số<br/>- Zero-Text UI, giọng đọc tiếng Việt 3s"]
-    
     F --> G{"Kết Thúc Lượt Chơi"}
-    G -- "Đúng hết" --> L["Màn Khen Thưởng (HOAN HÔ CON!)<br/>- 3 Sao, Quả sồi, Nene nhảy cẫng ăn mừng<br/>- Nút TIẾP TỤC & CHƠI LẠI"] --> D
+    G -- "Đúng hết" --> L["Màn Khen Thưởng theo level/vùng<br/>Badge vùng nếu hoàn thành boss"] --> E
     G -- "Có câu chưa đúng" --> M["Màn Tổng Kết Lượt Chơi<br/>- Nêu rõ kỹ năng cần luyện thêm<br/>- Nút LÀM LẠI CÂU SAI<br/>- Nút VỀ BẢN ĐỒ"]
     M -- "Bấm Làm lại câu sai" --> F
-    M -- "Bấm Về bản đồ" --> D
+    M -- "Bấm Về bản đồ" --> E
 ```
 
 ---
@@ -616,7 +634,7 @@ flowchart TD
             ↓
 3. Gemini trích xuất bài học, mục tiêu, ma trận câu hỏi [Phase 2]
             ↓
-4. Chuẩn hóa mapping vào 13 chủ đề SGK "Kết nối tri thức với cuộc sống" [Phase 2]
+4. Chuẩn hóa mapping vào cây chủ đề/bài học của đúng ấn bản SGK "Kết nối tri thức với cuộc sống" được áp dụng [Phase 2; xác minh cấu trúc trước khi cấu hình]
             ↓
 5. Question Engine tạo dữ liệu câu hỏi có cấu trúc [Phase 2]
             ↓
@@ -768,7 +786,7 @@ Mỗi màn chơi trong hệ thống luôn có một trong 4 trạng thái rõ r�
 | **Dashboard** | Quản lý job AI OCR, hàng đợi tài liệu nạp vào và trạng thái xuất bản |
 | **Documents Pipeline** | Nạp file PDF/DOCX/Ảnh $\rightarrow$ AI tách $N$ câu $\rightarrow$ Đối chiếu câu gốc $\rightarrow$ Duyệt xuất bản |
 | **Manual Game Builder** | Form tạo thủ công câu hỏi/mini-game mới trực tiếp trên CMS mà không cần nạp file |
-| **Curriculum** | Quản lý cây kỹ năng 13 chủ đề chuẩn SGK Kết nối tri thức |
+| **Curriculum** | Quản lý cây kỹ năng theo cấu trúc chủ đề/bài học của ấn bản SGK Kết nối tri thức áp dụng; không hardcode số chủ đề trước khi xác minh |
 | **Question & Game Bank** | **CRUD Kho Game:** Tìm kiếm, xem trước (Review), sửa nội dung, **Bật/Tắt Ẩn màn chơi (`hidden`)** hoặc xóa (`deleted`) |
 | **Game Review Canvas** | Chơi thử trực tiếp màn chơi trên Canvas 2D như góc nhìn trẻ em trước khi xuất bản hoặc khi bảo trì |
 
@@ -823,7 +841,7 @@ Mỗi màn chơi trong hệ thống luôn có một trong 4 trạng thái rõ r�
 
 ### 8.2 Sơ đồ Kiến trúc Hệ thống
 
-**[Cập nhật Kiến Trúc Hai Luồng Phân Kỳ Phase 1 & Phase 2]**
+**[Cập nhật Kiến Trúc Ba Luồng Phân Kỳ Phase 1, Phase 2 & Phase 3]**
 
 ```
 ===============================================================================================
@@ -896,6 +914,43 @@ Mỗi màn chơi trong hệ thống luôn có một trong 4 trạng thái rõ r�
        └──────────────────────────────────────────────────────────┘
 ```
 
+**[LUỒNG 3 — PHASE 3: HOÀN THIỆN LỚP 1 TRÊN CÙNG KIẾN TRÚC]**
+
+Phase 3 không tạo backend hoặc hệ thống đăng nhập mới. Đây là luồng mở rộng dữ liệu, asset, màn chơi và quản trị Grade 1 trên các thành phần đã hình thành ở Phase 1–2. Sáu vùng dùng cùng Game Client, API, kho blueprint và Admin CMS; khác nhau ở blueprint, prerequisite, asset pack và trạng thái tiến độ.
+
+```mermaid
+flowchart LR
+  ADMIN["Admin CMS — Phase 2 đã có\n16E tạo / 16A review / 16C edit / 16D publish / 17B quản lý"]
+  CURRICULUM["Curriculum & Blueprint Catalog\n64 level instances — 10/12/12/10/10/10\nBoss là level cuối đã tính trong tổng"]
+  DB[("Neon Postgres\nblueprints + versions + publication + attempts")]
+  API["Next.js Route Handlers\napps/web — Auth/profile/attempt sync; catalog contract được chốt trước Phase 3"]
+  CLIENT["Phaser 4.2.1 Game Client\napps/game — cùng client, cùng scene/components"]
+  MAP["02 World Map\n6 region nodes + progression states"]
+  PATH["02 Region Level Path\n10/12/12/10/10/10 data-driven nodes"]
+  MECHANIC["03–03G shared mechanics\n03H–03L proposed Phase 3 mechanics; 3.1 decides reuse/change/new"]
+  RESULTS["04 / 04B / 05 / 07\nregion reward, retry sai, remediation, history"]
+  ASSETS["Phase 3 approved asset packs\n5 region environments + mechanic/boss assets\nshared avatar/Nene/UI assets reused by manifest"]
+  OFFLINE["IndexedDB + attempt queue\nplay/cache + idempotent sync"]
+
+  ADMIN -->|author/review/edit/publish| CURRICULUM
+  CURRICULUM --> DB
+  API <-->|read published / write idempotent sync| DB
+  API -->|published catalog| CLIENT
+  CLIENT --> MAP --> PATH --> MECHANIC --> RESULTS
+  ASSETS --> CLIENT
+  RESULTS -->|attempt/progress event| OFFLINE
+  OFFLINE -->|online batch sync| API
+```
+
+**Ranh giới kiến trúc Phase 3:**
+
+- Admin tiếp tục là vai trò duy nhất tạo/sửa/xóa/ẩn/xuất bản nội dung. Client Bé/Cha mẹ chỉ đọc game đã publish, chơi và xem tiến độ.
+- Phase 3 bổ sung 54 level cho 5 vùng ngoài Rừng Số Học và hoàn thiện tổng 64 level; không tạo 64 scene/page. Mỗi level trỏ đến blueprint và mechanic template dùng chung.
+- `02/world-overview` và `02/region-level-path` là hai state của map scene; availability/prerequisite và thứ tự node đến từ curriculum đã duyệt.
+- Dữ liệu/asset đã cache cho phép hành trình chơi tiếp tục offline theo chính sách Phase 1. Khi có mạng, attempt/progress đồng bộ qua API hiện có và phải idempotent.
+- Các màn Admin Phase 2 được mở rộng metadata/filter cho sáu vùng; không dựng CMS thứ hai. Chỉ thêm API/schema khi đối chiếu contract hiện có chứng minh cần thiết và được ghi trong thiết kế Phase 3.
+- Chi tiết user journey và screen/state nằm trong [`FULL_SCREEN_FLOW.md`](FULL_SCREEN_FLOW.md); quy trình mockup → asset prompts → asset review → implementation nằm trong [`phases/phase-03-grade1-expansion/README.md`](phases/phase-03-grade1-expansion/README.md).
+
 
 ---
 
@@ -965,7 +1020,7 @@ interface LearningAttemptEvent {
 | `users` | Tài khoản cha mẹ/admin, thông tin xác thực Google OAuth |
 | `children` | Hồ sơ của bé, tên/biệt danh, nhân vật Chibi đã chọn (`avatarId`), tủ đồ (`inventory`) |
 | `documents` | Tài liệu trường học tải lên, metadata, trạng thái bóc tách |
-| `curriculums`, `lessons`, `skills` | Khung chương trình chuẩn 13 chủ đề SGK |
+| `curriculums`, `lessons`, `skills` | Khung chương trình theo cấu trúc chủ đề/bài học của đúng ấn bản SGK áp dụng |
 | `questions`, `levels`, `gameScenes` | Cấu trúc bài học và màn chơi (quản lý `status`: `draft` \| `published` \| `hidden` \| `deleted`, `version`, soft-delete bảo toàn 100% điểm số trẻ) |
 | `attempts` | Dữ liệu lịch sử giải toán từng câu của bé (nguồn chân lý tính số câu đúng/sai cho MVP) |
 | `skillMastery` | *[Tương lai / Post-MVP]* Điểm số tinh thông từng kỹ năng (0–100) — Chưa áp dụng trong MVP |
@@ -1179,12 +1234,16 @@ school_exam_completed | remediation_quest_started
 
 ### BẢNG THỐNG KÊ CHI TIẾT LỘ TRÌNH TỪNG PHASE (MASTER PHASE MATRIX)
 
+**Phạm vi triển khai hiện tại:** ưu tiên hoàn tất Phase 1 (client chơi game Lớp 1), Phase 2 (Admin tạo/duyệt/quản trị nội dung Lớp 1), và Phase 3 (đầy đủ trải nghiệm chương trình Lớp 1). Phase 4 (Lớp 2–5) vẫn là định hướng dài hạn nhưng được hoãn đến sau khi mục tiêu Lớp 1 hoàn tất. Hướng dẫn chia nhỏ mockup → assets → implementation nằm trong [`docs/phases/README.md`](phases/README.md). Với client Phase 1, hỗ trợ điện thoại là tiêu chí bắt buộc cho toàn bộ 22 màn/state, không chỉ là co giãn canvas.
+
+Phase 2 CMS phải lưu metadata đủ để Phase 3 dùng chung catalog: grade, một trong sáu Grade 1 regions, topic/skill, level/quest placement, mechanic template, learning objective, Mức 1/2/3, source provenance, validation, version và `draft/published/hidden/deleted` status. Admin là vai trò duy nhất có thể sửa/xuất bản; player chỉ đọc content đã publish. Chi tiết màn/field/filter nằm trong `docs/FULL_SCREEN_FLOW.md` và Phase 2 work packages.
+
 | Phase | Tên Giai Đoạn | Mục Tiêu Trọng Tâm | Phạm Vi Công Việc & Thành Phẩm Chi Tiết (Deliverables) | Thành Phần & Công Nghệ | Ranh Giới Bất Biến & Lưu Ý Nghiêm Ngặt (Non-Goals) | Trạng Thái Hiện Tại |
 |:---:|---|---|---|---|---|:---:|
 | **Phase 0** | **Thiết Kế & Hạ Tầng Skill** *(Foundation & Skill Setup)* | Thiết lập chuẩn mực mỹ thuật, khóa phiên bản kỹ năng nội bộ/ngoại vi, chuẩn bị monorepo và Golden References trước khi viết code logic. | • Khởi tạo Monorepo (`apps/game`, `apps/web`, `packages/*`).<br/>• Tạo 2 skill nội bộ: `.agents/skills/chibi-art-director/` và `.agents/skills/phaser-game-juice/`.<br/>• Khóa phiên bản kỹ năng: `docs/skills-lock.md` (khóa commit SHA cụ thể).<br/>• Thiết lập Art Bible, 5 màn benchmark và mẫu provenance (`docs/art-bible.md`). Đã hoàn tất 100% cả 4 sheet Golden References rời §N.1 trong `docs/ui-mockups/`.<br/>• Đồng bộ căn cứ pháp lý: Bộ SGK thống nhất toàn quốc "Kết nối tri thức với cuộc sống" theo **Quyết định 3588/QĐ-BGDĐT**.<br/>• Khóa dependency bằng `pnpm-lock.yaml`, xác nhận schema & seed 10 màn chơi Phase 1 (`scripts/validate-seed.cjs` đạt 10/10), thiết lập `tsconfig.json` và typecheck sạch 100%. | • Cấu trúc Monorepo (pnpm workspace, Vite, Next.js, Phaser 4.2.1 pinned).<br/>• Git, Markdown Skills.<br/>• Định dạng JSON schemas chia sẻ (`packages/shared-types`). | ❌ **CHƯA VIẾT CODE GAMEPLAY PHASE 1**.<br/>❌ Không tự ý gọi API LLM real-time.<br/>❌ Không nạp skill từ nguồn lạ ngoài `skills-lock.md`. | ✅ **HOÀN TẤT 100% — ĐÃ QUA CỔNG R.1** *(Đạt toàn diện cả hạ tầng kỹ thuật và trọn bộ 9/9 Golden References)* |
-| **Phase 1** | **Vertical Slice / Core Game MVP** *(100% Game Tạo Sẵn)* | Xây dựng tựa game 2D Chibi đích thực 100% Canvas Phaser cho trẻ em & cha mẹ; vận hành hoàn toàn bằng **10 màn chơi tạo sẵn (Pre-built)** bám sát SGK Kết nối tri thức; đo lường năng lực 3 mức độ nhẹ nhàng, không áp lực. | • Màn 00A (Landing Page phong cách Chibi), Màn 00B (Google OAuth 1-chạm).<br/>• Màn 01: Chọn nhân vật (12 mẫu Chibi) + **duy nhất 1 ô input** nhập tên/biệt danh + khay gợi ý nhanh.<br/>• Màn 02: Bản đồ thế giới Vương Quốc Lớp 1 (6 vùng đất; mở Rừng Số Học 10 màn tạo sẵn; 4 đảo Lớp 2-5 khóa mây mờ).<br/>• 10 màn chơi mini-game cốt lõi tạo sẵn của Rừng Số Học (Chạm đếm, Kéo thả, Cán cân, Trục số...).<br/>• Gán sẵn nhãn 3 Mức độ nhận thức chuẩn Bộ GD&ĐT (*Mức 1: Chiếc lá*, *Mức 2: Cành cây*, *Mức 3: Ngôi sao*).<br/>• Màn 04 (Khen thưởng HOAN HÔ CON! +30 Quả sồi), Màn 04B (Tổng kết lượt chơi, phân tích 3 mức độ, nút to bản **"LÀM LẠI CÂU SAI"**).<br/>• Màn 05 (Nhiệm vụ bổ trợ Nene), Màn 06 (Tủ đồ nhân vật), Màn 18 (Tạm dừng/Cài đặt), Màn 19 (Juice: Squash & stretch, magnetic snap, jiggle).<br/>• Màn 07: Sổ Nhật Ký Thám Hiểm (Bé & cha mẹ cùng xem: Hồ sơ bé, sao, quả sồi, thời gian học, báo cáo 3 mức độ dịu êm, nhật ký câu sai kèm hình minh họa, nút "Làm lại câu sai", lời khuyên Nene).<br/>• Màn 08: Cấu hình gia đình (Bật/tắt Fast-track).<br/>• Âm thanh tiếng Việt chuẩn TTS + Voice timer 3s; bộ nhớ đệm ngoại tuyến (IndexedDB) + đồng bộ idempotent. | • **Game Client:** `apps/game` (Vite + Phaser 4.2.1 pinned Canvas 2D).<br/>• **Backend API & Auth:** `apps/web` (Next.js Route Handlers: `/api/auth/*`, `/api/child-profile`, `/api/learning/sync-attempts`).<br/>• **Authentication:** Better Auth với Google OAuth.<br/>• **Cơ sở dữ liệu:** Neon Postgres (Lưu attempts, tiến độ, tài khoản).<br/>• Google Cloud TTS Standard voice `vi-VN`.<br/>• IndexedDB / LocalStorage (Offline-first). | ❌ **Bé và cha mẹ TUYỆT ĐỐI KHÔNG chỉnh sửa nội dung game**. Sau khi AI nhận xét, bé chỉ làm lại câu sai.<br/>❌ **TUYỆT ĐỐI KHÔNG có upload file (PDF/DOCX/ảnh)**, không OCR, không AI real-time khi chơi.<br/>❌ **Giao diện Admin CMS Web UI (nạp đề, OCR, duyệt/sửa/xóa game) thuộc Phase 2**, KHÔNG hoạt động trong Phase 1 (10 game tạo sẵn đóng gói trước dạng seed data).<br/>❌ **CẤM icon HTML/SVG web, font icon (Lucide, FontAwesome...) hay Unicode thô**. 100% Game Sprites vẽ riêng viền sô-cô-la ấm `#5C3D2E`.<br/>❌ **KHÔNG CÓ Dashboard phụ huynh Next.js riêng biệt**. Trải nghiệm gia đình nằm 100% trong Canvas Game Client. | 🟢 **SẴN SÀNG TRIỂN KHAI** *(Đã mở khóa sau khi nghiệm thu đóng Cổng R.1)* |
-| **Phase 2** | **School Platform & Admin CMS** *(Nền Tảng Nạp Đề & Quản Trị Kho Game)* | Xây dựng Admin CMS dành riêng cho Quản trị viên nạp đề thi/phiếu bài tập trường học, AI trích xuất câu hỏi, review chơi thử trên Canvas và quản trị toàn diện kho game (CRUD, Ẩn/Xuất bản). | • Màn 13: Đăng nhập Quản trị viên bảo mật.<br/>• Màn 14: Bảng điều khiển CMS & Hàng đợi Job AI OCR.<br/>• Màn 15A, 15B, 15C: Pipeline nạp tài liệu PDF/DOCX/ảnh lên Cloudflare R2 tạm, Gemini Vision OCR trích xuất $N$ câu hỏi, đối chiếu ảnh crop câu gốc, kiểm tra toán học deterministic 100%.<br/>• Màn 16A: Danh sách $N$ mini-game tạo từ tài liệu.<br/>• Màn 16B: Màn hình Review độc lập nhúng Phaser Canvas 2D chơi thử trực tiếp y hệt góc nhìn của bé.<br/>• Màn 16C, 16D: Chỉnh sửa thông số / Xóa game lỗi; nút **"DUYỆT & XUẤT BẢN"** (`published`) hoặc **"LƯU TẠM ẨN"** (`hidden`); **LẬP TỨC XÓA FILE NGUỒN KHỎI R2**.<br/>• Màn 16E: Tạo game thủ công trực tiếp (Manual Game Builder).<br/>• Màn 17: Cây kỹ năng 13 chủ đề SGK Kết Nối Tri Thức theo Quyết định 3588/QĐ-BGDĐT.<br/>• Màn 17B: Quản lý CRUD kho game & Bật/Tắt Ẩn bảo toàn 100% điểm số lịch sử của học sinh.<br/>• Mở rộng 50–100 màn chơi bao phủ trọn vẹn Học kỳ 1 SGK Toán 1. | • **Admin CMS Web App:** `apps/web` (Next.js + React + Tailwind CSS).<br/>• **Phaser Canvas nhúng** trong CMS (phục vụ Review chơi thử).<br/>• Cloudflare R2 (Private bucket lưu file tạm thời).<br/>• Gemini API (Offline batch OCR & Question Engine).<br/>• Neon Postgres (Quản lý kho game, versioning, soft-delete). | ❌ **Phụ huynh & học sinh TUYỆT ĐỐI KHÔNG nạp tài liệu**, không sửa/xóa hay duyệt game.<br/>❌ File nguồn R2 **PHẢI BỊ XÓA NGAY LẬP TỨC** sau khi Admin duyệt xuất bản.<br/>❌ Ẩn/sửa game **TUYỆT ĐỐI KHÔNG làm mất điểm/sao/tiến độ lịch sử** của các bé đã chơi xong. | ⏳ **Đã Quy Hoạch Đặc Tả** *(Triển khai sau Phase 1)* |
-| **Phase 3** | **Hoàn Thiện Toàn Bộ Lớp 1** *(Full Grade 1 Master Curriculum)* | Mở khóa trọn vẹn 6 vùng đất của Vương Quốc Lớp 1 bao phủ toàn bộ 13 chủ đề của cả 2 tập sách SGK Kết nối tri thức; tối ưu hóa vòng lặp ôn luyện. | • Mở khóa đầy đủ 6 Vùng đất: Rừng Số Học, Làng Phép Cộng, Dòng Sông Phép Trừ, Thành Phố Hình Khối, Đỉnh Núi Đo Lường, Lâu Đài Thời Gian (tổng cộng 64 màn cốt lõi + kho game đề thi phong phú).<br/>• Hoàn thiện toàn bộ bài học Học kỳ 2 (Số đến 20, cộng trừ đến 20, đo xăng-ti-mét cm, số đến 100, xem đồng hồ giờ đúng).<br/>• Hoàn thiện cơ chế Boss Review Challenge cuối mỗi vùng đất.<br/>• Tối ưu hóa vòng lặp khắc phục câu sai (Adaptive Remediation Loops) thông minh hơn dựa trên lịch sử học tập. | • Core Game Engine (`apps/game`).<br/>• Admin CMS (`apps/web`).<br/>• Postgres DB, Cloudflare R2, Google TTS. | ❌ Không đưa kiến thức ngoài SGK Lớp 1 hoặc vượt quá chuẩn tâm sinh lý 5–7 tuổi.<br/>❌ Không tạo áp lực điểm số thi đua. | ⏳ **Kế Hoạch Dài Hạn** |
+| **Phase 1** | **Vertical Slice / Core Game MVP** *(100% Game Tạo Sẵn)* | Xây dựng tựa game 2D Chibi đích thực 100% Canvas Phaser cho trẻ em & cha mẹ; vận hành bằng 10 level tạo sẵn của Rừng Số Học; đo lường năng lực 3 mức độ nhẹ nhàng, không áp lực. | • Màn 00A (Landing), 00B (Google OAuth), 01 (chọn 1/12 nhân vật và nickname).<br/>• Màn 02: hiển thị đủ sáu vùng Lớp 1. Rừng Số Học active với 10 level; năm vùng kia là landmark grayscale/locked, không thể chọn vào chơi. Bốn đảo Lớp 2–5 vẫn bị khóa.<br/>• Mười level Rừng Số Học chạy bằng mechanic templates dùng chung; map có state tổng quan vùng và level path trong cùng scene, không cần page riêng cho từng level.<br/>• Các màn 03–08, 18, 20B–20D và phản hồi game feel theo đặc tả Flow; báo cáo 3 Mức độ; làm lại đúng câu sai.<br/>• Điện thoại portrait/landscape, tablet và desktop là mục tiêu nghiệm thu bắt buộc. | • **Game Client:** `apps/game` (Vite + Phaser 4.2.1 Canvas 2D).<br/>• **API/Auth:** Next.js Route Handlers trong `apps/web`, Better Auth/Google OAuth, Neon Postgres.<br/>• IndexedDB/offline-first và đồng bộ idempotent; Google TTS `vi-VN`. | ❌ Bé/phụ huynh không chỉnh sửa game content.<br/>❌ Không upload tài liệu/OCR/CMS trong Phase 1.<br/>❌ Không biến mỗi level thành một scene/layout riêng nếu chỉ khác data.<br/>❌ Client phải usable trên touch/mobile, không phụ thuộc hover. | 🟢 **SẴN SÀNG TRIỂN KHAI** *(Đã mở khóa sau khi nghiệm thu đóng Cổng R.1)* |
+| **Phase 2** | **School Platform & Admin CMS** *(Nền Tảng Nạp Đề & Quản Trị Kho Game)* | Xây dựng Admin CMS dành riêng cho Quản trị viên nạp đề thi/phiếu bài tập trường học, AI trích xuất câu hỏi, review chơi thử trên Canvas và quản trị toàn diện kho game (CRUD, Ẩn/Xuất bản). | • Màn 13: Đăng nhập Quản trị viên bảo mật.<br/>• Màn 14: Bảng điều khiển CMS & Hàng đợi Job AI OCR.<br/>• Màn 15A, 15B, 15C: Pipeline nạp tài liệu PDF/DOCX/ảnh lên Cloudflare R2 tạm, Gemini Vision OCR trích xuất $N$ câu hỏi, đối chiếu ảnh crop câu gốc, kiểm tra toán học deterministic 100%.<br/>• Màn 16A: Danh sách $N$ mini-game tạo từ tài liệu.<br/>• Màn 16B: Màn hình Review độc lập nhúng Phaser Canvas 2D chơi thử trực tiếp y hệt góc nhìn của bé.<br/>• Màn 16C, 16D: Chỉnh sửa thông số / Xóa game lỗi; nút **"DUYỆT & XUẤT BẢN"** (`published`) hoặc **"LƯU TẠM ẨN"** (`hidden`); **LẬP TỨC XÓA FILE NGUỒN KHỎI R2**.<br/>• Màn 16E: Tạo game thủ công trực tiếp (Manual Game Builder).<br/>• Màn 17: Cây kỹ năng theo cấu trúc topic/lesson của đúng ấn bản SGK Kết Nối Tri Thức đã xác minh theo Quyết định 3588/QĐ-BGDĐT; không hardcode số chủ đề trước khi đối chiếu.<br/>• Màn 17B: Quản lý CRUD kho game & Bật/Tắt Ẩn bảo toàn 100% điểm số lịch sử của học sinh.<br/>• Mở rộng kho game theo phạm vi SGK được map và duyệt; không tuyên bố bao phủ khi matrix còn thiếu. | • **Admin CMS Web App:** `apps/web` (Next.js + React + Tailwind CSS).<br/>• **Phaser Canvas nhúng** trong CMS (phục vụ Review chơi thử).<br/>• Cloudflare R2 (Private bucket lưu file tạm thời).<br/>• Gemini API (Offline batch OCR & Question Engine).<br/>• Neon Postgres (Quản lý kho game, versioning, soft-delete). | ❌ **Phụ huynh & học sinh TUYỆT ĐỐI KHÔNG nạp tài liệu**, không sửa/xóa hay duyệt game.<br/>❌ File nguồn R2 **PHẢI BỊ XÓA NGAY LẬP TỨC** sau khi Admin duyệt xuất bản.<br/>❌ Ẩn/sửa game **TUYỆT ĐỐI KHÔNG làm mất điểm/sao/tiến độ lịch sử** của các bé đã chơi xong. | ⏳ **Đã Quy Hoạch Đặc Tả** *(Triển khai sau Phase 1)* |
+| **Phase 3** | **Hoàn Thiện Toàn Bộ Lớp 1** *(Full Grade 1 Master Curriculum)* | Hoàn thiện 64 level cốt lõi Lớp 1 và triển khai đủ sáu vùng theo prerequisite đã duyệt; là mốc hoàn tất phạm vi triển khai hiện tại sau Phase 1 map/client và Phase 2 Admin. Kiến trúc Phase 3 dùng lại Game Client, Route Handlers, Neon và Admin CMS; sơ đồ riêng tại §8.2, screen/state flow đầy đủ tại `FULL_SCREEN_FLOW.md`. | • Bổ sung 54 level cho năm vùng ngoài Rừng Số Học theo đúng tổng số 12/12/10/10/10; giữ 10 level Rừng đã có.<br/>• Mỗi level có mapping SGK ấn bản áp dụng (tập/chủ đề/bài/trang), mục tiêu, prerequisite, độ khó, Mức 1/2/3, blueprint, mechanic, validation, assets, remediation và Admin version/status.<br/>• Level cuối mỗi vùng là Boss Review, nằm trong số lượng level vùng, không cộng thêm 6 level.<br/>• Mở rộng Màn 02 bằng sáu vùng đã được triển khai và `region-level-path` state; mở/khóa theo prerequisite/progress, không tự động mở tất cả cùng lúc. Tái dùng `03–03G` khi phù hợp; đánh giá `03H–03L` (giá trị hàng/bảng số, đo độ dài, đồng hồ, lịch, hình khối/định hướng) theo lesson matrix trước khi chốt ID/layout.<br/>• Mở rộng `04`, `04B`, `05`, `07` cho badge/vùng, tiến độ sáu vùng, history và remediation đúng level; mở rộng metadata Admin để quản lý nội dung cả sáu vùng.<br/>• Quy trình bắt buộc: 03.1 curriculum + screen/state inventory + flow/ID → 03.2 client UI/interaction/animation contract → 03.3 prompts/mockups cho layout/state `change/new` → 03.4 prompt tạo assets từ mockup duyệt → 03.5 asset review/coverage → 03.6 implementation. File hướng dẫn từng work package nằm trong `docs/phases/phase-03-grade1-expansion/`.<br/>• Tạo năm bộ môi trường/landmark vùng mới; dùng chung engine, actor/avatar và UI assets đã duyệt khi phù hợp. Mỗi animation phải map tới asset/frame hoặc Phaser component/tween được lập manifest; mockup chỉ tham khảo, không crop làm runtime asset. | • Client `apps/game` với map/level-path, mechanic templates và blueprint data.<br/>• Admin CMS/API `apps/web` + Postgres catalog/version/history.<br/>• Asset packs theo vùng; Google TTS/IndexedDB/offline sync. | ❌ Không làm 64 layout/scene tách biệt khi khác nhau ở dữ liệu.<br/>❌ Không cho trẻ/phụ huynh tạo, sửa, xóa hoặc xuất bản game.<br/>❌ Không làm Lớp 2–5 trước khi hoàn tất Lớp 1.<br/>❌ Không mở animation contract/mockup trước screen inventory/flow được duyệt; không mở asset generation trước animation contract và mockup được duyệt; không mở code trước asset review/coverage gate. | ⏳ **Trong phạm vi ưu tiên hiện tại — sau Phase 1 và 2** |
 | **Phase 4** | **Mở Rộng Lớp 2 Đến Lớp 5** *(Multi-Grade Expansion)* | Mở rộng nền tảng giáo dục cho toàn bộ cấp Tiểu học (Lớp 2, Lớp 3, Lớp 4, Lớp 5) bằng cách tái sử dụng Core Engine, Game Feel và Pipeline đã hoàn thiện. | • Mở khóa 4 Hòn Đảo lớn trên Bản Đồ Thế Giới: Vương Quốc Lớp 2, Vương Quốc Lớp 3, Vương Quốc Lớp 4, Vương Quốc Lớp 5 (xóa bỏ làn mây mờ thần tiên).<br/>• Cập nhật Cây kỹ năng SGK Kết Nối Tri Thức cho các khối lớp tương ứng (phép nhân, chia, phân số, hình học nâng cao).<br/>• Bổ sung các cơ chế mini-game mới phù hợp lứa tuổi 8–11 tuổi (nhưng vẫn giữ phong cách Chibi Storybook ấm áp).<br/>• Hỗ trợ nghiên cứu tính năng Mastery 0–100 hoặc phân tích học lực sâu cho các lớp lớn khi có dữ liệu kiểm chứng. | • Core Game Engine tái sử dụng (`packages/*`).<br/>• Multi-grade Curriculum Engine & Question Engine.<br/>• Postgres Database đa khối lớp. | ❌ Giữ vững triết lý "Game đích thực, không áp lực", không biến thành phần mềm luyện thi căng thẳng.<br/>❌ Giữ nguyên kiến trúc client/admin phân định rõ ràng. | ⏳ **Kế Hoạch Dài Hạn** |
 
 *(Cổng quyết định chi tiết xem tại [Phụ lục R](#r-roadmap-bổ-sung-cổng-quyết-định--dod))*
@@ -1200,7 +1259,7 @@ school_exam_completed | remediation_quest_started
 | **Giao diện trông như app trắc nghiệm** | Triệt để tuân thủ Art-first, canvas tràn màn hình, không dùng skill web UI trong game canvas |
 | **AI sinh sai toán** | Deterministic code validation 100% trước khi lưu trữ |
 | **Quá nhiều chữ cho trẻ lớp 1** | Zero-Text UI, giọng đọc tiếng Việt hỗ trợ toàn diện |
-| **Lệch chương trình trường** | Đồng bộ theo 13 chủ đề của bộ SGK thống nhất toàn quốc "Kết nối tri thức với cuộc sống" (theo Quyết định 3588/QĐ-BGDĐT), bảo đảm 100% Yêu cầu cần đạt Chương trình GDPT 2018 |
+| **Lệch chương trình trường** | Chỉ dùng bộ SGK thống nhất toàn quốc "Kết nối tri thức với cuộc sống" theo Quyết định 3588/QĐ-BGDĐT; xác minh topic/lesson/page theo đúng ấn bản áp dụng và đối chiếu Yêu cầu cần đạt GDPT 2018 trước khi tuyên bố bao phủ đầy đủ |
 
 ---
 
@@ -1665,7 +1724,7 @@ Nhằm bảo đảm tựa game vận hành trơn tru **60 FPS** và tải cực 
 
 **[BỔ SUNG v2.4]**
 
-- Căn cứ pháp lý chuẩn hóa: Theo **Quyết định số 3588/QĐ-BGDĐT**, từ năm học 2026–2027, bộ sách giáo khoa "Kết nối tri thức với cuộc sống" là **bộ SGK thống nhất toàn quốc**. Đây là **nguồn SGK duy nhất** của sản phẩm hiện tại, bám sát toàn diện 13 chủ đề Toán lớp 1 và đáp ứng 100% Yêu cầu cần đạt của Chương trình GDPT 2018.
+- Căn cứ pháp lý chuẩn hóa: Theo **Quyết định số 3588/QĐ-BGDĐT**, từ năm học 2026–2027, bộ sách giáo khoa "Kết nối tri thức với cuộc sống" là **bộ SGK thống nhất toàn quốc** và là nguồn SGK duy nhất mà sản phẩm dùng để xây dựng nội dung ban đầu. Quyết định này không thay thế việc xác minh topic/lesson/page của đúng ấn bản áp dụng; không tuyên bố bao phủ đủ mọi yêu cầu GDPT 2018 khi chưa hoàn tất mapping và review.
 - Mỗi mục curriculum cần lưu: curriculum source, văn bản/sách, phiên bản, năm áp dụng, trang/bài, yêu cầu cần đạt, chủ đề, kỹ năng nhỏ, prerequisite, phạm vi số và reviewer. Không ghi "100% toàn quốc" hoặc "chuẩn Bộ" chỉ dựa vào mục lục tóm tắt.
 - Trước mỗi release: phụ huynh/nhà chuyên môn rà mapping với tài liệu thật đang dùng; ghi mismatch và quyết định. **Không hardcode 13 chủ đề thành định danh bất biến.**
 - Độ tinh thông phải có định nghĩa đo được; tránh đưa phần trăm quá chính xác khi ít dữ liệu.
@@ -1748,7 +1807,7 @@ Nhằm bảo đảm tựa game vận hành trơn tru **60 FPS** và tải cực 
 | **Art/game UI direction** | Art Bible nền, quy tắc anti-AI UI, palette, animation, prompts, hitbox/game juice | Design tokens, Golden References đầy đủ, art asset metadata/provenance, responsive/safe-area, state matrix, game UI skill và quality gates ở native scale |
 | **GitHub skills** | Liệt kê 4 repo và 2 skill nội bộ | Skill cụ thể, phạm vi, thứ tự áp dụng, version/commit/license lock, Phaser 4 compatibility và bootstrap validation |
 | **Tài liệu trường học** | Upload PDF/DOCX/ảnh, OCR/Vision, mapping, validation, admin review/publish và exam quest | File validation, confidence/page trace, `NEEDS_ADMIN_REVIEW`, edit OCR, fidelity modes, rubric provenance, privacy/security/retention/delete và prompt-injection defense |
-| **Curriculum** | 13 chủ đề Grade 1 theo Kết nối tri thức | Đã xác nhận căn cứ Quyết định 3588/QĐ-BGDĐT: "Kết nối tri thức với cuộc sống" là bộ SGK thống nhất toàn quốc từ năm học 2026–2027 và là nguồn SGK duy nhất của sản phẩm |
+| **Curriculum** | Grade 1 theo Kết nối tri thức | Đã xác nhận bộ SGK được chọn thống nhất toàn quốc và là nguồn SGK duy nhất; cấu trúc topic/lesson của đúng ấn bản vẫn phải được đối chiếu trước khi khóa mapping |
 | **MVP readiness** | Roadmap và 12 acceptance criteria | Cổng art quality, upload edge cases, device/accessibility, privacy/security, offline/retry và end-to-end DoD |
 
 ---
@@ -1768,7 +1827,7 @@ Nhằm bảo đảm tựa game vận hành trơn tru **60 FPS** và tải cực 
 | **Moamen-R Antigravity-Agent-Skills** | https://github.com/Moamen-R/Antigravity-Agent-Skills | ✅ **Đã xác minh** | Bản fork/catalog dẫn chiếu; dự án ưu tiên liên kết trực tiếp về repo canonical `sickn33/agentic-awesome-skills`. |
 | **Phaser 4 release list** | https://phaser.io hoặc npm: `phaser@4.2.1` | ✅ **Đã xác minh** | Phiên bản chính thức hiện hành là **Phaser v4.2.1** (Codename "Giedi", phát hành 09/07/2026), cấu trúc Render Node WebGL mượt mà, SpriteGPULayer tăng tốc 100x. |
 | **Quyết định 3588/QĐ-BGDĐT — Bộ GD&ĐT** | Cổng thông tin Chính phủ & Bộ GD&ĐT | ✅ **Đã xác minh** | Ban hành ngày 26/12/2025, hiệu lực từ 01/01/2026, quy định bộ SGK "Kết nối tri thức với cuộc sống" là bộ SGK sử dụng thống nhất trên toàn quốc từ năm học 2026–2027. |
-| **Chương trình GDPT 2018 — Bộ GD&ĐT** | Thông tư 32/2018/TT-BGDĐT | ✅ **Đã xác minh** | Khung pháp lý quốc gia chuẩn hiện hành; áp dụng ổn định cho năm học 2026–2027; nguồn chuẩn cho 13 chủ đề Toán Lớp 1 (Số & Phép tính, Hình học & Đo lường). |
+| **Chương trình GDPT 2018 — Bộ GD&ĐT** | Thông tư 32/2018/TT-BGDĐT | ✅ **Đã xác minh** | Khung pháp lý quốc gia về yêu cầu cần đạt; dùng để đối chiếu nội dung, không thay thế mục lục/topic/lesson/page của ấn bản SGK áp dụng. |
 | **Google Cloud TTS pricing** | https://cloud.google.com/text-to-speech/pricing | ✅ **Đã xác minh** | Hạn mức miễn phí chính thức: **4.000.000 ký tự/tháng** (4 triệu ký tự) cho giọng đọc Standard voice (bao gồm tiếng Việt `vi-VN`). Đủ dư cho toàn bộ kho câu hỏi của Lớp 1. |
 
 ---
@@ -1819,7 +1878,7 @@ Nhằm bảo đảm tựa game vận hành trơn tru **60 FPS** và tải cực 
 | Mục 0.4 — Founder Decisions | §0.4 | Chuyển thành bảng, giữ đủ thông tin |
 | Mục 1.1 — Định vị Sản phẩm | §1.1 | Thêm trích dẫn quyết định cốt lõi từ trang bìa |
 | Mục 1.2 — Tâm lý Trẻ | §1.2 | Chuyển thành bảng, giữ đủ số liệu (64px, 88px, 3s, 8-15 phút) |
-| Mục 1.3 — Chương trình 13 chủ đề | §1.3 | Chuyển đầy đủ 13 chủ đề; thêm ghi chú v2.4 về xác minh nguồn |
+| Mục 1.3 — Chương trình Grade 1 | §1.3 | Bản cũ liệt kê 13 chủ đề; được giữ làm tài liệu truy vết, phải thay sau khi xác minh đúng ấn bản và curriculum map |
 | Mục 2.1–2.4 — Mỹ thuật & UI/UX | §2.1–2.4 | Chuyển đủ hex codes, bảng quy tắc, game feel |
 | Mục 3.0–3.5 — Gameplay | §3.0–3.5 | Chuyển đủ 12 nhân vật, 6 bước session loop, 6 thế giới, 8 mini-game |
 | Mục 4.1–4.3 — Adaptive Learning | §4.1–4.3 | Đã cập nhật v2.4: Bỏ mastery 0–100 & 70/20/10 khỏi MVP, chuyển thành số câu đúng/sai & nút Làm lại câu sai |
@@ -1897,7 +1956,7 @@ Nhằm bảo đảm tựa game vận hành trơn tru **60 FPS** và tải cực 
 - **Quyết định:** Phần Game Client (`apps/game` dành cho bé và gia đình) là một **TỰA GAME 2D ĐÍCH THỰC** chạy trên Canvas Phaser 4.2.1, tuyệt đối không phải là một "web app giả game". Toàn bộ icon (sao, quả sồi, chiếc lá, cành cây, trái tim, mũi tên, nút bấm...) đều phải được thiết kế riêng theo phong cách 2D Chibi Storybook; **nghiêm cấm 100% việc lấy icon từ HTML/SVG hay font icon web (Lucide, FontAwesome...)**. Font chữ trong game phải là custom game display fonts bo tròn nét mập có stroke viền nâu ấm `#5C3D2E`. Phân hệ Admin CMS (`apps/web`) được phép là Web App hiện đại (Next.js, Tailwind), riêng khu vực Review Canvas nhúng game Phaser để kiểm tra chính xác góc nhìn của trẻ.
 
 #### ✅ 11. Bộ SGK Thống Nhất Toàn Quốc & Nguồn Dữ Liệu Duy Nhất — Đã chốt căn cứ Quyết định 3588/QĐ-BGDĐT
-- **Quyết định:** Theo **Quyết định số 3588/QĐ-BGDĐT**, từ năm học 2026–2027, bộ sách giáo khoa **"Kết nối tri thức với cuộc sống"** là **bộ SGK thống nhất toàn quốc**. Đây là **nguồn SGK duy nhất** mà sản phẩm sử dụng để xây dựng nội dung ban đầu, bám sát đầy đủ 13 chủ đề Toán lớp 1 và đáp ứng 100% Yêu cầu cần đạt của Chương trình GDPT 2018.
+- **Quyết định:** Theo **Quyết định số 3588/QĐ-BGDĐT**, từ năm học 2026–2027, bộ sách giáo khoa **"Kết nối tri thức với cuộc sống"** là **bộ SGK thống nhất toàn quốc** và là nguồn SGK duy nhất dùng để xây dựng nội dung ban đầu. Số lượng/chỉ mục chủ đề và mapping Toán lớp 1 phải lấy từ đúng ấn bản áp dụng; Quyết định 3588 tự nó không xác nhận đã bao phủ 100% Yêu cầu cần đạt GDPT 2018.
 
 #### ✅ 12. Tính Đồng Nhất Nhân Vật Xuyên Suốt Tất Cả Các Màn Chơi (Character Continuity) — Đã chốt
 - **Quyết định:** Nhân vật mà bé chọn lúc tạo tài khoản/hồ sơ (`chosenAvatarId` trong 12 mẫu Chibi) phải xuất hiện nhất quán xuyên suốt 100% các màn hình của game: từ Bản đồ thế giới, 10 màn chơi mini-game cốt lõi, Màn khen thưởng, Màn làm lại câu sai, Tủ đồ đến Sổ nhật ký. Cấm hardcode nhân vật mẫu cố định trong code engine; mọi scene Phaser Canvas 4.2.1 phải nạp động Sprite theo `chosenAvatarId` của người chơi.

@@ -1,0 +1,111 @@
+# Phase 3.3 — Copy-ready UI Mockup Generation Prompts
+
+Use this package only after 03.1 has approved `curriculum-level-map.md`, `screen-inventory.md`, progression rules, and Full Screen Flow, and 03.2 has approved `02-client-ui-animation.md`. These are operational prompts, not a request for Antigravity to invent screens or motion.
+
+## Inputs and reference roles
+
+Read these project files directly:
+
+- `docs/art-bible.md` — canonical illustration style, palette, linework and material rules.
+- `docs/ui-mockups/CS_character_reference_sheet.png` — character identity/proportions and chibi rendering reference.
+- `docs/ui-mockups/00A_home_landing.png` — current storybook world/style reference only.
+- `docs/ui-mockups/02_world_map.png` — existing map layout and 6-region Phase 1 state reference.
+- The Phase 1 mockup for each reused mechanic/result: `03_tap_and_count.png`, `03A_drag_and_drop.png`, `03B_number_line.png`, `03C_compare_balance.jpg`, `03D_sorting_eggs.png`, `03E_missing_number.png`, `03F_puzzle_gate.png`, `03G_friendly_boss.png`, `04_victory_screen.png`, `04B_summary_retry.png`, `05_remediation_quest.png`, and `07_adventure_journal.png`.
+- `docs/FULL_SCREEN_FLOW.md` and the approved Phase 3 `screen-inventory.md` — screen IDs, states and transitions; never override these with visual invention.
+
+**Reference distinction:** character sheet is the identity/style source; Art Bible is the style source; UI mockups show composition and interaction intent. Do not extract, crop, trace, paste, or use a screenshot as an image layer. The generated mockup is a new visual design/reference, not a shipped background or sprite.
+
+## Global prompt prefix
+
+Paste this prefix before each prompt below:
+
+> Create a polished, original 2D chibi storybook game UI concept for *Math for Kids*, following `docs/art-bible.md`. Use the supplied character sheet only to preserve Nene and the 12 child-avatar identities, proportions, warm chocolate-brown outlines, soft painterly texture and approved palette. The supplied UI images are layout/style references only: do not crop, trace, collage, or reproduce their pixels. This is a real game screen, not a web dashboard, not a poster, and not a full-screen illustration with controls baked into the background. Keep background, foreground set dressing, characters, gameplay objects, UI panels, labels, and controls visually separable in the composition. Avoid decorative text effects that float outside their sign/button. Vietnamese labels must be short, legible and inside their intended panel; prefer blank data slots for dynamic questions, answers, scores and names. Keep interactive objects visibly distinct and large enough for a child's finger. Show warm storybook materials and purposeful negative space. Deliver the requested screen only, no presentation mockup, device frame, watermark, extra screens, or invented features.
+
+## Output/viewport rule for every prompt
+
+For each approved layout, create two independent compositions where the layout materially differs: (1) desktop/tablet landscape 16:9 at 1920×1080 and (2) phone portrait 9:19.5 at 1080×2340. Do not merely crop or scale one to the other. If phone landscape has a materially different gameplay arrangement, create that variant too. Add a companion text sidecar with prompt, screen ID/state, viewport, interaction annotations, dynamic-data placeholders, transition in/out, motion/reduced-motion notes, and exact referenced-file paths. Put approved outputs under `docs/phases/phase-03-grade1-expansion/mockups/`.
+
+## Copy-ready prompts by screen/layout
+
+### P3-M01 — `02/world-overview` six-region map
+
+> Design the Phase 3 world overview for Grade 1 with exactly six distinct lands: Rừng Số Học, Làng Phép Cộng, Dòng Sông Phép Trừ, Thành Phố Hình Khối, Đỉnh Núi Đo Lường, and Lâu Đài Thời Gian. Keep the already approved world-map composition and the selected child avatar plus Nene. Make the forest the first/current land; show region state through clear, storybook-native landmark treatment, not floating text. The screen must support locked, available, current, and completed states as runtime variations. Include one annotated state sheet that demonstrates those four states and an actual screen composition with data placeholders. For Phase 1 compatibility, include a variant with only the forest active and the other five landmarks desaturated and visibly locked, with no button-like hover affordance. For Phase 3, show availability driven by progression; do not imply that all five regions unlock at once. Maintain room for a concise region name, progress count, journal and inventory controls. Do not draw 64 level cards on this overview.
+
+Outputs: `p3_02_world_overview_phase1` and `p3_02_world_overview_phase3` in both approved viewport classes.
+
+### P3-M02 — `02/region-level-path` reusable path, six art variants
+
+Generate one new composition for each region, while preserving the same navigation/component structure:
+
+- `p3_02_path_forest` — forest identity; retain approved Phase 1 art where it is already accepted.
+- `p3_02_path_addition_village` — warm village, joining/grouping motifs, no math answers baked into props.
+- `p3_02_path_subtraction_river` — river/bridge environment with visual “taking away” cues, distinct from addition.
+- `p3_02_path_shape_city` — friendly geometric city, plane shapes and solids readable by silhouette.
+- `p3_02_path_measurement_mountain` — mountain/trail landmarks with honest length/height comparison cues.
+- `p3_02_path_time_castle` — clock-tower/castle environment with clear time/calendar landmarks.
+
+Append to each prompt:
+
+> Show the shared region-level path UI with exactly the approved region count: use 10 nodes for Forest, Shape City, Measurement Mountain, Time Castle; use 12 for Addition Village and Subtraction River. The last node is a boss and is already included in that count. Nodes represent `locked`, `available`, `current`, `completed`, and `boss` states, with visual examples in a small state key. Do not make one card/screen per level. Keep labels/data as blank runtime slots. Show how the path pans/scrolls without hiding avatar/Nene, back-to-world navigation, region identity and progress. Compose phone portrait for vertical traversal and landscape/desktop for a readable path; do not shrink nodes into tiny buttons.
+
+### P3-M03 — approved new mechanic screens only
+
+Run this prompt once per candidate that Phase 3.1 approves as a genuinely new layout. Never produce all candidates automatically.
+
+> Create the new gameplay screen `[SCREEN ID + MECHANIC NAME FROM APPROVED INVENTORY]`. Its learning task and exact action are `[QUOTE THE APPROVED LEVEL/MECHANIC MATRIX]`. Show the full interaction area, selected child avatar, Nene support, question/data placeholder, controls, pause affordance, progress and feedback positions. Include visual states for idle/start, input, correct, incorrect-with-kind-hint, retry and completed. Keep the mathematical objects separately understandable and touch targets generous. Use only the screen's confirmed data and approved assets; do not invent question content, extra mechanics, scoring rules, or results. Show equivalent phone portrait and landscape composition if the layout changes. If the approved inventory maps this learning task to an existing 03–03G layout, do not generate a new screen.
+
+The following five specific prompts give the initial interaction design for known Phase 3 gaps. Run one only if Phase 3.1 maps a real adopted-edition lesson to it and marks the layout `new`; otherwise record the reuse decision and do not generate that mockup.
+
+### P3-M03H — Place value & number grid
+
+> Design `03H — Bó chục và bảng số` for the exact two-digit-number/place-value objective copied from the adopted-edition level matrix. Represent bundles of ten and single units as distinct manipulable objects. A child action must visibly change the bundles/units and the linked two-digit numeral; if the objective is a number grid, the grid must have an age-appropriate number of visible cells and a clear selected path without embedding a fixed answer. Show idle/start, pick/place or grid selection, correct, gentle incorrect/reverse, retry and completed states. Nene points or encourages without covering the math object. Keep all numbers/questions as data slots. Do not show a carrying/regrouping method unless the cited lesson requires it.
+
+### P3-M03I — Length measurement
+
+> Design `03I — Đo độ dài` for the exact compare/estimate/measure objective in the adopted-edition matrix. Show a familiar object, a measurement tool/unit actually taught by that lesson, a clear zero/start marker, correct endpoint alignment, and a data-driven result slot. The child can estimate, then align/measure using large touch targets; no floating ruler or hidden origin. Show start, estimate, align/drag, correct, incorrect-with-kind-correction, retry and complete states. Keep object lengths and ruler tick spacing geometrically honest. Do not add centimeters or non-standard handspan units unless the cited lesson uses them.
+
+### P3-M03J — Clock
+
+> Design `03J — Đồng hồ` for the adopted lesson's exact time-reading objective. Show a large clean analog clock, a separately rendered hour hand with its pivot at the center, and only the additional hand/labels required by the textbook objective. Demonstrate asking for a data-driven exact-hour time, setting/reading the hand, a deterministic snap to the correct hour, calm incorrect feedback, retry and completed state. Do not teach minute precision if the mapped lesson only teaches exact hours. Avoid tiny minute labels or touch targets hidden beneath the hand.
+
+### P3-M03K — Calendar
+
+> Design `03K — Lịch và thứ trong tuần` for the exact calendar/weekday objective in the adopted-edition matrix. Use a simple, age-readable weekday strip or calendar grid that matches only the date range/operations taught. Show ordering days, selecting a requested day/date, and a dynamic prompt slot. Include idle, selection, correct, gentle incorrect, retry and complete states. Keep the calendar interaction separate from the analog clock screen: the child selects/navigates calendar cells, not clock hands. Do not invent month/date calculations beyond the mapped lesson.
+
+### P3-M03L — Solids and spatial relations
+
+> Design `03L — Hình khối và định hướng` for the exact simple-solid or position/direction objective in the adopted-edition matrix. Show distinct, mathematically recognizable solids (only those taught), separate from flat shapes, and an interaction such as selecting, placing, matching a view, or moving an object into the requested spatial position. Show idle, selected/dragged, correct snap, gentle incorrect return, retry and completed states. Keep front/behind/left/right/above/below cues unambiguous and consistent with the prompt. Do not use perspective distortion, hidden surfaces or arbitrary 3D rotation that changes how a Grade 1 child reads the object.
+
+### P3-M04 — boss review and region variants
+
+> Create the approved shared boss-review layout for `[REGION]`, using that region's own friendly character/obstacle/landmark and the approved chosen child avatar plus Nene. This is a gentle cooperative review, never combat or threat. Show the boss intro, one active question/action, progress across the review, calm incorrect hint, obstacle-clear moment and region badge/result handoff. Keep the interaction layout shared across regions unless `screen-inventory.md` explicitly approves a different layout. Generate a separate region composition for each of the six bosses only when the approved art/scene matrix calls for a genuinely distinct boss identity or environment; do not make six unrelated UI systems. The boss is the last already-counted node of the region. Dynamic question text and reward quantities remain runtime data.
+
+### P3-M05 — `04/level-victory` and `04/region-complete`
+
+> Show two related success states using the approved victory component system: (A) a normal level reward that returns to the correct region path, and (B) a region boss completion where the earned region badge reveals once, the child avatar and Nene celebrate, and the next route follows the approved prerequisite. Do not imply a new screen ID for B unless inventory approved it. Keep stars/reward/data separate from illustration. Use celebratory motion notes that describe staged star reveal, gentle bob/ringing, character happy pose, short confetti arc and reduced-motion equivalent; no constant glow or excessive flashes. Keep primary/secondary controls readable and inside their panels.
+
+### P3-M06 — `04B/summary-retry`
+
+> Extend the existing summary screen with selected region, level, skill feedback and the approved Mức 1/2/3 reporting. Show only incorrect questions inside the retry collection, while correctly answered questions remain in the positive summary. Design the no-errors state separately: celebrate and offer continue, with no empty or misleading retry button. Include a calm encouraging Nene/child pose, clear “Làm lại câu sai” and “Về đường chơi” actions, a scroll-safe mobile composition, and data placeholders for counts and names. Child/parent can review and retry but cannot edit question/game content.
+
+### P3-M07 — `05/remediation` region/skill task
+
+> Show the remediation quest launched from an actual recorded incorrect-answer queue. Make the linked region and skill recognizable and provide a short sequence indicator. Use an existing mechanic layout with the exact wrong questions only; do not invent new questions or alter the published blueprint. Show empty/completed/loading variants in the sidecar, not as separate page designs unless inventory says otherwise. Nene and the selected child avatar encourage without shame. Keep the return route explicit and preserve touch-readable controls.
+
+### P3-M08 — `07/six-region-journal`
+
+> Extend the existing adventure journal to six regions. Show an overview of region progress/badges, one detailed region history state with learning levels 1/2/3, and an empty/loading/offline state annotation. Preserve the storybook journal identity and existing child profile/avatar. Use clear data placeholders and short labels, no percentage-only judgement or competitive ranking. The retry action opens only recorded incorrect questions. Show phone portrait with tab/section navigation that does not clip or become a tiny desktop dashboard.
+
+### P3-M09 — Admin metadata annotations on existing CMS layouts
+
+> Annotate the existing Admin CMS screens `[16E / 17 / 17B AS APPLICABLE]` to include the approved Grade 1 region, topic/skill, level order, prerequisite, mechanic template, source reference, version and publication status. Keep Admin as the only role that creates/edits/deletes/hides/publishes game content. Show how a published item appears in the corresponding player region path and how hidden/deleted items leave new play while historical records stay intact. This is an annotation/redesign of existing Phase 2 CMS screens, not a second CMS. Do not invent fields or alter existing Phase 2 upload/review/security rules.
+
+### P3-M10 — additional screens found in 03.1
+
+If the approved `screen-inventory.md` contains any additional `new` layout not covered above, duplicate this prompt once for that exact screen:
+
+> Design exactly screen `[ID]`, named `[NAME]`, for role `[ROLE]`, with entry `[ENTRY]`, exit `[EXIT]`, and states `[APPROVED STATES]` copied from `screen-inventory.md`. Its job is `[APPROVED USER GOAL]`. Follow the Art Bible and global prompt prefix. Show all states that change layout/affordance, plus desktop/tablet and phone compositions where materially different. Mark every reusable component, dynamic-data slot, touch target, motion cue, reduced-motion alternative, and asset need in the sidecar. Do not add unapproved screens or features.
+
+## Required mockup manifest and gate
+
+Create `mockup-manifest.md` listing each approved screen/state, prompt ID, exact output filename, viewport, source references, review status, and downstream asset consumers. Coverage must match `screen-inventory.md` 1:1 for all `change`/`new` layouts; a shared state can use an annotated state sheet if composition stays the same. Do not proceed to asset generation until Founder review accepts the manifest and mockups.
