@@ -129,6 +129,7 @@ class SoundSynthesizer {
   }
 
   speakPrompt(textVi: string) {
+    if (this.isMuted) return;
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();

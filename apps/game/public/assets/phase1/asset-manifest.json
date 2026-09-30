@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "version": "1.0.0",
   "phase": "phase1",
-  "updatedAt": "2026-09-30",
+  "updatedAt": "2026-10-01",
   "screens": {
     "00A": {
       "screenId": "00A",
@@ -181,6 +181,73 @@
         "leaf_particle"
       ],
       "status": "asset-prepared-and-registered"
+    },
+    "03": {
+      "screenId": "03",
+      "name": "Tap and Count — four apples / seven acorns",
+      "backgroundFamily": "forest_clearing",
+      "reusedSharedAssets": [
+        "loading_forest_clearing",
+        "wooden_sign",
+        "close_button",
+        "cta_play_plate",
+        "number_glyphs",
+        "chibi_star_sparkle",
+        "icon_star",
+        "icon_acorn",
+        "nene_idle",
+        "nene_wave",
+        "chibi_bo_superman",
+        "chibi_miu_cat",
+        "chibi_dino",
+        "chibi_bo_superman_celebrate",
+        "chibi_miu_cat_celebrate",
+        "chibi_dino_celebrate",
+        "tree_apple",
+        "apple_counted"
+      ],
+      "status": "implemented-awaiting-Founder-QA",
+      "runtimeAcceptance": "Founder QA pending",
+      "reviewEntry": "http://localhost:5174/?scene=03&level=nf_001",
+      "checks": {
+        "typecheck": "pass",
+        "build": "pass",
+        "headlessCountingLoop": "pass; actual handlers with Phaser stubs, no browser rendering test"
+      },
+      "notes": "Same interior forest camera; canonical shared background/actors/UI reused. Only currently selectable Bo/Miu/Dino supported; twelve-avatar coverage remains open."
+    },
+    "04": {
+      "screenId": "04",
+      "name": "Victory — actual counting result",
+      "backgroundFamily": "forest_clearing",
+      "reusedSharedAssets": [
+        "loading_forest_clearing",
+        "wooden_sign",
+        "close_button",
+        "cta_play_plate",
+        "number_glyphs",
+        "chibi_star_sparkle",
+        "icon_star",
+        "icon_acorn",
+        "nene_idle",
+        "nene_wave",
+        "chibi_bo_superman",
+        "chibi_miu_cat",
+        "chibi_dino",
+        "chibi_bo_superman_celebrate",
+        "chibi_miu_cat_celebrate",
+        "chibi_dino_celebrate",
+        "reward_chest_opening"
+      ],
+      "status": "implemented-awaiting-Founder-QA",
+      "runtimeAcceptance": "Founder QA pending",
+      "reviewEntry": "http://localhost:5174/?scene=03&level=nf_001",
+      "checks": {
+        "typecheck": "pass",
+        "build": "pass",
+        "headlessCountingLoop": "pass; actual handlers with Phaser stubs, no browser rendering test"
+      },
+      "notes": "Same interior forest camera; canonical shared background/actors/UI reused. Only currently selectable Bo/Miu/Dino supported; twelve-avatar coverage remains open."
     }
   }
 }

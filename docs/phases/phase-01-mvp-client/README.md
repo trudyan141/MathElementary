@@ -16,7 +16,7 @@ Follow [shared-asset-screen-workflow.md](../shared-asset-screen-workflow.md). Pl
 - Initial entry: bootstrap pack → `00C/initial-loading` → `00A`; auth/profile routing remains at landing. Loading uses real progress, separate track/fill/actors, Nene-only until profile/selected avatar assets are ready, and safe error/retry. Phase 3 reuses the loader/components.
 - `02/world-overview`: six Grade 1 regions, only Forest active; enter → separate scrollable `02/region-level-path`. Runtime uses ordered level data, repeatable trail/node components and explicit `isBoss` flag, without a fixed node-count/endpoint. Phase 1 has 10 Forest entries; Phase 3 reuses the template for each region.
 - Preserve child/parent read-only content, three reporting levels, Phase 2-only CMS/upload/OCR and existing API/auth architecture. Map all 10 seeds to the reusable mechanics.
-- Portrait/landscape phone, tablet and desktop are acceptance targets; no hover-only interaction. Generate responsive variants only where existing family art cannot safely reframe.
+- Landscape phone, tablet and desktop are acceptance targets; portrait shows the orientation guard per the newer Founder decision. No hover-only interaction. Generate variants only where existing family art cannot safely reframe.
 - Mockups, including the character sheet, communicate style/layout; canonical identity specs and approved models/families govern runtime. Reuse avatar frames, controls, actors/actions, rewards/tokens/props and same-context backgrounds by shared IDs/files across Phase 1/3. Backgrounds may be generated anew for actual composition/animation needs.
 
 ## Current Status & Review Gate
@@ -37,10 +37,21 @@ Follow [shared-asset-screen-workflow.md](../shared-asset-screen-workflow.md). Pl
   - **Verification:** Typecheck sạch 100% (`tsc --noEmit`), build production pass (`pnpm build:game` thành công trong 5.16s), seed validator pass 10/10 màn.
   - **Dev Server URL:** Đang chạy tại `http://localhost:5174/` sẵn sàng cho Founder Manual QA (tuân thủ nghiêm ngặt Rule 8: không tự động mở trình duyệt).
   - **Trạng thái:** `00A & 00C accepted` (Founder xác nhận hai trang đầu ổn và yêu cầu tiếp tục toàn Phase 1).
-- **Next allowed work:** Founder đã duyệt 00A/00C ngày 30/09/2026. Tiếp tục triển khai **00B Google Auth 1-chạm** (`00B_google_auth.png`) và **01 Chọn Nhân Vật** (`01_character_select.png`) theo đúng dependency graph.
+- **Current handoff:** 00B/01/02 already have implementations; 03 counting and dependent 04 result are now implemented for review. See the current loop status below; do not restart completed loading/landing work.
 
 ## Region Level Path — 01/10/2026
 
-Founder yêu cầu review/sửa plan và thực hiện tương tác node/actor. Xem [plan đã chỉnh, asset audit và giới hạn gameplay](02-region-path-interaction-plan.md). Grounding, token hop, node access/focus, tap-vuốt, resize/back/shutdown và reduced-motion đã triển khai. Kiểm tra hành vi qua `node scripts/check-region-path.cjs`; manual review tại `http://localhost:5174/?scene=02_path`. Trạng thái: `implemented-awaiting-Founder-QA`. Các scene gameplay và bộ pose 12 hero vẫn chưa hoàn tất; không xem node selection là chơi xong hoặc là progress unlock.
+Founder yêu cầu review/sửa plan và thực hiện tương tác node/actor. Xem [plan đã chỉnh, asset audit và giới hạn gameplay](02-region-path-interaction-plan.md). Grounding, token hop, node access/focus, tap-vuốt, resize/back/shutdown và reduced-motion đã triển khai. Kiểm tra hành vi qua `node scripts/check-region-path.cjs`; manual review tại `http://localhost:5174/?scene=02_path`. Trạng thái: `implemented-awaiting-Founder-QA`. Gameplay 03 đã được nối tiếp trong mốc dưới đây; các mechanic khác và bộ pose 12 hero vẫn chưa hoàn tất; không xem node selection là chơi xong hoặc là progress unlock.
 
 **Kiểm chứng Region Path 01/10/2026:** TypeScript, production build, 10/10 seed validation và headless interaction checks PASS; HTTP dev entry trả 200. Chưa chạy browser/visual QA tự động.
+
+
+## Counting loop 03 → 04 — 01/10/2026
+
+- **Implemented, Founder QA pending:** `nf_001` counts exactly four apples; `nf_002` counts seven acorns. Each token counts once, number sprites/voice update, hint after 3 seconds, then actual result → stars/chest/reward → path or replay. Locked URL entry does not unlock levels.
+- **Assets before code:** audited mockups/spec/shared registry; generated only missing counted apple, ten-digit atlas, three canonical celebrate poses and four-frame chest atlas. Independent originals, exact prompts, alpha/content frames and foot anchors registered in shared storage. Interior forest, UI, Nene, apple/acorn/FX reuse canonical IDs across 03/04 and Phase 3. No mockup pixels used.
+- **Character continuity:** runtime uses `chosenAvatarId` for all three currently selectable heroes. Celebration returns to that hero's idle; Nene returns to idle. Twelve-avatar coverage and full idle/walk/think/action spritesheets remain open.
+- **Reward policy for this mechanic:** all-correct counting gives 3 stars and 30 acorns on first completion, following Master Plan all-correct and inventory 04. Active duration/hints are recorded; this counting loop does not penalize slow counting. Existing seed timing thresholds are retained, not claimed as implemented grading. Replay records an attempt but awards zero additional acorns/stars. This guard is client-side, not a production server reward ledger.
+- **Checks:** game TypeScript/build, region-path regression and `node scripts/check-counting-loop.cjs` PASS. Fixtures cover duplicate taps, both seeds, all three heroes, reward replay, locked entry, actual result and return focus. HTTP dev entry returns 200. No browser/visual QA performed.
+- **Review:** [four apples](http://localhost:5174/?scene=03&level=nf_001), or enter the first node from [Region Path](http://localhost:5174/?scene=02_path). After completion, continue to the second node (seven acorns); direct locked URLs stay locked. Check touch/voice/resize/reduced-motion and chest alignment manually.
+- **Next dependency after current-screen review:** `03F` puzzle gate for `nf_003`, then remaining seed mechanics `03C/03A/03B/03E/03G`; `03D` is the unseeded template. Summary/retry, remediation, closet/journal/family/pause/fallback states, 12 heroes, real auth/Neon persistence and generated Vietnamese audio remain Phase 1 work. Phase 1 is incomplete.

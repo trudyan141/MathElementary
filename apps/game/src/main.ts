@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { VictoryScene } from './scenes/VictoryScene';
+import { TapCountScene } from './scenes/TapCountScene';
 import { FamilyAuthScene } from './scenes/FamilyAuthScene';
 import { LoadingBootstrapScene } from './scenes/LoadingBootstrapScene';
 import { InitialLoadingScene } from './scenes/InitialLoadingScene';
@@ -46,7 +48,7 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
     roundPixels: true,
   },
   loader: { timeout: 15000, maxRetries: 1 },
-  scene: [LoadingBootstrapScene, InitialLoadingScene, HomeLandingScene, FamilyAuthScene, CharacterSelectScene, WorldMapScene]
+  scene: [LoadingBootstrapScene, InitialLoadingScene, HomeLandingScene, FamilyAuthScene, CharacterSelectScene, WorldMapScene, TapCountScene, VictoryScene]
 };
 
 export function setupResponsiveScale(game: Phaser.Game) {

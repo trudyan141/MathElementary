@@ -133,9 +133,11 @@ export class GameApiService {
   }
 
   recordLevelCompletion(levelId: string, starsGained: number, acornsGained: number): ChildProfile {
-    if (!this.activeProfile.completedLevels.includes(levelId)) {
-      this.activeProfile.completedLevels.push(levelId);
+    if (!Number.isInteger(starsGained) || starsGained < 0 || starsGained > 3 || !Number.isInteger(acornsGained) || acornsGained < 0) {
+      throw new Error('Invalid completion reward');
     }
+    if (this.activeProfile.completedLevels.includes(levelId)) return this.activeProfile;
+    this.activeProfile.completedLevels.push(levelId);
     this.activeProfile.totalStars += starsGained;
     this.activeProfile.totalAcorns += acornsGained;
     this.activeProfile.currentLevel = levelId;
@@ -147,6 +149,7 @@ export class GameApiService {
 
   // --- Attempts Event Queue ---
   pushAttempt(event: LearningAttemptEvent) {
+    if (this.pendingAttempts.some(attempt => attempt.eventId === event.eventId)) return;
     this.pendingAttempts.push(event);
     this.savePendingAttempts();
 

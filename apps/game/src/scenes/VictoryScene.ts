@@ -1,0 +1,135 @@
+import Phaser from 'phaser';
+import manifest from '../../public/assets/shared/asset-manifest.json';
+import { type LevelResult } from '../models/tapCount';
+import { FOREST_CATALOG, blueprintForLevel, layoutPath, levelAccess } from '../models/regionPath';
+import { gameApi } from '../services/api';
+import { soundService } from '../services/audio';
+import { HERO_IDS, loadShared, art, gameButton, numberDisplay } from '../ui/gameplayArt';
+const CHEST = manifest.families.reward_chest.assets.reward_chest_opening;
+/** 04: actual result -> sequential stars -> chest -> reward -> replay or map. */
+export class VictoryScene extends Phaser.Scene {
+  private result?: LevelResult;
+  private reduced = false;
+  private leaving = false;
+  private chest!: Phaser.GameObjects.Sprite;
+  private stars: Phaser.GameObjects.Image[] = [];
+  private actors: Phaser.GameObjects.Image[] = [];
+  private sequenceFinished = false;
+  private rewardCount?: Phaser.GameObjects.Container;
+  constructor() { super('VictoryScene'); }
+  init(data: { result?: LevelResult } = {}) {
+    this.result = data.result || this.registry.get('last-level-result');
+    this.leaving = false; this.sequenceFinished = false; this.stars = []; this.actors = [];
+    this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!this.result || this.result.chosenAvatarId !== gameApi.getChosenAvatarId() || !HERO_IDS.includes(this.result.chosenAvatarId as typeof HERO_IDS[number]) ||
+      !Number.isInteger(this.result.stars) || this.result.stars < 0 || this.result.stars > 3 || !Number.isInteger(this.result.acorns) || this.result.acorns < 0 ||
+      !blueprintForLevel(this.result.levelId)) this.result = undefined;
+  }
+  preload() {
+    loadShared(this, ['loading_forest_clearing', 'wooden_sign', 'icon_star', 'icon_acorn', 'number_glyphs',
+      'cta_play_plate', 'close_button', 'chibi_star_sparkle', 'leaf_particle', 'reward_chest_opening', 'nene_idle', 'nene_wave',
+      ...(this.result ? [this.result.chosenAvatarId, this.result.chosenAvatarId + '_celebrate'] : [])]);
+  }
+  create() {
+    if (!this.result) { this.scene.start('WorldMapScene', { view: 'region-level-path' }); return; }
+    const required = ['reward_chest_opening','loading_forest_clearing','wooden_sign','icon_star','icon_acorn','number_glyphs',
+      'cta_play_plate','close_button','chibi_star_sparkle','leaf_particle','nene_idle','nene_wave',this.result.chosenAvatarId,this.result.chosenAvatarId+'_celebrate'];
+    if (required.some(key => !this.textures.exists(key))) {
+      this.add.text(this.scale.width / 2, this.scale.height / 2, 'Chưa tải đủ quà. Chạm để thử lại nhé.', { fontFamily: 'Nunito', fontSize: '36px', color: '#5C3D2E' }).setOrigin(.5);
+      this.add.zone(this.scale.width / 2, this.scale.height / 2, 750, 180).setInteractive().on('pointerup', () => this.scene.restart({ result: this.result }));
+      return;
+    }
+    this.draw();
+    this.scale.on('resize', this.onResize, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.scale.off('resize', this.onResize, this); window.speechSynthesis?.cancel(); });
+    if (this.reduced) this.finishSequence(); else this.startSequence();
+  }
+  private draw() {
+    const { width, height } = this.scale;
+    const background = this.add.image(width / 2, height / 2, 'loading_forest_clearing');
+    background.setScale(Math.max(width / background.width, height / background.height));
+    art(this, width / 2, 160, 'wooden_sign', 220).setDisplaySize(710, 220);
+    this.add.text(width / 2, 155, 'HOAN HÔ CON!', { fontFamily: "'Baloo 2', Nunito, sans-serif", fontSize: '60px', fontStyle: 'bold', color: '#FFF8EE', stroke: '#5C3D2E', strokeThickness: 5, padding: { top: 10, bottom: 10 } }).setOrigin(.5);
+    const safeX = Math.round(Math.max(90, Math.min(220, (width - 1920) * .15 + 90)));
+    const close = this.add.container(safeX, 110);
+    close.add(this.add.image(0, 0, 'close_button').setDisplaySize(76, 76));
+    close.setSize(100, 100).setInteractive({ useHandCursor: true }).on('pointerup', () => this.continueToMap());
+    this.stars = Array.from({ length: this.result!.stars }, (_, index) => art(this, width / 2 + (index - (this.result!.stars - 1) / 2) * 160, height * .36, 'icon_star', index === 1 ? 145 : 115).setVisible(false));
+    const texture = this.textures.get('reward_chest_opening');
+    Object.entries(CHEST.frames).forEach(([key, frame]) => { if (!texture.has(key)) texture.add(key, 0, frame.x, frame.y, frame.width, frame.height); });
+    this.chest = this.add.sprite(width / 2, height * .76, 'reward_chest_opening', '0').setScale(.72);
+    this.anchorChest(0);
+    this.chest.on('animationupdate', (_animation: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) => this.anchorChest(Number(frame.textureFrame)));
+    if (!this.anims.exists('reward-chest-open-v1')) this.anims.create({ key: 'reward-chest-open-v1', frames: ['0','1','2','3'].map(frame=>({key:'reward_chest_opening',frame})), frameRate: 7, repeat: 0 });
+    this.actors = [art(this, width * .20, height * .78, this.result!.chosenAvatarId + '_celebrate', 315).setOrigin(.5, 1),
+      art(this, width * .80, height * .78, 'nene_wave', 210).setOrigin(.5, 1)];
+    art(this, width / 2 - 76, height * .83, 'icon_acorn', 48);
+    this.rewardCount = numberDisplay(this, width / 2 + 30, height * .83, this.sequenceFinished ? this.result!.acorns : 0, 51);
+  }
+  private anchorChest(frame: number) {
+    const anchor = CHEST.frameFootAnchors[frame] || CHEST.frameFootAnchors[0];
+    this.chest.setOrigin(anchor[0], anchor[1]);
+  }
+  private startSequence() {
+    this.stars.forEach((star, index) => {
+      const sx = star.scaleX, sy = star.scaleY;
+      star.setVisible(true).setScale(0);
+      this.tweens.add({ targets: star, scaleX: sx, scaleY: sy, duration: 230, delay: index * 220, ease: 'Back.easeOut',
+        onComplete: () => { soundService.playPop(); this.sparkle(star.x, star.y); } });
+    });
+    this.time.delayedCall(this.stars.length * 220 + 220, () => {
+      if (this.leaving) return;
+      this.chest.play('reward-chest-open-v1'); soundService.playFanfare();
+      this.actors.forEach(actor => this.tweens.add({ targets: actor, y: actor.y - 25, duration: 220, yoyo: true, ease: 'Sine.easeOut' }));
+      this.time.delayedCall(550, () => this.flyReward());
+    });
+  }
+  private flyReward() {
+    if (this.leaving) return;
+    if (this.result!.acorns > 0) {
+      for (let index = 0; index < 4; index++) {
+        const acorn = art(this, this.scale.width / 2 + (index - 1.5) * 30, this.scale.height * .61, 'icon_acorn', 42);
+        this.tweens.add({ targets: acorn, x: this.scale.width / 2 - 76, y: this.scale.height * .83, duration: 430,
+          delay: index * 70, ease: 'Sine.easeInOut', onComplete: () => acorn.destroy() });
+      }
+    }
+    this.time.delayedCall(this.result!.acorns > 0 ? 700 : 0, () => this.finishSequence());
+  }
+  private finishSequence() {
+    if (this.leaving || this.sequenceFinished) return;
+    this.sequenceFinished = true;
+    this.stars.forEach(star => star.setVisible(true));
+    this.chest.stop().setFrame('3'); this.anchorChest(3);
+    this.rewardCount?.destroy();
+    this.rewardCount = numberDisplay(this, this.scale.width / 2 + 30, this.scale.height * .83, this.result!.acorns, 51);
+    this.actors.forEach(actor => actor.destroy());
+    this.actors = [art(this, this.scale.width * .20, this.scale.height * .78, this.result!.chosenAvatarId, 315).setOrigin(.5, 1),
+      art(this, this.scale.width * .80, this.scale.height * .78, 'nene_idle', 210).setOrigin(.5, 1)];
+    gameButton(this, this.scale.width / 2 + 170, this.scale.height - 90, 'Tiếp tục', () => this.continueToMap(), this.reduced);
+    gameButton(this, this.scale.width / 2 - 170, this.scale.height - 90, 'Chơi lại', () => this.replay(), this.reduced);
+  }
+  private sparkle(x: number, y: number) {
+    if (this.reduced || this.leaving) return;
+    const star = art(this, x + 45, y - 42, 'chibi_star_sparkle', 30);
+    this.tweens.add({ targets: star, alpha: 0, duration: 420, onComplete: () => star.destroy() });
+  }
+  private continueToMap() {
+    if (this.leaving) return; this.leaving = true;
+    const levels = layoutPath(FOREST_CATALOG, this.scale.height), profile = gameApi.getProfile();
+    const next = levels.find(level => levelAccess(levels, level.levelId, profile.completedLevels, profile.isFastTrackEnabled) === 'available')
+      || levels.find(level => level.levelId === this.result?.levelId) || levels[0];
+    this.registry.set('number-forest-path-focus', { levelId: next.levelId });
+    this.scene.start('WorldMapScene', { view: 'region-level-path' });
+  }
+  private replay() {
+    if (this.leaving || !this.result) return;
+    const target = 'Gameplay' + this.result.screenId + 'Scene';
+    if (this.scene.manager.keys[target]) { this.leaving = true; this.scene.start(target, { levelId: this.result.levelId }); }
+  }
+  private onResize() {
+    const finished = this.sequenceFinished;
+    this.tweens.killAll(); this.time.removeAllEvents(); this.children.removeAll(true);
+    this.draw(); this.sequenceFinished = false;
+    if (finished || this.reduced) this.finishSequence(); else this.startSequence();
+  }
+}

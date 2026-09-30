@@ -166,6 +166,10 @@ export class InitialLoadingScene extends Phaser.Scene {
         if (typeof window !== 'undefined') {
           const params = new URLSearchParams(window.location.search);
           const target = params.get('scene') || params.get('preview');
+          if (import.meta.env.DEV && target === '03') {
+            this.scene.start('Gameplay03Scene', { levelId: params.get('level') || 'nf_001' });
+            return;
+          }
           if (target === '01' || target === 'character-select') {
             this.scene.start('CharacterSelectScene');
             return;

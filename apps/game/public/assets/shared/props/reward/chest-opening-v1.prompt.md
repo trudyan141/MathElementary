@@ -1,0 +1,7 @@
+# Shared chest opening atlas — 01/10/2026
+
+Tool: built-in image_gen; model not exposed. Four equal 627×627 production cells; original PNG preserved. Review: same chest family/empty interior, clean alpha; per-frame foot anchors in shared manifest compensate padding/baseline drift without editing pixels. Consumer: 04, Phase 1/3. Founder runtime QA pending.
+
+Exact prompt:
+
+Use case: illustration-story. One production animation atlas of the SAME small rounded wooden treasure chest opening, no other objects. Exactly FOUR frames in a strict TWO columns by TWO rows equal-cell grid on a square transparent canvas. Upper left chest fully closed. Upper right lid slightly raised at its rear hinge. Lower left lid halfway raised. Lower right lid fully open, empty dark warm wood interior clearly visible. Chest body, feet and base stay exactly the same at the same position, size, front three-quarter camera and baseline in all four cells, only the lid rotates at the rear hinge. Honey warm wood boards, simple rounded gold trim, no padlock needed, chocolate brown #5C3D2E outlines, matte 2-tone warm chibi storybook style. Each chest has ample alpha padding including space above the opening lid, no overlap between cells. No contents, coins, acorns, stars, characters, numbers, text, ground, shadow, UI panels, grid lines or background. Clean genuinely transparent alpha. No 3D, realism, plastic, neon or watermark.

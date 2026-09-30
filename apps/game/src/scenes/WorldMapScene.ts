@@ -256,9 +256,9 @@ export class WorldMapScene extends Phaser.Scene {
     }
   }
 
-  create(): void {
+  create(data: { view?: 'world-overview' | 'region-level-path' } = {}): void {
     const { width } = this.scale;
-    this.currentView = 'world-overview';
+    this.currentView = data.view || 'world-overview';
     this.isMovingHero = false;
     this.gesture = undefined;
     this.gameTexts = [];
