@@ -1,0 +1,796 @@
+import Phaser from 'phaser';
+import { gameApi } from '../services/api';
+import { soundService } from '../services/audio';
+
+/**
+ * Màn 01 — Chọn Nhân Vật Chibi & Tạo Hồ Sơ Bé (Character Select Scene)
+ * 
+ * Bám sát đặc tả:
+ * - docs/ui-mockups/01_character_select.png
+ * - docs/phases/phase-01-mvp-client/02-asset-generation.md §8 (01)
+ * - docs/phases/phase-01-mvp-client/03-client-ui-animation.md
+ * - screen_01_execution_plan.md
+ * 
+ * Quy tắc cốt lõi:
+ * - Rule 1: 100% Game Sprites vẽ tay viền nâu sô-cô-la #5C3D2E, cấm icon HTML/SVG
+ * - Rule 6 (Character Continuity Guarantee): chosenAvatarId được lưu vào ChildProfile và duy trì suốt game
+ * - Zero-Text UI: Tương tác chạm nảy, giọng đọc tiếng Việt ấm áp, hitbox rộng >= 64x88px
+ */
+
+interface HeroOption {
+  id: string;
+  name: string;
+  title: string;
+  texture: string;
+  locked: boolean;
+  scale: number;
+  tagline: string;
+  voiceIntro: string;
+}
+
+export class CharacterSelectScene extends Phaser.Scene {
+  private selectedHeroId: string = 'chibi_bo_superman';
+  private currentNickname: string = 'Bé Bo';
+  private isTyping: boolean = false;
+  private cursorBlinkTimer?: Phaser.Time.TimerEvent;
+  private cursorVisible: boolean = true;
+
+  // Visual components
+  private bgImage!: Phaser.GameObjects.Image;
+  private topSignContainer!: Phaser.GameObjects.Container;
+  private cardsContainer!: Phaser.GameObjects.Container;
+  private inputContainer!: Phaser.GameObjects.Container;
+  private pillsContainer!: Phaser.GameObjects.Container;
+  private ctaButtonContainer!: Phaser.GameObjects.Container;
+  private backButtonContainer!: Phaser.GameObjects.Container;
+  private hintText!: Phaser.GameObjects.Text;
+  private nameDisplayText!: Phaser.GameObjects.Text;
+  private cardGameObjects: Map<string, {
+    container: Phaser.GameObjects.Container;
+    bgSprite: Phaser.GameObjects.Image;
+    heroSprite?: Phaser.GameObjects.Image;
+    data: HeroOption;
+  }> = new Map();
+
+  // Character definitions (3 active core heroes + 3 locked preview heroes)
+  private readonly heroes: HeroOption[] = [
+    {
+      id: 'chibi_bo_superman',
+      name: 'Bé Bo',
+      title: 'Dũng Cảm',
+      texture: 'chibi_bo_superman',
+      locked: false,
+      scale: 0.72,
+      tagline: 'Bé Bo Siêu Nhân Tí Hon! Dũng cảm và luôn giúp đỡ bạn bè!',
+      voiceIntro: 'Bé Bo Siêu Nhân Dũng Cảm!'
+    },
+    {
+      id: 'chibi_miu_cat',
+      name: 'Bé Miu',
+      title: 'Đáng Yêu',
+      texture: 'chibi_miu_cat',
+      locked: false,
+      scale: 0.72,
+      tagline: 'Bé Miu Tai Mèo! Nhanh nhẹn, thông minh và cực kỳ đáng yêu!',
+      voiceIntro: 'Bé Miu Tai Mèo Đáng Yêu!'
+    },
+    {
+      id: 'chibi_dino',
+      name: 'Bé Dino',
+      title: 'Tinh Nghịch',
+      texture: 'chibi_dino',
+      locked: false,
+      scale: 0.72,
+      tagline: 'Bé Khủng Long Xanh Dino! Vui tươi và yêu thích khám phá thế giới!',
+      voiceIntro: 'Bé Khủng Long Dino Tinh Nghịch!'
+    },
+    {
+      id: 'chibi_tho',
+      name: 'Bé Thỏ',
+      title: 'Mimi',
+      texture: '',
+      locked: true,
+      scale: 0.72,
+      tagline: 'Bạn nhỏ này đang chuẩn bị quà, sẽ sớm gia nhập cùng chúng mình nhé!',
+      voiceIntro: 'Bạn nhỏ này đang chuẩn bị quà, sẽ sớm gia nhập cùng chúng mình nhé!'
+    },
+    {
+      id: 'chibi_gautruc',
+      name: 'Bé Gấu',
+      title: 'Trúc Trúc',
+      texture: '',
+      locked: true,
+      scale: 0.72,
+      tagline: 'Bạn nhỏ này đang chuẩn bị quà, sẽ sớm gia nhập cùng chúng mình nhé!',
+      voiceIntro: 'Bạn nhỏ này đang chuẩn bị quà, sẽ sớm gia nhập cùng chúng mình nhé!'
+    },
+    {
+      id: 'chibi_phihanhgia',
+      name: 'Bé Phi Hành Gia',
+      title: 'Vũ Trụ',
+      texture: '',
+      locked: true,
+      scale: 0.72,
+      tagline: 'Bạn nhỏ này đang chuẩn bị quà, sẽ sớm gia nhập cùng chúng mình nhé!',
+      voiceIntro: 'Bạn nhỏ này đang chuẩn bị quà, sẽ sớm gia nhập cùng chúng mình nhé!'
+    }
+  ];
+
+  // Quick nickname suggestions
+  private readonly suggestions: string[] = ['Bo', 'Bin', 'Bông', 'Nhím', 'Miu', 'Dino'];
+
+  constructor() {
+    super({ key: 'CharacterSelectScene' });
+  }
+
+  preload(): void {
+    // 1. Tải nền đồi xanh hoa dại Màn 01
+    if (!this.textures.exists('01_meadow_hill')) {
+      this.load.image('01_meadow_hill', 'assets/phase1/backgrounds/01/meadow-hill.png');
+    }
+
+    // 2. Tải khung thẻ và UI plates
+    if (!this.textures.exists('wooden_sign')) {
+      this.load.image('wooden_sign', 'assets/shared/props/ui/wooden-sign.png');
+    }
+    if (!this.textures.exists('avatar_card_default')) {
+      this.load.image('avatar_card_default', 'assets/shared/props/ui/avatar-card-default.png');
+    }
+    if (!this.textures.exists('avatar_card_selected')) {
+      this.load.image('avatar_card_selected', 'assets/shared/props/ui/avatar-card-selected.png');
+    }
+    if (!this.textures.exists('avatar_card_locked')) {
+      this.load.image('avatar_card_locked', 'assets/shared/props/ui/avatar-card-locked.png');
+    }
+    if (!this.textures.exists('name_input_plate')) {
+      this.load.image('name_input_plate', 'assets/shared/props/ui/name-input-plate.png');
+    }
+    if (!this.textures.exists('name_suggestion_pill')) {
+      this.load.image('name_suggestion_pill', 'assets/shared/props/ui/name-suggestion-pill.png');
+    }
+    if (!this.textures.exists('cta_green_plate')) {
+      this.load.image('cta_green_plate', 'assets/shared/props/ui/cta-green-plate.png');
+    }
+    if (!this.textures.exists('close_button')) {
+      this.load.image('close_button', 'assets/shared/props/ui/close-button.png');
+    }
+
+    // 3. Tải 3 nhân vật Chibi cốt lõi
+    if (!this.textures.exists('chibi_bo_superman')) {
+      this.load.image('chibi_bo_superman', 'assets/shared/characters/heroes/bo/bo-idle.png');
+    }
+    if (!this.textures.exists('chibi_miu_cat')) {
+      this.load.image('chibi_miu_cat', 'assets/shared/characters/heroes/miu/miu-idle.png');
+    }
+    if (!this.textures.exists('chibi_dino')) {
+      this.load.image('chibi_dino', 'assets/shared/characters/heroes/dino/dino-idle.png');
+    }
+  }
+
+  create(): void {
+    const { width, height } = this.scale;
+
+    // Đọc thông tin đã lưu trước đó nếu có
+    const savedProfile = gameApi.getProfile();
+    if (savedProfile) {
+      if (savedProfile.chosenAvatarId) {
+        this.selectedHeroId = savedProfile.chosenAvatarId;
+      }
+      if (savedProfile.nickname) {
+        this.currentNickname = savedProfile.nickname;
+      }
+    }
+
+    // 1. Nền đồi cỏ hoa dại tràn màn hình
+    this.bgImage = this.add.image(width / 2, height / 2, '01_meadow_hill')
+      .setDepth(0);
+    this.updateBackgroundSize();
+
+    // 2. Nút Quay Lại (Góc trên bên trái)
+    this.createBackButton();
+
+    // 3. Bảng Gỗ Tiêu Đề Treo Dây Leo
+    this.createTopSign();
+
+    // 4. Lưới Thẻ Nhân Vật (6 Thẻ: 3 Sẵn Sàng + 3 Sắp Ra Mắt)
+    this.createCharacterCards();
+
+    // 5. Ô Nhập Biệt Danh & Khay Gợi Ý Nhanh
+    this.createNameInputSection();
+
+    // 6. Nút Lớn "BẮT ĐẦU KHÁM PHÁ" 3D Xanh Lá
+    this.createCtaButton();
+
+    // 7. Lắng nghe phím gõ bàn phím vật lý để bé hoặc cha mẹ nhập tên trực tiếp
+    this.setupKeyboardInput();
+
+    // 8. Lắng nghe sự kiện co giãn / xoay màn hình
+    this.scale.on('resize', this.handleResize, this);
+
+    // 9. Lời chào giọng đọc tiếng Việt mở màn
+    this.time.delayedCall(600, () => {
+      soundService.speakPrompt('Bé hãy chọn một bạn nhỏ cùng đi khám phá nhé!');
+    });
+  }
+
+  private updateBackgroundSize(): void {
+    const { width, height } = this.scale;
+    const bgScale = Math.max(width / this.bgImage.width, height / this.bgImage.height);
+    this.bgImage.setPosition(width / 2, height / 2).setScale(bgScale);
+  }
+
+  /**
+   * Tạo nút Quay Lại (Home) viền nâu Chibi
+   * Đặt ở vị trí Safe Area rộng rãi (x=200, y=120) để tuyệt đối không bị che bởi góc bo tròn, notch camera hay viền thiết bị
+   */
+  private createBackButton(): void {
+    const { width } = this.scale;
+    // Tọa độ an toàn: neo cách mép trái 90px và mép trên 110px
+    // Đảm bảo tuyệt đối không bị che bởi tai thỏ, Dynamic Island hay góc bo màn hình
+    const safeX = Math.round(Math.max(120, Math.min(220, (width - 1920) * 0.15 + 90)));
+    const safeY = 110;
+    this.backButtonContainer = this.add.container(safeX, safeY).setDepth(20);
+
+    const bg = this.add.image(0, 0, 'close_button')
+      .setDisplaySize(76, 76);
+
+    // BẮT BUỘC: Add bg vào container để container quản lý vị trí và scale
+    this.backButtonContainer.add(bg);
+    this.backButtonContainer.setSize(80, 80).setInteractive({ useHandCursor: true });
+
+    this.backButtonContainer.on('pointerover', () => {
+      this.tweens.add({ targets: this.backButtonContainer, scale: 1.1, duration: 150, ease: 'Back.easeOut' });
+    });
+    this.backButtonContainer.on('pointerout', () => {
+      this.tweens.add({ targets: this.backButtonContainer, scale: 1.0, duration: 150, ease: 'Sine.easeOut' });
+    });
+    this.backButtonContainer.on('pointerdown', () => {
+      soundService.playPop();
+      this.scene.start('HomeLandingScene');
+    });
+  }
+
+  /**
+   * Tạo Bảng Gỗ Tiêu Đề Treo
+   * Rút gọn text và giảm font size để hoàn toàn nằm gọn trong thân gỗ, không bị lá cây che
+   */
+  private createTopSign(): void {
+    const { width } = this.scale;
+    this.topSignContainer = this.add.container(width / 2, 115).setDepth(10);
+
+    const sign = this.add.image(0, 0, 'wooden_sign').setDisplaySize(720, 165);
+
+    const titleText = this.add.text(0, -12, 'BÉ CHỌN BẠN ĐỒNG HÀNH', {
+      fontFamily: 'Nunito, sans-serif',
+      fontSize: '26px',
+      fontStyle: '900',
+      color: '#5C3D2E',
+      align: 'center',
+      shadow: { offsetX: 0, offsetY: 2, color: 'rgba(255,255,255,0.7)', blur: 0, stroke: false, fill: true }
+    }).setOrigin(0.5);
+
+    this.hintText = this.add.text(0, 26, 'Chạm vào bạn nhỏ bé yêu thích nhất nhé!', {
+      fontFamily: 'Nunito, sans-serif',
+      fontSize: '18px',
+      fontStyle: '800',
+      color: '#4E342E',
+      align: 'center',
+      shadow: { offsetX: 0, offsetY: 1, color: 'rgba(255,255,255,0.8)', blur: 0, stroke: false, fill: true }
+    }).setOrigin(0.5);
+
+    this.topSignContainer.add([sign, titleText, this.hintText]);
+
+    // Hiệu ứng đu đưa bảng gỗ nhẹ nhàng
+    this.tweens.add({
+      targets: this.topSignContainer,
+      angle: { from: -1.2, to: 1.2 },
+      duration: 3400,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut'
+    });
+  }
+
+  /**
+   * Tạo Dãy Thẻ Chọn Nhân Vật
+   * Bố cục thẻ 200x280px với bảng tên 2 dòng cực kỳ gọn gàng, không bao giờ bị tràn layout
+   */
+  private createCharacterCards(): void {
+    const { width } = this.scale;
+    this.cardsContainer = this.add.container(width / 2, 420).setDepth(10);
+
+    const cardWidth = 200;
+    const cardHeight = 280;
+    const gap = 20;
+    const totalCount = this.heroes.length;
+    const startX = -((totalCount - 1) * (cardWidth + gap)) / 2;
+
+    this.heroes.forEach((hero, index) => {
+      const cardX = startX + index * (cardWidth + gap);
+      const cardCont = this.add.container(cardX, 0);
+
+      // Thẻ nền gỗ: mặc định, đã chọn, hoặc bị khóa
+      const isSelected = hero.id === this.selectedHeroId;
+      const bgTexture = hero.locked
+        ? 'avatar_card_locked'
+        : (isSelected ? 'avatar_card_selected' : 'avatar_card_default');
+
+      const bgSprite = this.add.image(0, 0, bgTexture)
+        .setDisplaySize(cardWidth, cardHeight)
+        .setInteractive({ useHandCursor: true });
+
+      cardCont.add(bgSprite);
+
+      let heroSprite: Phaser.GameObjects.Image | undefined;
+
+      if (!hero.locked && hero.texture) {
+        // Vẽ nhân vật Chibi đứng giữa thẻ
+        heroSprite = this.add.image(0, -14, hero.texture)
+          .setDisplaySize(160, 248);
+        cardCont.add(heroSprite);
+
+        // Bảng tên nhân vật 2 dòng ở chân thẻ (Không bao giờ tràn ra ngoài)
+        const plateWidth = cardWidth - 24; // 176px
+        const plateHeight = 44;
+        const plateY = cardHeight / 2 - 52;
+
+        const namePlate = this.add.graphics();
+        namePlate.fillStyle(0x5C3D2E, 0.92);
+        namePlate.fillRoundedRect(-plateWidth / 2, plateY, plateWidth, plateHeight, 14);
+        namePlate.lineStyle(1.5, 0xFFE082, 0.4);
+        namePlate.strokeRoundedRect(-plateWidth / 2, plateY, plateWidth, plateHeight, 14);
+        cardCont.add(namePlate);
+
+        // Dòng 1: Tên bé
+        const nameLabel = this.add.text(0, plateY + 13, hero.name, {
+          fontFamily: 'Nunito, sans-serif',
+          fontSize: '17px',
+          fontStyle: '900',
+          color: '#FFFFFF',
+          align: 'center'
+        }).setOrigin(0.5);
+        cardCont.add(nameLabel);
+
+        // Dòng 2: Danh hiệu / Tính cách
+        const titleLabel = this.add.text(0, plateY + 31, hero.title, {
+          fontFamily: 'Nunito, sans-serif',
+          fontSize: '12px',
+          fontStyle: '800',
+          color: '#FFE082',
+          align: 'center'
+        }).setOrigin(0.5);
+        cardCont.add(titleLabel);
+
+        // Hiệu ứng thở nhẹ (idle breathing)
+        this.tweens.add({
+          targets: heroSprite,
+          scaleY: heroSprite.scaleY * 1.025,
+          duration: 1800 + index * 200,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut'
+        });
+      } else {
+        // Bảng nhãn 'SẮP RA MẮT' cho nhân vật khóa (Đồng bộ kích thước với thẻ active, căn giữa hoàn hảo)
+        const plateWidth = cardWidth - 24;
+        const plateHeight = 44;
+        const plateY = cardHeight / 2 - 52;
+
+        const namePlate = this.add.graphics();
+        namePlate.fillStyle(0x4E342E, 0.92);
+        namePlate.fillRoundedRect(-plateWidth / 2, plateY, plateWidth, plateHeight, 14);
+        namePlate.lineStyle(1.5, 0xBCAAA4, 0.4);
+        namePlate.strokeRoundedRect(-plateWidth / 2, plateY, plateWidth, plateHeight, 14);
+        cardCont.add(namePlate);
+
+        const lockLabel = this.add.text(0, plateY + plateHeight / 2, 'SẮP RA MẮT', {
+          fontFamily: 'Nunito, sans-serif',
+          fontSize: '15px',
+          fontStyle: '900',
+          color: '#FFE082',
+          align: 'center'
+        }).setOrigin(0.5);
+        cardCont.add(lockLabel);
+      }
+
+      // Xử lý sự kiện Tương tác Chạm / Hover
+      bgSprite.on('pointerover', () => {
+        if (!hero.locked && hero.id !== this.selectedHeroId) {
+          this.tweens.add({
+            targets: cardCont,
+            y: -10,
+            scale: 1.03,
+            duration: 180,
+            ease: 'Back.easeOut'
+          });
+        }
+      });
+
+      bgSprite.on('pointerout', () => {
+        if (hero.id !== this.selectedHeroId) {
+          this.tweens.add({
+            targets: cardCont,
+            y: 0,
+            scale: 1.0,
+            duration: 180,
+            ease: 'Sine.easeOut'
+          });
+        }
+      });
+
+      bgSprite.on('pointerdown', () => {
+        this.handleSelectCard(hero.id);
+      });
+
+      this.cardsContainer.add(cardCont);
+      this.cardGameObjects.set(hero.id, {
+        container: cardCont,
+        bgSprite,
+        heroSprite,
+        data: hero
+      });
+    });
+
+    // Cập nhật vị trí thẻ được chọn ban đầu
+    this.refreshCardsVisual();
+  }
+
+  /**
+   * Xử lý khi bé chạm chọn một thẻ
+   */
+  private handleSelectCard(heroId: string): void {
+    const cardObj = this.cardGameObjects.get(heroId);
+    if (!cardObj) return;
+
+    if (cardObj.data.locked) {
+      // Thẻ bị khóa: Rung rinh lắc đầu nhẹ nhàng
+      soundService.playSoftRetry();
+      this.tweens.add({
+        targets: cardObj.container,
+        angle: { from: -5, to: 5 },
+        duration: 80,
+        yoyo: true,
+        repeat: 3,
+        onComplete: () => {
+          cardObj.container.setAngle(0);
+        }
+      });
+
+      // Lời thoại dịu dàng của Nene
+      this.hintText.setText('Bạn nhỏ này đang chuẩn bị quà, sẽ sớm gia nhập nhé!');
+      soundService.speakPrompt('Bạn nhỏ này đang chuẩn bị quà, sẽ sớm gia nhập cùng chúng mình nhé!');
+      return;
+    }
+
+    // Chọn nhân vật kích hoạt
+    this.selectedHeroId = heroId;
+    soundService.playPop();
+
+    // Squash & Stretch nảy vui nhộn
+    this.tweens.add({
+      targets: cardObj.container,
+      scaleX: 1.15,
+      scaleY: 0.88,
+      duration: 120,
+      yoyo: true,
+      ease: 'Quad.easeInOut',
+      onComplete: () => {
+        cardObj.container.setScale(1.0);
+      }
+    });
+
+    // Đọc tên nhân vật bằng tiếng Việt
+    soundService.speakPrompt(cardObj.data.voiceIntro);
+    this.hintText.setText(cardObj.data.tagline);
+
+    // Tự động gợi ý tên mặc định nếu tên hiện tại đang là tên mặc định của bạn cũ
+    const oldDefaults = ['Bé Bo', 'Bé Miu', 'Bé Dino'];
+    if (oldDefaults.includes(this.currentNickname)) {
+      this.setNickname(cardObj.data.name);
+    }
+
+    this.refreshCardsVisual();
+  }
+
+  /**
+   * Cập nhật visual thẻ active / default
+   */
+  private refreshCardsVisual(): void {
+    this.cardGameObjects.forEach((cardObj, id) => {
+      if (cardObj.data.locked) return;
+
+      const isSelected = id === this.selectedHeroId;
+      cardObj.bgSprite.setTexture(isSelected ? 'avatar_card_selected' : 'avatar_card_default');
+
+      if (isSelected) {
+        cardObj.container.setDepth(5);
+        this.tweens.add({
+          targets: cardObj.container,
+          y: -12,
+          duration: 200,
+          ease: 'Back.easeOut'
+        });
+      } else {
+        cardObj.container.setDepth(1);
+        this.tweens.add({
+          targets: cardObj.container,
+          y: 0,
+          scale: 1.0,
+          duration: 200,
+          ease: 'Sine.easeOut'
+        });
+      }
+    });
+  }
+
+  /**
+   * Tạo Khung Nhập Tên & Khay Gợi Ý Nhanh
+   */
+  private createNameInputSection(): void {
+    const { width } = this.scale;
+
+    // 1. Khung Nhập Tên
+    this.inputContainer = this.add.container(width / 2, 650).setDepth(10);
+    const inputPlate = this.add.image(0, 0, 'name_input_plate')
+      .setDisplaySize(720, 78)
+      .setInteractive({ useHandCursor: true });
+
+    const labelPrefix = this.add.text(-280, 0, 'Tên Của Bé:', {
+      fontFamily: 'Nunito, sans-serif',
+      fontSize: '24px',
+      fontStyle: '800',
+      color: '#5C3D2E'
+    }).setOrigin(0, 0.5);
+
+    this.nameDisplayText = this.add.text(-120, 0, `${this.currentNickname} |`, {
+      fontFamily: 'Nunito, sans-serif',
+      fontSize: '28px',
+      fontStyle: '900',
+      color: '#2E7D32'
+    }).setOrigin(0, 0.5);
+
+    this.inputContainer.add([inputPlate, labelPrefix, this.nameDisplayText]);
+
+    // Nhấp vào khung tên để mở trạng thái nhập
+    inputPlate.on('pointerdown', () => {
+      soundService.playPop();
+      this.isTyping = true;
+      this.updateCursorState();
+    });
+
+    // Nhấp ra ngoài để đóng trạng thái gõ
+    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      const bounds = inputPlate.getBounds();
+      if (!bounds.contains(pointer.x, pointer.y)) {
+        this.isTyping = false;
+        this.updateCursorState();
+      }
+    });
+
+    // Timer nhấp nháy con trỏ nhập text
+    this.cursorBlinkTimer = this.time.addEvent({
+      delay: 500,
+      loop: true,
+      callback: () => {
+        this.cursorVisible = !this.cursorVisible;
+        this.updateCursorState();
+      }
+    });
+
+    // 2. Khay Gợi Ý Nhanh (Pills)
+    this.pillsContainer = this.add.container(width / 2, 730).setDepth(10);
+    const pillWidth = 110;
+    const pillHeight = 44;
+    const pillGap = 16;
+    const pillStartX = -((this.suggestions.length - 1) * (pillWidth + pillGap)) / 2;
+
+    this.suggestions.forEach((name, i) => {
+      const px = pillStartX + i * (pillWidth + pillGap);
+      const pillCont = this.add.container(px, 0);
+
+      const pillBg = this.add.image(0, 0, 'name_suggestion_pill')
+        .setDisplaySize(pillWidth, pillHeight)
+        .setInteractive({ useHandCursor: true });
+
+      const pillText = this.add.text(0, -2, name, {
+        fontFamily: 'Nunito, sans-serif',
+        fontSize: '20px',
+        fontStyle: '800',
+        color: '#5C3D2E',
+        align: 'center'
+      }).setOrigin(0.5);
+
+      pillCont.add([pillBg, pillText]);
+
+      pillBg.on('pointerover', () => {
+        this.tweens.add({ targets: pillCont, scale: 1.08, duration: 120, ease: 'Back.easeOut' });
+      });
+      pillBg.on('pointerout', () => {
+        this.tweens.add({ targets: pillCont, scale: 1.0, duration: 120, ease: 'Sine.easeOut' });
+      });
+      pillBg.on('pointerdown', () => {
+        soundService.playPop();
+        this.tweens.add({
+          targets: pillCont,
+          scaleX: 1.15,
+          scaleY: 0.85,
+          duration: 80,
+          yoyo: true,
+          onComplete: () => {
+            pillCont.setScale(1.0);
+          }
+        });
+        this.setNickname(`Bé ${name}`);
+      });
+
+      this.pillsContainer.add(pillCont);
+    });
+  }
+
+  private setNickname(name: string): void {
+    this.currentNickname = name.trim().slice(0, 15);
+    this.updateCursorState();
+  }
+
+  private updateCursorState(): void {
+    if (this.nameDisplayText) {
+      const cursor = (this.isTyping && this.cursorVisible) ? ' |' : '';
+      this.nameDisplayText.setText(`${this.currentNickname}${cursor}`);
+    }
+  }
+
+  /**
+   * Lắng nghe bàn phím khi nhập tên
+   */
+  private setupKeyboardInput(): void {
+    if (!this.input.keyboard) return;
+
+    this.input.keyboard.on('keydown', (event: KeyboardEvent) => {
+      if (event.key === 'Backspace') {
+        if (this.currentNickname.length > 0) {
+          this.setNickname(this.currentNickname.slice(0, -1));
+          soundService.playPop();
+        }
+      } else if (event.key === 'Enter') {
+        this.isTyping = false;
+        this.updateCursorState();
+        this.handleStartAdventure();
+      } else if (event.key.length === 1 && this.currentNickname.length < 15) {
+        // Chỉ nhận ký tự chữ hoặc số hoặc khoảng trắng
+        if (/^[\p{L}\p{N}\s]$/u.test(event.key)) {
+          this.setNickname(this.currentNickname + event.key);
+          soundService.playPop();
+        }
+      }
+    });
+  }
+
+  /**
+   * Tạo Nút Lớn 3D Xanh Lá "BẮT ĐẦU KHÁM PHÁ"
+   */
+  private createCtaButton(): void {
+    const { width } = this.scale;
+    this.ctaButtonContainer = this.add.container(width / 2, 860).setDepth(15);
+
+    const ctaBg = this.add.image(0, 0, 'cta_green_plate')
+      .setDisplaySize(380, 88)
+      .setInteractive({ useHandCursor: true });
+
+    const ctaText = this.add.text(0, -3, 'BẮT ĐẦU KHÁM PHÁ', {
+      fontFamily: 'Nunito, sans-serif',
+      fontSize: '30px',
+      fontStyle: '900',
+      color: '#FFFFFF',
+      align: 'center'
+    }).setOrigin(0.5);
+    ctaText.setStroke('#33691E', 5);
+    ctaText.setShadow(0, 4, 'rgba(0,0,0,0.3)', 2);
+
+    this.ctaButtonContainer.add([ctaBg, ctaText]);
+
+    // Squash & Stretch khi hover / click
+    ctaBg.on('pointerover', () => {
+      this.tweens.add({ targets: this.ctaButtonContainer, scale: 1.05, duration: 150, ease: 'Back.easeOut' });
+    });
+
+    ctaBg.on('pointerout', () => {
+      this.tweens.add({ targets: this.ctaButtonContainer, scale: 1.0, duration: 150, ease: 'Sine.easeOut' });
+    });
+
+    ctaBg.on('pointerdown', () => {
+      this.tweens.add({
+        targets: this.ctaButtonContainer,
+        scaleX: 0.95,
+        scaleY: 0.92,
+        duration: 80,
+        yoyo: true,
+        onComplete: () => {
+          this.handleStartAdventure();
+        }
+      });
+    });
+  }
+
+  /**
+   * Lưu hồ sơ và bắt đầu hành trình
+   */
+  private handleStartAdventure(): void {
+    soundService.playFanfare();
+
+    // 1. Lưu hồ sơ bé vào LocalStorage và đồng bộ API (Quy tắc 6 Character Continuity)
+    const finalNickname = this.currentNickname.trim() || 'Bé Yêu';
+    gameApi.setChosenAvatar(this.selectedHeroId, finalNickname);
+
+    // 2. Giọng đọc Nene chúc mừng
+    soundService.speakPrompt(`Tuyệt vời! Chúng mình cùng ${finalNickname} lên đường nào!`);
+
+    // 3. Hiệu ứng hạt sao bùng nổ chúc mừng
+    this.playCelebrationBurst();
+
+    // 4. Chuyển cảnh sang Màn 02 (Bản Đồ Thế Giới - WorldMapScene)
+    this.time.delayedCall(1200, () => {
+      const nextScene = 'WorldMapScene';
+      if (this.scene.manager.keys[nextScene]) {
+        this.scene.start(nextScene);
+      } else {
+        // Nếu WorldMapScene chưa có trong Phase 1 build hiện tại: hiển thị thông báo sẵn sàng
+        this.hintText.setText(`Đã tạo hồ sơ cho ${finalNickname} thành công! Đang mở thế giới toán...`);
+        this.time.delayedCall(1500, () => {
+          this.scene.start('HomeLandingScene');
+        });
+      }
+    });
+  }
+
+  /**
+   * Hiệu ứng vỡ òa chúc mừng
+   */
+  private playCelebrationBurst(): void {
+    const { width } = this.scale;
+    for (let i = 0; i < 16; i++) {
+      const angle = (i / 16) * Math.PI * 2;
+      const dist = Phaser.Math.Between(80, 220);
+      const star = this.add.image(width / 2, 860, 'cta_play_plate')
+        .setDisplaySize(24, 24)
+        .setDepth(25);
+
+      this.tweens.add({
+        targets: star,
+        x: width / 2 + Math.cos(angle) * dist,
+        y: 860 + Math.sin(angle) * dist,
+        alpha: { from: 1, to: 0 },
+        scale: { from: 1.2, to: 0.2 },
+        duration: 800,
+        ease: 'Cubic.easeOut',
+        onComplete: () => {
+          star.destroy();
+        }
+      });
+    }
+  }
+
+  /**
+   * Cập nhật vị trí khi co giãn màn hình
+   */
+  private handleResize(): void {
+    this.updateBackgroundSize();
+    const { width } = this.scale;
+    if (this.backButtonContainer) {
+      const safeX = Math.round(Math.max(120, Math.min(220, (width - 1920) * 0.15 + 130)));
+      this.backButtonContainer.setPosition(safeX, 110);
+    }
+    if (this.topSignContainer) this.topSignContainer.setX(width / 2);
+    if (this.cardsContainer) this.cardsContainer.setX(width / 2);
+    if (this.inputContainer) this.inputContainer.setX(width / 2);
+    if (this.pillsContainer) this.pillsContainer.setX(width / 2);
+    if (this.ctaButtonContainer) this.ctaButtonContainer.setX(width / 2);
+  }
+
+  shutdown(): void {
+    this.cursorBlinkTimer?.remove();
+    this.scale.off('resize', this.handleResize, this);
+    if (this.input.keyboard) {
+      this.input.keyboard.off('keydown');
+    }
+  }
+}

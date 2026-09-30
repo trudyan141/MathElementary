@@ -76,6 +76,32 @@
         "headlessLifecycleFixture": "pass; Phaser stub, no browser rendering test",
         "manualViewportQA": "pending"
       }
+    },
+    "01": {
+      "screenId": "01",
+      "name": "Tạo hồ sơ & Chọn nhân vật Chibi",
+      "backgroundFamily": "meadow_hill",
+      "assets": {
+        "meadow_hill": {
+          "assetId": "01_meadow_hill",
+          "path": "assets/phase1/backgrounds/01/meadow-hill.png",
+          "status": "art-approved",
+          "dimensions": "1920x1080"
+        }
+      },
+      "reusedSharedAssets": [
+        "wooden_sign",
+        "avatar_card_default",
+        "avatar_card_selected",
+        "avatar_card_locked",
+        "chibi_bo_superman",
+        "chibi_miu_cat",
+        "chibi_dino",
+        "name_input_plate",
+        "name_suggestion_pill",
+        "cta_green_plate"
+      ],
+      "status": "asset-prepared-and-registered"
     }
   }
 }

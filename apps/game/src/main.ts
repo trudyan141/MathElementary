@@ -3,6 +3,7 @@ import { FamilyAuthScene } from './scenes/FamilyAuthScene';
 import { LoadingBootstrapScene } from './scenes/LoadingBootstrapScene';
 import { InitialLoadingScene } from './scenes/InitialLoadingScene';
 import { HomeLandingScene } from './scenes/HomeLandingScene';
+import { CharacterSelectScene } from './scenes/CharacterSelectScene';
 
 if (typeof window !== 'undefined') {
   (window as unknown as { Phaser: typeof Phaser }).Phaser = Phaser;
@@ -44,7 +45,7 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
     roundPixels: true,
   },
   loader: { timeout: 15000, maxRetries: 1 },
-  scene: [LoadingBootstrapScene, InitialLoadingScene, HomeLandingScene, FamilyAuthScene]
+  scene: [LoadingBootstrapScene, InitialLoadingScene, HomeLandingScene, FamilyAuthScene, CharacterSelectScene]
 };
 
 export function setupResponsiveScale(game: Phaser.Game) {

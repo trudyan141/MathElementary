@@ -163,6 +163,14 @@ export class InitialLoadingScene extends Phaser.Scene {
     this.time.delayedCall(500, () => {
       this.cameras.main.fadeOut(300, 255, 248, 238);
       this.time.delayedCall(320, () => {
+        if (typeof window !== 'undefined') {
+          const params = new URLSearchParams(window.location.search);
+          const target = params.get('scene') || params.get('preview');
+          if (target === '01' || target === 'character-select') {
+            this.scene.start('CharacterSelectScene');
+            return;
+          }
+        }
         this.scene.start('HomeLandingScene');
       });
     });

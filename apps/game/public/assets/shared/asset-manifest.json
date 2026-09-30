@@ -136,14 +136,21 @@
           "path": "assets/shared/props/ui/close-button.png",
           "status": "art-approved",
           "dimensions": "128x128",
-          "consumers": ["00B", "06", "07", "08"]
+          "consumers": [
+            "00B",
+            "06",
+            "07",
+            "08"
+          ]
         },
         "cta_google_plate": {
           "assetId": "cta_google_plate",
           "path": "assets/shared/props/ui/cta-google-plate.png",
           "status": "art-approved",
           "dimensions": "844x363",
-          "consumers": ["00B"]
+          "consumers": [
+            "00B"
+          ]
         },
         "rotate_device_hint": {
           "assetId": "rotate_device_hint",
@@ -152,7 +159,9 @@
           "status": "art-approved",
           "dimensions": "256x256",
           "alpha": true,
-          "consumers": ["orientation-guard"]
+          "consumers": [
+            "orientation-guard"
+          ]
         },
         "loading_wood_track": {
           "assetId": "loading_wood_track",
@@ -350,6 +359,118 @@
           },
           "promptSidecar": "assets/shared/props/nature/tree-apple-v1.prompt.md",
           "tool": "FLUX.1-schnell via gradio_client"
+        }
+      }
+    },
+    "hero_characters": {
+      "familyId": "hero_characters",
+      "description": "Core selectable Chibi heroes in Phase 1 (Bo, Miu, Dino) + upcoming heroes",
+      "identityReference": "characters/heroes/heroes.prompt.md",
+      "consumers": [
+        "01",
+        "02",
+        "03",
+        "03A",
+        "03B",
+        "03C",
+        "03D",
+        "03E",
+        "03F",
+        "03G",
+        "04",
+        "04B",
+        "05",
+        "06",
+        "07"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "chibi_bo_superman": {
+          "assetId": "chibi_bo_superman",
+          "path": "assets/shared/characters/heroes/bo/bo-idle.png",
+          "status": "art-approved",
+          "dimensions": "204x317",
+          "alpha": true,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9
+          }
+        },
+        "chibi_miu_cat": {
+          "assetId": "chibi_miu_cat",
+          "path": "assets/shared/characters/heroes/miu/miu-idle.png",
+          "status": "art-approved",
+          "dimensions": "192x317",
+          "alpha": true,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9
+          }
+        },
+        "chibi_dino": {
+          "assetId": "chibi_dino",
+          "path": "assets/shared/characters/heroes/dino/dino-idle.png",
+          "status": "art-approved",
+          "dimensions": "184x317",
+          "alpha": true,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9
+          }
+        }
+      }
+    },
+    "character_select_ui": {
+      "familyId": "character_select_ui",
+      "description": "Card frames, input plate, pills and CTA buttons for Character Select & Profile Creation",
+      "consumers": [
+        "01",
+        "06",
+        "07"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "avatar_card_default": {
+          "assetId": "avatar_card_default",
+          "path": "assets/shared/props/ui/avatar-card-default.png",
+          "dimensions": "240x340",
+          "alpha": true
+        },
+        "avatar_card_selected": {
+          "assetId": "avatar_card_selected",
+          "path": "assets/shared/props/ui/avatar-card-selected.png",
+          "dimensions": "240x340",
+          "alpha": true
+        },
+        "avatar_card_locked": {
+          "assetId": "avatar_card_locked",
+          "path": "assets/shared/props/ui/avatar-card-locked.png",
+          "dimensions": "240x340",
+          "alpha": true
+        },
+        "name_input_plate": {
+          "assetId": "name_input_plate",
+          "path": "assets/shared/props/ui/name-input-plate.png",
+          "dimensions": "800x88",
+          "alpha": true
+        },
+        "name_suggestion_pill": {
+          "assetId": "name_suggestion_pill",
+          "path": "assets/shared/props/ui/name-suggestion-pill.png",
+          "dimensions": "140x56",
+          "alpha": true
+        },
+        "cta_green_plate": {
+          "assetId": "cta_green_plate",
+          "path": "assets/shared/props/ui/cta-green-plate.png",
+          "dimensions": "420x100",
+          "alpha": true
         }
       }
     }
