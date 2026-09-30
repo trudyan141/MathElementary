@@ -44,7 +44,7 @@ Game cần có animation hoạt hình có chủ đích cho từng màn: vào mà
 | 00B | `00B_google_auth.png` |
 | 00C | `00C_loading.png` — initial loading; style/layout only |
 | 01 | `01_character_select.png` |
-| 02 | `02_world_map.png` (`world-overview`, six regions, no nodes) + `02_region_level_path.png` (Forest path landscape sample, extendable) + `02_region_level_path_portrait.png` (independent extendable phone composition) |
+| 02 | `02_world_map.png` (`world-overview`, six regions, no nodes) + `02_region_level_path.png` (Forest path landscape sample, extendable; bản portrait `02_region_level_path_portrait.png` đã bãi bỏ do game ép xoay ngang 100%) |
 | 03 | `03_tap_and_count.png` |
 | 03A | `03A_drag_and_drop.png` |
 | 03B | `03B_number_line.png` |

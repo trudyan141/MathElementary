@@ -145,6 +145,15 @@
           "dimensions": "844x363",
           "consumers": ["00B"]
         },
+        "rotate_device_hint": {
+          "assetId": "rotate_device_hint",
+          "path": "assets/shared/props/ui/rotate-device-hint.png",
+          "promptSidecar": "assets/shared/props/ui/rotate-device-hint.prompt.md",
+          "status": "art-approved",
+          "dimensions": "256x256",
+          "alpha": true,
+          "consumers": ["orientation-guard"]
+        },
         "loading_wood_track": {
           "assetId": "loading_wood_track",
           "path": "assets/shared/props/ui/loading-wood-track.png",

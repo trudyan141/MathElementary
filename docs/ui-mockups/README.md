@@ -12,8 +12,8 @@ There are **23 client screen/state IDs**, now including `00C`, represented by **
 |---|---|---|
 | `00C_loading.png` | 2834×1472, landscape | Initial loading style/layout; generate independent background, shared track/fill/actors/FX; real runtime progress |
 | `02_world_map.png` | 2752×1536, landscape | Six-region overview: Forest active, five gray/locked, no level nodes |
-| `02_region_level_path.png` | 2752×1536, landscape | Separate Forest path viewport sample after entering region |
-| `02_region_level_path_portrait.png` | 1536×2752, portrait | Independent portrait path composition; filenames now match orientation |
+| `02_region_level_path.png` | 2752×1536, landscape | Separate Forest path viewport sample after entering region (Canonical layout) |
+| `02_region_level_path_portrait.png` | 1536×2752, portrait | *(Bãi bỏ / Obsolete)*: Đã bỏ do toàn bộ game chuẩn hóa ép xoay ngang 100% |
 
 Names/layouts/percentages and sample child characters embedded in references are illustrative. Runtime follows Vietnamese UI, `chosenAvatarId`, data-driven node counts/states and explicit `isBoss` flags. Do not regenerate an entire mockup solely to unify component art; use canonical production families instead. File presence records a supplied reference, not runtime acceptance or proof of the generation tool/prompt.
 

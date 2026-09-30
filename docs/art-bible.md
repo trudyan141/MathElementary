@@ -62,7 +62,7 @@ Năm nhóm dưới đây là **benchmark về style/layout và chất lượng h
 1. **Benchmark 1 — Tạo & Chọn Nhân Vật:** [`01_character_select.png`](ui-mockups/01_character_select.png)
    - *Tiêu chuẩn:* Khung cảnh đồng cỏ ngập tràn hoa lá, 12 nhân vật xoay quanh bục gỗ, 1 ô input duy nhất bằng phiến gỗ to bản bo tròn.
 2. **Benchmark 2 — Bản Đồ Thế Giới:** [`02_world_map.png`](ui-mockups/02_world_map.png)
-   - *Tiêu chuẩn:* Overview Vương Quốc Lớp 1 gồm sáu vùng, không level nodes; enter vùng rồi mở path riêng theo `02_region_level_path.png` / `02_region_level_path_portrait.png`, không fixed count/endpoint; Nhân vật của bé cõng Nene (ảnh benchmark dùng mẫu minh họa Bé Bo; trong game engine Phaser 4.2.1 thực tế, nhân vật là Sprite động tải theo đúng `chosenAvatarId` trong 12 mẫu Chibi mà bé đã chọn ở Màn 01); quỹ Sao vàng và Quả sồi.
+   - *Tiêu chuẩn:* Overview Vương Quốc Lớp 1 gồm sáu vùng, không level nodes; enter vùng rồi mở path riêng theo `02_region_level_path.png` (chuẩn hóa 100% Landscape sau khi ép xoay ngang toàn game; bản portrait `02_region_level_path_portrait.png` đã bãi bỏ không còn sử dụng), không fixed count/endpoint; Nhân vật của bé cõng Nene (ảnh benchmark dùng mẫu minh họa Bé Bo; trong game engine Phaser 4.2.1 thực tế, nhân vật là Sprite động tải theo đúng `chosenAvatarId` trong các mẫu Chibi mà bé đã chọn ở Màn 01); quỹ Sao vàng và Quả sồi.
 3. **Benchmark 3 — Gameplay Cán Cân So Sánh:** [`03C_compare_balance.jpg`](ui-mockups/03C_compare_balance.jpg)
    - *Tiêu chuẩn:* Cán cân bập bênh bằng cành cây gỗ tự nhiên, giỏ táo hai bên, thẻ dấu `>`, `<`, `=` bằng phiến gỗ chạm khắc sắc nét, Nene đứng quan sát.
 4. **Benchmark 4 — Khen Thưởng Sau Màn Chơi:** [`04_victory_screen.png`](ui-mockups/04_victory_screen.png)
@@ -72,7 +72,7 @@ Năm nhóm dưới đây là **benchmark về style/layout và chất lượng h
 
 ### 3.3 Kiểm kê tham chiếu hiện tại và canonical asset authority
 
-Kiểm kê ngày 30/09/2026: `docs/ui-mockups/` có 25 ảnh màn cho 23 ID client (thêm `00C`, `02` có hai path compositions), cùng `CS_character_reference_sheet.png`. File loading và ba map refs đã được Founder bổ sung; path filenames đã đúng chiều. Xem [mockup manifest](phases/phase-01-mvp-client/mockups/README.md) cho kích thước/vai trò/review.
+Kiểm kê ngày 30/09/2026: `docs/ui-mockups/` có 24 ảnh màn chính cho 23 ID client (thêm `00C`, `02` chuẩn hóa duy nhất bản ngang `02_region_level_path.png`; bản portrait đã bãi bỏ), cùng `CS_character_reference_sheet.png`. File loading và map refs đã được Founder bổ sung; path filenames đã đúng chiều. Xem [mockup manifest](phases/phase-01-mvp-client/mockups/README.md) cho kích thước/vai trò/review.
 
 | Reference | Vai trò | Runtime authority |
 |---|---|---|

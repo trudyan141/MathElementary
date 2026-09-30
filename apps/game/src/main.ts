@@ -8,15 +8,36 @@ if (typeof window !== 'undefined') {
   (window as unknown as { Phaser: typeof Phaser }).Phaser = Phaser;
 }
 
+/**
+ * Tính toán kích thước canvas ngang tối ưu theo tỉ lệ màn hình thiết bị thực tế
+ * Base height luôn là 1080px.
+ * Dynamic width chạy từ 1920 (chuẩn 16:9) tới 2560 (màn hình điện thoại 20:9 hoặc 21:9 dài)
+ * Giúp màn hình khi xoay ngang luôn FULL 100%, không bị viền đen hay dải kem ở 2 bên.
+ */
+export function getResponsiveGameDimensions(): { width: number; height: number } {
+  if (typeof window === 'undefined') {
+    return { width: 1920, height: 1080 };
+  }
+  const screenW = window.innerWidth;
+  const screenH = window.innerHeight;
+  // Luôn tính aspect ratio theo chiều ngang (cạnh dài chia cạnh ngắn)
+  const aspect = Math.max(screenW, screenH) / (Math.min(screenW, screenH) || 1);
+  const baseHeight = 1080;
+  const dynamicWidth = Math.max(1920, Math.min(2560, Math.round(baseHeight * aspect)));
+  return { width: dynamicWidth, height: baseHeight };
+}
+
+const initialDimensions = getResponsiveGameDimensions();
+
 export const gameConfig: Phaser.Types.Core.GameConfig = {
   type: Phaser.CANVAS,
   parent: 'game-container',
-  backgroundColor: '#FFF8EE',
+  backgroundColor: '#2b1810',
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
-    width: 1920,
-    height: 1080,
+    width: initialDimensions.width,
+    height: initialDimensions.height,
   },
   render: {
     antialias: true,
@@ -26,8 +47,26 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
   scene: [LoadingBootstrapScene, InitialLoadingScene, HomeLandingScene, FamilyAuthScene]
 };
 
+export function setupResponsiveScale(game: Phaser.Game) {
+  if (typeof window === 'undefined') return;
+
+  const updateSize = () => {
+    const { width, height } = getResponsiveGameDimensions();
+    if (game.scale.width !== width || game.scale.height !== height) {
+      game.scale.setGameSize(width, height);
+    }
+  };
+
+  window.addEventListener('resize', updateSize);
+  window.addEventListener('orientationchange', () => {
+    setTimeout(updateSize, 150);
+  });
+}
+
 export function launchGame() {
-  return new Phaser.Game(gameConfig);
+  const game = new Phaser.Game(gameConfig);
+  setupResponsiveScale(game);
+  return game;
 }
 
 // Chờ font Google tải xong trước khi khởi chạy game để text luôn sắc nét

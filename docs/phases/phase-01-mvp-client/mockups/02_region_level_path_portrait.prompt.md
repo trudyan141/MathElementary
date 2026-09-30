@@ -1,7 +1,11 @@
-# Mockup Sidecar: 02 — Reusable Region Level Path (Phone Portrait)
+# Mockup Sidecar: 02 — Reusable Region Level Path (Phone Portrait) — [BÃI BỎ / OBSOLETE]
 
-- **Mã màn hình / State:** `02 / region-level-path?regionId=number_forest` (phone portrait composition)
-- **Tên tệp đích:** `docs/ui-mockups/02_region_level_path_portrait.png`
+> ⚠️ **THÔNG BÁO BÃI BỎ (Quyết định Founder 30/09/2026):**
+> Do toàn bộ game *Toán Cho Bé* đã được chuẩn hóa ép xoay ngang (Landscape) 100% trên mọi thiết bị di động/máy tính bảng, bố cục màn hình dọc không còn được sử dụng.
+> Màn 02 (Bản đồ thế giới & Đường đi màn chơi) được chuẩn hóa duy nhất theo bản ngang tại [02_region_level_path.prompt.md](02_region_level_path.prompt.md). Tài liệu này được lưu lại chỉ làm lịch sử tham chiếu.
+
+- **Mã màn hình / State:** `02 / region-level-path?regionId=number_forest` (phone portrait composition - obsolete)
+- **Tên tệp đích:** `docs/ui-mockups/02_region_level_path_portrait.png` (bãi bỏ)
 - **Viewport:** 9:16 portrait, reference range 375×667 to 430×932 CSS px; compose independently from landscape, never crop/scale it.
 - **Mục đích:** Minh họa một đoạn path dọc có thể mở rộng theo bất kỳ số level nào trong region catalog. Bé vuốt cuộn để tiếp tục hành trình.
 - **Luồng:** Đây là view riêng sau khi enter Rừng từ `02/world-overview`; có nút quay lại overview.

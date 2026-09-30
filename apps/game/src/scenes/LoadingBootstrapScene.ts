@@ -6,10 +6,24 @@ export class LoadingBootstrapScene extends Phaser.Scene {
   constructor() { super('LoadingBootstrapScene'); }
 
   preload(): void {
-    this.add.text(this.scale.width / 2, this.scale.height / 2, 'Đang mở khu rừng…', {
-      fontFamily: 'Nunito, sans-serif', fontSize: '32px', color: '#5C3D2E',
-      padding: { top: 12, bottom: 12 },
+    const { width, height } = this.scale;
+    // Nền màu kem ấm áp đồng bộ toàn game
+    this.add.rectangle(width / 2, height / 2, width, height, 0xFFF8EE);
+
+    const card = this.add.graphics();
+    card.fillStyle(0xFFFFFF, 0.95);
+    card.lineStyle(4, 0x5C3D2E, 1);
+    card.fillRoundedRect(width / 2 - 200, height / 2 - 55, 400, 110, 24);
+    card.strokeRoundedRect(width / 2 - 200, height / 2 - 55, 400, 110, 24);
+
+    this.add.text(width / 2, height / 2, '🌱 Đang mở khu rừng cổ tích…', {
+      fontFamily: 'Nunito, sans-serif',
+      fontSize: '24px',
+      fontStyle: '800',
+      color: '#5C3D2E',
+      padding: { top: 10, bottom: 10 },
     }).setOrigin(0.5);
+
     queueMissingImages(this, LOADING_BOOT_ASSETS);
   }
 
@@ -21,8 +35,9 @@ export class LoadingBootstrapScene extends Phaser.Scene {
     // Do not enter a scene with missing boot textures or false readiness.
     this.children.removeAll(true);
     const { width, height } = this.scale;
+    this.add.rectangle(width / 2, height / 2, width, height, 0xFFF8EE);
     this.add.text(width / 2, height * 0.42, 'Khu rừng chưa mở được.\nHãy thử lại nhé!', {
-      fontFamily: 'Nunito, sans-serif', fontSize: '36px', color: '#5C3D2E',
+      fontFamily: 'Nunito, sans-serif', fontSize: '36px', fontStyle: '800', color: '#5C3D2E',
       align: 'center', padding: { top: 16, bottom: 16 },
     }).setOrigin(0.5);
     if (this.textures.exists('cta_play_plate')) {

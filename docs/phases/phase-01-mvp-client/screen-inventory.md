@@ -17,7 +17,7 @@
 | **00B** | Đăng nhập Google 1-chạm | Xác thực gia đình qua Route Handlers | `00B_google_auth.png` | Đạt chuẩn khung giấy da, nút Google to bản, chìa khóa Nene cổ tích. | **Giữ nguyên tham chiếu** |
 | **00C** | Loading đầu game | Bootstrap → tải tài nguyên bắt buộc → 00A | `00C_loading.png` | **Đã có ảnh Founder bổ sung**; tham khảo rừng/track/actor, không runtime texture. | Thêm scope/animation/responsive và asset mapping; tiến độ thật, actor đúng profile khi sẵn sàng. |
 | **01** | Tạo hồ sơ & Chọn nhân vật | 1 ô input biệt danh + 12 avatar Chibi | `01_character_select.png` | Đạt chuẩn bố cục lưới chọn nhân vật Chibi và thẻ tên. | **Giữ nguyên tham chiếu** |
-| **02** | Bản đồ thế giới phiêu lưu *(World Map)* | 2 views tuần tự: `world-overview` → `region-level-path` | `02_world_map.png` + `02_region_level_path.png` (ngang) + `02_region_level_path_portrait.png` (dọc) | **Đã có ảnh Founder bổ sung**: overview đủ sáu vùng, không node; path là viewport sample cuộn được. | Review layout; dùng canonical HUD/frame/actors/nodes, không sao chép khác biệt asset hay chữ tiếng Anh trong ảnh. |
+| **02** | Bản đồ thế giới phiêu lưu *(World Map)* | 2 views tuần tự: `world-overview` → `region-level-path` | `02_world_map.png` + `02_region_level_path.png` (ngang) | **Đã chuẩn hóa 100% Landscape**: Do game ép xoay ngang toàn màn hình nên đã bỏ bản portrait `02_region_level_path_portrait.png`. Overview đủ sáu vùng, không node; path là viewport sample cuộn được theo chiều ngang. | Review layout; dùng canonical HUD/frame/actors/nodes, không sao chép khác biệt asset hay chữ tiếng Anh trong ảnh. |
 | **03** | Chạm & Đếm *(Tap & Count)* | Đếm trực quan từng vật thể, voice tiếng Việt | `03_tap_and_count.png` | Đạt chuẩn cành cây táo đỏ, Nene, bộ đếm số. | **Giữ nguyên tham chiếu** |
 | **03A** | Kéo thả vật thể *(Drag & Drop)* | Phép cộng gộp vào / phép trừ bớt ra | `03A_drag_and_drop.png` | Đạt chuẩn giỏ táo, cơ chế kéo thả, phản hồi trực quan. | **Giữ nguyên tham chiếu** |
 | **03B** | Trục số bước nhảy *(Number Line)* | Nhảy tiến/lùi trên phiến đá sỏi qua suối | `03B_number_line.png` | Đạt chuẩn suối rừng, phiến đá đánh số, nhân vật nhảy. | **Giữ nguyên tham chiếu** |
@@ -431,8 +431,7 @@ Các ảnh tham chiếu sau đây trong `docs/ui-mockups/` đạt chất lượn
 |---|---|---|
 | `00C_loading.png` | 2834×1472, ngang | Loading đầu game; tiến độ/actor chỉ minh họa; scope/contract đã bổ sung, production art/runtime chờ triển khai |
 | `02_world_map.png` | 2752×1536, ngang | Sáu vùng, Rừng active và năm vùng gray/locked; không level nodes |
-| `02_region_level_path.png` | 2752×1536, ngang | Path viewport sample; không chốt tổng count/end; đã đổi tên đúng chiều |
-| `02_region_level_path_portrait.png` | 1536×2752, dọc | Path portrait sample độc lập; đã đổi tên đúng chiều |
+| `02_region_level_path_portrait.png` | 1536×2752, dọc | *(Đã bỏ / Không sử dụng)*: Toàn bộ game đã chuẩn hóa ép xoay ngang 100%, Màn 02 chỉ dùng bản ngang `02_region_level_path.png`. |
 
 Founder đã cung cấp các file; không còn blocker “chưa tạo ảnh”. Prompt sidecars map là brief đã soạn trước, không khẳng định là prompt/tool thực tế tạo file Founder. Không tái tạo chỉ để đồng nhất avatar/frame/nút giữa mockup: generate canonical asset chung và dùng lại. Runtime ưu tiên spec/canonical identity, chữ tiếng Việt và data; không kế thừa chữ tiếng Anh, skin bé mẫu hoặc phần trăm minh họa trong ảnh.
 
