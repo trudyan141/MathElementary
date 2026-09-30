@@ -23,7 +23,7 @@ Follow [shared-asset-screen-workflow.md](../shared-asset-screen-workflow.md). Pl
 
 - **Current artifacts:** [screen-inventory.md](screen-inventory.md), 4-viewport matrix, seed mapping, mockup sidecars in [mockups/](mockups/). The three map images and `00C_loading.png` are now present; loading expands the prior 22-ID inventory to 23.
 - **Approved seed decision:** keep original seed JSON; runtime Data Adapter maps `nf_009` to `03E — Missing Number`, never `03A` or `03C`.
-- **Current gate — 00A & 00C IMPLEMENTED & AWAITING FOUNDER QA (30/09/2026):**
+- **Current gate — 00A & 00C ACCEPTED BY FOUNDER (30/09/2026):**
   - **Asset Delivery:** Đã hoàn thành bộ asset độc lập chuẩn phong cách Chibi Storybook viền nâu `#5C3D2E` cho 00A & 00C (Sky, Clouds, Far Hills, Mid Trees có táo đỏ, Ground, Nene mascot model/idle/wave, Wooden sign plate, CTA play plate, CTA parent plate, Leaf particle) được bóc tách nền alpha trong suốt lưu tại `apps/game/public/assets/shared/` và `apps/game/public/assets/phase1/` kèm sidecar prompt đầy đủ.
   - **Implementation 00A (Home Landing):** Parallax đa tầng, Nene mascot thở idle, chớp mắt 110ms mỗi 3.8s bằng `nene_blink` shared với 00C (không chớp khi vẫy tay/reduced-motion; resize/shutdown hủy blink) & vẫy tay chào khi hover/chạm kèm âm thanh pop và giọng đọc tiếng Việt, bảng gỗ đong đưa con lắc, nút BẮT ĐẦU to bản ($\ge 64\times 88\text{px}$) có Squash & Stretch `Back.easeOut`, nút Gia Đình, nút Audio Fallback (20C) bật/tắt âm thanh trực quan, và hỗ trợ Reduced-Motion.
   - **00C rework theo phản hồi Founder (30/09/2026):** Bản cũ dựng UI sau preload và ghép layer 00A, không được nghiệm thu. Đã tạo riêng `loading_forest_clearing`, `loading_mint_fill` và pose `nene_blink` theo đúng canonical idle identity bằng built-in image_gen; source PNG/provenance/alpha/frame dimensions lưu trong shared manifest, không copy ảnh mockup. Camera rừng bên trong khác cảnh đồi landing nên có family riêng; Nene/sign/track/leaf/CTA reuse đúng file chuẩn.
@@ -36,5 +36,5 @@ Follow [shared-asset-screen-workflow.md](../shared-asset-screen-workflow.md). Pl
     - Khắc phục lỗi clipping chữ BẮT ĐẦU (bổ sung padding rộng rãi cho Text Object của Phaser để không bị cắt cụt dấu `Ắ`, `Ầ` và viền nét sô-cô-la).
   - **Verification:** Typecheck sạch 100% (`tsc --noEmit`), build production pass (`pnpm build:game` thành công trong 5.16s), seed validator pass 10/10 màn.
   - **Dev Server URL:** Đang chạy tại `http://localhost:5174/` sẵn sàng cho Founder Manual QA (tuân thủ nghiêm ngặt Rule 8: không tự động mở trình duyệt).
-  - **Trạng thái:** `00A & 00C implemented-awaiting-Founder-QA`.
-- **Next allowed work:** Chờ phản hồi manual QA của Founder cho màn 00A và 00C. Tiếp tục triển khai **00B Google Auth 1-chạm** (`00B_google_auth.png`) và **01 Chọn Nhân Vật** (`01_character_select.png`) theo đúng dependency graph.
+  - **Trạng thái:** `00A & 00C accepted` (Founder xác nhận hai trang đầu ổn và yêu cầu tiếp tục toàn Phase 1).
+- **Next allowed work:** Founder đã duyệt 00A/00C ngày 30/09/2026. Tiếp tục triển khai **00B Google Auth 1-chạm** (`00B_google_auth.png`) và **01 Chọn Nhân Vật** (`01_character_select.png`) theo đúng dependency graph.

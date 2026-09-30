@@ -12,15 +12,15 @@
 1. **Định Vị Game Client Đích Thực (Canvas 2D Phaser 4.2.1):**
    - 100% đồ họa phong cách **Chibi Storybook ấm áp**, viền nét vẽ tay màu nâu sô-cô-la `#5C3D2E` (3–4px).
    - **Tuyệt đối không dùng icon HTML/SVG web, font icon (Lucide, FontAwesome...) hay Unicode thô**. Toàn bộ icon (sao, quả sồi, chiếc lá, cành cây, trái tim, nút bấm...) là Game Sprites vẽ tay riêng biệt.
-   - Phản hồi xúc giác sống động (**Game Juice**): Squash & Stretch nảy co dãn đàn hồi khi chạm, nam châm hút khi kéo-thả đúng ($< 50\text{px}$), rung nhẹ jiggle và âm thanh *bloop* dịu êm khi chưa đúng.
+   - Phản hồi xúc giác sống động (**Game Juice**): Squash & Stretch nảy co dãn đàn hồi khi chạm, nam châm hút khi kéo-thả đúng ($< 50\text{px}$), rung nhẹ jiggle và âm thanh _bloop_ dịu êm khi chưa đúng.
 2. **Thiết Kế Thân Thiện Tâm Lý Trẻ (Zero-Text UI & Voice First):**
    - Vùng cảm ứng lớn (Hitbox $\ge 64\text{px} \times 88\text{px}$), phù hợp ngón tay nhỏ của trẻ trên màn hình cảm ứng.
    - Không áp lực chữ viết: Giọng đọc tiếng Việt chuẩn (Google Cloud TTS `vi-VN`) tự động hỗ trợ sau 3 giây bé dừng tay.
 3. **Đánh Giá Năng Lực 3 Mức Độ Dịu Êm & Nút "Làm Lại Câu Sai":**
    - Áp dụng thang 3 mức độ nhận thức của Bộ GD&ĐT nhưng chuyển hóa thành biểu tượng thiên nhiên ấm áp:
-     - 🍃 **Mức 1: Chiếc lá** *(Nhận biết nhanh nhạy)*
-     - 🪵 **Mức 2: Cành cây** *(Tính toán vững vàng)*
-     - ⭐ **Mức 3: Ngôi sao** *(Thử thách thông minh)*
+     - 🍃 **Mức 1: Chiếc lá** _(Nhận biết nhanh nhạy)_
+     - 🪵 **Mức 2: Cành cây** _(Tính toán vững vàng)_
+     - ⭐ **Mức 3: Ngôi sao** _(Thử thách thông minh)_
    - Không dùng điểm số % khô khan, không có dấu X đỏ hay âm thanh buzzer phạt.
    - Nút to bản **"LÀM LẠI CÂU SAI"** tại màn kết quả và Sổ nhật ký: **chỉ gom đúng các câu bé làm chưa đúng** trong lượt vừa chơi để ôn luyện tức thì, bảo toàn các câu đã làm đúng.
 4. **Trải Nghiệm Thống Nhất Trẻ Em & Cha Mẹ:**
@@ -50,8 +50,10 @@
    - **Bộ Đếm Giỏ Mây & Đĩa Kê Táo:** Bộ đếm tiến độ chuyển thành giỏ mây đựng quả `basket_apples` nảy giật Squash & Stretch khi nhận quả; táo/sồi được đặt trang trọng trên đĩa gỗ sồi, nảy hạt sao lấp lánh khi chạm.
    - **Hiệu Ứng Tương Tác Sống Động (Game Feel & Juice):** Toàn bộ các nút bấm và trạm chơi đều hỗ trợ hiệu ứng Hover (phóng to $1.08\times – 1.15\times$, nghiêng góc $2^\circ – 3^\circ$, đổi màu sáng nhẹ), Click (Squash & Stretch giật nảy), bụi tiên (Fairy Dust Sparkles) bay lượn và Sóc Nene đổi biểu cảm ăn mừng khi rê chuột.
 10. **Quy Chuẩn Kiểm Tra & Tạo Asset Bắt Buộc Trước Khi Code Từng Màn (Mandatory Asset Check & Generation Before Screen Coding):**
-   - **Đọc kỹ đặc tả trong `docs/`:** Bắt buộc tra cứu `docs/phases/phase-01-mvp-client/02-asset-generation.md` (§8A, §8B), `03-client-ui-animation.md`, `screen-inventory.md` và mở ảnh mockup gốc trong `docs/ui-mockups/<screen_id>.png` để nắm chuẩn bố cục, tỉ lệ và linh hồn mỹ thuật trước khi viết code.
-   - **Kiểm kê Asset Hiện Có & Tạo Asset Thiếu (Asset Gap Resolution):** Tuyệt đối không nhảy vào code ngay hoặc lấy tạm/chắp vá asset của màn khác. Nếu asset chưa có trong `public/assets/shared/` hoặc `public/assets/phase1/`, bắt buộc phải tạo/generate riêng từng sprite độc lập viền nâu sô-cô-la `#5C3D2E`, tách nền Alpha trong suốt sạch sẽ, đăng ký vào `asset-manifest.json` rồi mới được code scene. Tuyệt đối không crop thô thiển từ mockup làm runtime art.
+
+- **Đọc kỹ đặc tả trong `docs/`:** Bắt buộc tra cứu `docs/phases/phase-01-mvp-client/02-asset-generation.md` (§8A, §8B), `03-client-ui-animation.md`, `screen-inventory.md` và mở ảnh mockup gốc trong `docs/ui-mockups/<screen_id>.png` để nắm chuẩn bố cục, tỉ lệ và linh hồn mỹ thuật trước khi viết code.
+- **Kiểm kê Asset Hiện Có & Tạo Asset Thiếu (Asset Gap Resolution):** Tuyệt đối không nhảy vào code ngay hoặc lấy tạm/chắp vá asset của màn khác. Nếu asset chưa có trong `public/assets/shared/` hoặc `public/assets/phase1/`, bắt buộc phải tạo/generate riêng từng sprite độc lập viền nâu sô-cô-la `#5C3D2E`, tách nền Alpha trong suốt sạch sẽ, đăng ký vào `asset-manifest.json` rồi mới được code scene. Tuyệt đối không crop thô thiển từ mockup làm runtime art.
+11. **Quy Chuẩn Lập Kế Hoạch Bằng Antigravity Artifact Plan (Mandatory Interactive Artifact Plan):** Bất kỳ khi nào Founder yêu cầu lên kế hoạch (plan) để review, AI Agent BẮT BUỘC phải tạo ra **Antigravity Interactive Artifact Plan** (với `RequestFeedback: true` và `UserFacing: true`) để hiển thị thẻ Plan tương tác trực tiếp trên giao diện UI của Antigravity IDE. Tại đây, Founder có thể click đọc, để lại inline comment/góp ý trực tiếp vào từng dòng cần sửa và ấn nút duyệt/phản hồi. TUYỆT ĐỐI KHÔNG chỉ nói suông hoặc chỉ output text trong khung chat.
 
 ---
 
@@ -97,17 +99,21 @@ MathElementary/
 ## ⚙️ 3. Yêu Cầu Môi Trường & Cài Đặt (Prerequisites & Setup)
 
 ### 3.1 Yêu cầu hệ thống
+
 - **Node.js:** `>= 18.0.0` (khuyến nghị Node v18.18.2 hoặc LTS mới nhất).
 - **Trình quản lý gói:** `pnpm >= 9.0.0` (khóa version `pnpm@9.1.0`).
 
 Kiểm tra phiên bản trong terminal:
+
 ```bash
 node -v   # v18.x.x trở lên
 pnpm -v   # 9.x.x
 ```
 
 ### 3.2 Cài đặt dependencies
+
 Dự án sử dụng monorepo với lockfile đã được ghim cứng. Để cài đặt toàn bộ workspace:
+
 ```bash
 pnpm install
 ```
@@ -119,37 +125,50 @@ pnpm install
 ## 🚀 4. Hướng Dẫn Khởi Chạy & Kiểm Thử (Running & Testing)
 
 ### 4.1 Khởi chạy Game Client (`apps/game` — Canvas 2D Phaser 4.2.1)
+
 Phân hệ game chính cho bé và gia đình trải nghiệm:
+
 ```bash
 pnpm dev:game
 ```
-- Máy chủ phát triển Vite sẽ khởi động tại: `http://localhost:5174` (hoặc cổng hiển thị trên terminal).
-- **Màn 00A — Home Landing (Cổng vào thế giới game)**: Đã hoàn tất triển khai trên Canvas 2D Phaser 4.2.1 với đầy đủ Parallax layers tách rời (Sky, Clouds, Far Hills, Mid Trees, Ground), nhân vật Nene Mascot tương tác (nhịp thở idle, chớp mắt 110ms mỗi 3.8s bằng pose shared với loading, vẫy tay chào khi hover/chạm, giọng đọc tiếng Việt), bảng gỗ cổ tích đu đưa nhẹ, nút BẮT ĐẦU lớn $\ge 64\times 88\text{px}$ với Squash & Stretch, nút Gia Đình, nút Audio Fallback (20C) và hỗ trợ Reduced-Motion. Trạng thái hiện tại: `implemented-awaiting-Founder-QA`.
+
+- **Màn 00A — Home Landing (Cổng vào thế giới game)**: Đã hoàn tất triển khai trên Canvas 2D Phaser 4.2.1 với đầy đủ Parallax layers tách rời (Sky, Clouds, Far Hills, Mid Trees, Ground). Cố định vững chãi 2 cây cổ thụ hai bên (loại bỏ hoàn toàn rung giật khi di chuyển chuột theo phản hồi Founder); thay thế bằng hệ thống 13 trái táo rừng Chibi tương tác sống động (`tree-apple-v1.png` viền nâu sô-cô-la `#5C3D2E`): khi hover chuột thì trái táo rung rinh đung đưa theo cuống, khi click thì có hoạt ảnh rụng rơi tự do xuống đất và nảy nhẹ (Squash & Stretch) kèm âm thanh pop vui nhộn, bé có thể chạm tiếp dưới đất để tâng quả táo lên và táo tự động mọc lại sau 12 giây; nhân vật Nene Mascot tương tác (nhịp thở idle, chớp mắt 110ms mỗi 3.8s, vẫy tay chào khi hover/chạm, giọng đọc tiếng Việt), bảng gỗ cổ tích đu đưa nhẹ, nút BẮT ĐẦU lớn $\ge 64\times 88\text{px}$, nút Gia Đình, nút Audio Fallback (20C) và hỗ trợ Reduced-Motion. Trạng thái hiện tại: `implemented-awaiting-Founder-QA`.
 - **Màn 00C — Loading (sửa theo phản hồi Founder 30/09/2026):** Đã generate mới nền khoảng rừng, fill mint và pose Nene chớp mắt theo canonical identity bằng built-in image_gen, lưu trong shared registry kèm prompt gốc; reuse Nene, khung gỗ và lá. `LoadingBootstrapScene` nạp art loading trước, `InitialLoadingScene` vẽ UI rồi tải landing bằng loader thật; file lỗi chặn ready/100% và có thử lại, cache sẵn chuyển ngay không delay giả. Loading reflow dọc/ngang, reduced-motion không tween. Xem riêng ở dev tại [loading preview](http://localhost:5174/?preview=loading): tải thật xong giữ màn ở 100% để Founder xem; production không giữ màn. Asset/code được agent kiểm tra, browser/manual QA chưa nghiệm thu.
+- **Màn 00B — Đăng Nhập Google 1-chạm (Google Auth):** Đã hoàn tất triển khai `FamilyAuthScene` trên Canvas 2D Phaser 4.2.1 bám sát mockup `00B_google_auth.png` với khung giấy da cổ tích `parchment_modal`, chìa khóa vàng phép thuật `nene_key` gắn chính xác vào bàn tay của Sóc Nene (paw offset, pivot khuyên tròn), nút đăng nhập Google 3D diegetic Chibi Storybook viền nâu sô-cô-la `#5C3D2E` (`cta-google-plate.png`) chuẩn nút game có độ lún đàn hồi và viền nổi, nút đóng tròn gỗ `close_button`, và nút "Bé Chơi Thử (Ngoại Tuyến)" để bé chơi không cần tài khoản. Trạng thái hiện tại: `implemented-awaiting-Founder-QA`.
 - Mockup chỉ là style/layout reference, có thể không nhất quán. Runtime reuse canonical asset IDs/files (avatar frame, UI, actors/actions, props/tokens và background cùng context) trong shared registry xuyên Phase 1/3. Background có thể generate mới; theo [`shared-asset-screen-workflow.md`](docs/phases/shared-asset-screen-workflow.md), plan toàn phase rồi lặp missing assets → review → code màn/view → chạy server cho Founder manual QA → sửa/accept, không tạo hết assets trước code. Phase 1 có 23 IDs, gồm `00C` initial loading theo `00C_loading.png`, bootstrap nhỏ và progress thật trước 00A; Phase 3 dùng lại loader. Phase 1 tách đặc tả màn, assets và implementation; toàn bộ phase route nằm ở [`docs/phases/README.md`](docs/phases/README.md). Phase 3 có design gates inventory/flow/animation/mockup rồi lặp prompt assets → review → implementation/Founder QA theo từng màn tại [`docs/phases/phase-03-grade1-expansion/README.md`](docs/phases/phase-03-grade1-expansion/README.md). Dùng `.agents/skills/phase-workflow-navigator/SKILL.md` để đọc đúng tài liệu theo phase/gate, không nạp cả thư mục docs/skills.
 
 Founder trực tiếp manual test màn vừa triển khai; không tự mở Chrome/browser hoặc gọi browser subagent khi chưa có permission rõ ràng (AGENTS Rule 8). Build/typecheck không thay thế nghiệm thu trải nghiệm.
 
 ### 4.2 Khởi chạy Backend API & Web Server (`apps/web` — Next.js Route Handlers & CMS)
+
 Khởi chạy máy chủ Next.js cung cấp Backend API & Auth cho Game Client (từ Phase 1) và giao diện Admin CMS (Phase 2):
+
 ```bash
 pnpm dev:web
 ```
+
 - Máy chủ Next.js sẽ khởi động tại: `http://localhost:3000` (cung cấp API endpoints `/api/auth/*`, `/api/child-profile`, `/api/learning/sync-attempts`).
 
 ### 4.3 Kiểm tra Seed Data 10 màn chơi Phase 1
+
 Để xác nhận tính hợp lệ của toàn bộ 10 bản ghi màn chơi tạo sẵn với TypeScript schema:
+
 ```bash
 pnpm validate:seed
 ```
+
 Hoặc:
+
 ```bash
 node scripts/validate-seed.cjs
 ```
+
 - Kết quả mong đợi: `✅ ALL 10 PREBUILT LEVELS PASSED SCHEMA VALIDATION!` với đầy đủ phân bổ (4 Mức 1, 4 Mức 2, 2 Mức 3).
 
 ### 4.4 Tự Động Hóa Tạo Game Assets Hàng Loạt (`scripts/batch-generate-assets.py`)
+
 Script chuyên dụng hỗ trợ tạo hàng loạt assets game theo đúng Art Bible Chibi Storybook viền nâu `#5C3D2E`, tự động bóc tách nền Alpha trong suốt và đăng ký manifest cho tất cả các màn hình (Phase 1 & Phase 3):
+
 - **Xem danh mục asset các màn:**
   ```bash
   python3 scripts/batch-generate-assets.py --list
@@ -165,6 +184,7 @@ Script chuyên dụng hỗ trợ tạo hàng loạt assets game theo đúng Art 
   ```
 
 ### 4.5 Kiểm tra Typecheck toàn bộ Monorepo
+
 ```bash
 pnpm typecheck
 ```
@@ -174,6 +194,7 @@ pnpm typecheck
 ## 🔑 5. Cấu Hình Biến Môi Trường (Environment Variables)
 
 Dự án cung cấp sẵn file mẫu [`.env.example`](.env.example). Tạo file `.env` tại thư mục gốc:
+
 ```bash
 cp .env.example .env
 ```
@@ -206,7 +227,9 @@ R2_BUCKET_NAME=math-kids-temp-docs
 ### 📖 Hướng Dẫn Từng Bước Lấy Thông Số & Đường Dẫn Đăng Ký (Chi Tiết 100%)
 
 #### 🟢 5.1 Google Cloud Text-to-Speech (Cần cho Phase 1 — Đọc đề tiếng Việt cho trẻ)
-*Hạn mức miễn phí chính thức: **4.000.000 ký tự/tháng** (4 triệu ký tự) cho giọng Standard `vi-VN`.*
+
+_Hạn mức miễn phí chính thức: **4.000.000 ký tự/tháng** (4 triệu ký tự) cho giọng Standard `vi-VN`._
+
 1. **Truy cập:** [Google Cloud Console](https://console.cloud.google.com/) và đăng nhập bằng tài khoản Google.
 2. **Tạo Project mới:**
    - Bấm vào thanh menu chọn Project ở góc trên cùng bên trái $\rightarrow$ Chọn **"New Project"**.
@@ -218,12 +241,14 @@ R2_BUCKET_NAME=math-kids-temp-docs
    - Vào menu bên trái: **APIs & Services** $\rightarrow$ **Credentials** (Thông tin xác thực).
    - Bấm **"+ CREATE CREDENTIALS"** ở thanh trên cùng $\rightarrow$ Chọn **"API key"**.
    - Copy chuỗi ký tự vừa sinh ra (bắt đầu bằng `AIzaSy...`) và dán vào `GOOGLE_CLOUD_API_KEY`.
-   - *(Khuyến nghị bảo mật)*: Bấm nút **"Edit API key"** $\rightarrow$ tại mục **API restrictions**, chọn chỉ cho phép gọi `Cloud Text-to-Speech API` $\rightarrow$ Bấm **Save**.
+   - _(Khuyến nghị bảo mật)_: Bấm nút **"Edit API key"** $\rightarrow$ tại mục **API restrictions**, chọn chỉ cho phép gọi `Cloud Text-to-Speech API` $\rightarrow$ Bấm **Save**.
 
 ---
 
 #### 🟢 5.2 Google OAuth 2.0 & Better Auth Secret (Cần cho Đăng nhập Phụ huynh)
-*Cho phép cha mẹ đăng nhập 1-chạm bằng tài khoản Google để đồng bộ tiến trình học tập của con qua Next.js Route Handlers trong `apps/web`.*
+
+_Cho phép cha mẹ đăng nhập 1-chạm bằng tài khoản Google để đồng bộ tiến trình học tập của con qua Next.js Route Handlers trong `apps/web`._
+
 1. **Truy cập:** [Google Cloud Console - Credentials](https://console.cloud.google.com/apis/credentials) (dùng chung Project đã tạo ở bước 5.1).
 2. **Thiết lập OAuth consent screen:**
    - Vào **APIs & Services** $\rightarrow$ **OAuth consent screen** $\rightarrow$ Chọn User Type là **External** $\rightarrow$ Bấm **Create**.
@@ -257,7 +282,9 @@ R2_BUCKET_NAME=math-kids-temp-docs
 ---
 
 #### 🟢 5.3 Cơ Sở Dữ Liệu Neon Postgres (Cần cho Phase 1 — Lưu attempts, sao, tiến độ)
-*Serverless Postgres miễn phí vĩnh viễn (Free Tier: 0.5 GiB lưu trữ, không giới hạn số lượng truy vấn, tự động co giãn).*
+
+_Serverless Postgres miễn phí vĩnh viễn (Free Tier: 0.5 GiB lưu trữ, không giới hạn số lượng truy vấn, tự động co giãn)._
+
 1. **Truy cập:** [Neon.tech](https://neon.tech/) $\rightarrow$ Bấm **"Sign Up"** (đăng nhập nhanh bằng GitHub hoặc Google).
 2. **Khởi tạo Database Project:**
    - Bấm nút **"Create project"**.
@@ -276,7 +303,9 @@ R2_BUCKET_NAME=math-kids-temp-docs
 ---
 
 #### 🟡 5.4 Cloudflare R2 Object Storage (CHỈ CẦN KHI TRIỂN KHAI PHASE 2 — Nạp đề thi)
-*Lưu trữ tệp trường học tải lên tạm thời (PDF/DOCX/Ảnh) để AI trích xuất câu hỏi; miễn phí 10 GB lưu trữ và 0đ phí tải ra (Zero egress). **Phase 1 dùng 10 game tạo sẵn nên chưa cần cấu hình ngay**.*
+
+_Lưu trữ tệp trường học tải lên tạm thời (PDF/DOCX/Ảnh) để AI trích xuất câu hỏi; miễn phí 10 GB lưu trữ và 0đ phí tải ra (Zero egress). **Phase 1 dùng 10 game tạo sẵn nên chưa cần cấu hình ngay**._
+
 1. **Truy cập:** [Cloudflare Dashboard](https://dash.cloudflare.com/) và đăng nhập/đăng ký tài khoản miễn phí.
 2. **Tạo R2 Bucket:**
    - Ở thanh điều hướng bên trái, chọn **R2 Object Storage**.
@@ -298,15 +327,16 @@ R2_BUCKET_NAME=math-kids-temp-docs
 
 ## 🗺️ 6. Lộ Trình Triển Khai (Roadmap Overview)
 
-| Giai Đoạn | Tên Giai Đoạn | Trọng Tâm Triển Khai | Trạng Thái |
-|:---:|---|---|:---:|
-| **Phase 0** | **Thiết Kế & Hạ Tầng Skill** | Khởi tạo Monorepo, khóa `pnpm-lock.yaml`, xác thực schema & seed data, hoàn tất 9/9 Golden References (5 màn cảnh + 4 sheet rời), cấu hình TS sạch 100%, 4 bài smoke test mẫu. | ✅ **Hoàn tất 100% — Đã qua Cổng R.1** |
-| **Phase 1** | **Vertical Slice / Core Game MVP** | Game Client Canvas 2D Phaser 4.2.1, 10 seed levels và Backend API/Auth đã có trong workspace. Đã hoàn thành mốc **00A Home Landing** và **00C Initial Loading** (đã sửa theo phản hồi Founder: generated forest clearing/fill riêng, bootstrap trước UI loading, tiến độ thật/error/retry/cache và preview dev), đã fix lỗi modal lặp và font clipping. Đang chạy dev server tại `http://localhost:5174` để Founder manual test. Trạng thái: `00A & 00C implemented-awaiting-Founder-QA`. | 🟡 **00A & 00C awaiting-Founder-QA** |
-| **Phase 2** | **School Platform & Admin CMS** | Admin tải PDF/DOCX/ảnh lên R2 tạm, Gemini Vision OCR, đối chiếu câu gốc, Review Canvas chơi thử, CRUD kho game, xóa file nguồn R2 ngay sau khi duyệt. | ⏳ **Đã quy hoạch đặc tả** |
-| **Phase 3** | **Hoàn Thiện Toàn Bộ Lớp 1** | Hoàn thiện 64 level trên 6 vùng; quy trình gồm curriculum/screen inventory → client animation contract → mockup; sau đó lặp asset gap → review → code/run/Founder QA từng màn, dùng lại canonical Phase 1/shared assets và 00C loading. Coverage tổng thể ở cuối phase. Mapping topic/outcome theo đúng ấn bản SGK 2026–2027 phải qua gate trước khi tạo mockup/assets. | ⏳ **Kế hoạch dài hạn** |
-| **Phase 4** | **Mở Rộng Lớp 2 Đến Lớp 5** | Mở rộng 4 hòn đảo Lớp 2–5 trên Bản đồ thế giới; kế thừa Core Game Engine và Pipeline. | ⏳ **Kế hoạch dài hạn** |
+|  Giai Đoạn  | Tên Giai Đoạn                      | Trọng Tâm Triển Khai                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |               Trạng Thái               |
+| :---------: | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------: |
+| **Phase 0** | **Thiết Kế & Hạ Tầng Skill**       | Khởi tạo Monorepo, khóa `pnpm-lock.yaml`, xác thực schema & seed data, hoàn tất 9/9 Golden References (5 màn cảnh + 4 sheet rời), cấu hình TS sạch 100%, 4 bài smoke test mẫu.                                                                                                                                                                                                                                                                                                            | ✅ **Hoàn tất 100% — Đã qua Cổng R.1** |
+| **Phase 1** | **Vertical Slice / Core Game MVP** | Game Client Canvas 2D Phaser 4.2.1, 10 seed levels và Backend API/Auth đã có trong workspace. Đã hoàn thành mốc **00A Home Landing** và **00C Initial Loading** (đã sửa theo phản hồi Founder: generated forest clearing/fill riêng, bootstrap trước UI loading, tiến độ thật/error/retry/cache và preview dev), đã fix lỗi modal lặp và font clipping. Đang chạy dev server tại `http://localhost:5174` để Founder manual test. Trạng thái: `00A & 00C implemented-awaiting-Founder-QA`. |  🟡 **00A & 00C awaiting-Founder-QA**  |
+| **Phase 2** | **School Platform & Admin CMS**    | Admin tải PDF/DOCX/ảnh lên R2 tạm, Gemini Vision OCR, đối chiếu câu gốc, Review Canvas chơi thử, CRUD kho game, xóa file nguồn R2 ngay sau khi duyệt.                                                                                                                                                                                                                                                                                                                                     |       ⏳ **Đã quy hoạch đặc tả**       |
+| **Phase 3** | **Hoàn Thiện Toàn Bộ Lớp 1**       | Hoàn thiện 64 level trên 6 vùng; quy trình gồm curriculum/screen inventory → client animation contract → mockup; sau đó lặp asset gap → review → code/run/Founder QA từng màn, dùng lại canonical Phase 1/shared assets và 00C loading. Coverage tổng thể ở cuối phase. Mapping topic/outcome theo đúng ấn bản SGK 2026–2027 phải qua gate trước khi tạo mockup/assets.                                                                                                                   |        ⏳ **Kế hoạch dài hạn**         |
+| **Phase 4** | **Mở Rộng Lớp 2 Đến Lớp 5**        | Mở rộng 4 hòn đảo Lớp 2–5 trên Bản đồ thế giới; kế thừa Core Game Engine và Pipeline.                                                                                                                                                                                                                                                                                                                                                                                                     |        ⏳ **Kế hoạch dài hạn**         |
 
 > **Lưu ý kiểm thử Phase 1 khi chưa cấu hình `.env` thật:**
+>
 > - Hệ thống tự động kích hoạt chế độ **Dev Fallback / Mock Mode** an toàn cho Better Auth và In-Memory DB khi chưa có credentials Google OAuth hoặc Neon Postgres thật.
 > - Game Client có thể chơi ngay lập tức trên trình duyệt (`pnpm dev:game`), đồng bộ tiến độ với backend (`pnpm dev:web`).
 > - Quy chuẩn kiểu chữ số 1/4/7 tiếp tục được giữ nguyên trạng thái `[Cần xác minh]` và được xử lý linh hoạt bằng font hệ thống tròn trịa, không cản trở tiến độ phát triển Phase 1.
@@ -316,14 +346,15 @@ R2_BUCKET_NAME=math-kids-temp-docs
 ## 📜 7. Quy Tắc Bắt Buộc Khi Cập Nhật Dự Án (Documentation Update Rule)
 
 > ⚠️ **BẮT BUỘC CHO TẤT CẢ DEVELOPERS VÀ AI AGENTS (ANTIGRAVITY):**
-> 
+>
 > Bất cứ khi nào có thay đổi, bổ sung hoặc điều chỉnh liên quan đến:
+>
 > 1. **Cấu trúc thư mục, packages hoặc dependencies** (thêm/sửa script, thêm package, nâng cấp thư viện...).
 > 2. **Lệnh khởi chạy, biến môi trường hoặc cách cấu hình dự án**.
 > 3. **Phân kỳ tính năng, tiến độ Phase hoặc nghiệm thu các Cổng Quyết Định (Gates)**.
 > 4. **Bổ sung màn hình game mới hoặc luồng điều hướng mới**.
 > 5. **Đọc tài liệu theo phase/gate:** Bắt đầu từ `phase-workflow-navigator`, `docs/phases/README.md` và package README/file của phase đích; tra các heading/screen IDs liên quan trong Master Plan/Full Screen Flow và chỉ nạp skill chuyên môn cần cho việc đang làm. Không đọc toàn bộ `docs/` và mọi skill mặc định. Giữ đúng scope/approval, kiểm tra nguồn khi có mâu thuẫn và tuân thủ Art Bible khi làm art/game.
 > 6. **Cấm Tự Tiện Chạy Trình Duyệt / Chrome Test (No Autonomous Browser Testing):** AI Agent TUYỆT ĐỐI KHÔNG được tự ý mở browser subagent hay Chrome để test tự động khi chưa có sự cho phép rõ ràng từ Founder. Quá trình kiểm thử do Founder tự thao tác manual test trên màn hình thực tế và gửi ảnh phản hồi lỗi/góp ý.
-> 
+>
 > 👉 **BẮT BUỘC PHẢI ĐỒNG BỘ VÀ CẬP NHẬT TRỰC TIẾP VÀO FILE `README.md` NÀY NGAY TRONG LƯỢT THAO TÁC ĐÓ.**  
 > Tuyệt đối không để xảy ra tình trạng code đã thay đổi nhưng `README.md` hướng dẫn sai lệnh chạy hoặc sai hiện trạng.

@@ -131,6 +131,20 @@
           "status": "art-approved",
           "dimensions": "1024x1024"
         },
+        "close_button": {
+          "assetId": "close_button",
+          "path": "assets/shared/props/ui/close-button.png",
+          "status": "art-approved",
+          "dimensions": "128x128",
+          "consumers": ["00B", "06", "07", "08"]
+        },
+        "cta_google_plate": {
+          "assetId": "cta_google_plate",
+          "path": "assets/shared/props/ui/cta-google-plate.png",
+          "status": "art-approved",
+          "dimensions": "844x363",
+          "consumers": ["00B"]
+        },
         "loading_wood_track": {
           "assetId": "loading_wood_track",
           "path": "assets/shared/props/ui/loading-wood-track.png",
@@ -191,6 +205,42 @@
             1,
             3
           ]
+        },
+        "parchment_modal": {
+          "assetId": "parchment_modal",
+          "path": "assets/shared/props/ui/parchment-modal-v1.png",
+          "revision": 1,
+          "status": "art-approved",
+          "dimensions": "1536x1024",
+          "alpha": true,
+          "consumers": [
+            "00B"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "promptSidecar": "assets/shared/props/ui/parchment-modal-v1.prompt.md",
+          "tool": "built-in image_gen",
+          "reviewEvidence": "Agent inspected source, transparent exterior and readable silhouette; runtime Founder QA pending"
+        },
+        "nene_key": {
+          "assetId": "nene_key",
+          "path": "assets/shared/props/auth/nene-key-v1.png",
+          "revision": 1,
+          "status": "art-approved",
+          "dimensions": "1254x1254",
+          "alpha": true,
+          "consumers": [
+            "00B"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "promptSidecar": "assets/shared/props/auth/nene-key-v1.prompt.md",
+          "tool": "built-in image_gen",
+          "reviewEvidence": "Agent inspected source, transparent exterior and readable silhouette; runtime Founder QA pending"
         }
       }
     },
@@ -262,6 +312,35 @@
           "tool": "built-in image_gen",
           "model": "not exposed by tool",
           "responsive": "cover crop at center; all actors/UI are independent, quiet center safe for portrait"
+        }
+      }
+    },
+    "nature_props": {
+      "familyId": "nature_props",
+      "description": "Interactive woodland nature props: apples, berries, acorns, flowers",
+      "consumers": [
+        "00A",
+        "02",
+        "03A"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "tree_apple": {
+          "assetId": "tree_apple",
+          "path": "assets/shared/props/nature/tree-apple-v1.png",
+          "revision": 1,
+          "status": "art-approved",
+          "dimensions": "256x256",
+          "alpha": true,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.2
+          },
+          "promptSidecar": "assets/shared/props/nature/tree-apple-v1.prompt.md",
+          "tool": "FLUX.1-schnell via gradio_client"
         }
       }
     }

@@ -13,12 +13,14 @@
     "@math-for-kids/shared-types": "workspace:*",
     "better-auth": "^1.7.6",
     "next": "14.2.13",
+    "pg": "^8.23.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "zod": "^3.23.8"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",
+    "@types/pg": "^8.23.1",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "tailwindcss": "^3.4.10",

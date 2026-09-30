@@ -12,7 +12,9 @@ Triển khai trải nghiệm game trẻ em Phase 1 thành game 2D tương tác t
 
 Game cần có animation hoạt hình có chủ đích cho từng màn: vào màn, idle, tương tác gần con trỏ, hover/focus, nhấn/chạm, kéo-thả, trả lời đúng/sai, chuyển trạng thái và hoàn tất. Animation phải hỗ trợ thao tác chuột lẫn màn hình cảm ứng; không phụ thuộc hover mới sử dụng được.
 
-### Chỉ thị làm lại Phase 1 UI — bản triển khai hiện tại không được Founder chấp nhận
+### Chỉ thị làm lại Phase 1 UI — lịch sử trước bản 00A/00C đã duyệt
+
+**Cập nhật 30/09/2026:** Founder đã duyệt 00A landing và 00C loading, yêu cầu tiếp tục toàn Phase 1. Giữ nguyên art/layout đã duyệt của hai màn này; chỉ nối hành vi điều hướng khi consumer mới sẵn sàng. Chỉ thị thay presentation dưới đây áp dụng cho bản cũ bị từ chối, không áp dụng lại lên 00A/00C đã duyệt.
 
 - Coi phần triển khai **UI/UX và presentation của Phase 1 hiện tại là bản bị từ chối**. Không tiếp tục vá hoặc giữ nguyên layout, cách ghép màn hình, component UI, asset phẳng hay animation cũ chỉ vì chúng đã được làm xong.
 - Gỡ bỏ presentation/UI Phase 1 cũ trong apps/game (scene UI, components, procedural placeholder art và ảnh runtime crop từ mockup). Giữ app bootstrap/config tối thiểu, services/API/audio, seed/data, workspace/build setup, mockup gốc và tài liệu không liên quan. Không xóa backend/auth/API hoặc ảnh tham chiếu mới trong docs/ui-mockups.

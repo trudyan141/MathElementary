@@ -57,6 +57,9 @@ export class HomeLandingScene extends Phaser.Scene {
   preload() {
     // 00C normally loaded these; direct entry only queues actual cache gaps.
     queueMissingImages(this, LANDING_ASSETS);
+    if (!this.textures.exists('tree_apple')) {
+      this.load.image('tree_apple', 'assets/shared/props/nature/tree-apple-v1.png');
+    }
   }
 
   create() {
@@ -98,22 +101,13 @@ export class HomeLandingScene extends Phaser.Scene {
       .setDisplaySize(width, height * 0.55)
       .setDepth(4);
 
-    // 5. Layer Cây Cổ Thụ Hai Bên (Mid Trees Framing)
+    // 5. Layer Cây Cổ Thụ Hai Bên (Mid Trees Framing - Cố định vững chãi, không rung giật)
     this.midTreesLayer = this.add.image(width / 2, height * 0.45, '00A_mid_trees')
       .setDisplaySize(width, height * 0.95)
       .setDepth(5);
 
-    if (!this.prefersReducedMotion) {
-      // Tán cây khẽ đu đưa trong gió nhẹ
-      this.tweens.add({
-        targets: this.midTreesLayer,
-        scaleX: this.midTreesLayer.scaleX * 1.015,
-        duration: 4000,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.easeInOut'
-      });
-    }
+    // 5.1. Các Trái Táo Rừng Tương Tác (Hover rung rinh, Bấm rơi xuống đất)
+    this.createInteractiveApples(width, height);
 
     // 6. Hiệu ứng Lá Rừng Chao Lượn Rơi Nhẹ (Falling Leaves)
     this.createFallingLeaves(width, height);
@@ -426,8 +420,34 @@ export class HomeLandingScene extends Phaser.Scene {
     });
 
     this.ctaParentContainer.on('pointerdown', () => {
+      if (!this.prefersReducedMotion) {
+        this.tweens.add({
+          targets: this.ctaParentContainer,
+          scaleX: 1.08,
+          scaleY: 0.92,
+          duration: 90,
+          ease: 'Sine.easeOut'
+        });
+      }
+    });
+
+    this.ctaParentContainer.on('pointerup', () => {
+      if (this.isDialogOpen) return;
       soundService.playPop();
-      this.showDiegeticDialog('Góc Gia Đình', 'Cổng cài đặt và sổ theo dõi tiến độ của bé dành cho Bố Mẹ.');
+      if (!this.prefersReducedMotion) {
+        this.tweens.add({
+          targets: this.ctaParentContainer,
+          scaleX: 1.0,
+          scaleY: 1.0,
+          duration: 150,
+          ease: 'Back.easeOut',
+          onComplete: () => {
+            this.scene.start('FamilyAuthScene');
+          }
+        });
+      } else {
+        this.scene.start('FamilyAuthScene');
+      }
     });
   }
 
@@ -494,7 +514,7 @@ export class HomeLandingScene extends Phaser.Scene {
   }
 
   /**
-   * Thiết lập Parallax mềm mại theo con trỏ chuột
+   * Thiết lập Parallax mềm mại theo con trỏ chuột (Chỉ di chuyển đồi xa và mây, cây cổ thụ cố định)
    */
   private setupPointerParallax() {
     if (this.prefersReducedMotion) return;
@@ -505,7 +525,166 @@ export class HomeLandingScene extends Phaser.Scene {
 
       this.farHillsLayer.x = this.scale.width / 2 + offsetX * 0.4;
       this.cloudsLayer.x = this.scale.width / 2 + offsetX * 0.8;
-      this.midTreesLayer.x = this.scale.width / 2 + offsetX * 1.2;
+      // Cây cổ thụ 2 bên được giữ cố định vững chãi theo yêu cầu Founder
+    });
+  }
+
+  /**
+   * Tạo các trái táo rừng tương tác trên 2 cây cổ thụ:
+   * - Rung rinh nhún nhảy khi hover chuột
+   * - Rơi xuống đất nảy nhẹ khi bấm (kèm âm thanh pop)
+   * - Bé có thể bấm tiếp khi táo dưới đất để tâng lên vui mắt
+   * - Tự động mọc lại sau 12 giây
+   */
+  private createInteractiveApples(screenWidth: number, screenHeight: number) {
+    const scaleFactorX = screenWidth / 1920;
+    const scaleFactorY = screenHeight / 1080;
+
+    const APPLES = [
+      // Cây bên trái
+      { id: 'left_top_1', x: 248, y: 213, baseAngle: -5, groundY: 960 },
+      { id: 'left_mid_1', x: 378, y: 291, baseAngle: 8, groundY: 940 },
+      { id: 'left_mid_2', x: 465, y: 315, baseAngle: -10, groundY: 935 },
+      { id: 'left_inner', x: 561, y: 383, baseAngle: 12, groundY: 930 },
+      { id: 'left_low_outer', x: 103, y: 527, baseAngle: -15, groundY: 970 },
+      { id: 'left_dangle_1', x: 467, y: 661, baseAngle: -6, groundY: 945 },
+      { id: 'left_dangle_2', x: 527, y: 674, baseAngle: 8, groundY: 940 },
+      // Cây bên phải
+      { id: 'right_top_outer', x: 1773, y: 188, baseAngle: 10, groundY: 965 },
+      { id: 'right_top_inner', x: 1430, y: 235, baseAngle: -8, groundY: 935 },
+      { id: 'right_mid_outer', x: 1744, y: 458, baseAngle: 14, groundY: 960 },
+      { id: 'right_mid_center', x: 1630, y: 482, baseAngle: -5, groundY: 945 },
+      { id: 'right_dangle_1', x: 1402, y: 638, baseAngle: -10, groundY: 935 },
+      { id: 'right_dangle_2', x: 1465, y: 652, baseAngle: 6, groundY: 940 }
+    ];
+
+    APPLES.forEach((appleData) => {
+      const origX = appleData.x * scaleFactorX;
+      const origY = appleData.y * scaleFactorY;
+      const targetGroundY = appleData.groundY * scaleFactorY;
+
+      const appleContainer = this.add.container(origX, origY).setDepth(6);
+      const appleImg = this.add.image(0, 0, 'tree_apple')
+        .setDisplaySize(68 * scaleFactorX, 72 * scaleFactorY)
+        .setOrigin(0.5, 0.15); // Pivot tại cuống táo để đung đưa tự nhiên
+
+      appleContainer.add(appleImg);
+      appleContainer.setAngle(appleData.baseAngle);
+      appleContainer.setSize(68 * scaleFactorX, 72 * scaleFactorY);
+      appleContainer.setInteractive({ useHandCursor: true });
+
+      let hasFallen = false;
+
+      // 1. Hover chuột: Rung rinh qua lại vui mắt
+      appleContainer.on('pointerover', () => {
+        if (hasFallen || this.prefersReducedMotion) return;
+        this.tweens.killTweensOf(appleContainer);
+        this.tweens.add({
+          targets: appleContainer,
+          angle: { from: appleData.baseAngle - 16, to: appleData.baseAngle + 16 },
+          scaleX: 1.15,
+          scaleY: 1.15,
+          duration: 110,
+          yoyo: true,
+          repeat: 3,
+          ease: 'Sine.easeInOut',
+          onComplete: () => {
+            if (!hasFallen) {
+              this.tweens.add({
+                targets: appleContainer,
+                angle: appleData.baseAngle,
+                scaleX: 1.0,
+                scaleY: 1.0,
+                duration: 200,
+                ease: 'Sine.easeOut'
+              });
+            }
+          }
+        });
+      });
+
+      // 2. Click: Rơi xuống đất nảy tưng tưng
+      appleContainer.on('pointerup', () => {
+        if (hasFallen) {
+          // Đã rơi dưới đất: Bé chạm tiếp thì tâng lên vui mắt
+          soundService.playPop();
+          this.tweens.add({
+            targets: appleContainer,
+            y: appleContainer.y - 40,
+            scaleX: 0.88,
+            scaleY: 1.2,
+            duration: 180,
+            yoyo: true,
+            ease: 'Sine.easeOut',
+            onComplete: () => {
+              this.tweens.add({
+                targets: appleContainer,
+                scaleX: 1.18,
+                scaleY: 0.85,
+                duration: 120,
+                yoyo: true,
+                ease: 'Bounce.easeOut'
+              });
+            }
+          });
+          return;
+        }
+
+        hasFallen = true;
+        soundService.playPop();
+        this.tweens.killTweensOf(appleContainer);
+
+        const dropX = origX + Phaser.Math.Between(-30, 30);
+        const dropY = targetGroundY + Phaser.Math.Between(-8, 12);
+        const fallDuration = Phaser.Math.Between(550, 700);
+
+        this.tweens.add({
+          targets: appleContainer,
+          x: dropX,
+          y: dropY,
+          angle: appleData.baseAngle + Phaser.Math.Between(70, 160) * (origX > screenWidth / 2 ? 1 : -1),
+          duration: fallDuration,
+          ease: 'Quad.easeIn',
+          onComplete: () => {
+            soundService.playPop();
+            // Nảy nhẹ khi chạm mặt đất (Squash & Stretch)
+            this.tweens.add({
+              targets: appleContainer,
+              scaleX: 1.25,
+              scaleY: 0.75,
+              duration: 110,
+              yoyo: true,
+              ease: 'Sine.easeInOut',
+              onComplete: () => {
+                appleContainer.setScale(1.0);
+              }
+            });
+
+            // Sau 12 giây tự động mọc lại quả táo mới trên cành
+            this.time.delayedCall(12000, () => {
+              this.tweens.add({
+                targets: appleContainer,
+                alpha: 0,
+                duration: 400,
+                onComplete: () => {
+                  appleContainer.setPosition(origX, origY);
+                  appleContainer.setAngle(appleData.baseAngle);
+                  appleContainer.setScale(0);
+                  appleContainer.setAlpha(1);
+                  hasFallen = false;
+
+                  this.tweens.add({
+                    targets: appleContainer,
+                    scale: 1.0,
+                    duration: 450,
+                    ease: 'Back.easeOut'
+                  });
+                }
+              });
+            });
+          }
+        });
+      });
     });
   }
 
@@ -513,15 +692,7 @@ export class HomeLandingScene extends Phaser.Scene {
    * Xử lý điều hướng khi bấm BẮT ĐẦU
    */
   private handleStartGame() {
-    const profile = this.apiService.getProfile();
-    
-    // Theo quy trình: Màn 00A là mốc đầu tiên được triển khai.
-    // Các màn tiếp theo (00C loading, 00B auth, 01 character select, 02 world map) 
-    // sẽ được kích hoạt tuần tự sau khi màn 00A được Founder nghiệm thu.
-    this.showDiegeticDialog(
-      'Xin Chào Bạn Nhỏ!',
-      `Bé đã sẵn sàng bắt đầu hành trình toán học kỳ diệu cùng bạn Nene!\n(Hồ sơ hiện tại: ${profile.nickname || 'Bé Thỏ Ngoan'})\n\n[Màn 00A Landing hoàn chỉnh — Sẵn sàng cho Founder Manual QA]`
-    );
+    this.scene.start('FamilyAuthScene');
   }
 
   /**

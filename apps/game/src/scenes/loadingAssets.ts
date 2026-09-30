@@ -27,6 +27,7 @@ export const LANDING_ASSETS: readonly ImageAsset[] = [
   { key: 'cta_play_plate', url: 'assets/shared/props/ui/cta-play-plate.png' },
   { key: 'cta_parent_plate', url: 'assets/shared/props/ui/cta-parent-plate.png' },
   { key: 'leaf_particle', url: 'assets/shared/fx/leaf-particle.png' },
+  { key: 'tree_apple', url: 'assets/shared/props/nature/tree-apple-v1.png' },
 ];
 
 export function missingImages(scene: Phaser.Scene, assets: readonly ImageAsset[]): ImageAsset[] {

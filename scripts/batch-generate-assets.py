@@ -411,17 +411,23 @@ def generate_with_flux(prompt: str, aspect_ratio: str) -> bytes:
         api_name="/infer"
     )
 
-    # result trả về tuple: (image_data_dict, seed)
-    img_info = result[0]
-    local_path = img_info.get("path")
-    if local_path and os.path.exists(local_path):
-        with open(local_path, "rb") as f:
+    # result có thể trả về filepath string hoặc (filepath, seed) hoặc dict
+    if isinstance(result, (tuple, list)):
+        img_info = result[0]
+    else:
+        img_info = result
+
+    if isinstance(img_info, str) and os.path.exists(img_info):
+        with open(img_info, "rb") as f:
             return f.read()
-    elif img_info.get("url"):
+    elif isinstance(img_info, dict) and img_info.get("path") and os.path.exists(img_info["path"]):
+        with open(img_info["path"], "rb") as f:
+            return f.read()
+    elif isinstance(img_info, dict) and img_info.get("url"):
         resp = requests.get(img_info["url"], timeout=30)
         return resp.content
     else:
-        raise RuntimeError("Không tìm thấy đường dẫn ảnh kết quả từ FLUX Space.")
+        raise RuntimeError(f"Không tìm thấy đường dẫn ảnh kết quả từ FLUX: {result}")
 
 
 def generate_with_openai(prompt: str, aspect_ratio: str, api_key: str) -> bytes:

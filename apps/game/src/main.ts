@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { FamilyAuthScene } from './scenes/FamilyAuthScene';
 import { LoadingBootstrapScene } from './scenes/LoadingBootstrapScene';
 import { InitialLoadingScene } from './scenes/InitialLoadingScene';
 import { HomeLandingScene } from './scenes/HomeLandingScene';
@@ -22,7 +23,7 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
     roundPixels: true,
   },
   loader: { timeout: 15000, maxRetries: 1 },
-  scene: [LoadingBootstrapScene, InitialLoadingScene, HomeLandingScene]
+  scene: [LoadingBootstrapScene, InitialLoadingScene, HomeLandingScene, FamilyAuthScene]
 };
 
 export function launchGame() {
