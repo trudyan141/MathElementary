@@ -3,7 +3,6 @@
 > Tài liệu này được chia thành **2 PHẦN ĐỘC LẬP**:
 > - **[PHẦN A]**: Hướng dẫn cấu hình & chạy dưới máy tính của bạn (**LOCAL**).
 > - **[PHẦN B]**: Hướng dẫn cấu hình biến môi trường & deploy lên đám mây (**VERCEL**).
-> - **[PHẦN C]**: Hướng dẫn chi tiết từng bước lấy **Google OAuth (`GOOGLE_CLIENT_ID`)** trên Google Cloud Console.
 
 ---
 
@@ -34,36 +33,64 @@ Hệ thống sử dụng cơ sở dữ liệu **Neon Postgres** (Gói miễn ph�
 
 ---
 
-### Bước A3: Tạo File Biến Môi Trường (ENV) Cho Local
+### Bước A3: Tạo File Biến Môi Trường (ENV) Cho Local & Hướng Dẫn Lấy Từng Key
 
 Tạo file `apps/web/.env.local` (chỉ dùng cho phân hệ Web khi chạy ở máy bạn):
 
-```bash
-# Tạo file apps/web/.env.local và dán nội dung dưới đây:
-```
-
-**Nội dung file `apps/web/.env.local`:**
 ```env
-# 1. Kết nối Neon Database (BẮT BUỘC - Thay bằng chuỗi kết nối Neon của bạn ở Bước A2)
+# ==============================================================================
+# 1. KẾT NỐI DATABASE NEON (BẮT BUỘC)
+# 👉 Cách lấy: Copy Connection String tại trang dashboard https://neon.tech (đã tạo ở Bước A2)
+# ==============================================================================
 DATABASE_URL="postgres://neondb_owner:npg_xxxxxxxxxxxx@ep-cool-fog-123456.ap-southeast-1.aws.neon.tech/neondb?sslmode=require"
 
-# 2. Khóa bảo mật phiên Better Auth (BẮT BUỘC - Chuỗi 32 ký tự bất kỳ)
+# ==============================================================================
+# 2. KHÓA PHIÊN BẢO MẬT BETTER AUTH (BẮT BUỘC)
+# 👉 Cách lấy: Chạy lệnh `openssl rand -base64 32` trong terminal để sinh ngẫu nhiên,
+#    hoặc điền chuỗi bất kỳ dài từ 32 ký tự trở lên.
+# ==============================================================================
 BETTER_AUTH_SECRET="math_kids_secret_key_local_development_12345"
 
-# 3. URL Web Server Local (BẮT BUỘC)
+# ==============================================================================
+# 3. URL MÁY CHỦ WEB LOCAL (BẮT BUỘC)
+# 👉 Giữ nguyên: http://localhost:3000
+# ==============================================================================
 BETTER_AUTH_URL="http://localhost:3000"
 
-# 4. Domain Game Client Local cho phép gọi API CORS (BẮT BUỘC)
+# ==============================================================================
+# 4. DOMAIN GAME CLIENT CHO PHÉP GỌI API CORS (BẮT BUỘC)
+# 👉 Giữ nguyên: http://localhost:5174 (Cho phép Game gọi API sang Web không bị chặn)
+# ==============================================================================
 GAME_ORIGIN="http://localhost:5174"
 
-# 5. Xác thực Google OAuth cho phụ huynh (Tùy chọn - Xem hướng dẫn lấy tại PHẦN C)
+# ==============================================================================
+# 5. GOOGLE OAUTH CLIENT ID & SECRET (TÙY CHỌN - ĐĂNG NHẬP PHỤ HUYNH)
+# 👉 Cách lấy ngay trên màn hình Google Cloud Console (APIs & Services > Credentials):
+#    - CÁCH 1 (Tạo mới): Bấm nút "+ Create credentials" ở trên cùng > Chọn "OAuth client ID"
+#      > Application type: "Web application" > Name: "Math for Kids"
+#      > Authorized JavaScript origins: Thêm http://localhost:3000 và http://localhost:5174
+#      > Authorized redirect URIs: Thêm http://localhost:3000/api/auth/callback/google
+#      > Bấm "Create" > Copy "Client ID" dán vào GOOGLE_CLIENT_ID và "Client Secret" dán vào GOOGLE_CLIENT_SECRET.
+#    - CÁCH 2 (Dùng Client "engineer-roadmap" có sẵn trong ảnh của bạn):
+#      > Bấm biểu tượng bút chì (Edit) ở dòng "engineer-roadmap"
+#      > Thêm các origins & redirect URIs như trên > Bấm Save > Copy Client ID & Secret dán vào dưới đây.
+# ==============================================================================
 GOOGLE_CLIENT_ID=""
 GOOGLE_CLIENT_SECRET=""
 
-# 6. Giọng đọc tiếng Việt Google Cloud TTS (Tùy chọn - Nếu chưa có app dùng Web Speech API)
+# ==============================================================================
+# 6. GOOGLE CLOUD TEXT-TO-SPEECH (TÙY CHỌN - ĐỌC ĐỀ TIẾNG VIỆT)
+# 👉 Cách lấy: Tại Google Cloud Console > APIs & Services > Library > Tìm "Cloud Text-to-Speech API"
+#    > Bấm "ENABLE" > Vào Credentials > "+ Create credentials" > "API key" > Copy dán vào đây.
+#    (Nếu để trống, Game Client tự động dùng giọng Web Speech API miễn phí của trình duyệt).
+# ==============================================================================
 GOOGLE_CLOUD_API_KEY=""
 
-# 7. Cloudflare R2 lưu file đề thi OCR Phase 2 (Tùy chọn)
+# ==============================================================================
+# 7. CLOUDFLARE R2 OBJECT STORAGE (TÙY CHỌN - NẠP ĐỀ THI OCR PHASE 2)
+# 👉 Cách lấy: Tại https://dash.cloudflare.com/ > R2 Object Storage > Tạo bucket "math-kids-temp-docs"
+#    > Manage R2 API Tokens > Tạo Token Object Read & Write > Copy Access Key & Secret dán vào đây.
+# ==============================================================================
 R2_ACCOUNT_ID=""
 R2_ACCESS_KEY_ID=""
 R2_SECRET_ACCESS_KEY=""
@@ -149,15 +176,15 @@ Trên cùng 1 GitHub repository `trudyan141/MathElementary`, trên Vercel đư�
 2. Vào **Settings** $\rightarrow$ **Environment Variables**.
 3. Thêm lần lượt các biến sau:
 
-| Key (Tên biến) | Value (Giá trị điền) | Ghi chú & Ý nghĩa |
+| Key (Tên biến) | Value (Giá trị điền) | Hướng Dẫn & Ý Nghĩa |
 | :--- | :--- | :--- |
 | `DATABASE_URL` | `postgres://neondb_owner:npg_...@ep-...neon.tech/neondb?sslmode=require` | Chuỗi kết nối Neon Postgres (từ Bước A2) |
-| `BETTER_AUTH_SECRET` | `rQz68q...chuoi_32_ky_tu_ngau_nhien` | Khóa bảo mật Better Auth |
+| `BETTER_AUTH_SECRET` | `rQz68q...chuoi_32_ky_tu_ngau_nhien` | Khóa bảo mật Better Auth (tạo bằng `openssl rand -base64 32`) |
 | `BETTER_AUTH_URL` | `https://math-elementary-web.vercel.app` | URL domain chính thức của Web trên Vercel |
-| `GAME_ORIGIN` | `https://math-elementary-game.vercel.app` | **CỰC KỲ QUAN TRỌNG:** Cho phép Game Client gọi API sang Web mà không bị chặn CORS |
-| `GOOGLE_CLIENT_ID` | `xxx.apps.googleusercontent.com` | (Nếu có) Khóa Google OAuth (Xem PHẦN C) |
-| `GOOGLE_CLIENT_SECRET` | `GOCSPX-xxx` | (Nếu có) Khóa Google OAuth (Xem PHẦN C) |
-| `GOOGLE_CLOUD_API_KEY` | `AIzaSy...` | (Nếu có) Khóa Google Text-to-Speech |
+| `GAME_ORIGIN` | `https://math-elementary-game.vercel.app` | **BẮT BUỘC:** Cho phép Game Client gọi API sang Web mà không bị chặn CORS |
+| `GOOGLE_CLIENT_ID` | `xxx.apps.googleusercontent.com` | (Nếu có) Khóa Google OAuth (Lấy theo hướng dẫn ở Bước A3, nhớ thêm `https://math-elementary-web.vercel.app` vào Authorized URIs) |
+| `GOOGLE_CLIENT_SECRET` | `GOCSPX-xxx` | (Nếu có) Khóa Google OAuth Secret |
+| `GOOGLE_CLOUD_API_KEY` | `AIzaSy...` | (Nếu có) Khóa Google Cloud Text-to-Speech |
 | `R2_ACCOUNT_ID` | `xxx` | (Tùy chọn) Cloudflare R2 |
 | `R2_ACCESS_KEY_ID` | `xxx` | (Tùy chọn) Cloudflare R2 |
 | `R2_SECRET_ACCESS_KEY` | `xxx` | (Tùy chọn) Cloudflare R2 |
@@ -206,48 +233,6 @@ Vercel sẽ tự động bắt sự kiện và cập nhật cả 2 trang web tro
   cd apps/web
   npx -y vercel deploy --prod --yes
   ```
-
----
----
-
-# 🔑 PHẦN C: HƯỚNG DẪN LẤY GOOGLE_CLIENT_ID & SECRET TRÊN GOOGLE CLOUD
-
-Ngay tại trang **Credentials** trên Google Cloud Console mà bạn đang mở:
-
-### Cách 1: Tạo Client ID Mới Tách Biệt Cho Math for Kids (Khuyến nghị)
-1. Ở thanh menu trên cùng, bấm nút màu xanh **`+ Create credentials`** $\rightarrow$ Chọn **`OAuth client ID`**.
-2. **Application type:** Chọn **Web application**.
-3. **Name:** Điền tên gợi nhớ, ví dụ: `Math for Kids Web`.
-4. **Authorized JavaScript origins (Nguồn JavaScript được phép):**
-   Bấm *+ Add URI* và thêm các địa chỉ sau:
-   - `http://localhost:3000`
-   - `http://localhost:5174`
-   - `https://math-elementary-web.vercel.app`
-   - `https://math-elementary-game.vercel.app`
-5. **Authorized redirect URIs (URI chuyển hướng được phép):**
-   Bấm *+ Add URI* và thêm 2 địa chỉ callback của Better Auth:
-   - `http://localhost:3000/api/auth/callback/google`
-   - `https://math-elementary-web.vercel.app/api/auth/callback/google`
-6. Bấm nút **CREATE** ở cuối trang.
-7. Cửa sổ bật lên sẽ hiển thị:
-   - **Client ID:** Dạng `xxxxxx-xxxxxx.apps.googleusercontent.com` $\rightarrow$ Copy dán vào `GOOGLE_CLIENT_ID`.
-   - **Client Secret:** Dạng `GOCSPX-xxxxxxxxxxxx` $\rightarrow$ Copy dán vào `GOOGLE_CLIENT_SECRET`.
-
----
-
-### Cách 2: Tận Dụng OAuth Client ID `engineer-roadmap` Đã Có Sẵn
-Nếu bạn muốn dùng luôn Client ID `engineer-roadmap` hiện có trong ảnh:
-1. Nhìn vào bảng **OAuth 2.0 Client IDs**, bấm vào biểu tượng cây bút chì ✏️ (**Edit**) ở bên phải dòng `engineer-roadmap`.
-2. Cuộn xuống mục **Authorized JavaScript origins**, thêm:
-   - `http://localhost:3000`
-   - `https://math-elementary-web.vercel.app`
-   - `https://math-elementary-game.vercel.app`
-3. Cuộn xuống mục **Authorized redirect URIs**, thêm:
-   - `http://localhost:3000/api/auth/callback/google`
-   - `https://math-elementary-web.vercel.app/api/auth/callback/google`
-4. Bấm **SAVE**.
-5. Nhìn sang cột **Client ID**, bấm vào icon hai hình chữ nhật để copy Client ID dán vào `GOOGLE_CLIENT_ID`.
-6. Client Secret sẽ hiển thị ở góc trên bên phải trang chi tiết của client đó $\rightarrow$ Copy dán vào `GOOGLE_CLIENT_SECRET`.
 
 ---
 
