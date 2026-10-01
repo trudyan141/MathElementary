@@ -9,6 +9,8 @@
     "dev:web": "pnpm --filter @math-for-kids/web dev",
     "build:game": "pnpm --filter @math-for-kids/game build",
     "build:web": "pnpm --filter @math-for-kids/web build",
+    "db:migrate": "pnpm --filter @math-for-kids/web db:migrate",
+    "db:seed:phase2": "pnpm --filter @math-for-kids/web db:seed:phase2",
     "validate:seed": "node scripts/validate-seed.cjs",
     "lint": "pnpm -r run lint",
     "typecheck": "pnpm -r run typecheck",

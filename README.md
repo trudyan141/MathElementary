@@ -1,5 +1,7 @@
 # 🌲 Vùng đất toán học
 
+> ⚡ **HƯỚNG DẪN CẤU HÌNH, THIẾT LẬP DB & DEPLOY NHANH:** Xem ngay tài liệu tinh gọn tại 👉 [**SETUP_AND_DEPLOYMENT.md**](SETUP_AND_DEPLOYMENT.md) (Hướng dẫn ENV, kết nối Neon Postgres, chạy local dev và deploy Vercel 2 projects).
+
 **Trạng thái hiện hành — 01/10/2026:**
 - **Phase 1:** **DONE 100%**, toàn bộ map/tủ đồ đã fix hoàn tất trên baseline `266df0a`, không còn bug tồn đọng.
 - **Phase 2 (Admin Platform, School Ingestion & Client Exam Quest):** **HOÀN THÀNH TRIỂN KHAI TOÀN DIỆN**.
