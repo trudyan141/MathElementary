@@ -194,17 +194,30 @@ Trên cùng 1 GitHub repository `trudyan141/MathElementary`, trên Vercel đư�
 
 ---
 
-### Bước B3: Cách Xử Lý Khi Vercel Báo Lỗi `● Blocked`
+### Bước B3: Cách Xử Lý Các Lỗi Deploy Thường Gặp Trên Vercel
 
+#### 1️⃣ Lỗi `● Blocked` (Commit Author Authorization):
 Nếu thấy bản build trên Vercel hiển thị màu đỏ `● Blocked`:
 > *"The deployment was blocked because the commit author doesn’t have permission to create deployments for this project."*
 
 👉 **Cách khắc phục vĩnh viễn (Chỉ mất 10 giây):**
-1. Trên Vercel, vào project **`math-elementary-web`** $\rightarrow$ chọn tab **Settings** $\rightarrow$ chọn mục **Git** ở cột bên trái.
+1. Trên Vercel, vào project **`math-elementary-web`** (và **`math-elementary-game`**) $\rightarrow$ chọn tab **Settings** $\rightarrow$ chọn mục **Git** ở cột bên trái.
 2. Cuộn xuống phần **Commit Author Authorization**, gạt công tắc chuyển sang **OFF** (Tắt).
-3. Bây giờ mọi lệnh push git từ máy bạn sẽ tự động deploy 100% không bao giờ bị chặn nữa!
+3. Hoặc đảm bảo `git config user.email` ở máy local trùng với email tài khoản Vercel của bạn.
 
-*(Hoặc bấm vào bản build đang bị Blocked trên danh sách Deployments $\rightarrow$ ấn nút **"Deploy"** / **"Promote to Production"**).*
+#### 2️⃣ Lỗi `● Error` với exit code 127: `bash: ../../scripts/ignore-build-web.sh: No such file or directory`:
+Lỗi này xảy ra do trong cài đặt Vercel, ô **Ignored Build Step** đang bị gõ nhầm 2 cấp thư mục (`../../`). Vì Root Directory của Web đã là `apps/web` nên thư mục gốc của repo chỉ cách đúng 1 cấp `../`.
+
+👉 **Cách khắc phục:**
+1. Vào Vercel $\rightarrow$ Project **`math-elementary-web`** $\rightarrow$ chọn tab **Settings** $\rightarrow$ chọn mục **Git**.
+2. Cuộn xuống phần **Ignored Build Step**:
+   - **Cách 1 (Khuyên dùng):** Chọn chuyển về **"Default"** (hoặc xóa trống ô lệnh) $\rightarrow$ Bấm **Save**. Vercel sẽ tự động build mỗi khi push code.
+   - **Cách 2:** Đổi đường dẫn thành:
+     ```bash
+     bash ../scripts/ignore-build-web.sh
+     ```
+     (Chỉ dùng 1 dấu `../`, không dùng `../../`).
+3. Làm tương tự cho project **`math-elementary-game`** (nếu có dùng thì điền `bash ../scripts/ignore-build-game.sh` hoặc để `Default`).
 
 ---
 

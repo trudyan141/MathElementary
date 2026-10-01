@@ -4,6 +4,9 @@
 # Exit 1 = Proceed with build
 # Exit 0 = Skip / Cancel build
 
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+cd "$REPO_ROOT" || true
+
 if [ -z "$VERCEL_GIT_PREVIOUS_SHA" ]; then
   echo "✅ No previous commit SHA found. Proceeding with build for apps/web..."
   exit 1
