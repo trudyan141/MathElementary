@@ -1,3 +1,4 @@
+import { attemptInsert } from './attempt-insert';
 import {importProofs} from './profile-import';
 import {MAX_CHILD_PROFILES,newChildProfile} from '../../../../packages/shared-types/src/profiles';
 import { buyCosmetic,equipCosmetic,unequipCosmetic } from '../../../../packages/shared-types/src/closet';
@@ -42,9 +43,10 @@ export async function saveEvents(profile: ChildProfile, events: LearningAttemptE
     await client.query('BEGIN');
     const owner=await client.query('SELECT child_id FROM game_child_profiles WHERE child_id=$1 AND parent_id=$2 FOR UPDATE',[profile.childId,profile.parentId]);
     if(!owner.rowCount)throw new Error('Profile deleted');
-    for (const event of events) {
-      const row = await client.query('INSERT INTO game_attempts(event_id,child_id,level_id,question_id,happened_at,event) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(event_id) DO NOTHING RETURNING event_id',
-        [event.eventId,profile.childId,event.levelId,event.questionId,event.timestamp,event]); inserted += row.rowCount || 0;
+    for (let start = 0; start < events.length; start += 400) {
+      const batch = attemptInsert(profile.childId, events.slice(start, start + 400));
+      const result = await client.query(batch.text, batch.values);
+      inserted += result.rowCount || 0;
     }
     await client.query('COMMIT'); return { inserted, duplicates: events.length-inserted };
   } catch(error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }

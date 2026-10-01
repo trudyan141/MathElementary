@@ -1,8 +1,11 @@
 import { defineConfig } from 'vite';
 import { offlineCachePlugin } from './offline-cache-plugin.mjs';
+import { assetOptimizationPlugin } from './asset-optimization-plugin.mjs';
+const optimizedAssets = assetOptimizationPlugin();
 
 export default defineConfig({
-  plugins:[offlineCachePlugin()],
+  plugins:[optimizedAssets.plugin, offlineCachePlugin(optimizedAssets.resolveUrl)],
+  build: { rollupOptions: { output: { manualChunks: { 'phaser-engine': ['phaser'] } } } },
   server: {
     port: 5174,
     host: true,

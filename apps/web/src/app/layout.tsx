@@ -5,6 +5,7 @@ import React from 'react';
 export const metadata: Metadata = {
   title: `${GAME_TITLE} — Backend API & Auth`,
   description: GAME_DESCRIPTION,
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({

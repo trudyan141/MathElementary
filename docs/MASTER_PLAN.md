@@ -992,9 +992,9 @@ Phase 2 thêm version/mode/instance/run/assignment metadata, verified server ans
 
 #### 1. Game Client Phaser 4.2.1 (`apps/game`):
 - **Tốc độ khung hình (Target Frame Rate):** Đạt ổn định **60 FPS** trên cả thiết bị di động và máy tính bảng phổ thông cấu hình thấp (Android tablet phổ thông, iPad đời cũ). Tỷ lệ rớt khung hình (dropped frames) $< 1\%$ trong các hoạt cảnh nảy co dãn đàn hồi Squash & Stretch hoặc hiệu ứng pháo hoa sao.
-- **Tối ưu hóa Draw Calls & Batching:** 100% sprite tĩnh, nút bấm, token và hạt hiệu ứng trong cùng một vùng đất phải được gom vào **Texture Atlas (kích thước tối đa $2048 \times 2048\text{px}$)**. Tổng số Draw Calls của mỗi Scene gameplay không vượt quá **25 calls**.
-- **Ngân sách bộ nhớ Texture GPU:** Giới hạn tối đa **$\le 100\text{ MB}$ VRAM**. Bắt buộc thực hiện giải phóng texture (`this.textures.remove(key)`) và dọn dẹp audio cache khi chuyển cảnh/chuyển vùng đất để ngăn ngừa rò rỉ bộ nhớ (Memory Leaks).
-- **Chống Giật Lag do Thu Gom Rác (Anti-GC Spikes):** Triệt để áp dụng **Object Pooling** cho các hạt hiệu ứng (particles), chữ số nảy (+1 sao, +30 sồi) và sprite động; tuyệt đối không khởi tạo `new Object()` liên tục trong vòng lặp `update()`.
+- **Atlas & Canvas:** Atlas tối đa2048×2048 khi profiling chứng minh lợi ích request/texture management. `Phaser.CANVAS` không áp dụng WebGL batching; không dùng25drawcalls làm tiêu chí chưa đo hoặc ép toàn kho vào atlas.
+- **Ngân sách texture Canvas:** Mục tiêu decoded working set≤100MiB, ước lượng width×height×4 phải tách khỏi RAM thiết bị thực đo. Pin shared UI/active hero/overlay; chỉ release scene-only textures sau khi hết consumer, không remove mọi texture khi chuyển cảnh.
+- **Chống allocation spikes:** Giữ UI tĩnh khi tương tác; pool bounded cho effects có hotspot được đo. Không ép pooling mọi sprite hoặc bỏ hiệu ứng/voice/reduced-motion để đạt FPS. Tránh tạo object không cần thiết trong update().
 - **Độ trễ phản hồi chạm (Touch Latency):** Phản hồi xúc giác tức thì với độ trễ $\le 16\text{ms}$ (trong ngay frame tiếp theo).
 
 #### 2. Phân Hệ Admin CMS (`apps/web` — Phase 2):
@@ -1520,25 +1520,26 @@ V2.3 đã có Phụ lục H liệt kê 4 kho GitHub, Phụ lục I chứa skill 
 
 **[BỔ SUNG v2.4]**
 
-Nhằm bảo đảm tựa game vận hành trơn tru **60 FPS** và tải cực nhanh trên thiết bị học sinh:
+**Đối chiếu source 01/10/2026:** runtime `Phaser.CANVAS`; 147 PNG canonical132,35 MiB giữ nguyên. Derivative lossless85,19 MiB; boot+landing13,48→8,00 MiB. Founder đã duyệt [plan tối ưu](phases/phase-02-admin-platform/performance-optimization-plan.md); [báo cáo triển khai](phases/phase-02-admin-platform/performance-implementation-report.md) ghi Query/SW/SQL/history/closet, tests PASS và manual gates. Chưa chứng minh đạt toàn bộ budget/FPS bên dưới. Phase1 vẫn DONE theo Founder; chưa deploy gói tối ưu.
+
+Mục tiêu vận hành **60 FPS** và giảm bytes/decode trên thiết bị học sinh; cần đo cùng thiết bị/mạng trước và sau:
 - **Định dạng tối ưu (Formats):**
-  + *Sprites & Tokens (Canvas Phaser):* Phân phối định dạng **WebP có kênh Alpha trong suốt** (Lossless hoặc Lossy $85\%–90\%$). Giảm $40\%–60\%$ dung lượng so với PNG thuần mà vẫn giữ nguyên viền nét sô-cô-la `#5C3D2E`. Fallback PNG-32 nén qua `oxipng`/`pngquant` cho Spritesheet Atlas.
-  + *Background Layers:* Định dạng **WebP** (Lossy $80\%–85\%$), tách 2–3 lớp Parallax mỏng để tái sử dụng.
-  + *Web CMS (`apps/web`):* Dùng `next/image` tự động phục vụ **AVIF / WebP** theo thiết bị duyệt web.
-- **Kích thước Native chuẩn xác (Tránh phình to bộ nhớ VRAM):**
-  + *Nhân vật Chibi:* Vẽ chuẩn `256 × 384 px` (Native 1x/2x Retina), hiển thị trong game `128 × 192 px`. Tuyệt đối không vẽ ảnh 2K/4K rồi thu nhỏ bằng code.
-  + *Tokens & Props tương tác:* Chuẩn `128 × 128 px`, hiển thị `64 × 64 px` đến `80 × 80 px` (Hitbox tương tác $\ge 64 \times 88\text{px}$).
-  + *Khung UI, Nút bấm gỗ:* Chuẩn `256 × 128 px` hoặc `384 × 160 px`.
-  + *Tranh nền:* Chuẩn `1920 × 1080 px` hoặc tiles lặp `512 × 512 px`.
+  + *Sprites & Tokens:* Ưu tiên pilot **lossless WebP alpha/lossless PNG optimization** từ production originals. Bytes savings/decode phải đo, không cam kết 40–60%. Lossy chỉ sau visual review giữ viền sô-cô-la `#5C3D2E`, alpha và màu đã duyệt.
+  + *Background Layers:* Chọn WebP/PNG theo kết quả pilot; không đổi composition/parallax đã nghiệm thu để đạt tỷ lệ nén giả định.
+  + *Web CMS:* Cân nhắc `next/image` cho media phù hợp; document source review/private signed assets phải giữ quyền truy cập và policy xóa nguồn, không cache công khai tùy tiện.
+- **Kích thước Native và frame/anchor:**
+  + Native size dựa trên kích thước hiển thị **lớn nhất của mọi consumer**, không chỉ một màn gameplay. Closet actor hiện hiển thị lớn hơn ví dụ 128×192; không ép toàn bộ heroes xuống 256×384.
+  + Sheet/rig resize hoặc trim phải migrate frame rect, origin, anchor, animation và fit cùng revision; bảo toàn 48 closet fits/variants đã nghiệm thu. `contentFrame` không giảm decoded memory của ảnh nguồn.
+  + Token/UI nhỏ cần tránh native quá lớn, giữ hitbox $\ge64×88\text{px}$ và artwork đủ nét theo màn dùng. Tranh nền thường 1920×1080; panoramic path 2880×1080 phục vụ scroll, không resize về 1920 vô điều kiện.
 - **Đóng gói Texture Atlas (Spritesheet Packing):**
-  + Toàn bộ sprite nhỏ, nút bấm, biểu cảm và hạt hiệu ứng của một màn chơi bắt buộc phải được đóng gói vào **Texture Atlas kích thước tối đa $2048 \times 2048\text{px}$** (Power of Two). **CẤM** atlas $4096\text{px}$ tránh gây sập GPU WebGL trên tablet/điện thoại di động giá rẻ.
-  + Giữ Draw Calls của toàn bộ Scene ở mức $\le 15–25$ calls.
+  + Giữ giới hạn dự án **tối đa 2048×2048**, không dùng atlas4096. Quyết định nhóm atlas trong plan mới cần Founder review; pilot giảm request/management, tránh ép tải cả nhóm không cần hoặc tăng transparent padding.
+  + Game Canvas không có WebGL batching; target 15–25 WebGL draw calls không phải chỉ số nghiệm thu renderer hiện tại. Đo frame time/allocations và request/decoded working set.
 - **Ngân sách Dung lượng Tệp (File Size Budget):**
   + Mỗi sprite token rời: $< 60\text{ KB}$ (mục tiêu $20–35\text{ KB}$).
   + File Texture Atlas gộp (30–50 sprites): $< 800\text{ KB}$ (mục tiêu $350–500\text{ KB}$).
   + Background 1 lớp: $< 500\text{ KB}$ (mục tiêu $200–350\text{ KB}$).
   + Tổng Bundle nạp trước cho 1 màn chơi (Preload): $< 4\text{ MB}$ (mục tiêu $1.5–2.5\text{ MB}$).
-- **Quản lý Vòng đời Bộ nhớ:** Tổng VRAM texture $\le 100\text{ MB}$. Thực hiện `this.textures.remove()` khi chuyển cảnh.
+- **Quản lý Vòng đời Bộ nhớ:** Decoded texture working set mục tiêu $\le100\text{MiB}$; ước tính width×height×4 và đối chiếu device profiling, không gọi là VRAM đo được trong Canvas. WebP cùng dimensions không tự giảm RGBA memory. Pin shared UI/active hero/overlay, chỉ `textures.remove()` scene-only resources đã hết consumer; cache disk/SW và RAM có vòng đời riêng.
 
 ---
 

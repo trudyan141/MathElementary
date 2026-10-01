@@ -1,28 +1,16 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { AdminQueryProvider, useAdminIdentity } from '@/src/lib/admin-query';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return <AdminQueryProvider><AdminShell>{children}</AdminShell></AdminQueryProvider>;
+}
+function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [adminUser, setAdminUser] = useState<{ name: string; email: string; role: string } | null>(null);
-
-  useEffect(() => {
-    fetch('/api/admin/session')
-      .then(res => res.json())
-      .then(data => {
-        if (data.authenticated && data.admin) {
-          setAdminUser(data.admin);
-        } else {
-          // Dev preview fallback khi chưa có phiên đăng nhập
-          setAdminUser({ name: 'Admin Sư Phạm', email: 'admin@mathelementary.com', role: 'admin' });
-        }
-      })
-      .catch(() => {
-        setAdminUser({ name: 'Admin Sư Phạm', email: 'admin@mathelementary.com', role: 'admin' });
-      });
-  }, []);
+  const adminUser = useAdminIdentity();
 
   const navItems = [
     { label: '📊 Tổng Quan Dashboard', href: '/dashboard' },
@@ -75,16 +63,37 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* User Card ở chân sidebar */}
         <div style={{ padding: 16, borderTop: '1px solid #F3F4F6', backgroundColor: '#FDFBF7' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 36, height: 36, borderRadius: '50%', backgroundColor: '#FF9F1C', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>
-              {adminUser?.name?.charAt(0) || 'A'}
-            </div>
-            <div style={{ overflow: 'hidden' }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: '#1F2937', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
-                {adminUser?.name || 'Admin'}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, overflow: 'hidden' }}>
+              <div style={{ width: 36, height: 36, borderRadius: '50%', backgroundColor: '#FF9F1C', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, flexShrink: 0 }}>
+                {adminUser?.name?.charAt(0) || 'A'}
               </div>
-              <div style={{ fontSize: 11, color: '#9CA3AF' }}>Vai trò: {adminUser?.role || 'admin'}</div>
+              <div style={{ overflow: 'hidden' }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: '#1F2937', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                  {adminUser?.name || 'Admin'}
+                </div>
+                <div style={{ fontSize: 11, color: '#9CA3AF' }}>Vai trò: {adminUser?.role || 'admin'}</div>
+              </div>
             </div>
+            <button
+              type="button"
+              title="Đăng xuất"
+              onClick={async () => {
+                await fetch('/api/admin/logout', { method: 'POST' });
+                window.location.reload();
+              }}
+              style={{
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                fontSize: 16,
+                padding: '4px 6px',
+                borderRadius: 4,
+                color: '#9CA3AF'
+              }}
+            >
+              🚪
+            </button>
           </div>
         </div>
       </aside>

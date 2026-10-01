@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { AdminQueryError, useAdminQuery, useAdminMutation, useAdminPaged, AdminPagination } from '@/src/lib/admin-query';
 
 interface ChildProfileData {
   childId: string;
@@ -21,49 +22,33 @@ interface FamilyAccount {
 }
 
 const AVATAR_MAP: Record<string, { name: string; icon: string }> = {
+  chibi_bo_superman: { name: 'Bé Bo', icon: '👦' },
+  chibi_miu_cat: { name: 'Bé Miu', icon: '👧' },
+  chibi_dino: { name: 'Bé Dino', icon: '🧒' },
   hero_boy_yellow: { name: 'Bé Bo', icon: '👦' },
   hero_girl_orange: { name: 'Bé Miu', icon: '👧' },
   hero_boy_green: { name: 'Bé Dino', icon: '🧒' },
 };
 
 export default function LearnersPage() {
-  const [families, setFamilies] = useState<FamilyAccount[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [search, setSearch] = useState('');
+  useEffect(() => { const timer = setTimeout(() => setSearch(searchTerm), 250); return () => clearTimeout(timer); }, [searchTerm]);
 
-  useEffect(() => {
-    fetchLearners();
-  }, []);
+  const query = useAdminPaged<{ families: FamilyAccount[]; totalChildren: number; totalFamilies: number }>(`/api/admin/users?search=${encodeURIComponent(search)}`);
+  const families = query.data?.families || [];
+  const loading = query.isPending;
+  const error = query.isError ? 'Không thể nạp danh sách học viên.' : null;
+  const write = useAdminMutation();
 
-  async function fetchLearners() {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/admin/users');
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      setFamilies(data.families || []);
-    } catch (err: unknown) {
-      console.error(err);
-      setError('Không thể nạp dữ liệu danh sách học viên.');
-    } finally {
-      setLoading(false);
-    }
-  }
 
-  const filteredFamilies = families.filter((f) => {
-    if (!searchTerm) return true;
-    const term = searchTerm.toLowerCase();
-    const matchParent = f.parentId.toLowerCase().includes(term);
-    const matchChild = f.profiles.some((p) => p.name.toLowerCase().includes(term) || p.childId.toLowerCase().includes(term));
-    return matchParent || matchChild;
-  });
+  const filteredFamilies = families;
 
-  const totalChildren = families.reduce((acc, f) => acc + f.profiles.length, 0);
+  const totalChildren = query.data?.totalChildren ?? families.reduce((acc, f) => acc + f.profiles.length, 0);
 
   return (
     <div className="space-y-6">
+      <AdminQueryError query={query} />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-amber-200 pb-4">
         <div>
@@ -88,7 +73,7 @@ export default function LearnersPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white border border-stone-200 rounded-xl p-4 shadow-sm">
           <div className="text-xs text-stone-500 font-medium">Tài Khoản Phụ Huynh</div>
-          <div className="text-2xl font-bold text-stone-900 mt-1">{families.length}</div>
+          <div className="text-2xl font-bold text-stone-900 mt-1">{query.data?.totalFamilies ?? families.length}</div>
         </div>
         <div className="bg-white border border-stone-200 rounded-xl p-4 shadow-sm">
           <div className="text-xs text-stone-500 font-medium">Tổng Số Nhân Vật Bé</div>
@@ -193,6 +178,7 @@ export default function LearnersPage() {
           ))}
         </div>
       )}
+      <AdminPagination query={query} />
     </div>
   );
 }

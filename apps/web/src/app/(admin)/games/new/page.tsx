@@ -1,4 +1,5 @@
 'use client';
+import { useAdminMutation } from '@/src/lib/admin-query';
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -21,6 +22,7 @@ const MECHANICS = [
 ];
 
 export default function NewGamePage() {
+  const write = useAdminMutation();
   const router = useRouter();
 
   // Form states
@@ -88,11 +90,11 @@ export default function NewGamePage() {
     const gameplayData = buildGameplayData();
 
     try {
-      const res = await fetch('/api/admin/games/validate', {
+      const res = await write.mutateAsync({ url: '/api/admin/games/validate', init: {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mechanicType, gameplayData })
-      });
+      } });
       const data = await res.json();
       setValidationResult(data);
     } catch (err: any) {
@@ -126,11 +128,11 @@ export default function NewGamePage() {
     };
 
     try {
-      const res = await fetch('/api/admin/games', {
+      const res = await write.mutateAsync({ url: '/api/admin/games', init: {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
-      });
+      } });
       const data = await res.json();
 
       if (res.ok) {

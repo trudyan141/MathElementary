@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { AdminQueryError, useAdminQuery, useAdminMutation } from '@/src/lib/admin-query';
 
 interface Region {
   region_id: string;
@@ -30,12 +31,7 @@ interface GameStat {
 }
 
 export default function CurriculumPage() {
-  const [regions, setRegions] = useState<Region[]>([]);
-  const [nodes, setNodes] = useState<CurriculumNode[]>([]);
-  const [gameStats, setGameStats] = useState<GameStat[]>([]);
   const [selectedRegionId, setSelectedRegionId] = useState<string>('number_forest');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   // Form modal state
   const [showAddModal, setShowAddModal] = useState(false);
@@ -46,36 +42,19 @@ export default function CurriculumPage() {
   const [formSkillNameVi, setFormSkillNameVi] = useState('');
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    fetchCurriculum();
-  }, []);
-
-  async function fetchCurriculum() {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/admin/curriculum');
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      setRegions(data.regions || []);
-      setNodes(data.curriculumNodes || []);
-      setGameStats(data.gameStats || []);
-      if (data.regions?.length > 0 && !selectedRegionId) {
-        setSelectedRegionId(data.regions[0].region_id);
-      }
-    } catch (err: unknown) {
-      console.error(err);
-      setError('Không thể tải cây kỹ năng SGK. Vui lòng kiểm tra kết nối API.');
-    } finally {
-      setLoading(false);
-    }
-  }
+  const query = useAdminQuery<{ regions: Region[]; curriculumNodes: CurriculumNode[]; gameStats: GameStat[] }>('/api/admin/curriculum', 300_000);
+  const regions = query.data?.regions || [];
+  const nodes = query.data?.curriculumNodes || [];
+  const gameStats = query.data?.gameStats || [];
+  const loading = query.isPending;
+  const error = query.isError ? 'Không thể tải cây kỹ năng SGK.' : null;
+  const write = useAdminMutation();
 
   async function handleCreateNode(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await fetch('/api/admin/curriculum', {
+      const res = await write.mutateAsync({ url: '/api/admin/curriculum', init: {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -88,7 +67,7 @@ export default function CurriculumPage() {
           skillNameVi: formSkillNameVi.trim(),
           isVerified: true
         })
-      });
+      } });
       if (!res.ok) throw new Error('Failed to save skill node');
       setShowAddModal(false);
       // Reset form
@@ -96,7 +75,6 @@ export default function CurriculumPage() {
       setFormTopicNameVi('');
       setFormTargetSkillId('');
       setFormSkillNameVi('');
-      await fetchCurriculum();
     } catch (err: unknown) {
       alert('Lỗi lưu kỹ năng: ' + (err instanceof Error ? err.message : String(err)));
     } finally {
@@ -119,6 +97,7 @@ export default function CurriculumPage() {
 
   return (
     <div className="space-y-6">
+      <AdminQueryError query={query} />
       {/* Header & Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-amber-200 pb-4">
         <div>

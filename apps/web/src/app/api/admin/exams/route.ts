@@ -1,3 +1,4 @@
+import { readPage, pageResult, type Page } from '@/src/lib/admin-pagination';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSession, recordAdminAudit } from '@/src/lib/admin-auth';
 import { pool } from '@/src/lib/pool';
@@ -19,32 +20,43 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
   }
 
+  let page: Page;
+  try { page = readPage(request.nextUrl.searchParams); }
+  catch { return NextResponse.json({ error: 'Invalid pagination' }, { status: 400 }); }
+
   try {
+    const values: any[] = [];
+    let where = '';
+    if (page.cursor) { values.push(page.cursor.at, page.cursor.id); where = 'WHERE (created_at,exam_id) < ($1::timestamptz,$2)'; }
+    let limit = '';
+    if (page.enabled) { values.push(page.limit + 1); limit = 'LIMIT $' + values.length; }
     const res = await pool.query(
-      `SELECT 
-         e.exam_id,
-         e.title_vi,
-         e.description_vi,
-         e.grade_level,
-         e.status,
-         e.active_version_id,
-         e.created_at,
-         v.version_number,
-         v.reward_config,
-         COUNT(DISTINCT i.item_id) AS total_items,
-         COUNT(DISTINCT d.dispatch_id) AS total_dispatches,
-         COUNT(DISTINCT a.assignment_id) AS total_assigned_students,
-         COUNT(CASE WHEN a.status = 'completed' THEN 1 END) AS total_completed_students
-       FROM game_exams e
+      `WITH page_exams AS (SELECT * FROM game_exams ${where} ORDER BY created_at DESC,exam_id DESC ${limit}), item_counts AS (
+         SELECT exam_version_id, COUNT(*) AS total_items FROM game_exam_items WHERE exam_version_id IN (SELECT active_version_id FROM page_exams) GROUP BY exam_version_id
+       ), dispatch_counts AS (
+         SELECT exam_version_id, COUNT(*) AS total_dispatches FROM game_exam_dispatches WHERE exam_version_id IN (SELECT active_version_id FROM page_exams) GROUP BY exam_version_id
+       ), assignment_counts AS (
+         SELECT d.exam_version_id, COUNT(*) AS total_assigned_students,
+           COUNT(*) FILTER (WHERE a.status = 'completed') AS total_completed_students
+         FROM game_exam_dispatches d JOIN game_exam_assignments a ON a.dispatch_id = d.dispatch_id
+         WHERE d.exam_version_id IN (SELECT active_version_id FROM page_exams) GROUP BY d.exam_version_id
+       )
+       SELECT e.exam_id, e.title_vi, e.description_vi, e.grade_level, e.status,
+         e.active_version_id, e.created_at, e.created_at::text AS "__cursorAt", v.version_number, v.reward_config,
+         COALESCE(i.total_items, 0)::text AS total_items,
+         COALESCE(d.total_dispatches, 0)::text AS total_dispatches,
+         COALESCE(a.total_assigned_students, 0)::text AS total_assigned_students,
+         COALESCE(a.total_completed_students, 0)::text AS total_completed_students
+       FROM page_exams e
        LEFT JOIN game_exam_versions v ON e.active_version_id = v.exam_version_id
-       LEFT JOIN game_exam_items i ON v.exam_version_id = i.exam_version_id
-       LEFT JOIN game_exam_dispatches d ON v.exam_version_id = d.exam_version_id
-       LEFT JOIN game_exam_assignments a ON d.dispatch_id = a.dispatch_id
-       GROUP BY e.exam_id, e.title_vi, e.description_vi, e.grade_level, e.status, e.active_version_id, e.created_at, v.version_number, v.reward_config
-       ORDER BY e.created_at DESC;`
+       LEFT JOIN item_counts i ON v.exam_version_id = i.exam_version_id
+       LEFT JOIN dispatch_counts d ON v.exam_version_id = d.exam_version_id
+       LEFT JOIN assignment_counts a ON v.exam_version_id = a.exam_version_id
+       ORDER BY e.created_at DESC, e.exam_id DESC;`, values
     );
 
-    return NextResponse.json({ exams: res.rows });
+    const result = pageResult(res.rows, page, row => ({ at: row.__cursorAt, id: row.exam_id }));
+    return NextResponse.json({ exams: result.rows, pagination: result.pagination });
   } catch (error) {
     console.error('Error fetching exams:', error);
     return NextResponse.json({ error: 'Failed to fetch exams' }, { status: 500 });

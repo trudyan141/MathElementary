@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { AdminQueryError, useAdminQuery, useAdminMutation } from '@/src/lib/admin-query';
 
 interface DashboardStats {
   kpis: {
@@ -23,26 +24,13 @@ interface DashboardStats {
 }
 
 export default function AdminDashboardPage() {
-  const [data, setData] = useState<DashboardStats | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch('/api/admin/dashboard')
-      .then(res => res.json())
-      .then(resData => {
-        setData(resData);
-      })
-      .catch(err => {
-        console.error('Failed to load dashboard:', err);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, []);
+  const query = useAdminQuery<DashboardStats>('/api/admin/dashboard');
+  const data = query.data;
+  const loading = query.isPending;
 
   const kpis = data?.kpis || {
-    totalGames: 10,
-    publishedGames: 10,
+    totalGames: 0,
+    publishedGames: 0,
     totalJobs: 0,
     totalExams: 0,
     totalChildren: 0,
@@ -53,6 +41,7 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
+      <AdminQueryError query={query} />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-amber-200 pb-4">
         <div>

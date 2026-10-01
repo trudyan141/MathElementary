@@ -39,40 +39,28 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    // 1. Thống kê KPI Game Blueprints
-    const gamesRes = await pool.query(`
-      SELECT 
-        COUNT(*) AS total_games,
-        COUNT(CASE WHEN lifecycle_status = 'published' THEN 1 END) AS published_games
-      FROM game_blueprints;
-    `);
-
-    // 2. Thống kê Ingestion Jobs
-    const jobsRes = await pool.query(`SELECT COUNT(*) AS total_jobs FROM admin_ingestion_jobs;`);
-
-    // 3. Thống kê Exams & Assignments
-    const examsRes = await pool.query(`SELECT COUNT(*) AS total_exams FROM game_exams;`);
-    const assignRes = await pool.query(`SELECT COUNT(*) AS total_dispatches FROM game_exam_assignments;`);
-
-    // 4. Thống kê Học viên
-    const childrenRes = await pool.query(`SELECT COUNT(*) AS total_children FROM game_child_profiles;`);
-
-    // 5. Nhật ký kiểm toán gần nhất
-    const logsRes = await pool.query(`
-      SELECT log_id, user_id, action, target_type, target_id, details, created_at
-      FROM admin_audit_logs
-      ORDER BY created_at DESC
-      LIMIT 10;
-    `);
+    // Two bounded database round trips; preserve the existing KPI response contract.
+    const [totals, logsRes] = await Promise.all([
+      pool.query(`SELECT
+        (SELECT COUNT(*) FROM game_blueprints) AS total_games,
+        (SELECT COUNT(*) FROM game_blueprints WHERE lifecycle_status = 'published') AS published_games,
+        (SELECT COUNT(*) FROM admin_ingestion_jobs) AS total_jobs,
+        (SELECT COUNT(*) FROM game_exams) AS total_exams,
+        (SELECT COUNT(*) FROM game_exam_assignments) AS total_dispatches,
+        (SELECT COUNT(*) FROM game_child_profiles) AS total_children`),
+      pool.query(`SELECT log_id, user_id, action, target_type, target_id, details, created_at
+        FROM admin_audit_logs ORDER BY created_at DESC, log_id DESC LIMIT 10`),
+    ]);
+    const counts = totals.rows[0];
 
     return NextResponse.json({
       kpis: {
-        totalGames: Number(gamesRes.rows[0]?.total_games || 0),
-        publishedGames: Number(gamesRes.rows[0]?.published_games || 0),
-        totalJobs: Number(jobsRes.rows[0]?.total_jobs || 0),
-        totalExams: Number(examsRes.rows[0]?.total_exams || 0),
-        totalChildren: Number(childrenRes.rows[0]?.total_children || 0),
-        totalDispatches: Number(assignRes.rows[0]?.total_dispatches || 0)
+        totalGames: Number(counts?.total_games || 0),
+        publishedGames: Number(counts?.published_games || 0),
+        totalJobs: Number(counts?.total_jobs || 0),
+        totalExams: Number(counts?.total_exams || 0),
+        totalChildren: Number(counts?.total_children || 0),
+        totalDispatches: Number(counts?.total_dispatches || 0)
       },
       recentLogs: logsRes.rows
     });

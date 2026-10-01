@@ -2,7 +2,7 @@
 
 ## Current delivery target: complete Grade 1
 
-**Founder 01/10/2026:** Phase1 DONE (map/closet fixed), baseline 266df0a; Phase2 source-grounded plan/inventory draft, next 2.1 artifact/contracts/mockups review. Phase1 không còn pending prerequisite; Phase2 implementation chưa bắt đầu.
+**Founder 01/10/2026:** Phase1 DONE (map/closet fixed), acceptance baseline 266df0a. Source audit mới tại 977a0a3 đã có Admin/API/Exam scenes; không còn đúng khi nói Phase2 chưa bắt đầu. Xem [Phase2 handoff](phase-02-admin-platform/README.md) và evidence từng gate để xác nhận nghiệm thu. [Performance plan](phase-02-admin-platform/performance-optimization-plan.md) đã được Founder duyệt và triển khai các gói có regression evidence; xem [báo cáo](phase-02-admin-platform/performance-implementation-report.md), còn manual QA; không mở lại Phase1 acceptance.
 
 The active roadmap is Phases 0–3: deliver the Phase 1 player client, the Phase 2 Admin platform for managing Grade 1 games, then the complete playable Grade 1 curriculum in Phase 3. Phase 4 (Grades 2–5) remains in the Master Plan as future scope, but is deferred; do not create its mockups, assets, or implementation package yet.
 

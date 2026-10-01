@@ -20,6 +20,7 @@ const KEYS = [
 ];
 
 export class RemediationQuestScene extends Phaser.Scene {
+  private inboxEntry = 0;
   private heroId = '';
   private reduced = false;
   private page = 0;
@@ -35,6 +36,8 @@ export class RemediationQuestScene extends Phaser.Scene {
   }
 
   init() {
+    this.inboxEntry++;
+    this.inboxExams = gameApi.getCachedInboxExams();
     this.heroId = gameApi.getChosenAvatarId();
     this.reduced = prefersReducedMotion();
     this.page = 0;
@@ -62,8 +65,9 @@ export class RemediationQuestScene extends Phaser.Scene {
     this.draw();
 
     // Tải đề thi từ Hòm Thư
-    void gameApi.fetchInboxExams().then(exams => {
-      if (this.sys.isActive() && !this.busy) {
+    const entry = this.inboxEntry, childId = gameApi.getProfile().childId;
+    const applyInbox = (exams: any[]) => {
+      if (this.sys.isActive() && entry === this.inboxEntry && gameApi.getProfile().childId === childId && !this.busy) {
         this.inboxExams = exams;
         if (this.inboxExams.length > 0) {
           this.activeTab = 'exams';
@@ -72,10 +76,11 @@ export class RemediationQuestScene extends Phaser.Scene {
         }
         this.redraw();
       }
-    });
+    };
+    void gameApi.fetchInboxExams(applyInbox).then(applyInbox);
 
     void gameApi.waitForHistory().then(() => {
-      if (this.sys.isActive() && !this.busy) {
+      if (this.sys.isActive() && entry === this.inboxEntry && gameApi.getProfile().childId === childId && !this.busy) {
         this.quests = journalSnapshot(gameApi.getHistory()).retry;
         this.page = 0;
         this.redraw();

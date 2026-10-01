@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { AdminQueryError, useAdminQuery, useAdminMutation, useAdminPaged, AdminPagination } from '@/src/lib/admin-query';
 
 interface IngestionJob {
   job_id: string;
@@ -20,32 +21,17 @@ interface IngestionJob {
 }
 
 export default function DocumentsListPage() {
-  const [jobs, setJobs] = useState<IngestionJob[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchJobs();
-  }, []);
+  const query = useAdminPaged<{ jobs: IngestionJob[] }>('/api/admin/documents');
+  const jobs = query.data?.jobs || [];
+  const loading = query.isPending;
+  const error = query.isError ? 'Không thể nạp danh sách tài liệu.' : null;
+  const write = useAdminMutation();
 
-  async function fetchJobs() {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/admin/documents');
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      setJobs(data.jobs || []);
-    } catch (err: unknown) {
-      console.error(err);
-      setError('Không thể nạp danh sách tài liệu.');
-    } finally {
-      setLoading(false);
-    }
-  }
 
   return (
     <div className="space-y-6">
+      <AdminQueryError query={query} />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-amber-200 pb-4">
         <div>
@@ -175,6 +161,7 @@ export default function DocumentsListPage() {
           </table>
         </div>
       )}
+      <AdminPagination query={query} />
     </div>
   );
 }

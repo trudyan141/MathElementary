@@ -76,3 +76,14 @@ console.log('PASS: purchase/ownership, explicit ON/OFF and retry, independent sl
  assert.equal(gameApi.getProfile().totalAcorns,original.totalAcorns);
  console.log('PASS: ordered offline ON/OFF sync, lost-response OFF retry remains removed, back slot and balance survive reconciliation.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+// Rotation retains all non-actor UI and one actor hitbox/listener.
+for(const heroId of ['chibi_bo_superman','chibi_miu_cat','chibi_dino']){
+ gameApi.updateProfile({...original,chosenAvatarId:heroId,inventory:CLOSET_ITEMS.map(i=>i.id),equippedItems:['hat_straw_01','wings_angel_01']});
+ const f=fixture(ClosetScene,{}, {}, true),actor=f.scene.actor,bg=f.objects.find(o=>o.key==='closet_attic'),n=f.objects.length,profile=JSON.stringify(gameApi.getProfile());
+ for(let i=0;i<20;i++)f.scene.turn(1);
+ assert.equal(f.scene.actor,actor);assert.equal(bg.active,true);assert.equal(f.objects.filter(o=>o.key==='closet_attic').length,1);
+ assert.equal(f.objects.length-n,80,'Only pedestal, hero and two wearables recreated per turn');
+ assert.equal(actor.list.length,4);assert.equal(Object.keys(actor.handlers).length,1);assert.equal(JSON.stringify(gameApi.getProfile()),profile);
+}
+console.log('PASS: 20 closet rotations retain UI/hitbox, bound actor objects and preserve all three identities/equipment/wallets (80 allocations; measured two-owned baseline: 700).');

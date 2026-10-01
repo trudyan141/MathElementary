@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { SessionRecoveryScene } from './scenes/SessionRecoveryScene';
 import { registerOfflineCache } from './services/offline';
+import { installPerformanceProbe } from './services/performanceProbe';
 import { ConnectionStatusScene } from './scenes/ConnectionStatusScene';
 import { PauseControlsScene } from './scenes/PauseControlsScene';
 import { FamilySettingsScene } from './scenes/FamilySettingsScene';
@@ -87,6 +88,7 @@ export function setupResponsiveScale(game: Phaser.Game) {
 export function launchGame() {
   void registerOfflineCache();
   const game = new Phaser.Game(gameConfig);
+  installPerformanceProbe(game);
   setupResponsiveScale(game);
   return game;
 }

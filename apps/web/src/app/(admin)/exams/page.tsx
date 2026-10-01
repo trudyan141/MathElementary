@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { AdminQueryError, useAdminQuery, useAdminMutation, useAdminPaged, AdminPagination } from '@/src/lib/admin-query';
 
 interface ExamItem {
   exam_id: string;
@@ -26,9 +27,6 @@ interface ExamItem {
 }
 
 export default function ExamsListPage() {
-  const [exams, setExams] = useState<ExamItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   // Dispatch modal state
   const [dispatchModalExam, setDispatchModalExam] = useState<ExamItem | null>(null);
@@ -37,25 +35,12 @@ export default function ExamsListPage() {
   const [dispatching, setDispatching] = useState(false);
   const [dispatchSuccessMessage, setDispatchSuccessMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchExams();
-  }, []);
+  const query = useAdminPaged<{ exams: ExamItem[] }>('/api/admin/exams');
+  const exams = query.data?.exams || [];
+  const loading = query.isPending;
+  const error = query.isError ? 'Không thể nạp danh sách đề thi.' : null;
+  const write = useAdminMutation();
 
-  async function fetchExams() {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/admin/exams');
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      setExams(data.exams || []);
-    } catch (err: unknown) {
-      console.error(err);
-      setError('Không thể nạp danh sách đề thi.');
-    } finally {
-      setLoading(false);
-    }
-  }
 
   async function handleDispatch(e: React.FormEvent) {
     e.preventDefault();
@@ -69,14 +54,14 @@ export default function ExamsListPage() {
         ? selectedChildIdsText.split(',').map(s => s.trim()).filter(Boolean)
         : [];
 
-      const res = await fetch(`/api/admin/exams/${dispatchModalExam.exam_id}/dispatch`, {
+      const res = await write.mutateAsync({ url: `/api/admin/exams/${dispatchModalExam.exam_id}/dispatch`, init: {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           audienceType,
           selectedChildIds: selectedIds
         })
-      });
+      } });
 
       if (!res.ok) {
         const data = await res.json();
@@ -87,7 +72,6 @@ export default function ExamsListPage() {
       setDispatchSuccessMessage(
         `✓ Đã phát đề thi thành công tới ${result.assignedStudentsCount} hòm thư học sinh!`
       );
-      await fetchExams();
     } catch (err: unknown) {
       alert('Lỗi phát đề: ' + (err instanceof Error ? err.message : String(err)));
     } finally {
@@ -97,6 +81,7 @@ export default function ExamsListPage() {
 
   return (
     <div className="space-y-6">
+      <AdminQueryError query={query} />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-amber-200 pb-4">
         <div>
@@ -331,6 +316,7 @@ export default function ExamsListPage() {
           </div>
         </div>
       )}
+      <AdminPagination query={query} />
     </div>
   );
 }

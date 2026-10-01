@@ -260,3 +260,14 @@ Vercel sẽ tự động bắt sự kiện và cập nhật cả 2 trang web tro
 > ⚠️ **BẮT BUỘC ĐỐI VỚI MỌI DEVELOPER VÀ AI AGENT:**
 > Bất kỳ khi nào phát triển tính năng mới có thêm cấu hình ENV mới, hoặc khi có thay đổi/xóa/sửa bất kỳ biến môi trường nào, **BẮT BUỘC PHẢI ĐỒNG BỘ VÀ CẬP NHẬT TRỰC TIẾP VÀO FILE NÀY (`SETUP_AND_DEPLOYMENT.md`), FILE `.env.example` VÀ `README.md`** ngay trong lượt thao tác đó.
 > Mỗi biến mới phải ghi chú rõ: Ý nghĩa, cách lấy key (bấm nút nào trên giao diện dịch vụ), mẫu giá trị cho Local và mẫu giá trị cho Vercel.
+
+## Cập nhật build/performance — 01/10/2026
+
+- `pnpm install` lấy TanStack Query v5 (Admin runtime), Sharp0.33.5 (build game), PGlite0.3.14 (tests in-memory). Native Sharp cần Node≥18.17 hoặc Node20+. Không cần DB thật để chạy `pnpm check:performance`.
+- `pnpm build:game` xuất lossless derivatives hash URL, pixel/alpha/dimension verification, `performance-assets.json`, ICO16/32/48, PNG180/192/512 và manifest. Không sửa PNG canonical. Encode cache ở `apps/game/node_modules/.cache/lossless-assets-v1`; xóa cache chỉ khiến build encode lại.
+- Originals vẫn được copy vào dist để giữ backward compatibility; disk artifact lớn hơn, runtime chỉ yêu cầu derivative được chọn. Không dùng tổng dist size làm bytes cold load.
+- `apps/game/vercel.json` immutable chỉ hashed media/JS; shell/SW/manifest/favicon revalidate. SW giữ engine/art giữa app updates, migrate art đã dùng khi hash đổi, không cache API/private responses. Không thêm skipWaiting; tab cũ giữ worker cũ đến lifecycle activation chuẩn.
+- Kiểm tra bằng `pnpm typecheck`, `pnpm build:game`, `pnpm build:web`, `pnpm check:phase1`, `pnpm check:performance`. Offline tests cần build game trước. Game preview production: `pnpm --filter @math-for-kids/game preview`; Founder tự mở browser theo quy tắc dự án.
+- Thêm `?perf=1` để bật local diagnostics; console `window.mathKidsPerformance.snapshot()` trả median/p95 interval600frames, texture byte estimate và root objects/active scene. Không đo GPU RAM, không gửi telemetry, không chứa dữ liệu hồ sơ; reload bỏ perf param sẽ tắt.
+- Icons tái sử dụng canonical Nene; social title/description/theme đồng bộ. Canonical/absolute OG URL và thumbnail social hoàn chỉnh cần domain/art được Founder xác nhận, chưa khai domain giả. Backend/Admin metadata noindex/nofollow.
+- [Báo cáo kết quả và manual QA](docs/phases/phase-02-admin-platform/performance-implementation-report.md). Chưa push/deploy/migrate DB trong task này.

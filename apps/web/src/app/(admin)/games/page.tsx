@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { AdminQueryError, useAdminQuery, useAdminMutation, useAdminPaged, AdminPagination } from '@/src/lib/admin-query';
 
 interface GameItem {
   blueprintId: string;
@@ -31,48 +32,28 @@ const REGIONS = [
 ];
 
 export default function GameBankPage() {
-  const [games, setGames] = useState<GameItem[]>([]);
-  const [loading, setLoading] = useState(true);
   const [selectedRegion, setSelectedRegion] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('');
   const [actionMessage, setActionMessage] = useState<string | null>(null);
 
-  const fetchGames = () => {
-    setLoading(true);
-    let url = '/api/admin/games?';
-    if (selectedRegion) url += `regionId=${selectedRegion}&`;
-    if (selectedStatus) url += `status=${selectedStatus}&`;
-
-    fetch(url)
-      .then(res => res.json())
-      .then(data => {
-        if (data.games) setGames(data.games);
-        setLoading(false);
-      })
-      .catch(err => {
-        console.error('Fetch games error:', err);
-        setLoading(false);
-      });
-  };
-
-  useEffect(() => {
-    fetchGames();
-  }, [selectedRegion, selectedStatus]);
+  const query = useAdminPaged<{ games: GameItem[] }>(`/api/admin/games?summary=1&regionId=${encodeURIComponent(selectedRegion)}&status=${encodeURIComponent(selectedStatus)}`);
+  const games = query.data?.games || [];
+  const loading = query.isPending;
+  const write = useAdminMutation();
 
   const toggleVisibility = async (blueprintId: string, currentStatus: string) => {
     const newStatus = currentStatus === 'published' ? 'hidden' : 'published';
     setActionMessage(`Đang chuyển trạng thái sang "${newStatus === 'published' ? 'Xuất bản' : 'Tạm ẩn'}"...`);
 
     try {
-      const res = await fetch(`/api/admin/games/${blueprintId}/visibility`, {
+      const res = await write.mutateAsync({ url: `/api/admin/games/${blueprintId}/visibility`, init: {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
-      });
+      } });
       const data = await res.json();
       if (res.ok) {
         setActionMessage(`Đã cập nhật: ${blueprintId} hiện là [${newStatus.toUpperCase()}]`);
-        fetchGames();
       } else {
         setActionMessage(`Lỗi: ${data.error}`);
       }
@@ -87,11 +68,10 @@ export default function GameBankPage() {
     if (!confirm(`Bạn có chắc chắn muốn xóa bài học "${nameVi}"? Thao tác này sẽ xóa mềm và ẩn khỏi Level Path.`)) return;
 
     try {
-      const res = await fetch(`/api/admin/games/${blueprintId}`, { method: 'DELETE' });
+      const res = await write.mutateAsync({ url: `/api/admin/games/${blueprintId}`, init: { method: 'DELETE' } });
       const data = await res.json();
       if (res.ok) {
         setActionMessage(`Đã xóa bài học: ${nameVi}`);
-        fetchGames();
       } else {
         setActionMessage(`Lỗi: ${data.error}`);
       }
@@ -104,6 +84,7 @@ export default function GameBankPage() {
 
   return (
     <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+      <AdminQueryError query={query} />
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
@@ -283,6 +264,7 @@ export default function GameBankPage() {
           </tbody>
         </table>
       </div>
+      <AdminPagination query={query} />
     </div>
   );
 }

@@ -14,6 +14,7 @@ class Object2D {
  setInteractive(){this.interactive=true;return this;}disableInteractive(){this.interactive=false;return this;}
  setWordWrapWidth(v){this.wrapWidth=v;return this;}setData(k,v){this.data??={};this.data[k]=v;return this;}getData(k){return this.data?.[k];}setVisible(v){this.visible=v;return this;}setAlpha(v){this.alpha=v;return this;}setDepth(){return this;}setText(){return this;}setFlipX(){return this;}
  on(event,fn){this.handlers[event]=fn;return this;}add(items){(Array.isArray(items)?items:[items]).forEach(i=>{i.parent=this;this.list.push(i);});return this;}
+ removeAll(destroy=false){const old=this.list;this.list=[];if(destroy)old.forEach(item=>item.destroy());return this;}
  addAt(item,index){item.parent=this;this.list.splice(index,0,item);return this;}
  destroy(){this.active=false;if(this.parent)this.parent.list=this.parent.list.filter(i=>i!==this);}
  setPosition(x,y){this.x=x;this.y=y;return this;}setX(x){this.x=x;return this;}setY(y){this.y=y;return this;}setTexture(key,frame){this.key=key;this.frame=frame;return this;}setAngle(v){this.angle=v;return this;}setStroke(){return this;}setShadow(){return this;}
@@ -24,7 +25,7 @@ const textureStore=new Map();
 const textures={exists:()=>true,get(key){if(!textureStore.has(key))textureStore.set(key,{frames:{},has(n){return n in this.frames;},add(n,_source,x,y,width,height){this.frames[n]={x,y,width,height};}});return textureStore.get(key);}};
 const phaser={Math:{Between:(a,b)=>Math.round((a+b)/2)},Scene:class {},Scenes:{Events:{SHUTDOWN:'shutdown'}}};
 function load(file){if(cache.has(file))return cache.get(file);if(file.endsWith('.json'))return JSON.parse(fs.readFileSync(file,'utf8'));
- const source=ts.transpileModule(fs.readFileSync(file,'utf8').replaceAll('import.meta.env.DEV','false'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
+ const source=ts.transpileModule(fs.readFileSync(file,'utf8').replaceAll('import.meta.env', '({ DEV: false, PROD: false, VITE_API_BASE_URL: "" })'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
  const module={exports:{}};const req=(id)=>{if(id==='phaser')return phaser;if(id.endsWith('/services/audio'))return {soundService:soundStub};const dest=path.resolve(path.dirname(file),id);return load(dest.endsWith('.json')?dest:dest+'.ts');};
  vm.runInNewContext(source,{module,exports:module.exports,require:req,window:windowStub,navigator:navigatorStub,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},fetch:(...args)=>fetchHandler(...args),AbortController,URL,URLSearchParams,crypto:{randomUUID:()=>`test-run-${++uuid}`,getRandomValues:array=>{array[0]=++practiceSeed;return array;}},Date,console},{filename:file});cache.set(file,module.exports);return module.exports;}
 const model=load(path.join(root,'apps/game/src/models/tapCount.ts'));

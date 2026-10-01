@@ -14,6 +14,7 @@
   "dependencies": {
     "@math-for-kids/shared-types": "workspace:*",
     "@next/env": "14.2.13",
+    "@tanstack/react-query": "5",
     "better-auth": "^1.7.6",
     "next": "14.2.13",
     "pg": "^8.23.0",
@@ -22,6 +23,7 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.3.14",
     "@types/node": "^20.14.0",
     "@types/pg": "^8.23.1",
     "@types/react": "^18.3.3",

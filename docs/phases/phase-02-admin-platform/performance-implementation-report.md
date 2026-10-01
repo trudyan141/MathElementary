@@ -1,0 +1,71 @@
+# Performance implementation — 01/10/2026
+
+Status: core implemented, headless regression PASS, awaiting Founder manual QA. Founder approved implementation after reviewing the source-based plan. Source baseline: `977a0a3`; Phase1 acceptance remains `266df0a`/Founder DONE. No commit/push/deploy/production DB migration performed by this task.
+
+## Kết quả có evidence
+
+| Hạng mục | Trước | Sau | Giới hạn |
+|---|---:|---:|---|
+| 147 PNG canonical → lossless derivatives |132,35 MiB|85,19 MiB (−35,6%)|Tổng theo canonical entries; emitted unique84,86MiB; không phải initial download|
+| Boot+landing17 ảnh |13,48 MiB|8,00 MiB (−40,7%)|Giữ kích thước, alpha và pixel nhìn thấy; còn network/decode/visual QA|
+| Game JS |1chunk2.005,72kB /460,74kB gzip|app≈321,79kB +Phaser1.684,92kB /≈463,52kB gzip tổng|Không giảm cold engine bytes; engine hash giữ nguyên qua các app rebuilds|
+| Dashboard SQL |6 query tuần tự|2 statement bounded parallel|Chưa đo Neon latency/EXPLAIN|
+| Sync400attempts |400INSERT tuần tự|1multi-row INSERT trong cùng transaction/owner lock|Fixtures PostgreSQL thật chạy in-memory; duplicates idempotent|
+| Import400history events |400IDB transactions|2bounded transactions (cap250)|Không biến cloud history thành pending outbox; giữ localStorage fallback|
+| Tủ đồ20lần xoay,2phụ kiện |700object allocations (fixture2owned)|80allocations (4actor children/lần)|Không phải FPS; UI/hitbox giữ lại; all-owned fixture cũng80|
+| Admin repeated same-owner GET |Fetch mỗi mount|Query dedup+TTL60s; curriculum5phút|Session focus/reconnect revalidate; mutation không auto retry|
+
+Artifact `apps/game/dist/performance-assets.json` ghi từng source/output/dimensions/bytes và pixel verification tại build. MiB=1.048.576bytes; Vite kB thập phân. Build encoder kiểm mọi pixel có alpha>0 và toàn alpha; RGB dưới alpha0 có thể khác nhưng không thay hiển thị. Không resample/trim gameplay sprites hoặc đổi canonical IDs/frames/rig. Originals còn trong public/dist cho backward compatibility, vì vậy tổng dist disk không giảm tương ứng network.
+
+## Thay đổi và ràng buộc bảo toàn chức năng
+
+**Ảnh/build/offline:** build-only derivatives chọn WebP lossless khi nhỏ hơn, otherwise PNG; content hash URL cho ảnh/font/CSS. Phaser4.2.1 CANVAS giữ nguyên. SW cache riêng app shell và persistent blobs; precache boot/landing/font/current JS để giữ offline entry. Shell giữ revision map, migrate art đã từng cache khi format/hash đổi. Fetch thất bại lúc migration làm install thất bại, worker/cache cũ còn nguyên. Activation tiêu chuẩn, không skipWaiting; prune obsolete blobs khi worker cũ hết client. Runtime cache-write quota error không làm mất network response. Private API/POST không đi qua SW cache. Hàm warm forest vẫn chưa bật tự động; không tải toàn kho112MiB khi vào map.
+
+**Admin:** QueryClient chỉ trong Admin layout, scope keys theo user+URL/filter/cursor; session xác thực thật, không fallback giả Admin. 401/403 purge private cache; late old-user errors không hủy session của user mới. GET có AbortSignal, credentials include và no-store. Server-confirmed writes invalidation games/exams/curriculum/documents/dashboard đúng group; finalize refresh game/curriculum. Editor OCR initialize một lần/job, background refresh không đè unsaved form; late mutation response của job khác không ghi vào form hiện tại. Error UI có retry. Existing submit/upload/preview iframe event bridge còn nguyên.
+
+**Pagination/SQL:** Admin UI page25/cap100; cursor giữ microsecond precision và ID tiebreaker. Games summary opt-in bỏ gameplay/validation nặng, full/detail behavior vẫn có; versionId/name camelCase được normalize cho form tạo đề. Families page theo parent trước lấy children, không tách bé cùng nhà; search server across dataset có debounce250ms. Wallet đọc nickname/totalAcorns/totalStars với legacy fallback, giữ canonical zero. Exams preaggregate items/dispatches/assignments trước JOIN, fixture3items/2students/1completed trả đúng1completed. Auth/origin checks và route mutation semantics giữ nguyên. SQL parameterized; chưa thêm speculative indexes.
+
+**Game state:** Inbox bounded memory cache8entries/TTL30s theo parent+child+generation, dedup in-flight, stale snapshot+notify refresh. Switch child/owner, delete/create/adopt/guest reset cache; late response không repopulate scope mới. HTTP error không cache thành empty success; expiry clear snapshot và notify active scene. Completion chỉ invalidate sau server success. Roster pending-aware merge/history/reward/cosmetics logic giữ nguyên. IDB import batch250, server attempts batch400 giữ transaction/owner lock/conflict idempotency, reward mutations không cache/debounce.
+
+**Tủ đồ:** Chỉ rotation giữ actor container và toàn UI tĩnh; dựng lại pedestal/hero/equipped gear với đúng function cosmeticPlacement/layer/order/450px height. Selected/ON-OFF/purchase/undo/resize vẫn dùng redraw cũ để giữ hành vi đã nghiệm thu. Fit files, giá, slot exclusivity, Miu headgear variant, hitboxes và close safeX/safeY không đổi. Không evict textures hoặc pooling đại trà.
+
+**Icons/metadata:** Build tạo ICO16/32/48, favicon32, apple180 và PWA192/512 từ canonical Nene. Maskable content nằm trong safe circle80% diameter; manifest sizes/type khớp actual PNG, không khai PNG type cho WebP. Theme/OGtitle/description/locale đồng bộ identity; Admin/backend noindex/nofollow. Chưa khai canonical/domain/OGimage giả; icon clarity/social thumbnail còn Founder visual review.
+
+## Kiểm tra đã chạy
+
+- `pnpm typecheck`: PASS Game và Web.
+- `pnpm build:game`: PASS; visible-pixel/alpha/dimension verification147images, generated SW syntax validation. Vendor warning>500kB vẫn tồn tại; không che warning.
+- `pnpm build:web`: PASS production compile, type validation và page generation.
+- `pnpm check:phase1`: PASS20checks, bao gồm seed/10templates, answer proofs, retry, ledger, imports, profile races, cosmetics ON/OFF/lost-response,48closetfits, pause/settings/session recovery/offline. Harness import.meta.env mapping được sửa để suite chạy source hiện tại; không thay runtime để né test.
+- `pnpm check:performance`: PASS cache TTL/SWR/dedup/invalidation/owner race và real GameApi expiry, actual TanStack Query transport, real SQL routes trên PGlite,123games/31jobs/32exams/12families×3children, microsecond ties, canonical zero, payload omission,400attempts/retry duplicates, IDB transactions/abort fallback. Không kết nối Neon.
+- `node scripts/check-offline-cache.cjs`: PASS private API exclusion, boot/font/offline fallback, unchanged-engine reuse, legacy+changed-hash coverage migration, failed-install preserves old coverage, warm retry and obsolete blob cleanup.
+- Generated icon ICO header/PNG dimensions/manifest and game asset report được kiểm tra từ production artifacts.
+- `git diff --check`: PASS. No PNG canonical/closetFit/catalog/reward price modifications.
+
+Build/test bằng shell/headless, không mở Chrome hoặc browser automation. Các checks chứng minh contract trong fixture, không bảo đảm tuyệt đối mọi tình huống thiết bị/production.
+
+## Founder manual QA trước release
+
+Dùng production preview game, không chỉ Vite dev (SW/build derivatives chỉ ở production). Founder tự mở trên desktop và ít nhất một mobile/tablet; giữ cùng mạng/device để so sánh cold/warm.
+
+1. Loading→landing→login/guest→chọn3heroes→overview6islands→forest path: không thiếu art, đúng hero, scroll/node/close hoạt động, portrait guide/font tiếng Việt đúng.
+2. Tủ đồ mỗi hero4góc: thử/undo, mua một lần, ON/OFF, head/back cùng mặc, Miu headgear, đổi item khi xoay/swipe, resize, exit/re-enter; số dư không bị trừ lặp và tiến trình nguyên vẹn.
+3. Chơi campaign/practice/retry→summary/journal/inbox;20vòng map→closet→journal→game→map và pause/settings overlays. Theo dõi `?perf=1`, console `window.mathKidsPerformance.snapshot()`; báo median/p95 intervals, texture estimate/root objects, không gọi estimate là device RAM/VRAM. Mode local-only/default off, không chứa hồ sơ hoặc telemetry.
+4. Đổi bé/owner trong lúc request; offline→online, đóng mở app, replay/lost-response retry; đúng lịch sử/inbox/wallet từng bé.
+5. Lần đầu online→reload offline; update app-only giữ engine/art; update một ảnh đã từng mở rồi offline vẫn đủ ảnh. SW có thể chờ tab cũ đóng theo lifecycle, không forceactivate.
+6. Admin login/logout/change account; navigate back same list/filter không duplicate read, query session revalidate khi focus; không hiển thị dữ liệu owner cũ. Games101+, filter+pagination/previous/next; users search ở trang cuối vẫn thấy đúng family3children.
+7. Create/hide/delete game, upload/review OCR, finalize/purge, create exam chọn game nhiều trang và publish/dispatch; list counts refresh, OCR edit chưa save không bị refresh đè. Preview iframe/EventBridge vẫn hoạt động.
+8. Nene favicon16/32 và PWA/mobile home icon nhìn rõ; khi có domain/social art được duyệt mới kiểm link share/canonical/OG thumbnail thật.
+
+Manual steps chưa chạy trong task này. Chưa xác minh Google/Neon/OCR worker/R2/TTS integration hoặc production CDN headers/device FPS. Chưa push/deploy.
+
+## Gói giữ ở gate profiling/contract, chưa triển khai
+
+- WorldMap view-pack lazy loading: hiện tạo cả overview và path, cần chuyển lifecycle/view consumers và manual scroll/return QA; boot+landing8MiB vẫn chưa đạt<4MB target.
+- WOFF2/subsetting/font weight changes: cần đủ tiếng Việt/dấu tổ hợp/font metrics; current hashed TTF vẫn giữ và offline như cũ.
+- Resize/trim sprites, lossy backgrounds, texture eviction/atlas/effect pooling, retained UI toàn journal/inbox: cần device/frame/working-set evidence; không tự đổi approved rigs/rendering.
+- Delta history/roster remote-read dedup: cần contract/durable merge review và production datasets; existing roster merge/sync policy giữ nguyên.
+- SQL indexes: chờ EXPLAIN representative dataset có authorization, không chạy production DB từ task này.
+- Social OG composition/absolute URL/canonical: chờ domain/art review riêng; không chặn cache/SQL performance implementation.
+
+Đây là các gate có điều kiện trong plan, không đánh DONE hoặc cam kết giảm RAM/FPS/latency từ file-size numbers. Antigravity tiếp tục từ evidence hiện có, không viết lại gói đã PASS và không tự release trước Founder manual nghiệm thu.

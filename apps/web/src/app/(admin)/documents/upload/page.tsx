@@ -1,10 +1,12 @@
 'use client';
+import { useAdminMutation } from '@/src/lib/admin-query';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
 export default function DocumentUploadPage() {
+  const write = useAdminMutation();
   const router = useRouter();
 
   const [file, setFile] = useState<File | null>(null);
@@ -54,10 +56,10 @@ export default function DocumentUploadPage() {
       formData.append('docName', docName);
       formData.append('docSource', docSource);
 
-      const res = await fetch('/api/admin/documents/upload', {
+      const res = await write.mutateAsync({ url: '/api/admin/documents/upload', init: {
         method: 'POST',
         body: formData
-      });
+      } });
 
       if (!res.ok) {
         const data = await res.json();
@@ -78,14 +80,14 @@ export default function DocumentUploadPage() {
     setErrorMessage(null);
 
     try {
-      const res = await fetch('/api/admin/documents/upload', {
+      const res = await write.mutateAsync({ url: '/api/admin/documents/upload', init: {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           useFixture: true,
           filename: 'Đề Khảo Sát Toán Lớp 1 — Chuẩn SGK Kết Nối Tri Thức.pdf'
         })
-      });
+      } });
 
       if (!res.ok) {
         const data = await res.json();

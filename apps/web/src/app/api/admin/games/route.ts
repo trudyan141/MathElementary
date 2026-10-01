@@ -1,3 +1,4 @@
+import { readPage, pageResult, type Page } from '@/src/lib/admin-pagination';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSession, recordAdminAudit } from '../../../../lib/admin-auth';
 import { pool } from '../../../../lib/pool';
@@ -22,7 +23,12 @@ export async function GET(request: NextRequest) {
   const status = searchParams.get('status');
   const mechanic = searchParams.get('mechanic');
 
+  let page: Page;
+  try { page = readPage(request.nextUrl.searchParams); }
+  catch { return NextResponse.json({ error: 'Invalid pagination' }, { status: 400 }); }
+
   try {
+    const summary = searchParams.get('summary') === '1';
     let query = `
       SELECT 
         b.blueprint_id AS "blueprintId",
@@ -32,7 +38,7 @@ export async function GET(request: NextRequest) {
         b.lifecycle_status AS "status",
         b.source_type AS "sourceType",
         b.active_version_id AS "activeVersionId",
-        b.updated_at AS "updatedAt",
+        b.updated_at AS "updatedAt", b.updated_at::text AS "__cursorAt",
         v.version_number AS "versionNumber",
         v.name_vi AS "nameVi",
         v.cognitive_level AS "cognitiveLevel",
@@ -42,14 +48,14 @@ export async function GET(request: NextRequest) {
         v.topic_number AS "topicNumber",
         v.target_skill_id AS "targetSkillId",
         v.question_prompt_vi AS "questionPromptVi",
-        v.gameplay_payload AS "gameplayData",
-        v.deterministic_validation AS "deterministicValidation",
+        ${summary ? '' : 'v.gameplay_payload AS "gameplayData", v.deterministic_validation AS "deterministicValidation",'}
         p.order_index AS "pathOrder",
         p.is_boss AS "isBoss"
       FROM game_blueprints b
       LEFT JOIN game_region_catalogs r ON b.region_id = r.region_id
       LEFT JOIN game_blueprint_versions v ON b.active_version_id = v.version_id
-      LEFT JOIN game_level_placements p ON b.blueprint_id = p.blueprint_id
+      LEFT JOIN LATERAL (SELECT order_index, is_boss FROM game_level_placements
+        WHERE blueprint_id = b.blueprint_id ORDER BY order_index, placement_id LIMIT 1) p ON true
       WHERE 1=1
     `;
 
@@ -72,10 +78,17 @@ export async function GET(request: NextRequest) {
       values.push(mechanic);
     }
 
-    query += ` ORDER BY COALESCE(p.order_index, 999) ASC, b.updated_at DESC LIMIT 100`;
-
+    if (page.cursor) {
+      const start = values.length + 1;
+      query += ` AND (COALESCE(p.order_index,999) > $${start} OR (COALESCE(p.order_index,999) = $${start}
+        AND (b.updated_at,b.blueprint_id) < ($${start+1}::timestamptz,$${start+2})))`;
+      values.push(page.cursor.rank ?? 999, page.cursor.at, page.cursor.id);
+    }
+    query += ` ORDER BY COALESCE(p.order_index,999), b.updated_at DESC, b.blueprint_id DESC LIMIT $${values.length+1}`;
+    values.push(page.enabled ? page.limit + 1 : 100);
     const res = await pool.query(query, values);
-    return NextResponse.json({ games: res.rows });
+    const result = pageResult(res.rows, page, row => ({ at: row.__cursorAt, id: row.blueprintId, rank: row.pathOrder ?? 999 }));
+    return NextResponse.json({ games: result.rows, pagination: result.pagination });
   } catch (error) {
     console.error('[AdminGamesAPI] Error fetching games:', error);
     return NextResponse.json({ error: 'Failed to fetch games' }, { status: 500 });

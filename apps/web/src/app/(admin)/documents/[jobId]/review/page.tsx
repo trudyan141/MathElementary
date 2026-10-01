@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useAdminQuery, useAdminMutation } from '@/src/lib/admin-query';
 
 interface QuestionItem {
   question_id: string;
@@ -43,8 +44,8 @@ export default function DocumentReviewPage() {
   const [job, setJob] = useState<IngestionJob | null>(null);
   const [questions, setQuestions] = useState<QuestionItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+
+
 
   // Modal finalize 16D
   const [showFinalizeModal, setShowFinalizeModal] = useState(false);
@@ -60,36 +61,26 @@ export default function DocumentReviewPage() {
   const [editCognitive, setEditCognitive] = useState(1);
   const [savingItem, setSavingItem] = useState(false);
 
+  const query = useAdminQuery<{ job: IngestionJob; questions: QuestionItem[] }>(`/api/admin/documents/${jobId}`);
+  const loading = query.isPending || (Boolean(query.data) && job?.job_id !== jobId);
+  const error = query.isError ? 'Không thể nạp dữ liệu câu hỏi từ tác vụ.' : null;
+  const initializedJob = useRef<string>();
+  const currentJob = useRef(jobId); currentJob.current = jobId;
+  const write = useAdminMutation();
+  // Initialize once per job. Revalidation must not replace an unsaved review form.
   useEffect(() => {
-    if (!jobId) return;
-    loadJobData();
-  }, [jobId]);
-
-  async function loadJobData() {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch(`/api/admin/documents/${jobId}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      setJob(data.job);
-      const qList: QuestionItem[] = (data.questions || []).map((q: any) => ({
-        ...q,
-        bounding_box: typeof q.bounding_box === 'string' ? JSON.parse(q.bounding_box) : q.bounding_box,
-        extracted_payload: typeof q.extracted_payload === 'string' ? JSON.parse(q.extracted_payload) : q.extracted_payload,
-        validation_result: typeof q.validation_result === 'string' ? JSON.parse(q.validation_result) : q.validation_result,
-      }));
-      setQuestions(qList);
-      if (qList.length > 0) {
-        initEditState(qList[0]);
-      }
-    } catch (err: unknown) {
-      console.error(err);
-      setError('Không thể nạp dữ liệu câu hỏi từ tác vụ.');
-    } finally {
-      setLoading(false);
-    }
-  }
+    if (!query.data || initializedJob.current === jobId) return;
+    initializedJob.current = jobId;
+    setSavingItem(false); setFinalizing(false); setShowFinalizeModal(false); setFinalizeResult(null);
+    setJob(query.data.job);
+    const qList = (query.data.questions || []).map((q: any) => ({ ...q,
+      bounding_box: typeof q.bounding_box === 'string' ? JSON.parse(q.bounding_box) : q.bounding_box,
+      extracted_payload: typeof q.extracted_payload === 'string' ? JSON.parse(q.extracted_payload) : q.extracted_payload,
+      validation_result: typeof q.validation_result === 'string' ? JSON.parse(q.validation_result) : q.validation_result,
+    }));
+    setQuestions(qList); setCurrentIndex(0);
+    if (qList.length) initEditState(qList[0]);
+  }, [jobId, query.data]);
 
   function initEditState(item: QuestionItem) {
     setEditPrompt(item.extracted_payload?.nenePromptVi || item.raw_question_vi || '');
@@ -122,14 +113,15 @@ export default function DocumentReviewPage() {
         validationResult: currentQ.validation_result
       };
 
-      const res = await fetch(`/api/admin/documents/${jobId}/questions/${currentQ.question_id}`, {
+      const res = await write.mutateAsync({ url: `/api/admin/documents/${jobId}/questions/${currentQ.question_id}`, init: {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
-      });
+      } });
 
       if (!res.ok) throw new Error('Cập nhật trạng thái câu hỏi thất bại');
 
+      if (currentJob.current !== jobId) return;
       // Update state local
       const updatedList = [...questions];
       updatedList[currentIndex] = {
@@ -140,24 +132,25 @@ export default function DocumentReviewPage() {
         extracted_payload: payload.extractedPayload
       };
       setQuestions(updatedList);
+      query.setData(old => old ? { ...old, questions: updatedList } : old);
 
       // Tự động nhảy sang câu kế tiếp nếu còn câu pending
       if (currentIndex < questions.length - 1) {
         handleSelectQuestion(currentIndex + 1);
       }
     } catch (err: unknown) {
-      alert('Lỗi: ' + (err instanceof Error ? err.message : String(err)));
+      if (currentJob.current === jobId) alert('Lỗi: ' + (err instanceof Error ? err.message : String(err)));
     } finally {
-      setSavingItem(false);
+      if (currentJob.current === jobId) setSavingItem(false);
     }
   }
 
   async function handleFinalizeAndPurge() {
     setFinalizing(true);
     try {
-      const res = await fetch(`/api/admin/documents/${jobId}/finalize`, {
+      const res = await write.mutateAsync({ url: `/api/admin/documents/${jobId}/finalize`, init: {
         method: 'POST'
-      });
+      } });
 
       if (!res.ok) {
         const data = await res.json();
@@ -165,18 +158,21 @@ export default function DocumentReviewPage() {
       }
 
       const data = await res.json();
+      if (currentJob.current !== jobId) return;
       setFinalizeResult({
         success: true,
         createdCount: data.createdBlueprintsCount
       });
       // Refresh job state
       if (job) {
-        setJob({ ...job, status: 'finalized', cleanup_status: 'purged' });
+        const finalized = { ...job, status: 'finalized', cleanup_status: 'purged' };
+        setJob(finalized);
+        query.setData(old => old ? { ...old, job: finalized } : old);
       }
     } catch (err: unknown) {
-      alert('Lỗi: ' + (err instanceof Error ? err.message : String(err)));
+      if (currentJob.current === jobId) alert('Lỗi: ' + (err instanceof Error ? err.message : String(err)));
     } finally {
-      setFinalizing(false);
+      if (currentJob.current === jobId) setFinalizing(false);
     }
   }
 

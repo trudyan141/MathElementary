@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useAdminQuery } from '@/src/lib/admin-query';
 
 interface GameDetail {
   blueprint_id: string;
@@ -40,9 +41,10 @@ export default function GamePreviewSandboxPage() {
   const router = useRouter();
   const gameId = (params?.id as string) || '';
 
-  const [game, setGame] = useState<GameDetail | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const query = useAdminQuery<GameDetail>(`/api/admin/games/${gameId}`);
+  const game = query.data;
+  const loading = query.isPending;
+  const error = query.isError ? 'Không thể nạp thông tin game từ cơ sở dữ liệu.' : null;
 
   // Sandbox State
   const [selectedHero, setSelectedHero] = useState<string>('hero_boy_yellow');
@@ -61,27 +63,8 @@ export default function GamePreviewSandboxPage() {
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
-    if (!gameId) return;
-
-    async function loadGame() {
-      setLoading(true);
-      setError(null);
-      try {
-        const res = await fetch(`/api/admin/games/${gameId}`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        setGame(data);
-        appendLog('ADMIN', 'GAME_LOADED', { blueprintId: data.blueprint_id, version: data.version_number });
-      } catch (err: unknown) {
-        console.error(err);
-        setError('Không thể nạp thông tin game từ cơ sở dữ liệu.');
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadGame();
-  }, [gameId]);
+    if (game) appendLog('ADMIN', 'GAME_LOADED', { blueprintId: game.blueprint_id, version: game.version_number });
+  }, [game]);
 
   // Lắng nghe EventBridge từ iframe Phaser Game Client
   useEffect(() => {

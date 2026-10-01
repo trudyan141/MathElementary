@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { AdminQueryError, useAdminQuery, useAdminMutation, useAdminPaged, AdminPagination } from '@/src/lib/admin-query';
 
 interface GameItem {
   blueprint_id: string;
@@ -16,9 +17,7 @@ interface GameItem {
 export default function NewExamPage() {
   const router = useRouter();
 
-  const [availableGames, setAvailableGames] = useState<GameItem[]>([]);
   const [selectedVersionIds, setSelectedVersionIds] = useState<string[]>([]);
-  const [loadingGames, setLoadingGames] = useState(true);
 
   // Exam info
   const [titleVi, setTitleVi] = useState('');
@@ -30,23 +29,15 @@ export default function NewExamPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchAvailableGames();
-  }, []);
-
-  async function fetchAvailableGames() {
-    setLoadingGames(true);
-    try {
-      const res = await fetch('/api/admin/games?status=published');
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      setAvailableGames(data.games || []);
-    } catch (err: unknown) {
-      console.error(err);
-    } finally {
-      setLoadingGames(false);
-    }
-  }
+  const query = useAdminPaged<{ games: GameItem[] }>('/api/admin/games?summary=1&status=published');
+  const availableGames: GameItem[] = (query.data?.games || []).map((game: any) => ({
+    blueprint_id: game.blueprint_id ?? game.blueprintId, name_vi: game.name_vi ?? game.nameVi,
+    mechanic_type: game.mechanic_type ?? game.mechanicType,
+    cognitive_label_vi: game.cognitive_label_vi ?? game.cognitiveLabelVi,
+    active_version_id: game.active_version_id ?? game.activeVersionId, region_id: game.region_id ?? game.regionId,
+  }));
+  const loadingGames = query.isPending;
+  const write = useAdminMutation();
 
   function handleToggleGame(versionId: string) {
     if (selectedVersionIds.includes(versionId)) {
@@ -67,7 +58,7 @@ export default function NewExamPage() {
     setError(null);
 
     try {
-      const res = await fetch('/api/admin/exams', {
+      const res = await write.mutateAsync({ url: '/api/admin/exams', init: {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -82,7 +73,7 @@ export default function NewExamPage() {
             suggestedTimeMinutes: Number(suggestedMinutes)
           }
         })
-      });
+      } });
 
       if (!res.ok) {
         const data = await res.json();
@@ -98,6 +89,7 @@ export default function NewExamPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
+      <AdminQueryError query={query} />
       {/* Header */}
       <div className="flex items-center justify-between border-b border-amber-200 pb-4">
         <div>
@@ -282,6 +274,7 @@ export default function NewExamPage() {
           </button>
         </div>
       </form>
+      <AdminPagination query={query} />
     </div>
   );
 }
