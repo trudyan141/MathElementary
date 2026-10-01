@@ -77,11 +77,28 @@ export class CharacterSelectScene extends Phaser.Scene {
     if (savedCount >= 3) {
       this.creating = false;
       this.rosterMessage = 'Đã đủ 3 bạn. Xóa một bạn để thêm nhé.';
+    } else if (savedCount === 0) {
+      // Khi tài khoản chưa có nhân vật nào: Luôn luôn vào thẳng màn hình tạo nhân vật!
+      this.creating = true;
+      this.rosterMessage = '';
     } else {
       this.creating = data?.newProfile === true;
       this.rosterMessage = '';
     }
     this.rosterBusy = false;
+
+    // Đảm bảo dọn sạch URL nếu còn sót query params từ auth callback
+    if (typeof window !== 'undefined' && window.location.search) {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('auth') || params.has('error')) {
+        try {
+          const cleanUrl = window.location.pathname;
+          window.history.replaceState({}, document.title, cleanUrl);
+        } catch {
+          // ignore
+        }
+      }
+    }
   }
   preload(): void {
     loadShared(this,['icon_star','chibi_star_sparkle','cta_play_plate',...SELECTABLE_AVATAR_IDS.flatMap(id=>[id+'_blink',id+'_greet'])]);
@@ -154,7 +171,7 @@ export class CharacterSelectScene extends Phaser.Scene {
     if(gameApi.rosterError){this.add.text(width/2,400,gameApi.rosterError,{fontFamily:'Nunito',fontSize:'32px',color:'#5C3D2E',wordWrap:{width:900},align:'center'}).setOrigin(.5);return;}
     const savedProfiles = gameApi.getSavedProfiles();
     const importCandidates = gameApi.getImportCandidates();
-    if((savedProfiles.length >= 3 || !this.creating) && (savedProfiles.length || importCandidates.length)){
+    if(savedProfiles.length > 0 && (savedProfiles.length >= 3 || !this.creating)){
       this.creating = false;
       this.drawRoster();
       this.scale.on('resize',this.restartRoster,this);
@@ -162,7 +179,11 @@ export class CharacterSelectScene extends Phaser.Scene {
       return;
     }
     this.creating=true;
-    gameButton(this,width-230,110,'Bạn đã lưu',()=>this.scene.restart({newProfile:false}),this.reduced,280);
+    if (savedProfiles.length > 0) {
+      gameButton(this,width-230,110,'Bạn đã lưu',()=>this.scene.restart({newProfile:false}),this.reduced,280);
+    } else if (importCandidates.length > 0) {
+      gameButton(this,width-230,110,'Bạn trên máy',()=>this.chooseImport(),this.reduced,280);
+    }
     // 3. Bảng Gỗ Tiêu Đề Treo Dây Leo
     this.createTopSign();
 
@@ -223,7 +244,7 @@ export class CharacterSelectScene extends Phaser.Scene {
     this.backButtonContainer.on('pointerdown', () => {
       if(this.starting||this.rosterBusy)return;
       soundService.playPop();
-      if(this.creating&&(gameApi.getSavedProfiles().length||gameApi.getImportCandidates().length))this.scene.restart({newProfile:false});
+      if(this.creating && gameApi.getSavedProfiles().length > 0) this.scene.restart({newProfile:false});
       else this.scene.start('HomeLandingScene');
     });
   }
@@ -779,6 +800,10 @@ export class CharacterSelectScene extends Phaser.Scene {
   private restartRoster(){if(!this.rosterBusy)this.scene.restart({newProfile:false});}
   private drawRoster(){
     const {width}=this.scale,cx=width/2,profiles=gameApi.getSavedProfiles();
+    if (profiles.length === 0) {
+      this.scene.restart({newProfile:true});
+      return;
+    }
     this.add.text(cx,190,'CÙNG BẠN CHƠI TIẾP',{fontFamily:'Nunito',fontSize:'44px',fontStyle:'bold',color:'#5C3D2E'}).setOrigin(.5);
     profiles.forEach((p,index)=>{const x=cx+(index-(profiles.length-1)/2)*420;
       this.add.image(x,500,'avatar_card_default').setDisplaySize(370,510);

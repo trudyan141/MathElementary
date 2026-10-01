@@ -168,6 +168,15 @@ export class InitialLoadingScene extends Phaser.Scene {
         if (typeof window !== 'undefined') {
           const params = new URLSearchParams(window.location.search);
           const target = params.get('scene') || params.get('preview');
+          if (params.get('auth') === 'callback' || params.has('error')) {
+            try {
+              window.history.replaceState({}, document.title, window.location.pathname);
+            } catch {
+              // ignore
+            }
+            this.scene.start('FamilyAuthScene');
+            return;
+          }
           if(import.meta.env.DEV&&target==='03C'){this.scene.start('Gameplay03CScene',{levelId:params.get('level')||'nf_004'});return;}
           if(import.meta.env.DEV&&target==='03A'){this.scene.start('Gameplay03AScene',{levelId:params.get('level')||'nf_005'});return;}
           if(import.meta.env.DEV&&target==='03B'){this.scene.start('Gameplay03BScene',{levelId:params.get('level')||'nf_008'});return;}

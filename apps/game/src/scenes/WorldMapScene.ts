@@ -98,6 +98,7 @@ export class WorldMapScene extends Phaser.Scene {
   private isMovingHero = false;
   private fastTrack = false;
   private reducedMotion = false;
+  private viewTransitioning = false;
   private pathWidth = 0;
   private gesture?: { id: number; x: number; y: number; scroll: number; dragged: boolean; levelId?: string };
   private motionEpoch = 0;
@@ -266,6 +267,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.leavingLevel = false;
     const { width } = this.scale;
     this.currentView = data.view || 'world-overview';
+    this.viewTransitioning = false;
     this.isMovingHero = false;
     this.gesture = undefined;
     this.gameTexts = [];
@@ -979,54 +981,39 @@ export class WorldMapScene extends Phaser.Scene {
   // 🧭 CHUYỂN CẢNH GIỮA VIEW A & VIEW B
   // ===========================================================================
   private transitionToForestPath(): void {
+    if (this.viewTransitioning) return;
     this.currentView = 'region-level-path';
     this.startPathIdle();
-
-    this.tweens.add({
-      targets: this.overviewContainer,
-      alpha: 0,
-      duration: 350,
-      ease: 'Sine.easeIn',
-      onComplete: () => {
-        this.overviewContainer.setVisible(false);
-        this.pathContainer.setVisible(true).setAlpha(0);
-
-        this.tweens.add({
-          targets: this.pathContainer,
-          alpha: 1,
-          duration: 350,
-          ease: 'Sine.easeOut',
-          onComplete: () => {
-            soundService.speakPrompt('Bé chạm vào trạm chơi phát sáng để vào bài học nhé!');
-          }
-        });
-      }
+    this.revealMapView(this.overviewContainer, this.pathContainer, () => {
+      soundService.speakPrompt('Bé chạm vào trạm chơi phát sáng để vào bài học nhé!');
     });
   }
 
   private transitionToWorldOverview(): void {
+    if (this.viewTransitioning) return;
     this.cancelPathMotion();
     this.savePathFocus();
     this.pathNotice.setVisible(false);
     this.currentView = 'world-overview';
+    this.revealMapView(this.pathContainer, this.overviewContainer);
+  }
 
-    this.tweens.add({
-      targets: this.pathContainer,
-      alpha: 0,
-      duration: 300,
-      ease: 'Sine.easeIn',
-      onComplete: () => {
-        this.pathContainer.setVisible(false);
-        this.overviewContainer.setVisible(true).setAlpha(0);
-
-        this.tweens.add({
-          targets: this.overviewContainer,
-          alpha: 1,
-          duration: 300,
-          ease: 'Sine.easeOut'
-        });
-      }
-    });
+  /** Fade the incoming view OVER an opaque outgoing view; never fade to canvas clear. */
+  private revealMapView(outgoing: Phaser.GameObjects.Container, incoming: Phaser.GameObjects.Container, done?: () => void): void {
+    this.viewTransitioning = true;
+    const inputEnabled = this.input.enabled;
+    this.input.enabled = false;
+    outgoing.setDepth(1).setVisible(true).setAlpha(1);
+    incoming.setDepth(2).setVisible(true).setAlpha(this.reducedMotion ? 1 : 0);
+    const finish = () => {
+      outgoing.setVisible(false).setAlpha(0);
+      incoming.setAlpha(1);
+      this.viewTransitioning = false;
+      this.input.enabled = inputEnabled;
+      done?.();
+    };
+    if (this.reducedMotion) { finish(); return; }
+    this.tweens.add({ targets: incoming, alpha: 1, duration: 350, ease: 'Sine.easeOut', onComplete: finish });
   }
 
   // ===========================================================================

@@ -28,6 +28,11 @@ export class FamilyAuthScene extends Phaser.Scene {
   private neneKeySprite!: Phaser.GameObjects.Image;
   private neneSprite!: Phaser.GameObjects.Image;
 
+  // Error Modal Objects
+  private errorModalContainer?: Phaser.GameObjects.Container;
+  private errorBackdrop?: Phaser.GameObjects.Rectangle;
+  private pendingError?: { code: string; description?: string };
+
   // Modal dimensions
   private readonly modalWidth: number = 1020;
   private readonly modalHeight: number = 640;
@@ -42,8 +47,31 @@ export class FamilyAuthScene extends Phaser.Scene {
     this.canDismiss = false;
     this.statusMessage = '';
     this.abortController = new AbortController();
+    this.errorModalContainer = undefined;
+    this.errorBackdrop = undefined;
+    this.pendingError = undefined;
+
     if (typeof window !== 'undefined') {
       this.prefersReducedMotion = prefersReducedMotion();
+      const params = new URLSearchParams(window.location.search);
+      const isAuthCallback = params.get('auth') === 'callback';
+      const errorCode = params.get('error');
+      const errorDesc = params.get('error_description');
+      if (errorCode) {
+        this.pendingError = {
+          code: errorCode,
+          description: errorDesc || undefined,
+        };
+      }
+      // Xóa query param trên URL ngay lập tức để F5 hoặc Back không bị kích hoạt lại callback
+      if (isAuthCallback || errorCode) {
+        try {
+          const cleanUrl = window.location.pathname;
+          window.history.replaceState({}, document.title, cleanUrl);
+        } catch {
+          // ignore
+        }
+      }
     }
   }
 
@@ -51,6 +79,12 @@ export class FamilyAuthScene extends Phaser.Scene {
     // 1. Tải các asset chuẩn của màn 00B
     if (!this.textures.exists('parchment_modal')) {
       this.load.image('parchment_modal', 'assets/shared/props/ui/parchment-modal-v1.png');
+    }
+    if (!this.textures.exists('alert_dialog_board')) {
+      this.load.image('alert_dialog_board', 'assets/shared/props/ui/alert-dialog-board.png');
+    }
+    if (!this.textures.exists('nene_alert_helper')) {
+      this.load.image('nene_alert_helper', 'assets/shared/characters/nene/nene-alert-helper.png');
     }
     if (!this.textures.exists('nene_key')) {
       this.load.image('nene_key', 'assets/shared/props/auth/nene-key-v1.png');
@@ -91,7 +125,7 @@ export class FamilyAuthScene extends Phaser.Scene {
 
     // Chạm ra ngoài backdrop để đóng modal quay về Home (kèm debounce 400ms tránh ăn nhầm click từ màn trước)
     this.backdropDim.on('pointerup', () => {
-      if (!this.isBusy && this.canDismiss) {
+      if (!this.isBusy && this.canDismiss && !this.errorModalContainer) {
         this.closeModal();
       }
     });
@@ -106,25 +140,48 @@ export class FamilyAuthScene extends Phaser.Scene {
 
     // 4. Phím tắt ESC / Enter
     this.input.keyboard?.on('keydown-ESC', () => {
+      if (this.errorModalContainer) {
+        this.closeErrorModal();
+        return;
+      }
       if (this.canDismiss) this.closeModal();
     });
-    this.input.keyboard?.on('keydown-ENTER', () => void this.handleGoogleSignIn());
-
-    // 5. Giọng đọc tiếng Việt hướng dẫn sau 1.5 giây
-    this.time.delayedCall(1500, () => {
-      if (!this.isBusy && this.scene.isActive()) {
-        soundService.speakPrompt('Cha mẹ chạm nút Google để lưu hành trình của con nhé.');
+    this.input.keyboard?.on('keydown-ENTER', () => {
+      if (this.errorModalContainer) {
+        this.closeErrorModal();
+        void this.handleGoogleSignIn();
+        return;
       }
+      void this.handleGoogleSignIn();
     });
 
-    // 6. Cleanup khi shutdown
+    // 5. Nếu có lỗi từ URL callback -> Mở Modal Thông Báo Lỗi Chibi ngay
+    if (this.pendingError) {
+      const err = this.pendingError;
+      this.pendingError = undefined;
+      this.time.delayedCall(300, () => {
+        if (this.scene.isActive()) {
+          this.showErrorModal(err.code, err.description);
+        }
+      });
+    } else {
+      // 5. Giọng đọc tiếng Việt hướng dẫn sau 1.5 giây
+      this.time.delayedCall(1500, () => {
+        if (!this.isBusy && this.scene.isActive() && !this.errorModalContainer) {
+          soundService.speakPrompt('Cha mẹ chạm nút Google để lưu hành trình của con nhé.');
+        }
+      });
+
+      // 6. Kiểm tra khôi phục phiên đăng nhập có sẵn
+      void this.checkExistingSession();
+    }
+
+    // 7. Cleanup khi shutdown
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.abortController?.abort();
       soundService.stopVoice();
+      this.closeErrorModal();
     });
-
-    // 7. Kiểm tra khôi phục phiên đăng nhập có sẵn
-    void this.checkExistingSession();
   }
 
   /**
@@ -348,7 +405,9 @@ export class FamilyAuthScene extends Phaser.Scene {
     } catch (error) {
       if (!this.abortController?.signal.aborted) {
         this.setBusy(false);
-        this.showStatus(error instanceof Error ? error.message : 'Chưa kết nối được. Cha mẹ thử lại nhé.');
+        const msg = error instanceof Error ? error.message : 'Chưa kết nối được. Cha mẹ thử lại nhé.';
+        this.showStatus(msg);
+        this.showErrorModal('signin_failed', msg);
       }
     }
   }
@@ -443,6 +502,212 @@ export class FamilyAuthScene extends Phaser.Scene {
     this.statusMessage = msg;
     if (this.statusText) {
       this.statusText.setText(msg);
+    }
+  }
+
+  /**
+   * Hiển thị Modal Thông Báo Lỗi chuẩn Chibi Storybook viền nâu sô-cô-la #5C3D2E
+   */
+  private showErrorModal(code: string, description?: string): void {
+    if (this.errorModalContainer) {
+      this.closeErrorModal();
+    }
+
+    const { width, height } = this.scale;
+
+    // 1. Lớp phủ mờ backdrop dim riêng cho error modal (depth 40)
+    this.errorBackdrop = this.add.rectangle(width / 2, height / 2, width, height, 0x24160E, 0.72)
+      .setDepth(40)
+      .setInteractive();
+
+    this.errorBackdrop.on('pointerup', () => {
+      this.closeErrorModal();
+    });
+
+    // 2. Container chính chứa khung thông báo (depth 50)
+    this.errorModalContainer = this.add.container(width / 2, height / 2).setDepth(50);
+
+    const dialogW = 780;
+    const dialogH = 540;
+
+    // Khung bảng gỗ giấy da Chibi Storybook mới tạo (alert_dialog_board)
+    const dialogBoard = this.add.image(0, 0, 'alert_dialog_board')
+      .setDisplaySize(dialogW, dialogH)
+      .setInteractive(); // Chặn click lọt xuống backdrop
+
+    // Nút đóng tròn gỗ ở góc trên bên phải
+    const closeBtn = this.add.container(dialogW / 2 - 50, -dialogH / 2 + 50);
+    const closeImg = this.add.image(0, 0, 'close_button').setDisplaySize(64, 64);
+    closeBtn.add(closeImg);
+    closeBtn.setSize(64, 64).setInteractive({ useHandCursor: true });
+
+    closeBtn.on('pointerover', () => {
+      if (!this.prefersReducedMotion) closeBtn.setScale(1.12);
+    });
+    closeBtn.on('pointerout', () => closeBtn.setScale(1.0));
+    closeBtn.on('pointerup', () => {
+      soundService.playPop();
+      this.closeErrorModal();
+    });
+
+    // Chú Sóc Nene mascot Chibi hướng dẫn ở bên trái
+    const neneHelper = this.add.image(-dialogW * 0.3, 20, 'nene_alert_helper')
+      .setDisplaySize(210, 235);
+
+    if (!this.prefersReducedMotion) {
+      this.tweens.add({
+        targets: neneHelper,
+        y: '+=6',
+        duration: 1400,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut'
+      });
+    }
+
+    // Tiêu đề thông báo
+    const title = this.add.text(dialogW * 0.13, -155, 'Thông Báo Kết Nối', {
+      fontFamily: 'Nunito, sans-serif',
+      fontSize: '32px',
+      fontStyle: '900',
+      color: '#5C3D2E',
+      align: 'center',
+      padding: { top: 6, bottom: 6, left: 10, right: 10 }
+    }).setOrigin(0.5);
+
+    // Xử lý thông điệp tiếng Việt thân thiện theo mã lỗi
+    let message = 'Chưa thể kết nối với tài khoản Google. Cha mẹ vui lòng kiểm tra kết nối mạng và thử lại nhé!';
+    let voicePrompt = 'Chưa kết nối được với Google, cha mẹ kiểm tra lại nhé.';
+
+    if (code === 'state_mismatch') {
+      message = 'Phiên kết nối Google bị gián đoạn hoặc hết hạn.\n\nCha mẹ vui lòng chạm "Thử Lại" để kết nối lại nhé!';
+      voicePrompt = 'Phiên kết nối bị gián đoạn, cha mẹ vui lòng thử lại nhé.';
+    } else if (code === 'access_denied') {
+      message = 'Quá trình đăng nhập Google đã được dừng lại.\n\nCha mẹ có thể thử lại bất cứ lúc nào để lưu hành trình học tập của con!';
+      voicePrompt = 'Đăng nhập Google đã dừng lại, cha mẹ có thể thử lại nhé.';
+    } else if (description) {
+      message = `${description}\n\nCha mẹ vui lòng thử lại nhé!`;
+    }
+
+    const messageText = this.add.text(dialogW * 0.13, -40, message, {
+      fontFamily: 'Quicksand, Nunito, sans-serif',
+      fontSize: '20px',
+      fontStyle: '700',
+      color: '#6E452B',
+      align: 'center',
+      wordWrap: { width: 390 },
+      lineSpacing: 8,
+      padding: { top: 6, bottom: 6, left: 8, right: 8 }
+    }).setOrigin(0.5);
+
+    // Nút "THỬ LẠI" (Chibi Wood Plate)
+    const retryBtn = this.add.container(dialogW * 0.13, 85);
+    const retryPlate = this.add.image(0, 0, 'cta_play_plate').setDisplaySize(240, 96);
+    const retryText = this.add.text(0, -2, 'THỬ LẠI', {
+      fontFamily: 'Nunito, sans-serif',
+      fontSize: '24px',
+      fontStyle: '900',
+      color: '#5C3D2E',
+      align: 'center',
+      padding: { top: 6, bottom: 6, left: 10, right: 10 }
+    }).setOrigin(0.5);
+
+    retryBtn.add([retryPlate, retryText]);
+    retryBtn.setSize(220, 80).setInteractive({ useHandCursor: true });
+
+    retryBtn.on('pointerover', () => {
+      if (!this.prefersReducedMotion) retryBtn.setScale(1.06);
+    });
+    retryBtn.on('pointerout', () => retryBtn.setScale(1.0));
+    retryBtn.on('pointerdown', () => {
+      if (!this.prefersReducedMotion) retryBtn.setScale(1.08, 0.92);
+    });
+    retryBtn.on('pointerup', () => {
+      retryBtn.setScale(1.0);
+      soundService.playPop();
+      this.closeErrorModal();
+      void this.handleGoogleSignIn();
+    });
+
+    // Nút chơi thử ngoại tuyến không cần tài khoản
+    const offlineLink = this.add.text(dialogW * 0.13, 168, 'Bé Chơi Thử Không Cần Tài Khoản ➔', {
+      fontFamily: 'Nunito, sans-serif',
+      fontSize: '18px',
+      fontStyle: '800',
+      color: '#8C5226',
+      align: 'center',
+      padding: { top: 6, bottom: 6, left: 10, right: 10 }
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+
+    offlineLink.on('pointerover', () => {
+      offlineLink.setColor('#5C3D2E');
+      if (!this.prefersReducedMotion) offlineLink.setScale(1.05);
+    });
+    offlineLink.on('pointerout', () => {
+      offlineLink.setColor('#8C5226');
+      offlineLink.setScale(1.0);
+    });
+    offlineLink.on('pointerup', () => {
+      soundService.playPop();
+      this.closeErrorModal();
+      this.continueOffline();
+    });
+
+    this.errorModalContainer.add([
+      dialogBoard,
+      closeBtn,
+      neneHelper,
+      title,
+      messageText,
+      retryBtn,
+      offlineLink
+    ]);
+
+    // Âm thanh thông báo và giọng đọc tiếng Việt
+    soundService.playPop();
+    soundService.speakPrompt(voicePrompt);
+
+    // Hiệu ứng Pop-in nảy nhẹ
+    if (!this.prefersReducedMotion) {
+      this.errorModalContainer.setScale(0.85);
+      this.errorModalContainer.setAlpha(0);
+      this.tweens.add({
+        targets: this.errorModalContainer,
+        scaleX: 1.0,
+        scaleY: 1.0,
+        alpha: 1.0,
+        duration: 260,
+        ease: 'Back.easeOut'
+      });
+    }
+  }
+
+  /**
+   * Đóng Modal Thông Báo Lỗi
+   */
+  private closeErrorModal(): void {
+    if (!this.errorModalContainer) return;
+    const container = this.errorModalContainer;
+    const backdrop = this.errorBackdrop;
+    this.errorModalContainer = undefined;
+    this.errorBackdrop = undefined;
+
+    if (!this.prefersReducedMotion && container) {
+      this.tweens.add({
+        targets: container,
+        scaleX: 0.85,
+        scaleY: 0.85,
+        alpha: 0,
+        duration: 160,
+        ease: 'Sine.easeIn',
+        onComplete: () => {
+          container.destroy();
+          backdrop?.destroy();
+        }
+      });
+    } else {
+      container.destroy();
+      backdrop?.destroy();
     }
   }
 }

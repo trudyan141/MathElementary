@@ -10,6 +10,7 @@ function load(file, globals = {}, replacements = {}) {
  return module.exports;
 }
 async function run() {
+ require('./check-scene-handoff.cjs');
  let clock=0, calls=0, release;
  const {ReadCache}=load('apps/game/src/services/readCache.ts');
  const cache=new ReadCache(100,2,()=>clock);
