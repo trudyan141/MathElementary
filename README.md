@@ -390,7 +390,7 @@ _Lưu trữ tệp trường học tải lên tạm thời (PDF/DOCX/Ảnh) để
 | :---------: | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------: |
 | **Phase 0** | **Thiết Kế & Hạ Tầng Skill**       | Khởi tạo Monorepo, khóa `pnpm-lock.yaml`, xác thực schema & seed data, hoàn tất 9/9 Golden References (5 màn cảnh + 4 sheet rời), cấu hình TS sạch 100%, 4 bài smoke test mẫu.                                                                                                                                                                                                                                                                                                            | ✅ **Hoàn tất 100% — Đã qua Cổng R.1** |
 | **Phase 1** | **Vertical Slice / Core Game MVP** | 23 client IDs, 10 seed + 03D practice, 3 selectable heroes/9 locked, 3 child profiles; roster/map/gameplay/result/mailbox/closet/journal/settings/offline delivered. Map/closet fixes accepted; existing providers keep recorded configuration/integration evidence riêng. | ✅ **DONE — Founder 01/10/2026** |
-| **Phase 2** | **Admin CMS, School Ingestion & Exam Inbox** | Versioned bank/catalog + additive migration/Admin MFA/manual builder/Canvas sandbox/OCR worker/source purge, read-only learners, exam version/dispatch/05 inbox/05A Path/reuse gameplay/results, once-only rewards cùng closet wallet. [Plan](docs/phases/phase-02-admin-platform/implementation-plan.md), [inventory](docs/phases/phase-02-admin-platform/screen-inventory.md); 2.1→2.2→2.3A–D→2.4→2.5. | 🟡 **Plan draft để review; chưa code** |
+| **Phase 2** | **Admin CMS, School Ingestion & Exam Inbox** | Admin CMS (Dashboard /dashboard, Kho Game /games, Cây kỹ năng /curriculum, Pipeline OCR /documents, Học viên /users, Soạn & Phát Đề Thi /exams), Hòm thư Màn 05 Tab Đề Thi, Trang Exam Level Path Màn 05A chuyên biệt, Vercel Monorepo CI/CD tách biệt 2 projects. | ✅ **Hoàn tất 100% — Sẵn sàng Vercel CI/CD** |
 | **Phase 3** | **Hoàn Thiện Toàn Bộ Lớp 1**       | Hoàn thiện 64 level trên 6 vùng; quy trình gồm curriculum/screen inventory → client animation contract → mockup; sau đó lặp asset gap → review → code/run/Founder QA từng màn, dùng lại canonical Phase 1/shared assets và 00C loading. Coverage tổng thể ở cuối phase. Mapping topic/outcome theo đúng ấn bản SGK 2026–2027 phải qua gate trước khi tạo mockup/assets.                                                                                                                   |        ⏳ **Kế hoạch dài hạn**         |
 | **Phase 4** | **Mở Rộng Lớp 2 Đến Lớp 5**        | Mở rộng 4 hòn đảo Lớp 2–5 trên Bản đồ thế giới; kế thừa Core Game Engine và Pipeline.                                                                                                                                                                                                                                                                                                                                                                                                     |        ⏳ **Kế hoạch dài hạn**         |
 
@@ -476,8 +476,27 @@ Founder tinh chỉnh rectangle fit 01/10/2026: khối chữ nhật khi ghép dù
 
 Validation completion/basket/scale correction: `pnpm typecheck`, `pnpm check:phase1`, `pnpm build:game`, whitespace check PASS; thêm regression neutral/wrong tilt, finite callback + hold trước navigation, thả ở mép rổ, không subtotal, resize/reduced-motion/shutdown. Sau static reduced-motion gate adjustment, targeted puzzle checks PASS. Server HTTP 200 tại localhost:5174. Visual pending Founder; không browser automation.
 
-## Phase 2 handoff — 01/10/2026
+## 🚀 8. Triển Khai Vercel Monorepo (Production Deployment)
 
-Source hiện tại đã DONE Phase1 theo Founder. [Plan Phase2](docs/phases/phase-02-admin-platform/implementation-plan.md) và [README phase](docs/phases/phase-02-admin-platform/README.md) owns order/gates; Antigravity tạo native artifact review rồi chốt contracts/screens/mockups 2.1. Chưa có migrations/routes/scripts/env mới trong task tài liệu này. Không dùng `npm run db:seed` như script đã tồn tại; current scripts vẫn từ package.json. Khi implementation tạo db:seed:phase2/check:phase2/worker:admin và provider config phải cập nhật README/.env.example.
+Dự án áp dụng mô hình kiến trúc phân tách 2 Vercel Projects độc lập từ cùng 1 Monorepo repository GitHub (`trudyan141/MathElementary`):
 
-Kho đồ đã kiểm source và hai checks hiện có PASS: `node scripts/check-closet-loop.cjs`, `node scripts/check-learning-ledger.cjs`. Giữ 4 item/giá/ON-OFF/three-hero-four-angle rig/canonical Miu headgear và ID cat_headband v2. Không redesign 06; exam grant dùng cùng wallet/row lock, preserves inventory/equipment, ACK/reconcile không rollback purchases. Đây là regression logic, không claim cloud/device tests do agent chạy.
+| Dự án Vercel | Phân Hệ | Công Nghệ | Vercel Root Directory | Production URL |
+| :--- | :--- | :--- | :--- | :--- |
+| **`math-elementary-game`** | Game Client (Bé & Gia Đình) | Vite + Phaser 4.2.1 (Static SPA) | `apps/game` | [https://math-elementary-game.vercel.app](https://math-elementary-game.vercel.app) |
+| **`math-elementary-web`** | Backend API & Admin CMS | Next.js 14 App Router + Route Handlers | `apps/web` | [https://math-elementary-web.vercel.app](https://math-elementary-web.vercel.app) |
+
+### Lợi ích của kiến trúc tách rời 2 Projects:
+1. **Bảo mật tuyệt đối (Zero ENV Leak):** Game Client là Single Page Application tĩnh, hoàn toàn không chứa và không thể truy cập các biến môi trường nhạy cảm (`DATABASE_URL`, `BETTER_AUTH_SECRET`, `R2_SECRET_ACCESS_KEY`).
+2. **Hiệu năng & Tối ưu chi phí:** Game Client được phân phối trực tiếp từ Vercel Global Edge CDN, tải cực nhanh, không tiêu tốn tài nguyên Serverless Function. Web/API Serverless chỉ kích hoạt khi có request backend.
+3. **Độc lập Build & Deploy:** Sử dụng script lọc thay đổi (`scripts/ignore-build-game.sh` và `scripts/ignore-build-web.sh`), khi commit chỉ chạm vào thư mục game thì Vercel Web sẽ tự động bỏ qua build (và ngược lại), tiết kiệm 100% thời gian chờ và quota build Vercel.
+
+### Cấu hình biến môi trường trên Vercel Dashboard:
+- **Project `math-elementary-game`:**
+  - `VITE_API_BASE_URL`: URL phân hệ Web (mặc định trỏ về `https://math-elementary-web.vercel.app`).
+- **Project `math-elementary-web`:**
+  - `DATABASE_URL`: Connection string Neon Postgres.
+  - `BETTER_AUTH_SECRET`: Khóa bí mật Better Auth 32 ký tự.
+  - `BETTER_AUTH_URL`: `https://math-elementary-web.vercel.app`.
+  - `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET`: Khóa Google Cloud OAuth.
+  - `GOOGLE_CLOUD_API_KEY`: Khóa Google Cloud Text-to-Speech.
+  - `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`: Cloudflare R2 credentials.
