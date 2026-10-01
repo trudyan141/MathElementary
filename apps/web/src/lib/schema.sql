@@ -249,3 +249,16 @@ CREATE TABLE IF NOT EXISTS game_exam_rewards (
 ALTER TABLE game_attempts ADD COLUMN IF NOT EXISTS run_mode text DEFAULT 'campaign';
 ALTER TABLE game_attempts ADD COLUMN IF NOT EXISTS blueprint_version_id text;
 
+-- Voice policy: published immutable revisions + one separately saved draft.
+CREATE TABLE IF NOT EXISTS voice_setting_versions (
+  revision text PRIMARY KEY,
+  policy jsonb NOT NULL,
+  changed_by text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS voice_settings (
+  id int PRIMARY KEY CHECK (id = 1),
+  active_revision text REFERENCES voice_setting_versions(revision),
+  draft jsonb NOT NULL,
+  draft_version int NOT NULL DEFAULT 0
+);

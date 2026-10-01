@@ -334,3 +334,9 @@ Vercel sẽ tự động bắt sự kiện và cập nhật cả 2 trang web tro
 ### Kiểm tra bản sửa chuyển view — 01/10/2026
 
 Chạy `pnpm --filter @math-for-kids/game typecheck`, `pnpm check:performance`, `pnpm check:phase1` và `pnpm build:game`. Bản sửa giữ khung hình Canvas khi scene kế tiếp preload, và giữ nền map cũ tới khi view mới hiện đầy đủ; không cần key hoặc cấu hình ENV mới ở local/Vercel. Sau khi Founder duyệt và phát hành bằng quy trình hiện có, manual test production/preview: landing → đăng nhập/guest → chọn bé → map overview ↔ forest path → tủ đồ/sổ nhật ký/gameplay → quay lại; thử cold/warm cache, mạng chậm, lỗi ảnh/retry, resize và reduced-motion. Khung hình cũ có thể đứng yên trong lúc tải thật nhưng không hiện màu clear của Canvas; màn retry vẫn phải thao tác được. Service worker cập nhật theo lifecycle hiện có, không force activate.
+
+### Cập nhật Mobile Fullscreen Ẩn URL Bar — 01/10/2026
+
+- **Mobile Client:** Tích hợp `mobileFullscreen.ts` tự động yêu cầu Fullscreen API (kèm thuộc tính `navigationUI: 'hide'`) và xử lý cuộn thu gọn thanh URL trên điện thoại / máy tính bảng (iOS Safari, Android Chrome...) ngay từ cử chỉ chạm đầu tiên (`touchstart`, `pointerdown`).
+- **Desktop Client:** Hoàn toàn bỏ qua, giữ nguyên hiển thị cửa sổ chuẩn của trình duyệt máy tính, không ép toàn màn hình.
+- **Không yêu cầu biến ENV:** Tính năng hoạt động hoàn toàn ở tầng Client runtime của Game, không yêu cầu thêm biến môi trường mới nào.

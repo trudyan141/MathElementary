@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Vùng đất toán học</title>
   <meta name="description" content="Cùng Nene khám phá vùng đất toán tiểu học" />
   <meta name="theme-color" content="#2b1810" />
@@ -13,6 +16,29 @@
   <meta name="twitter:card" content="summary" />
   <link rel="stylesheet" href="/assets/shared/fonts/fonts.css">
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <script>
+    // Tự động ép Fullscreen sớm cho trình duyệt Mobile ngay từ cử chỉ đầu tiên (bỏ qua Desktop)
+    (function() {
+      var ua = navigator.userAgent || '';
+      var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|mobile|CriOS|FxiOS/i.test(ua) ||
+                     (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+      if (!isMobile) return;
+      function enterFullscreen() {
+        var doc = document.documentElement;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          if (doc.requestFullscreen) doc.requestFullscreen({ navigationUI: 'hide' }).catch(function(){});
+          else if (doc.webkitRequestFullscreen) doc.webkitRequestFullscreen({ navigationUI: 'hide' });
+        }
+        window.scrollTo(0, 1);
+        setTimeout(function() { window.scrollTo(0, 0); }, 50);
+      }
+      ['touchstart', 'pointerdown', 'click'].forEach(function(evt) {
+        window.addEventListener(evt, enterFullscreen, { passive: true, capture: true });
+      });
+    })();
+  </script>
   <style>
     * {
       box-sizing: border-box;
@@ -29,6 +55,7 @@
       width: 100dvw;
       height: 100dvh;
       overflow: hidden;
+      overscroll-behavior: none;
       background-color: #2b1810;
       font-family: 'Nunito', 'Quicksand', system-ui, -apple-system, sans-serif;
     }
@@ -42,6 +69,13 @@
       align-items: center;
       background-color: #2b1810;
       overflow: hidden;
+      overscroll-behavior: none;
+    }
+    :fullscreen, :-webkit-full-screen {
+      width: 100vw;
+      height: 100vh;
+      width: 100dvw;
+      height: 100dvh;
     }
     canvas {
       display: block;

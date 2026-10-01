@@ -74,9 +74,14 @@ export function assetOptimizationPlugin() {
         const icons = new Map();
         for (const size of [16, 32, 48, 180, 192, 512]) {
           // A 56% square fits completely inside the maskable 80%-diameter safe circle.
-          const content = Math.floor(size * (size >= 192 ? 0.56 : 0.7));
+          // Đối với favicon (16, 32, 48), vẽ Nene chiếm 88% và nền TRONG SUỐT (transparent) hoàn toàn để tab browser sạch sẽ.
+          const isFavicon = size <= 48;
+          const content = Math.floor(size * (size >= 192 ? 0.56 : isFavicon ? 0.88 : 0.7));
           const sprite = await sharp(nene).trim().resize(content, content, { fit: 'inside' }).png().toBuffer();
-          const bytes = await sharp({ create: { width: size, height: size, channels: 4, background: '#FFF3E0' } })
+          const background = isFavicon
+            ? { r: 0, g: 0, b: 0, alpha: 0 }
+            : (size === 180 ? { r: 0, g: 0, b: 0, alpha: 0 } : '#FFF3E0');
+          const bytes = await sharp({ create: { width: size, height: size, channels: 4, background } })
             .composite([{ input: sprite, gravity: 'centre' }]).png().toBuffer();
           const output = 'assets/media/icon-' + createHash('sha256').update(bytes).digest('hex').slice(0, 16) + '.png';
           icons.set(size, { src: '/' + output, bytes });

@@ -26,6 +26,7 @@ import { ClosetScene } from './scenes/ClosetScene';
 import { RemediationQuestScene } from './scenes/RemediationQuestScene';
 import { SortingEggsScene } from './scenes/SortingEggsScene';
 import { ExamLevelPathScene } from './scenes/ExamLevelPathScene';
+import { setupMobileFullscreen } from './services/mobileFullscreen';
 
 if (typeof window !== 'undefined') {
   (window as unknown as { Phaser: typeof Phaser }).Phaser = Phaser;
@@ -78,12 +79,19 @@ export function setupResponsiveScale(game: Phaser.Game) {
     const { width, height } = getResponsiveGameDimensions();
     if (game.scale.width !== width || game.scale.height !== height) {
       game.scale.setGameSize(width, height);
+      game.scale.refresh();
     }
   };
 
   window.addEventListener('resize', updateSize);
   window.addEventListener('orientationchange', () => {
     setTimeout(updateSize, 150);
+  });
+  document.addEventListener('fullscreenchange', () => {
+    setTimeout(updateSize, 100);
+  });
+  document.addEventListener('webkitfullscreenchange', () => {
+    setTimeout(updateSize, 100);
   });
 }
 
@@ -92,11 +100,13 @@ export function launchGame() {
   const game = new Phaser.Game(gameConfig);
   installPerformanceProbe(game);
   setupResponsiveScale(game);
+  setupMobileFullscreen(game);
   return game;
 }
 
-// Chờ font Google tải xong trước khi khởi chạy game để text luôn sắc nét
+// Đăng ký sớm bộ bắt sự kiện fullscreen cho mobile ngay khi module được load
 if (typeof window !== 'undefined') {
+  setupMobileFullscreen();
   window.addEventListener('load', async () => {
     if (document.fonts) {
       try {
