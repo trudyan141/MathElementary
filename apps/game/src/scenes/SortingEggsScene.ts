@@ -38,7 +38,7 @@ export class SortingEggsScene extends Phaser.Scene {
    token.setSize(190,200).setInteractive({useHandCursor:true}).on('pointerdown',(p:Phaser.Input.Pointer)=>{if(this.drag||this.round.complete)return;this.selected=value;this.tweens.killTweensOf(token);this.drag={id:p.id,value,x:p.x,y:p.y,dx:token.x-p.x,dy:token.y-p.y,moved:false};if(!this.reduced)token.setScale(1.05);});
   });
   art(this,width*.12,height-90,this.heroId+(this.round.complete?'_celebrate':''),285).setOrigin(.5,1);art(this,width*.89,height-90,this.round.complete?'nene_wave':'nene_idle',205).setOrigin(.5,1);
-  pauseButton(this);const close=this.add.container(100,110);close.add(art(this,0,0,'close_button',76));close.setSize(100,110).setInteractive({useHandCursor:true}).on('pointerup',()=>openPause(this));
+  pauseButton(this);const close=this.add.container(100,110);close.add(art(this,0,0,'close_button',76));close.setSize(100,110).setInteractive({useHandCursor:true}).on('pointerup',()=>this.back());
   if(this.round.complete&&this.resultReady){gameButton(this,cx-180,955,'Về bản đồ',()=>this.back(),this.reduced);gameButton(this,cx+180,955,'Chơi lại',()=>{try{this.scene.restart({levelId:this.round.levelId,practice:newPractice(this.round.levelId)});}catch{}},this.reduced);}
  }
  private move(p:Phaser.Input.Pointer){const d=this.drag;if(!d||d.id!==p.id)return;if(Math.hypot(p.x-d.x,p.y-d.y)*this.scale.displaySize.width/this.scale.width>8)d.moved=true;if(d.moved){const t=this.tokens.get(d.value)!;t.x=p.x+d.dx;t.y=p.y+d.dy;this.nests.forEach((n,index)=>n.setAlpha(!this.round.filled.has(index)&&Math.hypot(t.x-n.x,t.y-n.y)<50?.8:1));}}
@@ -49,9 +49,9 @@ export class SortingEggsScene extends Phaser.Scene {
  }
  private hintFlash?:Phaser.Tweens.Tween;private visualCue?:Phaser.GameObjects.Image;
  private resetHint(){this.visualCue?.destroy();this.hintFlash?.stop();this.hintFlash=undefined;this.hint?.remove();if(!gamePreference('autoHints')||this.round.complete){this.tokens.forEach(token=>{token.setAlpha(1);});this.nests.forEach(nest=>{nest.setAlpha(1);});return;}this.hint=this.time.delayedCall(3000,()=>{if(!gamePreference('autoHints'))return;soundService.speakPrompt('Con xếp các số từ bé đến lớn nhé.');const index=this.round.sequence.findIndex((_,i)=>!this.round.filled.has(i));this.visualCue=visualHint(this,this.tokens.get(this.round.sequence[index])!.x,this.tokens.get(this.round.sequence[index])!.y);if(!this.reduced)this.hintFlash=this.tweens.add({targets:[this.nests[index],this.tokens.get(this.round.sequence[index])],alpha:.65,duration:300,yoyo:true,repeat:1});});}
- private key(e:KeyboardEvent){if(e.key==='Escape'){openPause(this);return;}const index=Number(e.key)-1;if(index>=0&&index<this.round.sequence.length){this.selected=this.round.sequence[index];this.tokens.get(this.selected)?.setScale(this.reduced?1:1.05);}if(e.key==='Enter'&&this.selected!==undefined){const slot=this.round.sequence.findIndex((_,i)=>!this.round.filled.has(i));if(slot>=0)this.place(this.selected,slot);}}
+ private key(e:KeyboardEvent){if(e.key==='Escape'){this.back();return;}const index=Number(e.key)-1;if(index>=0&&index<this.round.sequence.length){this.selected=this.round.sequence[index];this.tokens.get(this.selected)?.setScale(this.reduced?1:1.05);}if(e.key==='Enter'&&this.selected!==undefined){const slot=this.round.sequence.findIndex((_,i)=>!this.round.filled.has(i));if(slot>=0)this.place(this.selected,slot);}}
  private cancel(){const d=this.drag;this.drag=undefined;this.selected=undefined;if(d)this.restore(d.value);this.nests.forEach(n=>n.setAlpha(1));}
  applyReducedMotion(){const next=prefersReducedMotion();if(next===this.reduced)return;this.reduced=next;this.resize();}
  private resize(){this.cancel();this.tweens.killAll();this.children.removeAll(true);this.draw();this.resetHint();}
- private back(){this.scene.start('WorldMapScene',{view:'region-level-path'});}
+ private back(){soundService.stopVoice();soundService.playPop();this.scene.start('WorldMapScene',{view:'region-level-path'});}
 }

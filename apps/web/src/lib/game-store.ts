@@ -1,6 +1,6 @@
 import {importProofs} from './profile-import';
 import {MAX_CHILD_PROFILES,newChildProfile} from '../../../../packages/shared-types/src/profiles';
-import { buyCosmetic,equipCosmetic } from '../../../../packages/shared-types/src/closet';
+import { buyCosmetic,equipCosmetic,unequipCosmetic } from '../../../../packages/shared-types/src/closet';
 import type { ChildProfile, LearningAttemptEvent } from '@math-for-kids/shared-types';
 import { pool } from './pool';
 export async function readProfiles(parentId:string):Promise<ChildProfile[]> {
@@ -70,9 +70,9 @@ export async function awardCompletion(parentId: string, levelId: string, runId: 
   } catch(error) { await client.query('ROLLBACK'); throw error; } finally {client.release();}
 }
 
-export async function updateCosmetics(parentId:string,action:'buy'|'equip',itemId:string,childId:string){
+export async function updateCosmetics(parentId:string,action:'buy'|'equip'|'unequip',itemId:string,childId:string){
  if(!pool)throw new Error('Database unavailable');const client=await pool.connect();try{await client.query('BEGIN');const old=(await client.query('SELECT profile FROM game_child_profiles WHERE parent_id=$1 AND child_id=$2 FOR UPDATE',[parentId,childId])).rows[0]?.profile as ChildProfile;
- if(!old){await client.query('ROLLBACK');return null;}const profile=action==='buy'?buyCosmetic(old,itemId):equipCosmetic(old,itemId);if(!profile){await client.query('ROLLBACK');return null;}await client.query('UPDATE game_child_profiles SET profile=$1,updated_at=now() WHERE child_id=$2',[profile,profile.childId]);await client.query('COMMIT');return profile;
+ if(!old){await client.query('ROLLBACK');return null;}const profile=action==='buy'?buyCosmetic(old,itemId):action==='equip'?equipCosmetic(old,itemId):unequipCosmetic(old,itemId);if(!profile){await client.query('ROLLBACK');return null;}await client.query('UPDATE game_child_profiles SET profile=$1,updated_at=now() WHERE child_id=$2',[profile,profile.childId]);await client.query('COMMIT');return profile;
  }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
 }
 

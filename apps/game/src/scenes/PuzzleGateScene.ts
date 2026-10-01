@@ -126,7 +126,7 @@ export class PuzzleGateScene extends Phaser.Scene {
     this.nene = art(this, width * .86, height - 85, 'nene_idle', 205).setOrigin(.5, 1);
     pauseButton(this);
     const close = this.add.container(Math.round(Math.max(90, Math.min(220, (width - 1920) * .15 + 90))), 110);
-    close.add(art(this, 0, 0, 'close_button', 76).setDisplaySize(76, 76)); close.setSize(100, 100).setInteractive({ useHandCursor: true }).on('pointerup', () => openPause(this));
+    close.add(art(this, 0, 0, 'close_button', 76).setDisplaySize(76, 76)); close.setSize(100, 100).setInteractive({ useHandCursor: true }).on('pointerup', () => this.back());
   }
   private select(shape: FlatShape) {
     this.selected = shape;
@@ -220,7 +220,7 @@ export class PuzzleGateScene extends Phaser.Scene {
   }
   private keydown(e: KeyboardEvent) {
     if (this.settled) return;
-    if (e.key === 'Escape'){openPause(this);return;}
+    if (e.key === 'Escape'){this.back();return;}
     const index = Number(e.key) - 1; if (index >= 0 && index < SHAPES.length && this.tokens.get(SHAPES[index])?.visible) this.select(SHAPES[index]);
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       this.focusedSlot = (this.focusedSlot + 1) % this.round.slots.length;
@@ -231,5 +231,5 @@ export class PuzzleGateScene extends Phaser.Scene {
   private cancelDrag() { const drag = this.activeDrag; this.activeDrag = undefined; if (drag) this.returnHome(drag.shape); this.selected = undefined; this.targets.forEach(t => t.setScale(1)); if (!this.settled) this.resetHint(); }
   applyReducedMotion(){const next=prefersReducedMotion();if(next===this.reduced)return;this.reduced=next;if(next&&this.settled){this.tweens.killAll();this.doors.forEach((door,i)=>door.setX(this.scale.width/2+(i?300:-300)));this.feedback?.skipMotion();}else this.resize();}
   private resize() { if(this.settled)return;this.activeDrag = undefined; this.selected = undefined; this.neneReset?.remove(); this.tweens.killAll(); this.children.removeAll(true); this.draw(); if (!this.settled) this.resetHint(); }
-  private back() { this.scene.start('WorldMapScene', { view: 'region-level-path' }); }
+  private back() { soundService.stopVoice(); soundService.playPop(); this.scene.start('WorldMapScene', { view: 'region-level-path' }); }
 }

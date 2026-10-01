@@ -64,7 +64,7 @@ export class LessonScene extends Phaser.Scene {
     this.requirements=levelRequirements(this,this.level.nameVi,this.session.current?.prompt||this.level.questionPromptVi);
     pauseButton(this);this.stage=this.add.container(width/2,0);this.renderQuestion();
     this.hero=art(this,width*.13,height-90,this.heroId+'_think',285).setOrigin(.5,1);this.nene=art(this,width*.87,height-90,'nene_idle',205).setOrigin(.5,1);
-    const close=this.add.container(Math.round(Math.max(90,Math.min(220,(width-1920)*.15+90))),110);close.add(art(this,0,0,'close_button',76).setDisplaySize(76,76));close.setSize(100,100).setInteractive({useHandCursor:true}).on('pointerup',()=>openPause(this));
+    const close=this.add.container(Math.round(Math.max(90,Math.min(220,(width-1920)*.15+90))),110);close.add(art(this,0,0,'close_button',76).setDisplaySize(76,76));close.setSize(100,100).setInteractive({useHandCursor:true}).on('pointerup',()=>this.back());
   }
   protected renderQuestion(){throw new Error('Lesson renderer missing');}
   protected choice(value:LessonAnswer,x:number,y:number){
@@ -100,6 +100,6 @@ export class LessonScene extends Phaser.Scene {
   applyReducedMotion(){const next=prefersReducedMotion();if(next===this.reduced)return;this.reduced=next;if(next){this.tweens.killAll();this.feedback?.skipMotion();}if(!this.busy&&!this.session.finished)this.resize();}
   protected resize(){if(this.busy||this.session.finished)return;this.tweens.killAll();this.children.removeAll(true);this.options=[];this.draw();this.resetHint();}
   protected interactionKey(_e:KeyboardEvent){return false;}
-  private keyboard(e:KeyboardEvent){if(e.key==='Escape'){openPause(this);return;}if(this.interactionKey(e))return;const index=Number(e.key)-1;if(index>=0&&index<this.session.current?.options.length)this.answer(this.session.current.options[index]);}
-  protected back(){this.scene.start('WorldMapScene',{view:'region-level-path'});}
+  private keyboard(e:KeyboardEvent){if(e.key==='Escape'){this.back();return;}if(this.interactionKey(e))return;const index=Number(e.key)-1;if(index>=0&&index<this.session.current?.options.length)this.answer(this.session.current.options[index]);}
+  protected back(){soundService.stopVoice();soundService.playPop();this.scene.start('WorldMapScene',{view:'region-level-path'});}
 }

@@ -16,3 +16,8 @@ export function equipCosmetic(profile:ChildProfile,id:string):ChildProfile|undef
  const equipped=(profile.equippedItems||[]).filter(old=>CLOSET_ITEMS.find(item=>item.id===old)?.slot!==item.slot);
  return {...profile,equippedItems:[...equipped,id],updatedAt:new Date().toISOString()};
 }
+// Explicit desired state: retrying an offline request must never toggle it back on.
+export function unequipCosmetic(profile:ChildProfile,id:string):ChildProfile|undefined{
+ const item=CLOSET_ITEMS.find(item=>item.id===id);if(!item||!profile.inventory.includes(id))return;
+ return {...profile,equippedItems:(profile.equippedItems||[]).filter(old=>old!==id),updatedAt:new Date().toISOString()};
+}

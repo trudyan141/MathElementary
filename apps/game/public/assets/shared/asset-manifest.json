@@ -1235,7 +1235,61 @@
           "generator": "built-in image_gen",
           "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-5661ba3d-e5b5-42b7-8828-34086d96118b.png",
           "promptSidecar": "assets/shared/characters/heroes/bo/bo-closet-turn-v1.prompt.md",
-          "frameNotes": "Generated Bo side views are named by facing direction: source column 2 left, column 4 right."
+          "frameNotes": "Generated Bo side views are named by facing direction: source column 2 left, column 4 right.",
+          "closetFit": {
+            "coordinateSpace": "normalized-content-frame-feet-origin",
+            "status": "calibrated-draft-awaiting-Founder-QA",
+            "angles": {
+              "front": {
+                "head": {
+                  "x": 0.5,
+                  "y": 0.16,
+                  "width": 0.98
+                },
+                "back": {
+                  "x": 0.5,
+                  "y": 0.59,
+                  "width": 0.64
+                }
+              },
+              "right": {
+                "head": {
+                  "x": 0.54,
+                  "y": 0.16,
+                  "width": 0.96
+                },
+                "back": {
+                  "x": 0.4,
+                  "y": 0.6,
+                  "width": 0.64
+                }
+              },
+              "back": {
+                "head": {
+                  "x": 0.5,
+                  "y": 0.16,
+                  "width": 0.98
+                },
+                "back": {
+                  "x": 0.5,
+                  "y": 0.58,
+                  "width": 0.64
+                }
+              },
+              "left": {
+                "head": {
+                  "x": 0.46,
+                  "y": 0.16,
+                  "width": 0.96
+                },
+                "back": {
+                  "x": 0.6,
+                  "y": 0.6,
+                  "width": 0.64
+                }
+              }
+            }
+          }
         },
         "chibi_miu_cat_closet_turn": {
           "assetId": "chibi_miu_cat_closet_turn",
@@ -1284,7 +1338,61 @@
           ],
           "generator": "built-in image_gen",
           "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-5ed96d95-fded-4781-8550-ed3a3da34046.png",
-          "promptSidecar": "assets/shared/characters/heroes/miu/miu-closet-turn-v1.prompt.md"
+          "promptSidecar": "assets/shared/characters/heroes/miu/miu-closet-turn-v1.prompt.md",
+          "closetFit": {
+            "coordinateSpace": "normalized-content-frame-feet-origin",
+            "status": "calibrated-draft-awaiting-Founder-QA",
+            "angles": {
+              "front": {
+                "head": {
+                  "x": 0.5,
+                  "y": 0.2,
+                  "width": 0.96
+                },
+                "back": {
+                  "x": 0.5,
+                  "y": 0.61,
+                  "width": 0.62
+                }
+              },
+              "right": {
+                "head": {
+                  "x": 0.64,
+                  "y": 0.17,
+                  "width": 0.82
+                },
+                "back": {
+                  "x": 0.45,
+                  "y": 0.62,
+                  "width": 0.58
+                }
+              },
+              "back": {
+                "head": {
+                  "x": 0.5,
+                  "y": 0.2,
+                  "width": 0.96
+                },
+                "back": {
+                  "x": 0.5,
+                  "y": 0.64,
+                  "width": 0.62
+                }
+              },
+              "left": {
+                "head": {
+                  "x": 0.36,
+                  "y": 0.17,
+                  "width": 0.82
+                },
+                "back": {
+                  "x": 0.55,
+                  "y": 0.62,
+                  "width": 0.58
+                }
+              }
+            }
+          }
         },
         "chibi_dino_closet_turn": {
           "assetId": "chibi_dino_closet_turn",
@@ -1333,7 +1441,61 @@
           ],
           "generator": "built-in image_gen",
           "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-d867a513-2c20-4f50-95ad-c2a7c6390986.png",
-          "promptSidecar": "assets/shared/characters/heroes/dino/dino-closet-turn-v1.prompt.md"
+          "promptSidecar": "assets/shared/characters/heroes/dino/dino-closet-turn-v1.prompt.md",
+          "closetFit": {
+            "coordinateSpace": "normalized-content-frame-feet-origin",
+            "status": "calibrated-draft-awaiting-Founder-QA",
+            "angles": {
+              "front": {
+                "head": {
+                  "x": 0.47,
+                  "y": 0.2,
+                  "width": 1.02
+                },
+                "back": {
+                  "x": 0.44,
+                  "y": 0.58,
+                  "width": 0.68
+                }
+              },
+              "right": {
+                "head": {
+                  "x": 0.59,
+                  "y": 0.2,
+                  "width": 0.9
+                },
+                "back": {
+                  "x": 0.43,
+                  "y": 0.59,
+                  "width": 0.68
+                }
+              },
+              "back": {
+                "head": {
+                  "x": 0.5,
+                  "y": 0.2,
+                  "width": 1.02
+                },
+                "back": {
+                  "x": 0.5,
+                  "y": 0.59,
+                  "width": 0.68
+                }
+              },
+              "left": {
+                "head": {
+                  "x": 0.4,
+                  "y": 0.2,
+                  "width": 0.9
+                },
+                "back": {
+                  "x": 0.57,
+                  "y": 0.59,
+                  "width": 0.68
+                }
+              }
+            }
+          }
         },
         "chibi_bo_superman_blink": {
           "assetId": "chibi_bo_superman_blink",
@@ -3079,35 +3241,35 @@
           "dimensions": "2172x724",
           "alpha": true,
           "status": "agent-art-reviewed-awaiting-Founder-QA",
-          "version": "1.0.0",
+          "version": "1.0.1",
           "anchor": {
             "x": 0.5,
             "y": 0.5
           },
           "frames": {
             "front": {
-              "x": 13,
-              "y": 163,
-              "width": 517,
-              "height": 360
+              "x": 10,
+              "y": 159,
+              "width": 523,
+              "height": 369
             },
             "right": {
-              "x": 565,
-              "y": 163,
-              "width": 507,
-              "height": 331
+              "x": 562,
+              "y": 159,
+              "width": 514,
+              "height": 340
             },
             "back": {
-              "x": 1099,
-              "y": 157,
-              "width": 517,
-              "height": 386
+              "x": 1096,
+              "y": 153,
+              "width": 524,
+              "height": 394
             },
             "left": {
-              "x": 1641,
-              "y": 161,
-              "width": 508,
-              "height": 333
+              "x": 1638,
+              "y": 158,
+              "width": 515,
+              "height": 341
             }
           },
           "consumers": [
@@ -3119,7 +3281,49 @@
           ],
           "generator": "built-in image_gen",
           "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-07c1d4a5-fb7f-4ec2-81c4-5768d9ab84a4.png",
-          "promptSidecar": "assets/shared/props/closet/hat_straw-v1.prompt.md"
+          "promptSidecar": "assets/shared/props/closet/hat_straw-v1.prompt.md",
+          "frameNotes": "Content bounds measured from independent production silhouettes, not equal-column crops. Include 3px padding; wings/headband cross nominal cell boundaries. No PNG pixels modified.",
+          "attachment": {
+            "slot": "head",
+            "angles": {
+              "front": {
+                "frame": "front",
+                "origin": {
+                  "x": 0.5,
+                  "y": 0.72
+                },
+                "widthRatio": 1.1,
+                "layer": "front"
+              },
+              "right": {
+                "frame": "right",
+                "origin": {
+                  "x": 0.5,
+                  "y": 0.72
+                },
+                "widthRatio": 1.1,
+                "layer": "front"
+              },
+              "back": {
+                "frame": "back",
+                "origin": {
+                  "x": 0.5,
+                  "y": 0.72
+                },
+                "widthRatio": 1.1,
+                "layer": "front"
+              },
+              "left": {
+                "frame": "left",
+                "origin": {
+                  "x": 0.5,
+                  "y": 0.72
+                },
+                "widthRatio": 1.1,
+                "layer": "front"
+              }
+            }
+          }
         },
         "backpack_dino": {
           "assetId": "backpack_dino",
@@ -3127,35 +3331,35 @@
           "dimensions": "2172x724",
           "alpha": true,
           "status": "agent-art-reviewed-awaiting-Founder-QA",
-          "version": "1.0.0",
+          "version": "1.0.1",
           "anchor": {
             "x": 0.5,
             "y": 0.5
           },
           "frames": {
             "front": {
-              "x": 23,
-              "y": 73,
-              "width": 499,
-              "height": 559
+              "x": 20,
+              "y": 70,
+              "width": 506,
+              "height": 567
             },
             "right": {
-              "x": 1666,
-              "y": 92,
-              "width": 444,
-              "height": 535
+              "x": 1662,
+              "y": 89,
+              "width": 451,
+              "height": 543
             },
             "back": {
-              "x": 1107,
-              "y": 75,
-              "width": 503,
-              "height": 560
+              "x": 1103,
+              "y": 72,
+              "width": 510,
+              "height": 567
             },
             "left": {
-              "x": 606,
-              "y": 92,
-              "width": 443,
-              "height": 535
+              "x": 602,
+              "y": 89,
+              "width": 451,
+              "height": 543
             }
           },
           "consumers": [
@@ -3167,7 +3371,49 @@
           ],
           "generator": "built-in image_gen",
           "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-a8eeb1c6-c3bb-4da9-ab5e-265c39996425.png",
-          "promptSidecar": "assets/shared/props/closet/backpack_dino-v1.prompt.md"
+          "promptSidecar": "assets/shared/props/closet/backpack_dino-v1.prompt.md",
+          "frameNotes": "Content bounds measured from independent production silhouettes, not equal-column crops. Include 3px padding; wings/headband cross nominal cell boundaries. No PNG pixels modified.",
+          "attachment": {
+            "slot": "back",
+            "angles": {
+              "front": {
+                "frame": "back",
+                "origin": {
+                  "x": 0.5,
+                  "y": 0.2
+                },
+                "widthRatio": 1.05,
+                "layer": "behind"
+              },
+              "right": {
+                "frame": "left",
+                "origin": {
+                  "x": 0.9,
+                  "y": 0.2
+                },
+                "widthRatio": 1.1,
+                "layer": "behind"
+              },
+              "back": {
+                "frame": "front",
+                "origin": {
+                  "x": 0.5,
+                  "y": 0.2
+                },
+                "widthRatio": 1.05,
+                "layer": "front"
+              },
+              "left": {
+                "frame": "right",
+                "origin": {
+                  "x": 0.1,
+                  "y": 0.2
+                },
+                "widthRatio": 1.1,
+                "layer": "behind"
+              }
+            }
+          }
         },
         "angel_wings": {
           "assetId": "angel_wings",
@@ -3175,35 +3421,35 @@
           "dimensions": "2172x724",
           "alpha": true,
           "status": "agent-art-reviewed-awaiting-Founder-QA",
-          "version": "1.0.0",
+          "version": "1.0.1",
           "anchor": {
             "x": 0.5,
             "y": 0.5
           },
           "frames": {
             "front": {
-              "x": 29,
-              "y": 118,
-              "width": 514,
-              "height": 437
+              "x": 26,
+              "y": 114,
+              "width": 624,
+              "height": 445
             },
             "right": {
-              "x": 543,
-              "y": 115,
-              "width": 540,
-              "height": 472
+              "x": 697,
+              "y": 111,
+              "width": 390,
+              "height": 480
             },
             "back": {
-              "x": 1117,
-              "y": 117,
-              "width": 512,
-              "height": 418
+              "x": 1113,
+              "y": 113,
+              "width": 625,
+              "height": 427
             },
             "left": {
-              "x": 1629,
-              "y": 115,
-              "width": 524,
-              "height": 472
+              "x": 1775,
+              "y": 112,
+              "width": 382,
+              "height": 480
             }
           },
           "consumers": [
@@ -3215,7 +3461,49 @@
           ],
           "generator": "built-in image_gen",
           "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-07184c39-8ed3-4a24-879f-1305c8bc742e.png",
-          "promptSidecar": "assets/shared/props/closet/angel_wings-v1.prompt.md"
+          "promptSidecar": "assets/shared/props/closet/angel_wings-v1.prompt.md",
+          "frameNotes": "Content bounds measured from independent production silhouettes, not equal-column crops. Include 3px padding; wings/headband cross nominal cell boundaries. No PNG pixels modified.",
+          "attachment": {
+            "slot": "back",
+            "angles": {
+              "front": {
+                "frame": "front",
+                "origin": {
+                  "x": 0.5,
+                  "y": 0.48
+                },
+                "widthRatio": 2.4,
+                "layer": "behind"
+              },
+              "right": {
+                "frame": "right",
+                "origin": {
+                  "x": 0.85,
+                  "y": 0.48
+                },
+                "widthRatio": 1.35,
+                "layer": "behind"
+              },
+              "back": {
+                "frame": "back",
+                "origin": {
+                  "x": 0.5,
+                  "y": 0.48
+                },
+                "widthRatio": 2.4,
+                "layer": "front"
+              },
+              "left": {
+                "frame": "left",
+                "origin": {
+                  "x": 0.15,
+                  "y": 0.48
+                },
+                "widthRatio": 1.35,
+                "layer": "behind"
+              }
+            }
+          }
         },
         "cat_headband": {
           "assetId": "cat_headband",
@@ -3223,35 +3511,35 @@
           "dimensions": "2172x724",
           "alpha": true,
           "status": "agent-art-reviewed-awaiting-Founder-QA",
-          "version": "1.0.0",
+          "version": "1.0.1",
           "anchor": {
             "x": 0.5,
             "y": 0.5
           },
           "frames": {
             "front": {
-              "x": 44,
-              "y": 115,
-              "width": 499,
-              "height": 458
+              "x": 41,
+              "y": 111,
+              "width": 527,
+              "height": 466
             },
             "right": {
-              "x": 543,
-              "y": 98,
-              "width": 442,
-              "height": 492
+              "x": 697,
+              "y": 94,
+              "width": 292,
+              "height": 501
             },
             "back": {
-              "x": 1130,
-              "y": 117,
-              "width": 499,
-              "height": 456
+              "x": 1127,
+              "y": 113,
+              "width": 515,
+              "height": 464
             },
             "left": {
-              "x": 1629,
-              "y": 98,
-              "width": 420,
-              "height": 492
+              "x": 1773,
+              "y": 94,
+              "width": 279,
+              "height": 501
             }
           },
           "consumers": [
@@ -3263,7 +3551,82 @@
           ],
           "generator": "built-in image_gen",
           "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-e525b856-16ad-4131-9e9c-57fdf8d30e03.png",
-          "promptSidecar": "assets/shared/props/closet/cat_headband-v1.prompt.md"
+          "promptSidecar": "assets/shared/props/closet/cat_headband-v1.prompt.md",
+          "frameNotes": "Content bounds measured from independent production silhouettes, not equal-column crops. Include 3px padding; wings/headband cross nominal cell boundaries. No PNG pixels modified.",
+          "attachment": {
+            "slot": "head",
+            "angles": {
+              "front": {
+                "frame": "front",
+                "origin": {
+                  "x": 0.5,
+                  "y": 0.36
+                },
+                "widthRatio": 0.92,
+                "layer": "front"
+              },
+              "right": {
+                "frame": "right",
+                "origin": {
+                  "x": 0.5,
+                  "y": 0.3
+                },
+                "widthRatio": 0.55,
+                "layer": "front"
+              },
+              "back": {
+                "frame": "back",
+                "origin": {
+                  "x": 0.5,
+                  "y": 0.36
+                },
+                "widthRatio": 0.92,
+                "layer": "front"
+              },
+              "left": {
+                "frame": "left",
+                "origin": {
+                  "x": 0.5,
+                  "y": 0.3
+                },
+                "widthRatio": 0.55,
+                "layer": "front"
+              }
+            }
+          }
+        },
+        "closet_item_tray": {
+          "assetId": "closet_item_tray",
+          "path": "assets/shared/props/closet/closet-item-tray-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1942x809",
+          "alpha": true,
+          "frames": {
+            "normal": {
+              "x": 68,
+              "y": 117,
+              "width": 877,
+              "height": 568
+            },
+            "selected": {
+              "x": 1000,
+              "y": 119,
+              "width": 878,
+              "height": 565
+            }
+          },
+          "consumers": [
+            "06"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f606-bc7f-7d32-95e1-6dd69a2e896e/exec-0955b7d8-485e-414b-a8c3-99efc2e8683d.png",
+          "promptSidecar": "assets/shared/props/closet/closet-item-tray-v1.prompt.md",
+          "reviewEvidence": "Inspected isolated wooden states, no star/text/baked lock; clean RGBA silhouette, identical tray proportions."
         }
       }
     },

@@ -82,7 +82,7 @@ export class TapCountScene extends Phaser.Scene {
     const safeX = Math.round(Math.max(90, Math.min(220, (width - 1920) * .15 + 90)));
     const close = this.add.container(safeX, 110);
     close.add(this.add.image(0, 0, 'close_button').setDisplaySize(76, 76));
-    close.setSize(100, 100).setInteractive({ useHandCursor: true }).on('pointerup', () => openPause(this));
+    close.setSize(100, 100).setInteractive({ useHandCursor: true }).on('pointerup', () => this.backToMap());
     this.requirements=levelRequirements(this,this.level.nameVi,this.level.questionPromptVi);
     art(this, width / 2, 270, 'wooden_sign', 150).setDisplaySize(300, 150);
     this.glyph = digit(this, width / 2, 282, this.round.counted.size, 90);
@@ -174,13 +174,13 @@ export class TapCountScene extends Phaser.Scene {
       else gameButton(this, this.scale.width / 2, this.scale.height - 140, 'Về bản đồ', () => this.backToMap(), this.reduced);
     },this.reduced);
   }
-  private key(e:KeyboardEvent){if(e.key==='Escape'){openPause(this);return;}const index=Number(e.key)-1;if(index>=0&&index<this.round.target)this.count(index);}
+  private key(e:KeyboardEvent){if(e.key==='Escape'){this.backToMap();return;}const index=Number(e.key)-1;if(index>=0&&index<this.round.target)this.count(index);}
   applyReducedMotion(){const next=prefersReducedMotion();if(next===this.reduced)return;this.reduced=next;this.onResize();}
   private onResize() {
     this.tweens.killAll(); this.children.removeAll(true); this.renderRound();
     if (!this.settled) this.resetHint();
   }
-  private backToMap() { this.scene.start('WorldMapScene', { view: 'region-level-path' }); }
+  private backToMap() { soundService.stopVoice(); soundService.playPop(); this.scene.start('WorldMapScene', { view: 'region-level-path' }); }
   private showLoadError() {
     this.add.text(this.scale.width / 2, this.scale.height / 2 - 90, 'Chưa tải đủ hình. Con thử lại nhé.', { fontFamily: 'Nunito', fontSize: '36px', color: '#5C3D2E' }).setOrigin(.5);
     this.add.zone(this.scale.width / 2, this.scale.height / 2 + 80, 400, 150).setInteractive().on('pointerup', () => this.scene.restart({ levelId: this.level?.levelId }));

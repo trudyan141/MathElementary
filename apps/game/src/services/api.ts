@@ -1,7 +1,7 @@
 import { ProfileRoster } from './profileRoster';
 import { GUEST_PARENT_ID,MAX_CHILD_PROFILES,newChildProfile } from '../../../../packages/shared-types/src/profiles';
 import { isSelectableAvatar } from '../../../../packages/shared-types/src/avatars';
-import { buyCosmetic,equipCosmetic } from '../../../../packages/shared-types/src/closet';
+import { buyCosmetic,equipCosmetic,unequipCosmetic } from '../../../../packages/shared-types/src/closet';
 import { journalSnapshot } from '../models/journal';
 /**
  * Math for Kids — Game API Service & Offline Event Queue
@@ -34,7 +34,7 @@ export class GameApiService {
   private cloudHistoryReady:Promise<void>=Promise.resolve();
   waitForHistory(){return Promise.all([this.ready,this.cloudHistoryReady]).then(()=>{});}
   private acknowledgedIds=new Set<string>();
-  private cosmetics:{action:'buy'|'equip';itemId:string;childId:string}[]=[];
+  private cosmetics:{action:'buy'|'equip'|'unequip';itemId:string;childId:string}[]=[];
   private flushing?:Promise<SessionSummaryReport|null>;
   private completions: {levelId:string;runId:string;childId:string;questId?:string}[]=[];
   syncStatus:'local'|'offline'|'syncing'|'synced'|'expired'|'error'='local';
@@ -136,6 +136,7 @@ export class GameApiService {
 
   purchaseItem(itemId:string){const profile=buyCosmetic(this.activeProfile,itemId);if(!profile)return false;const owned=this.activeProfile.inventory.includes(itemId);this.saveLocalProfile(profile);if(!owned){this.cosmetics.push({action:'buy',itemId,childId:profile.childId});this.saveCosmetics();void this.flushPendingAttempts();}return true;}
   equipItem(itemId:string){if(this.activeProfile.equippedItems?.includes(itemId))return true;const profile=equipCosmetic(this.activeProfile,itemId);if(!profile)return false;this.saveLocalProfile(profile);this.cosmetics.push({action:'equip',itemId,childId:profile.childId});this.saveCosmetics();void this.flushPendingAttempts();return true;}
+  unequipItem(itemId:string){const profile=unequipCosmetic(this.activeProfile,itemId);if(!profile)return false;if(!this.activeProfile.equippedItems?.includes(itemId))return true;this.saveLocalProfile(profile);this.cosmetics.push({action:'unequip',itemId,childId:profile.childId});this.saveCosmetics();void this.flushPendingAttempts();return true;}
   private saveCosmetics(){try{localStorage.setItem('math_kids_cosmetics',JSON.stringify(this.cosmetics));}catch{}}
   getChosenAvatarId(): string {
     return this.activeProfile.chosenAvatarId;
