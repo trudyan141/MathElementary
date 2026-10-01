@@ -123,12 +123,12 @@ function AdminLoginGuard({ session }: { session: any }) {
         </h2>
         <p style={{
           margin: '0 0 24px 0',
-          fontSize: '13px',
+          fontSize: '14px',
           color: '#78716C',
-          lineHeight: '1.5'
+          lineHeight: '1.5',
+          fontWeight: 500
         }}>
-          Hệ thống Quản Trị Toán Lớp 1 — Screen 13<br />
-          <span style={{ fontSize: '12px', color: '#A8A29E' }}>Dành riêng cho Ban Biên Tập SGK & Quản Trị Viên</span>
+          Hệ thống Quản Trị Vùng đất toán học
         </p>
 
         {(errorMsg || session.isError) && (
@@ -178,19 +178,6 @@ function AdminLoginGuard({ session }: { session: any }) {
             </svg>
             Đăng nhập bằng Google
           </button>
-        </div>
-
-        {/* Hướng dẫn cấp quyền */}
-        <div style={{
-          marginTop: '24px',
-          paddingTop: '18px',
-          borderTop: '1px dashed #E5E7EB',
-          fontSize: '12px',
-          color: '#6B7280',
-          lineHeight: '1.6',
-          textAlign: 'left'
-        }}>
-          💡 <strong>Quyền Quản Trị:</strong> Tài khoản Google cần được cấp quyền trong database Neon (bảng <code style={{ backgroundColor: '#F3F4F6', padding: '2px 4px', borderRadius: '4px', color: '#1F2937' }}>admin_memberships</code>) hoặc có email nằm trong biến <code style={{ backgroundColor: '#F3F4F6', padding: '2px 4px', borderRadius: '4px', color: '#1F2937' }}>ADMIN_EMAILS</code> để vào được CMS.
         </div>
       </div>
     </div>
