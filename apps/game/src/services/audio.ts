@@ -181,34 +181,35 @@ class SoundSynthesizer {
   }
   speakPrompt(textVi: string) {
     if (this.isMuted||this.settings.voice===0) return;
-    this.stopVoice();const generation=this.voiceGeneration,config=voiceClient.config;
-    // Config is pinned for this utterance; refresh affects subsequent questions only.
-    void voiceClient.refresh();
-    const cloudEnabled = config?.policy?.secondary?.enabled !== false;
-    const browserEnabled = Boolean(config?.policy?.browser?.enabled);
+    this.stopVoice();const generation=this.voiceGeneration;
 
-    if (!cloudEnabled && !browserEnabled) return;
-    if (!cloudEnabled) {
-      this.speakFallback(textVi, config, generation);
+    // Set default browser voice trực tiếp trên thiết bị (0ms network delay, không gọi admin web)
+    const browserHandled = browserSpeak(textVi, {
+      rate: 0.95,
+      pitch: 1.0,
+      volume: this.settings.voice,
+      onError: () => { if (generation === this.voiceGeneration) this.audioUnavailable = true; },
+      onEnd: () => { if (generation === this.voiceGeneration) this.audioUnavailable = false; },
+    });
+    if (browserHandled) {
+      this.audioUnavailable = false;
       return;
     }
 
+    // Fallback cloud voice nếu browser speech synthesis không khả dụng
+    const config=voiceClient.config;
+    const cloudEnabled = config?.policy?.secondary?.enabled !== false;
+    if (!cloudEnabled) return;
+
     void voiceClient.prepare(textVi,config).then(async voice=>{
       if(generation!==this.voiceGeneration||this.isMuted||!this.settings.voice)return;
-      if(!voice){
-        if (browserEnabled) this.speakFallback(textVi,config,generation);
-        return;
-      }
-      if(!this.ctx||this.ctx.state!=='running'){
-        if (browserEnabled) this.speakFallback(textVi,config,generation);
-        return;
-      }
+      if(!voice||!this.ctx||this.ctx.state!=='running')return;
       try{const buffer=await this.decode(voice);if(generation!==this.voiceGeneration||this.isMuted||!this.settings.voice)return;
         const source=this.voiceSource=this.ctx.createBufferSource(),gain=this.voiceGain=this.ctx.createGain();
         source.buffer=buffer;gain.gain.value=this.settings.voice;source.connect(gain);gain.connect(this.ctx.destination);
         source.onended=()=>{source.disconnect();gain.disconnect();if(this.voiceSource===source){this.voiceSource=undefined;this.voiceGain=undefined;}};
         source.start();this.audioUnavailable=false;
-      }catch{if(generation===this.voiceGeneration && browserEnabled)this.speakFallback(textVi,config,generation);}
+      }catch{}
     });
   }
   stopVoice(){this.voiceGeneration++;try{this.voiceSource?.stop();}catch{}this.voiceSource=undefined;stopTTS();}
