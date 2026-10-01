@@ -47,8 +47,32 @@ function SessionBoundary({ children }: { children: React.ReactNode }) {
 }
 
 function AdminLoginGuard({ session }: { session: any }) {
-  const handleGoogleLogin = () => {
-    window.location.href = `/api/auth/sign-in/social?provider=google&callbackURL=${encodeURIComponent('/dashboard')}`;
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const handleGoogleLogin = async () => {
+    setLoading(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch('/api/auth/sign-in/social', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          provider: 'google',
+          callbackURL: `${window.location.origin}/dashboard`,
+          errorCallbackURL: `${window.location.origin}/dashboard`
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data?.url) {
+        window.location.assign(data.url);
+      } else {
+        throw new Error(data?.message || data?.error || 'Không thể tạo phiên đăng nhập Google. Vui lòng kiểm tra GOOGLE_CLIENT_ID trên Vercel.');
+      }
+    } catch (e: any) {
+      setErrorMsg(e.message || 'Lỗi kết nối khi gọi đăng nhập Google.');
+      setLoading(false);
+    }
   };
 
   return (
@@ -107,7 +131,7 @@ function AdminLoginGuard({ session }: { session: any }) {
           <span style={{ fontSize: '12px', color: '#A8A29E' }}>Dành riêng cho Ban Biên Tập SGK & Quản Trị Viên</span>
         </p>
 
-        {session.isError && (
+        {(errorMsg || session.isError) && (
           <div style={{
             marginBottom: '18px',
             padding: '10px 14px',
@@ -118,7 +142,7 @@ function AdminLoginGuard({ session }: { session: any }) {
             fontSize: '13px',
             textAlign: 'left'
           }}>
-            ⚠️ Chưa xác thực được phiên đăng nhập. Vui lòng thử lại.
+            ⚠️ {errorMsg || 'Chưa xác thực được phiên đăng nhập. Vui lòng thử lại.'}
           </div>
         )}
 
@@ -127,6 +151,7 @@ function AdminLoginGuard({ session }: { session: any }) {
           <button
             type="button"
             onClick={handleGoogleLogin}
+            disabled={loading}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -139,7 +164,8 @@ function AdminLoginGuard({ session }: { session: any }) {
               borderRadius: '10px',
               fontSize: '15px',
               fontWeight: 700,
-              cursor: 'pointer',
+              cursor: loading ? 'not-allowed' : 'pointer',
+              opacity: loading ? 0.7 : 1,
               boxShadow: '0 3px 0 #5C3D2E',
               transition: 'transform 0.1s ease'
             }}
