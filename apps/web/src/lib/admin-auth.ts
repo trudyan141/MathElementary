@@ -22,31 +22,6 @@ export function getAdminEmails(): string[] {
  * Xác thực phiên đăng nhập và quyền hạn Admin
  */
 export async function getAdminSession(request: NextRequest): Promise<AdminSessionInfo | null> {
-  // 0. Cho phép phiên Dev Admin ở môi trường phát triển / Localhost
-  const isDev = process.env.NODE_ENV !== 'production' || 
-    request.headers.get('host')?.includes('localhost') || 
-    request.headers.get('host')?.includes('127.0.0.1');
-
-  if (isDev) {
-    const devCookie = request.cookies.get('math_admin_dev_session')?.value;
-    if (devCookie) {
-      try {
-        const parsed = JSON.parse(devCookie);
-        if (parsed?.userId && parsed?.role === 'admin') {
-          return {
-            userId: parsed.userId,
-            email: parsed.email || 'trudyan141@gmail.com',
-            name: parsed.name || 'trudyan141 (Admin)',
-            role: 'admin',
-            mfaEnabled: false
-          };
-        }
-      } catch {
-        // bỏ qua nếu cookie hỏng
-      }
-    }
-  }
-
   if (!auth || !pool) return null;
 
   try {

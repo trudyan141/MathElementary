@@ -63,37 +63,16 @@ function AdminShell({ children }: { children: React.ReactNode }) {
 
         {/* User Card ở chân sidebar */}
         <div style={{ padding: 16, borderTop: '1px solid #F3F4F6', backgroundColor: '#FDFBF7' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, overflow: 'hidden' }}>
-              <div style={{ width: 36, height: 36, borderRadius: '50%', backgroundColor: '#FF9F1C', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, flexShrink: 0 }}>
-                {adminUser?.name?.charAt(0) || 'A'}
-              </div>
-              <div style={{ overflow: 'hidden' }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#1F2937', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
-                  {adminUser?.name || 'Admin'}
-                </div>
-                <div style={{ fontSize: 11, color: '#9CA3AF' }}>Vai trò: {adminUser?.role || 'admin'}</div>
-              </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ width: 36, height: 36, borderRadius: '50%', backgroundColor: '#FF9F1C', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>
+              {adminUser?.name?.charAt(0) || 'A'}
             </div>
-            <button
-              type="button"
-              title="Đăng xuất"
-              onClick={async () => {
-                await fetch('/api/admin/logout', { method: 'POST' });
-                window.location.reload();
-              }}
-              style={{
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: 16,
-                padding: '4px 6px',
-                borderRadius: 4,
-                color: '#9CA3AF'
-              }}
-            >
-              🚪
-            </button>
+            <div style={{ overflow: 'hidden' }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: '#1F2937', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                {adminUser?.name || 'Admin'}
+              </div>
+              <div style={{ fontSize: 11, color: '#9CA3AF' }}>Vai trò: {adminUser?.role || 'admin'}</div>
+            </div>
           </div>
         </div>
       </aside>
