@@ -7,7 +7,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://math-elementary-web.vercel.app/api/:path*"
+      "destination": "https://admin-math-lands.vercel.app/api/:path*"
     },
     {
       "source": "/(.*)",

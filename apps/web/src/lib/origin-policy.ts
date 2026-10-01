@@ -8,7 +8,10 @@ export function allowedOrigin(origin: string | null, requestUrl: string, origins
   if (origins.includes(origin)) return true;
   try {
     const url = new URL(origin);
-    if (url.hostname.endsWith('.vercel.app') && url.hostname.includes('math-')) {
+    if (url.hostname === 'math-lands.vercel.app' || url.hostname === 'admin-math-lands.vercel.app') {
+      return true;
+    }
+    if (url.hostname.endsWith('.vercel.app') && (url.hostname.includes('math-') || url.hostname.includes('admin-math-'))) {
       return true;
     }
   } catch {}

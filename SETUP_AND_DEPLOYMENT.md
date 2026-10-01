@@ -159,8 +159,8 @@ Trên cùng 1 GitHub repository `trudyan141/MathElementary`, trên Vercel đư�
 
 | Tên Project Trên Vercel    | Phân Hệ Nguồn       | Thư Mục Root | Nhiệm Vụ                                  | URL Thực Tế                                                                        |
 | :------------------------- | :------------------ | :----------- | :---------------------------------------- | :--------------------------------------------------------------------------------- |
-| **`math-elementary-game`** | Game Client         | `apps/game`  | Chạy file tĩnh Phaser 4.2.1 trên Edge CDN | [https://math-elementary-game.vercel.app](https://math-elementary-game.vercel.app) |
-| **`math-elementary-web`**  | Backend & Admin CMS | `apps/web`   | Chạy Next.js 14 Serverless API & DB       | [https://math-elementary-web.vercel.app](https://math-elementary-web.vercel.app)   |
+| **`math-lands`** (hoặc `math-elementary-game`) | Game Client         | `apps/game`  | Chạy file tĩnh Phaser 4.2.1 trên Edge CDN | [https://math-lands.vercel.app](https://math-lands.vercel.app) |
+| **`admin-math-lands`** (hoặc `math-elementary-web`)  | Backend & Admin CMS | `apps/web`   | Chạy Next.js 14 Serverless API & DB       | [https://admin-math-lands.vercel.app](https://admin-math-lands.vercel.app)   |
 
 ---
 
@@ -168,21 +168,21 @@ Trên cùng 1 GitHub repository `trudyan141/MathElementary`, trên Vercel đư�
 
 Đăng nhập vào [https://vercel.com/dashboard](https://vercel.com/dashboard):
 
-#### 1️⃣ Cấu hình cho Project `math-elementary-game`:
+#### 1️⃣ Cấu hình cho Project Game (`math-lands`):
 
-1. Bấm chọn project **`math-elementary-game`**.
+1. Bấm chọn project **`math-lands`** (hoặc `math-elementary-game`).
 2. Vào **Settings** $\rightarrow$ **Environment Variables**.
 3. Thêm duy nhất 1 biến môi trường:
    - **Key:** `VITE_API_BASE_URL`
-   - **Value:** `https://math-elementary-web.vercel.app`
+   - **Value:** `https://admin-math-lands.vercel.app`
    - Tích chọn cả 3 ô: _Production_, _Preview_, _Development_.
    - Bấm **Save**.
 
 ---
 
-#### 2️⃣ Cấu hình cho Project `math-elementary-web`:
+#### 2️⃣ Cấu hình cho Project Web (`admin-math-lands`):
 
-1. Bấm chọn project **`math-elementary-web`**.
+1. Bấm chọn project **`admin-math-lands`** (hoặc `math-elementary-web`).
 2. Vào **Settings** $\rightarrow$ **Environment Variables**.
 3. Thêm lần lượt các biến sau:
 
@@ -190,9 +190,9 @@ Trên cùng 1 GitHub repository `trudyan141/MathElementary`, trên Vercel đư�
 | :--------------------- | :----------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
 | `DATABASE_URL`         | `postgres://neondb_owner:npg_...@ep-...neon.tech/neondb?sslmode=require` | Chuỗi kết nối Neon Postgres (từ Bước A2)                                                                                         |
 | `BETTER_AUTH_SECRET`   | `rQz68q...chuoi_32_ky_tu_ngau_nhien`                                     | Khóa bảo mật Better Auth (tạo bằng `openssl rand -base64 32`)                                                                    |
-| `BETTER_AUTH_URL`      | `https://math-elementary-web.vercel.app`                                 | URL domain chính thức của Web trên Vercel                                                                                        |
-| `GAME_ORIGIN`          | `https://math-elementary-game.vercel.app`                                | **BẮT BUỘC:** Cho phép Game Client gọi API sang Web mà không bị chặn CORS                                                        |
-| `GOOGLE_CLIENT_ID`     | `xxx.apps.googleusercontent.com`                                         | (Nếu có) Khóa Google OAuth (Lấy theo hướng dẫn ở Bước A3, nhớ thêm `https://math-elementary-web.vercel.app` vào Authorized URIs) |
+| `BETTER_AUTH_URL`      | `https://admin-math-lands.vercel.app`                                 | **BẮT BUỘC:** URL domain chính thức của Web Backend trên Vercel                                                                                        |
+| `GAME_ORIGIN`          | `https://math-lands.vercel.app`                                | **BẮT BUỘC:** Cho phép Game Client gọi API sang Web mà không bị chặn CORS                                                        |
+| `GOOGLE_CLIENT_ID`     | `xxx.apps.googleusercontent.com`                                         | (Nếu có) Khóa Google OAuth (Lấy theo hướng dẫn ở Bước A3, nhớ thêm `https://admin-math-lands.vercel.app` vào Authorized URIs) |
 | `GOOGLE_CLIENT_SECRET` | `GOCSPX-xxx`                                                             | (Nếu có) Khóa Google OAuth Secret                                                                                                |
 | `GOOGLE_CLOUD_API_KEY` | `AIzaSy...`                                                              | (Nếu có) Khóa Google Cloud Text-to-Speech                                                                                        |
 | `R2_ACCOUNT_ID`        | `xxx`                                                                    | (Tùy chọn) Cloudflare R2                                                                                                         |
@@ -291,3 +291,12 @@ Vercel sẽ tự động bắt sự kiện và cập nhật cả 2 trang web tro
 - Thêm `?perf=1` để bật local diagnostics; console `window.mathKidsPerformance.snapshot()` trả median/p95 interval600frames, texture byte estimate và root objects/active scene. Không đo GPU RAM, không gửi telemetry, không chứa dữ liệu hồ sơ; reload bỏ perf param sẽ tắt.
 - Icons tái sử dụng canonical Nene; social title/description/theme đồng bộ. Canonical/absolute OG URL và thumbnail social hoàn chỉnh cần domain/art được Founder xác nhận, chưa khai domain giả. Backend/Admin metadata noindex/nofollow.
 - [Báo cáo kết quả và manual QA](docs/phases/phase-02-admin-platform/performance-implementation-report.md). Chưa push/deploy/migrate DB trong task này.
+
+## API/auth release fixes — 01/10/2026
+
+- Mọi request game dùng `VITE_API_BASE_URL` khi có; bỏ trống dùng `/api/*` proxy cùng origin (Vite local hoặc Vercel game rewrite). Không có backend URL mặc định trong client helper. Không thêm ENV mới và không đọc/sửa file ENV trong lượt này.
+- `GAME_ORIGIN` trên backend chứa các origin game chính xác, phân cách dấu phẩy; cấu hình preview origin cụ thể nếu cần. API chỉ reflect origin đã chấp nhận, credentials=true; không whitelist mọi domain có tên math trên Vercel. Auth dùng cùng whitelist.
+- Production cookie HttpOnly/Secure/SameSite=None cho HTTPS; direct cross-site API vẫn phụ thuộc chính sách cookie trình duyệt. Founder kiểm tra Google login/session thật trên domain deploy; proxy cùng origin hiện có giúp tránh direct cross-site transport khi client không đặt API base.
+- Health kiểm tra DB theo request và trả 503 nếu thiếu auth/DB hoặc DB lỗi; private API dynamic/no-store. Không in credentials hoặc raw DB errors.
+- `pnpm check:exam-security` chạy toàn schema trên PostgreSQL in-memory, kiểm tra quyền/reward/FK cleanup/CORS, không cần ENV và không sửa DB thật. Cùng chạy typecheck, build Game/Web, check:phase1 và check:performance. Dừng Next dev trước build cùng `.next`, restart sau build để tránh chunk lỗi.
+- Phase 2.4 chưa có gameplay adapter/run ingestion: đề bị chặn và completion thiếu proof trả 409. Production test Phase 1/Admin không đồng nghĩa nghiệm thu full exam flow; xem report và package 2.4.
