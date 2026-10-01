@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { SessionRecoveryScene } from './scenes/SessionRecoveryScene';
 import { registerOfflineCache } from './services/offline';
 import { installPerformanceProbe } from './services/performanceProbe';
+import { installSceneHandoff } from './services/sceneHandoff';
 import { ConnectionStatusScene } from './scenes/ConnectionStatusScene';
 import { PauseControlsScene } from './scenes/PauseControlsScene';
 import { FamilySettingsScene } from './scenes/FamilySettingsScene';
@@ -66,6 +67,7 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
     roundPixels: true,
   },
   loader: { timeout: 15000, maxRetries: 1 },
+  callbacks: { postBoot: installSceneHandoff },
   scene: [LoadingBootstrapScene, InitialLoadingScene, HomeLandingScene, FamilyAuthScene, CharacterSelectScene, WorldMapScene, TapCountScene, PuzzleGateScene, CompareBalanceScene, DragDropScene, NumberLineScene, MissingNumberScene, FriendlyBossScene, SortingEggsScene, RemediationQuestScene, ExamLevelPathScene, ClosetScene, AdventureJournalScene, FamilySettingsScene, PauseControlsScene, ConnectionStatusScene, SessionRecoveryScene, SummaryRetryScene, VictoryScene]
 };
 

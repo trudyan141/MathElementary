@@ -94,3 +94,13 @@ Verification: typecheck, production Game/Web builds, check:performance, check:ex
 **Giới hạn thực tế:** Phase 2.4 chưa nối pinned payload vào gameplay và chưa có route ghi exam run/response. Scene chưa opt-in bị chặn; không có assignment không tạo đề mẫu; completion thiếu persisted proof trả 409. Những phần này là feature còn thiếu, không được gọi full Phase 2 DONE chỉ vì build pass. OAuth/cookie trên domain production, OCR/R2 và UI cần Founder manual QA.
 
 **Final runtime verification:** chạy Next production build thật trên cổng 3107: middleware đã đăng ký từ `src/middleware.ts`; health 200, catalog database 10 levels, anonymous inbox/complete/Admin 401, foreign Vercel preflight 403, same-origin credentialed preflight 204 và private no-store PASS. Đã dừng server kiểm chứng và khôi phục Next dev cổng 3000. Không dùng custom runtime harness hoặc browser.
+
+## Regression fix chuyển scene/view — 01/10/2026
+
+Founder báo production hiện toàn nền trống khi chuyển view. Source xác nhận hai cơ chế: `ScenePlugin.start/restart` queue stop scene cũ trước preload scene mới, trong khi nhiều preload không có display objects; map overview/path còn fade outgoing tới alpha 0 trước khi hiện incoming. Canvas clear `#2b1810` khớp ảnh phản hồi. Đây là source diagnosis; không có network trace hoặc browser profiling chứng minh độ trễ do encoder/WebP/CDN.
+
+`services/sceneHandoff.ts` được cài per-game ở postBoot: copy Canvas một lần mỗi start/restart, vẽ lại snapshot sau render trong thời gian chờ, release ở CREATE (gồm UI retry khi asset lỗi), chuyển readiness khi create redirect, giữ nguyên launch/pause overlays, restore trạng thái pointer/keyboard và giải phóng backing buffer. Tối đa một buffer kích thước canvas, khoảng 7,9–10,5 MiB tại 1920–2560×1080; không copy/readback pixels mỗi gameplay frame. Map reveal incoming ở depth cao hơn trong khi outgoing giữ alpha 1; hide outgoing sau tween, reduced-motion đổi ngay. Không tải toàn kho, không đổi canonical art/hero/cache/ENV.
+
+Regression fixture được nối vào `pnpm check:performance`: cold delay, warm same-tick readiness, resize, failed-asset retry, redirect, input restore, overlays/destroy cleanup, map reveal/reduced-motion. Founder manual QA production còn pending; chưa commit/push/deploy.
+
+Verification trong lượt fix: Game typecheck PASS; `pnpm check:performance` PASS (gồm handoff/map regression); `pnpm check:phase1` PASS; `pnpm build:game` PASS; `git diff --check` PASS. Vite vẫn có warning vendor chunk >500 kB. Không có browser visual evidence hoặc đo giảm network latency. Các file ngoài scope đang được sửa đồng thời (auth/landing/avatar/loading/assets/package/rules) được giữ nguyên; không tính là deliverable của fix này.

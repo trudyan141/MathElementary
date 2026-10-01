@@ -509,3 +509,5 @@ Dự án áp dụng mô hình kiến trúc phân tách 2 Vercel Projects độc 
   - `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`: Cloudflare R2 credentials.
 
 **Production API origin:** `GAME_ORIGIN` là danh sách origin game chính xác, phân cách bằng dấu phẩy; không chấp nhận wildcard Vercel. Proxy production cùng origin hiện có trong `apps/game/vercel.json`; `VITE_API_BASE_URL` nếu được cấu hình sẽ gọi trực tiếp backend và cần CORS/cookie tương ứng. Không thêm biến môi trường mới.
+
+**Fix chuyển view 01/10/2026:** Scene start/restart giữ một bản sao Canvas của khung hình cũ trong lúc màn kế tiếp tải asset; chỉ bỏ sau `create`, khôi phục input và giải phóng buffer. Hai view bản đồ reveal view mới trên view cũ còn nguyên nền, hỗ trợ reduced-motion, không fade qua nền trống. `pnpm check:performance` bao gồm regression handoff/map; build production và Founder manual QA vẫn cần trước release. Không thêm/sửa biến môi trường.

@@ -61,6 +61,17 @@ export class HomeLandingScene extends Phaser.Scene {
     this.isNeneWaving = false;
     if (typeof window !== 'undefined') {
       this.prefersReducedMotion = prefersReducedMotion();
+      if (window.location.search) {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('auth') || params.has('error')) {
+          try {
+            const cleanUrl = window.location.pathname;
+            window.history.replaceState({}, document.title, cleanUrl);
+          } catch {
+            // ignore
+          }
+        }
+      }
     }
   }
 
