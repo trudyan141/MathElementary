@@ -240,3 +240,10 @@ Vercel sẽ tự động bắt sự kiện và cập nhật cả 2 trang web tro
 
 - 🎮 **Game Client (Dành cho bé & cha mẹ):** [https://math-elementary-game.vercel.app](https://math-elementary-game.vercel.app)
 - 🖥️ **Admin CMS & Backend API (Dành cho ban quản trị):** [https://math-elementary-web.vercel.app/dashboard](https://math-elementary-web.vercel.app/dashboard)
+
+---
+
+## 📜 Quy Tắc Duy Trì Cấu Hình (Mandatory Maintenance Rule)
+> ⚠️ **BẮT BUỘC ĐỐI VỚI MỌI DEVELOPER VÀ AI AGENT:**
+> Bất kỳ khi nào phát triển tính năng mới có thêm cấu hình ENV mới, hoặc khi có thay đổi/xóa/sửa bất kỳ biến môi trường nào, **BẮT BUỘC PHẢI ĐỒNG BỘ VÀ CẬP NHẬT TRỰC TIẾP VÀO FILE NÀY (`SETUP_AND_DEPLOYMENT.md`), FILE `.env.example` VÀ `README.md`** ngay trong lượt thao tác đó.
+> Mỗi biến mới phải ghi chú rõ: Ý nghĩa, cách lấy key (bấm nút nào trên giao diện dịch vụ), mẫu giá trị cho Local và mẫu giá trị cho Vercel.

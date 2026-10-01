@@ -57,10 +57,12 @@ Miu có pose cùng nhân vật với đỉnh đầu trống chỉ khi thử/mặ
    - Mở **Sổ Nhật Ký Thám Hiểm (Màn 07)** trực tiếp từ avatar nhân vật trên bản đồ để theo dõi tiến độ, thời gian chơi và lời khuyên ấm áp từ Sóc Nene.
    - Không tách dashboard SaaS riêng cho phụ huynh. Phân hệ `apps/web` đảm nhận vai trò Backend API & Authentication (Next.js Route Handlers: `/api/auth/*`, `/api/child-profile`, `/api/learning/sync-attempts`) tích hợp Better Auth với Google OAuth và cơ sở dữ liệu Neon Postgres từ Phase 1; giao diện Admin CMS Web UI chỉ dành riêng cho quản trị viên ở Phase 2. Bé và phụ huynh tuyệt đối không sửa nội dung game.
 5. **Tối Ưu Hóa Hình Ảnh & Hiệu Năng Vận Hành (Performance & Asset Optimization):**
-   - **Định dạng tối ưu:** Toàn bộ sprite và token dùng **WebP có kênh Alpha trong suốt** (giảm $40\%–60\%$ dung lượng so với PNG), fallback PNG-32 nén qua `oxipng`/`pngquant`. Tranh nền WebP nén $80\%–85\%$, tách lớp Parallax mỏng.
-   - **Kích thước Native & Texture Atlas:** Đóng gói toàn bộ sprite vào **Texture Atlas $\le 2048 \times 2048\text{px}$** (Power of Two) để tối ưu Draw Calls $\le 25$ calls/scene; cấm atlas 4096px tránh sập GPU di động. Vẽ đúng tỉ lệ hiển thị (Native scale 1x/2x), không tạo ảnh 2K/4K rồi scale nhỏ bằng code.
-   - **Ngân sách dung lượng & VRAM:** Preload bundle mỗi màn chơi $< 4\text{MB}$ (mục tiêu $1.5–2.5\text{MB}$); tổng bộ nhớ texture trên GPU $\le 100\text{MB}$; dọn sạch texture cache (`this.textures.remove()`) khi đổi cảnh.
-   - **Mục tiêu hiệu năng:** Đạt ổn định **60 FPS** trên thiết bị di động/tablet cấu hình thấp; chống giật lag bằng Object Pooling; Web CMS đạt Core Web Vitals (LCP $\le 2.5\text{s}$, INP $\le 200\text{ms}$).
+   - **Hiện trạng audit 01/10/2026 (`977a0a3`):** 147 PNG = **132,35 MiB**; boot + landing art = **13,48 MiB**; game JS **2.005,72 kB / 460,74 kB gzip**. Source chưa có TanStack Query; các mục tối ưu dưới đây là mục tiêu, không phải kết quả đã đạt.
+   - **Plan chờ review:** [Performance optimization plan](docs/phases/phase-02-admin-platform/performance-optimization-plan.md). Ưu tiên ảnh/font/view packs, SW asset revision và vendor cache, Admin Query, SQL/pagination, game read cache/history, texture/allocation; favicon/social metadata nghiệm thu riêng. Chưa thay runtime hay deploy.
+   - **Định dạng & kích thước:** Thử derivative WebP alpha/lossless PNG từ production originals; đo bytes/decode/visual trước chọn format, không bảo đảm giảm 40–60%. Giữ canonical IDs/frame/anchor; resize phải kiểm mọi consumer, đặc biệt tủ đồ đã nghiệm thu.
+   - **Canvas & atlas:** Game dùng `Phaser.CANVAS`, không dùng chỉ số WebGL batching/VRAM làm bằng chứng tối ưu. Atlas tối đa 2048×2048 theo chuẩn dự án; lựa chọn nhóm dựa trên request count/decoded memory, không ép toàn kho vào atlas.
+   - **Ngân sách mục tiêu:** Preload mỗi view $< 4\text{MB}$ (mục tiêu $1.5–2.5\text{MB}$); decoded texture working set mục tiêu $\le 100\text{MiB}$. Chỉ release scene-only textures hết consumer, pin shared/active hero/overlay; không xóa shared textures mỗi lần đổi scene.
+   - **Đo nghiệm thu:** Mục tiêu 60 FPS và Web CMS LCP $\le 2.5\text{s}$ / INP $\le 200\text{ms}$ cần evidence thiết bị thật; chưa đo trong audit này. Founder manual QA, không tự mở browser test.
 6. **Tính Đồng Nhất Nhân Vật Xuyên Suốt & Bộ Sưu Tập 12 Nhân Vật Chibi (Character Continuity Guarantee):**
    - **Trọn bộ 12 hình mẫu Chibi 2D:** Thiết kế sẵn theo chuẩn Phụ lục K (`chibi_bo_superman`, `chibi_miu_cat`, `chibi_dino`, `chibi_tho`, `chibi_gautruc`, `chibi_duahau`, `chibi_caodo`, `chibi_phihanhgia`, `chibi_phuthuy`, `chibi_cuubong`, `chibi_hovan`, `chibi_rongcon`).
    - **Màn 01 3D Carousel & Tùy biến:** Băng chuyền 3D xoay vòng mượt mà, hỗ trợ vuốt chạm cảm ứng, 2 nút mũi tên gỗ chạm khắc to bản (Hitbox $\ge 80\times 80\text{px}$), loại bỏ hoàn toàn vòng tròn bóng xám dưới chân; bảng tên cho phép bé gõ sửa tên tùy thích kèm khay gợi ý nhanh sạch viền 100%.
@@ -411,7 +413,7 @@ _Lưu trữ tệp trường học tải lên tạm thời (PDF/DOCX/Ảnh) để
 > Bất cứ khi nào có thay đổi, bổ sung hoặc điều chỉnh liên quan đến:
 >
 > 1. **Cấu trúc thư mục, packages hoặc dependencies** (thêm/sửa script, thêm package, nâng cấp thư viện...).
-> 2. **Lệnh khởi chạy, biến môi trường hoặc cách cấu hình dự án**.
+> 2. **Lệnh khởi chạy, biến môi trường hoặc cách cấu hình dự án (thêm/sửa/xóa biến ENV cho tính năng mới hoặc môi trường chạy)**: BẮT BUỘC cập nhật đồng thời cả `.env.example`, `SETUP_AND_DEPLOYMENT.md` và `README.md`.
 > 3. **Phân kỳ tính năng, tiến độ Phase hoặc nghiệm thu các Cổng Quyết Định (Gates)**.
 > 4. **Bổ sung màn hình game mới hoặc luồng điều hướng mới**.
 > 5. **Đọc tài liệu theo phase/gate:** Bắt đầu từ `phase-workflow-navigator`, `docs/phases/README.md` và package README/file của phase đích; tra các heading/screen IDs liên quan trong Master Plan/Full Screen Flow và chỉ nạp skill chuyên môn cần cho việc đang làm. Không đọc toàn bộ `docs/` và mọi skill mặc định. Giữ đúng scope/approval, kiểm tra nguồn khi có mâu thuẫn và tuân thủ Art Bible khi làm art/game.
@@ -419,8 +421,8 @@ _Lưu trữ tệp trường học tải lên tạm thời (PDF/DOCX/Ảnh) để
 > 7. **Ưu Tiên Tái Sử Dụng & Tạo Mới Bằng AI Khi Thiếu (Zero Mockup Crop Rule):** Kiểm tra kho asset dùng chung trước; nếu chưa có hoặc không gắn vào được thì BẮT BUỘC phải đọc kỹ file `.md` trong `docs/` và tạo mới 100% bằng AI generator (`scripts/batch-generate-assets.py` hoặc AI tool) chuẩn Chibi Storybook viền nâu `#5C3D2E`, zero text, zero lock in sẵn, tách nền Alpha sạch sẽ. TUYỆT ĐỐI KHÔNG ĐƯỢC crop, slice, tách nền hay lấy pixel từ ảnh mockup trong `docs/ui-mockups/*.png` làm runtime asset (tránh dính chữ tiếng Anh, dính khóa in sẵn, vỡ viền).
 > 8. **Quy Tắc Bảo Mật Tuyệt Đối & Cấm Đọc File ENV / Dữ Liệu Nhạy Cảm (Absolute Zero ENV & Secret Reading Rule):** AI Agent TUYỆT ĐỐI KHÔNG ĐƯỢC đọc, mở (`view_file`), tìm kiếm (`grep_search`), in ra log (`run_command` với cat, head, tail, echo...) hay trích xuất nội dung từ bất kỳ file biến môi trường nào (`.env`, `.env.local`, `.env.development`, `.env.production`, `.env.test`, `.env.*`) cũng như bất kỳ file nào chứa dữ liệu nhạy cảm (secret keys, API tokens, mật khẩu, certificates, DB connection strings). Bất cứ khi nào cần kiểm tra cấu hình hoặc giá trị biến môi trường, AI Agent BẮT BUỘC PHẢI hỏi Founder và tạo ô input/prompt rõ ràng để Founder tự tay nhập liệu hoặc cung cấp.
 >
-> 👉 **BẮT BUỘC PHẢI ĐỒNG BỘ VÀ CẬP NHẬT TRỰC TIẾP VÀO FILE `README.md` NÀY NGAY TRONG LƯỢT THAO TÁC ĐÓ.**  
-> Tuyệt đối không để xảy ra tình trạng code đã thay đổi nhưng `README.md` hướng dẫn sai lệnh chạy hoặc sai hiện trạng.
+> 👉 **BẮT BUỘC PHẢI ĐỒNG BỘ VÀ CẬP NHẬT TRỰC TIẾP VÀO CẢ FILE `README.md` VÀ `SETUP_AND_DEPLOYMENT.md` NGAY TRONG LƯỢT THAO TÁC ĐÓ.**  
+> Tuyệt đối không để xảy ra tình trạng code đã thay đổi nhưng hướng dẫn cấu hình sai lệch hoặc thiếu biến môi trường.
 
 **Kiểm chứng Region Path 01/10/2026:** TypeScript, production build, 10/10 seed validation và headless interaction checks PASS; HTTP dev entry trả 200. Chưa chạy browser/visual QA tự động.
 
