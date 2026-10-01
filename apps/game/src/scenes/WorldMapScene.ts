@@ -278,7 +278,7 @@ export class WorldMapScene extends Phaser.Scene {
     const profile = gameApi.getProfile();
     this.chosenAvatarKey = profile.chosenAvatarId;
     if (!this.chosenAvatarKey || !this.textures.exists(this.chosenAvatarKey)) {
-      this.scene.start('CharacterSelectScene');
+      this.scene.start('CharacterSelectScene', { newProfile: false });
       return;
     }
     this.fastTrack = profile.isFastTrackEnabled;
@@ -1072,9 +1072,18 @@ export class WorldMapScene extends Phaser.Scene {
     const avatarOffsetY = -8.5 * barScale;  // ~ -4px
 
     // AVATAR CHỈ HIỆN CÁI ĐẦU (Headshot Portrait):
-    // Phóng to sprite nhân vật (120x160) và dịch lên trên Y để thấy trọn vẹn cả khuôn mặt (mắt, mũi, miệng, cằm)!
-    const avatarHero = this.add.image(avatarOffsetX, avatarOffsetY + 18, this.chosenAvatarKey)
+    // Canh chỉnh riêng từng nhân vật để khuôn mặt vào đúng tâm khung tròn (Bé Bo được cân chỉnh riêng, không ảnh hưởng Miu & Dino)
+    const portraitTuning: Record<string, { dx: number; dy: number; angle?: number }> = {
+      chibi_bo_superman: { dx: 9, dy: -2, angle: 2 },
+      chibi_miu_cat: { dx: 0, dy: 0, angle: 0 },
+      chibi_dino: { dx: 0, dy: 0, angle: 0 }
+    };
+    const tuning = portraitTuning[this.chosenAvatarKey] || { dx: 0, dy: 0, angle: 0 };
+    const avatarHero = this.add.image(avatarOffsetX + tuning.dx, avatarOffsetY + 18 + tuning.dy, this.chosenAvatarKey)
       .setDisplaySize(120, 160);
+    if (tuning.angle) {
+      avatarHero.setAngle(tuning.angle);
+    }
 
     // Circular mask ôm sát vòng tròn gỗ: cắt bỏ sạch thân và chân tay, CHỈ HIỆN ĐẦU KHUÔN MẶT BÉ!
     this.avatarMaskShape = this.make.graphics({});
@@ -1153,7 +1162,7 @@ export class WorldMapScene extends Phaser.Scene {
       if (this.currentView === 'region-level-path') {
         this.transitionToWorldOverview();
       } else {
-        this.scene.start('CharacterSelectScene');
+        this.scene.start('CharacterSelectScene', { newProfile: false });
       }
     });
 

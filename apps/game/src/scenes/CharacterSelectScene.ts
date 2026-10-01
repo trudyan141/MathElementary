@@ -72,7 +72,17 @@ export class CharacterSelectScene extends Phaser.Scene {
     super({ key: 'CharacterSelectScene' });
   }
 
-  init(data:{newProfile?:boolean}={}):void {this.creating=data.newProfile===true;this.rosterBusy=false;this.rosterMessage='';}
+  init(data:{newProfile?:boolean}={}):void {
+    const savedCount = gameApi.getSavedProfiles().length;
+    if (savedCount >= 3) {
+      this.creating = false;
+      this.rosterMessage = 'Đã đủ 3 bạn. Xóa một bạn để thêm nhé.';
+    } else {
+      this.creating = data?.newProfile === true;
+      this.rosterMessage = '';
+    }
+    this.rosterBusy = false;
+  }
   preload(): void {
     loadShared(this,['icon_star','chibi_star_sparkle','cta_play_plate',...SELECTABLE_AVATAR_IDS.flatMap(id=>[id+'_blink',id+'_greet'])]);
     // 1. Tải nền đồi xanh hoa dại Màn 01
@@ -142,7 +152,15 @@ export class CharacterSelectScene extends Phaser.Scene {
     this.createBackButton();
 
     if(gameApi.rosterError){this.add.text(width/2,400,gameApi.rosterError,{fontFamily:'Nunito',fontSize:'32px',color:'#5C3D2E',wordWrap:{width:900},align:'center'}).setOrigin(.5);return;}
-    if(!this.creating&&(gameApi.getSavedProfiles().length||gameApi.getImportCandidates().length)){this.drawRoster();this.scale.on('resize',this.restartRoster,this);this.events.once('shutdown',()=>{this.poseGeneration++;this.scale.off('resize',this.restartRoster,this);});return;}
+    const savedProfiles = gameApi.getSavedProfiles();
+    const importCandidates = gameApi.getImportCandidates();
+    if((savedProfiles.length >= 3 || !this.creating) && (savedProfiles.length || importCandidates.length)){
+      this.creating = false;
+      this.drawRoster();
+      this.scale.on('resize',this.restartRoster,this);
+      this.events.once('shutdown',()=>{this.poseGeneration++;this.scale.off('resize',this.restartRoster,this);});
+      return;
+    }
     this.creating=true;
     gameButton(this,width-230,110,'Bạn đã lưu',()=>this.scene.restart({newProfile:false}),this.reduced,280);
     // 3. Bảng Gỗ Tiêu Đề Treo Dây Leo
@@ -679,7 +697,13 @@ export class CharacterSelectScene extends Phaser.Scene {
    * Lưu hồ sơ và bắt đầu hành trình
    */
   private async handleStartAdventure(): Promise<void> {
-    if(this.starting||!isSelectableAvatar(this.selectedHeroId))return;this.starting=true;
+    if(this.starting||!isSelectableAvatar(this.selectedHeroId))return;
+    if(gameApi.getSavedProfiles().length >= 3){
+      this.starting = false;
+      this.scene.restart({newProfile:false});
+      return;
+    }
+    this.starting=true;
     soundService.playFanfare();
 
     // 1. Lưu hồ sơ bé vào LocalStorage và đồng bộ API (Quy tắc 6 Character Continuity)
@@ -767,7 +791,7 @@ ${p.totalAcorns} hạt sồi`,{fontFamily:'Nunito',fontSize:'25px',color:'#5C3D2
     });
     const guests=gameApi.getImportCandidates();if(guests.length)gameButton(this,290,110,'Bạn trên máy',()=>this.chooseImport(),this.reduced,320);
     this.add.text(cx,1030,this.rosterMessage||(profiles.length>=3?'Đã đủ 3 bạn. Xóa một bạn để thêm nhé.':'Mỗi bạn có một hành trình riêng.'),{fontFamily:'Nunito',fontSize:'25px',color:'#5C3D2E',align:'center'}).setOrigin(.5);
-    gameButton(this,width-230,110,'Thêm bạn chơi',()=>{if(this.rosterBusy)return;if(profiles.length>=3){this.rosterMessage='Đã đủ 3 bạn. Xóa một bạn để thêm nhé.';this.scene.restart();return;}this.scene.restart({newProfile:true});},this.reduced,320).setAlpha(profiles.length>=3?.5:1);
+    gameButton(this,width-230,110,'Thêm bạn chơi',()=>{if(this.rosterBusy)return;if(profiles.length>=3){this.rosterMessage='Đã đủ 3 bạn. Xóa một bạn để thêm nhé.';this.scene.restart({newProfile:false});return;}this.scene.restart({newProfile:true});},this.reduced,320).setAlpha(profiles.length>=3?.5:1);
   }
   private chooseImport(){
     if(this.rosterBusy)return;this.rosterBusy=true;const generation=this.poseGeneration;const {width,height}=this.scale;
