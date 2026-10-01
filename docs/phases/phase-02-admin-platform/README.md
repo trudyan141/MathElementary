@@ -2,6 +2,8 @@
 
 ## Handoff hiện tại — 01/10/2026
 
+**Admin UI redesign — plan review:** [Plan sửa CSS và Admin UI](admin-ui-redesign-plan.md) đã đối chiếu source; chờ Founder duyệt qua Antigravity Interactive Artifact. Bao phủ Tailwind v3, shell/login, sáu phân hệ và trang con/dialog; giữ route runtime không prefix `/admin`, auth/query/API/game client. Fixture upload và purge chưa có integration evidence, không suy thành OCR/R2 production-ready. Chưa sửa runtime/acceptance; sau duyệt làm A+B rồi Founder manual QA. Xung đột skill và `.env.example` được ghi trong plan.
+
 **Review mới — mobile/voice:** Founder báo iPhone 12 và Huawei Pad đơ khi chuyển màn, giọng Việt không ổn định, yêu cầu điều tra/lập plan trước khi làm. [Plan chuyển màn & voice động](mobile-transition-vietnamese-voice-plan.md) vẫn **draft implementation, chưa triển khai**; bảo toàn Chơi lại sinh câu mới và Phase1 DONE. **Founder đã đồng ý policy voice:** VieNeu-TTS v3 Turbo→rany2/edge-tts→browser tiếng Việt natural nếu có; không dùng video/lời đọc seed cũ. Plan thêm đề xuất B4 trang Web Admin cấu hình giọng/provider, preview/publish/rollback, game nhận config versioned. Chưa có lệnh triển khai toàn plan. Không thay trạng thái nghiệm thu/gói performance đã triển khai bên dưới.
 
 **Founder xác nhận Phase 1 DONE. Phase 2 có source Admin/backend và build/typecheck PASS; chưa nghiệm thu toàn bộ chức năng hoặc production integration.**
