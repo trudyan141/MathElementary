@@ -1,0 +1,104 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getAdminSession } from '@/src/lib/admin-auth';
+import { pool } from '@/src/lib/pool';
+import { validOrigin } from '@/src/lib/access';
+
+export const dynamic = 'force-dynamic';
+
+export async function GET(request: NextRequest) {
+  if (!validOrigin(request)) {
+    return NextResponse.json({ error: 'Invalid origin' }, { status: 403 });
+  }
+
+  const admin = await getAdminSession(request);
+  if (!admin) {
+    return NextResponse.json({ error: 'Unauthorized admin access' }, { status: 401 });
+  }
+
+  if (!pool) {
+    return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
+  }
+
+  try {
+    // 1. Lấy danh sách 6 vùng canonical
+    const regionsRes = await pool.query(
+      `SELECT region_id, name_vi, total_core_levels, is_active, order_index
+       FROM game_region_catalogs
+       ORDER BY order_index ASC;`
+    );
+
+    // 2. Lấy danh sách nodes trong cây kỹ năng SGK
+    const nodesRes = await pool.query(
+      `SELECT node_id, region_id, grade_level, topic_number, topic_name_vi,
+              target_skill_id, skill_name_vi, is_verified
+       FROM game_curriculum_nodes
+       ORDER BY region_id, topic_number ASC;`
+    );
+
+    // 3. Thống kê số lượng games gán theo skill_id / region_id
+    const gameStatsRes = await pool.query(
+      `SELECT 
+         b.region_id,
+         v.target_skill_id,
+         COUNT(b.blueprint_id) as total_games,
+         COUNT(CASE WHEN b.lifecycle_status = 'published' THEN 1 END) as published_games
+       FROM game_blueprints b
+       JOIN game_blueprint_versions v ON b.active_version_id = v.version_id
+       GROUP BY b.region_id, v.target_skill_id;`
+    );
+
+    return NextResponse.json({
+      regions: regionsRes.rows,
+      curriculumNodes: nodesRes.rows,
+      gameStats: gameStatsRes.rows,
+    });
+  } catch (error) {
+    console.error('Error fetching curriculum tree:', error);
+    return NextResponse.json({ error: 'Database query failed' }, { status: 500 });
+  }
+}
+
+export async function POST(request: NextRequest) {
+  if (!validOrigin(request)) {
+    return NextResponse.json({ error: 'Invalid origin' }, { status: 403 });
+  }
+
+  const admin = await getAdminSession(request);
+  if (!admin) {
+    return NextResponse.json({ error: 'Unauthorized admin access' }, { status: 401 });
+  }
+
+  if (!pool) {
+    return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
+  }
+
+  try {
+    const body = await request.json();
+    const { nodeId, regionId, gradeLevel = 1, topicNumber, topicNameVi, targetSkillId, skillNameVi, isVerified = true } = body;
+
+    if (!nodeId || !regionId || !topicNumber || !topicNameVi || !targetSkillId || !skillNameVi) {
+      return NextResponse.json({ error: 'Missing required curriculum fields' }, { status: 400 });
+    }
+
+    await pool.query(
+      `INSERT INTO game_curriculum_nodes (
+         node_id, region_id, grade_level, topic_number, topic_name_vi,
+         target_skill_id, skill_name_vi, is_verified
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       ON CONFLICT (node_id) DO UPDATE SET
+         region_id = EXCLUDED.region_id,
+         grade_level = EXCLUDED.grade_level,
+         topic_number = EXCLUDED.topic_number,
+         topic_name_vi = EXCLUDED.topic_name_vi,
+         target_skill_id = EXCLUDED.target_skill_id,
+         skill_name_vi = EXCLUDED.skill_name_vi,
+         is_verified = EXCLUDED.is_verified;`,
+      [nodeId, regionId, gradeLevel, topicNumber, topicNameVi, targetSkillId, skillNameVi, isVerified]
+    );
+
+    return NextResponse.json({ success: true, nodeId });
+  } catch (error) {
+    console.error('Error saving curriculum node:', error);
+    return NextResponse.json({ error: 'Database update failed' }, { status: 500 });
+  }
+}

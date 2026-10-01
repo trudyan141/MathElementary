@@ -1,5 +1,7 @@
 # Plan xử lý 12 phản hồi Phase 1 — Vùng đất toán học
 
+> **Latest acceptance 01/10/2026:** Founder xác nhận Phase1 DONE, map/closet fixed, baseline 266df0a. Implementation/QA pending trong nhật ký cũ ở file này đã được xác nhận đó thay thế; contracts/provenance vẫn có hiệu lực. Source/provider test evidence giữ riêng, không claim agent đã chạy cloud/browser. Next work [Phase2](../phase-02-admin-platform/README.md).
+
 **Ngày:** 01/10/2026. **Trạng thái:** Founder yêu cầu triển khai và tiếp tục; #1–#12 đã có implementation để manual review. Không đánh dấu visual accepted hay integration Google/Neon pass.
 **Phạm vi cập nhật:** Tiến độ thực tế và các giới hạn kiểm chứng ở §12. Ba model MVP vẫn giữ nguyên; ba hồ sơ độc lập là ba tiến trình, không mở thêm model. Các lựa chọn slot/practice/settings trong §9 được dùng cho lượt triển khai sau “ok tiếp đi”.
 

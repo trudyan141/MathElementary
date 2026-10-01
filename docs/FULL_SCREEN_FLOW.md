@@ -1,4 +1,6 @@
 # FULL_SCREEN_FLOW — Bản Đồ Đầy Đủ Các Màn Hình Math for Kids
+> **Trạng thái 01/10/2026:** Founder xác nhận Phase1 **DONE**, map/closet đã fix. Phase2 plan từ baseline `266df0a` là draft review; catalog/Admin/OCR/exam chưa code. ID mới ADM-18/ADM-19/05A là đề xuất review 2.1, tránh client 18/19. [Plan](phases/phase-02-admin-platform/implementation-plan.md), [inventory](phases/phase-02-admin-platform/screen-inventory.md).
+
 ## Founder review runtime update — 01/10/2026
 
 Source chi tiết: [Phase 1 review implementation](phases/phase-01-mvp-client/phase-01-founder-review-fixes-plan.md#12-implementation-và-điểm-review--01102026). Tên Vùng đất toán học; 01 là roster Tiếp tục/Tạo mới/xóa tối đa 3 childId độc lập, giữ 3 model MVP + 9 khóa. Google DB roster ownership, guest localStorage legacy migration. 02 node hop → vào gameplay trực tiếp; bảng yêu cầu ở trong 03–03G, không nút trên path; Chơi lại tạo bài luyện mới chỉ sau hoàn thành; sao không đè nhãn, boss flag chân tại node. Cài đặt thay Gia đình; wardrobe PNG riêng. autoHints OFF mặc định toàn game, requirements ON; bật/tắt độc lập, mute không bật hints. Practice generator shared deterministic version/seed/template, 0 sao/sồi/unlock/quest, retry đúng instance, history riêng; Phase 3 mở rộng constraints và reuse assets theo từng màn. Các yêu cầu chữ Việt hỗ trợ khi tắt tiếng override Zero-Text tuyệt đối. Code/headless ready review; visual acceptance và OAuth/Neon thật chưa được xác nhận.
@@ -30,11 +32,11 @@ Source chi tiết: [Phase 1 review implementation](phases/phase-01-mvp-client/ph
 | Phase | Màn/trạng thái mới hoặc thay đổi đã biết | Điểm cần chốt trước mockup |
 |---|---|---|
 | 1 — MVP Client | 23 mã client hiện có: `00A`, `00B`, `00C`, `01`, `02`, `03`, `03A–03G`, `04`, `04B`, `05–08`, `18`, `20B–20D`. | Ánh xạ 10 game seed vào 8 template/cơ chế gameplay (`03`, `03A–03G`); thiết kế responsive từng màn cho phone portrait/landscape, tablet và desktop. |
-| 2 — Admin Platform | Admin CMS thêm `13–17B` và `20A`. | Exam Quest của người chơi có được các màn/state riêng hay tái dùng gameplay/kết quả hiện có; cập nhật inventory trước mockup. Phase này chỉ Admin tạo và quản trị nội dung game; trẻ/phụ huynh không sửa nội dung. |
+| 2 — Admin Platform | Existing Admin 13–17B/20A; proposed ADM-18 learners, ADM-19 exams; change 05/exam-inbox and new 05A dedicated Exam Path. | Gameplay reuse 03–03G; 04/04B exam results. Review IDs/contracts/mockups in 2.1; bank/version/assignment tách core placement, no collision with client 18/19. |
 | 3 — Grade 1 Expansion | Kích hoạt 5 vùng còn lại, thêm 54 level để đạt tổng 64, boss cuối vùng và remediation/tiến độ theo vùng. | 64 là level/content instances (10/12/12/10/10/10), boss đã tính trong từng vùng; không phải 64 UI designs. Tám mechanic Phase 1 không tự chứng minh đủ cho extended Grade 1 outcomes; proposed `03H–03L` cover place value, measurement, clock, calendar, and solids/spatial relations, pending mapping to the adopted textbook edition and screen inventory. |
 | 4 — Grades 2–5 | Mở rộng bốn đảo/khối lớp và curriculum. | Được hoãn cho tới khi Lớp 1 chơi được và Admin quản trị được; hiện không nằm trong phạm vi làm mockup/assets/code. |
 
-**Đếm gameplay:** Master Plan có 10 game tạo sẵn Phase 1, còn Flow liệt kê 8 loại màn/cơ chế gameplay. Đây là hai loại đếm khác nhau (content instance so với mechanic template); trước khi triển khai phải có mapping cho cả 10 seed, không giả định mỗi game cần một thiết kế màn hình riêng.
+**Đếm gameplay hiện tại:** 10 seed đã map vào 03–03G; 03D supplemental practice không thêm core seed thứ 11. Đây là content count và screen template count khác nhau. nf_009 dùng 03E story adapter; template/variant registry Phase2 phải giữ compatibility, không giả có enum missing_number hoặc mọi bài cột dọc đã hỗ trợ.
 
 ---
 
@@ -89,15 +91,15 @@ flowchart TD
   GAME_EDIT --> GAME_LIST
   
   %% Duyệt xuất bản hoặc Lưu tạm ẩn (Tách bạch 2 trạng thái) [Phase 2]
-  GAME_LIST --> APPROVE{"Lựa chọn phát hành [Phase 2]"}
+  GAME_LIST --> APPROVE{"16D Finalize job sau mọi câu disposition [Phase 2]"}
   
   %% Nhánh 1: Xuất bản công khai [Phase 2]
-  APPROVE -- "Xuất bản ngay" --> PUB_ACT["Đổi status = 'published'<br/>+ XÓA FILE NGUỒN KHỎI R2 [Phase 2]"]
-  PUB_ACT --> DB_PUB["17 Lưu vào kho game Postgres ('published') [Phase 2]"]
-  DB_PUB --> MAP["Hiện lên Bản đồ thế giới cho bé chơi (Màn 02)"]
+  APPROVE -- "Xuất bản ngay" --> PUB_ACT["Published immutable revisions<br/>Finalized job → tracked source purge [Phase 2]"]
+  PUB_ACT --> DB_PUB["17B Lưu vào kho game Postgres ('published') [Phase 2]"]
+  DB_PUB --> MAP["Attach core placement hoặc giao exam assignment cho bé"]
   
   %% Nhánh 2: Lưu tạm ẩn [Phase 2]
-  APPROVE -- "Lưu tạm ẩn" --> HIDE_ACT["Đổi status = 'hidden'<br/>+ XÓA FILE NGUỒN KHỎI R2 [Phase 2]"]
+  APPROVE -- "Lưu tạm ẩn" --> HIDE_ACT["Approved-hidden revisions<br/>Finalized job → tracked source purge [Phase 2]"]
   HIDE_ACT --> DB_HID["17B Lưu vào kho game Postgres ('hidden') [Phase 2]<br/>(Chỉ Admin quản lý trong CMS — TUYỆT ĐỐI KHÔNG HIỆN LÊN BẢN ĐỒ)"]
 
   %% CRUD kho game đang có & Bật/Tắt ẩn [Phase 2]
@@ -169,10 +171,10 @@ flowchart LR
   %% Review & Thao tác
   F --> G["16B Màn hình Review chơi thử (Phaser Canvas) [Phase 2]"]
   F --> H["16C Sửa / Xóa từng game [Phase 2]"]
-  F --> I{"Lựa chọn phát hành [Phase 2]"}
-  I -->|Xuất bản| PUB["Trạng thái 'published'<br/>+ Xóa file nguồn khỏi R2"]
-  I -->|Tạm ẩn| HID["Trạng thái 'hidden'<br/>+ Xóa file nguồn khỏi R2"]
-  PUB --> K1["17 Kho Postgres ('published')<br/>→ HIỂN THỊ LÊN BẢN ĐỒ CỦA BÉ"]
+  F --> I{"16D Finalize job sau mọi câu disposition [Phase 2]"}
+  I -->|Xuất bản| PUB["Published revisions + explicit placement/assignment<br/>Final job → tracked all-copy purge"]
+  I -->|Tạm ẩn| HID["Approved-hidden revisions<br/>Final job → tracked all-copy purge"]
+  PUB --> K1["Published bank<br/>→ core placement hoặc assigned exam"]
   HID --> K2["17B Kho Postgres ('hidden')<br/>→ CHỈ LƯU TRONG CMS, KHÔNG HIỆN CHO BÉ"]
   
   %% Quản lý CRUD kho game
@@ -317,21 +319,57 @@ flowchart TD
 
 | Mã | Tên Màn Hình / Chức Năng Quản Trị | Vai Trò & Quyền Hạn | Thành Phần Giao Diện & Quy Trình Xử Lý | Cơ Chế Kỹ Thuật & Ranh Giới Bảo Mật | Ảnh Tham Khảo / Mockup |
 |:---:|---|---|---|---|:---:|
-| **13 [Phase 2]** | **Đăng nhập Quản trị viên** | Quản trị viên (Admin) | Cổng đăng nhập bảo mật hai lớp (2FA) dành riêng cho ban quản trị vận hành nội dung trường học. | Next.js Route Handlers trong `apps/web`, Better Auth với Neon Postgres, mã hóa mật khẩu, chặn IP lạ, audit log ghi nhận phiên làm việc. | Chưa có ảnh riêng |
+| **13 [Phase 2]** | **Đăng nhập Quản trị viên** | Quản trị viên (Admin) | Cổng đăng nhập bảo mật hai lớp (2FA) dành riêng cho ban quản trị vận hành nội dung trường học. | Next.js Route Handlers trong `apps/web`, Better Auth với Neon Postgres, server Admin membership + enforced MFA, audited bootstrap/session/recovery; giữ Better Auth Google parent flow, no automatic Admin grant. | Chưa có ảnh riêng |
 | **14 [Phase 2]** | **Bảng điều khiển & Hàng đợi Job AI** *(Dashboard)* | Quản trị viên (Admin) | Thống kê số lượng tài liệu đã nạp, danh sách các tác vụ OCR đang chạy ngầm, hàng đợi game đang chờ Admin review duyệt xuất bản. | Dashboard Next.js + Tailwind; hiển thị tiến độ job xử lý bất đồng bộ; cảnh báo tài liệu có trang scan mờ. | Chưa có ảnh riêng |
 | **15A [Phase 2]** | **Nạp tài liệu trường học** *(Upload)* | Quản trị viên (Admin) duy nhất | Khu vực kéo thả file đề thi, phiếu bài tập (PDF, DOCX, ảnh chụp); kiểm tra MIME type, kích thước, magic bytes; lưu tạm thời vào Cloudflare R2 riêng tư. | Private R2 bucket; URL ký hạn ngắn; chỉ lưu tạm thời phục vụ OCR. Học sinh và phụ huynh tuyệt đối không có quyền tải file. | Chưa có ảnh riêng |
-| **15B [Phase 2]** | **Tiến trình AI bóc tách OCR & Phân loại** | Tác vụ ngầm & Admin theo dõi | Gemini Vision OCR giải mã chữ in tiếng Việt, số học và phân loại bài toán vào 1 trong 5 dạng mini-game SGK Kết Nối Tri Thức. | AI batch job chạy offline; trích xuất theo từng trang kèm bounding box và độ tin cậy (confidence) của từng trường dữ liệu. | Chưa có ảnh riêng |
+| **15B [Phase 2]** | **Tiến trình AI bóc tách OCR & Phân loại** | Tác vụ ngầm & Admin theo dõi | Gemini Vision OCR giải mã chữ in tiếng Việt, số học và map tới template/variant registry có schema/renderer/validator/assets; unsupported block review/publish. | AI batch job chạy offline; trích xuất theo từng trang kèm bounding box và độ tin cậy (confidence) của từng trường dữ liệu. | Chưa có ảnh riêng |
 | **15C [Phase 2]** | **Rà soát OCR & Kiểm tra toán học** | Quản trị viên (Admin) | Giao diện đối chiếu song song: bên trái là ảnh crop câu hỏi gốc từ tài liệu; bên phải là text số hóa và kết quả deterministic code validation 100%. | Đánh dấu cờ `NEEDS_ADMIN_REVIEW` nếu scan mờ; code TypeScript kiểm tra logic đáp án; Admin trực tiếp chỉnh sửa; không để AI bịa câu. | Chưa có ảnh riêng |
 | **16A [Phase 2]** | **Danh sách từng game tạo từ tài liệu** | Quản trị viên (Admin) | Bảng danh sách $N$ mini-game độc lập được tạo ra từ tài liệu nạp vào; hiển thị dạng game, kỹ năng SGK, đáp án chuẩn và trạng thái kiểm tra. | Cho phép Admin chọn xem từng game, bấm nút sửa thông số hoặc xóa bỏ vĩnh viễn các game không đạt yêu cầu. | *Chưa có mockup Admin trong `docs/ui-mockups/`; tạo trong gói mockup Phase 2.* |
 | **16B [Phase 2]** | **Màn hình Review chơi thử trực tiếp** | Quản trị viên (Admin) | Khung Canvas tương tác nhúng trực tiếp Phaser 4.2.1 bên trong Next.js: Admin chơi thử trực tiếp từng game y hệt góc nhìn của bé (hitbox, âm thanh, giọng đọc 3s). | Khung chơi thử 60fps chân thực; dùng EventBridge giao tiếp giữa Phaser Canvas và Web Shell CMS; kiểm định chất lượng trước khi phát hành. | Chưa có ảnh riêng |
 | **16C [Phase 2]** | **Chỉnh sửa thông số / Xóa từng game** | Quản trị viên (Admin) | Form điều chỉnh số liệu toán học, đáp án đúng/sai, lời thoại tiếng Việt của Nene hoặc bấm nút xóa bỏ hẳn mini-game lỗi khỏi danh sách. | Cập nhật trực tiếp vào Game Blueprint nháp; code re-validate tính đúng đắn trước khi lưu; bảo đảm độ chính xác sư phạm 100%. | Chưa có ảnh riêng |
-| **16D [Phase 2]** | **Duyệt phát hành / Lưu tạm ẩn & Xóa R2** | Quản trị viên (Admin) | Hai nút hành động: **"DUYỆT & XUẤT BẢN"** (`status = 'published'`) hoặc **"LƯU TẠM ẨN"** (`status = 'hidden'`); Game mới được thêm nối tiếp vào Postgres (không ghi đè). | **LẬP TỨC XÓA VĨNH VIỄN FILE TÀI LIỆU NGUỒN KHỎI CLOUDFLARE R2** ngay khi Admin bấm duyệt; tuân thủ bảo mật dữ liệu học đường tuyệt đối. | Chưa có ảnh riêng |
+| **16D [Phase 2]** | **Duyệt phát hành / Lưu tạm ẩn & Xóa R2** | Quản trị viên (Admin) | Hai nút hành động: **"DUYỆT & XUẤT BẢN"** (`status = 'published'`) hoặc **"LƯU TẠM ẨN"** (`status = 'hidden'`); Approved immutable versions thêm nối tiếp; bank không tự thêm core nodes. Document finalization sau mọi item dispositions, không purge tại câu đầu. | **Purge ngay sau finalize toàn tài liệu**, gồm R2/converted pages/crops/temp/Google uploads do app quản lý; cleanup pending/failed/purged có ACK/retry. Không tự nhận DB/R2 là transaction atomic. | Chưa có ảnh riêng |
 | **16E [Phase 2]** | **Tạo game thủ công** *(Manual Game Builder)* | Quản trị viên (Admin) | Form tạo câu hỏi trực tiếp trên CMS mà không cần nạp file: chọn khối lớp → vùng đất Lớp 1 → chủ đề/kỹ năng SGK → level/quest placement → mechanic, nhập số liệu, đáp án đúng/sai, gợi ý/lời thoại Nene và nguồn học liệu. | Phục vụ biên tập viên tạo game bổ trợ; review Canvas trước khi lưu/publish; validation theo mechanic và curriculum; các field region/level/version phải tương thích với player path. | Chưa có ảnh riêng |
 | **17 [Phase 2]** | **Cây chương trình & kỹ năng SGK** | Quản trị viên (Admin) | Cây chương trình theo đúng topic/lesson/learning outcome của ấn bản SGK được chọn; quản lý quan hệ tiên quyết. | Không hardcode số lượng topic trước khi kiểm tra ấn bản áp dụng theo Quyết định 3588; liên kết với kho Game Blueprints. | Chưa có ảnh riêng |
 | **17B [Phase 2]** | **Quản lý CRUD kho game & Bật/Tắt Ẩn** | Quản trị viên (Admin) | Bảng điều khiển game: tìm kiếm/lọc theo lớp, sáu vùng, topic/lesson theo sách, mechanic, level, nguồn, version và trạng thái; review, sửa, publish/hide, soft-delete. | Soft-delete/versioning bảo toàn attempts, sao, thưởng và lịch sử; hidden/deleted bị loại khỏi path cho lượt chơi mới. Admin có thể xem mọi blueprint trong từng vùng. | Chưa có ảnh riêng |
 | **20A [Phase 2]** | **Trạng thái tệp nạp vào sai định dạng / hỏng / scan mờ** | Quản trị viên (Admin) | Hệ thống phát hiện file độc hại, file mật khẩu, file scan quá mờ hoặc lỗi định dạng; dừng xuất bản và thông báo rõ nguyên nhân cho Admin nạp lại trang rõ nét hơn. | Phòng chống prompt-injection; không tự động suy diễn đề bài khi OCR thiếu tin cậy; bảo vệ an toàn cho toàn hệ thống. | Chưa có ảnh riêng |
 
 ---
+
+
+### Phase 2 — Exam assignment và screen delta (draft 2.1)
+
+| ID/state | Route/context | Contract |
+|---|---|---|
+| ADM-18 | /admin/users; parent/child detail | Read-only cloud families/three children/history/wallet/equipment; guest local không nằm trên Neon Admin |
+| ADM-19 | /admin/exams; exam detail/dispatch/results | Versioned N items/published revisions, reward eligibility, all snapshot at dispatch hoặc selected childIds, immutable first score |
+| 05/exam-inbox | existing mailbox Canvas changed | Giữ remediation, thêm owned exam assignments/list/status; child/parent cache namespaces |
+| 05A/exam-level-path | new dedicated Canvas view | assignmentId/childId/examVersion, N item nodes, chosen hero/Nene; close về inbox, không reuse campaign progression state |
+| 03–03G/exam or preview | capable gameplay scene context | Resolved pinned payload/template; exam no base/quest rewards; preview memory-only/no player writes |
+| 04/04B/exam | existing result/summary changed | First result, reward ACK, original wrong-only retry; full replay separate practice; no original score overwrite |
+| 07/exam-history; 18; 20B–D | reused/extended states | Mode-aware history, pause/cache/resume/expiry/withdrawal đúng owner/version |
+| 06/closet | reuse DONE | Four canonical SKUs/price/slot/rig/Miu variant; wallet reconcile with exam grant, no redesign |
+
+```mermaid
+flowchart TD
+  EB["ADM-19 Exam bank: reviewed published revisions"] --> EV["Publish immutable exam version"]
+  EV --> ED["Dispatch all recipient snapshot / selected childIds"]
+  ED --> EA["Assignments per childId; idempotent dispatch"]
+  EA --> EI["05/exam-inbox: owned assignment list"]
+  EI --> EP["05A dedicated Exam Path: N items"]
+  EP --> EG["03–03G capable template; pinned exam item/run"]
+  EG --> ER{"All N items have outcomes?"}
+  ER -- "No" --> EP
+  ER -- "Yes" --> ES["04/04B exam result; original first score"]
+  ES --> EWR["Retry wrong only: same version"] --> EG
+  ES --> EPR["Full replay: independent practice, no reward"] --> EG
+  EP -- "Close" --> EI
+  EG -- "Close" --> EP
+  ES --> EW["Server verified once-only exam award<br/>same row-locked wallet as closet"]
+```
+
+First run complete dù có câu sai; grant theo reviewed complete/all_correct eligibility, không dùng campaign proof/unlock. Broadcast mặc định cloud Grade1 children tại lúc gửi, không tự gửi bé đăng ký sau. Hide source blueprint không rewrite assigned snapshots; assignment withdrawal explicit, history preserved. Document source finalize khi mọi câu disposition publish/approved-hidden/discard, purge ngay và show failure/ACK thật; source không còn crop sau purge.
+
+Detailed states/mockups/resources/API names are reviewed in [Phase2 inventory](phases/phase-02-admin-platform/screen-inventory.md) and [plan](phases/phase-02-admin-platform/implementation-plan.md); proposed IDs không phải runtime pages đã code.
 
 ### Phase 3 — Screen inventory và flow delta của Lớp 1
 

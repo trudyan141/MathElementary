@@ -1,5 +1,7 @@
 # Màn 02 Region Level Path — plan đã chỉnh và triển khai
 
+> **Latest acceptance 01/10/2026:** Founder xác nhận Phase1 DONE, map/closet fixed, baseline 266df0a. Implementation/QA pending trong nhật ký cũ ở file này đã được xác nhận đó thay thế; contracts/provenance vẫn có hiệu lực. Source/provider test evidence giữ riêng, không claim agent đã chạy cloud/browser. Next work [Phase2](../phase-02-admin-platform/README.md).
+
 Ngày: 01/10/2026. Founder yêu cầu kiểm tra, sửa plan và thực hiện ngay; không cần một vòng xin phép triển khai mới. Phạm vi: tương tác trạm và grounding/movement của hai actor trong view path; giữ bố cục overview, HUD, nút đóng và art hiện có.
 
 Nguồn: [animation brief §8](03-client-ui-animation.md), [asset catalog](02-asset-generation.md), [screen inventory](screen-inventory.md), [path reference brief](mockups/02_region_level_path.prompt.md), [shared workflow](../shared-asset-screen-workflow.md), [Full Screen Flow](../../FULL_SCREEN_FLOW.md), [AGENTS](../../../AGENTS.md). Landscape theo quyết định hiện hành; bản portrait là reference lịch sử đã bãi bỏ.

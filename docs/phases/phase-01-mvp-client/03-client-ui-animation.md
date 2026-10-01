@@ -1,5 +1,7 @@
 # Antigravity Brief — Phase 1 Game UI, Dynamic Components & Animation
 
+> **Latest acceptance 01/10/2026:** Founder xác nhận Phase1 DONE, map/closet fixed, baseline 266df0a. Implementation/QA pending trong nhật ký cũ ở file này đã được xác nhận đó thay thế; contracts/provenance vẫn có hiệu lực. Source/provider test evidence giữ riêng, không claim agent đã chạy cloud/browser. Next work [Phase2](../phase-02-admin-platform/README.md).
+
 > **Branding Founder 01/10/2026:** Mọi title/tên game trên UI, gồm 00C Initial Loading, phải là **Vùng đất toán học**; mô tả **Cùng Nene khám phá vùng đất toán tiểu học**. Dùng `GAME_TITLE`/`GAME_DESCRIPTION` chung; HTML/PWA metadata phải khớp. Chữ cũ trong mockup chỉ là tham chiếu, không là runtime copy.
 
 

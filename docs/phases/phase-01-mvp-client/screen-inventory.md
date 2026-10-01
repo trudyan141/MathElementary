@@ -1,6 +1,8 @@
 # Phase 1 — Screen Inventory & Responsive Matrix
 
-**Review implementation 01/10/2026:** 01 có roster tối đa 3 saved progresses và catalog Tạo mới; 02 có icon tủ đồ/cài đặt, cloud split tween, chạm node vào gameplay trực tiếp; 03–03G reuse khung requirements không nút; Chơi lại chỉ ở kết quả hoàn thành; 08/Pause có autoHints OFF/requirements ON; 07 nameplate và practice tally; 04B labels/prompt/answer pagination; 00A thêm distant kingdom. Trạng thái implemented-awaiting-Founder-QA, [chi tiết](phase-01-founder-review-fixes-plan.md#12-implementation-và-điểm-review--01102026).
+> **Latest acceptance 01/10/2026:** Founder xác nhận Phase1 DONE, map/closet fixed, baseline 266df0a. Implementation/QA pending trong nhật ký cũ ở file này đã được xác nhận đó thay thế; contracts/provenance vẫn có hiệu lực. Source/provider test evidence giữ riêng, không claim agent đã chạy cloud/browser. Next work [Phase2](../phase-02-admin-platform/README.md).
+
+**Review implementation 01/10/2026:** 01 có roster tối đa 3 saved progresses và catalog Tạo mới; 02 có icon tủ đồ/cài đặt, cloud split tween, chạm node vào gameplay trực tiếp; 03–03G reuse khung requirements không nút; Chơi lại chỉ ở kết quả hoàn thành; 08/Pause có autoHints OFF/requirements ON; 07 nameplate và practice tally; 04B labels/prompt/answer pagination; 00A thêm distant kingdom. Trạng thái accepted-by-Founder 01/10/2026, [chi tiết](phase-01-founder-review-fixes-plan.md#12-implementation-và-điểm-review--01102026).
 
 
 

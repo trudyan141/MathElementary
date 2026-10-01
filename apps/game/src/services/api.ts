@@ -16,7 +16,7 @@ import { journalSnapshot } from '../models/journal';
 import { ChildProfile, LearningAttemptEvent, SessionSummaryReport } from '@math-for-kids/shared-types';
 import { EventStore } from './eventStore';
 
-const API_BASE_URL = '';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 
 const STORAGE_KEY_PROFILE = 'math_kids_active_child_profile';
 const STORAGE_KEY_PENDING_ATTEMPTS = 'math_kids_pending_attempts';
@@ -318,11 +318,46 @@ export class GameApiService {
         body: JSON.stringify(profile)
       });
       if(response.ok){const body=await response.json();if(body.profile&&this.activeProfile.childId===profile.childId&&this.activeProfile.updatedAt===originalUpdatedAt){
-        if(profile.parentId==='usr_parent_demo')this.adoptProfile(body.profile);
       }}else if(response.status===401&&profile.parentId!=='usr_parent_demo'&&this.activeProfile.childId===profile.childId)this.syncStatus='expired';
     } catch {
       // Offline fallback
     }
+  }
+
+  async fetchInboxExams(): Promise<any[]> {
+    try {
+      const childId = this.activeProfile.childId;
+      const res = await fetch(`/api/learning/inbox?childId=${encodeURIComponent(childId)}`, {
+        credentials: 'include'
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return Array.isArray(data.exams) ? data.exams : [];
+      }
+    } catch {
+      // Offline fallback
+    }
+    return [];
+  }
+
+  async completeExam(assignmentId: string): Promise<boolean> {
+    try {
+      const childId = this.activeProfile.childId;
+      const res = await fetch(`/api/learning/inbox/${encodeURIComponent(assignmentId)}/complete`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ childId })
+      });
+      if (res.ok) {
+        // Cập nhật lại profile
+        await this.syncProfileWithBackend(this.activeProfile);
+        return true;
+      }
+    } catch {
+      // Offline fallback
+    }
+    return false;
   }
 }
 

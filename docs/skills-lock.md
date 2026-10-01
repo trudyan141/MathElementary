@@ -70,7 +70,7 @@ flowchart TD
 - **`Yuki001/game-dev-skills`:** Đã rà soát. Chọn lọc quy tắc chống AI look và pipeline trích xuất asset rời; loại bỏ toàn bộ phần 3D/Shaders không phù hợp với 2D Canvas.
 - **`gamedev-skills/awesome-gamedev-agent-skills`:** Đã thẩm định. 4 kỹ năng chuẩn hóa (`chibi-art-director`, `phaser-game-juice`, `create-game-assets`, `game-ui-ux`) đã được sao chép và cấu hình hoàn chỉnh tại thư mục `.agents/skills/` trong workspace.
 - **Engine Framework Version:** Đã chốt chính thức **Phaser 4.2.1** (nguồn chính thức: https://phaser.io/download/archive), khóa cứng trong `package.json` (`"phaser": "4.2.1"`, tuyệt đối không dùng `^` hay `~`).
-- **Trạng thái sẵn sàng:** Toàn bộ hệ thống kỹ năng đã khớp 100% với [MASTER_PLAN.md](MASTER_PLAN.md) và [FULL_SCREEN_FLOW.md](FULL_SCREEN_FLOW.md), sẵn sàng cho Phase 0 khi Founder ra lệnh bắt đầu.
+- **Trạng thái sẵn sàng:** Toàn bộ hệ thống kỹ năng đã khớp 100% với [MASTER_PLAN.md](MASTER_PLAN.md) và [FULL_SCREEN_FLOW.md](FULL_SCREEN_FLOW.md), mốc lịch sử trước implementation; Phase0/1 nay DONE theo Founder 01/10/2026, Phase2 plan review tiếp theo.
 
 ## 5. Local workflow revision — 30/09/2026
 

@@ -11,7 +11,7 @@ Updated: 2026-10-01
 
 ## 1. Mục tiêu và trạng thái đầu vào
 
-Founder xác nhận 01/10/2026: Phase 1 gần hoàn tất (~99% theo đánh giá Founder), đang sửa bug map/kho đồ. Cho phép chuẩn bị Phase 2 độc lập; không bắt làm lại Phase 1 hoặc đợi hoàn tất bug mỹ thuật để thiết kế Backend/Admin. Mốc này không khẳng định Google OAuth, Neon, TTS hay thiết bị thật đã được kiểm chứng trong phiên rà source này.
+Founder xác nhận cuối lượt 01/10/2026: **Phase 1 DONE, map/kho đồ đã fix, không còn bug được báo**. Baseline source `266df0a` (`update source phase 1 done`). Phase 2 kế thừa sản phẩm đã hoàn tất; bỏ điều kiện chờ sửa bug hoặc làm lại Phase 1. Xác nhận này thay mốc ~99% trước đó; không chuyển thành log Google OAuth/Neon/TTS integration do agent chạy trong task docs.
 
 Phạm vi Phase 2: Admin CMS Lớp 1, nội dung versioned trên Postgres, tạo thủ công và OCR PDF/DOCX/ảnh, review bằng runtime Phaser thật, xuất bản/ẩn/xóa mềm, tra cứu người học, tạo/giao bộ bài vào hòm thư, Exam Path riêng trong Canvas. Bé/phụ huynh chỉ chơi và xem kết quả.
 
@@ -81,6 +81,22 @@ Topic/lesson/outcome phải lưu nguồn/ấn bản/reference và trạng thái 
 - `autoHints` OFF và `showLevelRequirements` ON độc lập như code hiện tại. Idle 3s chỉ khi autoHints bật; mute không tự bật hint. Chạm node → hop → gameplay, không thêm nút Chơi lên path. Giữ feedback completion gate, pause, resize, reduced-motion và không lộ đáp án bằng prop/counter.
 - Close dùng `safeX = Math.round(Math.max(90, Math.min(220, (width - 1920) * 0.15 + 90)))`, `safeY=110`, sprite 76×76, hit area >=80×80; các controls khác >=64×88. Không dùng quy tắc close canvas cho layout web Admin.
 - Inventory consumers toàn phase trước generation; reuse shared assets. Mockup chỉ tham khảo; không crop pixel mockup. Tạo độc lập phần thiếu, review rồi code/run/manual QA từng client view; không generate toàn bộ art trước code màn đầu.
+
+### 3.5 Kho đồ: impact audit từ source DONE
+
+**Kết luận:** không có blocker hoặc nhu cầu redesign màn 06 cho Phase 2. Audit `packages/shared-types/src/closet.ts`, `models/closetFit.ts`, `ClosetScene.ts`, client `api.ts`, cosmetics route và `game-store.ts`. `node scripts/check-closet-loop.cjs` và `node scripts/check-learning-ledger.cjs` PASS trong lượt rà 01/10/2026; đây là kiểm logic/headless, không log chạy cloud.
+
+| Hành vi source đã hoàn tất | Contract Phase 2 |
+|---|---|
+| Nón 30 sồi, balo Dino 60 sồi, cánh 6 sao, bờm mèo 3 sao; IDs/giá canonical trong CLOSET_ITEMS | Không sửa giá/currency/SKU để phục vụ đề; Admin đọc đồ, không tạo cửa hàng/skin editor ngoài scope |
+| Một head và một back; purchase giữ ownership, equip thay đúng slot, unequip explicit desired state | Giữ inventory/equippedItems và slot khác qua reward, profile read/sync, version migration |
+| Cosmetics và base/quest reward đều SELECT profile FOR UPDATE trong transaction | Exam reward ledger và profile update dùng cùng khóa row/transaction; không load JSON cũ rồi overwrite toàn profile, không cộng tiền ở endpoint riêng không lock |
+| Client optimistic wallet, ordered cosmetics queue, ACK/reconcile theo childId/profile generation | Exam sync cần mutation revision/ordered reconciliation tương thích: response chậm không rollback purchase/equip, retry không nhận lại thưởng; bổ sung meaningful tests trước cutover |
+| Ba heroes × bốn góc × bốn item, per-pair sockets/pivots/layers; canonical cat_headband v2 và Miu headgear texture | Reuse actual manifest variants; Miu headgear cùng identity và OFF/undo trả texture gốc. Không generate lại trang phục hoặc dùng Bo fallback cho hero khác |
+| Nine future avatars chưa có accepted rig/action matrix | Không mở avatar mới trong Phase 2; preview synthetic profile chỉ dùng ba hero MVP |
+| Sao và sồi là số dư tiêu được trong store | Results/assessment lưu score/earned reward riêng; Admin không suy ra tổng điểm học từ current totalStars sau mua cánh/bờm |
+
+Ở source hiện tại rig phụ kiện được dựng ở ClosetScene, không có bằng chứng mọi gameplay pose đã render đồ đang mặc. Phase 2 giữ chosenAvatarId xuyên scenes; không tự hứa equipped outfit xuyên toàn bộ poses. Nếu Founder muốn mở rộng đó, phải inventory pose/angle attachment mới và approve scope riêng. Exam badge mới không tự trở thành wearable/slot mới.
 
 ## 4. Database và migration đề xuất
 
@@ -154,15 +170,15 @@ Existing `/api/auth/*`, `/api/child-profile`, `/api/child-profiles`, `/api/child
 | **2.3C** — ingestion | Worker/R2/convert/extract/review/finalize/purge, Dashboard real jobs | Bốn file classes E2E, quality failures, no hallucination, partial review, crash/retry/no duplicate, cleanup proof |
 | **2.3D** — learners + exam Admin | Read-only learner module; exams/version/items/dispatch/rewards/reporting | All/selected đúng childId, pagination, dispatch idempotence, snapshot version và unauthorized rejection |
 | **2.4** — [player integration](04-exam-client.md) | 05 exam tab/list → 05A dedicated Exam Path → reusable 03…03G → 04/04B exam context; local/cache/sync/resume/journal | Per-view asset → code/check/server → Founder manual QA; no campaign reward/unlock leakage |
-| **2.5** — [acceptance](05-verification.md) | Regression, real configured service integration, end-to-end Founder QA, operational docs/env/scripts/source audit | Evidence thật theo checklist; bug map/closet còn theo track Phase 1 nếu không regression |
+| **2.5** — [acceptance](05-verification.md) | Regression, real configured service integration, end-to-end Founder QA, operational docs/env/scripts/source audit | Evidence thật theo checklist; Phase 1 DONE; chỉ mở issue mới nếu Phase 2 gây regression |
 
-2.3 backend contract work và sửa bug Phase 1 có thể tiến hành độc lập về phạm vi; plan không yêu cầu chạy agents song song. Trước khi sửa shared `api.ts`, `regionPath.ts`, `WorldMapScene.ts`, `ClosetScene.ts`, manifests hoặc profile/wallet, inspect diff mới nhất, phối hợp ownership và giữ mọi thay đổi Founder/agent khác. Task này chỉ viết docs, không sửa các file runtime đang dirty.
+Phase 1 DONE; không còn track bug map/kho đồ để chờ. Plan không yêu cầu chạy agents song song. Trước khi sửa shared `api.ts`, `regionPath.ts`, `WorldMapScene.ts`, `ClosetScene.ts`, manifests hoặc profile/wallet, inspect source/diff mới nhất, bảo toàn baseline đã nghiệm thu và mọi thay đổi khác. Task này chỉ viết docs và chạy hai checks hiện có liên quan closet/ledger, không sửa runtime.
 
 Scripts hiện có: `pnpm typecheck`, `pnpm validate:seed`, `pnpm check:phase1`, `pnpm build:game`, `pnpm build:web`; `pnpm --filter @math-for-kids/web db:migrate` chỉ áp schema hiện tại. Scripts mới đề xuất trong implementation: db:seed:phase2, check:phase2, worker:admin, db migration test/dry-run. Chưa thêm scripts/env/dependencies runtime trong lần viết plan này; khi tạo phải ghi chính xác README/.env.example.
 
 ## 8. Nghiệm thu trọng yếu
 
-- [ ] Ba slot/ba hero, guest/import/delete/account switch, base+quest wallet, cosmetics còn đúng sau migration; map/closet fixes được giữ.
+- [ ] Ba slot/ba hero, guest/import/delete/account switch, base+quest wallet, cosmetics còn đúng sau migration; giữ toàn bộ map/closet DONE. Exam reward + purchase concurrency không mất số dư/đồ, stale sync không rollback ON/OFF.
 - [ ] Catalog bank/path/exam phân biệt; sáu canonical region IDs, Forest active; core count/boss/prerequisites không bị OCR thay.
 - [ ] Re-run seed không overwrite; legacy event/proofs/PracticeDescriptor v1 vẫn replay được; runtime mới không lookup seed trực tiếp.
 - [ ] V1 run + Admin publish v2 + offline ACK vẫn chấm V1; hidden/deleted/expired/withdrawn assignment có hành vi ghi rõ; history không mất.
@@ -183,7 +199,7 @@ Không cần credentials để thiết kế/mocks/fixtures/headless checks. Ch�
 
 ## 10. Prompt bàn giao cho Antigravity
 
-> Dùng phase-workflow-navigator, đọc README Phase 2 rồi implementation-plan.md và screen-inventory.md. Đây là kế hoạch từ source hiện tại, thay bản brainstorm cũ. Phase 1 Founder đánh giá gần done 99%, còn bug map/kho đồ theo track riêng; giữ mọi diff đang có. Tạo native Interactive Artifact Plan với RequestFeedback=true, UserFacing=true từ plan này để tôi review/comment; chưa tự đánh dấu plan đã duyệt. Bắt đầu 2.1 chốt contracts/screens/mockups, rồi 2.2 resource audit; implementation theo 2.3A→B→C→D→2.4→2.5 sau các gate tương ứng. Reuse Phaser scenes/assets/profile/auth/history/reward/practice đang có, migrate mọi seed consumer; không tự mở browser. Cập nhật owning docs và README ở mỗi milestone, ghi implementation/test/manual QA thật; không mở Phase 3 hoặc Grades 2–5.
+> Dùng phase-workflow-navigator, đọc README Phase 2 rồi implementation-plan.md và screen-inventory.md. Đây là kế hoạch từ source hiện tại, thay bản brainstorm cũ. Phase 1 Founder đã xác nhận DONE, map/kho đồ hết bug; dùng baseline 266df0a và giữ mọi thay đổi mới ngoài scope. Tạo native Interactive Artifact Plan với RequestFeedback=true, UserFacing=true từ plan này để tôi review/comment; chưa tự đánh dấu plan đã duyệt. Bắt đầu 2.1 chốt contracts/screens/mockups, rồi 2.2 resource audit; implementation theo 2.3A→B→C→D→2.4→2.5 sau các gate tương ứng. Reuse Phaser scenes/assets/profile/auth/history/reward/practice đang có, migrate mọi seed consumer; không tự mở browser. Cập nhật owning docs và README ở mỗi milestone, ghi implementation/test/manual QA thật; không mở Phase 3 hoặc Grades 2–5.
 
 ## 11. Nguồn kỹ thuật đã kiểm tra
 

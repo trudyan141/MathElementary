@@ -1,19 +1,32 @@
-# Phase 2 — Admin Platform and School Ingestion
+# Phase 2 — Admin Platform, School Ingestion & Exam Inbox
 
-**Goal:** build the Admin-only workflow for Grade 1 school documents, OCR extraction, one-game-per-question review/edit/delete, publishing/hidden states, and the Grade 1 game library. This phase is required for the current delivery target: complete Grade 1 play and Admin management. The parent/child client remains unable to create or edit content.
+## Handoff hiện tại — 01/10/2026
 
-The Admin catalog contract must include Grade 1 region, SGK topic/skill, level/quest placement, mechanic template, learning objective, source provenance, difficulty/Mức 1/2/3, answer validation, version and publication state. This supports all six regions from the first CMS version so Phase 3 can populate the curriculum without a parallel content system.
+**Founder xác nhận Phase 1 DONE, map/kho đồ đã fix và không còn bug được báo.** Source baseline: `266df0a` (`update source phase 1 done`). Phase 2 kế thừa baseline này.
 
-## Screen delta found in current plan
+- **Gói 2.1 — Screen delta, contracts & mockups:** **HOÀN THÀNH**. Interactive Artifact Plan đã được Founder duyệt; Screen Inventory (`screen-inventory.md`) đã đồng bộ; Trọn bộ Mockup Briefs & Prompt Sidecars đã tạo trong `mockups/`.
+- **Gói 2.2 — Resource/asset audit & fixtures:** **HOÀN THÀNH**. Đã chốt `asset-resource-matrix.md` và trọn bộ fixtures kiểm thử (`fixtures/README.md`, `fixtures/grade1-sample-exam.json`).
+- **Gói 2.3A — Backend Foundation & CSDL:** **HOÀN THÀNH**. Schema mở rộng an toàn trong `apps/web/src/lib/schema.sql`, script seed idempotent `seed-phase2-content.mjs`, module `admin-auth.ts` và route `/api/admin/session` đạt 100% typecheck.
+- **Next allowed work:** Bắt đầu **Gói 2.3B — Manual Bank, Catalog & Preview** ([03-admin-cms.md](03-admin-cms.md)). Xây dựng giao diện Admin Shell, Game Bank CRUD, Form Tạo Game Thủ Công (Manual Game Builder), API `/api/learning/catalog`, và khung Phaser Review Canvas Sandbox (`16B`).
 
-The current Full Screen Flow defines these Phase 2 Admin pages/states: `13`, `14`, `15A`, `15B`, `15C`, `16A`, `16B`, `16C`, `16D`, `16E`, `17`, `17B`, and `20A`. These are new relative to the Phase 1 client and need an Admin mockup set. One document (`08_admin_cms_pipeline.jpg`) is referenced by the old flow but is not currently present in `docs/ui-mockups/`; verify the file before use and create a new Phase 2 mockup if missing.
+## Scope
 
-The player-facing Exam Quest flow is described for Phase 2, but the current flow does not clearly decide whether it uses the existing gameplay/result screens or adds dedicated client screen IDs. Resolve and record that screen delta before generating mockups; do not invent IDs or silently omit it.
+- Admin-only Grade 1 bank/manual builder/curriculum; upload PDF/DOCX/ảnh → async OCR → source review → same-runtime Phaser preview → whole-document finalize/publish/approved-hidden/discard → purge mọi source copy do ứng dụng quản lý.
+- Additive Postgres/versioned catalog cho mọi seed consumer; bank không tự sửa core path. Sáu canonical region IDs; chỉ Forest active. Năm vùng/54 core levels còn lại thuộc Phase 3.
+- Read-only learner/family/history support cho tối đa ba cloud profiles/parent; guest vẫn local. Không sửa ví/tiến trình/nhân vật tùy tiện.
+- Exam version/dispatch từng childId, inbox thư đề, dedicated Exam Path, first/retry/practice và thưởng chống trùng; giữ remediation/campaign/practice đã hoàn tất.
+- Kho đồ DONE: giữ 4 item/giá/slot/ON-OFF/rig/variants và cosmetics API; exam rewards cập nhật cùng wallet có row lock, không ghi đè inventory/equippedItems. Chi tiết impact trong plan §3.5.
 
-## Ordered work packages
+## Thứ tự gói
 
-1. [01 — Screen delta and Admin mockups](01-screen-mockups.md)
-2. [02 — Asset/resource audit and generation](02-assets.md)
-3. [03 — Admin CMS implementation](03-admin-cms.md)
+1. [2.1 — Screen/contract design & mockups](01-screen-mockups.md).
+2. [2.2 — Resource/asset audit & fixtures](02-assets.md).
+3. [2.3 — Backend/Admin](03-admin-cms.md): A migration/auth → B manual bank/catalog/preview → C ingestion → D learners/exam Admin.
+4. [2.4 — Player inbox & Exam Path](04-exam-client.md).
+5. [2.5 — Verification/Founder acceptance](05-verification.md).
 
-The screen inventory/approved mockups gate assets; approved assets gate implementation. CMS is a web app. Use the game Chibi art style only where the product spec calls for it; do not force game sprites into ordinary admin data tables/forms.
+Client views lặp asset gap → review → code/check/run → Founder QA; art view sau có thể còn planned. Web Admin dùng CSS/Tailwind/web icons; canvas giữ canonical Chibi. Không tự mở browser/Chrome/browser subagent. Inspect latest diff trước sửa shared runtime, bảo toàn source DONE và mọi thay đổi ngoài scope.
+
+## Quyết định mới cần review 2.1
+
+Tên schema/API và `ADM-18`/`ADM-19`/`05A`; worker Node + Postgres queue; broadcast snapshot, reward eligibility, no hard timer và abandoned-source TTL. Giữ SGK unverified tới khi đối chiếu. Credentials/worker host chỉ chặn integration cần chúng, không chặn design/fixtures. Artifact đã có: plan/inventory draft. Chưa có: mockups, resource matrix/approved gaps, routes/migrations/pages/worker/exam scenes, QA evidence.

@@ -1,0 +1,18 @@
+# Phase 2.4 — Exam inbox, dedicated Path & player integration
+
+## Read first
+
+Approved plan §§3.3–3.5/5; inventory/resources; DTO/templates/version/offline từ 2.3; Phase 1 preferences và chosen-avatar. Apply game-ui-ux/chibi-art-director/phaser-game-juice và technical Phaser skills cần thiết.
+
+## Deliver view theo thứ tự
+
+1. **05/exam-inbox**: giữ real remediation letters; exam tab/list bằng owned assignments, short Việt title/visual status/reward. Parent/child cache namespaces; guest chưa nhận đề; switch/delete không lộ inbox bé khác.
+2. **05A/exam-level-path**: dedicated reviewed Canvas environment, N nodes, chosen hero/Nene; reuse gesture/layout primitives nhưng không mutate campaign state. Assignment/item/run/pinned version đi vào game; gameplay close về Path, Path close về inbox; focus/scroll/resume giữ. No campaign prerequisite cho exam.
+3. **Reusable gameplay**: capable 03…03G dùng resolved payload/context; exam/preview không gọi campaign reward/completion/lock. Preserve captions/preferences/feedback/pause/resize/reduced motion; unsupported template safe blocked, không fake data.
+4. **04/04B exam states**: item finish về Path; whole result khi mọi N items có outcome, wrong-only retry same version, full replay practice riêng. First score immutable; configured one-time reward matches server ACK, không fake stars pending. Replay ở result/completed context, không nút Play/New trên Path.
+5. **Journal/cache/sync**: separate campaign/exam/practice; local immediate response và exact ACK, pinned assignments/asset cache, refresh/device/expiry/switch/delete. Source hidden/version updated vẫn dùng snapshot đã giao; withdrawal explicit. Game SW không cache Admin/auth/source URLs.
+6. **Wallet/closet reconciliation**: exam grant rồi purchase, purchase offline rồi exam sync, equip/unequip không mất slot/inventory; preserve ordered intents và profile generation. Không làm pose wearable mới hay hứa đồ đã mặc render mọi action nếu chưa có rig hỗ trợ.
+
+## Gate per view
+
+Inventory → resource gaps → independent generation/review → code/model checks → dev server → Founder manual QA/fix. Later assets còn planned. Three hero continuity, phone/tablet/desktop/portrait guard, mute/hints/pause/resize/reduced motion, close/return, no duplicate award/core unlock. Không tự mở Chrome/browser subagent. New view implemented-awaiting-Founder-QA tới khi Founder accept; không đổi trạng thái DONE Phase 1 vì view Phase 2 chưa QA.

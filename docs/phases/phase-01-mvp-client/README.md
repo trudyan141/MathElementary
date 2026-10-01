@@ -1,5 +1,14 @@
 # Phase 1 — MVP Client
 
+## Current status — Founder acceptance 01/10/2026
+
+**Phase 1 DONE.** Founder xác nhận map/kho đồ đã fix, không còn bug được báo; source baseline `266df0a` (`update source phase 1 done`). 23 client IDs, 10 seeds + 03D supplemental practice, three child slots/heroes, generated practice, remediation, journal/settings/offline và closet đã giao. Phase2 preparation/implementation không phải chờ một bug track Phase1.
+
+Closet contract: 4 SKUs/giá/slots/explicit ON-OFF và ordered retry, 48 hero/angle/item fits, canonical cat_headband v2, same-identity Miu headgear OFF restore. Check closet-loop và learning-ledger chạy lại PASS trong lượt rà 01/10; no browser opened. [Phase2 closet impact](../phase-02-admin-platform/implementation-plan.md#35-kho-đồ-impact-audit-từ-source-done) bảo vệ cùng wallet/inventory/equipment khi grant exam.
+
+**Evidence rule:** DONE là xác nhận sản phẩm từ Founder; không biến thành log OAuth/Neon/TTS/service/device tests chưa chạy ở task docs. Nhật ký tiến trình/pending dưới đây giữ để truy vết và đã được mốc DONE này thay thế; không dùng chúng làm gate hiện hành. Next phase: [Phase2 plan](../phase-02-admin-platform/README.md), draft artifact/contracts review 2.1.
+
+
 **Review Founder 01/10/2026:** [Plan và tiến độ 12 phản hồi](phase-01-founder-review-fixes-plan.md#12-implementation-và-điểm-review--01102026) đã triển khai để manual review: branding, vương quốc landing, tối đa 3 hồ sơ độc lập, tủ đồ/cài đặt, sửa layout/summary/cờ/sao/mây, khung yêu cầu ON, auto hints OFF và Chơi mới deterministic cho 10 trạm. Ba model MVP/9 khóa giữ nguyên. Client/API/schema đã sửa; OAuth/Neon thật và visual acceptance còn chờ. Không tự mở browser.
 
 
@@ -24,7 +33,7 @@ Follow [shared-asset-screen-workflow.md](../shared-asset-screen-workflow.md). Pl
 - Landscape phone, tablet and desktop are acceptance targets; portrait shows the orientation guard per the newer Founder decision. No hover-only interaction. Generate variants only where existing family art cannot safely reframe.
 - Mockups, including the character sheet, communicate style/layout; canonical identity specs and approved models/families govern runtime. Reuse avatar frames, controls, actors/actions, rewards/tokens/props and same-context backgrounds by shared IDs/files across Phase 1/3. Backgrounds may be generated anew for actual composition/animation needs.
 
-## Current Status & Review Gate
+## Historical initial delivery status (superseded by DONE)
 
 - **Current artifacts:** [screen-inventory.md](screen-inventory.md), 4-viewport matrix, seed mapping, mockup sidecars in [mockups/](mockups/). The three map images and `00C_loading.png` are now present; loading expands the prior 22-ID inventory to 23.
 - **Approved seed decision:** keep original seed JSON; runtime Data Adapter maps `nf_009` to `03E — Missing Number`, never `03A` or `03C`.
@@ -42,9 +51,11 @@ Follow [shared-asset-screen-workflow.md](../shared-asset-screen-workflow.md). Pl
   - **Verification:** Typecheck sạch 100% (`tsc --noEmit`), build production pass (`pnpm build:game` thành công trong 5.16s), seed validator pass 10/10 màn.
   - **Dev Server URL:** Đang chạy tại `http://localhost:5174/` sẵn sàng cho Founder Manual QA (tuân thủ nghiêm ngặt Rule 8: không tự động mở trình duyệt).
   - **Trạng thái:** `00A & 00C accepted` (Founder xác nhận hai trang đầu ổn và yêu cầu tiếp tục toàn Phase 1).
-- **Current handoff:** Client 23 screen/state IDs implemented; baseline 00A/00C/03/04/03F/04B accepted. The latest shared poses, remaining screens and system states await one combined Founder review. See the current delivery table below; do not restart approved work.
+- **Current handoff:** Phase1 DONE theo Founder 01/10/2026; preserve baseline and approved models/assets. Historic screen logs below do not reopen acceptance. Phase2 plan/contracts/mockups review is next.
 
-## Region Level Path — 01/10/2026
+## Historical delivery log — superseded by DONE confirmation
+
+### Region Level Path — 01/10/2026
 
 Founder yêu cầu review/sửa plan và thực hiện tương tác node/actor. Xem [plan đã chỉnh, asset audit và giới hạn gameplay](02-region-path-interaction-plan.md). Grounding, token hop, node access/focus, tap-vuốt, resize/back/shutdown và reduced-motion đã triển khai. Kiểm tra hành vi qua `node scripts/check-region-path.cjs`; manual review tại `http://localhost:5174/?scene=02_path`. Trạng thái: `implemented-awaiting-Founder-QA`. Gameplay 03 đã được nối tiếp trong mốc dưới đây; các mechanic khác và bộ pose 3 hero MVP vẫn chưa hoàn tất; không xem node selection là chơi xong hoặc là progress unlock.
 
@@ -59,7 +70,7 @@ Founder yêu cầu review/sửa plan và thực hiện tương tác node/actor. 
 - **Reward policy for this mechanic:** all-correct counting gives 3 stars and 30 acorns on first completion, following Master Plan all-correct and inventory 04. Active duration/hints are recorded; this counting loop does not penalize slow counting. Existing seed timing thresholds are retained, not claimed as implemented grading. Replay records an attempt but awards zero additional acorns/stars. This guard is client-side, not a production server reward ledger.
 - **Checks:** game TypeScript/build, region-path regression and `node scripts/check-counting-loop.cjs` PASS. Fixtures cover duplicate taps, both seeds, all three heroes, reward replay, locked entry, actual result and return focus. HTTP dev entry returns 200. No browser/visual QA performed.
 - **Review:** [four apples](http://localhost:5174/?scene=03&level=nf_001), or enter the first node from [Region Path](http://localhost:5174/?scene=02_path). After completion, continue to the second node (seven acorns); direct locked URLs stay locked. Check touch/voice/resize/reduced-motion and chest alignment manually.
-- **Next gate:** combined Founder visual/device review and configured Google OAuth/Neon/TTS integration. No Phase 2/3 expansion or unlocking the nine deferred avatars.
+- **Historical next gate at this earlier milestone:** combined review/service integration; superseded by Founder Phase1 DONE. Current next work Phase2 2.1 review; nine future avatars remain locked.
 
 
 ## Puzzle gate 03F → 04 / 04B — 01/10/2026
@@ -103,27 +114,27 @@ Miu fit follow-up: same-identity `chibi_miu_cat_closet_headgear` supplies four b
 
 **07 journal implementation (01/10/2026):** Chosen hero, nickname, real currency/badge, actual weekly active duration and first-attempt cognitive-level outcomes; paged original wrong-question retry, no fake chart or mastery percentage. Independent book/cover/page-turn assets; avatar frame reuses canonical selection card. Map avatar opens journal. IndexedDB now separately retains attempts and pending acknowledgements, while owned cloud history has a session-protected read endpoint. Headless journal checks and game typecheck pass; visual/cloud QA pending.
 
-## Current delivery and final review — 01/10/2026
+## Delivered baseline — Founder accepted 01/10/2026
 
-All 23 IDs are registered in the Phase 1 manifest. This is **implementation coverage**, not a declaration that Phase 1 production acceptance is complete. Founder authorized continuous screen-by-screen asset → code → headless checks with one final combined manual review. No browser was opened or automated.
+All 23 IDs are registered; Founder subsequently confirmed Phase1 DONE and map/closet fixed. Source/headless evidence is retained; no browser was opened by the agent. Below table now distinguishes product acceptance from historical service checks.
 
 | Screen / state | Runtime delivered | Validation / review |
 |---|---|---|
-| 00A / 00C | Approved landing/loading, Nene blink; loading required-file retry retained | Accepted baseline; status-overlay/local-font revision pending visual review |
-| 00B | Real Better Auth Google session/profile, guest mode | Backend build/typecheck; real credentials pending |
-| 01 | Bo/Miu/Dino only, nine named locked cards; six-card pages, selected hero blink/greet | Headless selection PASS; manual pages/labels pending |
-| 02 | Separate overview and scrollable forest path, chosen hero, canonical look/turn and jump poses; mailbox, closet, journal, family entries | Path model/gesture PASS; latest pose/HUD additions pending |
-| 03 / 03A–03C / 03E–03G | All ten seed levels mapped to actual interactions; selected hero think/celebrate/gentle feedback, no fake answer outcomes | Counting/puzzle/lesson fixtures PASS; new mechanic art/fit pending |
-| 03D | Ascending egg practice from nf_008.fullSequence | No eleventh seed, reward or fabricated assessment; fixture PASS |
-| 04 / 04B | Actual reward and three gentle cognitive levels; retry only actual incorrect question IDs | Baseline accepted; other adapters and 60-sồi quest result fixture PASS |
-| 05 | Actual failed letters, exact-question retry, one accepted quest pays 60 acorns | Proof/idempotence PASS; first-clear base included in 60; manual pending |
-| 06 | Independent attic/pedestal, all three heroes/four-angle sockets, four wearables, wooden trays, preview/undo, actual purchase/equip/unequip | Ownership/price/slot/ON-OFF/offline/48-fit + PNG-frame checks PASS; Founder fit manual pending |
-| 07 | Chosen hero, real week duration, first outcomes at three cognitive levels, paged wrong-question groups | History/owned-child/retry fixture PASS; book animation/labels manual pending |
-| 08 | Fresh matching parent session before Fast-track; failed save keeps prior setting; local audio/reduced-motion preferences | Parent/failure/duplicate/expiry fixture PASS; real save pending credentials |
-| 18 | Owning gameplay scene/input paused; three volume sliders, reduced motion, resume, confirmed exit | Scene/input/model/slider fixture PASS; actual device feel manual pending |
-| 20B | Nonblocking courier + local/sync/done states from actual queue/API/network | Honest guest/pending/reconnect fixture PASS |
-| 20C | Speaker-off indicator; canonical Nene quiet-help and static hand hint after 3s; required-asset safe retry | Muted/reduced-motion/manipulation fixture PASS |
-| 20D | Corner key notice, parent recovery modal; cancel/renew resumes paused child and retains ledger | Session ownership/failure/cancel fixture PASS; real OAuth expiry pending |
+| 00A / 00C | Approved landing/loading, Nene blink; loading required-file retry retained | Accepted by Founder 01/10/2026; prior source/headless evidence retained |
+| 00B | Real Better Auth Google session/profile, guest mode | Accepted by Founder 01/10/2026; prior source/headless evidence retained |
+| 01 | Bo/Miu/Dino only, nine named locked cards; six-card pages, selected hero blink/greet | Accepted by Founder 01/10/2026; prior source/headless evidence retained |
+| 02 | Separate overview and scrollable forest path, chosen hero, canonical look/turn and jump poses; mailbox, closet, journal, family entries | Accepted by Founder 01/10/2026; prior source/headless evidence retained |
+| 03 / 03A–03C / 03E–03G | All ten seed levels mapped to actual interactions; selected hero think/celebrate/gentle feedback, no fake answer outcomes | Accepted by Founder 01/10/2026; prior source/headless evidence retained |
+| 03D | Ascending egg practice from nf_008.fullSequence | Accepted by Founder 01/10/2026; prior source/headless evidence retained |
+| 04 / 04B | Actual reward and three gentle cognitive levels; retry only actual incorrect question IDs | Accepted by Founder 01/10/2026; prior source/headless evidence retained |
+| 05 | Actual failed letters, exact-question retry, one accepted quest pays 60 acorns | Accepted by Founder 01/10/2026; prior source/headless evidence retained |
+| 06 | Independent attic/pedestal, all three heroes/four-angle sockets, four wearables, wooden trays, preview/undo, actual purchase/equip/unequip | Accepted by Founder 01/10/2026; prior source/headless evidence retained |
+| 07 | Chosen hero, real week duration, first outcomes at three cognitive levels, paged wrong-question groups | Accepted by Founder 01/10/2026; prior source/headless evidence retained |
+| 08 | Fresh matching parent session before Fast-track; failed save keeps prior setting; local audio/reduced-motion preferences | Accepted by Founder 01/10/2026; prior source/headless evidence retained |
+| 18 | Owning gameplay scene/input paused; three volume sliders, reduced motion, resume, confirmed exit | Accepted by Founder 01/10/2026; prior source/headless evidence retained |
+| 20B | Nonblocking courier + local/sync/done states from actual queue/API/network | Accepted by Founder 01/10/2026; prior source/headless evidence retained |
+| 20C | Speaker-off indicator; canonical Nene quiet-help and static hand hint after 3s; required-asset safe retry | Accepted by Founder 01/10/2026; prior source/headless evidence retained |
+| 20D | Corner key notice, parent recovery modal; cancel/renew resumes paused child and retains ledger | Accepted by Founder 01/10/2026; prior source/headless evidence retained |
 
 Canonical reuse: 08 toggle track/knob/speaker/motion leaf reused by 18; attic context reused by 06/07/08; avatar card/nameplate, forest clearing, buttons, math symbols, reward icons and Nene reused by IDs. Hero `encourage` also supplies gentle try-again and 04B; `closet_turn` left/right supplies map look, `jump_land` supplies map/03B hops. Nine deferred identities have no generated runtime action pack. Standalone envelope variants are unused; 20B reuses the letter-tray frame. Audio on/off now share one canonical two-state atlas across 08/18/20C. Production alpha metadata was inspected; RGB outside silhouettes is transparent.
 
@@ -138,7 +149,7 @@ OAuth: a valid refreshed session resumes the paused scene without navigation. St
 | Tablet landscape | Manual pending | Full flow, chosen hero, reduced motion, page/pose transitions |
 | Desktop 1366×768 / 1920×1080 | Manual pending | Mouse/keyboard, all ten levels, wrong-only retry, rewards once |
 
-Review starts at `http://localhost:5174/`; map has all new family destinations. Dev links 05/06/07/08 are convenient; game deep links retain actual prerequisites. Configure `.env`, migrate and verify the real parent/owned-child lifecycle after visual review; run `pnpm typecheck`, `pnpm build:game`, `pnpm check:phase1`. Phase 3 continues reusing these canonical IDs under the existing shared-asset workflow after this gate is accepted.
+Regression entry is `http://localhost:5174/`; map has all new family destinations. Dev links 05/06/07/08 are convenient; game deep links retain actual prerequisites. Configure `.env`, migrate and verify the real parent/owned-child lifecycle after visual review; run `pnpm typecheck`, `pnpm build:game`, `pnpm check:phase1`. Phase 3 continues reusing these canonical IDs under the existing shared-asset workflow after this gate is accepted.
 
 **00A visual feedback — 01/10/2026:** Founder yêu cầu bảng/nút nhỏ lại và lâu đài dễ thấy. Reuse toàn bộ asset hiện có, không có gap generation. Bảng 720×400 → 576×320, y210 →170, chữ/word-wrap chỉnh theo bảng. BẮT ĐẦU 380×255 →304×204, nhích xuống y=0.86h; hitbox 304×160 giữ rộng. Lâu đài 0.23w →0.34w (cap 0.68h), giữ tỉ lệ và chân tại endpoint (0.56w,0.735h). Create/resize dùng chung layout constants; tách lâu đài khỏi nút che phía trước. Typecheck/build kiểm tra; visual acceptance chờ Founder manual xem, không tự mở browser.
 

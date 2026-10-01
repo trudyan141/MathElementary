@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "db:migrate": "node scripts/migrate.mjs"
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:seed:phase2": "node scripts/seed-phase2-content.mjs"
   },
   "dependencies": {
     "@math-for-kids/shared-types": "workspace:*",

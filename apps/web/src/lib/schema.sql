@@ -26,3 +26,226 @@ CREATE TABLE IF NOT EXISTS game_deleted_profiles (
 );
 ALTER TABLE game_child_profiles ADD COLUMN IF NOT EXISTS guest_source_id text;
 CREATE UNIQUE INDEX IF NOT EXISTS game_child_profiles_guest_import ON game_child_profiles(parent_id,guest_source_id) WHERE guest_source_id IS NOT NULL;
+
+-- ============================================================================
+-- PHASE 2 SCHEMA EXTENSIONS: Content Bank, Versioning, Admin, Ingestion, Exams
+-- ============================================================================
+
+-- 1. Sáu vùng canonical Lớp 1
+CREATE TABLE IF NOT EXISTS game_region_catalogs (
+  region_id text PRIMARY KEY,
+  name_vi text NOT NULL,
+  total_core_levels int NOT NULL DEFAULT 10,
+  is_active boolean NOT NULL DEFAULT false,
+  order_index int NOT NULL
+);
+
+-- 2. Ngân hàng bài học & câu hỏi (Blueprints)
+CREATE TABLE IF NOT EXISTS game_blueprints (
+  blueprint_id text PRIMARY KEY,
+  region_id text NOT NULL REFERENCES game_region_catalogs(region_id),
+  mechanic_type text NOT NULL,
+  lifecycle_status text NOT NULL DEFAULT 'draft',
+  active_version_id text,
+  source_type text NOT NULL DEFAULT 'manual',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_blueprints_region_status ON game_blueprints(region_id, lifecycle_status);
+
+-- 3. Các phiên bản bất biến của Blueprint (Immutable Blueprint Versions)
+CREATE TABLE IF NOT EXISTS game_blueprint_versions (
+  version_id text PRIMARY KEY,
+  blueprint_id text NOT NULL REFERENCES game_blueprints(blueprint_id),
+  version_number int NOT NULL,
+  cognitive_level int NOT NULL,
+  cognitive_label_vi text NOT NULL,
+  symbol text NOT NULL,
+  target_skill_id text NOT NULL,
+  topic text NOT NULL,
+  topic_number int NOT NULL,
+  name_vi text NOT NULL,
+  question_prompt_vi text NOT NULL,
+  gameplay_payload jsonb NOT NULL,
+  deterministic_validation jsonb NOT NULL,
+  star_thresholds jsonb NOT NULL,
+  audio_prompt_vi text,
+  checksum text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (blueprint_id, version_number)
+);
+
+-- 4. Vị trí trên Level Path của từng vùng (Placements)
+CREATE TABLE IF NOT EXISTS game_level_placements (
+  placement_id text PRIMARY KEY,
+  region_id text NOT NULL REFERENCES game_region_catalogs(region_id),
+  order_index int NOT NULL,
+  blueprint_id text NOT NULL REFERENCES game_blueprints(blueprint_id),
+  is_boss boolean NOT NULL DEFAULT false,
+  prerequisite_placement_id text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (region_id, order_index)
+);
+
+-- 5. Cây kỹ năng SGK Kết nối tri thức Lớp 1 (Curriculum Nodes)
+CREATE TABLE IF NOT EXISTS game_curriculum_nodes (
+  node_id text PRIMARY KEY,
+  region_id text NOT NULL REFERENCES game_region_catalogs(region_id),
+  grade_level int NOT NULL DEFAULT 1,
+  topic_number int NOT NULL,
+  topic_name_vi text NOT NULL,
+  target_skill_id text NOT NULL,
+  skill_name_vi text NOT NULL,
+  is_verified boolean NOT NULL DEFAULT true
+);
+
+-- 6. Quản trị viên & Phân quyền (Admin Memberships & Audit Logs)
+CREATE TABLE IF NOT EXISTS admin_memberships (
+  user_id text PRIMARY KEY,
+  role text NOT NULL DEFAULT 'editor',
+  mfa_enabled boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS admin_audit_logs (
+  log_id text PRIMARY KEY,
+  user_id text NOT NULL,
+  action text NOT NULL,
+  target_type text NOT NULL,
+  target_id text NOT NULL,
+  details jsonb,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_user ON admin_audit_logs(user_id, created_at);
+
+-- 7. Quản lý tác vụ nạp tài liệu trường học (OCR Ingestion Jobs & Questions)
+CREATE TABLE IF NOT EXISTS admin_ingestion_jobs (
+  job_id text PRIMARY KEY,
+  user_id text NOT NULL,
+  original_filename text NOT NULL,
+  file_type text NOT NULL,
+  status text NOT NULL DEFAULT 'pending',
+  source_r2_key text,
+  page_count int DEFAULT 1,
+  confidence_avg numeric(4,3),
+  cleanup_status text NOT NULL DEFAULT 'retained',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS admin_ingestion_questions (
+  question_id text PRIMARY KEY,
+  job_id text NOT NULL REFERENCES admin_ingestion_jobs(job_id) ON DELETE CASCADE,
+  page_index int NOT NULL DEFAULT 0,
+  bounding_box jsonb,
+  raw_question_vi text NOT NULL,
+  confidence_score numeric(4,3),
+  suggested_mechanic text,
+  suggested_cognitive_level int,
+  extracted_payload jsonb NOT NULL,
+  validation_result jsonb NOT NULL,
+  disposition text NOT NULL DEFAULT 'pending',
+  blueprint_id text REFERENCES game_blueprints(blueprint_id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- 8. Durable Worker Queue (Job Outbox)
+CREATE TABLE IF NOT EXISTS admin_job_outbox (
+  task_id text PRIMARY KEY,
+  task_type text NOT NULL,
+  payload jsonb NOT NULL,
+  status text NOT NULL DEFAULT 'queued',
+  retry_count int NOT NULL DEFAULT 0,
+  max_retries int NOT NULL DEFAULT 3,
+  next_attempt_at timestamptz NOT NULL DEFAULT now(),
+  idempotency_key text UNIQUE,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- 9. Quản lý Bộ Đề Thi & Hòm Thư Học Sinh (Exam Quests & Assignments)
+CREATE TABLE IF NOT EXISTS game_exams (
+  exam_id text PRIMARY KEY,
+  title_vi text NOT NULL,
+  description_vi text,
+  grade_level int NOT NULL DEFAULT 1,
+  status text NOT NULL DEFAULT 'draft',
+  active_version_id text,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS game_exam_versions (
+  exam_version_id text PRIMARY KEY,
+  exam_id text NOT NULL REFERENCES game_exams(exam_id),
+  version_number int NOT NULL,
+  reward_config jsonb NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (exam_id, version_number)
+);
+
+CREATE TABLE IF NOT EXISTS game_exam_items (
+  item_id text PRIMARY KEY,
+  exam_version_id text NOT NULL REFERENCES game_exam_versions(exam_version_id),
+  order_index int NOT NULL,
+  blueprint_version_id text NOT NULL REFERENCES game_blueprint_versions(version_id),
+  UNIQUE (exam_version_id, order_index)
+);
+
+CREATE TABLE IF NOT EXISTS game_exam_dispatches (
+  dispatch_id text PRIMARY KEY,
+  exam_version_id text NOT NULL REFERENCES game_exam_versions(exam_version_id),
+  dispatch_key text UNIQUE NOT NULL,
+  audience_type text NOT NULL DEFAULT 'all',
+  dispatched_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS game_exam_assignments (
+  assignment_id text PRIMARY KEY,
+  dispatch_id text NOT NULL REFERENCES game_exam_dispatches(dispatch_id),
+  child_id text NOT NULL REFERENCES game_child_profiles(child_id),
+  exam_version_id text NOT NULL REFERENCES game_exam_versions(exam_version_id),
+  status text NOT NULL DEFAULT 'unread',
+  started_at timestamptz,
+  completed_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (dispatch_id, child_id)
+);
+CREATE INDEX IF NOT EXISTS idx_exam_assignments_child ON game_exam_assignments(child_id, status);
+
+CREATE TABLE IF NOT EXISTS game_exam_runs (
+  run_id text PRIMARY KEY,
+  assignment_id text NOT NULL REFERENCES game_exam_assignments(assignment_id),
+  child_id text NOT NULL REFERENCES game_child_profiles(child_id),
+  mode text NOT NULL DEFAULT 'first',
+  score int NOT NULL DEFAULT 0,
+  total_items int NOT NULL,
+  correct_count int NOT NULL DEFAULT 0,
+  active_duration_sec int NOT NULL DEFAULT 0,
+  completed_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS game_exam_responses (
+  response_id text PRIMARY KEY,
+  run_id text NOT NULL REFERENCES game_exam_runs(run_id),
+  item_id text NOT NULL REFERENCES game_exam_items(item_id),
+  child_id text NOT NULL REFERENCES game_child_profiles(child_id),
+  answer text,
+  is_correct boolean NOT NULL,
+  time_spent_ms int NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS game_exam_rewards (
+  award_id text PRIMARY KEY,
+  assignment_id text NOT NULL REFERENCES game_exam_assignments(assignment_id),
+  child_id text NOT NULL REFERENCES game_child_profiles(child_id),
+  stars_awarded int NOT NULL DEFAULT 0,
+  acorns_awarded int NOT NULL DEFAULT 0,
+  badge_awarded text,
+  awarded_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (assignment_id)
+);
+
+-- Mở rộng bảng game_attempts cho Phase 2
+ALTER TABLE game_attempts ADD COLUMN IF NOT EXISTS run_mode text DEFAULT 'campaign';
+ALTER TABLE game_attempts ADD COLUMN IF NOT EXISTS blueprint_version_id text;
+
