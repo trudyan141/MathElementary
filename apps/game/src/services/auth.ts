@@ -23,7 +23,8 @@ export async function getFamilyProfile(signal?: AbortSignal): Promise<ChildProfi
   return (await familyRequest<{ profile: ChildProfile | null }>('/api/child-profile', {}, signal)).profile;
 }
 export async function beginGoogleSignIn(signal?: AbortSignal): Promise<void> {
-  const callback = new URL('/', window.location.origin);
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const callback = new URL('/', origin || undefined);
   callback.searchParams.set('auth', 'callback');
   const result = await familyRequest<{ url?: string }>('/api/auth/sign-in/social', {
     method: 'POST', body: JSON.stringify({ provider: 'google', callbackURL: callback.href, errorCallbackURL: callback.href })
@@ -33,5 +34,24 @@ export async function beginGoogleSignIn(signal?: AbortSignal): Promise<void> {
   if (target.protocol !== 'https:' || target.hostname !== 'accounts.google.com') {
     throw new Error('Không thể mở cổng Google. Cha mẹ thử lại nhé.');
   }
+
+  // Đảm bảo redirect_uri của Google OAuth quay về đúng origin của Game Client
+  // để cookie better-auth.state và callback luôn cùng domain, giải quyết triệt để lỗi state_mismatch
+  if (origin) {
+    const redirectUri = target.searchParams.get('redirect_uri');
+    if (redirectUri) {
+      try {
+        const parsed = new URL(redirectUri);
+        if (parsed.origin !== origin) {
+          parsed.protocol = window.location.protocol;
+          parsed.host = window.location.host;
+          target.searchParams.set('redirect_uri', parsed.href);
+        }
+      } catch {
+        // ignore
+      }
+    }
+  }
+
   window.location.assign(target.href);
 }

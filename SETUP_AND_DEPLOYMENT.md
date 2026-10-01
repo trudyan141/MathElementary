@@ -71,11 +71,19 @@ GAME_ORIGIN="http://localhost:5174"
 # 👉 Cách lấy ngay trên màn hình Google Cloud Console (APIs & Services > Credentials):
 #    - CÁCH 1 (Tạo mới): Bấm nút "+ Create credentials" ở trên cùng > Chọn "OAuth client ID"
 #      > Application type: "Web application" > Name: "Math for Kids"
-#      > Authorized JavaScript origins: Thêm http://localhost:3000 và http://localhost:5174
-#      > Authorized redirect URIs: Thêm http://localhost:3000/api/auth/callback/google
+#      > Authorized JavaScript origins: Thêm:
+#        http://localhost:3000
+#        http://localhost:5174
+#        https://math-lands.vercel.app
+#        https://admin-math-lands.vercel.app
+#      > Authorized redirect URIs: Thêm:
+#        http://localhost:3000/api/auth/callback/google
+#        http://localhost:5174/api/auth/callback/google
+#        https://math-lands.vercel.app/api/auth/callback/google
+#        https://admin-math-lands.vercel.app/api/auth/callback/google
 #      > Bấm "Create" > Copy "Client ID" dán vào GOOGLE_CLIENT_ID và "Client Secret" dán vào GOOGLE_CLIENT_SECRET.
-#    - CÁCH 2 (Dùng Client "engineer-roadmap" có sẵn trong ảnh của bạn):
-#      > Bấm biểu tượng bút chì (Edit) ở dòng "engineer-roadmap"
+#    - CÁCH 2 (Dùng Client có sẵn):
+#      > Bấm biểu tượng bút chì (Edit) ở dòng Client OAuth
 #      > Thêm các origins & redirect URIs như trên > Bấm Save > Copy Client ID & Secret dán vào dưới đây.
 # ==============================================================================
 GOOGLE_CLIENT_ID=""
@@ -214,7 +222,7 @@ Trên cùng 1 GitHub repository `trudyan141/MathElementary`, trên Vercel đư�
 | `BETTER_AUTH_SECRET`   | `rQz68q...chuoi_32_ky_tu_ngau_nhien`                                     | Khóa bảo mật Better Auth (tạo bằng `openssl rand -base64 32`)                                                                    |
 | `BETTER_AUTH_URL`      | `https://admin-math-lands.vercel.app`                                 | **BẮT BUỘC:** URL domain chính thức của Web Backend trên Vercel                                                                                        |
 | `GAME_ORIGIN`          | `https://math-lands.vercel.app`                                | **BẮT BUỘC:** Cho phép Game Client gọi API sang Web mà không bị chặn CORS                                                        |
-| `GOOGLE_CLIENT_ID`     | `xxx.apps.googleusercontent.com`                                         | (Nếu có) Khóa Google OAuth (Lấy theo hướng dẫn ở Bước A3, nhớ thêm `https://admin-math-lands.vercel.app` vào Authorized URIs) |
+| `GOOGLE_CLIENT_ID`     | `xxx.apps.googleusercontent.com`                                         | (Nếu có) Khóa Google OAuth (Lấy theo hướng dẫn ở Bước A3, nhớ thêm cả `https://math-lands.vercel.app` và `https://admin-math-lands.vercel.app` vào Authorized URIs) |
 | `GOOGLE_CLIENT_SECRET` | `GOCSPX-xxx`                                                             | (Nếu có) Khóa Google OAuth Secret                                                                                                |
 | `GOOGLE_CLOUD_API_KEY` | `AIzaSy...`                                                              | (Nếu có) Khóa Google Cloud Text-to-Speech                                                                                        |
 | `R2_ACCOUNT_ID`        | `xxx`                                                                    | (Tùy chọn) Cloudflare R2                                                                                                         |

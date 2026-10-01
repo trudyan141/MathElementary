@@ -25,12 +25,31 @@ if (isAuthConfigured()) {
     authInstance = betterAuth({
       secret: process.env.BETTER_AUTH_SECRET!,
       database: pool!,
-      baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:3000',
-      trustedOrigins: configuredOrigins(),
-      advanced: { defaultCookieAttributes: {
-        httpOnly: true, secure: process.env.NODE_ENV === 'production',
-        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-      } },
+      baseURL: {
+        allowedHosts: [
+          'math-lands.vercel.app',
+          'admin-math-lands.vercel.app',
+          'localhost:3000',
+          'localhost:5174',
+          '*.vercel.app',
+        ],
+        fallback: process.env.BETTER_AUTH_URL || 'http://localhost:3000',
+      },
+      trustedOrigins: [
+        ...configuredOrigins(),
+        'https://admin-math-lands.vercel.app',
+        'https://math-lands.vercel.app',
+        'http://localhost:3000',
+        'http://localhost:5174',
+      ],
+      advanced: {
+        trustedProxyHeaders: true,
+        defaultCookieAttributes: {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === 'production',
+          sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+        },
+      },
       socialProviders: {
         google: {
           clientId: process.env.GOOGLE_CLIENT_ID!,

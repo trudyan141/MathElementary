@@ -42,7 +42,7 @@ export class FamilyAuthScene extends Phaser.Scene {
     super({ key: 'FamilyAuthScene' });
   }
 
-  init(): void {
+  init(data?: { errorCode?: string; errorDesc?: string; isAuthCallback?: boolean }): void {
     this.isBusy = false;
     this.canDismiss = false;
     this.statusMessage = '';
@@ -54,9 +54,9 @@ export class FamilyAuthScene extends Phaser.Scene {
     if (typeof window !== 'undefined') {
       this.prefersReducedMotion = prefersReducedMotion();
       const params = new URLSearchParams(window.location.search);
-      const isAuthCallback = params.get('auth') === 'callback';
-      const errorCode = params.get('error');
-      const errorDesc = params.get('error_description');
+      const isAuthCallback = data?.isAuthCallback ?? (params.get('auth') === 'callback');
+      const errorCode = data?.errorCode ?? params.get('error');
+      const errorDesc = data?.errorDesc ?? params.get('error_description');
       if (errorCode) {
         this.pendingError = {
           code: errorCode,
@@ -64,7 +64,7 @@ export class FamilyAuthScene extends Phaser.Scene {
         };
       }
       // Xóa query param trên URL ngay lập tức để F5 hoặc Back không bị kích hoạt lại callback
-      if (isAuthCallback || errorCode) {
+      if (isAuthCallback || errorCode || params.has('auth') || params.has('error')) {
         try {
           const cleanUrl = window.location.pathname;
           window.history.replaceState({}, document.title, cleanUrl);
@@ -159,8 +159,8 @@ export class FamilyAuthScene extends Phaser.Scene {
     if (this.pendingError) {
       const err = this.pendingError;
       this.pendingError = undefined;
-      this.time.delayedCall(300, () => {
-        if (this.scene.isActive()) {
+      this.time.delayedCall(150, () => {
+        if (this.sys.isActive()) {
           this.showErrorModal(err.code, err.description);
         }
       });
