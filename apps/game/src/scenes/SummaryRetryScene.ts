@@ -49,39 +49,50 @@ export class SummaryRetryScene extends Phaser.Scene {
     this.add.text(cx, 182, 'Cùng Nene thử lại nhé!', { fontFamily: "'Baloo 2', Nunito, sans-serif", fontSize: '38px', color: '#5C3D2E', padding: { top: 10, bottom: 10 } }).setOrigin(.5);
     const icons = ['leaf_particle', 'cognitive_branch', 'icon_star'], names = ['Nhận biết nhanh nhạy', 'Tính toán vững vàng', 'Thử thách thông minh'];
     icons.forEach((key, index) => {
-      const row = this.add.container(cx, 340 + index * 135); row.add(art(this, -390, 0, key, 68));
-      row.add(this.add.text(-315, -25, names[index], { fontFamily: 'Nunito', fontSize: '25px', color: '#5C3D2E' }));
+      const row = this.add.container(cx, 285 + index * 92); row.add(art(this, -390, 0, key, 54));
+      row.add(this.add.text(-325, -20, names[index], { fontFamily: "'Baloo 2', Nunito, sans-serif", fontSize: '23px', color: '#5C3D2E' }));
       const played = level.cognitiveLevel === index + 1;
-      row.add(this.add.text(-315, 18, played ? 'Kết quả các câu trong lượt này' : 'Chưa có câu trong lượt này', { fontFamily: 'Nunito', fontSize: '24px', color: '#715845' }));
+      row.add(this.add.text(-325, 12, played ? 'Kết quả các câu trong lượt này' : 'Chưa có câu trong lượt này', { fontFamily: 'Nunito', fontSize: '19px', color: '#715845' }));
       if (played) {
-        row.add(this.add.text(180,-42,'Đã làm đúng',{fontFamily:'Nunito',fontSize:'20px',color:'#5C3D2E',align:'center'}).setOrigin(.5));
-        row.add(this.add.text(365,-42,'Cần thử lại',{fontFamily:'Nunito',fontSize:'20px',color:'#5C3D2E',align:'center'}).setOrigin(.5));
-        row.add(numberDisplay(this,180,0,result.correctCount,46));row.add(numberDisplay(this,365,0,result.incorrectQuestionIds!.length,46));
-        [180,365].forEach(x=>row.add(this.add.text(x,35,'câu',{fontFamily:'Nunito',fontSize:'21px',color:'#5C3D2E'}).setOrigin(.5)));
+        row.add(this.add.text(180,-30,'Đã làm đúng',{fontFamily:'Nunito',fontSize:'17px',color:'#5C3D2E',align:'center'}).setOrigin(.5));
+        row.add(this.add.text(365,-30,'Cần thử lại',{fontFamily:'Nunito',fontSize:'17px',color:'#5C3D2E',align:'center'}).setOrigin(.5));
+        row.add(numberDisplay(this,180,0,result.correctCount,38));row.add(numberDisplay(this,365,0,result.incorrectQuestionIds!.length,38));
+        [180,365].forEach(x=>row.add(this.add.text(x,28,'câu',{fontFamily:'Nunito',fontSize:'17px',color:'#5C3D2E'}).setOrigin(.5)));
       }
-      if (!this.reduced) { row.setAlpha(0); this.tweens.add({ targets: row, alpha: 1, duration: 220, delay: index * 160 }); }
+      if (!this.reduced) { row.setAlpha(0); this.tweens.add({ targets: row, alpha: 1, duration: 220, delay: index * 140 }); }
     });
+
+    // Đường ngăn cách mềm mại giữa điểm số và phần câu cần thử lại
+    this.add.rectangle(cx, 565, 860, 2, 0xD4B896, 0.6);
+
     const ids=result.incorrectQuestionIds!,id=ids[this.answerPage],question=lessonQuestions(result.levelId,result.practice).find(q=>q.id===id);
     const prior=gameApi.getHistory().filter(e=>e.childId===result.childId&&e.runId===result.runId&&e.questionId===id&&!e.isCorrect).sort((a,b)=>a.attemptNumber-b.attemptNumber)[0];
-    this.add.text(cx,705,`Câu cần thử lại ${this.answerPage+1}/${ids.length}`,{fontFamily:'Nunito',fontSize:'24px',fontStyle:'bold',color:'#5C3D2E'}).setOrigin(.5);
-    this.add.text(cx,752,question?.prompt||'Chọn hình khớp với ô của cổng.',{fontFamily:'Nunito',fontSize:'24px',color:'#5C3D2E',align:'center',wordWrap:{width:790}}).setOrigin(.5);
+    this.add.text(cx,605,`Câu cần thử lại ${this.answerPage+1}/${ids.length}`,{fontFamily:"'Baloo 2', Nunito, sans-serif",fontSize:'28px',fontStyle:'bold',color:'#5C3D2E'}).setOrigin(.5);
+    this.add.text(cx,652,question?.prompt||'Chọn hình khớp với ô của cổng.',{fontFamily:'Nunito',fontSize:'25px',color:'#5C3D2E',align:'center',wordWrap:{width:820}}).setOrigin(.5);
     const expected=result.screenId==='03F'?(level.deterministicValidation.slotsMapping as Record<string,string>)[id]:question!.expected;
-    this.add.text(cx-200,815,'Con đã chọn',{fontFamily:'Nunito',fontSize:'24px',color:'#715845'}).setOrigin(.5);
-    this.add.text(cx+200,815,'Đáp án đúng',{fontFamily:'Nunito',fontSize:'24px',fontStyle:'bold',color:'#5C3D2E'}).setOrigin(.5);
-    this.drawAnswer(cx-200,865,prior?.answer);this.drawAnswer(cx+200,865,expected);
-    if(ids.length>1){gameButton(this,cx-435,815,'Trước',()=>{this.answerPage=(this.answerPage+ids.length-1)%ids.length;this.resize();},this.reduced,160);gameButton(this,cx+435,815,'Tiếp',()=>{this.answerPage=(this.answerPage+1)%ids.length;this.resize();},this.reduced,160);}
+    
+    // Khối hiển thị đáp án con đã chọn vs đáp án đúng (to rõ, trong suốt trên nền giấy da, không dùng khung xanh)
+    this.add.text(cx-200,725,'Con đã chọn',{fontFamily:"'Baloo 2', Nunito, sans-serif",fontSize:'26px',fontStyle:'bold',color:'#715845'}).setOrigin(.5);
+    this.add.text(cx+200,725,'Đáp án đúng',{fontFamily:"'Baloo 2', Nunito, sans-serif",fontSize:'26px',fontStyle:'bold',color:'#2E7D32'}).setOrigin(.5);
+    this.drawAnswer(cx-200,805,prior?.answer);
+    this.drawAnswer(cx+200,805,expected);
+
+    if(ids.length>1){
+      gameButton(this,cx-430,765,'Trước',()=>{this.answerPage=(this.answerPage+ids.length-1)%ids.length;this.resize();},this.reduced,150);
+      gameButton(this,cx+430,765,'Tiếp',()=>{this.answerPage=(this.answerPage+1)%ids.length;this.resize();},this.reduced,150);
+    }
     art(this, width * .14, height - 100, result.chosenAvatarId+'_encourage', 295).setOrigin(.5, 1);
     art(this, width * .86, height - 100, 'nene_think', 225).setOrigin(.5, 1);
-    gameButton(this, cx - 230, 970, 'Làm lại câu sai', () => this.retry(), this.reduced, 360);
-    gameButton(this, cx + 230, 970, 'Về bản đồ', () => this.back(), this.reduced);
+    gameButton(this, cx - 220, 965, 'Làm lại câu sai', () => this.retry(), this.reduced, 340);
+    gameButton(this, cx + 220, 965, 'Về bản đồ', () => this.back(), this.reduced, 240);
     const close = this.add.container(Math.round(Math.max(90, Math.min(220, (width - 1920) * .15 + 90))), 110);
     close.add(art(this, 0, 0, 'close_button', 76).setDisplaySize(76, 76)); close.setSize(100, 100).setInteractive({ useHandCursor: true }).on('pointerup', () => this.back());
   }
   private drawAnswer(x:number,y:number,value:string|number|undefined){
-    if(typeof value==='number'){numberDisplay(this,x,y,value,50);return;}
-    if(value&&['>','<','='].includes(value)){mathSign(this,x,y,value,50);return;}
-    const shape=value?.replace('shape_','');if(shape&&['circle','square','triangle','rectangle'].includes(String(shape))){art(this,x,y,'shape_'+shape,55);return;}
-    this.add.text(x,y,value==='left'?'Bên trái':value==='right'?'Bên phải':value===undefined?'Chưa có dữ liệu':String(value),{fontFamily:'Nunito',fontSize:'25px',color:'#5C3D2E',align:'center',wordWrap:{width:260}}).setOrigin(.5);
+    if(typeof value==='number'){numberDisplay(this,x,y,value,56);return;}
+    if(value&&['>','<','='].includes(value)){mathSign(this,x,y,value,56);return;}
+    const shape=value?.replace('shape_','');if(shape&&['circle','square','triangle','rectangle'].includes(String(shape))){art(this,x,y,'shape_'+shape,74);return;}
+    this.add.text(x,y,value==='left'?'Bên trái':value==='right'?'Bên phải':value===undefined?'Chưa có dữ liệu':String(value),{fontFamily:"'Baloo 2', Nunito, sans-serif",fontSize:'28px',color:'#5C3D2E',align:'center',wordWrap:{width:180}}).setOrigin(.5);
   }
   private retry() {
     if (this.leaving || !this.result) return;
