@@ -118,6 +118,28 @@ pnpm db:seed:phase2
 
 ---
 
+### Bước A4.1: Cấp Quyền Quản Trị Viên (Admin) Thủ Công Trên Neon Postgres
+
+Sau khi hệ thống Web khởi chạy, bạn cần cấp quyền Quản trị viên (Admin) cho tài khoản Google của mình để truy cập được Cổng Quản Trị Sư Phạm (`/dashboard`):
+
+1. **Đăng nhập Google lần đầu:** Mở trình duyệt vào trang `http://localhost:3000/dashboard` (hoặc domain web trên Vercel) $\rightarrow$ Bấm nút **"Đăng nhập bằng Google"** để đăng nhập bằng tài khoản Google của bạn.
+2. **Mở SQL Editor trên Neon:** Truy cập [https://console.neon.tech](https://console.neon.tech) $\rightarrow$ Chọn project database của bạn $\rightarrow$ Bấm vào mục **SQL Editor** ở thanh menu bên trái.
+3. **Xem tài khoản vừa đăng nhập:**
+   ```sql
+   SELECT id, email, name FROM "user";
+   ```
+4. **Gán quyền Admin vĩnh viễn:** Chạy câu lệnh sau (thay `'email-google-cua-ban@gmail.com'` bằng email tài khoản Google của bạn):
+   ```sql
+   INSERT INTO admin_memberships (user_id, role, mfa_enabled)
+   SELECT id, 'admin', false 
+   FROM "user" 
+   WHERE email = 'email-google-cua-ban@gmail.com'
+   ON CONFLICT (user_id) DO UPDATE SET role = 'admin';
+   ```
+5. **Kiểm tra và truy cập:** F5 lại trang `/dashboard`, toàn bộ giao diện Quản Trị Sư Phạm sẽ mở ra!
+
+---
+
 ### Bước A5: Lệnh Khởi Chạy Local Cho Cả 2 Phần
 
 Bạn có thể mở 2 tab terminal riêng biệt:
