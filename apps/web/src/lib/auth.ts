@@ -8,6 +8,7 @@
 
 import { betterAuth } from 'better-auth';
 import { pool } from './pool';
+import { configuredOrigins } from './origin-policy';
 
 export const isAuthConfigured = (): boolean => {
   return Boolean(
@@ -25,7 +26,11 @@ if (isAuthConfigured()) {
       secret: process.env.BETTER_AUTH_SECRET!,
       database: pool!,
       baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:3000',
-      trustedOrigins: (process.env.GAME_ORIGIN || 'http://localhost:5174').split(','),
+      trustedOrigins: configuredOrigins(),
+      advanced: { defaultCookieAttributes: {
+        httpOnly: true, secure: process.env.NODE_ENV === 'production',
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      } },
       socialProviders: {
         google: {
           clientId: process.env.GOOGLE_CLIENT_ID!,

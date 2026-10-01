@@ -82,3 +82,15 @@ Founder xác nhận đã cấu hình môi trường và yêu cầu chỉ run/che
 - Game cổng5174 trả HTTP200. Không mở browser tự động.
 
 **Finding cần sửa trước release:** `/api/learning/inbox` lấy `parentId=await parentFor(request)` nhưng không reject anonymous và không kiểm tra child thuộc parent; query assignments chỉ lọc `a.child_id=$1`. Anonymous request với synthetic nonexistent child vẫn200/fallback sample. Không truy vấn ID/hồ sơ thật để chứng minh leak. Cần auth/origin/ownership guard trước mọi fallback và trước query assignments, cùng tests unauth/foreign owner; fallback sample khi query lỗi cũng đang che DB lỗi. User yêu cầu chỉ run/check nên source route chưa sửa. Build/headless PASS không chứng minh gate ownership này PASS; không đánh Phase2 production-ready từ cấu hình đầy đủ.
+
+## Security/deployment fixes — 01/10/2026
+
+Finding inbox ở lượt only-run/check phía trên **đã sửa** theo yêu cầu Founder. Inbox/complete kiểm tra origin, session, owned child/assignment; không trả đề mẫu/success giả khi DB lỗi. Completion kiểm tra pinned first-run coverage, bảo toàn first score, chỉ dùng retry hợp lệ cho all_correct, loại practice; khóa profile/assignment và unique ledger chống cấp lại thưởng. Amount 0 giữ nguyên, config âm/sai bị từ chối; totalStars/totalAcorns và inventory/equippedItems được giữ. Delete profile dọn response/run/reward/assignment trước FK profile; giữ family khác/tombstone.
+
+Game chỉ reconcile server wallet khi owner/child/generation và local edit/pending intents cho phép. Mọi API request dùng configured base hoặc same-origin proxy; exact-origin CORS chặn cả domain Vercel giả tên math, auth whitelist đồng nhất, production cookie HTTPS. Health kiểm tra DB thật theo request; API dynamic/private/no-store.
+
+Verification: typecheck, production Game/Web builds, check:performance, check:exam-security (actual schema trên PGlite) và Phase 1 regression. Fixture có anonymous/foreign child/sibling/forged completion, idempotency, zero rewards, wrong-only retry/practice, immutable first run, invalid config rollback và FK deletion. Không đọc ENV, không ghi DB thật, không browser automation/push/deploy.
+
+**Giới hạn thực tế:** Phase 2.4 chưa nối pinned payload vào gameplay và chưa có route ghi exam run/response. Scene chưa opt-in bị chặn; không có assignment không tạo đề mẫu; completion thiếu persisted proof trả 409. Những phần này là feature còn thiếu, không được gọi full Phase 2 DONE chỉ vì build pass. OAuth/cookie trên domain production, OCR/R2 và UI cần Founder manual QA.
+
+**Final runtime verification:** chạy Next production build thật trên cổng 3107: middleware đã đăng ký từ `src/middleware.ts`; health 200, catalog database 10 levels, anonymous inbox/complete/Admin 401, foreign Vercel preflight 403, same-origin credentialed preflight 204 và private no-store PASS. Đã dừng server kiểm chứng và khôi phục Next dev cổng 3000. Không dùng custom runtime harness hoặc browser.

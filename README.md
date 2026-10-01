@@ -61,7 +61,7 @@ Miu có pose cùng nhân vật với đỉnh đầu trống chỉ khi thử/mặ
    - **Cache & dữ liệu:** Phaser tách chunk tái sử dụng; SW giữ content-addressed assets qua app update và migrate ảnh đã cache khi revision đổi. Admin dùng TanStack Query v5 theo tài khoản, đọc TTL60s/curriculum5phút, mutation server-confirmed; games/documents/exams/families phân trang25, cap100 và stable cursor. Dashboard giảm6→2 query; sync400attempts dùng multi-row SQL, IDB import batch250; inbox cache30s theo tài khoản/bé/generation.
    - **Tủ đồ:** Xoay chỉ dựng lại actor/pedestal/phụ kiện, giữ background/trays/buttons và hitbox; không đổi fit, Miu variant, giá, preview, ON/OFF hay ví. 20 lần xoay:80 object allocations trong fixture hai phụ kiện, baseline700; đây không phải số đo FPS.
    - **Evidence/handoff:** [Báo cáo implementation và checklist manual](docs/phases/phase-02-admin-platform/performance-implementation-report.md), [plan được Founder duyệt](docs/phases/phase-02-admin-platform/performance-optimization-plan.md). `pnpm check:performance` dùng PostgreSQL in-memory, không kết nối DB thật. `?perf=1` bật diagnostics nội bộ; xem `window.mathKidsPerformance.snapshot()` trong console, tắt mặc định.
-   - **Configured smoke recheck:** OAuth configured/DB connected; catalog từ DB đủ10Forestlevels. Game/Web build, typecheck và regression PASS. Inbox API còn thiếu auth/child-owner guard (anonymous synthetic child vẫn200); xem report, cần sửa trước release. Không đọc/dump ENV; source không đổi trong lượt chỉ-run/check.
+   - **Release fixes 01/10/2026:** Inbox/complete kiểm tra session và parent–child ownership; phát thưởng theo proof server + ledger một lần, giữ ví/tủ đồ; xóa hồ sơ dọn FK exam. Toàn bộ game API dùng `VITE_API_BASE_URL` hoặc proxy cùng origin; API động/no-store, CORS whitelist chính xác `GAME_ORIGIN`, cookie production HTTPS. `pnpm check:exam-security` dùng schema thật trên PostgreSQL in-memory, không đọc ENV hay sửa DB thật. Phase 2.4 còn thiếu gameplay adapter và API ghi run/response; đề chưa hỗ trợ bị chặn, không chạy nhầm campaign. Xem report trước production test.
    - **Canvas & atlas:** Game dùng `Phaser.CANVAS`, không dùng chỉ số WebGL batching/VRAM làm bằng chứng tối ưu. Atlas tối đa 2048×2048 theo chuẩn dự án; lựa chọn nhóm dựa trên request count/decoded memory, không ép toàn kho vào atlas.
    - **Ngân sách mục tiêu:** Preload mỗi view $< 4\text{MB}$ (mục tiêu $1.5–2.5\text{MB}$); decoded texture working set mục tiêu $\le 100\text{MiB}$. Chỉ release scene-only textures hết consumer, pin shared/active hero/overlay; không xóa shared textures mỗi lần đổi scene.
    - **Đo nghiệm thu:** Mục tiêu 60 FPS và Web CMS LCP $\le 2.5\text{s}$ / INP $\le 200\text{ms}$ cần evidence thiết bị thật; chưa đo trong audit này. Founder manual QA, không tự mở browser test.
@@ -499,7 +499,7 @@ Dự án áp dụng mô hình kiến trúc phân tách 2 Vercel Projects độc 
 
 ### Cấu hình biến môi trường trên Vercel Dashboard:
 - **Project `math-elementary-game`:**
-  - `VITE_API_BASE_URL`: URL phân hệ Web (mặc định trỏ về `https://math-elementary-web.vercel.app`).
+  - `VITE_API_BASE_URL`: URL phân hệ Web; bỏ trống để dùng proxy `/api/*` cùng origin.
 - **Project `math-elementary-web`:**
   - `DATABASE_URL`: Connection string Neon Postgres.
   - `BETTER_AUTH_SECRET`: Khóa bí mật Better Auth 32 ký tự.
@@ -507,3 +507,5 @@ Dự án áp dụng mô hình kiến trúc phân tách 2 Vercel Projects độc 
   - `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET`: Khóa Google Cloud OAuth.
   - `GOOGLE_CLOUD_API_KEY`: Khóa Google Cloud Text-to-Speech.
   - `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`: Cloudflare R2 credentials.
+
+**Production API origin:** `GAME_ORIGIN` là danh sách origin game chính xác, phân cách bằng dấu phẩy; không chấp nhận wildcard Vercel. Proxy production cùng origin hiện có trong `apps/game/vercel.json`; `VITE_API_BASE_URL` nếu được cấu hình sẽ gọi trực tiếp backend và cần CORS/cookie tương ứng. Không thêm biến môi trường mới.

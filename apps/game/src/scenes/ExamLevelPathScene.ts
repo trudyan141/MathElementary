@@ -65,26 +65,8 @@ export class ExamLevelPathScene extends Phaser.Scene {
     if (data.exam) {
       this.exam = data.exam;
     } else {
-      // Fallback exam
-      this.exam = {
-        assignmentId: 'asgn_sample',
-        examId: 'FIX-01',
-        titleVi: 'ĐỀ KHẢO SÁT TOÁN LỚP 1',
-        descriptionVi: 'Trường thi Rừng Số Học',
-        rewardConfig: {
-          completionStars: 3,
-          completionAcorns: 50,
-          hasSandTimer: true,
-          suggestedTimeMinutes: 15
-        },
-        items: [
-          { order: 1, mechanicType: 'tap_count', questionPromptVi: 'Bé hãy đếm xem có bao nhiêu quả táo đỏ nhé!' },
-          { order: 2, mechanicType: 'compare_balance', questionPromptVi: 'Bé hãy so sánh xem bên nào nhiều hơn nhé!' },
-          { order: 3, mechanicType: 'drag_drop', questionPromptVi: 'Bé hãy kéo quả vào đúng giỏ nhé!' },
-          { order: 4, mechanicType: 'number_line', questionPromptVi: 'Bé hãy tìm số còn thiếu trên tia số nào!' },
-          { order: 5, mechanicType: 'tap_count', questionPromptVi: 'Bé hãy đếm các đồ vật xinh xắn nhé!' }
-        ]
-      };
+      // An absent assignment must never create a playable sample exam.
+      this.exam = { assignmentId: '', examId: '', titleVi: '', items: [] };
     }
 
     if (data.completedItemIndex !== undefined) {
@@ -268,11 +250,23 @@ export class ExamLevelPathScene extends Phaser.Scene {
     soundService.playPop();
 
     // Map mechanicType sang Gameplay Scene
-    let targetScene = 'Gameplay03Scene'; // TapCountScene mặc định
-    if (item.mechanicType === 'compare_balance') targetScene = 'CompareBalanceScene';
-    else if (item.mechanicType === 'drag_drop') targetScene = 'DragDropScene';
-    else if (item.mechanicType === 'number_line') targetScene = 'NumberLineScene';
-    else if (item.mechanicType === 'missing_number') targetScene = 'MissingNumberScene';
+    const targetScene = ({
+      tap_count: 'Gameplay03Scene', compare_balance: 'Gameplay03CScene',
+      drag_drop: 'Gameplay03AScene', number_line: 'Gameplay03BScene',
+      missing_number: 'Gameplay03EScene', sort: 'Gameplay03DScene',
+      puzzle_gate: 'Gameplay03FScene', boss_review: 'Gameplay03GScene',
+    } as Record<string, string>)[item.mechanicType];
+    // Campaign scenes currently ignore examContext. Never silently play their seed
+    // defaults or grant campaign rewards for an assigned exam. An adapter must opt
+    // in only after it consumes the pinned item and persists server exam responses.
+    let acceptsExam = false;
+    if (targetScene) try {
+      acceptsExam = (this.scene.get(targetScene) as Phaser.Scene & { acceptsExamContext?: boolean }).acceptsExamContext === true;
+    } catch { /* Missing/unsupported scene is an unavailable exam, not a campaign fallback. */ }
+    if (!acceptsExam) {
+      soundService.speakPrompt('Bài thi này đang được chuẩn bị. Mình quay lại hành trình nhé.');
+      return;
+    }
 
     this.scene.start(targetScene, {
       examContext: {

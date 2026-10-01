@@ -1,3 +1,4 @@
+import { allowedOrigin } from './origin-policy';
 import type { NextRequest } from 'next/server';
 import { auth } from './auth';
 export async function parentFor(request: NextRequest): Promise<string | null> {
@@ -7,5 +8,5 @@ export async function parentFor(request: NextRequest): Promise<string | null> {
 }
 export function validOrigin(request: NextRequest) {
   const origin = request.headers.get('origin');
-  return !origin || [new URL(request.url).origin, ...(process.env.GAME_ORIGIN || 'http://localhost:5174').split(',')].includes(origin);
+  return allowedOrigin(origin, request.url);
 }

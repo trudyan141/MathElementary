@@ -16,3 +16,9 @@ Approved plan §§3.3–3.5/5; inventory/resources; DTO/templates/version/offlin
 ## Gate per view
 
 Inventory → resource gaps → independent generation/review → code/model checks → dev server → Founder manual QA/fix. Later assets còn planned. Three hero continuity, phone/tablet/desktop/portrait guard, mute/hints/pause/resize/reduced motion, close/return, no duplicate award/core unlock. Không tự mở Chrome/browser subagent. New view implemented-awaiting-Founder-QA tới khi Founder accept; không đổi trạng thái DONE Phase 1 vì view Phase 2 chưa QA.
+
+## Source status — release fixes 01/10/2026
+
+Inbox/complete đã kiểm tra session, origin và parent–child ownership, dùng pinned assignment version. Completion chỉ chấp nhận persisted first-run coverage đủ mọi item; first score giữ nguyên, wrong-only retry có thể đủ điều kiện all_correct, practice không cấp thưởng. Wallet dùng totalStars/totalAcorns, profile lock + assignment ledger chống trùng, inventory/equipment được giữ.
+
+**Gói chưa hoàn tất:** scenes campaign chưa consume examContext và chưa có API ingestion run/response. `ExamLevelPathScene` chỉ chuyển vào scene khi adapter khai báo `acceptsExamContext === true`; không có assignment thì không tạo đề mẫu. Chỉ bật cờ sau khi triển khai pinned payload, validation server, close/return, first/retry/practice và persistence có owner/idempotency guards. Hiện completion thiếu proof trả 409; không được tạo proof giả để vượt gate. Phase 1 vẫn DONE; Phase 2.4 chưa E2E ready.

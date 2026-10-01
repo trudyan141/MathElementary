@@ -70,6 +70,22 @@ async function run() {
  finishAward({ ok: true, json: async () => ({ success: true, profile: serverAward }) });
  assert.equal(await switchedAward, false); assert.equal(gameApi.getProfile().childId, 'cache-child-c');
  console.log('PASS: confirmed exam wallet reconciles only unchanged active owner/child, never rolls back an intervening local edit or switches a child.');
+ const { ExamLevelPathScene } = harness.load(harness.root + '/apps/game/src/scenes/ExamLevelPathScene.ts');
+ let campaignLaunches = 0;
+ const unavailableScene = { scene: { get: () => ({}), start: () => campaignLaunches++ } };
+ for (const mechanicType of ['tap_count', 'compare_balance', 'unsupported'])
+  ExamLevelPathScene.prototype.handleNodeClick.call(unavailableScene, 0, { mechanicType });
+ assert.equal(campaignLaunches, 0, 'Unimplemented exam adapters cannot launch campaign defaults or rewards');
+ for (const [mechanicType, expected] of Object.entries({tap_count:'Gameplay03Scene',compare_balance:'Gameplay03CScene',drag_drop:'Gameplay03AScene',number_line:'Gameplay03BScene',missing_number:'Gameplay03EScene',sort:'Gameplay03DScene',puzzle_gate:'Gameplay03FScene',boss_review:'Gameplay03GScene'})) {
+  let launched;
+  const item = { mechanicType, itemId: 'pinned-item' };
+  const exam = { items: [item], assignmentId: 'assignment' };
+  const adapter = { exam, scene: { get: () => ({ acceptsExamContext: true }), start: (key, data) => { launched = { key, data }; } } };
+  ExamLevelPathScene.prototype.handleNodeClick.call(adapter, 0, item);
+  assert.equal(launched.key, expected); assert.equal(launched.data.examContext.itemData, item); assert.equal(launched.data.examContext.exam, exam);
+ }
+
+ console.log('PASS: assigned exam cannot fall through to campaign defaults when its pinned-item/run adapter is unavailable.');
 
  let requests=0, mode=200;
  const api=load('apps/web/src/lib/admin-query.tsx',{fetch:async(_url,init)=>{assert.equal(init.credentials,'include');assert.equal(init.cache,'no-store');requests++;return new Response(JSON.stringify(mode===200?{value:7}:{error:'denied'}),{status:mode});}});

@@ -11,16 +11,18 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   let connected=false;if(pool){try{await pool.query('SELECT 1');connected=true;}catch{}}
+  const authConfigured = isAuthConfigured();
+  const ready = connected && authConfigured;
   return NextResponse.json({
-    status: 'healthy',
+    status: ready ? 'healthy' : 'degraded',
     phase: 'Phase 1 MVP',
     timestamp: new Date().toISOString(),
     backend: {
       framework: 'Next.js 14 App Router Route Handlers',
       auth: {
         provider: 'Better Auth (Google OAuth)',
-        configured: isAuthConfigured(),
-        mode: isAuthConfigured() ? 'configured_oauth' : 'unavailable'
+        configured: authConfigured,
+        mode: authConfigured ? 'configured_oauth' : 'unavailable'
       },
       database: {
         engine: 'Neon Postgres',
@@ -36,5 +38,5 @@ export async function GET() {
         '/api/health'
       ]
     }
-  });
+  }, { status: ready ? 200 : 503, headers: { 'Cache-Control': 'no-store' } });
 }

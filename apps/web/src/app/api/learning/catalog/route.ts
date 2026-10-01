@@ -8,6 +8,7 @@ import { readFile } from 'node:fs/promises';
  * Cung cấp danh mục các màn chơi đã xuất bản ('published') của một vùng đất
  * để Game Client Phaser 4.2.1 nạp động con đường Level Path.
  */
+export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   if (!validOrigin(request)) {
     return NextResponse.json({ error: 'Invalid origin' }, { status: 403 });

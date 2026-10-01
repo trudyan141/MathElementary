@@ -2,6 +2,7 @@ import {NextRequest,NextResponse} from 'next/server';
 import {parentFor,validOrigin} from '@/src/lib/access';
 import {readProfiles,writeProfile,deleteProfile,importGuestProfile} from '@/src/lib/game-store';
 import {isSelectableAvatar} from '../../../../../../packages/shared-types/src/avatars';
+export const dynamic = 'force-dynamic';
 export async function GET(request:NextRequest){try{const parent=await parentFor(request);if(!parent)return NextResponse.json({success:false},{status:401});return NextResponse.json({success:true,profiles:await readProfiles(parent)});}catch{return NextResponse.json({success:false},{status:503});}}
 export async function POST(request:NextRequest){
  if(!validOrigin(request))return NextResponse.json({success:false},{status:403});

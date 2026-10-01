@@ -1,8 +1,9 @@
+import { apiUrl } from './apiUrl';
 import type { ChildProfile } from '@math-for-kids/shared-types';
 
 export type FamilySession = { user: { id: string }; session: { expiresAt: string } };
 export async function familyRequest<T>(path: string, init: RequestInit = {}, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(path, { ...init, credentials: 'include', signal,
+  const response = await fetch(apiUrl(path), { ...init, credentials: 'include', signal,
     headers: { 'Content-Type': 'application/json', ...init.headers } });
   if (!response.ok) {
     if (response.status === 401) throw new Error('Phiên đăng nhập đã hết. Cha mẹ đăng nhập lại nhé.');

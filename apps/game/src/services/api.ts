@@ -1,3 +1,4 @@
+import { apiUrl } from './apiUrl';
 import { ReadCache } from './readCache';
 import { ProfileRoster } from './profileRoster';
 import { GUEST_PARENT_ID,MAX_CHILD_PROFILES,newChildProfile } from '../../../../packages/shared-types/src/profiles';
@@ -17,7 +18,6 @@ import { journalSnapshot } from '../models/journal';
 import { ChildProfile, LearningAttemptEvent, SessionSummaryReport } from '@math-for-kids/shared-types';
 import { EventStore } from './eventStore';
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 
 const STORAGE_KEY_PROFILE = 'math_kids_active_child_profile';
 const STORAGE_KEY_PENDING_ATTEMPTS = 'math_kids_pending_attempts';
@@ -155,7 +155,7 @@ export class GameApiService {
   enterGuest(){if(!this.roster)return;this.advanceProfileGeneration();this.roster.scope(GUEST_PARENT_ID);this.activeProfile=this.getDefaultProfile();this.syncStatus='local';}
   async loadFamilyRoster(parentId:string,signal?:AbortSignal){
     this.advanceProfileGeneration();const generation=this.profileGeneration;
-    const response=await fetch('/api/child-profiles',{credentials:'include',signal});if(!response.ok)throw new Error('Chưa tải được các bạn chơi.');const body=await response.json();
+    const response=await fetch(apiUrl('/api/child-profiles'),{credentials:'include',signal});if(!response.ok)throw new Error('Chưa tải được các bạn chơi.');const body=await response.json();
     if(generation!==this.profileGeneration||signal?.aborted)return;
     if(!this.roster)throw new Error(this.rosterError||'Bộ nhớ chưa sẵn sàng.');
     const merged=body.profiles.map((remote:ChildProfile)=>{const local=this.roster?.profiles.find(p=>p.childId===remote.childId&&p.parentId===parentId);const hasPending=this.pendingAttempts.some(e=>e.childId===remote.childId)||this.completions.some(e=>e.childId===remote.childId)||this.cosmetics.some(e=>e.childId===remote.childId);return local&&hasPending?local:remote;});
@@ -165,7 +165,7 @@ export class GameApiService {
     if(!this.roster)throw new Error(this.rosterError||'Bộ nhớ chưa sẵn sàng.');if(this.roster.list().length>=MAX_CHILD_PROFILES)throw new Error('Đã đủ 3 bạn. Xóa một bạn để thêm nhé.');
     const parentId=this.roster.parentId,generation=this.profileGeneration;
     let profile=newChildProfile(crypto.randomUUID(),parentId,avatarId,nickname);
-    if(parentId!==GUEST_PARENT_ID){const response=await fetch('/api/child-profiles',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({chosenAvatarId:avatarId,nickname})});if(!response.ok)throw new Error(response.status===409?'Đã đủ ba bạn trong tài khoản.':'Chưa lưu được bạn mới. Cha mẹ thử lại nhé.');profile=(await response.json()).profile;}
+    if(parentId!==GUEST_PARENT_ID){const response=await fetch(apiUrl('/api/child-profiles'),{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({chosenAvatarId:avatarId,nickname})});if(!response.ok)throw new Error(response.status===409?'Đã đủ ba bạn trong tài khoản.':'Chưa lưu được bạn mới. Cha mẹ thử lại nhé.');profile=(await response.json()).profile;}
     if(generation!==this.profileGeneration||parentId!==this.roster.parentId)throw new Error('Tài khoản đã thay đổi. Hãy chọn lại bạn chơi.');
     this.roster.put(profile);this.roster.select(profile.childId);this.saveLocalProfile(profile);this.advanceProfileGeneration();return profile;
   }
@@ -177,13 +177,13 @@ export class GameApiService {
   async importGuest(childId:string){
     await this.ready;if(!this.roster)throw new Error('Bộ nhớ chưa sẵn sàng.');const local=this.getImportCandidates().find(p=>p.childId===childId);if(!local)throw new Error('Không tìm thấy hành trình trên máy.');
     const parentId=this.roster.parentId,generation=this.profileGeneration;
-    const response=await fetch('/api/child-profiles',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({sourceChildId:childId,nickname:local.nickname,chosenAvatarId:local.chosenAvatarId,attempts:this.history.filter(e=>e.childId===childId)})});
+    const response=await fetch(apiUrl('/api/child-profiles'),{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({sourceChildId:childId,nickname:local.nickname,chosenAvatarId:local.chosenAvatarId,attempts:this.history.filter(e=>e.childId===childId)})});
     if(!response.ok)throw new Error(response.status===409?'Tài khoản đã đủ 3 bạn. Xóa bớt một bạn nhé.':'Chưa chuyển được hành trình. Bản trên máy vẫn được giữ.');
     const {profile}=await response.json();if(generation!==this.profileGeneration||parentId!==this.roster.parentId)return;this.roster.put(profile);this.selectProfile(profile.childId);
   }
   async deleteProfile(childId:string){
     if(!this.roster||!this.roster.list().some(p=>p.childId===childId))throw new Error('Không tìm thấy bạn chơi.');const parentId=this.roster.parentId,generation=this.profileGeneration;
-    if(parentId!==GUEST_PARENT_ID){const response=await fetch('/api/child-profiles',{method:'DELETE',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({childId})});if(!response.ok)throw new Error('Chưa xóa được. Cần kết nối tài khoản để xóa tiến trình.');}
+    if(parentId!==GUEST_PARENT_ID){const response=await fetch(apiUrl('/api/child-profiles'),{method:'DELETE',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({childId})});if(!response.ok)throw new Error('Chưa xóa được. Cần kết nối tài khoản để xóa tiến trình.');}
     if(generation!==this.profileGeneration||parentId!==this.roster.parentId)return;
     this.roster.remove(childId);this.advanceProfileGeneration();try{const backup=JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE+'_backup')||'null');if(backup?.childId===childId)localStorage.removeItem(STORAGE_KEY_PROFILE+'_backup');}catch{}this.history=this.history.filter(e=>e.childId!==childId);this.pendingAttempts=this.pendingAttempts.filter(e=>e.childId!==childId);this.completions=this.completions.filter(e=>e.childId!==childId);this.cosmetics=this.cosmetics.filter(e=>e.childId!==childId);
     await this.events.removeChild(childId);this.savePendingAttempts();this.saveCompletions();this.saveCosmetics();localStorage.setItem('math_kids_history',JSON.stringify(this.history));localStorage.removeItem('math_kids_path_focus_'+childId);for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key?.startsWith('math_kids_practice_'+childId+'_'))localStorage.removeItem(key);}if(this.activeProfile.childId===childId){this.activeProfile={...this.getDefaultProfile(),parentId,childId:'pending'};localStorage.removeItem(STORAGE_KEY_PROFILE);}
@@ -215,7 +215,7 @@ export class GameApiService {
   resumeAuthenticatedParent(parentId:string){if(parentId!==this.activeProfile.parentId||parentId==='usr_parent_demo')return false;this.syncStatus='local';void this.flushPendingAttempts();return true;}
   async saveFamilyProfile(updates:Pick<Partial<ChildProfile>,'nickname'|'isFastTrackEnabled'>){
     if(this.activeProfile.parentId==='usr_parent_demo')return false;const childId=this.activeProfile.childId,generation=this.profileGeneration;
-    try{const response=await fetch('/api/child-profile',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({...this.activeProfile,...updates})});
+    try{const response=await fetch(apiUrl('/api/child-profile'),{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({...this.activeProfile,...updates})});
       if(!response.ok){this.syncStatus=response.status===401?'expired':'error';return false;}const body=await response.json();if(generation!==this.profileGeneration||body.profile?.childId!==childId||this.activeProfile.childId!==childId)return false;
       this.saveLocalProfile({...this.activeProfile,nickname:body.profile.nickname,isFastTrackEnabled:body.profile.isFastTrackEnabled});return true;
     }catch{this.syncStatus='offline';return false;}
@@ -274,7 +274,7 @@ export class GameApiService {
     this.syncStatus='syncing';
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/learning/sync-attempts`, {
+      const res = await fetch(apiUrl('/api/learning/sync-attempts'), {
         method: 'POST',
         credentials:'include',
         headers: { 'Content-Type': 'application/json' },
@@ -290,12 +290,12 @@ export class GameApiService {
         this.savePendingAttempts();
         let cloudProfile:ChildProfile|undefined;
         for(const completion of this.getPendingCount()?[]:[...this.completions].filter(c=>c.childId===this.activeProfile.childId)){
-          const reward=await fetch('/api/learning/complete-level',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(completion)});if(!current())return null;
+          const reward=await fetch(apiUrl('/api/learning/complete-level'),{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(completion)});if(!current())return null;
           if(reward.ok){const body=await reward.json();if(!current())return null;cloudProfile=body.profile;this.completions=this.completions.filter(c=>c!==completion);this.saveCompletions();}
           else if(reward.status===401){this.syncStatus='expired';return null;}
           else {this.syncStatus='error';return null;}
         }
-        for(const intent of this.getPendingCount()?[]:[...this.cosmetics].filter(c=>c.childId===this.activeProfile.childId)){const response=await fetch('/api/child-profile/cosmetics',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(intent)});if(!current())return null;if(!response.ok){if(response.status===409){const body=await response.json();if(!current())return null;if(body.profile)this.reconcileCloudProfile(body.profile);this.cosmetics=this.cosmetics.filter(c=>c!==intent&&!(c.itemId===intent.itemId&&c.childId===intent.childId));this.saveCosmetics();}this.syncStatus=response.status===401?'expired':'error';return null;}const body=await response.json();if(!current())return null;cloudProfile=body.profile;this.cosmetics=this.cosmetics.filter(c=>c!==intent);this.saveCosmetics();}
+        for(const intent of this.getPendingCount()?[]:[...this.cosmetics].filter(c=>c.childId===this.activeProfile.childId)){const response=await fetch(apiUrl('/api/child-profile/cosmetics'),{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(intent)});if(!current())return null;if(!response.ok){if(response.status===409){const body=await response.json();if(!current())return null;if(body.profile)this.reconcileCloudProfile(body.profile);this.cosmetics=this.cosmetics.filter(c=>c!==intent&&!(c.itemId===intent.itemId&&c.childId===intent.childId));this.saveCosmetics();}this.syncStatus=response.status===401?'expired':'error';return null;}const body=await response.json();if(!current())return null;cloudProfile=body.profile;this.cosmetics=this.cosmetics.filter(c=>c!==intent);this.saveCosmetics();}
         if(cloudProfile&&!this.getPendingCount()&&!this.completions.some(c=>c.childId===this.activeProfile.childId)&&!this.cosmetics.some(c=>c.childId===this.activeProfile.childId))this.reconcileCloudProfile(cloudProfile);
         this.syncStatus='synced';
         return data.summaryReport || null;
@@ -311,13 +311,13 @@ export class GameApiService {
     return null;
   }
 
-  private async loadCloudHistory(){const childId=this.activeProfile.childId;const generation=this.profileGeneration;if(this.activeProfile.parentId==='usr_parent_demo')return;try{const response=await fetch('/api/learning/history?childId='+encodeURIComponent(childId),{credentials:'include'});if(response.ok){const body=await response.json();if(this.profileGeneration===generation&&this.activeProfile.childId===childId&&Array.isArray(body.events)){const events=body.events.filter((e:LearningAttemptEvent)=>e.childId===childId);this.history=[...new Map([...events,...this.history].map(e=>[e.eventId,e])).values()];await this.events.putMany(events,false);if(this.profileGeneration!==generation||this.activeProfile.childId!==childId)return;try{localStorage.setItem('math_kids_history',JSON.stringify(this.history));}catch{}}}}catch{}}
+  private async loadCloudHistory(){const childId=this.activeProfile.childId;const generation=this.profileGeneration;if(this.activeProfile.parentId==='usr_parent_demo')return;try{const response=await fetch(apiUrl('/api/learning/history?childId='+encodeURIComponent(childId)),{credentials:'include'});if(response.ok){const body=await response.json();if(this.profileGeneration===generation&&this.activeProfile.childId===childId&&Array.isArray(body.events)){const events=body.events.filter((e:LearningAttemptEvent)=>e.childId===childId);this.history=[...new Map([...events,...this.history].map(e=>[e.eventId,e])).values()];await this.events.putMany(events,false);if(this.profileGeneration!==generation||this.activeProfile.childId!==childId)return;try{localStorage.setItem('math_kids_history',JSON.stringify(this.history));}catch{}}}}catch{}}
   private reconcileCloudProfile(profile:ChildProfile){if(profile.childId!==this.activeProfile.childId)return;this.saveLocalProfile({...this.activeProfile,totalStars:profile.totalStars,totalAcorns:profile.totalAcorns,completedLevels:profile.completedLevels,completedQuestIds:profile.completedQuestIds,inventory:profile.inventory,equippedItems:profile.equippedItems});}
   private async syncProfileWithBackend(profile: ChildProfile) {
     if(profile.parentId===GUEST_PARENT_ID)return;
     const originalUpdatedAt=profile.updatedAt;
     try {
-      const response=await fetch(`${API_BASE_URL}/api/child-profile`, {
+      const response=await fetch(apiUrl('/api/child-profile'), {
         method: 'POST',
         credentials:'include',
         headers: { 'Content-Type': 'application/json' },
@@ -342,7 +342,7 @@ export class GameApiService {
     try {
       const exams = await this.inboxCache.read(key, async () => {
         try {
-          const res = await fetch(`/api/learning/inbox?childId=${encodeURIComponent(childId)}`, { credentials: 'include' });
+          const res = await fetch(apiUrl(`/api/learning/inbox?childId=${encodeURIComponent(childId)}`), { credentials: 'include' });
           if (!res.ok) {
             if (current()) { this.inboxStatus = res.status === 401 || res.status === 403 ? 'expired' : 'error';
               if (this.inboxStatus === 'expired') this.inboxCache.clear(); }
@@ -364,7 +364,7 @@ export class GameApiService {
     const childId = this.activeProfile.childId, generation = this.profileGeneration;
     const originalUpdatedAt = this.activeProfile.updatedAt;
     try {
-      const res = await fetch(`/api/learning/inbox/${encodeURIComponent(assignmentId)}/complete`, {
+      const res = await fetch(apiUrl(`/api/learning/inbox/${encodeURIComponent(assignmentId)}/complete`), {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },

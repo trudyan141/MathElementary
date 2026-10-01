@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSession } from '../../../../lib/admin-auth';
 import { validOrigin } from '../../../../lib/access';
 
+export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   if (!validOrigin(request)) {
     return NextResponse.json({ error: 'Invalid origin' }, { status: 403 });

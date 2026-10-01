@@ -2,7 +2,7 @@
 
 ## Handoff hiện tại — 01/10/2026
 
-**Founder xác nhận Phase 1 DONE. Toàn bộ Phase 2 đã HOÀN THÀNH TRIỂN KHAI VÀ XÁC THỰC 100% BUILD & TYPECHECK PASS.**
+**Founder xác nhận Phase 1 DONE. Phase 2 có source Admin/backend và build/typecheck PASS; chưa nghiệm thu toàn bộ chức năng hoặc production integration.**
 
 - **Gói 2.1 — Screen delta, contracts & mockups:** **HOÀN THÀNH**. Interactive Artifact Plan, Screen Inventory (`screen-inventory.md`), và 5 Design Manifest & Prompt Sidecars trong `mockups/`.
 - **Gói 2.2 — Resource/asset audit & fixtures:** **HOÀN THÀNH**. `asset-resource-matrix.md` và fixtures kiểm thử (`fixtures/grade1-sample-exam.json`).
@@ -10,10 +10,10 @@
 - **Gói 2.3B — Manual Bank, Catalog & Preview:** **HOÀN THÀNH**. Giao diện Admin Shell, Game Bank CRUD, Form Tạo Game Thủ Công (`/admin/games/new`), API `/api/learning/catalog`, Cây kỹ năng SGK (`/admin/curriculum`), và Review Canvas Sandbox Phaser 4.2.1 (`/admin/games/[id]/preview`).
 - **Gói 2.3C — AI Ingestion Pipeline & Cloudflare R2 Purge:** **HOÀN THÀNH**. Trang Tải lên (`/admin/documents/upload`), Split-View Rà soát OCR (`/admin/documents/[jobId]/review`), Chốt duyệt & Xóa sạch vĩnh viễn tệp nguồn Cloudflare R2 (Screen 16D).
 - **Gói 2.3D — Learners & Exam Admin:** **HOÀN THÀNH**. Trang Quản lý học viên Read-only (`/admin/users`), Soạn & Phát đề thi (`/admin/exams`, `/admin/exams/new`) với cơ chế Broadcast All & Targeted.
-- **Gói 2.4 — Player inbox & Exam Path:** **HOÀN THÀNH**. Nâng cấp Hòm Thư (`RemediationQuestScene.ts` - Màn 05) với Tab Thư Đề Thi, và xây dựng **Trang Exam Level Path chuyên biệt (`ExamLevelPathScene.ts` - Màn 05A)** trên Canvas 2D Phaser 4.2.1.
-- **Gói 2.5 — Verification & Production Readiness:** **HOÀN THÀNH**. Toàn bộ monorepo typecheck PASS 100% (0 errors), Next.js 14 Web build 24 routes tĩnh/động PASS 100%, Vite Game Client bundle PASS 100%. Sẵn sàng để Founder merge vào branch `main` và deploy lên Vercel!
+- **Gói 2.4 — Player inbox & Exam Path:** UI và owned inbox đã có; **chưa hoàn tất gameplay adapter đọc pinned payload và API ghi run/response**. Scene chưa opt-in `acceptsExamContext` bị chặn; completion thiếu proof trả 409, không cấp thưởng giả hoặc ghi tiến độ campaign.
+- **Gói 2.5 — Verification & Production Readiness:** build/typecheck, Phase 1 regression và fixture security PASS; Founder manual QA/OAuth/cookie/OCR/R2 integration vẫn cần nghiệm thu. Các nhãn HOÀN THÀNH ở 2.1–2.3 mô tả source deliverables, không chứng minh E2E production.
 
-**Configured runtime recheck:** OAuth/DB health và catalog10levels từ DB đã PASS; build Web bằng output riêng để tránh server Founder cổng3000. Inbox ownership gate chưa PASS: anonymous/synthetic child vẫn200, source chưa enforce parent-child ownership. Chi tiết [report](performance-implementation-report.md#configured-runtime-recheck--01102026); kiểm tra này chưa xác nhận toàn Phase2 production-ready và không sửa source theo yêu cầu chỉ run/check.
+**Release fixes:** Inbox và completion enforce session/origin/ownership; reward một lần theo persisted proof, bảo toàn ví và tủ đồ; xóa hồ sơ dọn exam FK. API URL/proxy, exact-origin CORS, production cookie và dynamic/no-store đã bổ sung. [Report](performance-implementation-report.md) ghi evidence và giới hạn; không suy ra toàn Phase 2 production-ready từ build.
 
 ## Scope
 
