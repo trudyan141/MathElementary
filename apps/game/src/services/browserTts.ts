@@ -114,15 +114,31 @@ export function getCurrentVoice(): SpeechSynthesisVoice | null {
   return cachedVoice || pickBestVoice();
 }
 
+let ttsUnlocked = false;
+
 /**
- * Mở khóa TTS trong user gesture đầu tiên mà không làm nghẽn hàng đợi speech của Chrome.
+ * Mở khóa TTS trong user gesture đầu tiên trên Mobile (iOS Safari / Android Chrome).
+ * Phát một âm thanh siêu ngắn hợp lệ để trình duyệt di động cấp quyền Autoplay TTS vĩnh viễn.
  */
 export function unlockTTS(): void {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
-    window.speechSynthesis.resume();
-    const voices = window.speechSynthesis.getVoices();
+    const synth = window.speechSynthesis;
+    if (synth.paused) synth.resume();
+    const voices = synth.getVoices();
     if (voices && voices.length) pickBestVoice(voices);
+
+    if (!ttsUnlocked) {
+      ttsUnlocked = true;
+      const u = new SpeechSynthesisUtterance('.');
+      u.volume = 0.01;
+      u.rate = 10;
+      u.onend = () => {
+        if (synth.paused) synth.resume();
+      };
+      u.onerror = () => {};
+      synth.speak(u);
+    }
   } catch {}
 }
 

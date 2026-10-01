@@ -110,8 +110,16 @@ export function launchGame() {
   void voiceClient.refresh();
   const unlock = () => soundService.unlock();
   document.addEventListener('pointerdown', unlock, { capture: true });
+  document.addEventListener('touchstart', unlock, { capture: true, passive: true });
+  document.addEventListener('touchend', unlock, { capture: true, passive: true });
   document.addEventListener('keydown', unlock);
-  game.events.once('destroy', () => { document.removeEventListener('pointerdown', unlock, { capture: true }); document.removeEventListener('keydown', unlock); soundService.stopVoice(); });
+  game.events.once('destroy', () => {
+    document.removeEventListener('pointerdown', unlock, { capture: true });
+    document.removeEventListener('touchstart', unlock, { capture: true });
+    document.removeEventListener('touchend', unlock, { capture: true });
+    document.removeEventListener('keydown', unlock);
+    soundService.stopVoice();
+  });
   setupResponsiveScale(game);
   setupMobileFullscreen(game);
   return game;
