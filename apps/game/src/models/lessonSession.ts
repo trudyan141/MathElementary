@@ -1,9 +1,10 @@
+import type {PracticeDescriptor} from '../../../../packages/shared-types/src/practice';
 import type { PrebuiltLevelBlueprint } from '@math-for-kids/shared-types';
 import { blueprintForLevel } from './regionPath';
 export type LessonAnswer = number | string;
 export type LessonQuestion = { id: string; kind: string; expected: LessonAnswer; options: LessonAnswer[]; prompt: string; data: Record<string, unknown>; moves: number };
-export function lessonQuestions(levelId: string): LessonQuestion[] {
-  const mapped=blueprintForLevel(levelId); if(!mapped) throw new Error('Unknown lesson');
+export function lessonQuestions(levelId: string,practice?:PracticeDescriptor): LessonQuestion[] {
+  const mapped=blueprintForLevel(levelId,practice); if(!mapped) throw new Error('Unknown lesson');
   const level=mapped.blueprint as PrebuiltLevelBlueprint, d=level.gameplayData, v=level.deterministicValidation;
   const options=(answer:number)=>[answer-1,answer,answer+1].filter(n=>n>=0&&n<=10);
   const make=(kind:string,expected:LessonAnswer,choices:LessonAnswer[],moves=0,data=d):LessonQuestion=>({id:levelId+':answer',kind,expected,options:choices,prompt:level.questionPromptVi,data,moves});
@@ -16,7 +17,7 @@ export function lessonQuestions(levelId: string): LessonQuestion[] {
   if(mapped.screenId==='03E') return [make('story',Number(v.expectedAnswer),options(Number(v.expectedAnswer)))];
   if(mapped.screenId==='03G') return (v.steps as {step:number;task:string;answer:LessonAnswer;formula?:string;statement?:string}[]).map(step=>({
     id:levelId+':step:'+step.step,kind:step.task==='count_mushrooms'?'boss-count':step.task==='addition_puzzle'?'boss-add':'boss-compare',expected:step.answer,
-    options:typeof step.answer==='number'?options(step.answer):['>','<','='],prompt:step.task==='count_mushrooms'?'Con đếm những cây nấm rồi chọn số nhé.':step.formula?'Con gộp năm và ba được mấy?':'Con chọn dấu cho hai nhóm bằng nhau nhé.',
+    options:typeof step.answer==='number'?options(step.answer):['>','<','='],prompt:step.task==='count_mushrooms'?'Con đếm những cây nấm rồi chọn số nhé.':step.formula?`Con tính ${step.formula.split('=')[0].trim()} được mấy?`:`Con chọn dấu cho ${step.statement?.replace(/[<>=]/g,'và')} nhé.`,
     data:{...step},moves:step.task==='count_mushrooms'?Number(step.answer):0 }));
   return [];
 }
@@ -26,8 +27,8 @@ export class LessonSession {
   readonly outcomes=new Map<string,boolean>();
   readonly moved=new Set<number>();
   index=0;
-  constructor(readonly levelId:string,retryIds?:string[]) {
-    this.questions=lessonQuestions(levelId);
+  constructor(readonly levelId:string,retryIds?:string[],practice?:PracticeDescriptor) {
+    this.questions=lessonQuestions(levelId,practice);
     if(!this.questions.length) throw new Error('Unsupported lesson');
     if(retryIds&&(!retryIds.length||new Set(retryIds).size!==retryIds.length||retryIds.some(id=>!this.questions.some(q=>q.id===id)))) throw new Error('Invalid retry queue');
     this.active=retryIds?this.questions.filter(q=>retryIds.includes(q.id)):this.questions;

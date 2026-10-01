@@ -1,5 +1,6 @@
+import { GAME_TITLE } from '../../../../packages/shared-types/src/branding';
 import { warmOfflinePack } from '../services/offline';
-import { loadShared,framedArt,gameButton,HERO_IDS } from '../ui/gameplayArt';
+import { loadShared,art,framedArt,gameButton,HERO_IDS } from '../ui/gameplayArt';
 import { prefersReducedMotion } from '../services/preferences';
 /**
  * Math for Kids — WorldMapScene (Màn 02: Bản Đồ Thế Giới & Đường Đi Màn Chơi)
@@ -100,6 +101,7 @@ export class WorldMapScene extends Phaser.Scene {
   private pathWidth = 0;
   private gesture?: { id: number; x: number; y: number; scroll: number; dragged: boolean; levelId?: string };
   private motionEpoch = 0;
+  private leavingLevel = false;
   private pathNotice!: Phaser.GameObjects.Text;
 
   // 6 Hòn Đảo Vùng Đất Đại lục Lớp 1 (Kích thước chuẩn không bị cắt clip)
@@ -176,7 +178,7 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   preload(): void {
-    loadShared(this,['quest_mailbox','cta_play_plate']);const chosen=gameApi.getChosenAvatarId();if(HERO_IDS.includes(chosen as typeof HERO_IDS[number]))loadShared(this,[chosen+'_closet_turn',chosen+'_jump_land']);
+    loadShared(this,['quest_mailbox','cta_play_plate','wardrobe_navigation','pause_gear']);const chosen=gameApi.getChosenAvatarId();if(HERO_IDS.includes(chosen as typeof HERO_IDS[number]))loadShared(this,[chosen+'_closet_turn',chosen+'_jump_land']);
     // 1. Tải nền biển nước pastel và con đường rừng cuộn ngang
     if (!this.textures.exists('02_world_overview_bg')) {
       this.load.image('02_world_overview_bg', 'assets/phase1/backgrounds/02/world-overview.png');
@@ -261,6 +263,7 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   create(data: { view?: 'world-overview' | 'region-level-path' } = {}): void {
+    this.leavingLevel = false;
     const { width } = this.scale;
     this.currentView = data.view || 'world-overview';
     this.isMovingHero = false;
@@ -342,7 +345,7 @@ export class WorldMapScene extends Phaser.Scene {
     // Giọng đọc lời chào dịu êm của Sóc Nene
     this.time.delayedCall(600, () => {
       if (this.currentView === 'world-overview') {
-        soundService.speakPrompt('Chào mừng bé đến với Vương Quốc Toán Học! Hãy chạm vào Rừng Số Học nhé!');
+        soundService.speakPrompt(`Chào mừng bé đến với ${GAME_TITLE}! Hãy chạm vào Rừng Số Học nhé!`);
       } else {
         soundService.speakPrompt('Cùng bạn nhỏ bước vào trạm chơi tiếp theo nào!');
       }
@@ -613,23 +616,20 @@ export class WorldMapScene extends Phaser.Scene {
       { x: 0, y: 60, scale: 0.58, alpha: 0.82, targetX: lockCenter.x, targetY: lockCenter.y + 6, targetScale: 0.74 }
     ];
 
-    const clouds: Phaser.GameObjects.Image[] = [];
+    const clouds: Phaser.GameObjects.Container[] = [];
 
     cloudConfigs.forEach((cfg) => {
-      const c = this.add.image(cfg.x, cfg.y, 'cloud_modular')
-        .setScale(cfg.scale)
-        .setAlpha(cfg.alpha);
+      // Transition owns the parent; idle bobbing owns only the child.
+      const sprite = this.add.image(0, 0, 'cloud_modular');
+      const c = this.add.container(cfg.x, cfg.y, [sprite])
+        .setScale(cfg.scale).setAlpha(cfg.alpha);
       clouds.push(c);
-      islandGroup.add(c); // Mây add trước ổ khóa -> Mây nằm DƯỚI ổ khóa!
-
-      // Bồng bềnh nhẹ nhàng
-      this.tweens.add({
-        targets: c,
-        y: cfg.y + (Math.random() > 0.5 ? 7 : -7),
+      islandGroup.add(c);
+      if (!this.reducedMotion) this.tweens.add({
+        targets: sprite,
+        y: Math.random() > 0.5 ? 7 : -7,
         duration: 2400 + Math.random() * 800,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.easeInOut'
+        yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
       });
     });
 
@@ -654,56 +654,42 @@ export class WorldMapScene extends Phaser.Scene {
 
     this.overviewContainer.add(islandGroup);
 
-    // Khi hover chuột: CHỈ RUNG LẮC Ổ KHÓA (CẤM TWEEN SCALE TO ĐÙNG)
-    // Các đám mây co cụm lại chụm vào tâm ổ khóa (ổ khóa nằm ở chính giữa điểm thu)
+    const moveClouds = (gathered: boolean) => {
+      clouds.forEach((cloud, i) => {
+        const cfg = cloudConfigs[i];
+        this.tweens.killTweensOf(cloud);
+        const x = gathered ? cfg.targetX : cfg.x;
+        const y = gathered ? cfg.targetY : cfg.y;
+        const scale = gathered ? cfg.targetScale : cfg.scale;
+        const alpha = gathered ? .96 : cfg.alpha;
+        if (this.reducedMotion) cloud.setPosition(x, y).setScale(scale).setAlpha(alpha);
+        else this.tweens.add({ targets: cloud, x, y, scale, alpha,
+          duration: gathered ? 320 : 420, ease: 'Sine.easeInOut' });
+      });
+    };
     islandImg.on('pointerover', () => {
-      this.tweens.add({
-        targets: lockSprite,
-        angle: { from: -6, to: 6 },
-        duration: 90,
-        yoyo: true,
-        repeat: 2,
-        onComplete: () => {
-          lockSprite.setAngle(0);
-        }
-      });
-
-      clouds.forEach((c, i) => {
-        this.tweens.add({
-          targets: c,
-          x: cloudConfigs[i].targetX,
-          y: cloudConfigs[i].targetY,
-          scale: cloudConfigs[i].targetScale,
-          alpha: 0.96,
-          duration: 260,
-          ease: 'Cubic.easeOut'
-        });
-      });
+      moveClouds(true);
+      this.tweens.killTweensOf(lockSprite);
+      if (!this.reducedMotion) this.tweens.add({ targets: lockSprite,
+        angle: { from: -6, to: 6 }, duration: 90, yoyo: true, repeat: 2,
+        onComplete: () => lockSprite.setAngle(0) });
     });
-
-    // Khi hover out: Mây to tản đều ra xung quanh đảo
-    islandImg.on('pointerout', () => {
+    const releaseClouds = () => {
+      this.tweens.killTweensOf(lockSprite);
       lockSprite.setAngle(0);
-
-      clouds.forEach((c, i) => {
-        this.tweens.add({
-          targets: c,
-          x: cloudConfigs[i].x,
-          y: cloudConfigs[i].y,
-          scale: cloudConfigs[i].scale,
-          alpha: cloudConfigs[i].alpha,
-          duration: 350,
-          ease: 'Sine.easeOut'
-        });
-      });
-    });
+      moveClouds(false);
+    };
+    islandImg.on('pointerout', releaseClouds);
+    islandImg.on('pointerup', releaseClouds);
 
     // Khi click vào đảo xám: Rung nhẹ và Sóc Nene phát giọng đọc tiếng Việt
     islandImg.on('pointerdown', () => {
+      moveClouds(true);
       soundService.playSoftRetry();
-      this.tweens.add({
+      this.tweens.killTweensOf(islandGroup);
+      if (!this.reducedMotion) this.tweens.add({
         targets: islandGroup,
-        x: posX + 5,
+        x: { from: posX, to: posX + 5 },
         duration: 50,
         yoyo: true,
         repeat: 3
@@ -730,7 +716,7 @@ export class WorldMapScene extends Phaser.Scene {
       trail.strokeLineShape(new Phaser.Geom.Line(previous.x, previous.y, level.x, level.y));
     });
     this.pathContainer.add(trail);
-    const saved = this.registry.get('number-forest-path-focus') as { levelId: string; scrollX: number } | undefined;
+    const saved = this.registry.get('number-forest-path-focus:'+gameApi.getProfile().childId) as { levelId: string; scrollX: number } | undefined;
     const step = resolveFocus(this.forestLevels, saved?.levelId || this.currentLevelId, this.completedLevels, this.fastTrack)!;
     this.currentLevelId = step.levelId;
     this.forestLevels.forEach(level => this.createLevelNode(level));
@@ -799,11 +785,11 @@ export class WorldMapScene extends Phaser.Scene {
       stroke: '#5C3D2E', strokeThickness: 3, align: 'center', wordWrap: { width: 174 },
       padding: { top: 4, bottom: 4 }
     }).setOrigin(.5);
-    const badge = this.add.image(53, 64, 'icon_star').setDisplaySize(22, 22);
+    const badge = this.add.image(40, -35, 'icon_star').setDisplaySize(28, 28);
     const lock = this.add.image(30, 5, 'wooden_lock_small').setDisplaySize(40, 40);
     const hit = this.add.zone(0, 14, 170, 170).setData('pathLevelId', level.levelId);
     container.add([glow, disc, numberText, plate, label, badge, lock, hit]);
-    if (level.isBoss) container.add(this.add.image(64, -47, 'boss_flag_marker').setDisplaySize(58, 75));
+    if (level.isBoss) container.add(this.add.image(22, 0, 'boss_flag_marker').setOrigin(.86, .97).setDisplaySize(58, 75));
     this.gameTexts.push(numberText, label);
     this.levelNodes.set(level.levelId, { container, stepDisc: disc, numberText, glow, badge, lock, hit,
       access: levelAccess(this.forestLevels, level.levelId, this.completedLevels, this.fastTrack) });
@@ -951,12 +937,14 @@ export class WorldMapScene extends Phaser.Scene {
     });
   }
   private openLevel(level: LevelStepData): void {
+    if (this.leavingLevel || levelAccess(this.forestLevels,level.levelId,this.completedLevels,this.fastTrack)==='locked') return;
     const mapped = blueprintForLevel(level.levelId);
     if (!mapped) return;
     const request = { ...mapped, levelId: level.levelId, returnView: 'region-level-path', regionId: 'number_forest' };
     const target = `Gameplay${mapped.screenId}Scene`;
     // One handoff after the hop, including the nf_009 -> 03E approved adapter.
     if (this.scene.manager.keys[target]) {
+      this.leavingLevel = true;
       gameApi.updateProfile({ currentLevel: level.levelId });
       this.scene.start(target, request);
     } else {
@@ -966,7 +954,7 @@ export class WorldMapScene extends Phaser.Scene {
   }
   private savePathFocus(): void {
     if (!this.pathContainer) return;
-    this.registry.set('number-forest-path-focus', { levelId: this.currentLevelId, scrollX: this.pathContainer.x });
+    this.registry.set('number-forest-path-focus:'+gameApi.getProfile().childId, { levelId: this.currentLevelId, scrollX: this.pathContainer.x });
   }
   private cancelPathMotion(): void {
     this.stopLooking();
@@ -1053,8 +1041,21 @@ export class WorldMapScene extends Phaser.Scene {
     const mailbox=framedArt(this, this.scale.width-150,230,'quest_mailbox','closed',125).setDepth(35);
     mailbox.setInteractive({useHandCursor:true}).on('pointerup',()=>this.scene.start('RemediationQuestScene'));
     this.hudContainer.add(mailbox);
-    const family=gameButton(this,this.scale.width-160,555,'Gia đình',()=>this.scene.start('FamilySettingsScene'),this.reducedMotion,210).setDepth(35);this.hudContainer.add(family);
-    const closet=gameButton(this,this.scale.width-160,400,'Tủ đồ',()=>this.scene.start('ClosetScene'),this.reducedMotion,210).setDepth(35);this.hudContainer.add(closet);
+    const navigation = (y: number, key: string, label: string, target: string) => {
+      const control = this.add.container(this.scale.width - 150, y).setDepth(35);
+      control.add([art(this, 0, -10, key, 100), this.add.text(0, 65, label, {
+        fontFamily: "'Baloo 2', Nunito, sans-serif", fontSize: '24px', color: '#FFF8EE',
+        stroke: '#5C3D2E', strokeThickness: 4, padding: {top: 6, bottom: 6}
+      }).setOrigin(.5)]);
+      control.setSize(150, 160).setInteractive({useHandCursor:true});
+      let pressed = false;
+      control.on('pointerdown', () => { pressed = true; if (!this.reducedMotion) control.setScale(1.04, .96); });
+      control.on('pointerout', () => { pressed = false; control.setScale(1); });
+      control.on('pointerup', () => { control.setScale(1); if (pressed) this.scene.start(target); pressed = false; });
+      this.hudContainer.add(control);
+    };
+    navigation(405, 'wardrobe_navigation', 'Tủ đồ', 'ClosetScene');
+    navigation(600, 'pause_gear', 'Cài đặt', 'FamilySettingsScene');
     const { width } = this.scale;
 
     // 1. Thanh Top Bar gỗ Chibi nguyên khối ở giữa trên cùng

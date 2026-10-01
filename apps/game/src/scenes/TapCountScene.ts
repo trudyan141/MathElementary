@@ -1,3 +1,8 @@
+import {FeedbackSequence} from '../ui/feedbackSequence';
+import {levelRequirements} from '../ui/levelRequirements';
+import {savePractice} from '../services/practiceSession';
+import {isPractice,type PracticeDescriptor} from '../../../../packages/shared-types/src/practice';
+import {gamePreference,observeGamePreferences} from '../services/preferences';
 import { VISUAL_HELP_ASSETS,visualHint,needsVisualVoice } from '../ui/visualHelp';
 import { pauseButton,openPause,PAUSE_ASSETS } from '../ui/pauseControls';
 import { prefersReducedMotion } from '../services/preferences';
@@ -9,11 +14,12 @@ import { gameApi } from '../services/api';
 import { soundService } from '../services/audio';
 import { HERO_IDS, loadShared, art, digit, gameButton } from '../ui/gameplayArt';
 
-const COMMON = [...PAUSE_ASSETS,...VISUAL_HELP_ASSETS,'loading_forest_clearing', 'tree_apple', 'apple_counted', 'icon_acorn', 'wooden_sign',
+const COMMON = [...PAUSE_ASSETS,...VISUAL_HELP_ASSETS,'level_requirements_frame','loading_forest_clearing', 'tree_apple', 'apple_counted', 'icon_acorn', 'wooden_sign',
   'close_button', 'cta_play_plate', 'number_glyphs', 'chibi_star_sparkle', 'icon_star', 'nene_idle', 'nene_wave'];
 const NUMBER_WORDS = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười'];
 /** 03: nf_001/nf_002, no duplicate count, chosen hero, actual attempt and completion. */
 export class TapCountScene extends Phaser.Scene {
+  private requirements?:Phaser.GameObjects.Container;
   private level!: PrebuiltLevelBlueprint;
   private round!: TapCountRound;
   private heroId = '';
@@ -28,10 +34,14 @@ export class TapCountScene extends Phaser.Scene {
   private nene!: Phaser.GameObjects.Image;
   private tokenViews = new Map<number, Phaser.GameObjects.Container>();
   private error = '';
+  private practice?:PracticeDescriptor;
   constructor() { super('Gameplay03Scene'); }
-  init(data: { levelId?: string } = {}) {
+  init(data: { practice?:PracticeDescriptor; levelId?: string } = {}) {
     const previewLevel = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('level') : null;
-    const mapped = blueprintForLevel(data.levelId || previewLevel || 'nf_001');
+    this.practice=data.practice;
+    if(this.practice)try{savePractice(this.practice);}catch{this.error='Chưa lưu được bài luyện.';return;}
+    if(data.practice&&!isPractice(data.practice,data.levelId||previewLevel||'nf_001')){this.error='Bài luyện chưa đọc được.';return;}
+    const mapped = blueprintForLevel(data.levelId || previewLevel || 'nf_001',this.practice);
     this.error = ''; this.elapsedMs = 0; this.settled = false; this.hintsUsed = 0; this.tokenViews.clear();
     this.heroId = gameApi.getChosenAvatarId(); this.runId = crypto.randomUUID();
     this.reduced = prefersReducedMotion();
@@ -61,7 +71,7 @@ export class TapCountScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off('resize', this.onResize, this));
     this.input.keyboard?.on('keydown',this.key,this);
     this.events.once('shutdown',()=>this.input.keyboard?.off('keydown',this.key,this));
-    this.resetHint();
+    this.events.once('shutdown',observeGamePreferences(key=>{if(key==='showLevelRequirements')this.requirements?.setVisible(gamePreference(key));if(key==='autoHints'){if(!gamePreference('autoHints')&&this.visualCue){soundService.stopVoice();this.nene.destroy();this.nene=art(this,this.scale.width*.84,this.scale.height-95,'nene_idle',205).setOrigin(.5,1);}this.resetHint();}}));this.resetHint();
   }
   update(_time: number, delta: number) { if (!this.error && !this.settled) this.elapsedMs += Math.min(delta, 250); }
   private renderRound() {
@@ -73,8 +83,9 @@ export class TapCountScene extends Phaser.Scene {
     const close = this.add.container(safeX, 110);
     close.add(this.add.image(0, 0, 'close_button').setDisplaySize(76, 76));
     close.setSize(100, 100).setInteractive({ useHandCursor: true }).on('pointerup', () => openPause(this));
-    art(this, width / 2, 155, 'wooden_sign', 215).setDisplaySize(430, 215);
-    this.glyph = digit(this, width / 2, 145, this.round.counted.size, 115);
+    this.requirements=levelRequirements(this,this.level.nameVi,this.level.questionPromptVi);
+    art(this, width / 2, 270, 'wooden_sign', 150).setDisplaySize(300, 150);
+    this.glyph = digit(this, width / 2, 282, this.round.counted.size, 90);
     this.hero = art(this, width * .15, height - 95, this.settled ? this.heroId + '_celebrate' : this.heroId, 310).setOrigin(.5, 1);
     this.nene = art(this, width * .84, height - 95, this.settled ? 'nene_wave' : 'nene_idle', 205).setOrigin(.5, 1);
     this.tokenViews.clear();
@@ -117,7 +128,7 @@ export class TapCountScene extends Phaser.Scene {
       const replacement = art(this, 0, 0, 'apple_counted', 145);
       image.destroy(); container.addAt(replacement, 0);
     } else container.add(art(this, 39, 43, 'icon_star', 30));
-    this.glyph?.destroy(); this.glyph = digit(this, this.scale.width / 2, 145, result.count, 115);
+    this.glyph?.destroy(); this.glyph = digit(this, this.scale.width / 2, 282, result.count, 90);
     soundService.playPop(); soundService.speakPrompt(NUMBER_WORDS[result.count]);
     if (!this.reduced) {
       this.tweens.add({ targets: container, scaleX: 1.08, scaleY: .94, duration: 100, yoyo: true, ease: 'Back.easeOut' });
@@ -126,39 +137,42 @@ export class TapCountScene extends Phaser.Scene {
     }
     if (result.complete) this.completeRound(); else this.resetHint();
   }
-  private visualCue?:Phaser.GameObjects.Image;
+  private hintFlash?:Phaser.Tweens.Tween;private visualCue?:Phaser.GameObjects.Image;
   private resetHint() {
-    this.visualCue?.destroy();
+    this.visualCue?.destroy();this.hintFlash?.stop();this.hintFlash=undefined;
     this.hint?.remove();
+    this.tokenViews.forEach(token=>{token.setAlpha(1);});
+    if(!gamePreference('autoHints'))return;
     this.hint = this.time.delayedCall(3000, () => {
-      if (this.settled || !this.sys.isActive()) return;
+      if (!gamePreference('autoHints') || this.settled || !this.sys.isActive()) return;
       this.hintsUsed++;
       soundService.speakPrompt(this.level.questionPromptVi);
       const next = [...this.tokenViews].find(([id]) => !this.round.counted.has(id))?.[1];
       if(next){this.visualCue=visualHint(this,next.x,next.y);if(needsVisualVoice()){this.nene.destroy();this.nene=art(this,this.scale.width*.84,this.scale.height-95,'nene_quiet_help',205).setOrigin(.5,1);}}
-      if (next && !this.reduced) this.tweens.add({ targets: next, alpha: .65, duration: 300, yoyo: true, repeat: 1 });
+      if (next && !this.reduced) this.hintFlash=this.tweens.add({ targets: next, alpha: .65, duration: 300, yoyo: true, repeat: 1 });
     });
   }
   private completeRound() {
-    this.settled = true; this.visualCue?.destroy();this.hint?.remove();
+    this.settled = true; this.visualCue?.destroy();this.hintFlash?.stop();this.hintFlash=undefined;this.hint?.remove();
     const profile = gameApi.getProfile();
-    const first = !profile.completedLevels.includes(this.level.levelId);
-    gameApi.pushAttempt({ eventId: this.runId, runId: this.runId, answer: this.round.target, childId: profile.childId, levelId: this.level.levelId,
+    const first = !this.practice && !profile.completedLevels.includes(this.level.levelId);
+    gameApi.pushAttempt({practice:this.practice, eventId: this.runId, runId: this.runId, answer: this.round.target, childId: profile.childId, levelId: this.level.levelId,
       questionId: this.level.levelId + ':count', skillId: this.level.targetSkillId, cognitiveLevel: this.level.cognitiveLevel,
       attemptNumber: 1, isCorrect: true, timeSpentMs: Math.round(this.elapsedMs), hintsUsed: this.hintsUsed,
       interactionType: 'tap_count', timestamp: Date.now() });
-    gameApi.recordLevelCompletion(this.level.levelId, PERFECT_CLEAR_REWARD.stars, PERFECT_CLEAR_REWARD.acorns);
-    const result: LevelResult = { runId: this.runId, levelId: this.level.levelId, screenId: '03', childId: profile.childId,
+    if(!this.practice) gameApi.recordLevelCompletion(this.level.levelId, PERFECT_CLEAR_REWARD.stars, PERFECT_CLEAR_REWARD.acorns);
+    const result: LevelResult = { practice:this.practice, runId: this.runId, levelId: this.level.levelId, screenId: '03', childId: profile.childId,
       chosenAvatarId: this.heroId, timeSpentMs: Math.round(this.elapsedMs), correctCount: 1, totalQuestions: 1,
-      stars: PERFECT_CLEAR_REWARD.stars, acorns: first ? PERFECT_CLEAR_REWARD.acorns : 0, firstCompletion: first };
+      stars: this.practice?0:PERFECT_CLEAR_REWARD.stars, acorns: first ? PERFECT_CLEAR_REWARD.acorns : 0, firstCompletion: first };
+    if(this.practice)try{savePractice(this.practice);}catch{}
     this.registry.set('last-level-result', result);
     this.hero.destroy(); this.hero = art(this, this.scale.width * .15, this.scale.height - 95, this.heroId + '_celebrate', 310).setOrigin(.5, 1);
     this.nene.destroy(); this.nene = art(this, this.scale.width * .84, this.scale.height - 95, 'nene_wave', 205).setOrigin(.5, 1);
-    this.time.delayedCall(this.reduced ? 250 : 650, () => {
+    new FeedbackSequence(this, () => {
       soundService.playCorrectChime();
       if (this.scene.manager.keys.VictoryScene) this.scene.start('VictoryScene', { result });
       else gameButton(this, this.scale.width / 2, this.scale.height - 140, 'Về bản đồ', () => this.backToMap(), this.reduced);
-    });
+    },this.reduced);
   }
   private key(e:KeyboardEvent){if(e.key==='Escape'){openPause(this);return;}const index=Number(e.key)-1;if(index>=0&&index<this.round.target)this.count(index);}
   applyReducedMotion(){const next=prefersReducedMotion();if(next===this.reduced)return;this.reduced=next;this.onResize();}

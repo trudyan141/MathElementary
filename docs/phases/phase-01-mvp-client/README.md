@@ -1,5 +1,7 @@
 # Phase 1 — MVP Client
 
+**Review Founder 01/10/2026:** [Plan và tiến độ 12 phản hồi](phase-01-founder-review-fixes-plan.md#12-implementation-và-điểm-review--01102026) đã triển khai để manual review: branding, vương quốc landing, tối đa 3 hồ sơ độc lập, tủ đồ/cài đặt, sửa layout/summary/cờ/sao/mây, khung yêu cầu ON, auto hints OFF và Chơi mới deterministic cho 10 trạm. Ba model MVP/9 khóa giữ nguyên. Client/API/schema đã sửa; OAuth/Neon thật và visual acceptance còn chờ. Không tự mở browser.
+
 
 > **Scope nhân vật Phase 1 — Founder xác nhận 01/10/2026:** Chỉ `chibi_bo_superman`, `chibi_miu_cat`, `chibi_dino` được chọn. Hoàn thiện asset/action mà các màn thực sự cần cho cả 3; 9 ID còn lại trong catalog 12 nhân vật hiển thị khóa/Sắp ra mắt và chưa generate/unlock ở Phase 1. Catalog identity 12 nhân vật được giữ cho giai đoạn sau. Mọi checklist “đủ 12” dưới đây phải được hiểu theo scope này, không phải điều kiện hoàn tất MVP.
 
@@ -133,3 +135,25 @@ OAuth: a valid refreshed session resumes the paused scene without navigation. St
 | Desktop 1366×768 / 1920×1080 | Manual pending | Mouse/keyboard, all ten levels, wrong-only retry, rewards once |
 
 Review starts at `http://localhost:5174/`; map has all new family destinations. Dev links 05/06/07/08 are convenient; game deep links retain actual prerequisites. Configure `.env`, migrate and verify the real parent/owned-child lifecycle after visual review; run `pnpm typecheck`, `pnpm build:game`, `pnpm check:phase1`. Phase 3 continues reusing these canonical IDs under the existing shared-asset workflow after this gate is accepted.
+
+**00A visual feedback — 01/10/2026:** Founder yêu cầu bảng/nút nhỏ lại và lâu đài dễ thấy. Reuse toàn bộ asset hiện có, không có gap generation. Bảng 720×400 → 576×320, y210 →170, chữ/word-wrap chỉnh theo bảng. BẮT ĐẦU 380×255 →304×204, nhích xuống y=0.86h; hitbox 304×160 giữ rộng. Lâu đài 0.23w →0.34w (cap 0.68h), giữ tỉ lệ và chân tại endpoint (0.56w,0.735h). Create/resize dùng chung layout constants; tách lâu đài khỏi nút che phía trước. Typecheck/build kiểm tra; visual acceptance chờ Founder manual xem, không tự mở browser.
+
+**Founder correction 01/10/2026 — roster/requirements:** card hồ sơ chừa khoảng trống cho tiêu đề, tên và tiến trình; Back/“Bạn đã lưu” từ Tạo mới quay về roster với `newProfile:false`, không thay dữ liệu. Path không có bảng/nút Chơi/Chơi mới/Luyện tiếp; chạm node mở vào gameplay sau hop. Khung yêu cầu dùng chung nằm trong 03–03G, bật/tắt live. Chơi lại tạo bài luyện mới chỉ sau hoàn thành; retry câu sai giữ nguyên seed. Phase 3 kế thừa. Không có asset gap mới; pending Founder manual review tại [game](http://localhost:5174/).
+
+Kiểm chứng correction: `pnpm typecheck`, `pnpm check:phase1`, `pnpm build:game` và `git diff --check` PASS; game server HTTP 200. Headless đã kiểm Back không đổi roster, direct-entry sau hop, replay seed mới sau completion, requirements toggle live. Bố cục thực tế chờ Founder manual QA, không tự mở browser.
+
+**03F Chơi lại — asset gap fix 01/10/2026:** ô đen viền xanh do generator random tam giác/chữ nhật nhưng trước đó chỉ có socket tròn/vuông. Đã tạo hai PNG alpha `socket_triangle`, `socket_rectangle` bằng built-in image_gen, lưu chung ở `apps/game/public/assets/shared/props/puzzle/` với exact prompt sidecar; cập nhật hai manifests, preload cả bốn sockets, căn kích thước socket/token trong cánh cổng và sau resize. Headless kiểm cold preload/file/render cho 10 gameplay practice scenes và cả 6 cặp/12 thứ tự puzzle. Phase 3 reuse family. Founder manual visual QA tại localhost:5174 vẫn pending.
+
+Kiểm chứng asset replay fix: typecheck, toàn bộ `check:phase1`, game build và whitespace check PASS; hai PNG mới trả HTTP 200 trên server review. Không mở browser; Founder nghiệm thu hình thực tế.
+
+Founder tinh chỉnh roster 01/10/2026: hạ chân actor trong card từ y510 xuống y535 (25px game coordinates), giữ chiều cao 245px để tóc cách mép trên và chân vẫn cách tên. Áp dụng mọi model/hồ sơ và khi redraw/resize; reuse asset, không art gap mới. Chờ Founder manual visual QA.
+
+Founder tinh chỉnh 03 counter 01/10/2026: glyph đếm neo y282, giữa phần thân gỗ của bảng y270 (dây/lá làm tâm texture cao hơn tâm thân bảng). Áp dụng lúc khởi tạo, mỗi lần đếm và resize, không chỉ số 0. Reuse canonical number_glyphs/wooden_sign, không asset gap mới; visual chờ Founder xem.
+
+Founder tinh chỉnh rectangle fit 01/10/2026: khối chữ nhật khi ghép dùng kích thước 174×49px theo lòng ổ thay vì scale chỉ theo chiều cao; hình ở khay dùng cùng tỉ lệ. Tween snap giữ riêng scaleX/scaleY, filled redraw/resize reuse cùng helper. Không tạo asset mới; visual chờ Founder xem.
+
+**Founder correction 01/10/2026 — 03A/03C và completion feedback:** cân 03C (nf004/nf007, campaign/practice) bắt đầu ngang; sai không nghiêng, đúng mới nghiêng về bên lớn hơn, dấu bằng giữ ngang. 03A giảm rổ chính 260→190px, tăng quả trong rổ 62→84px; nhận drag release trong toàn thân rổ 360×210 thay vì radius50 quanh quả, operand phép tính vẫn giữ nhưng bỏ mọi running subtotal dưới rổ. Phép trừ dùng rổ nhỏ cạnh tay thỏ để nhận cà rốt, không đặt dưới chân; redraw/resize giữ lượng đã di chuyển. Reuse canonical props/actors, không asset gap mới.
+
+03–03G dùng completion gate: chờ các tween hữu hạn của phản hồi kết thúc, tối thiểu 900ms hiển thị phản hồi và thêm 500ms giữ kết quả; reduced motion giữ kết quả 600+200ms không cần đợi tween. Các vòng idle không chặn gate. 03B đợi cả chuỗi nhảy/đáp/dust, 03E đợi FX, 03G đợi log/badge; 03F đợi token settle rồi mở cổng, 03D chỉ mở nút replay sau feedback. Pause giữ nguyên timer/tween; resize trong feedback không hủy tween gây chuyển sớm; bật reduced motion gỡ việc chờ motion an toàn. Không thay đổi score/reward/retry/seed hay chosenAvatarId. Visual acceptance chờ Founder manual QA.
+
+Validation completion/basket/scale correction: `pnpm typecheck`, `pnpm check:phase1`, `pnpm build:game`, whitespace check PASS; thêm regression neutral/wrong tilt, finite callback + hold trước navigation, thả ở mép rổ, không subtotal, resize/reduced-motion/shutdown. Sau static reduced-motion gate adjustment, targeted puzzle checks PASS. Server HTTP 200 tại localhost:5174. Visual pending Founder; không browser automation.

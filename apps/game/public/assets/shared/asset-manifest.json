@@ -2076,6 +2076,60 @@
             "x": 0.5,
             "y": 0.5
           }
+        },
+        "socket_triangle": {
+          "assetId": "socket_triangle",
+          "path": "assets/shared/props/puzzle/socket-triangle-v1.png",
+          "dimensions": "1254x1254",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "content": {
+              "x": 49,
+              "y": 149,
+              "width": 1153,
+              "height": 974
+            }
+          },
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-760bbd8b-af48-43df-bbba-2cfbd4cc194f.png",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/puzzle/socket-triangle-v1.prompt.md",
+          "consumers": [
+            "03F"
+          ],
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "alphaReview": "Original RGBA unchanged; visible alpha >=8 bounds with 2px antialias margin exclude nearly transparent generation padding."
+        },
+        "socket_rectangle": {
+          "assetId": "socket_rectangle",
+          "path": "assets/shared/props/puzzle/socket-rectangle-v1.png",
+          "dimensions": "1254x1254",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "content": {
+              "x": 38,
+              "y": 364,
+              "width": 1179,
+              "height": 525
+            }
+          },
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-5193bdfd-ae79-46e6-8500-1f208b697375.png",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/puzzle/socket-rectangle-v1.prompt.md",
+          "consumers": [
+            "03F"
+          ],
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "alphaReview": "Original RGBA unchanged; visible alpha >=8 bounds with 2px antialias margin exclude nearly transparent generation padding."
         }
       }
     },
@@ -3561,15 +3615,16 @@
             }
           },
           "consumers": [
-            "18",
-            "03",
-            "03F",
-            "03C",
             "03A",
+            "03C",
+            "03G",
             "03B",
             "03D",
+            "18",
+            "03",
+            "02",
             "03E",
-            "03G"
+            "03F"
           ],
           "phases": [
             1,
@@ -4122,6 +4177,111 @@
           ],
           "generator": "existing provider mark, Phaser rasterization",
           "version": "1.0.0"
+        }
+      }
+    },
+    "world_landmarks_review": {
+      "familyId": "world_landmarks_review",
+      "description": "Canonical distant kingdom, reusable Phase 1/3 landmark",
+      "consumers": [
+        "00A"
+      ],
+      "assets": {
+        "math_kingdom": {
+          "assetId": "math_kingdom",
+          "path": "assets/shared/props/world/math-kingdom-v1.png",
+          "status": "implemented-awaiting-Founder-QA",
+          "dimensions": "1774x887",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "contentFrame": [
+            43,
+            12,
+            1711,
+            843
+          ],
+          "consumers": [
+            "00A"
+          ],
+          "promptSource": "props/world/math-kingdom-v1.prompt.md",
+          "generationTool": "built-in image_gen",
+          "sourceFile": "exec-3188eb65-b325-41cc-9b5d-acc076e842e5.png",
+          "alphaReview": "RGBA genuine alpha; bounds (43,12)-(1754,855), unedited original PNG"
+        }
+      }
+    },
+    "map_navigation": {
+      "familyId": "map_navigation",
+      "consumers": [
+        "02",
+        "03",
+        "03A",
+        "03B",
+        "03C",
+        "03D",
+        "03E",
+        "03F",
+        "03G"
+      ],
+      "assets": {
+        "wardrobe_navigation": {
+          "assetId": "wardrobe_navigation",
+          "path": "assets/shared/props/ui/wardrobe-navigation-v1.png",
+          "status": "implemented-awaiting-Founder-QA",
+          "dimensions": "1272x1237",
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 42,
+              "width": 1208,
+              "height": 1155
+            }
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "consumers": [
+            "02"
+          ],
+          "promptSidecar": "assets/shared/props/ui/wardrobe-navigation-v1.prompt.md",
+          "generationTool": "built-in image_gen",
+          "sourceFile": "exec-1b01984f-fd54-4d55-a7b9-1c89f4c6a242.png",
+          "alphaReview": "RGBA transparent sprite, original file unchanged"
+        },
+        "level_requirements_frame": {
+          "assetId": "level_requirements_frame",
+          "path": "assets/shared/props/ui/level-requirements-frame-v1.png",
+          "status": "implemented-awaiting-Founder-QA",
+          "dimensions": "2172x724",
+          "frames": {
+            "content": {
+              "x": 20,
+              "y": 25,
+              "width": 2130,
+              "height": 675
+            }
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "consumers": [
+            "03",
+            "03A",
+            "03B",
+            "03C",
+            "03D",
+            "03E",
+            "03F",
+            "03G"
+          ],
+          "promptSidecar": "assets/shared/props/ui/level-requirements-frame-v1.prompt.md",
+          "generationTool": "built-in image_gen",
+          "sourceFile": "exec-256dd57c-a6eb-431c-acfa-34253f52fba1.png",
+          "alphaReview": "RGBA genuine alpha, blank center, original unchanged"
         }
       }
     }

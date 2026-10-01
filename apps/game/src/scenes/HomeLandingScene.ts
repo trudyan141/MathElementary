@@ -1,7 +1,8 @@
+import { GAME_TITLE, GAME_DESCRIPTION } from '../../../../packages/shared-types/src/branding';
 import { prefersReducedMotion } from '../services/preferences';
 import Phaser from 'phaser';
 import { soundService } from '../services/audio';
-import { GameApiService } from '../services/api';
+import { gameApi,GameApiService } from '../services/api';
 import { LANDING_ASSETS, queueMissingImages } from './loadingAssets';
 
 /**
@@ -17,6 +18,13 @@ import { LANDING_ASSETS, queueMissingImages } from './loadingAssets';
  * - Hỗ trợ Reduced-Motion và Audio Fallback (20C)
  * - Zero-Text hoặc 100% Tiếng Việt thuần túy cho trẻ lớp 1 (5–7 tuổi)
  */
+// Keep the road endpoint visible above the CTA, including after resize.
+const LANDING_LAYOUT = {
+  signY: 170, signWidth: 576, signHeight: 320,
+  playX: .58, playY: .86, playWidth: 304, playHeight: 204,
+  kingdomX: .56, kingdomFootY: .735, kingdomWidthRatio: .34,
+} as const;
+
 export class HomeLandingScene extends Phaser.Scene {
   private apiService!: GameApiService;
   private prefersReducedMotion: boolean = false;
@@ -26,6 +34,7 @@ export class HomeLandingScene extends Phaser.Scene {
   private farHillsLayer!: Phaser.GameObjects.Image;
   private cloudsLayer!: Phaser.GameObjects.Image;
   private midTreesLayer!: Phaser.GameObjects.Image;
+  private kingdomLayer!: Phaser.GameObjects.Image;
   private groundLayer!: Phaser.GameObjects.Image;
   private neneSprite!: Phaser.GameObjects.Sprite;
   private neneBlinkSprite!: Phaser.GameObjects.Image;
@@ -48,7 +57,7 @@ export class HomeLandingScene extends Phaser.Scene {
   }
 
   init() {
-    this.apiService = new GameApiService();
+    this.apiService = gameApi;
     this.isNeneWaving = false;
     if (typeof window !== 'undefined') {
       this.prefersReducedMotion = prefersReducedMotion();
@@ -103,6 +112,12 @@ export class HomeLandingScene extends Phaser.Scene {
       .setDisplaySize(width, height * 0.55)
       .setDepth(4);
 
+    const kingdomTexture = this.textures.get('math_kingdom');
+    if (!kingdomTexture.has('content')) kingdomTexture.add('content', 0, 43, 12, 1711, 843);
+    this.kingdomLayer = this.add.image(width * LANDING_LAYOUT.kingdomX, height * LANDING_LAYOUT.kingdomFootY, 'math_kingdom', 'content')
+      .setOrigin(.5, 1).setDepth(4.5);
+    this.layoutKingdom(width, height);
+
     // 5. Layer Cây Cổ Thụ Hai Bên (Mid Trees Framing - Cố định vững chãi, không rung giật)
     this.midTreesLayer = this.add.image(width / 2, height * 0.45, '00A_mid_trees')
       .setDisplaySize(width, height * 0.95)
@@ -114,7 +129,7 @@ export class HomeLandingScene extends Phaser.Scene {
     // 6. Hiệu ứng Lá Rừng Chao Lượn Rơi Nhẹ (Falling Leaves)
     this.createFallingLeaves(width, height);
 
-    // 7. Bảng Gỗ Tiêu Đề "Toán Cho Bé" (Diegetic Wooden Signboard)
+    // 7. Bảng Gỗ Tiêu Đề "Vùng đất toán học" (Diegetic Wooden Signboard)
     this.createWoodenSignboard(width);
 
     // 8. Chú Sóc Nene Mascot Thân Thiện
@@ -145,14 +160,14 @@ export class HomeLandingScene extends Phaser.Scene {
    * Tạo bảng gỗ tiêu đề treo đu đưa nhẹ
    */
   private createWoodenSignboard(screenWidth: number) {
-    this.woodenSignContainer = this.add.container(screenWidth / 2, 210).setDepth(10);
+    this.woodenSignContainer = this.add.container(screenWidth / 2, LANDING_LAYOUT.signY).setDepth(10);
 
     const signPlate = this.add.image(0, 0, 'wooden_sign')
-      .setDisplaySize(720, 400);
+      .setDisplaySize(LANDING_LAYOUT.signWidth, LANDING_LAYOUT.signHeight);
 
-    const titleText = this.add.text(0, -10, 'Toán Cho Bé', {
+    const titleText = this.add.text(0, -18, GAME_TITLE, {
       fontFamily: 'Nunito, sans-serif',
-      fontSize: '60px',
+      fontSize: '40px',
       fontStyle: '900',
       color: '#FFFDF8',
       stroke: '#5C3D2E',
@@ -161,14 +176,15 @@ export class HomeLandingScene extends Phaser.Scene {
       padding: { top: 20, bottom: 16, left: 20, right: 20 }
     }).setOrigin(0.5);
 
-    const subtitleText = this.add.text(0, 58, 'Vương Quốc Toán Tiểu Học', {
+    const subtitleText = this.add.text(0, 52, GAME_DESCRIPTION, {
       fontFamily: 'Quicksand, Nunito, sans-serif',
-      fontSize: '26px',
+      fontSize: '22px',
       fontStyle: '700',
       color: '#FFE49E',
       stroke: '#5C3D2E',
       strokeThickness: 6,
       align: 'center',
+      wordWrap: { width: 448 },
       padding: { top: 12, bottom: 10, left: 16, right: 16 }
     }).setOrigin(0.5);
 
@@ -272,7 +288,7 @@ export class HomeLandingScene extends Phaser.Scene {
       });
     }
 
-    soundService.speakPrompt('Chào mừng bạn nhỏ đến với Vương Quốc Toán Cho bé !');
+    soundService.speakPrompt(`Chào mừng bạn nhỏ đến với ${GAME_TITLE}! ${GAME_DESCRIPTION} nhé!`);
 
     // Tự động trở về trạng thái idle sau 2 giây
     this.time.delayedCall(2000, () => {
@@ -285,17 +301,17 @@ export class HomeLandingScene extends Phaser.Scene {
    * Nút BẮT ĐẦU lớn nổi bật (CTA Play Button)
    */
   private createCtaPlayButton(screenWidth: number, screenHeight: number) {
-    const btnX = screenWidth * 0.58;
-    const btnY = screenHeight * 0.68;
+    const btnX = screenWidth * LANDING_LAYOUT.playX;
+    const btnY = screenHeight * LANDING_LAYOUT.playY;
 
     this.ctaPlayContainer = this.add.container(btnX, btnY).setDepth(15);
 
     const plate = this.add.image(0, 0, 'cta_play_plate')
-      .setDisplaySize(380, 255);
+      .setDisplaySize(LANDING_LAYOUT.playWidth, LANDING_LAYOUT.playHeight);
 
     const label = this.add.text(0, 4, 'BẮT ĐẦU', {
       fontFamily: 'Nunito, sans-serif',
-      fontSize: '44px',
+      fontSize: '38px',
       fontStyle: '900',
       color: '#FFFDF8',
       stroke: '#5C3D2E',
@@ -305,7 +321,7 @@ export class HomeLandingScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     this.ctaPlayContainer.add([plate, label]);
-    this.ctaPlayContainer.setSize(380, 160);
+    this.ctaPlayContainer.setSize(LANDING_LAYOUT.playWidth, 160);
 
     // Kích thước tương tác chuẩn vượt xa 64x88px
     this.ctaPlayContainer.setInteractive({ useHandCursor: true });
@@ -841,19 +857,26 @@ export class HomeLandingScene extends Phaser.Scene {
   /**
    * Cập nhật căn chỉnh kích thước Responsive
    */
+  private layoutKingdom(width: number, height: number) {
+    const size = Math.min(width * LANDING_LAYOUT.kingdomWidthRatio, height * .68);
+    this.kingdomLayer?.setPosition(width * LANDING_LAYOUT.kingdomX, height * LANDING_LAYOUT.kingdomFootY)
+      .setDisplaySize(size, size * 843 / 1711);
+  }
+
   private handleResize() {
     const { width, height } = this.scale;
     if (this.skyLayer) this.skyLayer.setPosition(width / 2, height / 2).setDisplaySize(width, height);
     if (this.farHillsLayer) this.farHillsLayer.setPosition(width / 2, height).setDisplaySize(width, height * 0.58);
     if (this.groundLayer) this.groundLayer.setPosition(width / 2, height).setDisplaySize(width, height * 0.55);
+    this.layoutKingdom(width, height);
     if (this.midTreesLayer) this.midTreesLayer.setPosition(width / 2, height * 0.45).setDisplaySize(width, height * 0.95);
-    if (this.woodenSignContainer) this.woodenSignContainer.setPosition(width / 2, 210);
+    if (this.woodenSignContainer) this.woodenSignContainer.setPosition(width / 2, LANDING_LAYOUT.signY);
     if (this.ctaParentContainer) this.ctaParentContainer.setPosition(width - 110, 95);
     if (this.audioToggleContainer) this.audioToggleContainer.setPosition(width - 230, 95);
     if (this.neneSprite) {
       this.cancelNeneBlink();
       this.neneSprite.setPosition(width * 0.35, height * 0.70);
     }
-    if (this.ctaPlayContainer) this.ctaPlayContainer.setPosition(width * 0.58, height * 0.68);
+    if (this.ctaPlayContainer) this.ctaPlayContainer.setPosition(width * LANDING_LAYOUT.playX, height * LANDING_LAYOUT.playY);
   }
 }

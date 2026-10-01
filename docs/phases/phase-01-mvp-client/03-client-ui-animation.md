@@ -1,5 +1,7 @@
 # Antigravity Brief — Phase 1 Game UI, Dynamic Components & Animation
 
+> **Branding Founder 01/10/2026:** Mọi title/tên game trên UI, gồm 00C Initial Loading, phải là **Vùng đất toán học**; mô tả **Cùng Nene khám phá vùng đất toán tiểu học**. Dùng `GAME_TITLE`/`GAME_DESCRIPTION` chung; HTML/PWA metadata phải khớp. Chữ cũ trong mockup chỉ là tham chiếu, không là runtime copy.
+
 
 > **Scope nhân vật Phase 1 — Founder xác nhận 01/10/2026:** Chỉ `chibi_bo_superman`, `chibi_miu_cat`, `chibi_dino` được chọn. Hoàn thiện asset/action mà các màn thực sự cần cho cả 3; 9 ID còn lại trong catalog 12 nhân vật hiển thị khóa/Sắp ra mắt và chưa generate/unlock ở Phase 1. Catalog identity 12 nhân vật được giữ cho giai đoạn sau. Mọi checklist “đủ 12” dưới đây phải được hiểu theo scope này, không phải điều kiện hoàn tất MVP.
 
@@ -172,7 +174,7 @@ Theo [shared workflow](../shared-asset-screen-workflow.md), mockup khác avatar 
 - Giảm chuyển động/nhấp nháy từ Màn 18 phải ảnh hưởng đến animation, particle và parallax toàn game. Tôn trọng tùy chọn và thiết bị yếu.
 - Chuyển cảnh mềm, không khóa input quá lâu. Hạn chế particle/loop để không che câu hỏi, đáp án hoặc nội dung cần nhìn.
 - Hitbox gameplay ít nhất theo chuẩn trong skills/dự án (mốc đặc tả hiện hành: `64×88` logical px; nút chính cần rộng hơn khi bố cục cho phép). Không nhầm kích thước pixel vật lý với tọa độ logical của canvas.
-- Timer gợi ý sau khoảng 3 giây không thao tác theo đặc tả hiện có; chỉ phát voice/hint một lần cho một khoảng idle, không lặp gây phiền. Nếu không có âm thanh, Màn 20C chuyển sang chỉ dẫn hình ảnh.
+- Founder update 01/10/2026: autoHints mặc định OFF toàn game. Chỉ khi bật trong Cài đặt/Pause mới lên timer khoảng 3s và hand/flash/idle hint voice. Tắt live phải cleanup cue/timer/flash; mute không tự bật hint. Lời đọc đề và feedback đúng/sai độc lập. Requirements panel mặc định ON giúp đọc khi tắt tiếng.
 - Mọi tween/timer/listener phải được dọn khi đổi scene hoặc hủy component để tránh animation nhân đôi và rò rỉ.
 
 ## 8. Animation storyboard bắt buộc theo từng màn
@@ -313,3 +315,9 @@ Khi hoàn tất, trả lời ngắn theo mẫu:
 MVP actions exist for all three selectable heroes: idle + blink, greet, think, jump/land, celebrate, encourage/gentle try-again, four-angle turn. The map reuses the same turn left/right frames for look and jump/land family for hops; 04B reuses encourage rather than generating another visually equivalent pose. New art/fit/device feel await combined Founder QA. 08 controls are reused by 18; 20C uses a static hand cue under reduced motion and canonical Nene quiet-help when voice is muted/unavailable. 18 pauses scene/input, preserves models and re-applies motion preferences before resuming.
 
 Google OAuth recovery: a refreshed matching session closes the modal and resumes the paused scene; initiating provider login requires navigation. Recorded local events, rewards and owned profile are retained across callback hydration. No claim of in-canvas provider authentication. Production offline travel requires successfully warmed art; required missing files retain retry.
+
+**Founder correction 01/10/2026:** 01 Back từ Tạo mới về roster với explicit `newProfile:false`; header/name/progress không chạm card. 02 node mở → hop → vào gameplay, không bảng/nút Chơi/Chơi mới/Luyện tiếp. 03–03G có khung yêu cầu title/prompt hiện tại, không nút; ON mặc định, live OFF ẩn bảng. 04 Chơi lại chỉ sau hoàn thành, tạo bài luyện seed mới; retry câu sai giữ seed. 03D chỉ hiện replay khi xếp xong. Reuse canonical frame/actors, không art gap mới.
+
+**Founder correction 01/10/2026 — 03A/03C và completion feedback:** cân 03C (nf004/nf007, campaign/practice) bắt đầu ngang; sai không nghiêng, đúng mới nghiêng về bên lớn hơn, dấu bằng giữ ngang. 03A giảm rổ chính 260→190px, tăng quả trong rổ 62→84px; nhận drag release trong toàn thân rổ 360×210 thay vì radius50 quanh quả, operand phép tính vẫn giữ nhưng bỏ mọi running subtotal dưới rổ. Phép trừ dùng rổ nhỏ cạnh tay thỏ để nhận cà rốt, không đặt dưới chân; redraw/resize giữ lượng đã di chuyển. Reuse canonical props/actors, không asset gap mới.
+
+03–03G dùng completion gate: chờ các tween hữu hạn của phản hồi kết thúc, tối thiểu 900ms hiển thị phản hồi và thêm 500ms giữ kết quả; reduced motion giữ kết quả 600+200ms không cần đợi tween. Các vòng idle không chặn gate. 03B đợi cả chuỗi nhảy/đáp/dust, 03E đợi FX, 03G đợi log/badge; 03F đợi token settle rồi mở cổng, 03D chỉ mở nút replay sau feedback. Pause giữ nguyên timer/tween; resize trong feedback không hủy tween gây chuyển sớm; bật reduced motion gỡ việc chờ motion an toàn. Không thay đổi score/reward/retry/seed hay chosenAvatarId. Visual acceptance chờ Founder manual QA.

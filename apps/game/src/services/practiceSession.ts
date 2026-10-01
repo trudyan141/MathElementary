@@ -1,0 +1,16 @@
+import {isPractice,type PracticeDescriptor} from '../../../../packages/shared-types/src/practice';
+import {gameApi} from './api';
+export interface SavedPractice {practice:PracticeDescriptor;retryQuestionIds?:string[]}
+const key=(levelId:string)=>'math_kids_practice_'+gameApi.getProfile().childId+'_'+levelId;
+export function savedPractice(levelId:string):SavedPractice|undefined {
+ try {const value=JSON.parse(localStorage.getItem(key(levelId))||'null');if(value&&isPractice(value.practice,levelId)&&(!value.retryQuestionIds||Array.isArray(value.retryQuestionIds)&&value.retryQuestionIds.every((id:unknown)=>typeof id==='string')))return value;}catch{}
+}
+export function savePractice(practice:PracticeDescriptor,retryQuestionIds?:string[]){
+ if(!isPractice(practice,practice.levelId))throw new Error('Invalid practice');
+ localStorage.setItem(key(practice.levelId),JSON.stringify({practice,...(retryQuestionIds?.length?{retryQuestionIds}:{})}));
+}
+export function newPractice(levelId:string):PracticeDescriptor {
+ const previous=savedPractice(levelId)?.practice.seed;
+ let seed=crypto.getRandomValues(new Uint32Array(1))[0];if(seed===previous)seed=(seed+1)>>>0;
+ const practice:PracticeDescriptor={version:1,seed,levelId};savePractice(practice);return practice;
+}

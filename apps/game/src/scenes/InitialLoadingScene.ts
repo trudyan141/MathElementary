@@ -1,3 +1,4 @@
+import { GAME_TITLE } from '../../../../packages/shared-types/src/branding';
 import { prefersReducedMotion } from '../services/preferences';
 import Phaser from 'phaser';
 import {
@@ -61,8 +62,8 @@ export class InitialLoadingScene extends Phaser.Scene {
     // 1. Toàn bộ hình ảnh đồ họa của màn 00C hiển thị trọn vẹn
     this.background = this.add.image(0, 0, 'loading_forest_clearing');
     this.sign = this.add.image(0, 0, 'wooden_sign', LOADING_CONTENT_FRAME).setDepth(10);
-    this.title = this.add.text(0, 0, 'TOÁN CHO BÉ', {
-      fontFamily: 'Nunito, sans-serif', fontSize: '48px', fontStyle: '900',
+    this.title = this.add.text(0, 0, GAME_TITLE, {
+      fontFamily: 'Nunito, sans-serif', fontSize: '42px', fontStyle: '900',
       color: '#5C3D2E', align: 'center', padding: { top: 16, bottom: 16, left: 16, right: 16 },
     }).setOrigin(0.5).setDepth(11);
 
@@ -244,7 +245,7 @@ export class InitialLoadingScene extends Phaser.Scene {
 
     const signWidth = 600;
     this.sign.setPosition(width / 2, height * 0.17).setScale(signWidth / 1185);
-    this.title.setPosition(width / 2, this.sign.y + signWidth * 0.018).setFontSize(48);
+    this.title.setPosition(width / 2, this.sign.y + signWidth * 0.018).setFontSize(42);
 
     const trackWidth = 1050;
     const trackScale = trackWidth / 1201;

@@ -44,3 +44,7 @@ The world overview is separate from the region-level path. After the child enter
 ## Supplied-reference update — 30/09/2026
 
 Founder has supplied the image at the target path. This sidecar is the previously prepared layout brief, not a verified original generator prompt. Mockup art is style/layout only; runtime uses canonical models/families, Vietnamese labels and dynamic data. File presence is not runtime acceptance; prior image generation failures no longer block this reference.
+
+## Founder review delta — 01/10/2026
+
+02 thêm wardrobe_navigation PNG và canonical pause_gear Cài đặt; cloud parent transition/child bob tránh tranh tween; review manual pending.

@@ -23,7 +23,7 @@ console.log('PASS: true failure history, same-run correction, fresh retry, real 
 const {NumberLineScene}=load(path.join(root,'apps/game/src/scenes/NumberLineScene.ts'));
 gameApi.updateProfile({completedLevels:[],totalAcorns:0,totalStars:0,completedQuestIds:[]});
 const quest=f.scene.quests.find(q=>q.levelId==='nf_008');const lesson=fixture(NumberLineScene,{levelId:quest.levelId,retryQuestionIds:quest.questionIds,remediationQuestId:quest.questId});
-lesson.scene.answer(6);lesson.timers.find(t=>t.delay===1850).callback();
+lesson.scene.answer(6);lesson.flushFeedback();
 assert.equal(gameApi.getProfile().totalAcorns,60,'Accepted remediation doubles the 30-acorn reward, including the first-clear base');
 assert.equal(gameApi.getProfile().totalStars,3);
 gameApi.recordLevelCompletion('nf_008',3,30,quest.questId);assert.equal(gameApi.getProfile().totalAcorns,60,'Same quest/reward cannot be paid twice');

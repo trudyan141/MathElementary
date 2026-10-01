@@ -302,7 +302,7 @@ Mỗi job bên dưới sinh prop/layer riêng; actor và FX dùng chung phải l
 | 03C | BALANCE-PARTS: props/game/balance-base.png, beam.png, pan.png, weight.png; MATH-SIGNS | Tạo từng bộ phận cân gỗ nhỏ và các dấu toán >, <, = riêng, cùng góc nhìn/scale; cân beam phải pivot được tại điểm giữa. Nền alpha, không chữ khác. |
 | 03D | EGG-FAMILY: props/game/egg.png; NEST: props/game/nest.png | Tạo trứng/sắp xếp có silhouette rõ, mỗi đối tượng riêng; nest open/receiving là prop riêng. Không số/dãy câu hỏi baked-in. |
 | 03E | NUMBER-TILE: props/game/number-tile-blank.png; NUMBER-SOCKET | Tạo tile gỗ trống và socket có tâm đặt rõ; không ký tự/số. Số do game render; alpha thật. |
-| 03F | GATE: props/game/puzzle-gate-left.png, gate-right.png, gate-closed-overlay.png; SHAPE-FAMILY | Tạo hai cánh cổng đối xứng mở sang hai bên, các shape circle/square/triangle riêng và socket silhouette tương ứng. Cùng scale/pivot, alpha. Không tạo ảnh cổng/shape dính nền. |
+| 03F | GATE: props/game/puzzle-gate-left.png, gate-right.png, gate-closed-overlay.png; SHAPE-FAMILY | Tạo hai cánh cổng đối xứng mở sang hai bên, các shape circle/square/triangle/rectangle riêng và đủ bốn socket silhouette tương ứng (kể cả biến thể replay). Cùng scale/pivot, alpha. Không tạo ảnh cổng/shape dính nền. |
 | 03G | FOREST-SPIRIT: characters/boss/forest-spirit-model-reference.png, forest-spirit-idle-strip.png, forest-spirit-worried.png, forest-spirit-smile.png, forest-spirit-offer-badge.png; OBSTACLE-STATE | Phase 1 nf_010 dùng Thần Rừng Cổ Thụ có râu lá theo screen-inventory; Bác Gấu là NPC của 03E. Tạo boss cây hiền từ, không đáng sợ; model riêng, strip idle và mỗi biểu cảm/pose riêng, nhất quán mặt/tỷ lệ. Chướng ngại blocked/cleared là hai layer riêng. Không crop boss mockup. |
 | 04 | CHEST: props/reward/chest-closed.png + chest-open-strip.png; BANNER; ACORN-REWARD | Rương nhỏ bằng gỗ có nắp mở thấy rõ, banner trống và quả sồi thưởng tách file; strip rương 4 frame cùng bản lề/pivot. Không số sao/điểm/caption bake-in. |
 | 04B | SUMMARY-ROWS: props/summary/row.png, progress-track.png, retry-icon.png | Tạo row giấy/gỗ và track trống, icon retry riêng; kích thước dễ xếp dọc; dữ liệu/điểm render runtime. Huy hiệu dùng COMMON-RANK-BADGES. |
@@ -362,3 +362,9 @@ LẶP MỖI MÀN/VIEW
 
 Giữ nguyên backend/auth/API/schema/seed và Phase 2 CMS/OCR. Nếu thiếu công cụ generate, ghi gap/blocker và làm phần độc lập; không crop mockup, vẽ SVG/procedural placeholder hoặc khai file đã tồn tại khi chưa có. Kiểm tra capability hiện tại, không dùng lỗi tool lịch sử làm bằng chứng blocker. Khi áp dụng prompt này, hãy thực hiện đến mốc review/QA bắt buộc của 00A và báo đúng tiến độ, không coi prompt/mockup/build pass là Phase 1 đã hoàn tất.
 ```
+
+## Founder review gaps — 01/10/2026
+
+Generated/reviewed individually before consumer implementation: `math_kingdom` (00A), `wardrobe_navigation` (02), `level_requirements_frame` (03–03G gameplay/Phase3; Founder đã chuyển khỏi 02 path). PNGs alpha independent, blank UI center, no mockup pixels; prompt sidecars/provenance/content frames in shared manifest. Settings reuse `pause_gear`; slot cards/journal/settings/summary keep existing canonical art and fix layout. Manual visual acceptance pending; no duplicate per-node requirement frames.
+
+**03F replay asset completion 01/10/2026:** bổ sung `socket_triangle` và `socket_rectangle` vào shared family `flat_shape_puzzle`, phase1 references và loader. Hai PNG độc lập do built-in image_gen tạo từ socket square canonical; original giữ nguyên, alpha/content bounds và exact prompt sidecar đầy đủ. Cả 6 cặp/12 thứ tự slot của generator cần đủ shape + socket; không chỉ kiểm seed circle/square. Gắn và chạy checks trước Founder manual QA; Phase 3 reuse cùng family.

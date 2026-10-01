@@ -367,7 +367,8 @@ export class FamilyAuthScene extends Phaser.Scene {
         return;
       }
 
-      const profile = await getFamilyProfile(this.abortController?.signal);
+      await gameApi.loadFamilyRoster(session.user.id,this.abortController?.signal);
+      const profile = null;
       if (this.abortController?.signal.aborted) return;
 
       this.registry.set('familySession', session);
@@ -377,7 +378,7 @@ export class FamilyAuthScene extends Phaser.Scene {
       this.showStatus('Đã nhận diện gia đình! Đang mở thế giới toán...');
       this.time.delayedCall(600, () => {
         // Nếu đã có hồ sơ bé -> Vào WorldMap, nếu chưa -> Vào Màn 01 Chọn nhân vật
-        const nextScene = profile ? 'WorldMapScene' : 'CharacterSelectScene';
+        const nextScene = 'CharacterSelectScene';
         if (this.scene.manager.keys[nextScene]) {
           this.scene.start(nextScene);
         } else {
@@ -398,7 +399,7 @@ export class FamilyAuthScene extends Phaser.Scene {
    * Tiếp tục chơi thử nghiệm ngoại tuyến (Offline)
    */
   private continueOffline(): void {
-    this.abortController?.abort();
+    this.abortController?.abort();gameApi.enterGuest();
     // Chuyển sang Màn 01 Chọn nhân vật cho bé
     const nextScene = 'CharacterSelectScene';
     if (this.scene.manager.keys[nextScene]) {

@@ -37,3 +37,7 @@ No web dashboard, device frame, watermark, extra map, fixed level count, baked d
 ## Supplied-reference update — 30/09/2026
 
 Founder has supplied the image at the target path. This sidecar is the previously prepared layout brief, not a verified original generator prompt. Mockup art is style/layout only; runtime uses canonical models/families, Vietnamese labels and dynamic data. File presence is not runtime acceptance; prior image generation failures no longer block this reference.
+
+## Founder review delta — 01/10/2026
+
+02 không đặt bảng yêu cầu hay nút Chơi/Chơi mới/Luyện tiếp. Node hop → vào gameplay trực tiếp. Requirements frame dùng chung trong 03–03G/Phase 3, chữ đề runtime; ON mặc định, OFF chỉ ẩn bảng. Chơi lại tạo seed mới chỉ sau hoàn thành. Sao ở cạnh trên, chân cờ trong node. Descriptor practice version/seed theo childId, retry cùng instance, 0 reward/unlock.

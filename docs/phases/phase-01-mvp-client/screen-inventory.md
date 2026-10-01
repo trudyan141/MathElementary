@@ -1,5 +1,8 @@
 # Phase 1 — Screen Inventory & Responsive Matrix
 
+**Review implementation 01/10/2026:** 01 có roster tối đa 3 saved progresses và catalog Tạo mới; 02 có icon tủ đồ/cài đặt, cloud split tween, chạm node vào gameplay trực tiếp; 03–03G reuse khung requirements không nút; Chơi lại chỉ ở kết quả hoàn thành; 08/Pause có autoHints OFF/requirements ON; 07 nameplate và practice tally; 04B labels/prompt/answer pagination; 00A thêm distant kingdom. Trạng thái implemented-awaiting-Founder-QA, [chi tiết](phase-01-founder-review-fixes-plan.md#12-implementation-và-điểm-review--01102026).
+
+
 
 > **Scope nhân vật Phase 1 — Founder xác nhận 01/10/2026:** Chỉ `chibi_bo_superman`, `chibi_miu_cat`, `chibi_dino` được chọn. Hoàn thiện asset/action mà các màn thực sự cần cho cả 3; 9 ID còn lại trong catalog 12 nhân vật hiển thị khóa/Sắp ra mắt và chưa generate/unlock ở Phase 1. Catalog identity 12 nhân vật được giữ cho giai đoạn sau. Mọi checklist “đủ 12” dưới đây phải được hiểu theo scope này, không phải điều kiện hoàn tất MVP.
 
@@ -77,7 +80,7 @@ Dữ liệu nguồn: `docs/seed-levels-phase1.json` — 100% nội dung SGK "K�
 - **Luồng ra (Exit):**
   - Bấm nút **"BẮT ĐẦU CHƠI NGAY"** $\rightarrow$ Kiểm tra trạng thái đăng nhập. Nếu chưa có phiên $\rightarrow$ `00B`; Nếu đã có hồ sơ bé $\rightarrow$ `02`.
   - Bấm nút **"KHÁM PHÁ CÙNG CHA MẸ"** $\rightarrow$ `00B` hoặc dẫn hướng giới thiệu.
-- **Nội dung hiển thị:** Cổng rừng cổ tích rợp bóng cây; mây trôi đa tầng Parallax; Sóc Nene vẫy tay chào; biển gỗ khắc tên "Math for Kids"; 2 nút bấm gỗ to bản.
+- **Nội dung hiển thị:** Cổng rừng cổ tích rợp bóng cây; mây trôi đa tầng Parallax; Sóc Nene vẫy tay chào; biển gỗ với title runtime "Vùng đất toán học" và mô tả "Cùng Nene khám phá vùng đất toán tiểu học"; 2 nút bấm gỗ to bản.
 - **Tương tác & Phản hồi xúc giác:**
   - Nene idle thở nhẹ, thỉnh thoảng chớp mắt và vẫy tay chào.
   - Con trỏ rê gần Nene $\rightarrow$ Nene quay đầu nhìn theo và vẫy gọi nhẹ (Proximity).
@@ -103,7 +106,7 @@ Dữ liệu nguồn: `docs/seed-levels-phase1.json` — 100% nội dung SGK "K�
 ### Màn 00C — Loading đầu game *(Initial Loading)*
 - **Entry/Exit:** Mở app → bootstrap pack nhỏ → `00C` → `00A` khi required landing assets/config ready. Landing giữ flow auth/profile hiện có; loading không tự đăng nhập.
 - **Reference:** `docs/ui-mockups/00C_loading.png` (2834×1472); style/layout only, không bake ảnh toàn màn vào runtime.
-- **Data/UI:** progress thực từ loader; track/fill và phần trăm nếu có render riêng, không chạy phần trăm giả. Required failure có retry/`20C`; offline chỉ dùng dữ liệu/asset đủ trong cache (`20B`).
+- **Data/UI:** title runtime **Vùng đất toán học** dùng chung branding với 00A (không lấy chữ cũ trong mockup); progress thực từ loader; track/fill và phần trăm nếu có render riêng, không chạy phần trăm giả. Required failure có retry/`20C`; offline chỉ dùng dữ liệu/asset đủ trong cache (`20B`).
 - **Actors/animation:** reuse Nene model `idle/blink` và lá/sao/sồi; avatar chỉ xuất hiện sau khi profile và asset đúng `chosenAvatarId` ready, trước đó Nene-only. Không hardcode bé mẫu hoặc load cả 12 pack chỉ cho loader. Reduced-motion tĩnh, không phụ thuộc audio.
 - **Assets:** minimal boot pack độc lập bulk scene assets; canonical wooden banner/progress-track/fill, background layer chung với landing nếu cùng context; generate variant khi cần, không buộc giống mockup.
 - **Responsive/QA:** portrait stack track/actor trong safe area; landscape track giữa và actors phía dưới, không crop actor. Founder kiểm tra cold/cached start, ready, failure/retry, offline, profile states và reduced-motion trên bốn viewport. Chi tiết [shared workflow §5](../shared-asset-screen-workflow.md#5-00c--loading-đầu-game-dùng-tiếp-ở-phase-3).
@@ -232,7 +235,7 @@ Dữ liệu nguồn: `docs/seed-levels-phase1.json` — 100% nội dung SGK "K�
 - **Đối tượng:** Bé trực tiếp chơi.
 - **Luồng vào (Entry):** Chọn level 3 (`nf_003`) từ bản đồ `02`.
 - **Luồng ra (Exit):** Ghép đúng các hình $\rightarrow$ Cánh cổng mở ra $\rightarrow$ `04` (Victory).
-- **Nội dung hiển thị:** Cổng thành gỗ cổ thụ uy nghiêm; trên cánh cổng có các ổ khóa khoét rỗng hình tròn, hình vuông, hình tam giác; khay chứa các khối hình bằng gỗ sơn màu pastel tươi sáng.
+- **Nội dung hiển thị:** Cổng thành gỗ cổ thụ uy nghiêm; trên cánh cổng có hai ổ khóa khoét rỗng, chọn từ hình tròn, vuông, tam giác, chữ nhật; khay chứa các khối hình bằng gỗ sơn màu pastel tươi sáng.
 - **Tương tác & Phản hồi xúc giác:**
   - Kéo hình tròn vào ổ khóa hình tròn: Hình tự động hút xoay nhẹ căn khớp, phát giọng đọc tiếng Việt rõ ràng: *"Hình tròn!"*.
   - Khi ghép đủ các hình yêu cầu: Dây leo rụt lại, then cài bật mở, hai cánh cổng từ từ mở rộng kèm làn bụi tiên lấp lánh dẫn lối cho bé.
@@ -491,3 +494,5 @@ Asset/frame/file reference audit: 120 existing PNGs inspected, no duplicate cano
   - **Trạng thái:** `00A & 00C accepted` (Founder xác nhận hai trang đầu ổn).
 - **Tuân thủ AGENTS Rule 8:** Không tự mở trình duyệt Chrome hoặc gọi browser subagent. Đưa URL thực để Founder trực tiếp manual test.
 - **Current handoff 01/10/2026:** All 23 client screen/state IDs implemented under 3 selectable + 9 locked scope. New screens/actions await combined Founder device/visual review; real Google/Neon/Cloud TTS verification needs configuration. No Phase 2/3 expansion before this gate. See [Phase README](README.md).
+
+03F replay coverage 01/10/2026: canonical shape/socket đủ bốn loại; 6 cặp × 2 thứ tự = 12 cases. `socket_triangle`, `socket_rectangle` đã generate/register/preload; headless cold-file/load/render và filled-state resize kiểm đủ cases. Visual pending Founder.

@@ -14,7 +14,7 @@ class Object2D {
   setX(x) { this.x=x;return this; }
   setY(y) { this.y=y;return this; }
   setOrigin(x,y=x) { this.originX=x;this.originY=y;return this; }
-  setDepth() { return this; } setTint(v) { this.tint=v;return this; }
+  setAngle(v) {this.angle=v;return this;} setDepth() { return this; } setTint(v) { this.tint=v;return this; }
   setAlpha(v) { this.alpha=v;return this; } setVisible(v) { this.visible=v;return this; }
   setData(k,v) { this.data[k]=v;return this; } getData(k) { return this.data[k]; }
   setInteractive() { this.interactive=true;return this; } disableInteractive() { this.interactive=false;return this; }
@@ -30,12 +30,12 @@ function loadTS(file) {
   const module={exports:{}};
   const req=(id)=>{
     if(id==='phaser') return Phaser;
-    if(id.endsWith('/services/api')) return {gameApi:{updateProfile:()=>calls.push('profile-update')}};
+    if(id.endsWith('/services/api')) return {gameApi:{getProfile:()=>({childId:'test-child'}),updateProfile:()=>calls.push('profile-update')}};
     if(id.endsWith('/services/audio')) return {soundService:{playPop(){},speakPrompt(){}}};
     const target=path.resolve(path.dirname(file),id);
     return id.endsWith('.json')?JSON.parse(fs.readFileSync(target,'utf8')):loadTS(target+'.ts');
   };
-  vm.runInNewContext(source,{module,exports:module.exports,require:req,window:{addEventListener(){},removeEventListener(){}}},{filename:file});
+  vm.runInNewContext(source,{localStorage:{getItem(){return null;}},module,exports:module.exports,require:req,window:{addEventListener(){},removeEventListener(){}}},{filename:file});
   return module.exports;
 }
 const model=loadTS(path.join(root,'apps/game/src/models/regionPath.ts'));
@@ -86,7 +86,7 @@ f.scene.onPathPointerDown(pointer,[node]);f.scene.onPathPointerUp(pointer,[node]
 f.scene.onPathPointerDown(pointer,[node]);f.scene.onPathPointerUp(pointer,[node]);f.flush();
 assert.equal(f.scene.currentLevelId,'nf_002');assert.equal(f.scene.pathActors.x,levels[1].x);assert.equal(f.scene.pathActors.y,levels[1].y+14);
 assert.equal(f.scene.heroBody.scaleX,1);assert.equal(f.scene.heroBody.scaleY,1);
-assert.equal(calls.filter(v=>v.name==='region-level-selected').length,1,'Spam taps cause one handoff');
+assert.equal(calls.filter(v=>v.name==='region-level-selected').length,1,'Completing the hop enters gameplay exactly once');
 assert.ok(!calls.includes('profile-update'),'Selecting a station must not write fake progress before gameplay exists');
 f=fixture(true);f.scene.moveHeroToNode(levels[1]);assert.equal(f.scene.currentLevelId,'nf_002');assert.equal(f.scene.isMovingHero,false);assert.equal(f.scene.pathHopTween,undefined,'Reduced motion does not schedule a jump');
 f=fixture();f.scene.moveHeroToNode(levels[1]);f.scene.cancelPathMotion();f.flush();assert.equal(f.scene.currentLevelId,'nf_001');assert.equal(f.scene.pathActors.x,levels[0].x);assert.equal(f.scene.isMovingHero,false,'Leaving mid-hop must reset movement');
@@ -95,5 +95,19 @@ f=fixture();f.scene.onPathPointerDown(pointer,[f.scene.levelNodes.get('nf_002').
 f=fixture();f.scene.onPathPointerDown(pointer,[f.scene.levelNodes.get('nf_002').hit]);f.scene.onPathPointerDown({...pointer,id:2},[]);assert.equal(f.scene.gesture.id,1,'Second finger cannot replace gesture');
 f.scene.shutdown();assert.ok(calls.includes('off:pointerupoutside'),'Shutdown removes owned outside listener');
 f=fixture(true);f.scene.scene.manager.keys.Gameplay03Scene={};let started=0;f.scene.scene.start=(key,data)=>{started++;assert.equal(key,'Gameplay03Scene');assert.equal(data.levelId,'nf_002');};
-const previousHandoffs=calls.filter(v=>v.name==='region-level-selected').length;f.scene.moveHeroToNode(levels[1]);assert.equal(started,1);assert.equal(calls.filter(v=>v.name==='region-level-selected').length,previousHandoffs,'Real scene transition and external event are mutually exclusive');
+const previousHandoffs=calls.filter(v=>v.name==='region-level-selected').length;f.scene.moveHeroToNode(levels[1]);assert.equal(started,1);f.scene.openLevel(levels[1]);assert.equal(started,1,'Repeated taps cannot start another scene while leaving');assert.equal(calls.filter(v=>v.name==='region-level-selected').length,previousHandoffs,'Real scene transition and external event are mutually exclusive');
 console.log('PASS: progression, extended catalog/boss metadata, blueprint adapter, alpha foot grounding, tap vs swipe, spam, reduced motion, cancellation, one truthful handoff.');
+
+// Rapid reversals replace the transition only; idle bobbing keeps its own child.
+for (const reduced of [false,true]) {
+ const scene=new WorldMapScene(),queue=[],groups=[];
+ const create=(x,y,key)=>new Object2D(x,y,key);
+ Object.assign(scene,{reducedMotion:reduced,scale:{width:1920,height:1080},overviewContainer:create(0,0),regionGroups:groups,gameTexts:[],add:{container:(x,y,children)=>create(x,y).add(children||[]),image:create,text:create},tweens:{add(c){queue.push({c,stopped:false});return {};},killTweensOf(t){queue.filter(v=>v.c.targets===t).forEach(v=>v.stopped=true);}}});
+ scene.createLockedGrayscaleIsland({relX:.5,relY:.5,width:240,height:180,textureKey:'locked',nameVi:'Vùng khóa'});
+ const island=groups[0],hit=island.list[0],clouds=island.list.slice(1,4);
+ hit.handlers.pointerover();hit.handlers.pointerout();hit.handlers.pointerover();
+ for(const cloud of clouds){assert.equal(queue.filter(v=>!v.stopped&&v.c.targets===cloud).length,reduced?0:1);assert.equal(queue.filter(v=>!v.stopped&&v.c.targets===cloud.list[0]&&v.c.repeat===-1).length,reduced?0:1);}
+ hit.handlers.pointerup();
+ for(const cloud of clouds)assert.equal(queue.filter(v=>!v.stopped&&v.c.targets===cloud).length,reduced?0:1);
+}
+console.log('PASS: cloud reversal replaces transitions without fighting idle bobbing; reduced motion skips both.');

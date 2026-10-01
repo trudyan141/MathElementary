@@ -1,3 +1,4 @@
+import { GAME_TITLE } from '../../../../packages/shared-types/src/branding';
 import React from 'react';
 
 export default function AdminHomePage() {
@@ -5,7 +6,7 @@ export default function AdminHomePage() {
     <main style={{ maxWidth: 860, margin: '40px auto', padding: '0 24px' }}>
       <header style={{ borderBottom: '3px solid #FF9F1C', paddingBottom: 16, marginBottom: 24 }}>
         <h1 style={{ color: '#5C3D2E', margin: 0, fontSize: 28 }}>
-          🌲 Math for Kids — Phân Hệ Backend API & Auth
+          🌲 {GAME_TITLE} — Phân Hệ Backend API & Auth
         </h1>
         <p style={{ color: '#8D5B4C', marginTop: 8, fontSize: 16 }}>
           Next.js Route Handlers cung cấp dịch vụ cho Game Client Phaser 4.2.1 từ <strong>Phase 1</strong>

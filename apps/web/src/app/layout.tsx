@@ -1,9 +1,10 @@
+import { GAME_TITLE, GAME_DESCRIPTION } from '../../../../packages/shared-types/src/branding';
 import type { Metadata } from 'next';
 import React from 'react';
 
 export const metadata: Metadata = {
-  title: 'Math for Kids — Backend API & Auth',
-  description: 'Next.js Route Handlers backend for Math for Kids Game Client',
+  title: `${GAME_TITLE} — Backend API & Auth`,
+  description: GAME_DESCRIPTION,
 };
 
 export default function RootLayout({

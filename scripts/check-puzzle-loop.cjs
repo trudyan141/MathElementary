@@ -26,16 +26,16 @@ for(const hero of ['chibi_bo_superman','chibi_miu_cat','chibi_dino']){
  // Resize cancels drag and keeps answered model state.
  s.place('circle','slot_circle');s.tokens.get('square').handlers.pointerdown({id:3,x:1000,y:930});s.resize();assert.equal(s.activeDrag,undefined);assert.ok(s.round.filled.has('slot_circle'));
  s.place('square','slot_square');s.place('square','slot_square');assert.equal(gameApi.getProfile().totalAcorns,90);assert.equal(gameApi.getProfile().totalStars,9);
- f.timers.find(t=>t.delay===850).callback();assert.equal(started.at(-1).key,'VictoryScene');let result=started.at(-1).data.result;
+ f.flushFeedback();assert.equal(started.at(-1).key,'VictoryScene');let result=started.at(-1).data.result;
  assert.equal(result.chosenAvatarId,hero);assert.equal(result.totalQuestions,2);assert.equal(result.correctCount,2);
- let v=fixture(VictoryScene,{result});v.scene.replay();assert.equal(started.at(-1).key,'Gameplay03FScene');
+ let v=fixture(VictoryScene,{result});v.scene.finishSequence();v.scene.replay();assert.equal(started.at(-1).key,'Gameplay03FScene');
  // Replay cannot farm currency.
  f=fixture(PuzzleGateScene,{levelId:'nf_003'});f.scene.place('circle','slot_circle');f.scene.place('square','slot_square');assert.equal(registry.get('last-level-result').acorns,0);assert.equal(gameApi.getProfile().totalAcorns,90);
  // First wrong response persists in summary even after resolving the shape locally.
  gameApi.updateProfile({completedLevels:['nf_001','nf_002'],totalStars:6,totalAcorns:60});
  f=fixture(PuzzleGateScene,{levelId:'nf_003'});s=f.scene;s.place('triangle','slot_square');s.place('circle','slot_circle');s.place('square','slot_square');
  assert.equal(gameApi.getProfile().totalAcorns,60);assert.ok(!gameApi.getProfile().completedLevels.includes('nf_003'));
- f.timers.find(t=>t.delay===850).callback();assert.equal(started.at(-1).key,'SummaryRetryScene');result=started.at(-1).data.result;
+ f.flushFeedback();assert.equal(started.at(-1).key,'SummaryRetryScene');result=started.at(-1).data.result;
  assert.equal(result.correctCount,1);assert.equal(result.incorrectQuestionIds.join(','),'slot_square');
  let summary=fixture(SummaryRetryScene,{result});assert.ok(summary.scene.result);summary.scene.retry();const retry=started.at(-1);
  assert.equal(retry.key,'Gameplay03FScene');assert.equal(retry.data.retryQuestionIds.join(','),'slot_square');
@@ -57,6 +57,7 @@ assert.ok(dragScene.round.filled.has('slot_circle'),'Real drag handler snaps wit
 dragScene.select('square');const squareTarget=dragScene.targets.get('slot_square');point=dragScene.targetPoint('slot_square');
 squareTarget.handlers.pointerdown({id:9,...point});squareTarget.handlers.pointerup({id:10,...point});assert.ok(!dragScene.round.filled.has('slot_square'));
 squareTarget.handlers.pointerdown({id:9,...point});squareTarget.handlers.pointerup({id:9,...point});assert.ok(dragScene.round.filled.has('slot_square'),'Select then tap uses same validation');
+load(root+'/apps/game/src/services/preferences.ts').setGamePreference('autoHints',true);dragScene.resetHint();
 dragFixture.shutdown.forEach(fn=>fn());assert.ok(dragFixture.removedListeners.includes('pointermove'));assert.ok(dragScene.hint.removed,'Owned hint cancelled on shutdown');
-windowStub.matchMedia=()=>({matches:true});const f=fixture(PuzzleGateScene,{levelId:'nf_003'});f.scene.place('circle','slot_circle');f.scene.place('square','slot_square');assert.ok(f.timers.find(t=>t.delay===150));
+windowStub.matchMedia=()=>({matches:true});const f=fixture(PuzzleGateScene,{levelId:'nf_003'});f.scene.place('circle','slot_circle');f.scene.place('square','slot_square');assert.ok(f.timers.find(t=>t.delay===600));f.flushFeedback();assert.equal(started.at(-1).key,'VictoryScene');
 console.log('PASS: puzzle geometry, one pointer, no-target drops, duplicates, resize preservation, three heroes, correct/summary transitions, retry only wrong slots, replay currency, invalid queues, locks, reduced-motion.');

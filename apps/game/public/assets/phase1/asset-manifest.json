@@ -47,8 +47,10 @@
         "cta_play_plate",
         "cta_parent_plate",
         "leaf_particle",
-        "nene_blink"
-      ]
+        "nene_blink",
+        "math_kingdom"
+      ],
+      "founderReviewDelta": "2026-10-01 implemented-awaiting-Founder-QA; independent shared sprites, no mockup pixels"
     },
     "00C": {
       "screenId": "00C",
@@ -213,9 +215,12 @@
         "chibi_miu_cat_closet_turn",
         "chibi_miu_cat_jump_land",
         "chibi_dino_closet_turn",
-        "chibi_dino_jump_land"
+        "chibi_dino_jump_land",
+        "wardrobe_navigation",
+        "pause_gear"
       ],
-      "status": "asset-prepared-and-registered"
+      "status": "asset-prepared-and-registered",
+      "founderReviewDelta": "2026-10-01 implemented-awaiting-Founder-QA; independent shared sprites, no mockup pixels"
     },
     "03": {
       "screenId": "03",
@@ -242,7 +247,8 @@
         "apple_counted",
         "pause_gear",
         "caption_hint_mark",
-        "nene_quiet_help"
+        "nene_quiet_help",
+        "level_requirements_frame"
       ],
       "status": "accepted",
       "runtimeAcceptance": "Founder passed review 2026-10-01",
@@ -314,7 +320,10 @@
         "chibi_dino_celebrate",
         "pause_gear",
         "caption_hint_mark",
-        "nene_quiet_help"
+        "nene_quiet_help",
+        "level_requirements_frame",
+        "socket_triangle",
+        "socket_rectangle"
       ],
       "status": "accepted",
       "runtimeAcceptance": "Founder accepted 2026-10-01; authorized batch continuation",
@@ -398,7 +407,8 @@
         "chibi_dino",
         "chibi_dino_celebrate",
         "chibi_dino_think",
-        "chibi_dino_encourage"
+        "chibi_dino_encourage",
+        "level_requirements_frame"
       ],
       "dynamicAssets": [
         "ChildProfile.chosenAvatarId",
@@ -449,7 +459,8 @@
         "chibi_dino",
         "chibi_dino_celebrate",
         "chibi_dino_think",
-        "chibi_dino_encourage"
+        "chibi_dino_encourage",
+        "level_requirements_frame"
       ],
       "dynamicAssets": [
         "ChildProfile.chosenAvatarId",
@@ -500,7 +511,8 @@
         "chibi_dino_encourage",
         "chibi_bo_superman_jump_land",
         "chibi_miu_cat_jump_land",
-        "chibi_dino_jump_land"
+        "chibi_dino_jump_land",
+        "level_requirements_frame"
       ],
       "dynamicAssets": [
         "ChildProfile.chosenAvatarId",
@@ -623,7 +635,8 @@
         "chibi_dino",
         "chibi_dino_celebrate",
         "chibi_dino_think",
-        "chibi_dino_encourage"
+        "chibi_dino_encourage",
+        "level_requirements_frame"
       ],
       "status": "implemented-awaiting-combined-Founder-QA",
       "checks": [
@@ -665,7 +678,8 @@
         "chibi_dino",
         "chibi_dino_celebrate",
         "chibi_dino_think",
-        "chibi_dino_encourage"
+        "chibi_dino_encourage",
+        "level_requirements_frame"
       ],
       "status": "implemented-awaiting-combined-Founder-QA",
       "checks": [
@@ -707,7 +721,8 @@
         "chibi_dino",
         "chibi_dino_celebrate",
         "chibi_dino_think",
-        "chibi_dino_encourage"
+        "chibi_dino_encourage",
+        "level_requirements_frame"
       ],
       "status": "implemented-awaiting-combined-Founder-QA",
       "checks": [

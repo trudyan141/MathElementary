@@ -3,6 +3,7 @@ import { LessonScene } from './LessonScene';
 import { art, mathSign, numberDisplay } from '../ui/gameplayArt';
 import { placeGesture } from '../ui/placeGesture';
 export class CompareBalanceScene extends LessonScene {
+  private tiltAngle=0;
   private beam!:Phaser.GameObjects.Container;
   constructor(){super('03C','nf_004',['balance_base','balance_beam','balance_pan','berry','carrot']);}
   protected renderQuestion(){
@@ -16,14 +17,25 @@ export class CompareBalanceScene extends LessonScene {
         const hit=this.add.zone(side*320,530,240,230).setInteractive({useHandCursor:true});this.stage.add(hit);let down:{id:number;x:number;y:number}|undefined;hit.on('pointerdown',(p:Phaser.Input.Pointer)=>down={id:p.id,x:p.x,y:p.y});hit.on('pointerup',(p:Phaser.Input.Pointer)=>{if(down?.id===p.id&&Math.hypot(p.x-down.x,p.y-down.y)*this.scale.displaySize.width/this.scale.width<8)this.answer(index?'right':'left');down=undefined;});
       } else pan.add(numberDisplay(this,0,220,index?right:left,82));
     });
-    const tilt={angle:0};const target=Math.max(-12,Math.min(12,(right-left)*3));
-    const rotate=(angle:number)=>{this.beam.angle=angle;this.beam.list.slice(1).forEach(pan=>(pan as Phaser.GameObjects.Container).angle=-angle);};
-    if(this.reduced)rotate(target);else this.tweens.add({targets:tilt,angle:target,duration:650,ease:'Sine.easeInOut',onUpdate:()=>rotate(tilt.angle)});
+    this.tiltAngle=Math.max(-12,Math.min(12,(right-left)*3));
+    this.beam.setAngle(0);
     if(q.kind==='compare-sign'){
       const target=this.add.container(this.scale.width/2,655);target.add(art(this,0,0,'cta_play_plate',100).setDisplaySize(150,100));
       q.options.forEach((value,index)=>{const tile=this.add.container(this.scale.width/2+(index-1)*230,880);tile.add([art(this,0,0,'cta_play_plate',110).setDisplaySize(180,110),mathSign(this,0,0,String(value),65)]);this.options.push(tile);placeGesture(this,tile,target,()=>{if(this.session.current!==q)return false;this.answer(value);if(value===q.expected)target.add(mathSign(this,0,0,String(value),65));return value===q.expected;},this.reduced);});
     }
     else {[-1,1].forEach(side=>{const cue=art(this,side*320,760,'cta_play_plate',80).setDisplaySize(180,80);this.stage.add(cue);this.stage.add(numberDisplay(this,side*320,760,side<0?left:right,55));});}
   }
-  protected afterAnswer(correct:boolean){if(correct&&!this.reduced)this.tweens.add({targets:this.beam,angle:0,duration:450,ease:'Sine.easeInOut',onUpdate:()=>this.beam.list.slice(1).forEach(pan=>(pan as Phaser.GameObjects.Container).angle=-this.beam.angle)});}
+  applyReducedMotion(){
+    super.applyReducedMotion();
+    const last=this.session.active[this.session.index-1];
+    if(this.reduced&&last&&this.session.outcomes.get(last.id)){
+      this.beam.setAngle(this.tiltAngle);this.beam.list.slice(1).forEach(pan=>(pan as Phaser.GameObjects.Container).angle=-this.beam.angle);
+    }
+  }
+  protected afterAnswer(correct:boolean){
+    if(!correct)return;
+    const rotate=()=>this.beam.list.slice(1).forEach(pan=>(pan as Phaser.GameObjects.Container).angle=-this.beam.angle);
+    if(this.reduced){this.beam.setAngle(this.tiltAngle);rotate();}
+    else this.feedback!.tween({targets:this.beam,angle:this.tiltAngle,duration:900,ease:'Sine.easeInOut',onUpdate:rotate});
+  }
 }

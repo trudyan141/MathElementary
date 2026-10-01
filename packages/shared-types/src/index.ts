@@ -56,6 +56,7 @@ export interface ChildProfile {
 
 // 3. Sự kiện lượt làm bài (Idempotent Attempt Event)
 export interface LearningAttemptEvent {
+  practice?: import('./practice').PracticeDescriptor;
   runId?: string;
   answer?: string | number;
   eventId: string;           // UUIDv4 (Idempotency Key chống trùng lặp khi retry offline)

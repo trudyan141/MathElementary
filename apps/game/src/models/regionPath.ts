@@ -1,3 +1,4 @@
+import {practiceBlueprint,type PracticeDescriptor} from '../../../../packages/shared-types/src/practice';
 import seed from '../../../../docs/seed-levels-phase1.json';
 
 export interface LevelStepData {
@@ -45,9 +46,9 @@ export function hopPoint(start: { x: number; y: number }, end: { x: number; y: n
   const t = Math.max(0, Math.min(1, progress));
   return { x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t - 4 * arc * t * (1 - t) };
 }
-export function blueprintForLevel(levelId: string) {
+export function blueprintForLevel(levelId: string, practice?:PracticeDescriptor) {
   const blueprint = seed.levels.find(level => level.levelId === levelId);
   if (!blueprint) return undefined;
   const screens: Record<string, string> = { tap_count: '03', drag_drop: '03A', number_line: '03B', compare_balance: '03C', sort: '03D', puzzle_gate: '03F', boss_review: '03G' };
-  return { blueprint, screenId: levelId === 'nf_009' ? '03E' : screens[blueprint.mechanicType] };
+  return { blueprint: practice ? practiceBlueprint(levelId,practice) : blueprint, screenId: levelId === 'nf_009' ? '03E' : screens[blueprint.mechanicType] };
 }

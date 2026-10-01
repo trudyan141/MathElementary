@@ -9,3 +9,5 @@
 - Asset plan: shared background family if context/camera matches landing, otherwise justified variant; shared blank wood/banner, progress-track/fill, Nene idle/blink, leaf/star/acorn FX. Generate missing raster parts independently from approved families/models; no background/UI/actor/progress baked together.
 - Motion: gentle idle and sparse FX, reduced-motion static equivalent; no required audio/autoplay. Founder manual QA covers cold/cache/progress/ready/failure/retry/offline/profile/responsive.
 - Review: supplied design/reference baseline cho continuation theo yêu cầu Founder 30/09/2026; production assets và runtime chưa accepted. Triển khai sau 00A để loader có scene đích thật; luồng runtime vẫn 00C → 00A.
+
+- Branding runtime (Founder 01/10/2026): title **Vùng đất toán học**, mô tả **Cùng Nene khám phá vùng đất toán tiểu học**; chữ trong mockup cũ không quyết định tên sản phẩm. Bảng rỗng reuse, chữ render riêng.

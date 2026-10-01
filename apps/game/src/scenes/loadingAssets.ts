@@ -15,6 +15,7 @@ export const LOADING_BOOT_ASSETS: readonly ImageAsset[] = [
 ];
 
 export const LANDING_ASSETS: readonly ImageAsset[] = [
+  { key: 'math_kingdom', url: 'assets/shared/props/world/math-kingdom-v1.png' },
   { key: 'nene_blink', url: 'assets/shared/characters/nene/nene-blink-v1.png' },
   { key: '00A_sky', url: 'assets/phase1/backgrounds/00A/sky.png' },
   { key: '00A_far_hills', url: 'assets/phase1/backgrounds/00A/far-hills.png' },

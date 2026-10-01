@@ -1,4 +1,8 @@
 # Phase 3.2 — Client UI, Interaction, and Animation Contract
+## Founder review contract — 01/10/2026 (Phase 1/3)
+
+Áp dụng [plan implementation](../phase-01-mvp-client/phase-01-founder-review-fixes-plan.md#12-implementation-và-điểm-review--01102026): tối đa 3 slot tiến trình độc lập theo childId; 3 model MVP không đổi; guest localStorage/Google owned DB roster. Hints hand/flash/idle voice mặc định OFF, requirements mặc định ON và hai toggle độc lập. Chạm node → hop → vào gameplay trực tiếp; khung yêu cầu nằm trong gameplay, không nút Chơi/Chơi mới trên path. Chơi lại chỉ xuất hiện sau hoàn thành, tạo biến thể client deterministic theo template constraints, descriptor version/seed lưu theo slot, retry tái dựng cùng đề. Practice không cấp currency/star/unlock/quest, history riêng. Các template Phase 3 phải có generator/validator phiên bản rõ và kiểm chứng range/solvable/answer/prompt/prop trước khi mở Chơi mới; không dùng LLM runtime. Reuse canonical `math_kingdom`, `wardrobe_navigation`, `pause_gear`, `level_requirements_frame` nếu cùng context. Từng screen gap → generate/review → code/run → Founder QA. Build/headless không thay visual/Neon integration.
+
 
 ## Purpose and authority
 
@@ -141,3 +145,5 @@ Before the current screen enters Phase 3.6 (design contract is phase-wide; asset
 - Region unlock/boss badge/reward events are idempotent; reload/offline replay cannot replay or duplicate earned progress incorrectly.
 - Phone portrait/landscape, tablet, and desktop layouts keep text, hit areas, selected objects, and important animation within safe areas; reduced-motion and audio fallback are defined.
 - Founder review accepts the complete animation contract before mockup generation; asset review then implementation/Founder manual QA repeat for each screen. Whole-phase coverage is checked at completion; no autonomous browser testing without explicit permission.
+
+Founder feedback contract 01/10/2026: reuse Phase 1 completion gate; navigation/next question must await finite feedback callbacks plus visible result hold, never an arbitrary short timeout. Reduced motion skips motion but retains result hold; pause/resize must not strand the gate. Comparison scales start neutral and reveal tilt only after a correct choice. Basket drop areas cover the prop; no subtotal that reveals the answer. Canonical asset geometry and selected character remain shared.

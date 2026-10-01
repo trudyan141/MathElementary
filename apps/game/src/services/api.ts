@@ -1,3 +1,5 @@
+import { ProfileRoster } from './profileRoster';
+import { GUEST_PARENT_ID,MAX_CHILD_PROFILES,newChildProfile } from '../../../../packages/shared-types/src/profiles';
 import { isSelectableAvatar } from '../../../../packages/shared-types/src/avatars';
 import { buyCosmetic,equipCosmetic } from '../../../../packages/shared-types/src/closet';
 import { journalSnapshot } from '../models/journal';
@@ -21,6 +23,9 @@ const STORAGE_KEY_PENDING_ATTEMPTS = 'math_kids_pending_attempts';
 
 export class GameApiService {
   private activeProfile: ChildProfile;
+  private roster?:ProfileRoster;
+  private profileGeneration=0;
+  rosterError='';
   private pendingAttempts: LearningAttemptEvent[] = [];
   private isOnline: boolean = typeof navigator==='undefined'||navigator.onLine;
   private history: LearningAttemptEvent[] = [];
@@ -35,11 +40,12 @@ export class GameApiService {
   syncStatus:'local'|'offline'|'syncing'|'synced'|'expired'|'error'='local';
 
   constructor() {
-    this.activeProfile = this.loadLocalProfile();
+    try{if(typeof localStorage!=='undefined')this.roster=new ProfileRoster();}catch(error){this.rosterError=error instanceof Error?error.message:'Không đọc được hồ sơ.';}
+    this.activeProfile = this.roster?.active() || this.getDefaultProfile();
     try{this.cosmetics=JSON.parse(localStorage.getItem('math_kids_cosmetics')||'[]');}catch{}
     this.loadPendingAttempts();
     try { this.history=JSON.parse(localStorage.getItem('math_kids_history')||'[]');this.completions=JSON.parse(localStorage.getItem('math_kids_completions')||'[]'); } catch {}
-    this.ready=Promise.all([this.events.all(),this.events.pending()]).then(([events,pending])=>{const byId=new Map([...events,...this.history].map(e=>[e.eventId,e]));this.history=[...byId.values()];this.pendingAttempts=[...new Map([...pending,...this.pendingAttempts].filter(e=>!this.acknowledgedIds.has(e.eventId)).map(e=>[e.eventId,e])).values()];this.savePendingAttempts();});
+    this.ready=Promise.all([this.events.all(),this.events.pending()]).then(([events,pending])=>{const byId=new Map([...events,...this.history].map(e=>[e.eventId,e]));this.history=[...byId.values()].filter(e=>!this.roster?.deleted.includes(e.childId));this.pendingAttempts=[...new Map([...pending,...this.pendingAttempts].filter(e=>!this.acknowledgedIds.has(e.eventId)&&!this.roster?.deleted.includes(e.childId)).map(e=>[e.eventId,e])).values()];this.savePendingAttempts();});
 
     if (typeof window !== 'undefined') {
       window.addEventListener('online', () => {
@@ -90,7 +96,9 @@ export class GameApiService {
   }
 
   private saveLocalProfile(profile: ChildProfile) {
+    if(this.roster?.deleted.includes(profile.childId))return;
     this.activeProfile = profile;
+    if(this.roster?.profiles.some(p=>p.childId===profile.childId))this.roster.put(profile);
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(profile));
@@ -134,19 +142,53 @@ export class GameApiService {
   }
   getHistory(){return this.history.filter(event=>event.childId===this.activeProfile.childId);}
   getPendingCount(){return this.pendingAttempts.filter(event=>event.childId===this.activeProfile.childId).length;}
+  getSavedProfiles(){return this.roster?.list()||[];}
+  getProfileOwner(){return this.roster?.parentId||this.activeProfile.parentId;}
+  selectProfile(childId:string){if(!this.roster)throw new Error(this.rosterError||'Bộ nhớ chưa sẵn sàng.');this.profileGeneration++;this.saveLocalProfile(this.roster.select(childId));this.syncStatus='local';this.cloudHistoryReady=this.loadCloudHistory();void this.flushPendingAttempts();return this.activeProfile;}
+  enterGuest(){if(!this.roster)return;this.profileGeneration++;this.roster.scope(GUEST_PARENT_ID);this.activeProfile=this.getDefaultProfile();this.syncStatus='local';}
+  async loadFamilyRoster(parentId:string,signal?:AbortSignal){
+    const generation=++this.profileGeneration;
+    const response=await fetch('/api/child-profiles',{credentials:'include',signal});if(!response.ok)throw new Error('Chưa tải được các bạn chơi.');const body=await response.json();
+    if(generation!==this.profileGeneration||signal?.aborted)return;
+    if(!this.roster)throw new Error(this.rosterError||'Bộ nhớ chưa sẵn sàng.');
+    const merged=body.profiles.map((remote:ChildProfile)=>{const local=this.roster?.profiles.find(p=>p.childId===remote.childId&&p.parentId===parentId);const hasPending=this.pendingAttempts.some(e=>e.childId===remote.childId)||this.completions.some(e=>e.childId===remote.childId)||this.cosmetics.some(e=>e.childId===remote.childId);return local&&hasPending?local:remote;});
+    this.roster.replaceCloud(parentId,merged);this.purgeDeletedData();this.activeProfile=this.roster.active()||{...this.getDefaultProfile(),parentId,childId:'pending'};this.syncStatus='local';
+  }
+  async createProfile(avatarId:string,nickname:string){
+    if(!this.roster)throw new Error(this.rosterError||'Bộ nhớ chưa sẵn sàng.');if(this.roster.list().length>=MAX_CHILD_PROFILES)throw new Error('Đã đủ 3 bạn. Xóa một bạn để thêm nhé.');
+    const parentId=this.roster.parentId,generation=this.profileGeneration;
+    let profile=newChildProfile(crypto.randomUUID(),parentId,avatarId,nickname);
+    if(parentId!==GUEST_PARENT_ID){const response=await fetch('/api/child-profiles',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({chosenAvatarId:avatarId,nickname})});if(!response.ok)throw new Error(response.status===409?'Đã đủ ba bạn trong tài khoản.':'Chưa lưu được bạn mới. Cha mẹ thử lại nhé.');profile=(await response.json()).profile;}
+    if(generation!==this.profileGeneration||parentId!==this.roster.parentId)throw new Error('Tài khoản đã thay đổi. Hãy chọn lại bạn chơi.');
+    this.roster.put(profile);this.roster.select(profile.childId);this.saveLocalProfile(profile);this.profileGeneration++;return profile;
+  }
+  private purgeDeletedData(){
+    const deleted=new Set(this.roster?.deleted||[]);this.history=this.history.filter(e=>!deleted.has(e.childId));this.pendingAttempts=this.pendingAttempts.filter(e=>!deleted.has(e.childId));this.completions=this.completions.filter(e=>!deleted.has(e.childId));this.cosmetics=this.cosmetics.filter(e=>!deleted.has(e.childId));
+    deleted.forEach(id=>void this.events.removeChild(id));this.savePendingAttempts();this.saveCompletions();this.saveCosmetics();try{localStorage.setItem('math_kids_history',JSON.stringify(this.history));}catch{}
+  }
+  getImportCandidates(){return this.roster?.parentId===GUEST_PARENT_ID?[]:this.roster?.profiles.filter(p=>p.parentId===GUEST_PARENT_ID)||[];}
+  async importGuest(childId:string){
+    await this.ready;if(!this.roster)throw new Error('Bộ nhớ chưa sẵn sàng.');const local=this.getImportCandidates().find(p=>p.childId===childId);if(!local)throw new Error('Không tìm thấy hành trình trên máy.');
+    const parentId=this.roster.parentId,generation=this.profileGeneration;
+    const response=await fetch('/api/child-profiles',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({sourceChildId:childId,nickname:local.nickname,chosenAvatarId:local.chosenAvatarId,attempts:this.history.filter(e=>e.childId===childId)})});
+    if(!response.ok)throw new Error(response.status===409?'Tài khoản đã đủ 3 bạn. Xóa bớt một bạn nhé.':'Chưa chuyển được hành trình. Bản trên máy vẫn được giữ.');
+    const {profile}=await response.json();if(generation!==this.profileGeneration||parentId!==this.roster.parentId)return;this.roster.put(profile);this.selectProfile(profile.childId);
+  }
+  async deleteProfile(childId:string){
+    if(!this.roster||!this.roster.list().some(p=>p.childId===childId))throw new Error('Không tìm thấy bạn chơi.');const parentId=this.roster.parentId,generation=this.profileGeneration;
+    if(parentId!==GUEST_PARENT_ID){const response=await fetch('/api/child-profiles',{method:'DELETE',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({childId})});if(!response.ok)throw new Error('Chưa xóa được. Cần kết nối tài khoản để xóa tiến trình.');}
+    if(generation!==this.profileGeneration||parentId!==this.roster.parentId)return;
+    this.roster.remove(childId);this.profileGeneration++;try{const backup=JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE+'_backup')||'null');if(backup?.childId===childId)localStorage.removeItem(STORAGE_KEY_PROFILE+'_backup');}catch{}this.history=this.history.filter(e=>e.childId!==childId);this.pendingAttempts=this.pendingAttempts.filter(e=>e.childId!==childId);this.completions=this.completions.filter(e=>e.childId!==childId);this.cosmetics=this.cosmetics.filter(e=>e.childId!==childId);
+    await this.events.removeChild(childId);this.savePendingAttempts();this.saveCompletions();this.saveCosmetics();localStorage.setItem('math_kids_history',JSON.stringify(this.history));localStorage.removeItem('math_kids_path_focus_'+childId);for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key?.startsWith('math_kids_practice_'+childId+'_'))localStorage.removeItem(key);}if(this.activeProfile.childId===childId){this.activeProfile={...this.getDefaultProfile(),parentId,childId:'pending'};localStorage.removeItem(STORAGE_KEY_PROFILE);}
+  }
   adoptProfile(profile:ChildProfile){
-    const previous=this.activeProfile;
-    if(previous.parentId==='usr_parent_demo'&&previous.childId!==profile.childId){
-      const rebase=(event:LearningAttemptEvent)=>event.childId===previous.childId?{...event,childId:profile.childId}:event;
-      this.history=this.history.map(rebase);this.pendingAttempts=this.pendingAttempts.map(rebase);this.history.forEach(event=>void this.events.put(event,this.pendingAttempts.some(e=>e.eventId===event.eventId)));
-      this.completions=this.completions.map(c=>c.childId===previous.childId?{...c,childId:profile.childId}:c);
-      this.cosmetics=this.cosmetics.map(c=>c.childId===previous.childId?{...c,childId:profile.childId}:c);this.saveCosmetics();this.savePendingAttempts();this.saveCompletions();try{localStorage.setItem('math_kids_history',JSON.stringify(this.history));}catch{}
-    }
-    this.saveLocalProfile(profile);this.syncStatus='local';void this.flushPendingAttempts();this.cloudHistoryReady=this.loadCloudHistory();
+    if(this.roster){if(this.roster.parentId!==profile.parentId)this.roster.scope(profile.parentId);if(!this.roster.put(profile))return;this.roster.select(profile.childId);}
+    this.profileGeneration++;this.saveLocalProfile(profile);this.syncStatus='local';void this.flushPendingAttempts();this.cloudHistoryReady=this.loadCloudHistory();
   }
 
   setChosenAvatar(avatarId: string, nickname?: string): ChildProfile {
     if (!isSelectableAvatar(avatarId)) throw new Error('Avatar is not selectable in Phase 1');
+    // Legacy caller: only metadata of the active slot, never create another slot.
     this.activeProfile.chosenAvatarId = avatarId;
     if (nickname) {
       this.activeProfile.nickname = nickname;
@@ -165,9 +207,9 @@ export class GameApiService {
   }
   resumeAuthenticatedParent(parentId:string){if(parentId!==this.activeProfile.parentId||parentId==='usr_parent_demo')return false;this.syncStatus='local';void this.flushPendingAttempts();return true;}
   async saveFamilyProfile(updates:Pick<Partial<ChildProfile>,'nickname'|'isFastTrackEnabled'>){
-    if(this.activeProfile.parentId==='usr_parent_demo')return false;const childId=this.activeProfile.childId;
+    if(this.activeProfile.parentId==='usr_parent_demo')return false;const childId=this.activeProfile.childId,generation=this.profileGeneration;
     try{const response=await fetch('/api/child-profile',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({...this.activeProfile,...updates})});
-      if(!response.ok){this.syncStatus=response.status===401?'expired':'error';return false;}const body=await response.json();if(body.profile?.childId!==childId||this.activeProfile.childId!==childId)return false;
+      if(!response.ok){this.syncStatus=response.status===401?'expired':'error';return false;}const body=await response.json();if(generation!==this.profileGeneration||body.profile?.childId!==childId||this.activeProfile.childId!==childId)return false;
       this.saveLocalProfile({...this.activeProfile,nickname:body.profile.nickname,isFastTrackEnabled:body.profile.isFastTrackEnabled});return true;
     }catch{this.syncStatus='offline';return false;}
   }
@@ -177,6 +219,7 @@ export class GameApiService {
       throw new Error('Invalid completion reward');
     }
     const last=[...this.getHistory()].reverse().find(event=>event.levelId===levelId&&event.isCorrect);
+    if(last?.practice)return this.activeProfile;
     if(last&&!this.completions.some(c=>c.levelId===levelId&&c.runId===(last.runId||last.eventId)&&c.childId===this.activeProfile.childId)){
       this.completions.push({levelId,runId:last.runId||last.eventId,childId:this.activeProfile.childId,...(questId?{questId}:{})});this.saveCompletions();void this.flushPendingAttempts();
     }
@@ -211,10 +254,12 @@ export class GameApiService {
 
   async flushPendingAttempts(): Promise<SessionSummaryReport | null> {
     if(this.flushing)return this.flushing;
-    this.flushing=this.flush();try{return await this.flushing;}finally{this.flushing=undefined;if(this.syncStatus==='synced'&&(this.getPendingCount()>0||this.completions.some(c=>c.childId===this.activeProfile.childId)||this.cosmetics.some(c=>c.childId===this.activeProfile.childId)))void this.flushPendingAttempts();}
+    const generation=this.profileGeneration;this.flushing=this.flush();try{return await this.flushing;}finally{this.flushing=undefined;if((generation!==this.profileGeneration||this.syncStatus==='synced')&&this.activeProfile.parentId!==GUEST_PARENT_ID&&(this.getPendingCount()>0||this.completions.some(c=>c.childId===this.activeProfile.childId)||this.cosmetics.some(c=>c.childId===this.activeProfile.childId)))void this.flushPendingAttempts();}
   }
   private saveCompletions(){try{localStorage.setItem('math_kids_completions',JSON.stringify(this.completions));}catch{}}
   private async flush():Promise<SessionSummaryReport|null>{
+    const childId=this.activeProfile.childId,parentId=this.activeProfile.parentId,generation=this.profileGeneration;
+    const current=()=>this.activeProfile.childId===childId&&this.activeProfile.parentId===parentId&&this.profileGeneration===generation;
     if(!this.isOnline){this.syncStatus='offline';return null;}
     if(this.activeProfile.parentId==='usr_parent_demo'){this.syncStatus='local';return null;}
     const attemptsToSync = this.pendingAttempts.filter(event=>event.childId===this.activeProfile.childId).slice(0,400);
@@ -226,30 +271,32 @@ export class GameApiService {
         method: 'POST',
         credentials:'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ attempts: attemptsToSync })
+        body: JSON.stringify({ childId,attempts: attemptsToSync })
       });
 
       if (res.ok) {
-        const data = await res.json();
+        const data = await res.json();if(!current())return null;
         // Xóa các event đã gửi thành công
         const syncedEventIds = new Set(attemptsToSync.map(a => a.eventId));
         this.pendingAttempts = this.pendingAttempts.filter(a => !syncedEventIds.has(a.eventId));
-        syncedEventIds.forEach(id=>this.acknowledgedIds.add(id));await this.events.acknowledge([...syncedEventIds]);
+        syncedEventIds.forEach(id=>this.acknowledgedIds.add(id));await this.events.acknowledge([...syncedEventIds]);if(!current())return null;
         this.savePendingAttempts();
         let cloudProfile:ChildProfile|undefined;
         for(const completion of this.getPendingCount()?[]:[...this.completions].filter(c=>c.childId===this.activeProfile.childId)){
-          const reward=await fetch('/api/learning/complete-level',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(completion)});
-          if(reward.ok){const body=await reward.json();cloudProfile=body.profile;this.completions=this.completions.filter(c=>c!==completion);this.saveCompletions();}
+          const reward=await fetch('/api/learning/complete-level',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(completion)});if(!current())return null;
+          if(reward.ok){const body=await reward.json();if(!current())return null;cloudProfile=body.profile;this.completions=this.completions.filter(c=>c!==completion);this.saveCompletions();}
           else if(reward.status===401){this.syncStatus='expired';return null;}
           else {this.syncStatus='error';return null;}
         }
-        for(const intent of this.getPendingCount()?[]:[...this.cosmetics].filter(c=>c.childId===this.activeProfile.childId)){const response=await fetch('/api/child-profile/cosmetics',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(intent)});if(!response.ok){if(response.status===409){const body=await response.json();if(body.profile)this.reconcileCloudProfile(body.profile);this.cosmetics=this.cosmetics.filter(c=>c!==intent&&!(c.itemId===intent.itemId&&c.childId===intent.childId));this.saveCosmetics();}this.syncStatus=response.status===401?'expired':'error';return null;}const body=await response.json();cloudProfile=body.profile;this.cosmetics=this.cosmetics.filter(c=>c!==intent);this.saveCosmetics();}
+        for(const intent of this.getPendingCount()?[]:[...this.cosmetics].filter(c=>c.childId===this.activeProfile.childId)){const response=await fetch('/api/child-profile/cosmetics',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(intent)});if(!current())return null;if(!response.ok){if(response.status===409){const body=await response.json();if(!current())return null;if(body.profile)this.reconcileCloudProfile(body.profile);this.cosmetics=this.cosmetics.filter(c=>c!==intent&&!(c.itemId===intent.itemId&&c.childId===intent.childId));this.saveCosmetics();}this.syncStatus=response.status===401?'expired':'error';return null;}const body=await response.json();if(!current())return null;cloudProfile=body.profile;this.cosmetics=this.cosmetics.filter(c=>c!==intent);this.saveCosmetics();}
         if(cloudProfile&&!this.getPendingCount()&&!this.completions.some(c=>c.childId===this.activeProfile.childId)&&!this.cosmetics.some(c=>c.childId===this.activeProfile.childId))this.reconcileCloudProfile(cloudProfile);
         this.syncStatus='synced';
         return data.summaryReport || null;
       }
+      if(!current())return null;
       this.syncStatus=res.status===401?'expired':'error';
     } catch {
+      if(!current())return null;
       this.syncStatus='offline';
       // Backend tạm thời không truy cập được -> giữ nguyên trong queue để thử lại sau
     }
@@ -257,9 +304,10 @@ export class GameApiService {
     return null;
   }
 
-  private async loadCloudHistory(){const childId=this.activeProfile.childId;if(this.activeProfile.parentId==='usr_parent_demo')return;try{const response=await fetch('/api/learning/history',{credentials:'include'});if(response.ok){const body=await response.json();if(this.activeProfile.childId===childId&&Array.isArray(body.events)){const events=body.events.filter((e:LearningAttemptEvent)=>e.childId===childId);this.history=[...new Map([...events,...this.history].map(e=>[e.eventId,e])).values()];events.forEach((e:LearningAttemptEvent)=>void this.events.put(e,false));try{localStorage.setItem('math_kids_history',JSON.stringify(this.history));}catch{}}}}catch{}}
+  private async loadCloudHistory(){const childId=this.activeProfile.childId;const generation=this.profileGeneration;if(this.activeProfile.parentId==='usr_parent_demo')return;try{const response=await fetch('/api/learning/history?childId='+encodeURIComponent(childId),{credentials:'include'});if(response.ok){const body=await response.json();if(this.profileGeneration===generation&&this.activeProfile.childId===childId&&Array.isArray(body.events)){const events=body.events.filter((e:LearningAttemptEvent)=>e.childId===childId);this.history=[...new Map([...events,...this.history].map(e=>[e.eventId,e])).values()];events.forEach((e:LearningAttemptEvent)=>void this.events.put(e,false));try{localStorage.setItem('math_kids_history',JSON.stringify(this.history));}catch{}}}}catch{}}
   private reconcileCloudProfile(profile:ChildProfile){if(profile.childId!==this.activeProfile.childId)return;this.saveLocalProfile({...this.activeProfile,totalStars:profile.totalStars,totalAcorns:profile.totalAcorns,completedLevels:profile.completedLevels,completedQuestIds:profile.completedQuestIds,inventory:profile.inventory,equippedItems:profile.equippedItems});}
   private async syncProfileWithBackend(profile: ChildProfile) {
+    if(profile.parentId===GUEST_PARENT_ID)return;
     const originalUpdatedAt=profile.updatedAt;
     try {
       const response=await fetch(`${API_BASE_URL}/api/child-profile`, {
@@ -270,7 +318,7 @@ export class GameApiService {
       });
       if(response.ok){const body=await response.json();if(body.profile&&this.activeProfile.childId===profile.childId&&this.activeProfile.updatedAt===originalUpdatedAt){
         if(profile.parentId==='usr_parent_demo')this.adoptProfile(body.profile);
-      }}else if(response.status===401&&profile.parentId!=='usr_parent_demo')this.syncStatus='expired';
+      }}else if(response.status===401&&profile.parentId!=='usr_parent_demo'&&this.activeProfile.childId===profile.childId)this.syncStatus='expired';
     } catch {
       // Offline fallback
     }

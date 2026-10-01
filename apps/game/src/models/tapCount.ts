@@ -16,6 +16,7 @@ export class TapCountRound {
   }
 }
 export interface LevelResult {
+  practice?: import('../../../../packages/shared-types/src/practice').PracticeDescriptor;
   runId: string;
   levelId: string;
   screenId: string;

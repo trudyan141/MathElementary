@@ -53,8 +53,10 @@ export class CharacterSelectScene extends Phaser.Scene {
     bgSprite: Phaser.GameObjects.Image;
     heroSprite?: Phaser.GameObjects.Image;
     data: HeroOption;
+    badge?:Phaser.GameObjects.Image;
   }> = new Map();
 
+  private creating=false;private rosterBusy=false;private rosterMessage='';
   private page=0;private reduced=false;private starting=false;private poseGeneration=0;private greetingId='';private heroBlink?:Phaser.Time.TimerEvent;
   private readonly heroes:HeroOption[]=[
    {id:'chibi_bo_superman',name:'Bé Bo',title:'Dũng Cảm',texture:'chibi_bo_superman',locked:false,scale:.72,tagline:'Bé Bo Siêu Nhân dũng cảm!',voiceIntro:'Bé Bo Siêu Nhân!'},
@@ -70,9 +72,9 @@ export class CharacterSelectScene extends Phaser.Scene {
     super({ key: 'CharacterSelectScene' });
   }
 
-  init():void {}
+  init(data:{newProfile?:boolean}={}):void {this.creating=data.newProfile===true;this.rosterBusy=false;this.rosterMessage='';}
   preload(): void {
-    loadShared(this,['chibi_star_sparkle','cta_play_plate',...SELECTABLE_AVATAR_IDS.flatMap(id=>[id+'_blink',id+'_greet'])]);
+    loadShared(this,['icon_star','chibi_star_sparkle','cta_play_plate',...SELECTABLE_AVATAR_IDS.flatMap(id=>[id+'_blink',id+'_greet'])]);
     // 1. Tải nền đồi xanh hoa dại Màn 01
     if (!this.textures.exists('01_meadow_hill')) {
       this.load.image('01_meadow_hill', 'assets/phase1/backgrounds/01/meadow-hill.png');
@@ -139,6 +141,10 @@ export class CharacterSelectScene extends Phaser.Scene {
     // 2. Nút Quay Lại (Góc trên bên trái)
     this.createBackButton();
 
+    if(gameApi.rosterError){this.add.text(width/2,400,gameApi.rosterError,{fontFamily:'Nunito',fontSize:'32px',color:'#5C3D2E',wordWrap:{width:900},align:'center'}).setOrigin(.5);return;}
+    if(!this.creating&&(gameApi.getSavedProfiles().length||gameApi.getImportCandidates().length)){this.drawRoster();this.scale.on('resize',this.restartRoster,this);this.events.once('shutdown',()=>{this.poseGeneration++;this.scale.off('resize',this.restartRoster,this);});return;}
+    this.creating=true;
+    gameButton(this,width-230,110,'Bạn đã lưu',()=>this.scene.restart({newProfile:false}),this.reduced,280);
     // 3. Bảng Gỗ Tiêu Đề Treo Dây Leo
     this.createTopSign();
 
@@ -197,8 +203,10 @@ export class CharacterSelectScene extends Phaser.Scene {
       this.tweens.add({ targets: this.backButtonContainer, scale: 1.0, duration: 150, ease: 'Sine.easeOut' });
     });
     this.backButtonContainer.on('pointerdown', () => {
+      if(this.starting||this.rosterBusy)return;
       soundService.playPop();
-      this.scene.start('HomeLandingScene');
+      if(this.creating&&(gameApi.getSavedProfiles().length||gameApi.getImportCandidates().length))this.scene.restart({newProfile:false});
+      else this.scene.start('HomeLandingScene');
     });
   }
 
@@ -278,21 +286,21 @@ export class CharacterSelectScene extends Phaser.Scene {
 
       if (!hero.locked && hero.texture) {
         // Vẽ nhân vật Chibi đứng giữa thẻ
-        heroSprite = framedArt(this,0,110,hero.id+'_blink','open',248).setOrigin(.5,1);
+        heroSprite = framedArt(this,0,62,hero.id+'_blink','open',202).setOrigin(.5,1);
         cardCont.add(heroSprite);
 
         // Bảng tên nhân vật 2 dòng ở chân thẻ (Không bao giờ tràn ra ngoài)
         const plateWidth = cardWidth - 24; // 176px
-        const plateHeight = 44;
+        const plateHeight = 54;
         const plateY = cardHeight / 2 - 52;
 
         const namePlate=this.add.image(0,plateY+plateHeight/2,'name_suggestion_pill').setDisplaySize(plateWidth,plateHeight);
         cardCont.add(namePlate);
 
         // Dòng 1: Tên bé
-        const nameLabel = this.add.text(0, plateY + 13, hero.name, {
+        const nameLabel = this.add.text(0, plateY + 15, hero.name, {
           fontFamily: 'Nunito, sans-serif',
-          fontSize: '17px',
+          fontSize: '20px',
           fontStyle: '900',
           color: '#5C3D2E',
           align: 'center'
@@ -300,9 +308,9 @@ export class CharacterSelectScene extends Phaser.Scene {
         cardCont.add(nameLabel);
 
         // Dòng 2: Danh hiệu / Tính cách
-        const titleLabel = this.add.text(0, plateY + 31, hero.title, {
+        const titleLabel = this.add.text(0, plateY + 38, hero.title, {
           fontFamily: 'Nunito, sans-serif',
-          fontSize: '12px',
+          fontSize: '16px',
           fontStyle: '800',
           color: '#5C3D2E',
           align: 'center'
@@ -321,7 +329,7 @@ export class CharacterSelectScene extends Phaser.Scene {
       } else {
         // Bảng nhãn 'SẮP RA MẮT' cho nhân vật khóa (Đồng bộ kích thước với thẻ active, căn giữa hoàn hảo)
         const plateWidth = cardWidth - 24;
-        const plateHeight = 44;
+        const plateHeight = 54;
         const plateY = cardHeight / 2 - 52;
 
         const namePlate=this.add.image(0,plateY+plateHeight/2,'name_suggestion_pill').setDisplaySize(plateWidth,plateHeight);
@@ -334,7 +342,7 @@ export class CharacterSelectScene extends Phaser.Scene {
           color: '#5C3D2E',
           align: 'center'
         }).setOrigin(0.5);
-        lockLabel.setY(plateY+32);cardCont.add(this.add.text(0,plateY+9,hero.name,{fontFamily:'Nunito',fontSize:'14px',color:'#5C3D2E'}).setOrigin(.5));
+        lockLabel.setY(plateY+38);cardCont.add(this.add.text(0,plateY+15,hero.name,{fontFamily:'Nunito',fontSize:'14px',color:'#5C3D2E'}).setOrigin(.5));
         cardCont.add(lockLabel);
       }
 
@@ -366,11 +374,13 @@ export class CharacterSelectScene extends Phaser.Scene {
       let pressed:{id:number;x:number;y:number}|undefined;bgSprite.on('pointerdown',(p:Phaser.Input.Pointer)=>pressed={id:p.id,x:p.x,y:p.y});
       bgSprite.on('pointerout',()=>pressed=undefined);bgSprite.on('pointerup',(p:Phaser.Input.Pointer)=>{if(pressed?.id===p.id&&Math.hypot(p.x-pressed.x,p.y-pressed.y)*this.scale.displaySize.width/this.scale.width<8)this.handleSelectCard(hero.id);pressed=undefined;});
 
+      const badge=this.add.image(72,-108,'icon_star').setDisplaySize(34,34).setVisible(isSelected&&!hero.locked);cardCont.add(badge);
       this.cardsContainer.add(cardCont);
       this.cardGameObjects.set(hero.id, {
         container: cardCont,
         bgSprite,
         heroSprite,
+        badge,
         data: hero
       });
     });
@@ -447,6 +457,7 @@ export class CharacterSelectScene extends Phaser.Scene {
   private refreshCardsVisual(): void {
     this.cardGameObjects.forEach((cardObj, id) => {
       if (cardObj.data.locked) return;
+      cardObj.badge?.setVisible(id===this.selectedHeroId);
 
       const isSelected = id === this.selectedHeroId;
       if(this.reduced){cardObj.bgSprite.setTexture(isSelected?'avatar_card_selected':'avatar_card_default');cardObj.container.setY(isSelected?-12:0).setScale(1);return;}
@@ -667,13 +678,14 @@ export class CharacterSelectScene extends Phaser.Scene {
   /**
    * Lưu hồ sơ và bắt đầu hành trình
    */
-  private handleStartAdventure(): void {
-    if(this.starting||!isSelectableAvatar(this.selectedHeroId))return;this.starting=true;this.heroBlink?.remove();
+  private async handleStartAdventure(): Promise<void> {
+    if(this.starting||!isSelectableAvatar(this.selectedHeroId))return;this.starting=true;
     soundService.playFanfare();
 
     // 1. Lưu hồ sơ bé vào LocalStorage và đồng bộ API (Quy tắc 6 Character Continuity)
     const finalNickname = this.currentNickname.trim() || 'Bé Yêu';
-    gameApi.setChosenAvatar(this.selectedHeroId, finalNickname);
+    try{await gameApi.createProfile(this.selectedHeroId, finalNickname);}catch(error){this.starting=false;this.hintText.setText(error instanceof Error?error.message:'Chưa lưu được bạn chơi.');return;}
+    if(!this.sys.isActive())return;this.heroBlink?.remove();
 
     // 2. Giọng đọc Nene chúc mừng
     soundService.speakPrompt(`Tuyệt vời! Chúng mình cùng ${finalNickname} lên đường nào!`);
@@ -740,7 +752,41 @@ export class CharacterSelectScene extends Phaser.Scene {
     if (this.ctaButtonContainer) this.ctaButtonContainer.setX(width / 2);
   }
 
-  private poseHero(id:string,action:'blink'|'greet',frame:string){const card=this.cardGameObjects.get(id);if(!card?.heroSprite||!card.container.active)return;this.tweens.killTweensOf(card.heroSprite);card.heroSprite.destroy();card.heroSprite=framedArt(this,0,110,id+'_'+action,frame,248).setOrigin(.5,1);card.container.add(card.heroSprite);if(!this.reduced&&action==='blink'&&frame==='open')this.tweens.add({targets:card.heroSprite,scaleY:card.heroSprite.scaleY*1.025,duration:1800,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});}
+  private restartRoster(){if(!this.rosterBusy)this.scene.restart({newProfile:false});}
+  private drawRoster(){
+    const {width}=this.scale,cx=width/2,profiles=gameApi.getSavedProfiles();
+    this.add.text(cx,190,'CÙNG BẠN CHƠI TIẾP',{fontFamily:'Nunito',fontSize:'44px',fontStyle:'bold',color:'#5C3D2E'}).setOrigin(.5);
+    profiles.forEach((p,index)=>{const x=cx+(index-(profiles.length-1)/2)*420;
+      this.add.image(x,500,'avatar_card_default').setDisplaySize(370,510);
+      framedArt(this,x,535,p.chosenAvatarId+'_blink','open',245).setOrigin(.5,1);
+      this.add.text(x,575,p.nickname,{fontFamily:'Nunito',fontSize:'32px',fontStyle:'bold',color:'#5C3D2E',align:'center',wordWrap:{width:280}}).setOrigin(.5);
+      this.add.text(x,670,`${p.completedLevels.length}/10 trạm · ${p.totalStars} sao
+${p.totalAcorns} hạt sồi`,{fontFamily:'Nunito',fontSize:'25px',color:'#5C3D2E',align:'center'}).setOrigin(.5);
+      gameButton(this,x,825,'Chơi tiếp',()=>{if(this.rosterBusy)return;gameApi.selectProfile(p.childId);this.scene.start('WorldMapScene',{view:'region-level-path'});},this.reduced,320);
+      gameButton(this,x,950,'Xóa bạn này',()=>this.confirmDelete(p.childId,p.nickname),this.reduced,280);
+    });
+    const guests=gameApi.getImportCandidates();if(guests.length)gameButton(this,290,110,'Bạn trên máy',()=>this.chooseImport(),this.reduced,320);
+    this.add.text(cx,1030,this.rosterMessage||(profiles.length>=3?'Đã đủ 3 bạn. Xóa một bạn để thêm nhé.':'Mỗi bạn có một hành trình riêng.'),{fontFamily:'Nunito',fontSize:'25px',color:'#5C3D2E',align:'center'}).setOrigin(.5);
+    gameButton(this,width-230,110,'Thêm bạn chơi',()=>{if(this.rosterBusy)return;if(profiles.length>=3){this.rosterMessage='Đã đủ 3 bạn. Xóa một bạn để thêm nhé.';this.scene.restart();return;}this.scene.restart({newProfile:true});},this.reduced,320).setAlpha(profiles.length>=3?.5:1);
+  }
+  private chooseImport(){
+    if(this.rosterBusy)return;this.rosterBusy=true;const generation=this.poseGeneration;const {width,height}=this.scale;
+    const shade=this.add.rectangle(width/2,height/2,width,height,0x2b1810,.65).setInteractive().setDepth(90),group=this.add.container(width/2,height/2).setDepth(100);
+    group.add(this.add.image(0,0,'wooden_sign').setDisplaySize(1180,900).setInteractive());
+    group.add(this.add.text(0,-230,'Đưa hành trình lên tài khoản?\nSao, sồi được tính lại từ lịch sử câu trả lời.\nTủ đồ và bản trên máy vẫn được giữ riêng.',{fontFamily:'Nunito',fontSize:'29px',color:'#5C3D2E',wordWrap:{width:880},align:'center'}).setOrigin(.5));
+    const message=this.add.text(0,330,'',{fontFamily:'Nunito',fontSize:'26px',color:'#5C3D2E',wordWrap:{width:800},align:'center'}).setOrigin(.5);group.add(message);
+    gameApi.getImportCandidates().forEach((p,i)=>group.add(gameButton(this,0,-70+i*110,'Chuyển '+p.nickname,()=>{if(group.getData('busy'))return;group.setData('busy',true);void gameApi.importGuest(p.childId).then(()=>{if(generation===this.poseGeneration&&this.sys.isActive())this.scene.restart();}).catch(error=>{if(generation!==this.poseGeneration||!this.sys.isActive())return;group.setData('busy',false);message.setText(error instanceof Error?error.message:'Chưa chuyển được.');});},true,640)));
+    group.add(gameButton(this,0,420,'Giữ trên máy',()=>{this.rosterBusy=false;group.destroy(true);shade.destroy();},true,400));
+  }
+  private confirmDelete(childId:string,nickname:string){
+    if(this.rosterBusy)return;this.rosterBusy=true;const generation=this.poseGeneration;const {width,height}=this.scale;
+    const shade=this.add.rectangle(width/2,height/2,width,height,0x2b1810,.65).setInteractive().setDepth(90),group=this.add.container(width/2,height/2).setDepth(100);
+    const panel=this.add.image(0,0,'wooden_sign').setDisplaySize(1050,650).setInteractive();group.add(panel);
+    group.add(this.add.text(0,-70,`Xóa ${nickname}?
+Xóa cả tiến trình của bạn này.`,{fontFamily:'Nunito',fontSize:'34px',color:'#5C3D2E',align:'center',wordWrap:{width:800}}).setOrigin(.5));
+    const cancel=gameButton(this,-240,145,'Giữ lại',()=>{this.rosterBusy=false;group.destroy(true);shade.destroy();},true,320),remove=gameButton(this,240,145,'Xóa tiến trình',()=>{if(remove.getData('busy'))return;remove.setData('busy',true);void gameApi.deleteProfile(childId).then(()=>{if(generation===this.poseGeneration&&this.sys.isActive())this.scene.restart();}).catch(error=>{if(generation!==this.poseGeneration||!this.sys.isActive())return;this.rosterBusy=false;group.destroy(true);shade.destroy();this.add.text(width/2,1000,error instanceof Error?error.message:'Chưa xóa được.',{fontFamily:'Nunito',fontSize:'26px',color:'#5C3D2E'}).setOrigin(.5);});},true,320);group.add([cancel,remove]);
+  }
+  private poseHero(id:string,action:'blink'|'greet',frame:string){const card=this.cardGameObjects.get(id);if(!card?.heroSprite||!card.container.active)return;this.tweens.killTweensOf(card.heroSprite);card.heroSprite.destroy();card.heroSprite=framedArt(this,0,62,id+'_'+action,frame,202).setOrigin(.5,1);card.container.addAt(card.heroSprite,1);if(!this.reduced&&action==='blink'&&frame==='open')this.tweens.add({targets:card.heroSprite,scaleY:card.heroSprite.scaleY*1.025,duration:1800,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});}
   private changePage(delta:number){if(this.starting)return;this.page=(this.page+delta+2)%2;this.poseGeneration++;this.greetingId='';this.cardGameObjects.forEach(card=>{if(card.heroSprite)this.tweens.killTweensOf(card.heroSprite);this.tweens.killTweensOf(card.container);});this.cardsContainer.destroy(true);this.cardGameObjects.clear();this.createCharacterCards();}
   shutdown(): void {
     this.heroBlink?.remove();this.poseGeneration++;soundService.stopVoice();

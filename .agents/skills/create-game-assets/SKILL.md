@@ -42,3 +42,7 @@ Every asset prompt must have 5 structured components:
 - Remove unwanted background fringes (Alpha thresholding).
 - Check resolution against power-of-two texture dimensions or atlas spritesheets.
 - Ensure sprite pivot point (anchor) matches character feet or center of gravity.
+
+## Randomized practice asset coverage — Phase 1/3
+
+Before coding a template or replay variant, audit the union of all possible shape/prop/actor states from generator constraints, not just the campaign seed or mockup. Every drawable variant needs an existing canonical manifest entry, file, content frame and preload key. Generate the missing current-screen family siblings before coding. For finite variant families (e.g. four puzzle shapes), verify all pairs/states and cold-cache preload against real files; a test stub that always returns `textures.exists=true` cannot validate asset coverage. Filled-state redraw/resize must use the same assets and cavity-fitting token sizes.

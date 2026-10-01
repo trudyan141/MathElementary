@@ -1,3 +1,4 @@
+import {newPractice} from '../services/practiceSession';
 import { prefersReducedMotion } from '../services/preferences';
 import Phaser from 'phaser';
 import manifest from '../../public/assets/shared/asset-manifest.json';
@@ -22,9 +23,9 @@ export class VictoryScene extends Phaser.Scene {
     this.result = data.result || this.registry.get('last-level-result');
     this.leaving = false; this.sequenceFinished = false; this.stars = []; this.actors = [];
     this.reduced = prefersReducedMotion();
-    if (!this.result || this.result.chosenAvatarId !== gameApi.getChosenAvatarId() || !HERO_IDS.includes(this.result.chosenAvatarId as typeof HERO_IDS[number]) ||
+    if (!this.result || this.result.childId !== gameApi.getProfile().childId || this.result.chosenAvatarId !== gameApi.getChosenAvatarId() || !HERO_IDS.includes(this.result.chosenAvatarId as typeof HERO_IDS[number]) ||
       !Number.isInteger(this.result.stars) || this.result.stars < 0 || this.result.stars > 3 || !Number.isInteger(this.result.acorns) || this.result.acorns < 0 ||
-      !blueprintForLevel(this.result.levelId)) this.result = undefined;
+      !blueprintForLevel(this.result.levelId,this.result.practice)) this.result = undefined;
   }
   preload() {
     loadShared(this, ['loading_forest_clearing', 'wooden_sign', 'icon_star', 'icon_acorn', 'number_glyphs',
@@ -55,6 +56,7 @@ export class VictoryScene extends Phaser.Scene {
     const close = this.add.container(safeX, 110);
     close.add(this.add.image(0, 0, 'close_button').setDisplaySize(76, 76));
     close.setSize(100, 100).setInteractive({ useHandCursor: true }).on('pointerup', () => this.continueToMap());
+    if (this.result!.practice) this.add.text(width/2,height*.38,'Bài luyện đã hoàn thành!\nTiến trình và quà của hành trình được giữ nguyên.',{fontFamily:'Nunito',fontSize:'30px',color:'#5C3D2E',align:'center'}).setOrigin(.5);
     this.stars = Array.from({ length: this.result!.stars }, (_, index) => art(this, width / 2 + (index - (this.result!.stars - 1) / 2) * 160, height * .36, 'icon_star', index === 1 ? 145 : 115).setVisible(false));
     const texture = this.textures.get('reward_chest_opening');
     Object.entries(CHEST.frames).forEach(([key, frame]) => { if (!texture.has(key)) texture.add(key, 0, frame.x, frame.y, frame.width, frame.height); });
@@ -123,9 +125,16 @@ export class VictoryScene extends Phaser.Scene {
     this.scene.start('WorldMapScene', { view: 'region-level-path' });
   }
   private replay() {
-    if (this.leaving || !this.result) return;
+    if (this.leaving || !this.result || !this.sequenceFinished) return;
     const target = 'Gameplay' + this.result.screenId + 'Scene';
-    if (this.scene.manager.keys[target]) { this.leaving = true; this.scene.start(target, { levelId: this.result.levelId }); }
+    if (this.scene.manager.keys[target]) {
+      try {
+        const practice=newPractice(this.result.levelId);
+        this.leaving = true; this.scene.start(target, { practice, levelId: this.result.levelId });
+      } catch {
+        this.add.text(this.scale.width/2,this.scale.height-210,'Chưa lưu được bài luyện. Cha mẹ kiểm tra bộ nhớ nhé.',{fontFamily:'Nunito',fontSize:'24px',color:'#5C3D2E'}).setOrigin(.5);
+      }
+    }
   }
   private onResize() {
     const finished = this.sequenceFinished;
