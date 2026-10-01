@@ -14,5 +14,11 @@ export async function POST(request: NextRequest) {
     const audio = await synthesizeVoice(normalizeVoiceText(body.text), { revision: 'preview', policy }, request.signal, body.provider);
     return new NextResponse(audio.data, { headers: { 'Content-Type': audio.mime, 'Cache-Control': 'private, no-store',
       'X-Voice-Provider': audio.provider, 'X-Voice-Id': audio.voiceId } });
-  } catch { return NextResponse.json({ error: 'Preview unavailable. Check worker and selected voice.' }, { status: 503 }); }
+  } catch (error) {
+    console.error('[Preview Voice Error]:', error);
+    return NextResponse.json({
+      error: 'Preview unavailable. Check worker and selected voice.',
+      details: error instanceof Error ? error.message : String(error),
+    }, { status: 503 });
+  }
 }

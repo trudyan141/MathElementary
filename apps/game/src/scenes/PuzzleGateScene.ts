@@ -68,6 +68,7 @@ export class PuzzleGateScene extends Phaser.Scene {
       this.add.text(this.scale.width / 2, 400, this.error || 'Chưa tải đủ hình. Con thử lại nhé.', { fontFamily: 'Nunito', fontSize: '36px', color: '#5C3D2E' }).setOrigin(.5);
       gameButton(this, this.scale.width / 2, 570, this.error ? 'Về bản đồ' : 'Thử lại', () => this.error ? this.back() : this.scene.restart({ practice:this.practice, levelId: this.level.levelId, retryQuestionIds: this.round.activeSlots }), true); return;
     }
+    soundService.prepareVoice(this.level.questionPromptVi);
     this.draw(); this.events.once('shutdown',observeGamePreferences(key=>{if(key==='showLevelRequirements')this.requirements?.setVisible(gamePreference(key));if(key==='autoHints'){if(!gamePreference('autoHints')&&this.visualCue){soundService.stopVoice();this.poseNeneIdle();}this.resetHint();}}));this.resetHint();
     this.input.on('pointermove', this.move, this); this.input.on('pointerup', this.release, this); this.input.on('gameout', this.cancelDrag, this);
     this.input.keyboard?.on('keydown', this.keydown, this); this.scale.on('resize', this.resize, this);

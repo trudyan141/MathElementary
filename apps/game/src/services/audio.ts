@@ -8,18 +8,22 @@
  * - Giọng đọc tiếng Việt (vi-VN) qua Web Speech API / TTS hook khi trẻ dừng 3.0s
  */
 
-import voiceManifest from '../../public/assets/shared/audio/voice-manifest.json';
+import { voiceClient, type PreparedVoice } from './voiceClient';
+import { normalizeVoiceText, type VoiceConfig } from '../../../../packages/shared-types/src/voice';
 class SoundSynthesizer {
   private ctx: AudioContext | null = null;
   private isMuted: boolean = false;
-  private voicePlayer?:HTMLAudioElement;
+  private voiceSource?:AudioBufferSourceNode;
+  private voiceGain?:GainNode;
+  private decoded = new Map<ArrayBuffer, AudioBuffer>();
+  private decodePending = new Map<ArrayBuffer, Promise<AudioBuffer>>();
   private voiceGeneration=0;
   private musicGain?:GainNode;
   private musicTimer?:ReturnType<typeof setInterval>;
   audioUnavailable=false;
   settings={music:.35,effects:.7,voice:.8,reducedMotion:false};
   constructor(){try{Object.assign(this.settings,JSON.parse(localStorage.getItem('math_kids_audio_settings')||'{}'));}catch{}}
-  setVolume(channel:'music'|'effects'|'voice',value:number){this.settings[channel]=Math.max(0,Math.min(1,value));if(channel==='voice'){if(this.voicePlayer)this.voicePlayer.volume=this.settings.voice;if(!this.settings.voice)this.stopVoice();}if(channel==='music'&&this.musicGain)this.musicGain.gain.value=this.isMuted?0:this.settings.music;this.saveSettings();}
+  setVolume(channel:'music'|'effects'|'voice',value:number){this.settings[channel]=Math.max(0,Math.min(1,value));if(channel==='voice'){if(this.voiceGain)this.voiceGain.gain.value=this.settings.voice;if(!this.settings.voice)this.stopVoice();}if(channel==='music'&&this.musicGain)this.musicGain.gain.value=this.isMuted?0:this.settings.music;this.saveSettings();}
   setReducedMotion(value:boolean){this.settings.reducedMotion=value;this.saveSettings();}
   private saveSettings(){try{localStorage.setItem('math_kids_audio_settings',JSON.stringify(this.settings));}catch{}}
 
@@ -149,31 +153,87 @@ class SoundSynthesizer {
     });
   }
 
+  /** Called synchronously from a touch/key gesture, before any network awaits. */
+  unlock() {
+    if(this.isMuted)return;
+    const ctx=this.getContext();
+    if(ctx){const source=ctx.createBufferSource();source.buffer=ctx.createBuffer(1,1,ctx.sampleRate);source.connect(ctx.destination);source.start();}
+    void voiceClient.refresh();
+  }
+  prepareVoice(textVi:string) {
+    if(this.isMuted||!this.settings.voice)return;
+    void voiceClient.refresh().then(() => voiceClient.prepare(textVi)).then(async voice=>{if(voice&&this.ctx?.state==='running')try{await this.decode(voice);}catch{}});
+  }
+  private async decode(voice:PreparedVoice): Promise<AudioBuffer> {
+    const cached = this.decoded.get(voice.data); if (cached) return cached;
+    const pending = this.decodePending.get(voice.data); if (pending) return pending;
+    if (!this.ctx) throw new Error('Audio not unlocked');
+    const task = this.ctx.decodeAudioData(voice.data.slice(0)).then(buffer => {
+      this.decoded.set(voice.data, buffer);
+      let size=0; for (const b of this.decoded.values()) size+=b.length*b.numberOfChannels*4;
+      while(this.decoded.size>8||size>12*1024*1024){const oldest=this.decoded.keys().next().value!;const b=this.decoded.get(oldest)!;size-=b.length*b.numberOfChannels*4;this.decoded.delete(oldest);}
+      return buffer;
+    }).finally(() => this.decodePending.delete(voice.data));
+    this.decodePending.set(voice.data,task);return task;
+  }
   speakPrompt(textVi: string) {
     if (this.isMuted||this.settings.voice===0) return;
-    const path=(voiceManifest as Record<string,string>)[textVi],generation=++this.voiceGeneration;
-    this.voicePlayer?.pause();window.speechSynthesis?.cancel();
-    if(path&&typeof Audio!=='undefined'){
-      const player=this.voicePlayer=new Audio(path);player.volume=this.settings.voice;
-      void player.play().then(()=>this.audioUnavailable=false).catch(()=>{if(generation===this.voiceGeneration)this.speakFallback(textVi);});return;
+    this.stopVoice();const generation=this.voiceGeneration,config=voiceClient.config;
+    // Config is pinned for this utterance; refresh affects subsequent questions only.
+    void voiceClient.refresh();
+    const cloudEnabled = config?.policy?.secondary?.enabled !== false;
+    const browserEnabled = Boolean(config?.policy?.browser?.enabled);
+
+    if (!cloudEnabled && !browserEnabled) return;
+    if (!cloudEnabled) {
+      this.speakFallback(textVi, config, generation);
+      return;
     }
-    this.speakFallback(textVi);
+
+    void voiceClient.prepare(textVi,config).then(async voice=>{
+      if(generation!==this.voiceGeneration||this.isMuted||!this.settings.voice)return;
+      if(!voice){
+        if (browserEnabled) this.speakFallback(textVi,config,generation);
+        return;
+      }
+      if(!this.ctx||this.ctx.state!=='running'){
+        if (browserEnabled) this.speakFallback(textVi,config,generation);
+        return;
+      }
+      try{const buffer=await this.decode(voice);if(generation!==this.voiceGeneration||this.isMuted||!this.settings.voice)return;
+        const source=this.voiceSource=this.ctx.createBufferSource(),gain=this.voiceGain=this.ctx.createGain();
+        source.buffer=buffer;gain.gain.value=this.settings.voice;source.connect(gain);gain.connect(this.ctx.destination);
+        source.onended=()=>{source.disconnect();gain.disconnect();if(this.voiceSource===source){this.voiceSource=undefined;this.voiceGain=undefined;}};
+        source.start();this.audioUnavailable=false;
+      }catch{if(generation===this.voiceGeneration && browserEnabled)this.speakFallback(textVi,config,generation);}
+    });
   }
-  stopVoice(){this.voiceGeneration++;this.voicePlayer?.pause();window.speechSynthesis?.cancel();}
-  private speakFallback(textVi:string){
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)){this.audioUnavailable=true;return;}
+  stopVoice(){this.voiceGeneration++;try{this.voiceSource?.stop();}catch{}this.voiceSource=undefined;window.speechSynthesis?.cancel();}
+  private speakFallback(textVi:string,config:VoiceConfig,generation:number){
+    if(generation!==this.voiceGeneration)return;
+    if(!config?.policy?.browser?.enabled)return;
+    if(typeof window==='undefined'||!('speechSynthesis' in window)){this.audioUnavailable=true;return;}
     try {
       window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(textVi);
+      const utterance = new SpeechSynthesisUtterance(normalizeVoiceText(textVi));
       utterance.lang = 'vi-VN';
-      utterance.rate = 0.9; // Tốc độ ấm áp, từ tốn cho trẻ lớp 1
-      utterance.pitch = 1.2; // Giọng hơi cao nhẹ vui tươi của linh vật Nene
-      utterance.volume=this.settings.voice;
-      utterance.onerror=()=>{this.audioUnavailable=true;};utterance.onstart=()=>{this.audioUnavailable=false;};
+      utterance.rate = config?.policy?.browser?.rate || 0.9;
+      utterance.pitch = config?.policy?.browser?.pitch || 1.1;
+      utterance.volume = this.settings.voice;
+      let voice = voiceClient.browserVoice(config);
+      if (!voice && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        const voices = window.speechSynthesis.getVoices();
+        voice = voices.find(v => /^vi(?:-|$|_)/i.test(v.lang) || /tiếng việt|vietnamese/i.test(v.name));
+      }
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang || 'vi-VN';
+      }
+      utterance.onerror=()=>{if(generation===this.voiceGeneration)this.audioUnavailable=true;};
+      utterance.onstart=()=>{if(generation===this.voiceGeneration)this.audioUnavailable=false;};
       window.speechSynthesis.speak(utterance);
-    } catch {
-      this.audioUnavailable=true;
-    }
+      this.audioUnavailable=false;
+    }catch{this.audioUnavailable=true;}
   }
 
   get muted(){return this.isMuted;}
@@ -183,6 +243,15 @@ class SoundSynthesizer {
     if(this.isMuted)this.stopVoice();
     return this.isMuted;
   }
+}
+
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  try {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = () => {
+      try { window.speechSynthesis.getVoices(); } catch {}
+    };
+  } catch {}
 }
 
 export const soundService = new SoundSynthesizer();

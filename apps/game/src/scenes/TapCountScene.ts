@@ -65,6 +65,8 @@ export class TapCountScene extends Phaser.Scene {
       gameButton(this, this.scale.width / 2, this.scale.height / 2 + 150, 'Quay lại', () => this.backToMap(), true);
       return;
     }
+    soundService.prepareVoice(this.level.questionPromptVi);
+    soundService.prepareVoice(NUMBER_WORDS[1]);
     this.renderRound();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.hint?.remove(); soundService.stopVoice(); });
     this.scale.on('resize', this.onResize, this);
@@ -130,6 +132,7 @@ export class TapCountScene extends Phaser.Scene {
     } else container.add(art(this, 39, 43, 'icon_star', 30));
     this.glyph?.destroy(); this.glyph = digit(this, this.scale.width / 2, 282, result.count, 90);
     soundService.playPop(); soundService.speakPrompt(NUMBER_WORDS[result.count]);
+    if (NUMBER_WORDS[result.count + 1]) soundService.prepareVoice(NUMBER_WORDS[result.count + 1]);
     if (!this.reduced) {
       this.tweens.add({ targets: container, scaleX: 1.08, scaleY: .94, duration: 100, yoyo: true, ease: 'Back.easeOut' });
       const star = art(this, container.x, container.y - 70, 'chibi_star_sparkle', 27);

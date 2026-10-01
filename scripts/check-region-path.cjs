@@ -31,7 +31,7 @@ function loadTS(file) {
   const req=(id)=>{
     if(id==='phaser') return Phaser;
     if(id.endsWith('/services/api')) return {gameApi:{getProfile:()=>({childId:'test-child'}),updateProfile:()=>calls.push('profile-update')}};
-    if(id.endsWith('/services/audio')) return {soundService:{playPop(){},speakPrompt(){}}};
+    if(id.endsWith('/services/audio')) return {soundService:{playPop(){},speakPrompt(){},stopVoice(){}}};
     const target=path.resolve(path.dirname(file),id);
     return id.endsWith('.json')?JSON.parse(fs.readFileSync(target,'utf8')):loadTS(target+'.ts');
   };

@@ -1,5 +1,5 @@
 import { GAME_TITLE } from '../../../../packages/shared-types/src/branding';
-import { warmOfflinePack } from '../services/offline';
+import { prefetchMapView } from '../services/mapPrefetch';
 import { loadShared,art,framedArt,gameButton,HERO_IDS } from '../ui/gameplayArt';
 import { prefersReducedMotion } from '../services/preferences';
 /**
@@ -99,6 +99,8 @@ export class WorldMapScene extends Phaser.Scene {
   private fastTrack = false;
   private reducedMotion = false;
   private viewTransitioning = false;
+  private builtViews = new Set<string>();
+  private viewEpoch = 0;
   private pathWidth = 0;
   private gesture?: { id: number; x: number; y: number; scroll: number; dragged: boolean; levelId?: string };
   private motionEpoch = 0;
@@ -178,95 +180,59 @@ export class WorldMapScene extends Phaser.Scene {
     super({ key: 'WorldMapScene' });
   }
 
-  preload(): void {
-    loadShared(this,['quest_mailbox','cta_play_plate','wardrobe_navigation','pause_gear']);const chosen=gameApi.getChosenAvatarId();if(HERO_IDS.includes(chosen as typeof HERO_IDS[number]))loadShared(this,[chosen+'_closet_turn',chosen+'_jump_land']);
+  private queueMapAssets(view: 'world-overview' | 'region-level-path'): string[] {
+    const required: string[] = ['quest_mailbox','cta_play_plate','wardrobe_navigation','pause_gear'];
+    const image = (key: string, url: string) => { required.push(key); if (!this.textures.exists(key)) this.load.image(key, url); };
+    loadShared(this,['quest_mailbox','cta_play_plate','wardrobe_navigation','pause_gear']);const chosen=gameApi.getChosenAvatarId();if(view==='region-level-path'&&HERO_IDS.includes(chosen as typeof HERO_IDS[number])){loadShared(this,[chosen+'_closet_turn',chosen+'_jump_land']);required.push(chosen+'_closet_turn',chosen+'_jump_land');}
     // 1. Tải nền biển nước pastel và con đường rừng cuộn ngang
-    if (!this.textures.exists('02_world_overview_bg')) {
-      this.load.image('02_world_overview_bg', 'assets/phase1/backgrounds/02/world-overview.png');
-    }
-    if (!this.textures.exists('02_forest_path_panoramic_bg')) {
-      this.load.image('02_forest_path_panoramic_bg', 'assets/phase1/backgrounds/02/forest-path-panoramic.png');
-    }
+    if (view === 'world-overview') image('02_world_overview_bg', 'assets/phase1/backgrounds/02/world-overview.png');
+    if (view === 'region-level-path') image('02_forest_path_panoramic_bg', 'assets/phase1/backgrounds/02/forest-path-panoramic.png');
 
     // 2. Tải 6 hòn đảo Chibi
-    if (!this.textures.exists('island_number_forest')) {
-      this.load.image('island_number_forest', 'assets/phase1/props/nature/island-number-forest.png');
-    }
-    if (!this.textures.exists('island_addition_village')) {
-      this.load.image('island_addition_village', 'assets/phase1/props/nature/island-addition-village.png');
-    }
-    if (!this.textures.exists('island_subtraction_river')) {
-      this.load.image('island_subtraction_river', 'assets/phase1/props/nature/island-subtraction-river.png');
-    }
-    if (!this.textures.exists('island_shape_city')) {
-      this.load.image('island_shape_city', 'assets/phase1/props/nature/island-shape-city.png');
-    }
-    if (!this.textures.exists('island_measurement_mountain')) {
-      this.load.image('island_measurement_mountain', 'assets/phase1/props/nature/island-measurement-mountain.png');
-    }
-    if (!this.textures.exists('island_time_castle')) {
-      this.load.image('island_time_castle', 'assets/phase1/props/nature/island-time-castle.png');
-    }
+    if (view === 'world-overview') image('island_number_forest', 'assets/phase1/props/nature/island-number-forest.png');
+    if (view === 'world-overview') image('island_addition_village_gray', 'assets/phase1/derivatives/island-addition-village-gray-v1.png');
+    if (view === 'world-overview') image('island_subtraction_river_gray', 'assets/phase1/derivatives/island-subtraction-river-gray-v1.png');
+    if (view === 'world-overview') image('island_shape_city_gray', 'assets/phase1/derivatives/island-shape-city-gray-v1.png');
+    if (view === 'world-overview') image('island_measurement_mountain_gray', 'assets/phase1/derivatives/island-measurement-mountain-gray-v1.png');
+    if (view === 'world-overview') image('island_time_castle_gray', 'assets/phase1/derivatives/island-time-castle-gray-v1.png');
 
     // 3. Tải Top Bar & UI Props Chibi
-    if (!this.textures.exists('hud_top_bar')) {
-      this.load.image('hud_top_bar', 'assets/shared/props/ui/hud-top-bar.png');
-    }
-    if (!this.textures.exists('icon_star')) {
-      this.load.image('icon_star', 'assets/shared/props/ui/icon-star.png');
-    }
-    if (!this.textures.exists('icon_acorn')) {
-      this.load.image('icon_acorn', 'assets/shared/props/ui/icon-acorn.png');
-    }
-    if (!this.textures.exists('cloud_modular')) {
-      this.load.image('cloud_modular', 'assets/shared/props/nature/cloud-modular.png');
-    }
-    if (!this.textures.exists('wooden_lock_small')) {
-      this.load.image('wooden_lock_small', 'assets/shared/props/ui/wooden-lock-small.png');
-    }
-    if (!this.textures.exists('path_step_node')) {
-      this.load.image('path_step_node', 'assets/shared/props/ui/path-step-node.png');
-    }
-    if (!this.textures.exists('boss_flag_marker')) {
-      this.load.image('boss_flag_marker', 'assets/shared/props/ui/boss-flag-marker.png');
-    }
-    if (!this.textures.exists('close_button')) {
-      this.load.image('close_button', 'assets/shared/props/ui/close-button.png');
-    }
-    if (!this.textures.exists('wooden_sign')) {
-      this.load.image('wooden_sign', 'assets/shared/props/ui/wooden-sign.png');
-    }
+    image('hud_top_bar', 'assets/shared/props/ui/hud-top-bar.png');
+    image('icon_star', 'assets/shared/props/ui/icon-star.png');
+    image('icon_acorn', 'assets/shared/props/ui/icon-acorn.png');
+    if (view === 'world-overview') image('cloud_modular', 'assets/shared/props/nature/cloud-modular.png');
+    image('wooden_lock_small', 'assets/shared/props/ui/wooden-lock-small.png');
+    if (view === 'region-level-path') image('path_step_node', 'assets/shared/props/ui/path-step-node.png');
+    if (view === 'region-level-path') image('boss_flag_marker', 'assets/shared/props/ui/boss-flag-marker.png');
+    image('close_button', 'assets/shared/props/ui/close-button.png');
+    image('wooden_sign', 'assets/shared/props/ui/wooden-sign.png');
 
     // 4. Tải Chibi VFX (Sao Chibi và Hào quang ấm)
-    if (!this.textures.exists('chibi_star_sparkle')) {
-      this.load.image('chibi_star_sparkle', 'assets/shared/fx/chibi-star-sparkle.png');
-    }
-    if (!this.textures.exists('chibi_soft_glow')) {
-      this.load.image('chibi_soft_glow', 'assets/shared/fx/chibi-soft-glow.png');
-    }
+    image('chibi_star_sparkle', 'assets/shared/fx/chibi-star-sparkle.png');
+    image('chibi_soft_glow', 'assets/shared/fx/chibi-soft-glow.png');
 
     // 5. Tải nhân vật Chibi và Sóc Nene
-    if (!this.textures.exists('chibi_bo_superman')) {
-      this.load.image('chibi_bo_superman', 'assets/shared/characters/heroes/bo/bo-idle.png');
-    }
-    if (!this.textures.exists('chibi_miu_cat')) {
-      this.load.image('chibi_miu_cat', 'assets/shared/characters/heroes/miu/miu-idle.png');
-    }
-    if (!this.textures.exists('chibi_dino')) {
-      this.load.image('chibi_dino', 'assets/shared/characters/heroes/dino/dino-idle.png');
-    }
-    if (!this.textures.exists('nene_idle')) {
-      this.load.image('nene_idle', 'assets/shared/characters/nene/nene-idle.png');
-    }
-    if (!this.textures.exists('nene_wave')) {
-      this.load.image('nene_wave', 'assets/shared/characters/nene/nene-wave.png');
-    }
+    if (chosen === 'chibi_bo_superman') image('chibi_bo_superman', 'assets/shared/characters/heroes/bo/bo-idle.png');
+    if (chosen === 'chibi_miu_cat') image('chibi_miu_cat', 'assets/shared/characters/heroes/miu/miu-idle.png');
+    if (chosen === 'chibi_dino') image('chibi_dino', 'assets/shared/characters/heroes/dino/dino-idle.png');
+    image('nene_idle', 'assets/shared/characters/nene/nene-idle.png');
+    if (view === 'world-overview') image('nene_wave', 'assets/shared/characters/nene/nene-wave.png');
+    return required;
   }
+
+  init(data: { view?: 'world-overview' | 'region-level-path' } = {}) {
+    this.currentView = data.view || 'world-overview';
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('view') === 'path' || params.get('scene') === '02_path') this.currentView = 'region-level-path';
+    this.builtViews.clear(); this.viewEpoch++;
+    this.overviewBg = this.realmTitle = this.realmSubtitle = this.forestIslandGroup = undefined as never;
+    this.pathActors = this.heroBody = this.neneBody = this.pathShadow = undefined as never;
+  }
+  preload(): void { this.queueMapAssets(this.currentView); }
 
   create(data: { view?: 'world-overview' | 'region-level-path' } = {}): void {
     this.leavingLevel = false;
     const { width } = this.scale;
-    this.currentView = data.view || 'world-overview';
     this.viewTransitioning = false;
     this.isMovingHero = false;
     this.gesture = undefined;
@@ -290,34 +256,17 @@ export class WorldMapScene extends Phaser.Scene {
     this.currentLevelId = profile.currentLevel || 'nf_001';
     this.completedLevels = profile.completedLevels || [];
 
-    // Tạo Grayscale Texture động cho 5 hòn đảo từ file full-color gốc
-    const lockedRegionKeys = [
-      'island_addition_village',
-      'island_subtraction_river',
-      'island_shape_city',
-      'island_measurement_mountain',
-      'island_time_castle'
-    ];
-    lockedRegionKeys.forEach(key => {
-      this.createGrayscaleTexture(key, `${key}_gray`);
-    });
-
-    // Kiểm tra URL param nếu test trực tiếp View B
-    if (typeof window !== 'undefined') {
-      const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get('view') === 'path' || urlParams.get('scene') === '02_path') {
-        this.currentView = 'region-level-path';
-      }
-    }
-
     // 2. Tạo Containers
     this.overviewContainer = this.add.container(0, 0).setDepth(1);
     this.pathContainer = this.add.container(0, 0).setDepth(2);
     this.hudContainer = this.add.container(0, 0).setDepth(30);
 
     // 3. Khởi tạo các View
-    this.createWorldOverviewView();
-    this.createForestPathView();
+    const required = this.queueMapAssets(this.currentView);
+    if (required.some(key => !this.textures.exists(key))) {
+      gameButton(this, width / 2, this.scale.height / 2, 'Thử lại', () => this.scene.restart({view: this.currentView}), true); return;
+    }
+    this.buildView(this.currentView);
     this.createTopHUD();
 
     // 4. Thiết lập hiển thị View ban đầu
@@ -343,6 +292,7 @@ export class WorldMapScene extends Phaser.Scene {
     // Lắng nghe co giãn cửa sổ
     this.scale.on('resize', this.handleResize, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdown, this);
+    prefetchMapView(this, this.currentView);
 
     // Giọng đọc lời chào dịu êm của Sóc Nene
     this.time.delayedCall(600, () => {
@@ -354,30 +304,36 @@ export class WorldMapScene extends Phaser.Scene {
     });
   }
 
-  /**
-   * Tạo texture xám động bằng CSS Filter trên HTML5 Canvas
-   */
-  private createGrayscaleTexture(sourceKey: string, targetKey: string): void {
-    if (this.textures.exists(targetKey)) return;
-    if (!this.textures.exists(sourceKey)) return;
-
-    const sourceImg = this.textures.get(sourceKey).getSourceImage() as HTMLImageElement | HTMLCanvasElement;
-    if (!sourceImg || !sourceImg.width || !sourceImg.height) return;
-
-    const canvas = document.createElement('canvas');
-    canvas.width = sourceImg.width;
-    canvas.height = sourceImg.height;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      ctx.filter = 'grayscale(100%) brightness(0.92) contrast(0.95)';
-      ctx.drawImage(sourceImg, 0, 0);
-      this.textures.addCanvas(targetKey, canvas);
-    }
+  private buildView(view: 'world-overview' | 'region-level-path') {
+    if (this.builtViews.has(view)) return;
+    if (view === 'world-overview') this.createWorldOverviewView(); else this.createForestPathView();
+    this.builtViews.add(view);
+  }
+  private ensureView(view: 'world-overview' | 'region-level-path', done: () => void) {
+    if (this.builtViews.has(view)) { done(); return; }
+    this.viewTransitioning = true;
+    const epoch = this.viewEpoch;
+    const required = this.queueMapAssets(view);
+    const finish = () => {
+      if (epoch !== this.viewEpoch || !this.sys.isActive()) return;
+      this.viewTransitioning = false;
+      if (required.some(key => !this.textures.exists(key))) {
+        soundService.speakPrompt('Chưa tải đủ hình. Bé chạm lại để thử nhé.'); return;
+      }
+      this.buildView(view); done();
+    };
+    if (this.load.list.size === 0) finish();
+    else { this.load.once('complete', finish); this.load.start(); }
+  }
+  private pauseView(container: Phaser.GameObjects.Container, paused: boolean) {
+    const objects: Phaser.GameObjects.GameObject[] = [];
+    const visit = (object: Phaser.GameObjects.GameObject) => {
+      objects.push(object); if (object instanceof Phaser.GameObjects.Container) object.list.forEach(visit);
+    };
+    visit(container);
+    for (const tween of this.tweens.getTweensOf(objects)) { if (paused) tween.pause(); else tween.resume(); }
   }
 
-  // ===========================================================================
-  // 🗺️ VIEW A: WORLD OVERVIEW (Bản Đồ Đại Lục 6 Hòn Đảo Chibi)
-  // ===========================================================================
   private createWorldOverviewView(): void {
     const { width, height } = this.scale;
 
@@ -955,7 +911,7 @@ export class WorldMapScene extends Phaser.Scene {
     }
   }
   private savePathFocus(): void {
-    if (!this.pathContainer) return;
+    if (!this.builtViews.has('region-level-path')) return;
     this.registry.set('number-forest-path-focus:'+gameApi.getProfile().childId, { levelId: this.currentLevelId, scrollX: this.pathContainer.x });
   }
   private cancelPathMotion(): void {
@@ -982,10 +938,14 @@ export class WorldMapScene extends Phaser.Scene {
   // ===========================================================================
   private transitionToForestPath(): void {
     if (this.viewTransitioning) return;
-    this.currentView = 'region-level-path';
-    this.startPathIdle();
-    this.revealMapView(this.overviewContainer, this.pathContainer, () => {
-      soundService.speakPrompt('Bé chạm vào trạm chơi phát sáng để vào bài học nhé!');
+    soundService.stopVoice();
+    this.ensureView('region-level-path', () => {
+      this.currentView = 'region-level-path'; this.startPathIdle();
+      this.pauseView(this.pathContainer, false);
+      this.revealMapView(this.overviewContainer, this.pathContainer, () => {
+        this.pauseView(this.overviewContainer, true);
+        soundService.speakPrompt('Bé chạm vào trạm chơi phát sáng để vào bài học nhé!');
+      });
     });
   }
 
@@ -993,9 +953,11 @@ export class WorldMapScene extends Phaser.Scene {
     if (this.viewTransitioning) return;
     this.cancelPathMotion();
     this.savePathFocus();
-    this.pathNotice.setVisible(false);
-    this.currentView = 'world-overview';
-    this.revealMapView(this.pathContainer, this.overviewContainer);
+    this.pathNotice?.setVisible(false); soundService.stopVoice();
+    this.ensureView('world-overview', () => {
+      this.currentView = 'world-overview'; this.pauseView(this.overviewContainer, false);
+      this.revealMapView(this.pathContainer, this.overviewContainer, () => this.pauseView(this.pathContainer, true));
+    });
   }
 
   /** Fade the incoming view OVER an opaque outgoing view; never fade to canvas clear. */
@@ -1216,7 +1178,7 @@ export class WorldMapScene extends Phaser.Scene {
     });
 
     // Cập nhật scroll bounds cho Path
-    if (this.pathContainer) {
+    if (this.builtViews.has('region-level-path')) {
       this.maxScrollX = 0;
       this.cancelPathMotion();
       this.minScrollX = Math.min(0, width - this.pathWidth);
@@ -1230,6 +1192,7 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   shutdown(): void {
+    this.viewEpoch++; soundService.stopVoice();
     this.stopLooking();
     this.scale.off('resize', this.handleResize, this);
     this.cancelPathMotion();

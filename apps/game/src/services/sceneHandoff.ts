@@ -11,14 +11,20 @@ export function installSceneHandoff(game: Phaser.Game): void {
   let held: HTMLCanvasElement | undefined;
   let target: Phaser.Scene | undefined;
   let pointerEnabled = true;
+  let epoch = 0, started = 0;
+  let ready: (() => void) | undefined;
+  let firstRender: (() => void) | undefined;
   let keyboardEnabled: boolean | undefined;
 
   const release = () => {
-    target?.events.off('create', release);
+    const locked = !!held || !!firstRender;
+    if (ready) target?.events.off('create', ready);
     target?.events.off('destroy', release);
-    target = undefined;
-    if (!held) return;
-    held.width = held.height = 0;
+    game.events.off('prerender', beforeRender);
+    if (firstRender) game.events.off('postrender', firstRender);
+    firstRender = undefined; ready = undefined; target = undefined;
+    if (!locked) return;
+    if (held) held.width = held.height = 0;
     held = undefined;
     game.input.enabled = pointerEnabled;
     if (game.input.keyboard && keyboardEnabled !== undefined) {
@@ -26,10 +32,28 @@ export function installSceneHandoff(game: Phaser.Game): void {
     }
   };
 
+  const beforeRender = () => {
+    if (!held) return;
+    held.width = held.height = 0; held = undefined;
+    const currentEpoch = epoch, key = target?.sys?.settings.key;
+    firstRender = () => {
+      if (epoch !== currentEpoch) return;
+      game.input.enabled = pointerEnabled;
+      if (game.input.keyboard && keyboardEnabled !== undefined) game.input.keyboard.enabled = keyboardEnabled;
+      target?.events.off('destroy', release); target = undefined; firstRender = undefined;
+      game.events.emit('scenehandoffready', { key, durationMs: performance.now() - started });
+    };
+    game.events.once('postrender', firstRender);
+  };
+
   const hold = (destination: Phaser.Scene) => {
+    epoch++; game.events.off('prerender', beforeRender);
+    if (firstRender) { game.events.off('postrender', firstRender); firstRender = undefined;
+      game.input.enabled = pointerEnabled; if (game.input.keyboard && keyboardEnabled !== undefined) game.input.keyboard.enabled = keyboardEnabled; }
+    started = performance.now(); game.events.emit('scenehandoff', { key: destination.sys?.settings.key, started });
     // A create() may redirect to another scene: retain the same frame and transfer
     // readiness to that destination instead of releasing it for the redirector.
-    target?.events.off('create', release);
+    if (ready) target?.events.off('create', ready);
     target?.events.off('destroy', release);
     if (!held) {
       held = document.createElement('canvas');
@@ -45,7 +69,8 @@ export function installSceneHandoff(game: Phaser.Game): void {
     }
     target = destination;
     // CREATE follows synchronous UI construction, including missing-art retry UI.
-    destination.events.once('create', release);
+    ready = () => { game.events.once('prerender', beforeRender); };
+    destination.events.once('create', ready);
     destination.events.once('destroy', release);
   };
 

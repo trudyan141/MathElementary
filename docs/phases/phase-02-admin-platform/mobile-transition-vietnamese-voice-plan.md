@@ -1,6 +1,6 @@
 ---
 Title: Chuyển màn mượt trên mobile và giọng Việt thống nhất theo câu hỏi thật
-Status: draft-awaiting-Founder-review
+Status: approved-implementation-awaiting-device-QA
 RequestFeedback: true
 UserFacing: true
 AuditDate: 2026-10-01
@@ -9,11 +9,11 @@ VoicePolicy: Founder-agreed-vieneu-edge-browser-2026-10-01
 
 # Plan xử lý chuyển màn mobile và giọng đọc tiếng Việt
 
-**Founder đồng ý policy giọng ngày 01/10/2026:** tầng1 **pnnbao97/VieNeu-TTS v3 Turbo**, tầng2 **rany2/edge-tts**, tầng3 **giọng browser tiếng Việt tự nhiên nếu thiết bị có giọng phù hợp**. Voice động đọc câu hỏi thực tế sau mỗi lần sinh bài; cache audio theo nội dung/provider/giọng và phát qua audio service đã unlock. Không dùng video hoặc lời đọc seed cũ cho câu hỏi mới. Việc triển khai toàn plan vẫn chưa được ra lệnh; lựa chọn provider/fallback này đã được chốt, không hỏi duyệt lại.
+**Founder đồng ý policy giọng ngày 01/10/2026:** tầng1 **pnnbao97/VieNeu-TTS v3 Turbo**, tầng2 **rany2/edge-tts**, tầng3 **giọng browser tiếng Việt tự nhiên nếu thiết bị có giọng phù hợp**. Voice động đọc câu hỏi thực tế sau mỗi lần sinh bài; cache audio theo nội dung/provider/giọng và phát qua audio service đã unlock. Không dùng video hoặc lời đọc seed cũ cho câu hỏi mới. Founder đã chốt “chốt plan làm luôn đi” ngày 01/10/2026; triển khai theo policy này.
 
-**Đề xuất bổ sung để review:** trang “Cấu hình giọng đọc” trong Web Admin cho phép chọn giọng và policy dùng chung; game lấy cấu hình đã publish qua API, không hardcode tên người đọc. Ưu tiên sửa tải/dựng scene cùng gói voice, giữ baseline đã nghiệm thu.
+**Đã được phê duyệt triển khai:** trang “Cấu hình giọng đọc” trong Web Admin cho phép chọn giọng và policy dùng chung; game lấy cấu hình đã publish qua API, không hardcode tên người đọc. Ưu tiên sửa tải/dựng scene cùng gói voice, giữ baseline đã nghiệm thu.
 
-Founder báo **iPhone 12 thường và Huawei Pad bị đơ khi chuyển màn**. Mẫu Huawei, trình duyệt/OS, local hay deploy và cặp màn cụ thể chưa xác định. Đây là audit source và artifact build có sẵn; chưa đo FPS, network hay giọng trên hai máy. Chưa sửa runtime, cài repo/model, gọi TTS hoặc đọc ENV. Phase 1 DONE và các tối ưu trước vẫn là baseline được giữ.
+Founder báo **iPhone 12 thường và Huawei Pad bị đơ khi chuyển màn**. Mẫu Huawei, trình duyệt/OS, local hay deploy và cặp màn cụ thể chưa xác định. Phần audit dưới đây ghi baseline trước khi Founder chốt làm: tại thời điểm audit chưa sửa runtime/cài model/gọi TTS; không đọc ENV. Hiện đã triển khai và đo worker local theo báo cáo cuối tài liệu; vẫn chưa đo FPS/network/giọng trên hai máy. Phase 1 DONE và các tối ưu trước vẫn là baseline được giữ.
 
 **Artifact review:** file có `RequestFeedback: true`, `UserFacing: true`, được mở trong Codex để đọc. Phiên này không có API tạo Antigravity Interactive Artifact Plan; Markdown frontmatter không tự tạo thẻ Plan native. Khi tiếp tục trong Antigravity phải đăng ký file này thành native artifact theo AGENTS Rule 11, không gọi bản Markdown là thẻ native.
 
@@ -29,7 +29,7 @@ Founder báo **iPhone 12 thường và Huawei Pad bị đơ khi chuyển màn**.
 | `sceneHandoff.ts` copy một snapshot khi chuyển, vẽ nó mỗi frame khi chờ CREATE, tạm khóa input | Tránh nền trống nhưng không làm preload/create nhanh hơn; có thể tạo cảm giác đứng hình trong lúc chờ. Không bỏ cơ chế này trước khi có thay thế |
 | WebP lossless và vendor split đã triển khai | Giảm bytes và tải lại vendor; giữ dimensions nên không giảm RGBA. Không làm lại gói đã có evidence |
 | `voice-manifest.json` rỗng; kho audio có **0 binary** | Bản workspace dùng Web Speech fallback, không có file giọng Google sẵn |
-| Google chỉ được gọi bởi `scripts/generate-voice.mjs`; game `speakPrompt()` không gọi Google | Thêm ENV vào app không tự sinh file và rebuild. Không khẳng định deployment giống workspace nếu chưa kiểm tra release |
+| Baseline trước triển khai: Google chỉ được gọi bởi script generate cũ; game không gọi Google. Script hiện đã đổi sang warm worker common phrases | Thêm ENV vào app không tự sinh file và rebuild. Không khẳng định deployment giống workspace nếu chưa kiểm tra release |
 | Script voice chỉ có seed prompts + vài câu, lookup bằng toàn chuỗi | Không bao phủ lời chào/intro/số đếm và **câu hỏi Chơi lại thay số**; kể cả chạy generator vẫn còn fallback |
 | `speakPrompt()` tạo `new Audio(path)` mỗi lần, không preload/decode cache; fallback không chọn cụ thể voice Việt | Chờ fetch/decode lại hoặc phụ thuộc danh sách giọng/engine từng máy; khó thống nhất tiếng đọc |
 | Mỗi yêu cầu mới pause/cancel yêu cầu trước; scene shutdown cũng stopVoice | Chạm đếm nhanh hoặc chuyển màn có thể cắt lời; cần quản lý priority/cancel theo run/question |
@@ -181,3 +181,7 @@ Sau khi approved implementation thay kiến trúc/provider/scripts/ENV: đồng 
 **Đã chốt riêng:** Founder chọn VieNeu v3Turbo→edge-tts→browser natural nếu có; câu mới đọc đúng nội dung mới. **Đang trình review trước implementation:** A0–A2, B0–B2 và trang config B4, dynamic prompt contract, cache/unlock và pilot art derivatives. A3 và pack offline mở rộng B3 phụ thuộc số đo. Không cần quyết định mua host ngay để chạy B0 local; production voice động cần Founder chốt máy/host luôn bật sau benchmark. Không commit/push/deploy hoặc mở browser tự động từ approval plan.
 
 **Trạng thái cuối audit:** plan đã cập nhật lựa chọn voice/fallback Founder đồng ý; trang cấu hình được bổ sung ở mức đề xuất để review. Chưa triển khai runtime hoặc trang Web; chờ lệnh thực hiện.
+
+## Kết quả triển khai
+
+Xem [báo cáo thực hiện và các gate còn mở](mobile-voice-implementation-report.md). A3 render tier/resize chỉ triển khai khi số đo thiết bị chứng minh cần; giữ logical1080 hiện tại. Migration DB thật, host production và nghiệm thu thiết bị do Founder cấu hình/manual test.

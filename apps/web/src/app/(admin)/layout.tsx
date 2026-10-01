@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import { AdminQueryProvider, useAdminIdentity } from '@/src/lib/admin-query';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -13,6 +14,7 @@ function AdminShell({ children }: { children: React.ReactNode }) {
   const adminUser = useAdminIdentity();
 
   const navItems = [
+    { label: <><SlidersHorizontal size={18} style={{marginRight: 8}} />Cấu hình giọng đọc</>, href: '/settings/voice' },
     { label: '📊 Tổng Quan Dashboard', href: '/dashboard' },
     { label: '🎮 Quản Lý Kho Game', href: '/games' },
     { label: '🌲 Cây Kỹ Năng SGK', href: '/curriculum' },

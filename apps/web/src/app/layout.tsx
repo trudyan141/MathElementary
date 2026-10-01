@@ -1,3 +1,4 @@
+import './globals.css';
 import { GAME_TITLE, GAME_DESCRIPTION } from '../../../../packages/shared-types/src/branding';
 import type { Metadata } from 'next';
 import React from 'react';

@@ -60,6 +60,7 @@ export class LessonScene extends Phaser.Scene {
   }
   update(_time:number,delta:number){if(!this.error&&!this.settled)this.elapsed+=Math.min(delta,250);}
   protected draw(){
+    soundService.prepareVoice(this.session.current.prompt);
     const {width,height}=this.scale,bg=this.add.image(width/2,height/2,'loading_forest_clearing');bg.setScale(Math.max(width/bg.width,height/bg.height));
     this.requirements=levelRequirements(this,this.level.nameVi,this.session.current?.prompt||this.level.questionPromptVi);
     pauseButton(this);this.stage=this.add.container(width/2,0);this.renderQuestion();

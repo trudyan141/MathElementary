@@ -2,7 +2,7 @@
   "name": "math-for-kids",
   "version": "0.1.0",
   "private": true,
-  "description": "Math for Kids — 2D Chibi Adventure Game for Vietnamese Grade 1 Children",
+  "description": "Math for Kids \u2014 2D Chibi Adventure Game for Vietnamese Grade 1 Children",
   "packageManager": "pnpm@9.1.0",
   "scripts": {
     "dev:game": "pnpm --filter @math-for-kids/game dev",
@@ -17,7 +17,9 @@
     "check:phase1": "node scripts/check-phase1.cjs",
     "check:performance": "node scripts/check-performance.cjs",
     "check:exam-security": "node scripts/check-exam-security.cjs",
-    "generate:voice": "node scripts/generate-voice.mjs"
+    "generate:voice": "node scripts/generate-voice.mjs",
+    "check:voice": "node scripts/check-voice.cjs",
+    "prepare:map-assets": "node apps/game/prepare-map-derivatives.mjs"
   },
   "workspaces": [
     "apps/*",

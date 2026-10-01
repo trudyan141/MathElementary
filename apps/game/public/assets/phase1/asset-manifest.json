@@ -190,6 +190,56 @@
           "path": "assets/phase1/props/nature/island-time-castle.png",
           "status": "art-approved",
           "dimensions": "377x380"
+        },
+        "island_addition_village_gray": {
+          "assetId": "island_addition_village_gray",
+          "path": "assets/phase1/derivatives/island-addition-village-gray-v1.png",
+          "sourceAssetId": "island_addition_village",
+          "sourceSha256": "602436f23deced6e3650f1a30cd88f379e0c3313ba5e37cd355d4fa54e596774",
+          "dimensions": "800x669",
+          "status": "technical-derivative-awaiting-Founder-QA",
+          "transform": "grayscale(100%) brightness(.92) contrast(.95)",
+          "alphaPreserved": true
+        },
+        "island_subtraction_river_gray": {
+          "assetId": "island_subtraction_river_gray",
+          "path": "assets/phase1/derivatives/island-subtraction-river-gray-v1.png",
+          "sourceAssetId": "island_subtraction_river",
+          "sourceSha256": "be382b0cc466de267fbe28c2b2b8bb299c710ba9179fe5f7ec4c5b10ec856d71",
+          "dimensions": "800x699",
+          "status": "technical-derivative-awaiting-Founder-QA",
+          "transform": "grayscale(100%) brightness(.92) contrast(.95)",
+          "alphaPreserved": true
+        },
+        "island_shape_city_gray": {
+          "assetId": "island_shape_city_gray",
+          "path": "assets/phase1/derivatives/island-shape-city-gray-v1.png",
+          "sourceAssetId": "island_shape_city",
+          "sourceSha256": "7917c15df4c626fea5067a7b38b0a83405d38730d571f210997337dd259c5ac7",
+          "dimensions": "800x700",
+          "status": "technical-derivative-awaiting-Founder-QA",
+          "transform": "grayscale(100%) brightness(.92) contrast(.95)",
+          "alphaPreserved": true
+        },
+        "island_measurement_mountain_gray": {
+          "assetId": "island_measurement_mountain_gray",
+          "path": "assets/phase1/derivatives/island-measurement-mountain-gray-v1.png",
+          "sourceAssetId": "island_measurement_mountain",
+          "sourceSha256": "1bf935395377a0730a9bfacd956ff331e760d9b0cd05c8cbff637c5bdc0c8aa7",
+          "dimensions": "800x692",
+          "status": "technical-derivative-awaiting-Founder-QA",
+          "transform": "grayscale(100%) brightness(.92) contrast(.95)",
+          "alphaPreserved": true
+        },
+        "island_time_castle_gray": {
+          "assetId": "island_time_castle_gray",
+          "path": "assets/phase1/derivatives/island-time-castle-gray-v1.png",
+          "sourceAssetId": "island_time_castle",
+          "sourceSha256": "494c5d1957c0cc635691d2b8d518e70a1439de30146c713b57e2717782f48b3f",
+          "dimensions": "800x705",
+          "status": "technical-derivative-awaiting-Founder-QA",
+          "transform": "grayscale(100%) brightness(.92) contrast(.95)",
+          "alphaPreserved": true
         }
       },
       "reusedSharedAssets": [

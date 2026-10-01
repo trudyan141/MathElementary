@@ -13,12 +13,23 @@ export async function publishedVoiceConfig(): Promise<VoiceConfig> {
   return { revision: result.rows[0].active_revision, policy: validateVoicePolicy(result.rows[0].policy) };
 }
 export async function voiceConfigForRevision(revision: string): Promise<VoiceConfig> {
-  const active = await publishedVoiceConfig();
+  let active: VoiceConfig;
+  try { active = await publishedVoiceConfig(); } catch (error) {
+    // Additive rollout: the built-in policy may serve before voice tables exist.
+    // Never substitute it for a custom revision or a general DB outage.
+    if ((error as {code?: string}).code === '42P01' && revision === DEFAULT_VOICE_CONFIG.revision) return DEFAULT_VOICE_CONFIG;
+    throw error;
+  }
   if (active.revision === revision) return active;
-  if (!pool || revision === DEFAULT_VOICE_CONFIG.revision) return DEFAULT_VOICE_CONFIG;
+  if (!pool) throw new VoiceSettingsError(409, 'Voice configuration changed');
+  if (revision === DEFAULT_VOICE_CONFIG.revision) {
+    const first = await pool.query("SELECT MIN(created_at) > NOW() - INTERVAL '15 minutes' AS recent FROM voice_setting_versions");
+    if (first.rows[0]?.recent) return DEFAULT_VOICE_CONFIG;
+    throw new VoiceSettingsError(409, 'Voice configuration changed');
+  }
   // A brief transition window permits an already prepared question to finish.
   const rows = await pool.query(`SELECT revision, policy FROM voice_setting_versions
-    WHERE revision = $1 AND created_at > NOW() - INTERVAL '15 minutes'`, [revision]);
+    WHERE revision = $1 AND retired_at > NOW() - INTERVAL '15 minutes'`, [revision]);
   if (!rows.rows.length) throw new VoiceSettingsError(409, 'Voice configuration changed');
   return { revision, policy: validateVoicePolicy(rows.rows[0].policy) };
 }
@@ -50,6 +61,7 @@ export async function changeVoiceSettings(userId: string, body: { action: string
     try { policy = validateVoicePolicy(policy); } catch { throw new VoiceSettingsError(400, 'Invalid voice policy'); }
     let revision = row.active_revision;
     if (body.action !== 'draft') {
+      if (row.active_revision) await client.query('UPDATE voice_setting_versions SET retired_at = NOW() WHERE revision = $1', [row.active_revision]);
       revision = randomUUID();
       await client.query('INSERT INTO voice_setting_versions (revision, policy, changed_by) VALUES ($1, $2, $3)', [revision, JSON.stringify(policy), userId]);
     }

@@ -90,10 +90,10 @@ GOOGLE_CLIENT_ID=""
 GOOGLE_CLIENT_SECRET=""
 
 # ==============================================================================
-# 6. GOOGLE CLOUD TEXT-TO-SPEECH (TÙY CHỌN - ĐỌC ĐỀ TIẾNG VIỆT)
+# 6. GOOGLE CLOUD TEXT-TO-SPEECH (LEGACY - RUNTIME KHÔNG DÙNG)
 # 👉 Cách lấy: Tại Google Cloud Console > APIs & Services > Library > Tìm "Cloud Text-to-Speech API"
 #    > Bấm "ENABLE" > Vào Credentials > "+ Create credentials" > "API key" > Copy dán vào đây.
-#    (Nếu để trống, Game Client tự động dùng giọng Web Speech API miễn phí của trình duyệt).
+#    Runtime dùng Microsoft Edge TTS và Web Speech API miễn phí 100%. Không cần key Google TTS.
 # ==============================================================================
 GOOGLE_CLOUD_API_KEY=""
 
@@ -224,7 +224,7 @@ Trên cùng 1 GitHub repository `trudyan141/MathElementary`, trên Vercel đư�
 | `GAME_ORIGIN`          | `https://math-lands.vercel.app`                                | **BẮT BUỘC:** Cho phép Game Client gọi API sang Web mà không bị chặn CORS                                                        |
 | `GOOGLE_CLIENT_ID`     | `xxx.apps.googleusercontent.com`                                         | (Nếu có) Khóa Google OAuth (Lấy theo hướng dẫn ở Bước A3, nhớ thêm cả `https://math-lands.vercel.app` và `https://admin-math-lands.vercel.app` vào Authorized URIs) |
 | `GOOGLE_CLIENT_SECRET` | `GOCSPX-xxx`                                                             | (Nếu có) Khóa Google OAuth Secret                                                                                                |
-| `GOOGLE_CLOUD_API_KEY` | `AIzaSy...`                                                              | (Nếu có) Khóa Google Cloud Text-to-Speech                                                                                        |
+| `GOOGLE_CLOUD_API_KEY` | `AIzaSy...`                                                              | Legacy; runtime mới không dùng Google TTS                                                                                        |
 | `R2_ACCOUNT_ID`        | `xxx`                                                                    | (Tùy chọn) Cloudflare R2                                                                                                         |
 | `R2_ACCESS_KEY_ID`     | `xxx`                                                                    | (Tùy chọn) Cloudflare R2                                                                                                         |
 | `R2_SECRET_ACCESS_KEY` | `xxx`                                                                    | (Tùy chọn) Cloudflare R2                                                                                                         |
@@ -340,3 +340,26 @@ Chạy `pnpm --filter @math-for-kids/game typecheck`, `pnpm check:performance`, 
 - **Mobile Client:** Tích hợp `mobileFullscreen.ts` tự động yêu cầu Fullscreen API (kèm thuộc tính `navigationUI: 'hide'`) và xử lý cuộn thu gọn thanh URL trên điện thoại / máy tính bảng (iOS Safari, Android Chrome...) ngay từ cử chỉ chạm đầu tiên (`touchstart`, `pointerdown`).
 - **Desktop Client:** Hoàn toàn bỏ qua, giữ nguyên hiển thị cửa sổ chuẩn của trình duyệt máy tính, không ép toàn màn hình.
 - **Không yêu cầu biến ENV:** Tính năng hoạt động hoàn toàn ở tầng Client runtime của Game, không yêu cầu thêm biến môi trường mới nào.
+
+<a id="vietnamese-voice-worker"></a>
+
+## Giọng Đọc Tiếng Việt 100% Miễn Phí (Microsoft Edge-TTS → Web Speech API) — 01/10/2026
+
+Hệ thống giọng đọc tiếng Việt được thiết kế **100% MIỄN PHÍ**, chạy trực tiếp trên Vercel và máy của bé mà **KHÔNG CẦN thuê máy chủ VPS, KHÔNG CẦN cài Python và KHÔNG tốn tiền API Google**:
+
+1. **Tầng 1 (Chính — Microsoft Edge-TTS):**
+   - Sử dụng 2 giọng đọc AI tiếng Việt tự nhiên chuẩn MC: **Hoài My (Nữ)** và **Nam Minh (Nam)**.
+   - Chạy trực tiếp bên trong Node.js của Next.js Route Handler (`/api/voice`) trên Vercel thông qua kết nối WebSocket an toàn.
+   - Có sẵn bộ nhớ đệm in-memory LRU cache để các câu đọc quen thuộc phản hồi ngay tức thì trong 0ms.
+   - **Chi phí: 0 VNĐ vĩnh viễn**, không cần API Key, không giới hạn.
+2. **Tầng 2 (Dự phòng — Web Speech API của thiết bị):**
+   - Khi thiết bị mất kết nối mạng (offline), Game Client tự động chuyển sang giọng đọc tiếng Việt tích hợp sẵn trong hệ điều hành của máy bé (iOS Safari, Android Chrome, Windows, macOS).
+
+### Quản Trị Cấu Hình Giọng Đọc (Web Admin):
+- Quản trị viên có thể vào trang Web Admin (`/settings/voice`) để nghe thử các giọng đọc (Hoài My / Nam Minh), điều chỉnh tốc độ, cao độ và bấm **"Xuất bản"** để toàn bộ game cập nhật theo.
+- Cấu hình được lưu an toàn trong database Neon.
+
+### Triển Khai Local & Vercel:
+- **Không cần cài Python, không cần VPS:** Đã loại bỏ hoàn toàn Python Worker và các biến phức tạp `VOICE_WORKER_URL`, `VOICE_WORKER_TOKEN`, `VOICE_ENABLE_VIENEU`.
+- **Deploy Vercel:** Bạn chỉ cần deploy 2 project Web & Game lên Vercel bình thường như hướng dẫn ở Phần B. Tính năng đọc tiếng Việt sẽ tự động hoạt động ngay lập tức mà không cần thêm bất kỳ cấu hình nào!
+

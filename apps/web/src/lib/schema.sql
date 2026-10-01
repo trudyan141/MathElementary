@@ -262,3 +262,5 @@ CREATE TABLE IF NOT EXISTS voice_settings (
   draft jsonb NOT NULL,
   draft_version int NOT NULL DEFAULT 0
 );
+
+ALTER TABLE voice_setting_versions ADD COLUMN IF NOT EXISTS retired_at TIMESTAMPTZ;

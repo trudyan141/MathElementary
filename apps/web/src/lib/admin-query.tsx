@@ -223,7 +223,7 @@ export function useAdminMutation() {
   return useMutation({ mutationFn: ({ url, init }: { url: string; init?: RequestInit }) => adminResponse(url, init),
     onSuccess: (_data, { url }) => {
       const groups = ['/api/admin/dashboard'];
-      for (const group of ['games', 'exams', 'curriculum', 'documents']) {
+      for (const group of ['games', 'exams', 'curriculum', 'documents', 'voice-settings']) {
         if (url.startsWith('/api/admin/' + group)) groups.push('/api/admin/' + group);
       }
       if (url.includes('/finalize')) groups.push('/api/admin/games', '/api/admin/curriculum');

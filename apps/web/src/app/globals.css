@@ -1,0 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+.voice-settings input, .voice-settings select, .voice-settings textarea { box-sizing: border-box; font: inherit; padding: .6rem; border: 1px solid #d6d3d1; border-radius: .5rem; background: white; color: #292524; }
+.voice-settings button { font: inherit; cursor: pointer; padding: .6rem 1rem; border: 1px solid #d6d3d1; border-radius: .5rem; background: white; color: #5C3D2E; }
+.voice-settings button:disabled { opacity: .5; cursor: default; }
+.voice-settings :focus-visible { outline: 3px solid #FF9F1C; outline-offset: 2px; }

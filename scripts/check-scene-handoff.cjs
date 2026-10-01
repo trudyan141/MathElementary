@@ -14,7 +14,7 @@ const document = { createElement() {
   const buffer = { width: 0, height: 0, getContext: () => ({ drawImage() { copies++; } }) };
   buffers.push(buffer); return buffer;
 } };
-vm.runInNewContext(source, { module: moduleStub, exports: moduleStub.exports, document });
+vm.runInNewContext(source, { module: moduleStub, exports: moduleStub.exports, document, performance });
 const queue = [];
 const game = {
   canvas: { width: 1920, height: 1080, getContext: () => context },
@@ -50,20 +50,22 @@ game.events.emit('postrender');
 closet.events.emit('loadcomplete');
 assert.equal(game.input.enabled, false);
 closet.events.emit('create');
+assert.equal(game.input.enabled, false, 'Input waits for first rendered destination frame');
+game.events.emit('prerender'); game.events.emit('postrender');
 assert.equal(game.input.enabled, true);
 assert.equal(game.input.keyboard.enabled, false, 'Restore prior keyboard setting');
 assert.equal(buffers[0].width, 0, 'Release backing storage after handoff');
 const before = paints; game.events.emit('postrender'); assert.equal(paints, before);
 // Cached start completes in the same tick without an added loading delay.
-closet.scene.start('map'); map.events.emit('create');
+closet.scene.start('map'); map.events.emit('create'); game.events.emit('prerender'); game.events.emit('postrender');
 assert.equal(game.input.enabled, true);
 // Failed assets still create existing retry UI; it must become interactive.
-closet.scene.restart(); closet.events.emit('create');
+closet.scene.restart(); closet.events.emit('create'); game.events.emit('prerender'); game.events.emit('postrender');
 assert.equal(game.input.enabled, true);
 // Redirect during create transfers readiness to the final scene.
 map.scene.start('closet'); closet.scene.start('retry'); closet.events.emit('create');
 assert.equal(game.input.enabled, false);
-retry.events.emit('create'); assert.equal(game.input.enabled, true);
+retry.events.emit('create'); game.events.emit('prerender'); game.events.emit('postrender'); assert.equal(game.input.enabled, true);
 // Overlay launch has no snapshot or input side effects.
 const copyCount = copies; map.scene.launch('pause');
 assert.equal(copies, copyCount); assert.equal(game.input.enabled, true);

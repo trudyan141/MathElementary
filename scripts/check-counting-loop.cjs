@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const ts=require('../apps/game/node_modules/typescript');
 const root=path.resolve(__dirname,'..'),storage=new Map(),cache=new Map(),started=[];
 let uuid=0,practiceSeed=1000;
-const soundStub={settings:{music:.35,effects:.7,voice:.8,reducedMotion:false},setVolume(c,v){this.settings[c]=Math.max(0,Math.min(1,v));},setReducedMotion(v){this.settings.reducedMotion=v;storage.set('math_kids_audio_settings',JSON.stringify(this.settings));},playPop(){},playCorrectChime(){},playFanfare(){},playSoftRetry(){},speakPrompt(){},stopVoice(){}};
+const soundStub={settings:{music:.35,effects:.7,voice:.8,reducedMotion:false},setVolume(c,v){this.settings[c]=Math.max(0,Math.min(1,v));},setReducedMotion(v){this.settings.reducedMotion=v;storage.set('math_kids_audio_settings',JSON.stringify(this.settings));},playPop(){},playCorrectChime(){},playFanfare(){},playSoftRetry(){},speakPrompt(){},prepareVoice(){},stopVoice(){}};
 let fetchHandler=async()=>({ok:false});
 const navigatorStub={onLine:true};
 const windowStub={location:{port:'5174',search:'',origin:'http://localhost:5174'},addEventListener(){},matchMedia(){return {matches:false}},speechSynthesis:{cancel(){}}};

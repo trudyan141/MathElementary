@@ -2,6 +2,9 @@ import env from '@next/env';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
+process.env.WS_NO_BUFFER_UTIL = '1';
+process.env.WS_NO_UTF_8_VALIDATE = '1';
+
 const webDir = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const rootDir = path.resolve(fileURLToPath(new URL('../../..', import.meta.url)));
 

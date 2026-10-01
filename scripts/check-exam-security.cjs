@@ -27,7 +27,7 @@ const root=path.resolve(__dirname,'..');
  }
  const url=load('apps/game/src/services/apiUrl.ts');assert.equal(url.apiUrl('/api/child-profiles'),'https://api.test/api/child-profiles');assert.equal(url.apiUrl('/api/learning/inbox?childId=c',''),' /api/learning/inbox?childId=c'.trim());assert.throws(()=>url.apiUrl('https://other.test'));
  const edge=load('apps/web/src/middleware.ts');
- const corsRequest=(origin,method='OPTIONS')=>({url:'https://api.test/api/learning/inbox',method,headers:new Headers(origin?{origin}:undefined)});
+ const corsRequest=(origin,method='OPTIONS')=>({url:'https://api.test/api/learning/inbox',nextUrl:new URL('https://api.test/api/learning/inbox'),method,headers:new Headers(origin?{origin}:undefined)});
  const preflight=edge.middleware(corsRequest('https://game.test'));
  assert.equal(preflight.status,204);assert.equal(preflight.headers.get('access-control-allow-origin'),'https://game.test');assert.equal(preflight.headers.get('access-control-allow-credentials'),'true');assert.equal(preflight.headers.get('vary'),'Origin');
  assert.equal(edge.middleware(corsRequest('https://evil.test')).status,403);assert.equal(edge.middleware(corsRequest('https://math-attacker.vercel.app')).status,403);assert.equal(edge.middleware(corsRequest('https://game.test','POST')).headers.get('cache-control'),'private, no-store');assert.equal(edge.middleware(corsRequest(null,'GET')).headers.get('access-control-allow-origin'),null);

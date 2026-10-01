@@ -1,4 +1,7 @@
 import Phaser from 'phaser';
+import { soundService } from './services/audio';
+import { installTextureBudget } from './services/textureBudget';
+import { voiceClient } from './services/voiceClient';
 import { SessionRecoveryScene } from './scenes/SessionRecoveryScene';
 import { registerOfflineCache } from './services/offline';
 import { installPerformanceProbe } from './services/performanceProbe';
@@ -68,7 +71,13 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
     roundPixels: true,
   },
   loader: { timeout: 15000, maxRetries: 1 },
-  callbacks: { postBoot: installSceneHandoff },
+  callbacks: { postBoot: game => {
+    installSceneHandoff(game); installTextureBudget(game); installPerformanceProbe(game);
+    for (const scene of game.scene.scenes) {
+      scene.events.on('shutdown', () => soundService.stopVoice());
+      scene.events.on('pause', () => soundService.stopVoice());
+    }
+  } },
   scene: [LoadingBootstrapScene, InitialLoadingScene, HomeLandingScene, FamilyAuthScene, CharacterSelectScene, WorldMapScene, TapCountScene, PuzzleGateScene, CompareBalanceScene, DragDropScene, NumberLineScene, MissingNumberScene, FriendlyBossScene, SortingEggsScene, RemediationQuestScene, ExamLevelPathScene, ClosetScene, AdventureJournalScene, FamilySettingsScene, PauseControlsScene, ConnectionStatusScene, SessionRecoveryScene, SummaryRetryScene, VictoryScene]
 };
 
@@ -98,7 +107,11 @@ export function setupResponsiveScale(game: Phaser.Game) {
 export function launchGame() {
   void registerOfflineCache();
   const game = new Phaser.Game(gameConfig);
-  installPerformanceProbe(game);
+  void voiceClient.refresh();
+  const unlock = () => soundService.unlock();
+  document.addEventListener('pointerdown', unlock, { capture: true });
+  document.addEventListener('keydown', unlock);
+  game.events.once('destroy', () => { document.removeEventListener('pointerdown', unlock, { capture: true }); document.removeEventListener('keydown', unlock); soundService.stopVoice(); });
   setupResponsiveScale(game);
   setupMobileFullscreen(game);
   return game;

@@ -44,7 +44,7 @@ Miu có pose cùng nhân vật với đỉnh đầu trống chỉ khi thử/mặ
    - Phản hồi xúc giác sống động (**Game Juice**): Squash & Stretch nảy co dãn đàn hồi khi chạm, nam châm hút khi kéo-thả đúng ($< 50\text{px}$), rung nhẹ jiggle và âm thanh _bloop_ dịu êm khi chưa đúng.
 2. **Thiết Kế Thân Thiện Tâm Lý Trẻ (Zero-Text UI & Voice First):**
    - Vùng cảm ứng lớn (Hitbox $\ge 64\text{px} \times 88\text{px}$), phù hợp ngón tay nhỏ của trẻ trên màn hình cảm ứng.
-   - Không áp lực chữ viết: Giọng đọc tiếng Việt chuẩn (Google Cloud TTS `vi-VN`) tự động hỗ trợ sau 3 giây bé dừng tay.
+   - Không áp lực chữ viết: Giọng đọc tiếng Việt (Microsoft Edge TTS → Browser Web Speech) tự động hỗ trợ sau 3 giây bé dừng tay.
 3. **Đánh Giá Năng Lực 3 Mức Độ Dịu Êm & Nút "Làm Lại Câu Sai":**
    - Áp dụng thang 3 mức độ nhận thức của Bộ GD&ĐT nhưng chuyển hóa thành biểu tượng thiên nhiên ấm áp:
      - 🍃 **Mức 1: Chiếc lá** _(Nhận biết nhanh nhạy)_
@@ -268,9 +268,11 @@ cp .env.example .env
 Toàn bộ dịch vụ dưới đây **đều sử dụng gói Miễn Phí (Free Tier)**, không phát sinh chi phí cho phạm vi phát triển hiện tại:
 
 ```env
-# 1. Google Cloud Text-to-Speech (Giọng đọc chuẩn tiếng Việt vi-VN — Cần cho Phase 1)
+# 1. Google Cloud Text-to-Speech (legacy — runtime mới không dùng)
 GOOGLE_CLOUD_PROJECT_ID=your-project-id
-GOOGLE_CLOUD_API_KEY=AIzaSyYourGeneratedApiKeyHere
+VOICE_WORKER_URL=http://127.0.0.1:8000
+VOICE_WORKER_TOKEN=
+# Google TTS key cũ không cần cho runtime mới
 
 # 2. Xác thực Google OAuth & Better Auth (Cần cho đăng nhập gia đình qua Next.js Route Handlers trong apps/web)
 GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
@@ -292,22 +294,11 @@ R2_BUCKET_NAME=math-kids-temp-docs
 
 ### 📖 Hướng Dẫn Từng Bước Lấy Thông Số & Đường Dẫn Đăng Ký (Chi Tiết 100%)
 
-#### 🟢 5.1 Google Cloud Text-to-Speech (Cần cho Phase 1 — Đọc đề tiếng Việt cho trẻ)
+#### 🟢 5.1 Giọng Việt dùng chung 100% Miễn Phí (Microsoft Edge-TTS → Web Speech API)
 
-_Hạn mức miễn phí chính thức: **4.000.000 ký tự/tháng** (4 triệu ký tự) cho giọng Standard `vi-VN`._
+Runtime đọc **câu hỏi thực tế**, kể cả Chơi lại sinh bài mới. Không dùng video/MP3 câu seed cũ. Tầng 1 sử dụng **Microsoft Edge-TTS** (giọng Hoài My / Nam Minh) chạy trực tiếp trong Node.js trên Vercel; Tầng 2 dự phòng sử dụng Web Speech API có sẵn của trình duyệt trên máy bé khi offline. Hoàn toàn **0đ chi phí, 0đ API key và không cần thuê server VPS**. [Xem hướng dẫn chi tiết](SETUP_AND_DEPLOYMENT.md#vietnamese-voice-worker).
 
-1. **Truy cập:** [Google Cloud Console](https://console.cloud.google.com/) và đăng nhập bằng tài khoản Google.
-2. **Tạo Project mới:**
-   - Bấm vào thanh menu chọn Project ở góc trên cùng bên trái $\rightarrow$ Chọn **"New Project"**.
-   - Đặt tên project: `math-for-kids` $\rightarrow$ Bấm **Create**.
-   - Giá trị **`GOOGLE_CLOUD_PROJECT_ID`** chính là **Project ID** hiển thị trên Dashboard (ví dụ: `math-for-kids-452109`).
-3. **Bật Text-to-Speech API:**
-   - Trên thanh tìm kiếm đầu trang, gõ `Cloud Text-to-Speech API` $\rightarrow$ Chọn API đó và bấm nút **"ENABLE"** (Bật).
-4. **Tạo API Key (`GOOGLE_CLOUD_API_KEY`):**
-   - Vào menu bên trái: **APIs & Services** $\rightarrow$ **Credentials** (Thông tin xác thực).
-   - Bấm **"+ CREATE CREDENTIALS"** ở thanh trên cùng $\rightarrow$ Chọn **"API key"**.
-   - Copy chuỗi ký tự vừa sinh ra (bắt đầu bằng `AIzaSy...`) và dán vào `GOOGLE_CLOUD_API_KEY`.
-   - _(Khuyến nghị bảo mật)_: Bấm nút **"Edit API key"** $\rightarrow$ tại mục **API restrictions**, chọn chỉ cho phép gọi `Cloud Text-to-Speech API` $\rightarrow$ Bấm **Save**.
+Trang Admin `/settings/voice` cho phép chọn giọng (Hoài My / Nam Minh), chỉnh tốc độ, cao độ, nghe thử và xuất bản cấu hình lưu trên database Neon. Game tự động áp dụng chính sách giọng đọc đã publish.
 
 ---
 
@@ -315,7 +306,7 @@ _Hạn mức miễn phí chính thức: **4.000.000 ký tự/tháng** (4 triệu
 
 _Cho phép cha mẹ đăng nhập 1-chạm bằng tài khoản Google để đồng bộ tiến trình học tập của con qua Next.js Route Handlers trong `apps/web`._
 
-1. **Truy cập:** [Google Cloud Console - Credentials](https://console.cloud.google.com/apis/credentials) (dùng chung Project đã tạo ở bước 5.1).
+1. **Truy cập:** [Google Cloud Console - Credentials](https://console.cloud.google.com/apis/credentials) (dùng Google Cloud project của anh).
 2. **Thiết lập OAuth consent screen:**
    - Vào **APIs & Services** $\rightarrow$ **OAuth consent screen** $\rightarrow$ Chọn User Type là **External** $\rightarrow$ Bấm **Create**.
    - Điền thông tin cơ bản:
@@ -431,7 +422,7 @@ _Lưu trữ tệp trường học tải lên tạm thời (PDF/DOCX/Ảnh) để
 
 **Lượt batch 01/10/2026:** `?scene=03C&level=nf_004` / `nf_007` và `?scene=03A&level=nf_005` / `nf_006` trên http://localhost:5174 là entry kiểm tra dev; vẫn áp dụng khóa tiến độ thật. `node scripts/check-lesson-loop.cjs` kiểm tra seed, thao tác bắt buộc, retry, chống lặp và thưởng. Không dùng browser test tự động.
 
-**Audio configuration:** `node scripts/generate-voice.mjs --dry-run` kiểm tra catalog voice; khi có `GOOGLE_CLOUD_API_KEY` thật, chạy `node scripts/generate-voice.mjs` để tạo MP3 vi-VN và manifest dùng chung, rồi build lại game. Client ưu tiên file đã sinh, fallback Web Speech/visual status nếu không phát được. Chưa tạo MP3 cloud trong workspace thiếu credentials. Protocol tham chiếu [Google Cloud TTS](https://docs.cloud.google.com/text-to-speech/docs/create-audio). `GAME_ORIGIN` xác định origin game được API/Auth chấp nhận.
+**Audio configuration:** Microsoft Edge TTS (Cloud AI) → Browser vi-VN (Web Speech API 0ms fallback). Audio cache theo nội dung chuẩn hóa + policy revision + voice/settings, giới hạn bộ nhớ và IndexedDB local (128 câu/16 MiB/7 ngày). WebAudio unlock từ chạm/phím; hủy phát cũ khi đổi màn. Mất mạng dùng audio đã cache hoặc browser phù hợp/gợi ý hình. `GAME_ORIGIN` xác định origin API chấp nhận.
 
 **Scope nhân vật được Founder chốt lại 01/10/2026:** 3 selectable MVP (Bo/Miu/Dino), 9 locked future identities; server profile validation and client selection reject locked IDs. 05 mailbox now uses actual incorrect-question history and independent mailbox/letter/3 encouragement poses, linked from map. Quest logic/typecheck pass; accepted remediation now pays 60 acorns with proof-based, idempotent client/server ledgers. All 10 seeded gameplay mechanics and nf_008 supplemental sorting now have implementations and headless checks; historical interim status superseded by Founder Phase1 DONE confirmation 01/10/2026.
 
@@ -446,7 +437,8 @@ _Lưu trữ tệp trường học tải lên tạm thời (PDF/DOCX/Ảnh) để
 - `pnpm dev:game`: game tại `http://localhost:5174/`; `pnpm dev:web`: API tại port 3000 (Vite proxy cùng origin). Không tự mở Chrome để test.
 - `pnpm typecheck`, `pnpm build:game`, `pnpm check:phase1`: validator 10 seed, các scene/model/reward/auth-gate/queue và service worker production; bài cache cần build trước. Các fixture headless không xác nhận mỹ thuật trên thiết bị.
 - `pnpm --filter @math-for-kids/web db:migrate`: tạo schema Better Auth + game trong database đã cấu hình. Cần `.env` thật; không dùng auth giả. Backend giữ ownership, immutable event IDs, reward/quest/purchase một lần và chỉ cấp thưởng với proof từ đáp án.
-- `pnpm generate:voice --dry-run` / `pnpm generate:voice`: catalog voice tiếng Việt, Google Cloud TTS khi có key. Hiện chưa có MP3 Cloud TTS; runtime dùng Web Speech khi khả dụng và gợi ý hình khi tắt/lỗi âm thanh.
+- `pnpm generate:voice --dry-run` / `pnpm generate:voice`: liệt kê/làm ấm cache các lời đọc cố định qua policy đang publish; không đọc ENV, không tạo video/MP3 câu hỏi seed. `--api-origin=https://api.example.com` chọn server.
+- `pnpm voice:setup`, `pnpm voice:start`, `pnpm voice:benchmark`, `pnpm check:voice`, `pnpm prepare:map-assets`: worker, số đo, regression và derivative ảnh đảo xám.
 - Production có service worker theo revision: shell và font tiếng Việt local (SIL OFL) được cache; khi vào bản đồ tải nền art dùng chung và action của hero hiện chọn. Chỉ xác nhận pack offline sẵn sàng sau toàn bộ fetch thành công; `/api/*`, cookies và session không cache. Port dev không bật SW; kiểm tra offline PWA trên bản build/preview.
 - Điểm review: `?scene=05`, `?scene=06`, `?scene=07`, `?scene=08`; gameplay `?scene=03A/03B/03C/03D/03E/03F/03G&level=nf_xxx` vẫn giữ khóa tiến độ. Pause qua bánh răng/Escape; 20B/20C/20D theo trạng thái thật.
 
@@ -506,9 +498,13 @@ Dự án áp dụng mô hình kiến trúc phân tách 2 Vercel Projects độc 
   - `BETTER_AUTH_SECRET`: Khóa bí mật Better Auth 32 ký tự.
   - `BETTER_AUTH_URL`: `https://math-elementary-web.vercel.app`.
   - `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET`: Khóa Google Cloud OAuth.
-  - `GOOGLE_CLOUD_API_KEY`: Khóa Google Cloud Text-to-Speech.
+  - `VOICE_WORKER_URL` & `VOICE_WORKER_TOKEN`: host HTTPS và token riêng của speech worker; Google TTS key không dùng trong runtime mới.
   - `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`: Cloudflare R2 credentials.
 
 **Production API origin:** `GAME_ORIGIN` là danh sách origin game chính xác, phân cách bằng dấu phẩy; không chấp nhận wildcard Vercel. Proxy production cùng origin hiện có trong `apps/game/vercel.json`; `VITE_API_BASE_URL` nếu được cấu hình sẽ gọi trực tiếp backend và cần CORS/cookie tương ứng. Không thêm biến môi trường mới.
 
 **Fix chuyển view 01/10/2026:** Scene start/restart giữ một bản sao Canvas của khung hình cũ trong lúc màn kế tiếp tải asset; chỉ bỏ sau `create`, khôi phục input và giải phóng buffer. Hai view bản đồ reveal view mới trên view cũ còn nguyên nền, hỗ trợ reduced-motion, không fade qua nền trống. `pnpm check:performance` bao gồm regression handoff/map; build production và Founder manual QA vẫn cần trước release. Không thêm/sửa biến môi trường.
+
+**Mobile/voice implementation 01/10/2026:** bản đồ tải/dựng riêng overview/path, chỉ hero đã chọn; 5 ảnh xám derivative giữ alpha/kích thước từ canonical sprites, không xử lý filter canvas lúc create. View ẩn pause decorative tweens. Handoff giữ ảnh cũ và khóa input đến khung hình mới đầu tiên; budget decoded 96 MiB chỉ loại background riêng không còn consumer, pin active/paused/sleeping/loading. `?perf=1` thêm thời gian chuyển màn trong `window.mathKidsPerformance.snapshot()`. Giữ canvas logical1080/Phaser4.2.1; render tier/resize derivatives cần số đo và manual QA. [Báo cáo triển khai](docs/phases/phase-02-admin-platform/mobile-voice-implementation-report.md). Worker thử local: câu mới 0.48–1.30s, cache trong worker <1ms; không phải số đo trên iPhone/Pad hoặc Vercel. Trang Admin cần migration schema voice trên DB do Founder cấu hình.
+
+CORS rollout voice: các preview `math-*.vercel.app`/`admin-math-*.vercel.app` không còn được tin chỉ vì hostname có prefix. Founder thêm domain preview thực vào `GAME_ORIGIN` (comma-separated) khi cần, ở local/Vercel rồi restart/redeploy Web. Voice yêu cầu exact configured origin hoặc same-origin, kể cả preflight. Các API cũ vẫn giữ hai hostname production cố định hiện có; không mở wildcard mới.

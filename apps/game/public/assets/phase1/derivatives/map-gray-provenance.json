@@ -1,0 +1,47 @@
+[
+  {
+    "source": "props/nature/island-addition-village.png",
+    "output": "derivatives/island-addition-village-gray-v1.png",
+    "sourceSha256": "602436f23deced6e3650f1a30cd88f379e0c3313ba5e37cd355d4fa54e596774",
+    "width": 800,
+    "height": 669,
+    "alphaPreserved": true,
+    "transform": "grayscale(100%) brightness(.92) contrast(.95)"
+  },
+  {
+    "source": "props/nature/island-subtraction-river.png",
+    "output": "derivatives/island-subtraction-river-gray-v1.png",
+    "sourceSha256": "be382b0cc466de267fbe28c2b2b8bb299c710ba9179fe5f7ec4c5b10ec856d71",
+    "width": 800,
+    "height": 699,
+    "alphaPreserved": true,
+    "transform": "grayscale(100%) brightness(.92) contrast(.95)"
+  },
+  {
+    "source": "props/nature/island-shape-city.png",
+    "output": "derivatives/island-shape-city-gray-v1.png",
+    "sourceSha256": "7917c15df4c626fea5067a7b38b0a83405d38730d571f210997337dd259c5ac7",
+    "width": 800,
+    "height": 700,
+    "alphaPreserved": true,
+    "transform": "grayscale(100%) brightness(.92) contrast(.95)"
+  },
+  {
+    "source": "props/nature/island-measurement-mountain.png",
+    "output": "derivatives/island-measurement-mountain-gray-v1.png",
+    "sourceSha256": "1bf935395377a0730a9bfacd956ff331e760d9b0cd05c8cbff637c5bdc0c8aa7",
+    "width": 800,
+    "height": 692,
+    "alphaPreserved": true,
+    "transform": "grayscale(100%) brightness(.92) contrast(.95)"
+  },
+  {
+    "source": "props/nature/island-time-castle.png",
+    "output": "derivatives/island-time-castle-gray-v1.png",
+    "sourceSha256": "494c5d1957c0cc635691d2b8d518e70a1439de30146c713b57e2717782f48b3f",
+    "width": 800,
+    "height": 705,
+    "alphaPreserved": true,
+    "transform": "grayscale(100%) brightness(.92) contrast(.95)"
+  }
+]

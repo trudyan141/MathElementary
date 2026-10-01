@@ -16,10 +16,10 @@ export interface VoiceCatalog {
 }
 export const DEFAULT_VOICE_POLICY: VoicePolicy = {
   version: 1,
-  primary: { voiceId: 'Trúc Ly' },
-  secondary: { enabled: true, voiceId: 'vi-VN-HoaiMyNeural', rate: -10, pitch: 0 },
+  primary: { voiceId: 'vi-VN-HoaiMyNeural' },
+  secondary: { enabled: false, voiceId: 'vi-VN-NamMinhNeural', rate: -10, pitch: 0 },
   browser: { enabled: true, approvedNames: [], rate: .9, pitch: 1 },
-  deadlineMs: 5000, primaryBudgetMs: 2200,
+  deadlineMs: 6000, primaryBudgetMs: 1800,
 };
 export const DEFAULT_VOICE_CONFIG: VoiceConfig = { revision: 'default-v1', policy: DEFAULT_VOICE_POLICY };
 export function validateVoicePolicy(value: unknown): VoicePolicy {
@@ -38,7 +38,7 @@ export function validateVoicePolicy(value: unknown): VoicePolicy {
 }
 /** Preserve question meaning; never read a hidden answer or synthesize new math. */
 export function normalizeVoiceText(text: string): string {
-  return text.normalize('NFC').replace(/\?/g, ' dấu hỏi ').replace(/>/g, ' lớn hơn ').replace(/</g, ' bé hơn ')
+  return text.normalize('NFC').replace(/\?(?=\s*[=+<>-])|([=+<>-]\s*)\?(?=\s*(?:[.,]|$))/g, (_match, prefix) => (prefix || '') + ' dấu hỏi ').replace(/>/g, ' lớn hơn ').replace(/</g, ' bé hơn ')
     .replace(/=/g, ' bằng ').replace(/\+/g, ' cộng ').replace(/(\d)\s*-\s*(?=\d)/g, '$1 trừ ')
     .replace(/\s+/g, ' ').trim();
 }

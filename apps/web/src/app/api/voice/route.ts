@@ -13,6 +13,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid voice text/revision' }, { status: 400 });
   try {
     const config = await voiceConfigForRevision(body.revision);
+    if (config.policy?.secondary?.enabled === false) {
+      return NextResponse.json({ error: 'Edge TTS voice is disabled in current policy' }, { status: 404 });
+    }
     const audio = await synthesizeVoice(normalizeVoiceText(body.text), config, request.signal);
     return new NextResponse(audio.data, { headers: { 'Content-Type': audio.mime, 'Cache-Control': 'private, no-store',
       'X-Voice-Provider': audio.provider, 'X-Voice-Id': audio.voiceId, 'X-Voice-Revision': config.revision } });

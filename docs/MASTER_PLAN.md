@@ -167,7 +167,7 @@ Math for Kids là một tựa game phiêu lưu 2D đích thực dành cho học 
 | **Mô hình học tập** | Parent-led: bé chơi, cha mẹ cấu hình và theo dõi, admin vận hành. Không có vai trò giáo viên trường học trong bản MVP |
 | **Điểm khởi đầu** | Bắt đầu từ đầu Lớp 1, hỗ trợ cơ chế vượt cấp có kiểm soát (Fast-track) cho từng trẻ |
 | **Mỹ thuật** | 2D thuần túy, Art-first, Style Bible chuẩn Chibi, bộ ảnh tham chiếu vàng (Golden References). Antigravity hỗ trợ tạo asset rời, con người kiểm duyệt, ghép scene bằng code Phaser |
-| **Âm thanh** | Ưu tiên tiếng Việt. Pre-generate giọng đọc TTS khi xuất bản; baseline là Google Cloud TTS Standard voice `vi-VN` — hạn mức miễn phí **4 triệu ký tự/tháng** |
+| **Âm thanh** | Ưu tiên tiếng Việt. Microsoft Edge TTS (Cloud AI) → Browser Web Speech (0ms fallback); chuẩn bị/cache đúng câu hỏi động, Admin publish policy versioned, 100% miễn phí 0đ server |
 | **Hạ tầng** | Vercel Hobby cho App/API; Neon Postgres cho DB; Cloudflare R2 cho lưu trữ ảnh/audio/PDF (không tốn phí egress) |
 | **Xác thực** | Google OAuth từ ngày đầu; không làm đăng nhập Zalo ở MVP |
 | **Bản quyền & Thương mại** | Mã nguồn giấy phép MIT; hoàn toàn miễn phí, không quảng cáo, không nạp tiền trong game |
@@ -856,7 +856,7 @@ Mỗi màn chơi trong hệ thống luôn có một trong 4 trạng thái rõ r�
 | **Object Storage** | Cloudflare R2 (10 GB miễn phí, 0đ egress) | Lưu tệp tạm thời cho OCR ở Phase 2 (xóa ngay sau khi duyệt) |
 | **Backend API** | Next.js Route Handlers trong `apps/web` kết nối Neon Postgres (hoạt động từ Phase 1) | Phục vụ Auth (`/api/auth/*`), Child Profile (`/api/child-profile`), Sync Attempts (`/api/learning/sync-attempts`) cho Game Client; Admin CMS UI mở rộng ở Phase 2 |
 | **AI Engine** | Gemini API qua giao diện chuẩn LLMProvider | **Chỉ** cho phân tích tài liệu và sinh nội dung offline ở Phase 2 |
-| **TTS Tiếng Việt** | Runtime Web Speech + visual help; script Google Cloud TTS vi-VN có sẵn | Recorded audio khi provider configured; Phase2 voice content gắn revision, không claim generated MP3 sẵn cho mọi blueprint |
+| **TTS Tiếng Việt** | Runtime VieNeu → Edge → browser đã duyệt + visual help | Dynamic exact-text audio, bounded local/worker cache, Admin voice config revision |
 
 ---
 
@@ -1234,13 +1234,13 @@ Chặn triệt để: 3D render, photorealistic, CGI, bóng nhựa, neon glow,
 
 ### Phụ lục F — Cấu hình TTS Tiếng Việt
 
-**[v2.3]**
+**Founder chốt & triển khai 01/10/2026:**
 
-- **Service:** Google Cloud Text-to-Speech Standard voice `vi-VN` (A/B/C/D)
-- **Hạn mức miễn phí:** 4 triệu ký tự/tháng
-- **Chiến lược:** Pre-render toàn bộ file audio MP3/OGG lúc xuất bản bài học để đảm bảo **độ trễ bằng 0** khi bé chơi.
-
-> **[BỔ SUNG v2.4 — ĐÃ XÁC MINH]** Đã xác minh chính thức từ Google Cloud Pricing: Gói miễn phí áp dụng **4 triệu ký tự/tháng** cho Standard voices `vi-VN`. URL tra cứu: https://cloud.google.com/text-to-speech/pricing.
+- Tầng1 `pnnbao97/VieNeu-TTS` v3 Turbo ONNX fp32, worker Python chạy lâu dài với model/codec pinned; tầng2 `rany2/edge-tts`; tầng3 browser tiếng Việt đã nghe/duyệt nếu thiết bị có đúng giọng.
+- Câu đọc lấy từ question instance thực tế, kể cả Chơi lại sinh câu mới. Chuẩn hóa phép toán không suy diễn đáp án; cache identity theo text/provider/model/voice/settings và policy revision. Không tạo video/ghi âm đề seed cố định. Chuẩn bị audio từ đầu câu, gợi ý vẫn theo timer3s/autoHints đã duyệt.
+- WebAudio unlock từ gesture, decode bounded/reuse, cancel stale narration khi đổi câu/màn; offline dùng cache local/browser phù hợp hoặc visual help. Chuyển cảnh không chờ TTS.
+- Web Admin `/settings/voice` cung cấp catalog/preview/draft/publish/rollback; roleadmin ghi cấu hình versioned/audit vào DB. Game nhận public config API, không chứa host/token. ENV chỉ host và token server-side; không hardcode người đọc trong scene. Default policy là fallback khi chưa có cấu hình publish.
+- Đo local 3 câu mới Trúc Ly 0.48–1.30s; cache worker <1ms, không phải cam kết trên điện thoại/deploy. Hạ tầng hosting không mặc nhiên miễn phí, Edge không có SLA. [Plan & báo cáo](phases/phase-02-admin-platform/mobile-voice-implementation-report.md), [setup](../SETUP_AND_DEPLOYMENT.md#vietnamese-voice-worker).
 
 ---
 

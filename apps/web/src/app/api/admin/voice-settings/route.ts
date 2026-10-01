@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
     if (!Number.isInteger(body.expectedDraftVersion) || typeof body.expectedRevision !== 'string') throw new VoiceSettingsError(400, 'Missing concurrency version');
     if (body.action === 'publish') {
       try { await assertPublishableVoices(validateVoicePolicy(body.policy)); }
-      catch { throw new VoiceSettingsError(400, 'Voice not available. Connect worker, refresh catalog and preview before publishing.'); }
+      catch { throw new VoiceSettingsError(400, 'Giọng đọc không hợp lệ. Vui lòng chọn giọng trong danh mục Microsoft Edge TTS trước khi xuất bản.'); }
     }
     const settings = await changeVoiceSettings(admin.userId, body as Parameters<typeof changeVoiceSettings>[1]);
     return NextResponse.json(settings, { headers: { 'Cache-Control': 'no-store' } });

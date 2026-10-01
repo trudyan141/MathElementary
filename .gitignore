@@ -12,3 +12,8 @@ out/
 .DS_Store
 *.tsbuildinfo
 .vercel/
+
+# Persistent speech worker local dependencies/model snapshots
+services/voice-worker/.venv/
+services/voice-worker/models/
+__pycache__/
