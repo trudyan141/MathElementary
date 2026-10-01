@@ -1,207 +1,181 @@
-# 🛠️ Hướng Dẫn Cấu Hình, Thiết Lập Database & Triển Khai Vercel
+# 🛠️ Hướng Dẫn Cấu Hình: Chạy Cục Bộ (Local) & Triển Khai Vercel
 
-> **Tài liệu hướng dẫn tinh gọn dành cho Developer & Quản trị viên:** Thiết lập biến môi trường (ENV), kết nối cơ sở dữ liệu Neon Postgres, chạy dự án cục bộ (Local Dev) và triển khai tự động lên Vercel Production.
+> Tài liệu này được chia thành **2 PHẦN ĐỘC LẬP**:
+> - **[PHẦN A]**: Hướng dẫn cấu hình & chạy dưới máy tính của bạn (**LOCAL**).
+> - **[PHẦN B]**: Hướng dẫn cấu hình biến môi trường & deploy lên đám mây (**VERCEL**).
 
 ---
 
-## 📌 1. Kiến Trúc Triển Khai Monorepo (2 Projects Trên Vercel)
+# 💻 PHẦN A: CẤU HÌNH & CHẠY DƯỚI MÁY CỤC BỘ (LOCAL)
 
-Dự án sử dụng mô hình **Monorepo (pnpm workspace)** được tách thành **2 Vercel Projects độc lập** cùng trỏ về 1 repository GitHub (`trudyan141/MathElementary`):
+Phần này hướng dẫn bạn cài đặt, tạo database và chạy cả 2 phân hệ Game và Web trên máy tính của bạn.
 
-```text
-MathElementary (Monorepo)
-├── apps/game  ───> Vercel Project: "math-elementary-game" (Vite SPA Tĩnh trên Edge CDN)
-└── apps/web   ───> Vercel Project: "math-elementary-web"  (Next.js 14 API & Admin CMS Serverless)
+---
+
+### Bước A1: Cài Đặt Dependencies (Monorepo)
+Mở terminal tại thư mục gốc `MathElementary/`:
+```bash
+pnpm install
 ```
 
-### Tại sao phải tách 2 Projects trên Vercel?
-1. **Bảo mật tuyệt đối (Zero ENV Leak):** Game Client chỉ là file JS/HTML tĩnh trên trình duyệt, không chứa bất kỳ secret key nào. Toàn bộ thông tin mật (`DATABASE_URL`, `BETTER_AUTH_SECRET`, `R2_SECRET_ACCESS_KEY`...) chỉ nằm trong Project Web.
-2. **Tiết kiệm tài nguyên & Tốc độ tải tức thì:** Game Client chạy hoàn toàn trên mạng lưới Vercel Global Edge CDN (không tốn chi phí Serverless Function).
-3. **Build độc lập:** Khi bạn sửa game thì Vercel chỉ build game, khi sửa web/admin thì Vercel chỉ build web nhờ script lọc thay đổi (`ignore-build-*.sh`).
-
 ---
 
-## 🐘 2. Hướng Dẫn Thiết Lập Database (Neon Postgres Serverless)
+### Bước A2: Thiết Lập Database Neon Postgres Cho Local
 
-Hệ thống sử dụng cơ sở dữ liệu **Neon Postgres** (Gói miễn phí vĩnh viễn Free Tier, co giãn tự động).
+Hệ thống sử dụng cơ sở dữ liệu **Neon Postgres** (Gói miễn phí vĩnh viễn Free Tier).
 
-### Bước 2.1: Tạo Database trên Neon.tech
-1. Truy cập [https://neon.tech](https://neon.tech) và đăng nhập bằng GitHub hoặc Google.
-2. Bấm nút **"Create project"**:
-   - **Name:** `math-for-kids`
-   - **Region:** Chọn `ap-southeast-1 (Singapore)` (độ trễ thấp nhất cho người dùng Việt Nam).
-   - Bấm **"Create Project"**.
-3. Tại trang tổng quan, sao chép chuỗi kết nối **Connection String** ở khung *Connection Details*:
+1. Truy cập [https://neon.tech](https://neon.tech) $\rightarrow$ Đăng nhập $\rightarrow$ Bấm **"Create project"**.
+2. Đặt tên: `math-for-kids` $\rightarrow$ Region chọn: `ap-southeast-1 (Singapore)` $\rightarrow$ Bấm **Create Project**.
+3. Sao chép chuỗi kết nối **Connection String** tại khung *Connection Details*:
    ```text
    postgres://neondb_owner:npg_xxxxxxxxxxxx@ep-cool-fog-123456.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
    ```
-   > 💡 Đây chính là giá trị của biến `DATABASE_URL`.
 
-### Bước 2.2: Khởi tạo bảng dữ liệu (Migration)
-Mở terminal tại thư mục gốc của dự án và chạy lệnh:
+---
+
+### Bước A3: Tạo File Biến Môi Trường (ENV) Cho Local
+
+Tạo file `apps/web/.env.local` (chỉ dùng cho phân hệ Web khi chạy ở máy bạn):
 
 ```bash
-# Xuất biến môi trường tạm thời hoặc cấu hình trong apps/web/.env.local:
-export DATABASE_URL="postgres://neondb_owner:npg_xxxxxxxxxxxx@ep-cool-fog-123456.ap-southeast-1.aws.neon.tech/neondb?sslmode=require"
-export BETTER_AUTH_SECRET="chuoi_ngau_nhien_32_ky_tu_bat_ky_12345"
+# Tạo file apps/web/.env.local và dán nội dung dưới đây:
+```
 
-# Chạy migration tạo toàn bộ bảng Better Auth, Game và Admin CMS:
+**Nội dung file `apps/web/.env.local`:**
+```env
+# 1. Kết nối Neon Database (BẮT BUỘC - Thay bằng chuỗi kết nối Neon của bạn ở Bước A2)
+DATABASE_URL="postgres://neondb_owner:npg_xxxxxxxxxxxx@ep-cool-fog-123456.ap-southeast-1.aws.neon.tech/neondb?sslmode=require"
+
+# 2. Khóa bảo mật phiên (BẮT BUỘC - Chuỗi 32 ký tự bất kỳ)
+BETTER_AUTH_SECRET="math_kids_secret_key_local_development_12345"
+
+# 3. URL Web Server Local (BẮT BUỘC)
+BETTER_AUTH_URL="http://localhost:3000"
+
+# 4. Các biến tùy chọn (Nếu chưa có thì để trống, app tự động chạy chế độ Guest Offline)
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
+GOOGLE_CLOUD_API_KEY=""
+```
+
+> 💡 **Phân hệ Game (`apps/game`):** Mặc định khi chạy local, Game Client tự động kết nối API qua proxy nội bộ `http://localhost:3000`, **bạn không cần tạo bất kỳ file ENV nào cho game khi chạy local!**
+
+---
+
+### Bước A4: Chạy Migration & Nạp Dữ Liệu Mẫu
+
+Đứng tại thư mục gốc `MathElementary/`, chạy 2 lệnh sau:
+
+```bash
+# 1. Tạo toàn bộ bảng Auth, Game, Hồ sơ học viên và Đề thi trên Neon DB:
 pnpm db:migrate
-```
 
-*Kết quả mong đợi:*
-```text
-Auth and Phase 1 tables ready
-```
-
-### Bước 2.3: Nạp dữ liệu mẫu ban đầu (Seed Data Phase 2)
-Để nạp sẵn 10 câu hỏi mẫu kho game, 6 chủ đề chuẩn SGK Lớp 1 và 1 bộ đề thi thử nghiệm:
-
-```bash
+# 2. Nạp sẵn 10 câu hỏi mẫu kho game, 6 chủ đề SGK Lớp 1 và đề thi thử:
 pnpm db:seed:phase2
 ```
 
 ---
 
-## 🔑 3. Danh Mục Biến Môi Trường (Environment Variables)
+### Bước A5: Lệnh Khởi Chạy Local Cho Cả 2 Phần
 
-### 3.1 Dành cho Game Client (`apps/game`)
+Bạn có thể mở 2 tab terminal riêng biệt:
 
-| Tên biến | Bắt buộc | Mặc định (Local) | Giá trị Production trên Vercel | Mục đích |
-| :--- | :---: | :--- | :--- | :--- |
-| `VITE_API_BASE_URL` | Không | `http://localhost:3000` | `https://math-elementary-web.vercel.app` | URL trỏ tới máy chủ Backend API |
-
----
-
-### 3.2 Dành cho Web / API / Admin CMS (`apps/web`)
-
-| Tên biến | Bắt buộc | Mẫu giá trị | Mục đích | Cách lấy giá trị |
-| :--- | :---: | :--- | :--- | :--- |
-| `DATABASE_URL` | **Có** | `postgres://neondb_owner:npg_...ap-southeast-1.aws.neon.tech/neondb?sslmode=require` | Kết nối Neon Postgres | Đăng ký tại [neon.tech](https://neon.tech) |
-| `BETTER_AUTH_SECRET` | **Có** | `rQz68q...32_ky_tu_ngau_nhien` | Khóa mã hóa session auth | Tạo nhanh: `openssl rand -base64 32` |
-| `BETTER_AUTH_URL` | **Có** | `http://localhost:3000` (Local) / `https://math-elementary-web.vercel.app` (Vercel) | Canonical URL của backend | URL domain Vercel của project Web |
-| `GOOGLE_CLIENT_ID` | Tùy chọn | `xxx.apps.googleusercontent.com` | Google OAuth cho phụ huynh | Google Cloud Console $\rightarrow$ Credentials |
-| `GOOGLE_CLIENT_SECRET` | Tùy chọn | `GOCSPX-xxx` | Google OAuth secret | Google Cloud Console $\rightarrow$ Credentials |
-| `GOOGLE_CLOUD_API_KEY` | Tùy chọn | `AIzaSy...` | Cloud Text-to-Speech (đọc đề tiếng Việt) | Google Cloud Console $\rightarrow$ TTS API Key |
-| `R2_ACCOUNT_ID` | Tùy chọn | `32_ky_tu_hex` | Cloudflare R2 lưu file đề thi tạm thời | Cloudflare Dashboard $\rightarrow$ R2 |
-| `R2_ACCESS_KEY_ID` | Tùy chọn | `access_key_id` | Cloudflare R2 Token | Cloudflare Dashboard $\rightarrow$ Manage API Tokens |
-| `R2_SECRET_ACCESS_KEY` | Tùy chọn | `secret_access_key` | Cloudflare R2 Secret | Cloudflare Dashboard $\rightarrow$ Manage API Tokens |
-| `R2_BUCKET_NAME` | Tùy chọn | `math-kids-temp-docs` | Tên Bucket Cloudflare R2 | Tên bucket bạn tạo trên R2 |
-
-> 💡 **Lưu ý:** Khi chưa có Google OAuth hay Cloudflare R2, hệ thống tự động fallback sang chế độ chơi thử ngoại tuyến (Guest Offline Mode) và lưu trữ cục bộ, không gây crash ứng dụng.
-
----
-
-## ☁️ 4. Cách Gán Biến Môi Trường (ENV) Vào Vercel
-
-### Bước 4.1: Cấu hình Project `math-elementary-game` trên Vercel
-1. Đăng nhập [https://vercel.com](https://vercel.com).
-2. Chọn project **`math-elementary-game`**.
-3. Vào tab **Settings** $\rightarrow$ **Environment Variables**.
-4. Thêm biến:
-   - **Key:** `VITE_API_BASE_URL`
-   - **Value:** `https://math-elementary-web.vercel.app` (hoặc domain web thật của bạn).
-   - Chọn áp dụng cho cả: **Production**, **Preview**, **Development**.
-   - Bấm **Save**.
-
-### Bước 4.2: Cấu hình Project `math-elementary-web` trên Vercel
-1. Trên Vercel Dashboard, chọn project **`math-elementary-web`**.
-2. Vào tab **Settings** $\rightarrow$ **Environment Variables**.
-3. Thêm các biến sau:
-   - `DATABASE_URL`: *(Điền Connection String từ Neon.tech ở Bước 2)*
-   - `BETTER_AUTH_SECRET`: *(Tạo bằng `openssl rand -base64 32`)*
-   - `BETTER_AUTH_URL`: `https://math-elementary-web.vercel.app`
-   - `GOOGLE_CLIENT_ID`: *(Nếu có)*
-   - `GOOGLE_CLIENT_SECRET`: *(Nếu có)*
-   - `GOOGLE_CLOUD_API_KEY`: *(Nếu có)*
-   - Chọn áp dụng cho: **Production**, **Preview**, **Development**.
-   - Bấm **Save**.
-
----
-
-### ⚠️ Lưu ý Quan Trọng: Xử Lý Lỗi `Blocked` Khi Push Git Lên Vercel
-
-Nếu bạn thấy deployment trên Vercel báo trạng thái `● Blocked`:
-> *"The deployment was blocked because the commit author doesn’t have permission to create deployments for this project."*
-
-**Nguyên nhân:** Email tác giả commit trên máy tính của bạn (`trunglk@blockchainlabs.asia`) khác với email tài khoản Vercel (`trudyan141`).
-
-**Cách khắc phục cực kỳ đơn giản (Chọn 1 trong 2 cách):**
-- **Cách 1 (Nhanh nhất - 1 chạm trên Web):**
-  1. Vào trang [Vercel Deployments của math-elementary-web](https://vercel.com/trudyan141s-projects/math-elementary-web/deployments).
-  2. Bấm vào bản build đang bị `Blocked` $\rightarrow$ Nhấn nút **"Deploy"** (hoặc **"Promote to Production"**).
-- **Cách 2 (Tắt vĩnh viễn kiểm tra tác giả commit):**
-  1. Vào **Settings** của project trên Vercel $\rightarrow$ Chọn mục **Git**.
-  2. Tại phần **Commit Author Authorization**, gạt công tắc chuyển sang **OFF** (hoặc thêm email của bạn vào danh sách được phép). Từ lúc này, mọi lệnh push git từ máy tính của bạn sẽ tự động deploy 100% mà không bị chặn.
-
----
-
-## 💻 5. Hướng Dẫn Khởi Chạy Cục Bộ (Local Development)
-
-### 5.1 Cài đặt dependencies (Monorepo)
-```bash
-# Đứng tại thư mục gốc MathElementary:
-pnpm install
-```
-
-### 5.2 Khởi chạy Game Client (Phaser 4.2.1 Canvas 2D)
+#### 🎮 Tab 1: Chạy Game Client (Bé & Gia Đình)
 ```bash
 pnpm dev:game
 ```
-- Mở trình duyệt truy cập: [http://localhost:5174](http://localhost:5174)
+- 👉 Mở trình duyệt truy cập: **[http://localhost:5174](http://localhost:5174)**
 
-### 5.3 Khởi chạy Web Backend & Admin CMS (Next.js 14)
+#### 🖥️ Tab 2: Chạy Web Server Backend & Admin CMS
 ```bash
 pnpm dev:web
 ```
-- Mở trình duyệt truy cập:
-  - Cổng Admin CMS: [http://localhost:3000/dashboard](http://localhost:3000/dashboard)
-  - Kho Game: [http://localhost:3000/games](http://localhost:3000/games)
-  - Nạp đề thi AI OCR: [http://localhost:3000/documents/upload](http://localhost:3000/documents/upload)
-  - Soạn & Phát đề thi: [http://localhost:3000/exams](http://localhost:3000/exams)
-  - Cây kỹ năng SGK: [http://localhost:3000/curriculum](http://localhost:3000/curriculum)
+- 👉 Mở trình duyệt truy cập:
+  - Cổng Admin Dashboard: **[http://localhost:3000/dashboard](http://localhost:3000/dashboard)**
+  - Kho Game: **[http://localhost:3000/games](http://localhost:3000/games)**
+  - Nạp đề thi AI OCR: **[http://localhost:3000/documents/upload](http://localhost:3000/documents/upload)***
+  - Soạn & Phát đề thi: **[http://localhost:3000/exams](http://localhost:3000/exams)**
+  - Cây kỹ năng SGK: **[http://localhost:3000/curriculum](http://localhost:3000/curriculum)**
+
+---
+---
+
+# ☁️ PHẦN B: CẤU HÌNH & DEPLOY LÊN VERCEL
+
+Phần này hướng dẫn bạn cấu hình Vercel Dashboard, gán biến môi trường (ENV) cho từng Project và deploy lên môi trường Production.
 
 ---
 
-## 🏗️ 6. Hướng Dẫn Build Production & Deploy Thủ Công
+### Bước B1: Hiểu Kiến Trúc 2 Projects Trên Vercel
 
-### 6.1 Kiểm tra tính hợp lệ trước khi build (Quality Check)
-```bash
-# Kiểm tra TypeScript typecheck toàn bộ monorepo:
-pnpm typecheck
+Trên cùng 1 GitHub repository `trudyan141/MathElementary`, trên Vercel được tạo thành **2 Projects độc lập**:
 
-# Xác thực schema 10 màn chơi Phase 1:
-pnpm validate:seed
-```
-
-### 6.2 Build Production độc lập từng phân hệ
-
-#### Build Game Client (Vite Static Bundle):
-```bash
-pnpm build:game
-```
-- Kết quả tạo ra thư mục tĩnh siêu nhẹ tại: `apps/game/dist/`.
-
-#### Build Web App & Admin API (Next.js Serverless Bundle):
-```bash
-pnpm build:web
-```
-- Kết quả biên dịch tối ưu tại: `apps/web/.next/`.
+| Tên Project Trên Vercel | Phân Hệ Nguồn | Thư Mục Root | Nhiệm Vụ | URL Thực Tế |
+| :--- | :--- | :--- | :--- | :--- |
+| **`math-elementary-game`** | Game Client | `apps/game` | Chạy file tĩnh Phaser 4.2.1 trên Edge CDN | [https://math-elementary-game.vercel.app](https://math-elementary-game.vercel.app) |
+| **`math-elementary-web`** | Backend & Admin CMS | `apps/web` | Chạy Next.js 14 Serverless API & DB | [https://math-elementary-web.vercel.app](https://math-elementary-web.vercel.app) |
 
 ---
 
-### 6.3 Deploy Lên Vercel Production
+### Bước B2: Gán Biến Môi Trường (ENV) Vào Vercel
 
-#### Cách A: Tự động qua Git Push (Khuyến nghị)
-Chỉ cần commit và push lên nhánh `main`:
+Đăng nhập vào [https://vercel.com/dashboard](https://vercel.com/dashboard):
+
+#### 1️⃣ Cấu hình cho Project `math-elementary-game`:
+1. Bấm chọn project **`math-elementary-game`**.
+2. Vào **Settings** $\rightarrow$ **Environment Variables**.
+3. Thêm duy nhất 1 biến môi trường:
+   - **Key:** `VITE_API_BASE_URL`
+   - **Value:** `https://math-elementary-web.vercel.app`
+   - Tích chọn cả 3 ô: *Production*, *Preview*, *Development*.
+   - Bấm **Save**.
+
+---
+
+#### 2️⃣ Cấu hình cho Project `math-elementary-web`:
+1. Bấm chọn project **`math-elementary-web`**.
+2. Vào **Settings** $\rightarrow$ **Environment Variables**.
+3. Thêm lần lượt các biến sau:
+
+| Key (Tên biến) | Value (Giá trị điền) | Ghi chú |
+| :--- | :--- | :--- |
+| `DATABASE_URL` | `postgres://neondb_owner:npg_...@ep-...neon.tech/neondb?sslmode=require` | Chuỗi kết nối Neon Postgres (từ Bước A2) |
+| `BETTER_AUTH_SECRET` | `rQz68q...chuoi_32_ky_tu_ngau_nhien` | Khóa bảo mật Better Auth |
+| `BETTER_AUTH_URL` | `https://math-elementary-web.vercel.app` | URL domain chính thức của Web trên Vercel |
+| `GOOGLE_CLIENT_ID` | `xxx.apps.googleusercontent.com` | (Nếu có) Khóa Google OAuth |
+| `GOOGLE_CLIENT_SECRET` | `GOCSPX-xxx` | (Nếu có) Khóa Google OAuth |
+| `GOOGLE_CLOUD_API_KEY` | `AIzaSy...` | (Nếu có) Khóa Google Text-to-Speech |
+
+*(Tích chọn cả 3 môi trường: Production, Preview, Development rồi bấm Save).*
+
+---
+
+### Bước B3: Cách Xử Lý Khi Vercel Báo Lỗi `● Blocked`
+
+Nếu thấy bản build trên Vercel hiển thị màu đỏ `● Blocked`:
+> *"The deployment was blocked because the commit author doesn’t have permission to create deployments for this project."*
+
+👉 **Cách khắc phục vĩnh viễn (Chỉ mất 10 giây):**
+1. Trên Vercel, vào project **`math-elementary-web`** $\rightarrow$ chọn tab **Settings** $\rightarrow$ chọn mục **Git** ở cột bên trái.
+2. Cuộn xuống phần **Commit Author Authorization**, gạt công tắc chuyển sang **OFF** (Tắt).
+3. Bây giờ mọi lệnh push git từ máy bạn sẽ tự động deploy 100% không bao giờ bị chặn nữa!
+
+*(Hoặc bấm vào bản build đang bị Blocked trên danh sách Deployments $\rightarrow$ ấn nút **"Deploy"** / **"Promote to Production"**).*
+
+---
+
+### Bước B4: Cách Deploy Lên Vercel
+
+#### Cách 1: Tự động qua Git Push (Cách chuẩn nhất)
+Bất cứ khi nào bạn sửa code và push lên nhánh `main`:
 ```bash
 git add .
-git commit -m "feat: your feature description"
+git commit -m "feat: cap nhat tinh nang"
 git push origin main
 ```
-Vercel sẽ tự động phát hiện, chạy script build tương ứng và cập nhật lên Production URL trong vòng 20-40 giây.
+Vercel sẽ tự động bắt sự kiện và cập nhật cả 2 trang web trong vòng 30 giây.
 
-#### Cách B: Deploy thủ công bằng Vercel CLI
+#### Cách 2: Deploy thủ công bằng lệnh Vercel CLI (Nếu muốn đẩy trực tiếp từ máy)
 
 - **Deploy Game Client:**
   ```bash
@@ -218,9 +192,7 @@ Vercel sẽ tự động phát hiện, chạy script build tương ứng và c�
 
 ---
 
-## 🌐 7. Đường Dẫn Production Hiện Tại
+### 🌐 Bảng Tra Cứu Link Production:
 
-| Phân Hệ | Đường Dẫn Chính Thức | Trạng Thái |
-| :--- | :--- | :---: |
-| 🎮 **Game Client (Bé & Cha Mẹ)** | [https://math-elementary-game.vercel.app](https://math-elementary-game.vercel.app) | ✅ **LIVE 100%** |
-| 🖥️ **Admin CMS & Backend API** | [https://math-elementary-web.vercel.app](https://math-elementary-web.vercel.app) | ✅ **Sẵn sàng** |
+- 🎮 **Game Client (Dành cho bé & cha mẹ):** [https://math-elementary-game.vercel.app](https://math-elementary-game.vercel.app)
+- 🖥️ **Admin CMS & Backend API (Dành cho ban quản trị):** [https://math-elementary-web.vercel.app/dashboard](https://math-elementary-web.vercel.app/dashboard)
