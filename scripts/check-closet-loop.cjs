@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');const {load,fixture,root,gameApi}=require('./check-counting-loop.cjs');
 const {buyCosmetic,equipCosmetic,unequipCosmetic,CLOSET_ITEMS}=load(root+'/packages/shared-types/src/closet.ts');
-const {cosmeticPlacement,previewEquipment,CLOSET_ANGLES}=load(root+'/apps/game/src/models/closetFit.ts');
+const {cosmeticPlacement,previewEquipment,CLOSET_ANGLES,closetHeroTexture,closetAssetKeys}=load(root+'/apps/game/src/models/closetFit.ts');
 const {ClosetScene}=load(root+'/apps/game/src/scenes/ClosetScene.ts');
 const original={...gameApi.getProfile(),inventory:[],equippedItems:[],totalAcorns:90,totalStars:9};
 assert.equal(buyCosmetic({...original,totalAcorns:29},'hat_straw_01'),undefined);assert.equal(buyCosmetic(original,'unknown'),undefined);assert.equal(equipCosmetic(original,'hat_straw_01'),undefined);
@@ -14,11 +14,20 @@ assert.deepEqual(Array.from(unequipCosmetic(removed,'headband_cat_01').equippedI
 assert.equal(removed.totalAcorns,full.totalAcorns);assert.equal(removed.totalStars,full.totalStars);assert.deepEqual(removed.inventory,full.inventory);
 assert.deepEqual(Array.from(previewEquipment(full.equippedItems,'hat_straw_01',true)),['wings_angel_01','hat_straw_01']);assert.deepEqual(Array.from(full.equippedItems),['headband_cat_01','wings_angel_01'],'Preview leaves persisted equipment untouched');
 assert.equal(cosmeticPlacement('chibi_tho','front','hat_straw_01',450),undefined,'A future identity must supply its own rig');
+assert.equal(closetHeroTexture('chibi_miu_cat',[]),'chibi_miu_cat_closet_turn','OFF keeps the original chosen model');
+assert.equal(closetHeroTexture('chibi_miu_cat',['wings_angel_01']),'chibi_miu_cat_closet_turn','Backwear alone cannot replace head');
+assert.equal(closetHeroTexture('chibi_miu_cat',['headband_cat_01']),'chibi_miu_cat_closet_headgear','Native baked ears must not double removable headgear');
+assert.ok(closetAssetKeys('chibi_miu_cat').includes('chibi_miu_cat_closet_headgear'),'Cold load includes same-identity headgear variant');
+for(const angle of CLOSET_ANGLES)for(const item of CLOSET_ITEMS)assert.ok(cosmeticPlacement('chibi_miu_cat',angle,item.id,450,'chibi_miu_cat_closet_headgear'));
 const boFit=cosmeticPlacement('chibi_bo_superman','right','hat_straw_01',450),miuFit=cosmeticPlacement('chibi_miu_cat','right','hat_straw_01',450);assert.notEqual(boFit.x,miuFit.x,'Side views use identity-specific sockets');
 for(const heroId of ['chibi_bo_superman','chibi_miu_cat','chibi_dino']){gameApi.updateProfile({...original,chosenAvatarId:heroId});const f=fixture(ClosetScene,{});assert.equal(f.scene.heroId,heroId);f.scene.turn(-1);assert.equal(f.scene.angle,3);f.scene.turn(1);assert.equal(f.scene.angle,0);f.scene.selected=0;f.scene.preview=true;f.scene.confirm();assert.equal(gameApi.getProfile().totalAcorns,60);assert.ok(gameApi.getProfile().inventory.includes(CLOSET_ITEMS[0].id));assert.ok(gameApi.getProfile().equippedItems.includes(CLOSET_ITEMS[0].id));f.scene.confirm();assert.equal(gameApi.getProfile().totalAcorns,60);f.scene.selected=1;gameApi.updateProfile({totalAcorns:0});f.scene.confirm();assert.ok(!gameApi.getProfile().inventory.includes(CLOSET_ITEMS[1].id));f.scene.turning={id:1,x:100};f.scene.release({id:2,x:200});assert.equal(f.scene.angle,0,'Another pointer cannot rotate');f.scene.release({id:1,x:200});assert.equal(f.scene.angle,1);f.scene.preview=true;f.scene.redraw();assert.equal(f.scene.preview,true,'Resize keeps preview choice');}
 for(const heroId of ['chibi_bo_superman','chibi_miu_cat','chibi_dino']){
  gameApi.updateProfile({...original,chosenAvatarId:heroId,inventory:CLOSET_ITEMS.map(i=>i.id),equippedItems:['hat_straw_01','wings_angel_01']});
  const f=fixture(ClosetScene,{}, {}, true);
+ if(heroId==='chibi_miu_cat'){
+  const latestHero=()=>f.objects.filter(o=>o.key==='chibi_miu_cat_closet_turn'||o.key==='chibi_miu_cat_closet_headgear').at(-1).key;
+  assert.equal(latestHero(),'chibi_miu_cat_closet_headgear');f.scene.toggleItem(0);assert.equal(latestHero(),'chibi_miu_cat_closet_turn','Removing headgear restores Miu original pose');f.scene.toggleItem(0);assert.equal(latestHero(),'chibi_miu_cat_closet_headgear');assert.equal(gameApi.getChosenAvatarId(),heroId);
+ }
  assert.ok(!f.objects.some(o=>o.key==='avatar_card_selected'),'Closet never reuses the baked-star avatar card');
  f.scene.toggleItem(0);assert.deepEqual(Array.from(gameApi.getProfile().equippedItems),['wings_angel_01']);
  f.scene.toggleItem(0);assert.deepEqual(Array.from(gameApi.getProfile().equippedItems),['wings_angel_01','hat_straw_01']);
@@ -34,3 +43,36 @@ for(const heroId of ['chibi_bo_superman','chibi_miu_cat','chibi_dino']){
  f.scene.angle=1;f.scene.turn(1);assert.equal(f.scene.angle,2);f.scene.key({key:'Enter',repeat:true});assert.equal(gameApi.getProfile().equippedItems.includes('backpack_dino_01'),false,'Held Enter never repeatedly toggles');
 }
 console.log('PASS: purchase/ownership, explicit ON/OFF and retry, independent slots and balances, preview/undo, cold-cache assets, no baked star, 48 identity/angle/item fits, layer ordering and scale, future-rig guard and single-pointer swipe.');
+
+// Exercise real API queue transport, including a committed OFF with a lost response.
+(async()=>{
+ await gameApi.ready;
+ const {setFetchHandler}=require('./check-counting-loop.cjs');
+ gameApi.isOnline=false;
+ gameApi.updateProfile({...original,parentId:'closet-owner',childId:'closet-sync',inventory:['hat_straw_01','wings_angel_01'],equippedItems:['wings_angel_01']});
+ gameApi.equipItem('hat_straw_01');await gameApi.flushPendingAttempts();
+ gameApi.unequipItem('hat_straw_01');await gameApi.flushPendingAttempts();
+ gameApi.equipItem('hat_straw_01');await gameApi.flushPendingAttempts();
+ let server={...gameApi.getProfile(),equippedItems:['wings_angel_01']},actions=[];
+ setFetchHandler(async(url,init)=>{
+  if(!url.endsWith('/cosmetics'))return {ok:true,json:async()=>({success:true})};
+  const body=JSON.parse(init.body);assert.equal(body.childId,'closet-sync');actions.push(body.action);
+  server=body.action==='equip'?equipCosmetic(server,body.itemId):unequipCosmetic(server,body.itemId);
+  return {ok:true,json:async()=>({profile:server})};
+ });
+ gameApi.isOnline=true;await gameApi.flushPendingAttempts();
+ assert.deepEqual(actions,['equip','unequip','equip']);assert.ok(gameApi.getProfile().equippedItems.includes('hat_straw_01'));
+ let loseResponse=true;
+ setFetchHandler(async(url,init)=>{
+  if(!url.endsWith('/cosmetics'))return {ok:true,json:async()=>({success:true})};
+  const body=JSON.parse(init.body);assert.equal(body.action,'unequip');server=unequipCosmetic(server,body.itemId);
+  if(loseResponse){loseResponse=false;throw Error('Response lost after server commit');}
+  return {ok:true,json:async()=>({profile:server})};
+ });
+ gameApi.unequipItem('hat_straw_01');await gameApi.flushPendingAttempts();
+ assert.equal(gameApi.cosmetics.filter(i=>i.childId==='closet-sync').length,1,'Lost response retains OFF intent');
+ await gameApi.flushPendingAttempts();
+ assert.deepEqual(Array.from(gameApi.getProfile().equippedItems),['wings_angel_01']);assert.equal(gameApi.cosmetics.filter(i=>i.childId==='closet-sync').length,0);
+ assert.equal(gameApi.getProfile().totalAcorns,original.totalAcorns);
+ console.log('PASS: ordered offline ON/OFF sync, lost-response OFF retry remains removed, back slot and balance survive reconciliation.');
+})().catch(error=>{console.error(error);process.exitCode=1;});

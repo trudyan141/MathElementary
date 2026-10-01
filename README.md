@@ -1,5 +1,9 @@
 # 🌲 Vùng đất toán học
 
+**Tủ đồ — sửa theo phản hồi 01/10/2026:** Có công tắc bật/tắt đồ đã sở hữu, Mặc vào/Tháo ra và thử/hoàn tác tách khỏi dữ liệu lưu; `unequip` đồng bộ offline/API không mất đồ, tiền hay slot khác. Khay gỗ riêng không còn sao trên đầu; bờm được generate lại dạng vòng ôm đỉnh đầu, frame cánh và các phụ kiện đo theo silhouette thật để tránh clip. Fit dùng điểm neo riêng cho ba hero/bốn góc và override từng cặp, có hợp đồng kiểm đủ matrix trước khi mở thêm đến 12 nhân vật; chín hero còn lại vẫn deferred. Xem [hợp đồng màn 06](docs/phases/phase-01-mvp-client/03-client-ui-animation.md). Kiểm logic: `node scripts/check-closet-loop.cjs`; kiểm PNG/frame: `python3 scripts/check-closet-assets.py` (Pillow). Manual review tại [Tủ đồ](http://localhost:5174/?scene=06); chưa được Founder nghiệm thu fit.
+
+Miu có pose cùng nhân vật với đỉnh đầu trống chỉ khi thử/mặc món đội đầu, tránh chồng hai lớp tai; tháo/hoàn tác trở lại ảnh gốc. Asset và prompt riêng đã đăng ký, không đổi `chosenAvatarId`. Typecheck/build, kiểm tủ đồ và 20 silhouette PNG PASS; toàn bộ headless Phase 1 PASS trước bổ sung pose này, manual game QA còn chờ.
+
 **Review Founder 01/10/2026:** [Plan và tiến độ 12 phản hồi](docs/phases/phase-01-mvp-client/phase-01-founder-review-fixes-plan.md#12-implementation-và-điểm-review--01102026) đã triển khai để manual review: branding, vương quốc landing, tối đa 3 hồ sơ độc lập, tủ đồ/cài đặt, sửa layout/summary/cờ/sao/mây, khung yêu cầu ON, auto hints OFF và Chơi mới deterministic cho 10 trạm. Ba model MVP/9 khóa giữ nguyên. Client/API/schema đã sửa; OAuth/Neon thật và visual acceptance còn chờ. Không tự mở browser.
 
 

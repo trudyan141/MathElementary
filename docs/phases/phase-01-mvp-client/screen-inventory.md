@@ -304,6 +304,7 @@ Dữ liệu nguồn: `docs/seed-levels-phase1.json` — 100% nội dung SGK "K�
 - **Luồng vào (Entry):** Bấm vào icon balo hành trang trên bản đồ `02`.
 - **Luồng ra (Exit):** Bấm nút mũi tên gỗ quay lại $\rightarrow$ Bản đồ `02`.
 - **Nội dung hiển thị:** Căn phòng gác mái bằng gỗ ấm cúng; biển gỗ **"TỦ ĐỒ CỦA BÉ"**; nhân vật Chibi của chính bé (`chosenAvatarId`) đứng trên bục gỗ tròn xoay; giá kệ trưng bày các phụ kiện: Nón rơm thám hiểm, Balo khủng long con, Cánh thiên thần nhỏ, Bờm tai mèo dễ thương; hiển thị giá quy đổi bằng sao và quả sồi tích lũy.
+- **Correction 01/10/2026:** Khay gỗ canonical không có sao trên đầu; thẻ đồ đã có có công tắc bật/tắt, nút Mặc vào/Tháo ra. Thử/Hoàn tác tách khỏi trang phục đã lưu. Fit đầu/lưng riêng theo nhân vật × bốn góc, hỗ trợ override art từng cặp; đo frame theo silhouette thật để không clip cánh/bờm. Xem hợp đồng 06 trong `03-client-ui-animation.md`; ba hero MVP có fit draft, chín hero deferred chỉ được mở sau khi bổ sung và nghiệm thu matrix fit của riêng họ.
 - **Tương tác & Phản hồi xúc giác:**
   - Chạm vuốt bục gỗ: Nhân vật Chibi xoay vòng các góc $360^\circ$, biểu cảm thích thú, chớp mắt cười tươi.
   - Chạm thử đồ: Phụ kiện lập tức ướm lên người nhân vật, nhân vật làm động tác tạo dáng (pose) hào hứng.

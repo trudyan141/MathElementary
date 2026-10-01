@@ -4,16 +4,16 @@ import { gameApi } from '../services/api';
 import { soundService } from '../services/audio';
 import { prefersReducedMotion } from '../services/preferences';
 import { HERO_IDS,art,framedArt,loadShared,numberDisplay,gameButton } from '../ui/gameplayArt';
-import { CLOSET_ANGLES, cosmeticPlacement, previewEquipment } from '../models/closetFit';
+import { CLOSET_ANGLES, cosmeticPlacement, previewEquipment, closetAssetKeys, closetHeroTexture } from '../models/closetFit';
 const KEYS=['closet_attic','closet_pedestal','wooden_sign','close_button','closet_item_tray','settings_toggle_track','settings_toggle_knob','cta_play_plate','icon_star','icon_acorn','number_glyphs','wooden_lock_small','chibi_star_sparkle',...CLOSET_ITEMS.map(item=>item.assetId)];
 const ANGLES=CLOSET_ANGLES;
 export class ClosetScene extends Phaser.Scene {
  private heroId='';private reduced=false;private angle=0;private selected=0;private preview=false;private error=false;private turning?:{id:number;x:number};
  constructor(){super('ClosetScene');}
  init(){this.heroId=gameApi.getChosenAvatarId();this.error=!HERO_IDS.includes(this.heroId as typeof HERO_IDS[number]);this.reduced=prefersReducedMotion();this.angle=0;this.selected=0;this.preview=false;this.turning=undefined;}
- preload(){loadShared(this,[...KEYS,...(this.error?[]:[this.heroId+'_closet_turn'])]);}
- create(){if(this.error){gameButton(this,this.scale.width/2,500,'Chọn nhân vật',()=>this.scene.start('CharacterSelectScene'),true);return;}if([...KEYS,this.heroId+'_closet_turn'].some(key=>!this.textures.exists(key))){gameButton(this,this.scale.width/2,500,'Thử tải lại',()=>this.scene.restart(),true);return;}
-  if(ANGLES.some(angle=>CLOSET_ITEMS.some(item=>!cosmeticPlacement(this.heroId,angle,item.id,450)))){this.add.text(this.scale.width/2,400,'Phụ kiện của bạn này đang được chuẩn bị.',{fontFamily:'Nunito',fontSize:'32px',color:'#5C3D2E'}).setOrigin(.5);gameButton(this,this.scale.width/2,520,'Quay lại',()=>this.back(),true);return;}
+ preload(){loadShared(this,[...KEYS,...(this.error?[]:closetAssetKeys(this.heroId))]);}
+ create(){if(this.error){gameButton(this,this.scale.width/2,500,'Chọn nhân vật',()=>this.scene.start('CharacterSelectScene'),true);return;}if([...KEYS,...closetAssetKeys(this.heroId)].some(key=>!this.textures.exists(key))){gameButton(this,this.scale.width/2,500,'Thử tải lại',()=>this.scene.restart(),true);return;}
+  if(ANGLES.some(angle=>CLOSET_ITEMS.some(item=>!cosmeticPlacement(this.heroId,angle,item.id,450)||!cosmeticPlacement(this.heroId,angle,item.id,450,closetHeroTexture(this.heroId,['hat_straw_01']))))){this.add.text(this.scale.width/2,400,'Phụ kiện của bạn này đang được chuẩn bị.',{fontFamily:'Nunito',fontSize:'32px',color:'#5C3D2E'}).setOrigin(.5);gameButton(this,this.scale.width/2,520,'Quay lại',()=>this.back(),true);return;}
   this.draw();this.scale.on('resize',this.redraw,this);this.input.keyboard?.on('keydown',this.key,this);this.input.on('pointerup',this.release,this);this.input.on('gameout',this.cancel,this);
   this.events.once('shutdown',()=>{this.scale.off('resize',this.redraw,this);this.input.keyboard?.off('keydown',this.key,this);this.input.off('pointerup',this.release,this);this.input.off('gameout',this.cancel,this);soundService.stopVoice();});
  }
@@ -22,12 +22,13 @@ export class ClosetScene extends Phaser.Scene {
   const profile=gameApi.getProfile();art(this,cx-245,230,'icon_star',45);numberDisplay(this,cx-155,230,profile.totalStars,45);art(this,cx+60,230,'icon_acorn',45);numberDisplay(this,cx+170,230,profile.totalAcorns,45);
   const actor=this.add.container(cx-510,785);actor.add(art(this,0,45,'closet_pedestal',160).setDisplaySize(530,160));
   const equipped=previewEquipment(profile.equippedItems||[],CLOSET_ITEMS[this.selected].id,this.preview);
+  const heroTexture=closetHeroTexture(this.heroId,equipped);
   const wearable=(id:string,behind:boolean)=>{
-   const fit=cosmeticPlacement(this.heroId,ANGLES[this.angle],id,450);
+   const fit=cosmeticPlacement(this.heroId,ANGLES[this.angle],id,450,heroTexture);
    if(!fit||(fit.layer==='behind')!==behind)return;
    actor.add(framedArt(this,fit.x,fit.y,fit.assetId,fit.frame,fit.height).setOrigin(fit.origin.x,fit.origin.y));
   };
-  equipped.forEach(id=>wearable(id,true));actor.add(framedArt(this,0,0,this.heroId+'_closet_turn',ANGLES[this.angle],450).setOrigin(.5,1));equipped.forEach(id=>wearable(id,false));
+  equipped.forEach(id=>wearable(id,true));actor.add(framedArt(this,0,0,heroTexture,ANGLES[this.angle],450).setOrigin(.5,1));equipped.forEach(id=>wearable(id,false));
   actor.setSize(560,650).setInteractive({useHandCursor:true}).on('pointerdown',(p:Phaser.Input.Pointer)=>{if(!this.turning)this.turning={id:p.id,x:p.x};});
   gameButton(this,cx-655,940,'Xoay trái',()=>this.turn(-1),this.reduced,220);gameButton(this,cx-355,940,'Xoay phải',()=>this.turn(1),this.reduced,220);
   CLOSET_ITEMS.forEach((item,index)=>{const x=cx+150+(index%2)*370,y=440+Math.floor(index/2)*290,owned=profile.inventory.includes(item.id),selected=this.selected===index,card=this.add.container(x,y);
