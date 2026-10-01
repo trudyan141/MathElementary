@@ -8,6 +8,37 @@ let cachedVoice: SpeechSynthesisVoice | null = null;
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 let voicesLoadedPromise: Promise<SpeechSynthesisVoice[]> | null = null;
 
+export function scoreVoice(v: SpeechSynthesisVoice, preferLocal = false): number {
+  const n = (v.name || '').toLowerCase();
+  let s = 0;
+  if (/natural|neural/.test(n)) s += 100;       // Edge: Microsoft HoaiMy/NamMinh Online (Natural)
+  if (/premium|enhanced/.test(n)) s += 60;      // iOS/macOS bản tải thêm
+  if (/hoaimy|namminh/.test(n)) s += 20;
+  if (/google/.test(n)) s += 40;                // Chrome / Android
+  if (/linh/.test(n)) s += 30;                  // Safari iOS/macOS (Giọng Linh chuẩn của macOS)
+  if (n.includes('compact')) s -= 20;
+  if (preferLocal && v.localService) s += 200;  // Ưu tiên giọng local = phản hồi nhanh
+  return s;
+}
+
+/**
+ * Quét đồng bộ danh sách voices hiện có và gán giọng tiếng Việt tốt nhất
+ */
+export function pickBestVoice(voices?: SpeechSynthesisVoice[], preferLocal = false): SpeechSynthesisVoice | null {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+  const list = voices || window.speechSynthesis.getVoices() || [];
+  if (!list.length) return cachedVoice;
+
+  const vi = list.filter(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith('vi') || /vietnamese|tiếng việt|linh/i.test(v.name));
+  if (!vi.length) return cachedVoice;
+
+  let saved: string | null = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch {}
+  const savedVoice = saved ? vi.find(v => v.voiceURI === saved) : undefined;
+  cachedVoice = savedVoice || [...vi].sort((a, b) => scoreVoice(b, preferLocal) - scoreVoice(a, preferLocal))[0] || null;
+  return cachedVoice;
+}
+
 export function loadVoices(timeout = 2000): Promise<SpeechSynthesisVoice[]> {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return Promise.resolve([]);
   if (voicesLoadedPromise) return voicesLoadedPromise;
@@ -17,7 +48,10 @@ export function loadVoices(timeout = 2000): Promise<SpeechSynthesisVoice[]> {
     if (!synth) return resolve([]);
     try {
       const got = synth.getVoices();
-      if (got && got.length) return resolve(got);
+      if (got && got.length) {
+        pickBestVoice(got);
+        return resolve(got);
+      }
     } catch {
       return resolve([]);
     }
@@ -27,7 +61,9 @@ export function loadVoices(timeout = 2000): Promise<SpeechSynthesisVoice[]> {
       if (settled) return;
       settled = true;
       try {
-        resolve(synth.getVoices() || []);
+        const list = synth.getVoices() || [];
+        pickBestVoice(list);
+        resolve(list);
       } catch {
         resolve([]);
       }
@@ -36,7 +72,6 @@ export function loadVoices(timeout = 2000): Promise<SpeechSynthesisVoice[]> {
     try {
       synth.addEventListener('voiceschanged', done, { once: true });
     } catch {
-      // Fallback cho môi trường không hỗ trợ addEventListener trên speechSynthesis
       synth.onvoiceschanged = done;
     }
     setTimeout(done, timeout);
@@ -45,40 +80,23 @@ export function loadVoices(timeout = 2000): Promise<SpeechSynthesisVoice[]> {
   return voicesLoadedPromise;
 }
 
-export function scoreVoice(v: SpeechSynthesisVoice, preferLocal = false): number {
-  const n = (v.name || '').toLowerCase();
-  let s = 0;
-  if (/natural|neural/.test(n)) s += 100;       // Edge: Microsoft HoaiMy/NamMinh Online (Natural)
-  if (/premium|enhanced/.test(n)) s += 60;      // iOS/macOS bản tải thêm
-  if (/hoaimy|namminh/.test(n)) s += 20;
-  if (/google/.test(n)) s += 40;                // Chrome / Android
-  if (/linh/.test(n)) s += 30;                  // Safari iOS/macOS
-  if (n.includes('compact')) s -= 20;
-  if (preferLocal && v.localService) s += 200;  // Ưu tiên giọng local = phản hồi nhanh
-  return s;
-}
-
 export async function getViVoices(): Promise<SpeechSynthesisVoice[]> {
   const voices = await loadVoices();
-  return voices.filter(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith('vi'));
+  return voices.filter(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith('vi') || /vietnamese|tiếng việt|linh/i.test(v.name));
 }
 
 export async function initVoice({ preferLocal = false } = {}): Promise<SpeechSynthesisVoice | null> {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
   const vi = await getViVoices();
   if (!vi.length) {
-    cachedVoice = null;
-    return null;
+    pickBestVoice(undefined, preferLocal);
+    return cachedVoice;
   }
 
-  // Người chơi đã tự chọn giọng trước đó thì ưu tiên
   let saved: string | null = null;
-  try {
-    saved = localStorage.getItem(STORAGE_KEY);
-  } catch {}
-
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch {}
   const savedVoice = saved ? vi.find(v => v.voiceURI === saved) : undefined;
-  cachedVoice = savedVoice || [...vi].sort((a, b) => scoreVoice(b, preferLocal) - scoreVoice(a, preferLocal))[0];
+  cachedVoice = savedVoice || [...vi].sort((a, b) => scoreVoice(b, preferLocal) - scoreVoice(a, preferLocal))[0] || null;
   return cachedVoice;
 }
 
@@ -93,19 +111,18 @@ export function setVoiceByURI(uri: string): void {
 }
 
 export function getCurrentVoice(): SpeechSynthesisVoice | null {
-  return cachedVoice;
+  return cachedVoice || pickBestVoice();
 }
 
 /**
- * iOS/Safari/Chrome cần gọi trong sự kiện user click/touch đầu tiên để mở khóa TTS.
+ * Mở khóa TTS trong user gesture đầu tiên mà không làm nghẽn hàng đợi speech của Chrome.
  */
 export function unlockTTS(): void {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
     window.speechSynthesis.resume();
-    const u = new SpeechSynthesisUtterance(' ');
-    u.volume = 0;
-    window.speechSynthesis.speak(u);
+    const voices = window.speechSynthesis.getVoices();
+    if (voices && voices.length) pickBestVoice(voices);
   } catch {}
 }
 
@@ -131,33 +148,47 @@ export function speak(text: string, { rate = 0.95, pitch = 1, volume = 1, onEnd,
   if (!synth) return false;
 
   try {
-    synth.cancel(); // Click mới hoặc câu mới thì ngắt câu cũ ngay
+    // Luôn đảm bảo có voice tốt nhất trước khi phát
+    if (!cachedVoice) {
+      pickBestVoice();
+    }
+
+    // Ngắt câu cũ và đánh thức speech engine của Chrome
+    synth.cancel();
     if (synth.paused) synth.resume();
 
     const normalized = normalizeVoiceText(text);
     if (!normalized) return false;
 
     const u = new SpeechSynthesisUtterance(normalized);
-    u.lang = 'vi-VN'; // Bắt buộc kể cả khi đã gán voice
-    if (cachedVoice) u.voice = cachedVoice;
+    u.lang = 'vi-VN';
+    if (cachedVoice) {
+      u.voice = cachedVoice;
+      if (cachedVoice.lang) u.lang = cachedVoice.lang;
+    }
     u.rate = rate;
     u.pitch = pitch;
     u.volume = Math.max(0, Math.min(1, volume));
 
-    // Giữ tham chiếu ở module level để tránh bị Garbage Collector của Chrome dọn rác giữa chừng
+    // Giữ tham chiếu ở module level để tránh bị V8 Garbage Collection của Chrome dọn rác
     activeUtterance = u;
+
+    u.onstart = () => {
+      // Khắc phục lỗi Chrome tự động pause ngay sau khi start
+      if (synth.paused) synth.resume();
+    };
 
     u.onend = () => {
       if (activeUtterance === u) activeUtterance = null;
       onEnd?.();
     };
 
-    // Giọng online bị lỗi (mất mạng) thì rơi về giọng local
     u.onerror = async e => {
       if (activeUtterance === u) activeUtterance = null;
       if (e.error === 'canceled' || e.error === 'interrupted') return;
       onError?.(e);
 
+      // Nếu lỗi thì fallback sang giọng local khác
       try {
         const vi = await getViVoices();
         const local = vi.find(v => v.localService);
@@ -169,10 +200,29 @@ export function speak(text: string, { rate = 0.95, pitch = 1, volume = 1, onEnd,
     };
 
     synth.speak(u);
+    if (synth.paused) synth.resume();
+
     return true;
   } catch (error) {
     activeUtterance = null;
     onError?.(error);
     return false;
   }
+}
+
+// Tự động lắng nghe voiceschanged để cập nhật voice ngay khi trình duyệt nạp xong
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  const synth = window.speechSynthesis;
+  const updateVoices = () => {
+    try {
+      const list = synth.getVoices();
+      if (list && list.length) pickBestVoice(list);
+    } catch {}
+  };
+  try {
+    synth.addEventListener('voiceschanged', updateVoices);
+  } catch {
+    synth.onvoiceschanged = updateVoices;
+  }
+  updateVoices();
 }
