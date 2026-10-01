@@ -54,6 +54,22 @@ async function run() {
  assert.equal(gameApi.inboxStatus, 'expired'); assert.equal(gameApi.getCachedInboxExams().length, 0);
  assert.equal(expiredSnapshot.length, 0);
  console.log('PASS: real GameApi rejects late foreign inbox, reuses active-child cache, preserves snapshot on failed completion and clears/notifies expired session.');
+ const beforeAward = { ...gameApi.getProfile() };
+ const serverAward = { ...beforeAward, totalStars: beforeAward.totalStars + 3, totalAcorns: beforeAward.totalAcorns + 50 };
+ harness.setFetchHandler(async () => ({ ok: true, json: async () => ({ success: true, profile: serverAward }) }));
+ assert.equal(await gameApi.completeExam('verified-assignment'), true);
+ assert.equal(gameApi.getProfile().totalStars, serverAward.totalStars);
+ let finishAward;
+ harness.setFetchHandler(async url => url.endsWith('/complete') ? new Promise(resolve => finishAward = resolve) : { ok: false });
+ const lateAward = gameApi.completeExam('late-assignment');
+ gameApi.updateProfile({ totalAcorns: 777, updatedAt: '2099-01-01T00:00:00.000Z' });
+ finishAward({ ok: true, json: async () => ({ success: true, profile: serverAward }) });
+ await lateAward; assert.equal(gameApi.getProfile().totalAcorns, 777, 'Late award cannot rollback an intervening wallet/cosmetics edit');
+ const switchedAward = gameApi.completeExam('old-child-assignment');
+ gameApi.adoptProfile({ ...base, parentId: 'cache-owner-c', childId: 'cache-child-c' });
+ finishAward({ ok: true, json: async () => ({ success: true, profile: serverAward }) });
+ assert.equal(await switchedAward, false); assert.equal(gameApi.getProfile().childId, 'cache-child-c');
+ console.log('PASS: confirmed exam wallet reconciles only unchanged active owner/child, never rolls back an intervening local edit or switches a child.');
 
  let requests=0, mode=200;
  const api=load('apps/web/src/lib/admin-query.tsx',{fetch:async(_url,init)=>{assert.equal(init.credentials,'include');assert.equal(init.cache,'no-store');requests++;return new Response(JSON.stringify(mode===200?{value:7}:{error:'denied'}),{status:mode});}});
@@ -139,4 +155,5 @@ async function run() {
  await store.put(events[0],true);assert.equal(writes.at(-1)[0],'pending');aborted=true;await store.putMany([events[0]],false);
  console.log('PASS: IndexedDB bulk import uses bounded transactions, leaves pending outbox unchanged and preserves fallback on abort.');
 }
-run().catch(error=>{console.error(error);process.exitCode=1;});
+const watchdog=setTimeout(()=>{console.error('Performance checks timed out');process.exit(1);},30_000);
+run().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>clearTimeout(watchdog));

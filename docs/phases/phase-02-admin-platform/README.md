@@ -13,6 +13,8 @@
 - **Gói 2.4 — Player inbox & Exam Path:** **HOÀN THÀNH**. Nâng cấp Hòm Thư (`RemediationQuestScene.ts` - Màn 05) với Tab Thư Đề Thi, và xây dựng **Trang Exam Level Path chuyên biệt (`ExamLevelPathScene.ts` - Màn 05A)** trên Canvas 2D Phaser 4.2.1.
 - **Gói 2.5 — Verification & Production Readiness:** **HOÀN THÀNH**. Toàn bộ monorepo typecheck PASS 100% (0 errors), Next.js 14 Web build 24 routes tĩnh/động PASS 100%, Vite Game Client bundle PASS 100%. Sẵn sàng để Founder merge vào branch `main` và deploy lên Vercel!
 
+**Configured runtime recheck:** OAuth/DB health và catalog10levels từ DB đã PASS; build Web bằng output riêng để tránh server Founder cổng3000. Inbox ownership gate chưa PASS: anonymous/synthetic child vẫn200, source chưa enforce parent-child ownership. Chi tiết [report](performance-implementation-report.md#configured-runtime-recheck--01102026); kiểm tra này chưa xác nhận toàn Phase2 production-ready và không sửa source theo yêu cầu chỉ run/check.
+
 ## Scope
 
 **Performance 01/10/2026:** Founder đã duyệt triển khai [plan](performance-optimization-plan.md); runtime tối ưu đã có, typecheck/build Game+Web và headless regression PASS. [Báo cáo kết quả/checklist](performance-implementation-report.md) ghi số đo ảnh/cache/SQL, giới hạn đo và gói còn cần profiling. Chờ Founder manual QA, chưa deploy; không suy ra toàn Phase2 đã nghiệm thu từ build. Phase1 accepted vẫn được giữ.

@@ -7,6 +7,8 @@ import { NextResponse } from 'next/server';
 import { pool } from '@/src/lib/pool';
 import { isAuthConfigured } from '@/src/lib/auth';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   let connected=false;if(pool){try{await pool.query('SELECT 1');connected=true;}catch{}}
   return NextResponse.json({

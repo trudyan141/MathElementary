@@ -69,3 +69,16 @@ Manual steps chưa chạy trong task này. Chưa xác minh Google/Neon/OCR worke
 - Social OG composition/absolute URL/canonical: chờ domain/art review riêng; không chặn cache/SQL performance implementation.
 
 Đây là các gate có điều kiện trong plan, không đánh DONE hoặc cam kết giảm RAM/FPS/latency từ file-size numbers. Antigravity tiếp tục từ evidence hiện có, không viết lại gói đã PASS và không tự release trước Founder manual nghiệm thu.
+
+## Configured runtime recheck — 01/10/2026
+
+Founder xác nhận đã cấu hình môi trường và yêu cầu chỉ run/check, không đọc ENV hoặc leak thông tin. Task không mở/in/dump `.env*`, không lấy cookies/token/connection string; ứng dụng/framework dùng cấu hình qua startup bình thường. Log riêng nằm trong thư mục cục bộ permission700, không đính kèm log thô. Không sửa application source, migrate/seed hoặc ghi dữ liệu kiểm thử vào DB thật.
+
+- Game production build, performance tests,20Phase1checks và final monorepo typecheck: PASS.
+- Web build đầu bị conflict/stale `.next` khi server Founder cổng3000 đang chạy. Chỉ xóa generated type artifact cho route `(admin)/page.tsx` đã không còn tồn tại; không sửa tsconfig/source. Production build đã PASS với output riêng trong ignored `apps/web/node_modules/.cache/next-config-verification`, temporary TypeScript config;24/24static generation. Lượt build đầu gây xung đột generated chunks với server dev đang chạy; đã khởi động lại server dev trên đúng cổng3000 bằng script hiện có để phục hồi, không đổi source/cấu hình/cookies. Temporary verification server cổng3107 được dừng sau check. Một lần thử runtime harness isolated không resolve được generated chunks; không lấy harness này làm evidence runtime PASS. Live runtime evidence dưới đây đến từ app đang chạy cổng3000.
+- GET health200: `oauthConfigured=true`, `databaseConfigured=true`, `databaseConnected=true`. DB SELECT1 thành công. Đây là config+connectivity check, chưa phải OAuth login/callback/MFA acceptance.
+- GET catalog200: `source=database`, đủ10Forestlevels; không đi qua seed fallback.
+- Anonymous auth session trống; Admin session `authenticated=false`, Admin games và child-profiles401. Admin invalid-origin403 được xác nhận trong smoke checks.
+- Game cổng5174 trả HTTP200. Không mở browser tự động.
+
+**Finding cần sửa trước release:** `/api/learning/inbox` lấy `parentId=await parentFor(request)` nhưng không reject anonymous và không kiểm tra child thuộc parent; query assignments chỉ lọc `a.child_id=$1`. Anonymous request với synthetic nonexistent child vẫn200/fallback sample. Không truy vấn ID/hồ sơ thật để chứng minh leak. Cần auth/origin/ownership guard trước mọi fallback và trước query assignments, cùng tests unauth/foreign owner; fallback sample khi query lỗi cũng đang che DB lỗi. User yêu cầu chỉ run/check nên source route chưa sửa. Build/headless PASS không chứng minh gate ownership này PASS; không đánh Phase2 production-ready từ cấu hình đầy đủ.

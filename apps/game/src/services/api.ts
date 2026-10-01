@@ -362,6 +362,7 @@ export class GameApiService {
 
   async completeExam(assignmentId: string): Promise<boolean> {
     const childId = this.activeProfile.childId, generation = this.profileGeneration;
+    const originalUpdatedAt = this.activeProfile.updatedAt;
     try {
       const res = await fetch(`/api/learning/inbox/${encodeURIComponent(assignmentId)}/complete`, {
         method: 'POST',
@@ -370,11 +371,18 @@ export class GameApiService {
         body: JSON.stringify({ childId })
       });
       if (res.ok) {
+        const body = await res.json();
         if (generation !== this.profileGeneration || childId !== this.activeProfile.childId) return false;
+        if (body.success !== true) return false;
         this.inboxCache.clear();
-        // Cập nhật lại profile
-        await this.syncProfileWithBackend(this.activeProfile);
+        if (body.profile?.childId === childId && body.profile.parentId === this.activeProfile.parentId &&
+            originalUpdatedAt === this.activeProfile.updatedAt &&
+            !this.cosmetics.some(entry => entry.childId === childId) &&
+            !this.completions.some(entry => entry.childId === childId)) this.reconcileCloudProfile(body.profile);
         return true;
+      }
+      if ((res.status === 401 || res.status === 403) && generation === this.profileGeneration && childId === this.activeProfile.childId) {
+        this.inboxCache.clear(); this.inboxStatus = 'expired';
       }
     } catch {
       // Offline fallback

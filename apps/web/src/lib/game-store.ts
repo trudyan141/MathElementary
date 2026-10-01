@@ -33,6 +33,10 @@ export async function deleteProfile(parentId:string,childId:string){
  if(!owned.rowCount){await client.query('ROLLBACK');return false;}
  await client.query('INSERT INTO game_deleted_profiles(child_id,parent_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[childId,parentId]);
  for(const table of ['game_attempts','game_rewards','game_quest_rewards'])await client.query(`DELETE FROM ${table} WHERE child_id=$1`,[childId]);
+ await client.query(`DELETE FROM game_exam_responses WHERE child_id=$1 OR run_id IN (
+   SELECT run_id FROM game_exam_runs WHERE child_id=$1 OR assignment_id IN (
+     SELECT assignment_id FROM game_exam_assignments WHERE child_id=$1))`,[childId]);
+ for(const table of ['game_exam_rewards','game_exam_runs','game_exam_assignments'])await client.query(`DELETE FROM ${table} WHERE child_id=$1`,[childId]);
  await client.query('DELETE FROM game_child_profiles WHERE parent_id=$1 AND child_id=$2',[parentId,childId]);await client.query('COMMIT');return true;
  }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
 }

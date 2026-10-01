@@ -16,6 +16,7 @@
     "typecheck": "pnpm -r run typecheck",
     "check:phase1": "node scripts/check-phase1.cjs",
     "check:performance": "node scripts/check-performance.cjs",
+    "check:exam-security": "node scripts/check-exam-security.cjs",
     "generate:voice": "node scripts/generate-voice.mjs"
   },
   "workspaces": [
