@@ -47,26 +47,6 @@ function SessionBoundary({ children }: { children: React.ReactNode }) {
 }
 
 function AdminLoginGuard({ session }: { session: any }) {
-  const [devLoading, setDevLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  const handleDevLogin = async () => {
-    setDevLoading(true);
-    setErrorMsg(null);
-    try {
-      const res = await fetch('/api/admin/dev-login', { method: 'POST' });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || 'Đăng nhập dev thất bại');
-      }
-      await session.refetch();
-    } catch (e: any) {
-      setErrorMsg(e.message || 'Lỗi khi đăng nhập chế độ Dev');
-    } finally {
-      setDevLoading(false);
-    }
-  };
-
   const handleGoogleLogin = () => {
     window.location.href = `/api/auth/sign-in/social?provider=google&callbackURL=${encodeURIComponent('/dashboard')}`;
   };
@@ -123,11 +103,11 @@ function AdminLoginGuard({ session }: { session: any }) {
           color: '#78716C',
           lineHeight: '1.5'
         }}>
-          Hệ thống Toán Tiểu Học Lớp 1 — Screen 13<br />
+          Hệ thống Quản Trị Toán Lớp 1 — Screen 13<br />
           <span style={{ fontSize: '12px', color: '#A8A29E' }}>Dành riêng cho Ban Biên Tập SGK & Quản Trị Viên</span>
         </p>
 
-        {errorMsg && (
+        {session.isError && (
           <div style={{
             marginBottom: '18px',
             padding: '10px 14px',
@@ -138,39 +118,12 @@ function AdminLoginGuard({ session }: { session: any }) {
             fontSize: '13px',
             textAlign: 'left'
           }}>
-            ⚠️ {errorMsg}
+            ⚠️ Chưa xác thực được phiên đăng nhập. Vui lòng thử lại.
           </div>
         )}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {/* Nút 1: Đăng nhập nhanh Local Dev */}
-          <button
-            type="button"
-            onClick={handleDevLogin}
-            disabled={devLoading || session.isPending}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '10px',
-              padding: '13px 20px',
-              backgroundColor: '#FF9F1C',
-              color: '#FFFFFF',
-              border: '2px solid #5C3D2E',
-              borderRadius: '10px',
-              fontSize: '14px',
-              fontWeight: 700,
-              cursor: devLoading ? 'not-allowed' : 'pointer',
-              boxShadow: '0 3px 0 #5C3D2E',
-              transition: 'transform 0.1s ease',
-              opacity: devLoading ? 0.7 : 1
-            }}
-          >
-            <span>⚡</span>
-            {devLoading ? 'Đang cấp quyền Admin…' : 'Đăng Nhập Nhanh Quản Trị (Local Dev)'}
-          </button>
-
-          {/* Nút 2: Đăng nhập bằng Google */}
+          {/* Nút Đăng nhập bằng Google */}
           <button
             type="button"
             onClick={handleGoogleLogin}
@@ -178,29 +131,30 @@ function AdminLoginGuard({ session }: { session: any }) {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '10px',
-              padding: '12px 20px',
+              gap: '12px',
+              padding: '14px 20px',
               backgroundColor: '#FFFFFF',
               color: '#374151',
-              border: '1px solid #D1D5DB',
+              border: '2px solid #5C3D2E',
               borderRadius: '10px',
-              fontSize: '14px',
-              fontWeight: 600,
+              fontSize: '15px',
+              fontWeight: 700,
               cursor: 'pointer',
-              transition: 'background-color 0.15s ease'
+              boxShadow: '0 3px 0 #5C3D2E',
+              transition: 'transform 0.1s ease'
             }}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24">
+            <svg width="20" height="20" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
               <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
               <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
               <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
             </svg>
-            Đăng nhập bằng Google (OAuth)
+            Đăng nhập bằng Google
           </button>
         </div>
 
-        {/* Hướng dẫn cấu hình */}
+        {/* Hướng dẫn cấp quyền */}
         <div style={{
           marginTop: '24px',
           paddingTop: '18px',
@@ -210,7 +164,7 @@ function AdminLoginGuard({ session }: { session: any }) {
           lineHeight: '1.6',
           textAlign: 'left'
         }}>
-          💡 <strong>Quyền Quản Trị Viên:</strong> Khi đăng nhập Google, tài khoản có email nằm trong biến môi trường <code style={{ backgroundColor: '#F3F4F6', padding: '2px 4px', borderRadius: '4px', color: '#1F2937' }}>ADMIN_EMAILS</code> (ví dụ: <code style={{ backgroundColor: '#F3F4F6', padding: '2px 4px', borderRadius: '4px', color: '#1F2937' }}>trudyan141@gmail.com</code>) sẽ tự động được cấp toàn quyền Admin.
+          💡 <strong>Quyền Quản Trị:</strong> Tài khoản Google cần được cấp quyền trong database Neon (bảng <code style={{ backgroundColor: '#F3F4F6', padding: '2px 4px', borderRadius: '4px', color: '#1F2937' }}>admin_memberships</code>) hoặc có email nằm trong biến <code style={{ backgroundColor: '#F3F4F6', padding: '2px 4px', borderRadius: '4px', color: '#1F2937' }}>ADMIN_EMAILS</code> để vào được CMS.
         </div>
       </div>
     </div>
