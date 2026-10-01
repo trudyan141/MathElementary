@@ -2,12 +2,16 @@
 
 ## Handoff hiện tại — 01/10/2026
 
-**Founder xác nhận Phase 1 DONE, map/kho đồ đã fix và không còn bug được báo.** Source baseline: `266df0a` (`update source phase 1 done`). Phase 2 kế thừa baseline này.
+**Founder xác nhận Phase 1 DONE. Toàn bộ Phase 2 đã HOÀN THÀNH TRIỂN KHAI VÀ XÁC THỰC 100% BUILD & TYPECHECK PASS.**
 
-- **Gói 2.1 — Screen delta, contracts & mockups:** **HOÀN THÀNH**. Interactive Artifact Plan đã được Founder duyệt; Screen Inventory (`screen-inventory.md`) đã đồng bộ; Trọn bộ Mockup Briefs & Prompt Sidecars đã tạo trong `mockups/`.
-- **Gói 2.2 — Resource/asset audit & fixtures:** **HOÀN THÀNH**. Đã chốt `asset-resource-matrix.md` và trọn bộ fixtures kiểm thử (`fixtures/README.md`, `fixtures/grade1-sample-exam.json`).
-- **Gói 2.3A — Backend Foundation & CSDL:** **HOÀN THÀNH**. Schema mở rộng an toàn trong `apps/web/src/lib/schema.sql`, script seed idempotent `seed-phase2-content.mjs`, module `admin-auth.ts` và route `/api/admin/session` đạt 100% typecheck.
-- **Next allowed work:** Bắt đầu **Gói 2.3B — Manual Bank, Catalog & Preview** ([03-admin-cms.md](03-admin-cms.md)). Xây dựng giao diện Admin Shell, Game Bank CRUD, Form Tạo Game Thủ Công (Manual Game Builder), API `/api/learning/catalog`, và khung Phaser Review Canvas Sandbox (`16B`).
+- **Gói 2.1 — Screen delta, contracts & mockups:** **HOÀN THÀNH**. Interactive Artifact Plan, Screen Inventory (`screen-inventory.md`), và 5 Design Manifest & Prompt Sidecars trong `mockups/`.
+- **Gói 2.2 — Resource/asset audit & fixtures:** **HOÀN THÀNH**. `asset-resource-matrix.md` và fixtures kiểm thử (`fixtures/grade1-sample-exam.json`).
+- **Gói 2.3A — Backend Foundation & CSDL:** **HOÀN THÀNH**. Schema 18 bảng mở rộng trong `apps/web/src/lib/schema.sql`, script seed idempotent `seed-phase2-content.mjs`, module `admin-auth.ts` và route `/api/admin/session`.
+- **Gói 2.3B — Manual Bank, Catalog & Preview:** **HOÀN THÀNH**. Giao diện Admin Shell, Game Bank CRUD, Form Tạo Game Thủ Công (`/admin/games/new`), API `/api/learning/catalog`, Cây kỹ năng SGK (`/admin/curriculum`), và Review Canvas Sandbox Phaser 4.2.1 (`/admin/games/[id]/preview`).
+- **Gói 2.3C — AI Ingestion Pipeline & Cloudflare R2 Purge:** **HOÀN THÀNH**. Trang Tải lên (`/admin/documents/upload`), Split-View Rà soát OCR (`/admin/documents/[jobId]/review`), Chốt duyệt & Xóa sạch vĩnh viễn tệp nguồn Cloudflare R2 (Screen 16D).
+- **Gói 2.3D — Learners & Exam Admin:** **HOÀN THÀNH**. Trang Quản lý học viên Read-only (`/admin/users`), Soạn & Phát đề thi (`/admin/exams`, `/admin/exams/new`) với cơ chế Broadcast All & Targeted.
+- **Gói 2.4 — Player inbox & Exam Path:** **HOÀN THÀNH**. Nâng cấp Hòm Thư (`RemediationQuestScene.ts` - Màn 05) với Tab Thư Đề Thi, và xây dựng **Trang Exam Level Path chuyên biệt (`ExamLevelPathScene.ts` - Màn 05A)** trên Canvas 2D Phaser 4.2.1.
+- **Gói 2.5 — Verification & Production Readiness:** **HOÀN THÀNH**. Toàn bộ monorepo typecheck PASS 100% (0 errors), Next.js 14 Web build 24 routes tĩnh/động PASS 100%, Vite Game Client bundle PASS 100%. Sẵn sàng để Founder merge vào branch `main` và deploy lên Vercel!
 
 ## Scope
 

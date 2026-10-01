@@ -25,12 +25,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, []);
 
   const navItems = [
-    { label: '📊 Tổng Quan Dashboard', href: '/admin/dashboard' },
-    { label: '🎮 Quản Lý Kho Game', href: '/admin/games' },
-    { label: '➕ Tạo Game Thủ Công', href: '/admin/games/new' },
-    { label: '📁 Nạp Đề Thi (AI OCR)', href: '/admin/documents/upload' },
-    { label: '👥 Quản Lý Người Học', href: '/admin/users' },
-    { label: '📮 Đề Thi & Hòm Thư', href: '/admin/exams' },
+    { label: '📊 Tổng Quan Dashboard', href: '/dashboard' },
+    { label: '🎮 Quản Lý Kho Game', href: '/games' },
+    { label: '🌲 Cây Kỹ Năng SGK', href: '/curriculum' },
+    { label: '📁 Pipeline Nạp Đề Thi', href: '/documents' },
+    { label: '📮 Đề Thi & Hòm Thư', href: '/exams' },
+    { label: '👥 Quản Lý Học Viên', href: '/users' },
   ];
 
   return (
