@@ -1,0 +1,3 @@
+# 08 — Family settings reference sidecar
+
+Existing mockup supplies wood/parchment layout/style only; original prompt unavailable. Reuse canonical home attic, parchment panel, avatar card and selected hero. Independent toggle track/knob and audio/motion/family control symbols contain no baked labels. Fast-track is an authenticated parent's profile option, never a curriculum editor. Verify a real family session before enabling the parent toggle; guest/offline/expired states retain child progress and offer the existing auth flow. Audio/reduced-motion preferences remain local device settings and are shared with pause controls. Production prompts live beside PNGs.

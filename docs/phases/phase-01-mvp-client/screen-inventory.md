@@ -1,5 +1,8 @@
 # Phase 1 — Screen Inventory & Responsive Matrix
 
+
+> **Scope nhân vật Phase 1 — Founder xác nhận 01/10/2026:** Chỉ `chibi_bo_superman`, `chibi_miu_cat`, `chibi_dino` được chọn. Hoàn thiện asset/action mà các màn thực sự cần cho cả 3; 9 ID còn lại trong catalog 12 nhân vật hiển thị khóa/Sắp ra mắt và chưa generate/unlock ở Phase 1. Catalog identity 12 nhân vật được giữ cho giai đoạn sau. Mọi checklist “đủ 12” dưới đây phải được hiểu theo scope này, không phải điều kiện hoàn tất MVP.
+
 > **Căn cứ hệ thống:**
 > - [01-screen-mockups.md](01-screen-mockups.md) — Quy chuẩn gói công việc Phase 1.1.
 > - `docs/FULL_SCREEN_FLOW.md` (Bảng 1) — Nguồn chuẩn danh mục 23 màn hình/trạng thái client.
@@ -16,7 +19,7 @@
 | **00A** | Cổng vào thế giới game *(Home Landing)* | Cổng chào, phân luồng Bé & Phụ huynh | `00A_home_landing.png` | Đạt chuẩn Chibi Storybook viền nâu `#5C3D2E`, thể hiện cổng rừng, Nene, nút gỗ. | **Giữ nguyên tham chiếu** |
 | **00B** | Đăng nhập Google 1-chạm | Xác thực gia đình qua Route Handlers | `00B_google_auth.png` | Đạt chuẩn khung giấy da, nút Google to bản, chìa khóa Nene cổ tích. | **Giữ nguyên tham chiếu** |
 | **00C** | Loading đầu game | Bootstrap → tải tài nguyên bắt buộc → 00A | `00C_loading.png` | **Đã có ảnh Founder bổ sung**; tham khảo rừng/track/actor, không runtime texture. | Thêm scope/animation/responsive và asset mapping; tiến độ thật, actor đúng profile khi sẵn sàng. |
-| **01** | Tạo hồ sơ & Chọn nhân vật | 1 ô input biệt danh + 12 avatar Chibi | `01_character_select.png` | Đạt chuẩn bố cục lưới chọn nhân vật Chibi và thẻ tên. | **Giữ nguyên tham chiếu** |
+| **01** | Tạo hồ sơ & Chọn nhân vật | 1 ô input biệt danh + 3 avatar MVP chọn được, 9 thẻ khóa | `01_character_select.png` | Đạt chuẩn bố cục lưới chọn nhân vật Chibi và thẻ tên. | **Giữ nguyên tham chiếu** |
 | **02** | Bản đồ thế giới phiêu lưu *(World Map)* | 2 views tuần tự: `world-overview` → `region-level-path` | `02_world_map.png` + `02_region_level_path.png` (ngang) | **Đã chuẩn hóa 100% Landscape**: Do game ép xoay ngang toàn màn hình nên đã bỏ bản portrait `02_region_level_path_portrait.png`. Overview đủ sáu vùng, không node; path là viewport sample cuộn được theo chiều ngang. | Review layout; dùng canonical HUD/frame/actors/nodes, không sao chép khác biệt asset hay chữ tiếng Anh trong ảnh. |
 | **03** | Chạm & Đếm *(Tap & Count)* | Đếm trực quan từng vật thể, voice tiếng Việt | `03_tap_and_count.png` | Đạt chuẩn cành cây táo đỏ, Nene, bộ đếm số. | **Giữ nguyên tham chiếu** |
 | **03A** | Kéo thả vật thể *(Drag & Drop)* | Phép cộng gộp vào / phép trừ bớt ra | `03A_drag_and_drop.png` | Đạt chuẩn giỏ táo, cơ chế kéo thả, phản hồi trực quan. | **Giữ nguyên tham chiếu** |
@@ -61,7 +64,7 @@ Dữ liệu nguồn: `docs/seed-levels-phase1.json` — 100% nội dung SGK "K�
 | **10** | `nf_010` | Thử Thách Boss Thần Rừng Cổ Thụ | Mức 3 — Thử Thách Thông Minh | Ngôi sao | `boss_review` | **03G** *(Friendly Boss)* | Thần Rừng thử thách 3 bước: (1) Đếm nấm (8); (2) Phép cộng ($5 + 3 = 8$); (3) Điền dấu ($8 = 8$). | Chuỗi 3 vòng liên hoàn; hoàn thành dọn cây đổ mở đường sang Làng Phép Cộng. |
 
 > **Nhận xét về 2 Template còn lại (`03D` và `03E`):**
-> - Template **`03D`** *(Sorting Eggs — Sắp xếp dãy số)*: Đã có sẵn mockup hoàn chỉnh `03D_sorting_eggs.png`. Trong 10 seed level ban đầu chưa có bài sắp xếp số, template này sẵn sàng phục vụ các bài tập mở rộng hoặc nhiệm vụ bổ trợ `05`.
+> - Template **`03D`** *(Sorting Eggs — Sắp xếp dãy số)*: Đã có sẵn mockup hoàn chỉnh `03D_sorting_eggs.png`. Trong 10 seed level ban đầu chưa có bài sắp xếp số, template này phục vụ thực hành bổ trợ `05` bằng `nf_008.fullSequence` đã có, không tạo level thứ 11, không thêm thưởng hoặc báo cáo nhận thức từ câu hỏi chưa có trong seed. Retry câu sai nf_008 vẫn ở 03B.
 > - Template **`03E`** *(Missing Number — Khối số còn thiếu)*: Đã có sẵn mockup `03E_missing_number.png`, phục vụ chuẩn xác cho bài toán điền khuyết như `nf_009`.
 
 ---
@@ -112,7 +115,7 @@ Dữ liệu nguồn: `docs/seed-levels-phase1.json` — 100% nội dung SGK "K�
 - **Luồng vào (Entry):** Sau khi xác thực Google thành công ở tài khoản mới.
 - **Luồng ra (Exit):** Chọn xong nhân vật và nhập tên $\rightarrow$ Bấm nút "BẮT ĐẦU KHÁM PHÁ" $\rightarrow$ Lưu qua Route Handler `/api/child-profile` $\rightarrow$ Chuyển vào `02`.
 - **Nội dung hiển thị:**
-  - Lưới cuộn chọn **1 trong 12 hình mẫu Chibi 2D** thiết kế sẵn theo Phụ lục K (Bé Bo, Bin, Bông, Nhím, Miu, Sóc Nâu, Gấu Béo, Thỏ Ngọc, Sư Tử Vui Vẻ, Cáo Tinh Anh, Hổ Con, Voi Con).
+  - Catalog 12 ID theo Phụ lục K: chỉ Bé Bo Siêu Nhân, Bé Miu Tai Mèo và Dino chọn được ở Phase 1; 9 thẻ còn lại khóa/Sắp ra mắt. Bin/Bông/Nhím là gợi ý biệt danh, không phải model identity bổ sung.
   - **Duy nhất 1 ô nhập text**: *"Tên hoặc Biệt danh của con"*.
   - Khay chạm tên gợi ý nhanh (*Bo*, *Bin*, *Bông*, *Nhím*, *Miu*...).
 - **Tương tác & Phản hồi xúc giác:**
@@ -446,19 +449,35 @@ Lỗi image tool 500/quota từng ghi nhận thuộc lần tạo trước, khôn
 
 ## 6. Bảng Theo Dõi Triển Khai & Kiểm Thử Từng Màn (Screen Delivery Tracking)
 
-| Mã Màn | Tên Màn Hình | Canonical Assets (Reused / New) | Art Review | Trạng Thái Code Phaser 4.2.1 | Kết Quả Build / Typecheck | URL / Điểm Vào Thủ Công | Trạng Thái Nghiệm Thu | Ghi Chú / Phản Hồi Founder |
-|---|---|---|---|---|---|---|---|---|
-| **00A** | Cổng vào thế giới game *(Home Landing)* | **New:** `00A_sky`, `00A_clouds`, `00A_far_hills`, `00A_mid_trees` (có táo đỏ), `00A_ground`.<br>**Reused/Shared:** `nene_idle`, `nene_wave`, `nene_blink`, `wooden_sign`, `cta_play_plate`, `cta_parent_plate`, `leaf_particle`. | Đã duyệt Chibi Storybook viền nâu `#5C3D2E`, tách layer alpha trong suốt, không text tiếng Anh. | Đã code xong `HomeLandingScene`: Parallax đa tầng, Nene mascot tương tác (idle thở/chớp mắt 110ms mỗi 3.8s/vẫy tay khi chạm), bảng gỗ đu đưa, nút BẮT ĐẦU lớn Squash & Stretch, nút Gia Đình, nút Audio Fallback (20C), hỗ trợ Reduced-Motion. Đã fix lỗi lặp modal và font clipping. | `tsc --noEmit`: **PASS**<br>`pnpm build:game`: **PASS** (5.16s)<br>`validate:seed`: **PASS** (10/10) | `http://localhost:5174/`<br>*(Vite dev server đang chạy daemon)* | **implemented-awaiting-Founder-QA** | Founder test phản hồi; đã fix xong lỗi lặp mở modal và clip chữ BẮT ĐẦU. |
-| **00C** | Loading đầu game | **New/shared:** `loading_forest_clearing`, `loading_mint_fill`, `nene_blink`.<br>**Reuse:** `loading_wood_track`, `nene_idle/wave`, `wooden_sign`, `leaf_particle`, `cta_play_plate`. | Agent inspected generated originals/style/isolation/alpha/frame; exact prompts and source in shared sidecars. Founder runtime approval pending. | Reworked: boot art before loading UI; create UI then load 00A; ready requires all textures; retry only missing files; no cached delay; portrait/landscape and reduced-motion. | Typecheck/build **PASS**; headless fixture cold/cache/error/retry/preview/boot/bounds **PASS**. No browser experience test. | [Dev art preview](http://localhost:5174/?preview=loading), real load then hold at ready/100%; [normal flow](http://localhost:5174/). | **implemented-awaiting-Founder-QA** | Founder rejected old loading composition; agent generated/integrated new clearing + mint fill. Pending visual/responsive/network QA by Founder. |
-| **00B** | Đăng nhập Google 1-chạm *(Google Auth)* | **New/shared:** `parchment_modal`, `nene_key`, `close_button`.<br>**Reuse:** `nene_idle`, `cta_play_plate`, `auth_forest`, `google_brand`. | Chuẩn Chibi Storybook viền nâu `#5C3D2E`, modal giấy da, chìa khóa vàng phát sáng, nút đóng X tròn gỗ, logo Google chuẩn brand. | Đã code xong `FamilyAuthScene`: Giữ nguyên canvas 1920x1080 FIT, pop-in tween nhẹ, nút Google 1-chạm tích hợp Better Auth `/api/auth/*`, nút Bé Chơi Thử (Ngoại Tuyến), nút đóng X quay lại Home, âm thanh pop và giọng đọc tiếng Việt 1.5s. | `tsc --noEmit`: **PASS**<br>`pnpm build:game`: **PASS** (5.55s) | `http://localhost:5174/`<br>*(Bấm nút "Gia Đình" ở màn Landing)* | **implemented-awaiting-Founder-QA** | Đã sẵn sàng cho Founder manual test luồng đăng nhập và đóng/mở. |
-| **01/02** | Chọn nhân vật / bản đồ | Canonical avatar/frame, map/node/actor | Asset đã có; 3 hero selectable | Implemented; path interaction revised | Typecheck/build/path fixtures PASS | `http://localhost:5174/?scene=02_path` | **implemented-awaiting-Founder-QA** | Bộ 12 hero chưa đủ; không ghi progress khi chỉ chọn node. |
-| **03** | Đếm 4 táo / 7 sồi | Reuse forest/UI/apple/acorn/Nene/hero; new counted apple, digit atlas, celebrate poses | Agent checked originals/alpha/frames; Founder visual pending | Tap once, hints/voice, actual attempt/result, resize/reduced-motion | Typecheck/build/counting fixtures PASS | `http://localhost:5174/?scene=03&level=nf_001` | **accepted — Founder 01/10/2026** | Ba hero hiện chọn được; slow counting không bị phạt; replay không cộng thưởng. |
-| **04** | Khen thưởng | Shared forest/UI/hero; new 4-frame reward chest | Agent alpha/frame/foot anchor review | Actual stars → chest → acorns → continue/replay | Typecheck/build/counting fixtures PASS | Complete 03 | **accepted — Founder 01/10/2026** | +30 lần đầu; 0 khi replay. Không thưởng lại lúc render/resize. |
-| **03F** | Ghép hình / nf_003 | New gate leaf, four shapes/two sockets, Nene think; reuse forest/hero/UI/FX | Agent alpha/identity/frame reviewed | One-pointer drag, tap/keyboard, hints, two doors open, 04/04B routing | Typecheck/puzzle fixtures PASS | `http://localhost:5174/?scene=03F&level=nf_003` (unlocked only) | **implemented-awaiting-Founder-QA** | Seed two targets preserved; four choices. |
-| **04B** | Tổng kết / retry puzzle | New cognitive branch; canonical parchment/leaf/star/Nene/hero reused | Agent reviewed; no mockup extraction | Actual run, three levels, retry only wrong slot IDs | Typecheck/puzzle fixtures PASS | Finish 03F after an incorrect socket answer | **implemented-awaiting-Founder-QA** | Other mechanic adapters remain pending. |
-| **03A–03E,03G,05–20D** | Các mechanic và màn/state còn lại | Theo manifest dùng chung | *Planned* | *Chờ dependency/review* | — | — | *Planned* | Làm asset gap → code → run/manual QA từng màn. |
+Current 01/10/2026: **23 screen/state IDs implemented**; 02 retains two separate views. Scope is 3 selectable heroes + 9 locked. Founder approved continuous implementation with one combined review; no autonomous browser testing. Detailed checks, dependencies and device matrix: [current Phase 1 delivery](README.md#current-delivery-and-final-review--01102026).
 
----
+| ID | Screen | Canonical assets | Implementation | Headless validation | Entry at localhost:5174 | Acceptance |
+|---|---|---|---|---|---|---|
+| 00A | Landing | Home layers, Nene blink/wave, shared plates | HomeLandingScene | Build/typecheck + relevant model/scene checks PASS | `/` | Baseline accepted; status/fonts revision pending |
+| 00B | Google auth | Canonical parchment/key/forest/plates; official Google mark | FamilyAuthScene | Build/typecheck + relevant model/scene checks PASS | `/ → Gia đình` | Real OAuth QA pending |
+| 00C | Initial loading | Canonical clearing/track/fill/Nene blink | LoadingBootstrap / InitialLoading | Build/typecheck + relevant model/scene checks PASS | `?preview=loading` | Accepted baseline |
+| 01 | Character select | 3 hero idle/blink/greet; 9 locked cards; canonical card/nameplate | CharacterSelectScene | Build/typecheck + relevant model/scene checks PASS | `/ → BẮT ĐẦU` | New paging/action QA pending |
+| 02 | Overview / path | Separate approved backgrounds; shared node/hero look-jump/mailbox/UI | WorldMapScene | Build/typecheck + relevant model/scene checks PASS | `?scene=02_path` | Latest poses/destinations QA pending |
+| 03 | Tap count | Canonical fruit/acorn/hero/Nene; pause/hint | TapCountScene | Build/typecheck + relevant model/scene checks PASS | `?scene=03&level=nf_001` | Accepted baseline; pause/hint revision pending |
+| 03A | Drag/remove | Independent props + canonical common/selected hero action IDs | DragDropScene | Build/typecheck + relevant model/scene checks PASS | `?scene=03A&level=nf_005` | Combined Founder QA pending |
+| 03B | Stream number line | Independent props + canonical common/selected hero action IDs | NumberLineScene | Build/typecheck + relevant model/scene checks PASS | `?scene=03B&level=nf_008` | Combined Founder QA pending |
+| 03C | Comparison | Independent props + canonical common/selected hero action IDs | CompareBalanceScene | Build/typecheck + relevant model/scene checks PASS | `?scene=03C&level=nf_004` | Combined Founder QA pending |
+| 03D | Egg sequence practice | Independent props + canonical common/selected hero action IDs | SortingEggsScene | Build/typecheck + relevant model/scene checks PASS | `?scene=03D&level=nf_008` | Combined Founder QA pending |
+| 03E | Pear story / missing number | Independent props + canonical common/selected hero action IDs | MissingNumberScene | Build/typecheck + relevant model/scene checks PASS | `?scene=03E&level=nf_009` | Combined Founder QA pending |
+| 03F | Puzzle gate | Independent props + canonical common/selected hero action IDs | PuzzleGateScene | Build/typecheck + relevant model/scene checks PASS | `?scene=03F&level=nf_003` | Combined Founder QA pending; 03F baseline accepted |
+| 03G | Forest boss | Independent props + canonical common/selected hero action IDs | FriendlyBossScene | Build/typecheck + relevant model/scene checks PASS | `?scene=03G&level=nf_010` | Combined Founder QA pending |
+| 04 | Actual reward | Canonical chest/celebrate/star/acorn/FX | VictoryScene | Build/typecheck + relevant model/scene checks PASS | `After clean run` | Accepted baseline; quest reward QA pending |
+| 04B | Wrong-only retry | Canonical parchment/three cognitive icons/hero encourage | SummaryRetryScene | Build/typecheck + relevant model/scene checks PASS | `After wrong run` | Accepted baseline; all adapters QA pending |
+| 05 | Remediation letters | Mailbox/letter + hero encourage/Nene/shared rewards | RemediationQuestScene | Build/typecheck + relevant model/scene checks PASS | `?scene=05` | Combined Founder QA pending |
+| 06 | Closet | Attic/pedestal, 3 hero turn families, 4 wearables | ClosetScene | Build/typecheck + relevant model/scene checks PASS | `?scene=06` | Accessory fit/manual QA pending |
+| 07 | Journal | Canonical attic/card; independent book open/cover/turn | AdventureJournalScene | Build/typecheck + relevant model/scene checks PASS | `?scene=07` | Combined Founder QA pending |
+| 08 | Family settings | Canonical attic/parchment; toggle/speaker/leaf/shield | FamilySettingsScene | Build/typecheck + relevant model/scene checks PASS | `?scene=08` | Manual + configured parent save pending |
+| 18 | Pause controls | Reuse 08 toggle/icons + parchment; gear/leaf/slider | PauseControlsScene | Build/typecheck + relevant model/scene checks PASS | `Gameplay gear / Escape` | Combined Founder QA pending |
+| 20B | Offline status | Courier atlas + canonical local/sync/done symbols | ConnectionStatusScene | Build/typecheck + relevant model/scene checks PASS | `Actual network/queue state` | Manual network/cache QA pending |
+| 20C | Visual fallback | Speaker-off, hand hint, approved-model Nene quiet-help | Shared visualHelp + ConnectionStatusScene | Build/typecheck + relevant model/scene checks PASS | `Mute voice / unavailable audio; missing asset retry` | Manual audio/asset QA pending |
+| 20D | Expired parent session | Key dusty/wipe/clean + canonical modal/Nene/plates | SessionRecoveryScene | Build/typecheck + relevant model/scene checks PASS | `Actual API 401 → corner key` | Real expiry/re-auth QA pending |
+
+Asset/frame/file reference audit: 120 existing PNGs inspected, no duplicate canonical asset IDs, missing registered files, missing new prompt sidecars or out-of-bounds named frames. Redundant envelope variants remain provenance-only; runtime reuses the letter-tray frame. Audio on/off use one shared atlas. All new art still requires Founder visual acceptance.
 
 ## 7. Handoff & Điều Kiện Qua Cổng (Review Gate)
 
@@ -471,4 +490,4 @@ Lỗi image tool 500/quota từng ghi nhận thuộc lần tạo trước, khôn
   - Typecheck sạch 100%, Build production thành công. Dev server đang phục vụ tại: **`http://localhost:5174/`**.
   - **Trạng thái:** `00A & 00C accepted` (Founder xác nhận hai trang đầu ổn).
 - **Tuân thủ AGENTS Rule 8:** Không tự mở trình duyệt Chrome hoặc gọi browser subagent. Đưa URL thực để Founder trực tiếp manual test.
-- **Current handoff 01/10/2026:** 03/04 accepted by Founder 01/10/2026. 03F/04B puzzle loop implemented, pending manual QA. Sau review/fix, dependency kế tiếp là 03C/nf_004; xem [Phase README](README.md) cho giới hạn và các phần còn lại.
+- **Current handoff 01/10/2026:** All 23 client screen/state IDs implemented under 3 selectable + 9 locked scope. New screens/actions await combined Founder device/visual review; real Google/Neon/Cloud TTS verification needs configuration. No Phase 2/3 expansion before this gate. See [Phase README](README.md).

@@ -11,7 +11,9 @@
     "build:web": "pnpm --filter @math-for-kids/web build",
     "validate:seed": "node scripts/validate-seed.cjs",
     "lint": "pnpm -r run lint",
-    "typecheck": "pnpm -r run typecheck"
+    "typecheck": "pnpm -r run typecheck",
+    "check:phase1": "node scripts/check-phase1.cjs",
+    "generate:voice": "node scripts/generate-voice.mjs"
   },
   "workspaces": [
     "apps/*",

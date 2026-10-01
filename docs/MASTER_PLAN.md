@@ -1,5 +1,11 @@
 # MATH FOR KIDS — MASTER PLAN v2.4
 
+> **Implementation 01/10/2026:** 23 client screen/state IDs and ten Forest seeds implemented under the approved 3-hero MVP scope; new screens await combined Founder QA. Real Google OAuth/Neon/Cloud TTS remain configuration/integration gates. See [Phase 1 current delivery](phases/phase-01-mvp-client/README.md#current-delivery-and-final-review--01102026). Pause preserves the active scene; Google provider navigation retains local profile/rewards/event queue.
+
+
+
+> **Scope nhân vật Phase 1 — Founder xác nhận 01/10/2026:** Chỉ `chibi_bo_superman`, `chibi_miu_cat`, `chibi_dino` được chọn. Hoàn thiện asset/action mà các màn thực sự cần cho cả 3; 9 ID còn lại trong catalog 12 nhân vật hiển thị khóa/Sắp ra mắt và chưa generate/unlock ở Phase 1. Catalog identity 12 nhân vật được giữ cho giai đoạn sau. Mọi checklist “đủ 12” dưới đây phải được hiểu theo scope này, không phải điều kiện hoàn tất MVP.
+
 > **Master Product, Game Design & Technical Plan**
 > Grade 1 First | 2D Cute Animated Chibi Game | Parent-Led Learning | AI-Assisted Content Pipeline | National Curriculum 2026
 >
@@ -149,7 +155,7 @@ Math for Kids là một tựa game phiêu lưu 2D đích thực dành cho học 
 |---|---|
 | **Tên sản phẩm** | Math for Kids |
 | **Linh vật** | Nene *(tên chính thức — đã chốt 29/09/2026)* |
-| **Nhân vật người chơi** | 12 nhân vật Chibi thiết kế sẵn cho bé tự chọn và đặt tên khi bắt đầu |
+| **Nhân vật người chơi** | Catalog 12 nhân vật; Phase 1 chỉ 3 nhân vật MVP chọn được và 9 khóa, bé đặt biệt danh |
 | **Mô hình học tập** | Parent-led: bé chơi, cha mẹ cấu hình và theo dõi, admin vận hành. Không có vai trò giáo viên trường học trong bản MVP |
 | **Điểm khởi đầu** | Bắt đầu từ đầu Lớp 1, hỗ trợ cơ chế vượt cấp có kiểm soát (Fast-track) cho từng trẻ |
 | **Mỹ thuật** | 2D thuần túy, Art-first, Style Bible chuẩn Chibi, bộ ảnh tham chiếu vàng (Golden References). Antigravity hỗ trợ tạo asset rời, con người kiểm duyệt, ghép scene bằng code Phaser |
@@ -500,7 +506,7 @@ Toàn bộ thế giới Math for Kids được quy hoạch thành **5 Đại L�
 flowchart TD
     A0["Truy Cập Trang Chủ Landing Page<br/>(Cánh Cổng Vào Thế Giới Game)"] --> A01["Đăng Nhập Google OAuth<br/>(Lưu Tiến Độ Đám Mây)"]
     A01 --> B{"Đã có Hồ sơ Bé chưa?"}
-    B -- "Chưa có" --> C["Màn hình Tạo & Chọn Nhân Vật<br/>- Vuốt chọn 1/12 Chibi<br/>- 1 Ô nhập: Tên hoặc Biệt danh<br/>- Khay thẻ chạm gợi ý nhanh"]
+    B -- "Chưa có" --> C["Màn hình Tạo & Chọn Nhân Vật<br/>- Chọn 1/3 Chibi MVP; 9 thẻ khóa<br/>- 1 Ô nhập: Tên hoặc Biệt danh<br/>- Khay thẻ chạm gợi ý nhanh"]
     B -- "Đã có" --> D["Màn 02 — World Overview<br/>Sáu vùng Lớp 1; Phase 1 chỉ Rừng Số Học active<br/>5 vùng còn lại xám/locked; 4 đảo Lớp 2–5 khóa"]
     C --> D
     
@@ -1195,7 +1201,7 @@ school_exam_completed | remediation_quest_started
 
 - **Thế giới 1:** **Rừng Số Học (Number Forest)** với **10 màn chơi tạo sẵn (Pre-built curated games)** hoàn chỉnh chuẩn SGK Kết nối tri thức.
 - **Loading đầu game:** `00C`, pack bootstrap tối thiểu, progress/ready thật và error/retry/cache an toàn trước landing; assets dùng chung xuyên Phase 3.
-- **Màn hình chọn nhân vật:** **12 mẫu Chibi** thiết kế sẵn và duy nhất **1 ô input** nhập tên hoặc biệt danh của bé kèm khay thẻ gợi ý 1-chạm (*Bin*, *Bé Bo*, *Bông*...).
+- **Màn hình chọn nhân vật:** **3 mẫu Chibi MVP chọn được + 9 thẻ khóa** và duy nhất **1 ô input** nhập tên hoặc biệt danh của bé kèm khay thẻ gợi ý 1-chạm (*Bin*, *Bé Bo*, *Bông*...).
 - **Cơ chế mini-game cốt lõi:** Chạm & Đếm (Tap & Count), Kéo Thả (Drag & Drop), Cán Cân / Trục Số (Compare / Number Line).
 - **Linh vật nene:** Đồng hành, hướng dẫn bằng giọng nói tiếng Việt tự động sau 3 giây và biểu cảm ấm áp (không có tiếng phạt buzz).
 - **Quy chuẩn 3 Mức độ nhận thức chuẩn Bộ GD&ĐT (Áp dụng trong MVP):** Toàn bộ 10 màn chơi tạo sẵn được gán nhãn cố định vào seed metadata (Mức 1: Chiếc lá, Mức 2: Cành cây, Mức 3: Ngôi sao) và hiển thị dịu êm trong Sổ nhật ký thám hiểm.
@@ -1212,7 +1218,7 @@ school_exam_completed | remediation_quest_started
 |---|---|
 | **1** | Bé mở game và bắt đầu chơi được ngay chỉ sau vài cú chạm đơn giản |
 | **2** | Bé chơi liên tục ít nhất **5 phút** mà không gặp bất kỳ giao diện web/dashboard trắc nghiệm nào |
-| **3** | Bé tự do chọn 1 trong **12 nhân vật Chibi** và nhập tên/biệt danh dễ dàng qua 1 ô input |
+| **3** | Bé tự do chọn 1 trong **3 nhân vật Chibi MVP** (9 nhân vật khóa) và nhập tên/biệt danh dễ dàng qua 1 ô input |
 | **4** | Mọi tương tác chạm đều có phản hồi nảy co dãn đàn hồi (Squash & Stretch) và hạt sáng sparkle |
 | **5** | Vùng chạm cảm ứng tương tác đạt tối thiểu **64px × 88px** |
 | **6** | Làm chưa đúng sẽ kích hoạt đường dẫn gợi ý nhẹ nhàng từ nene, không có âm thanh trừng phạt chát chúa |

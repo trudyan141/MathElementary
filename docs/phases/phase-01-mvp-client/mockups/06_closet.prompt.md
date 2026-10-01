@@ -1,0 +1,3 @@
+# 06 — Closet reference sidecar
+
+Existing mockup supplies layout/material/style only; original generation prompt unavailable. Authoritative screen context is a warm wooden attic, so generate an independent blank room background, pedestal, three approved hero turn strips and four independent wearable families. No actor/UI/items baked into the room. Only Bo/Miu/Dino selectable in Phase 1; reuse shared UI/currency frames. Wearable angles align to each chosen hero using explicit per-hero fit anchors; do not redesign model identity. Prices and owned/equipped state are runtime data, purchases must debit once and reject insufficient funds. Exact production prompts belong beside generated PNGs.

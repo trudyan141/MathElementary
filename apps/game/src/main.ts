@@ -1,4 +1,9 @@
 import Phaser from 'phaser';
+import { SessionRecoveryScene } from './scenes/SessionRecoveryScene';
+import { registerOfflineCache } from './services/offline';
+import { ConnectionStatusScene } from './scenes/ConnectionStatusScene';
+import { PauseControlsScene } from './scenes/PauseControlsScene';
+import { FamilySettingsScene } from './scenes/FamilySettingsScene';
 import { VictoryScene } from './scenes/VictoryScene';
 import { TapCountScene } from './scenes/TapCountScene';
 import { FamilyAuthScene } from './scenes/FamilyAuthScene';
@@ -9,6 +14,15 @@ import { CharacterSelectScene } from './scenes/CharacterSelectScene';
 import { WorldMapScene } from './scenes/WorldMapScene';
 import { PuzzleGateScene } from './scenes/PuzzleGateScene';
 import { SummaryRetryScene } from './scenes/SummaryRetryScene';
+import { CompareBalanceScene } from './scenes/CompareBalanceScene';
+import { DragDropScene } from './scenes/DragDropScene';
+import { NumberLineScene } from './scenes/NumberLineScene';
+import { MissingNumberScene } from './scenes/MissingNumberScene';
+import { FriendlyBossScene } from './scenes/FriendlyBossScene';
+import { AdventureJournalScene } from './scenes/AdventureJournalScene';
+import { ClosetScene } from './scenes/ClosetScene';
+import { RemediationQuestScene } from './scenes/RemediationQuestScene';
+import { SortingEggsScene } from './scenes/SortingEggsScene';
 
 if (typeof window !== 'undefined') {
   (window as unknown as { Phaser: typeof Phaser }).Phaser = Phaser;
@@ -50,7 +64,7 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
     roundPixels: true,
   },
   loader: { timeout: 15000, maxRetries: 1 },
-  scene: [LoadingBootstrapScene, InitialLoadingScene, HomeLandingScene, FamilyAuthScene, CharacterSelectScene, WorldMapScene, TapCountScene, PuzzleGateScene, SummaryRetryScene, VictoryScene]
+  scene: [LoadingBootstrapScene, InitialLoadingScene, HomeLandingScene, FamilyAuthScene, CharacterSelectScene, WorldMapScene, TapCountScene, PuzzleGateScene, CompareBalanceScene, DragDropScene, NumberLineScene, MissingNumberScene, FriendlyBossScene, SortingEggsScene, RemediationQuestScene, ClosetScene, AdventureJournalScene, FamilySettingsScene, PauseControlsScene, ConnectionStatusScene, SessionRecoveryScene, SummaryRetryScene, VictoryScene]
 };
 
 export function setupResponsiveScale(game: Phaser.Game) {
@@ -70,6 +84,7 @@ export function setupResponsiveScale(game: Phaser.Game) {
 }
 
 export function launchGame() {
+  void registerOfflineCache();
   const game = new Phaser.Game(gameConfig);
   setupResponsiveScale(game);
   return game;

@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from '../services/preferences';
 import Phaser from 'phaser';
 import { soundService } from '../services/audio';
 import { GameApiService } from '../services/api';
@@ -50,7 +51,7 @@ export class HomeLandingScene extends Phaser.Scene {
     this.apiService = new GameApiService();
     this.isNeneWaving = false;
     if (typeof window !== 'undefined') {
-      this.prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.prefersReducedMotion = prefersReducedMotion();
     }
   }
 
@@ -63,6 +64,7 @@ export class HomeLandingScene extends Phaser.Scene {
   }
 
   create() {
+    if(!this.scene.isActive('ConnectionStatusScene'))this.scene.launch('ConnectionStatusScene');
     const { width, height } = this.scale;
 
     // 1. Layer Nền Trời (Sky)

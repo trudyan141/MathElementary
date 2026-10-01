@@ -1,3 +1,6 @@
+import { SELECTABLE_AVATAR_IDS,LOCKED_AVATARS,isSelectableAvatar } from '../../../../packages/shared-types/src/avatars';
+import { prefersReducedMotion } from '../services/preferences';
+import { loadShared,framedArt,gameButton } from '../ui/gameplayArt';
 import Phaser from 'phaser';
 import { gameApi } from '../services/api';
 import { soundService } from '../services/audio';
@@ -52,68 +55,12 @@ export class CharacterSelectScene extends Phaser.Scene {
     data: HeroOption;
   }> = new Map();
 
-  // Character definitions (3 active core heroes + 3 locked preview heroes)
-  private readonly heroes: HeroOption[] = [
-    {
-      id: 'chibi_bo_superman',
-      name: 'Bé Bo',
-      title: 'Dũng Cảm',
-      texture: 'chibi_bo_superman',
-      locked: false,
-      scale: 0.72,
-      tagline: 'Bé Bo Siêu Nhân Tí Hon! Dũng cảm và luôn giúp đỡ bạn bè!',
-      voiceIntro: 'Bé Bo Siêu Nhân Dũng Cảm!'
-    },
-    {
-      id: 'chibi_miu_cat',
-      name: 'Bé Miu',
-      title: 'Đáng Yêu',
-      texture: 'chibi_miu_cat',
-      locked: false,
-      scale: 0.72,
-      tagline: 'Bé Miu Tai Mèo! Nhanh nhẹn, thông minh và cực kỳ đáng yêu!',
-      voiceIntro: 'Bé Miu Tai Mèo Đáng Yêu!'
-    },
-    {
-      id: 'chibi_dino',
-      name: 'Bé Dino',
-      title: 'Tinh Nghịch',
-      texture: 'chibi_dino',
-      locked: false,
-      scale: 0.72,
-      tagline: 'Bé Khủng Long Xanh Dino! Vui tươi và yêu thích khám phá thế giới!',
-      voiceIntro: 'Bé Khủng Long Dino Tinh Nghịch!'
-    },
-    {
-      id: 'chibi_tho',
-      name: 'Bé Thỏ',
-      title: 'Mimi',
-      texture: '',
-      locked: true,
-      scale: 0.72,
-      tagline: 'Bạn nhỏ này đang chuẩn bị quà, sẽ sớm gia nhập cùng chúng mình nhé!',
-      voiceIntro: 'Bạn nhỏ này đang chuẩn bị quà, sẽ sớm gia nhập cùng chúng mình nhé!'
-    },
-    {
-      id: 'chibi_gautruc',
-      name: 'Bé Gấu',
-      title: 'Trúc Trúc',
-      texture: '',
-      locked: true,
-      scale: 0.72,
-      tagline: 'Bạn nhỏ này đang chuẩn bị quà, sẽ sớm gia nhập cùng chúng mình nhé!',
-      voiceIntro: 'Bạn nhỏ này đang chuẩn bị quà, sẽ sớm gia nhập cùng chúng mình nhé!'
-    },
-    {
-      id: 'chibi_phihanhgia',
-      name: 'Bé Phi Hành Gia',
-      title: 'Vũ Trụ',
-      texture: '',
-      locked: true,
-      scale: 0.72,
-      tagline: 'Bạn nhỏ này đang chuẩn bị quà, sẽ sớm gia nhập cùng chúng mình nhé!',
-      voiceIntro: 'Bạn nhỏ này đang chuẩn bị quà, sẽ sớm gia nhập cùng chúng mình nhé!'
-    }
+  private page=0;private reduced=false;private starting=false;private poseGeneration=0;private greetingId='';private heroBlink?:Phaser.Time.TimerEvent;
+  private readonly heroes:HeroOption[]=[
+   {id:'chibi_bo_superman',name:'Bé Bo',title:'Dũng Cảm',texture:'chibi_bo_superman',locked:false,scale:.72,tagline:'Bé Bo Siêu Nhân dũng cảm!',voiceIntro:'Bé Bo Siêu Nhân!'},
+   {id:'chibi_miu_cat',name:'Bé Miu',title:'Đáng Yêu',texture:'chibi_miu_cat',locked:false,scale:.72,tagline:'Bé Miu Tai Mèo đáng yêu!',voiceIntro:'Bé Miu Tai Mèo!'},
+   {id:'chibi_dino',name:'Bé Dino',title:'Tinh Nghịch',texture:'chibi_dino',locked:false,scale:.72,tagline:'Bé Dino cùng khám phá!',voiceIntro:'Bé Khủng Long Dino!'},
+   ...LOCKED_AVATARS.map(hero=>({...hero,title:'Sắp ra mắt',texture:'',locked:true,scale:.72,tagline:'Bạn này sẽ đến cùng mình sau nhé!',voiceIntro:'Bạn này sẽ đến cùng mình sau nhé!'}))
   ];
 
   // Quick nickname suggestions
@@ -123,7 +70,9 @@ export class CharacterSelectScene extends Phaser.Scene {
     super({ key: 'CharacterSelectScene' });
   }
 
+  init():void {}
   preload(): void {
+    loadShared(this,['chibi_star_sparkle','cta_play_plate',...SELECTABLE_AVATAR_IDS.flatMap(id=>[id+'_blink',id+'_greet'])]);
     // 1. Tải nền đồi xanh hoa dại Màn 01
     if (!this.textures.exists('01_meadow_hill')) {
       this.load.image('01_meadow_hill', 'assets/phase1/backgrounds/01/meadow-hill.png');
@@ -168,12 +117,13 @@ export class CharacterSelectScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.page=0;this.reduced=prefersReducedMotion();this.starting=false;this.poseGeneration++;this.greetingId='';this.cardGameObjects.clear();
     const { width, height } = this.scale;
 
     // Đọc thông tin đã lưu trước đó nếu có
     const savedProfile = gameApi.getProfile();
     if (savedProfile) {
-      if (savedProfile.chosenAvatarId) {
+      if (isSelectableAvatar(savedProfile.chosenAvatarId)) {
         this.selectedHeroId = savedProfile.chosenAvatarId;
       }
       if (savedProfile.nickname) {
@@ -192,7 +142,7 @@ export class CharacterSelectScene extends Phaser.Scene {
     // 3. Bảng Gỗ Tiêu Đề Treo Dây Leo
     this.createTopSign();
 
-    // 4. Lưới Thẻ Nhân Vật (6 Thẻ: 3 Sẵn Sàng + 3 Sắp Ra Mắt)
+    // 4. Lưới Thẻ Nhân Vật (12 ID: 3 Sẵn Sàng + 9 Sắp Ra Mắt, 6 thẻ mỗi trang)
     this.createCharacterCards();
 
     // 5. Ô Nhập Biệt Danh & Khay Gợi Ý Nhanh
@@ -203,6 +153,8 @@ export class CharacterSelectScene extends Phaser.Scene {
 
     // 7. Lắng nghe phím gõ bàn phím vật lý để bé hoặc cha mẹ nhập tên trực tiếp
     this.setupKeyboardInput();
+    if(!this.reduced)this.heroBlink=this.time.addEvent({delay:3800,loop:true,callback:()=>{const generation=this.poseGeneration;this.cardGameObjects.forEach(card=>{if(card.data.locked||card.data.id===this.greetingId)return;this.poseHero(card.data.id,'blink','closed');this.time.delayedCall(110,()=>{if(this.poseGeneration===generation&&card.data.id!==this.greetingId)this.poseHero(card.data.id,'blink','open');});});}});
+    this.events.once('shutdown',()=>this.shutdown());
 
     // 8. Lắng nghe sự kiện co giãn / xoay màn hình
     this.scale.on('resize', this.handleResize, this);
@@ -281,7 +233,7 @@ export class CharacterSelectScene extends Phaser.Scene {
     this.topSignContainer.add([sign, titleText, this.hintText]);
 
     // Hiệu ứng đu đưa bảng gỗ nhẹ nhàng
-    this.tweens.add({
+    if(!this.reduced)this.tweens.add({
       targets: this.topSignContainer,
       angle: { from: -1.2, to: 1.2 },
       duration: 3400,
@@ -302,10 +254,11 @@ export class CharacterSelectScene extends Phaser.Scene {
     const cardWidth = 200;
     const cardHeight = 280;
     const gap = 20;
-    const totalCount = this.heroes.length;
+    const visible=this.heroes.slice(this.page*6,this.page*6+6);
+    const totalCount = visible.length;
     const startX = -((totalCount - 1) * (cardWidth + gap)) / 2;
 
-    this.heroes.forEach((hero, index) => {
+    visible.forEach((hero, index) => {
       const cardX = startX + index * (cardWidth + gap);
       const cardCont = this.add.container(cardX, 0);
 
@@ -325,8 +278,7 @@ export class CharacterSelectScene extends Phaser.Scene {
 
       if (!hero.locked && hero.texture) {
         // Vẽ nhân vật Chibi đứng giữa thẻ
-        heroSprite = this.add.image(0, -14, hero.texture)
-          .setDisplaySize(160, 248);
+        heroSprite = framedArt(this,0,110,hero.id+'_blink','open',248).setOrigin(.5,1);
         cardCont.add(heroSprite);
 
         // Bảng tên nhân vật 2 dòng ở chân thẻ (Không bao giờ tràn ra ngoài)
@@ -334,11 +286,7 @@ export class CharacterSelectScene extends Phaser.Scene {
         const plateHeight = 44;
         const plateY = cardHeight / 2 - 52;
 
-        const namePlate = this.add.graphics();
-        namePlate.fillStyle(0x5C3D2E, 0.92);
-        namePlate.fillRoundedRect(-plateWidth / 2, plateY, plateWidth, plateHeight, 14);
-        namePlate.lineStyle(1.5, 0xFFE082, 0.4);
-        namePlate.strokeRoundedRect(-plateWidth / 2, plateY, plateWidth, plateHeight, 14);
+        const namePlate=this.add.image(0,plateY+plateHeight/2,'name_suggestion_pill').setDisplaySize(plateWidth,plateHeight);
         cardCont.add(namePlate);
 
         // Dòng 1: Tên bé
@@ -346,7 +294,7 @@ export class CharacterSelectScene extends Phaser.Scene {
           fontFamily: 'Nunito, sans-serif',
           fontSize: '17px',
           fontStyle: '900',
-          color: '#FFFFFF',
+          color: '#5C3D2E',
           align: 'center'
         }).setOrigin(0.5);
         cardCont.add(nameLabel);
@@ -356,13 +304,13 @@ export class CharacterSelectScene extends Phaser.Scene {
           fontFamily: 'Nunito, sans-serif',
           fontSize: '12px',
           fontStyle: '800',
-          color: '#FFE082',
+          color: '#5C3D2E',
           align: 'center'
         }).setOrigin(0.5);
         cardCont.add(titleLabel);
 
         // Hiệu ứng thở nhẹ (idle breathing)
-        this.tweens.add({
+        if(!this.reduced)this.tweens.add({
           targets: heroSprite,
           scaleY: heroSprite.scaleY * 1.025,
           duration: 1800 + index * 200,
@@ -376,26 +324,23 @@ export class CharacterSelectScene extends Phaser.Scene {
         const plateHeight = 44;
         const plateY = cardHeight / 2 - 52;
 
-        const namePlate = this.add.graphics();
-        namePlate.fillStyle(0x4E342E, 0.92);
-        namePlate.fillRoundedRect(-plateWidth / 2, plateY, plateWidth, plateHeight, 14);
-        namePlate.lineStyle(1.5, 0xBCAAA4, 0.4);
-        namePlate.strokeRoundedRect(-plateWidth / 2, plateY, plateWidth, plateHeight, 14);
+        const namePlate=this.add.image(0,plateY+plateHeight/2,'name_suggestion_pill').setDisplaySize(plateWidth,plateHeight);
         cardCont.add(namePlate);
 
         const lockLabel = this.add.text(0, plateY + plateHeight / 2, 'SẮP RA MẮT', {
           fontFamily: 'Nunito, sans-serif',
           fontSize: '15px',
           fontStyle: '900',
-          color: '#FFE082',
+          color: '#5C3D2E',
           align: 'center'
         }).setOrigin(0.5);
+        lockLabel.setY(plateY+32);cardCont.add(this.add.text(0,plateY+9,hero.name,{fontFamily:'Nunito',fontSize:'14px',color:'#5C3D2E'}).setOrigin(.5));
         cardCont.add(lockLabel);
       }
 
       // Xử lý sự kiện Tương tác Chạm / Hover
       bgSprite.on('pointerover', () => {
-        if (!hero.locked && hero.id !== this.selectedHeroId) {
+        if (!this.reduced && !hero.locked && hero.id !== this.selectedHeroId) {
           this.tweens.add({
             targets: cardCont,
             y: -10,
@@ -407,7 +352,7 @@ export class CharacterSelectScene extends Phaser.Scene {
       });
 
       bgSprite.on('pointerout', () => {
-        if (hero.id !== this.selectedHeroId) {
+        if (!this.reduced && hero.id !== this.selectedHeroId) {
           this.tweens.add({
             targets: cardCont,
             y: 0,
@@ -418,9 +363,8 @@ export class CharacterSelectScene extends Phaser.Scene {
         }
       });
 
-      bgSprite.on('pointerdown', () => {
-        this.handleSelectCard(hero.id);
-      });
+      let pressed:{id:number;x:number;y:number}|undefined;bgSprite.on('pointerdown',(p:Phaser.Input.Pointer)=>pressed={id:p.id,x:p.x,y:p.y});
+      bgSprite.on('pointerout',()=>pressed=undefined);bgSprite.on('pointerup',(p:Phaser.Input.Pointer)=>{if(pressed?.id===p.id&&Math.hypot(p.x-pressed.x,p.y-pressed.y)*this.scale.displaySize.width/this.scale.width<8)this.handleSelectCard(hero.id);pressed=undefined;});
 
       this.cardsContainer.add(cardCont);
       this.cardGameObjects.set(hero.id, {
@@ -431,6 +375,8 @@ export class CharacterSelectScene extends Phaser.Scene {
       });
     });
 
+    this.cardsContainer.add(gameButton(this,-820,0,'Trước',()=>this.changePage(-1),this.reduced,180));
+    this.cardsContainer.add(gameButton(this,820,0,'Tiếp',()=>this.changePage(1),this.reduced,180));
     // Cập nhật vị trí thẻ được chọn ban đầu
     this.refreshCardsVisual();
   }
@@ -439,13 +385,14 @@ export class CharacterSelectScene extends Phaser.Scene {
    * Xử lý khi bé chạm chọn một thẻ
    */
   private handleSelectCard(heroId: string): void {
+    if(this.starting)return;
     const cardObj = this.cardGameObjects.get(heroId);
     if (!cardObj) return;
 
     if (cardObj.data.locked) {
       // Thẻ bị khóa: Rung rinh lắc đầu nhẹ nhàng
       soundService.playSoftRetry();
-      this.tweens.add({
+      if(!this.reduced)this.tweens.add({
         targets: cardObj.container,
         angle: { from: -5, to: 5 },
         duration: 80,
@@ -462,12 +409,14 @@ export class CharacterSelectScene extends Phaser.Scene {
       return;
     }
 
+    const generation=++this.poseGeneration;this.greetingId=heroId;
+    if(!this.reduced){this.poseHero(heroId,'greet','raise');this.time.delayedCall(250,()=>{if(this.poseGeneration===generation)this.poseHero(heroId,'greet','wave');});this.time.delayedCall(650,()=>{if(this.poseGeneration===generation){this.greetingId='';this.poseHero(heroId,'blink','open');}});}
     // Chọn nhân vật kích hoạt
     this.selectedHeroId = heroId;
     soundService.playPop();
 
     // Squash & Stretch nảy vui nhộn
-    this.tweens.add({
+    if(!this.reduced)this.tweens.add({
       targets: cardObj.container,
       scaleX: 1.15,
       scaleY: 0.88,
@@ -500,6 +449,7 @@ export class CharacterSelectScene extends Phaser.Scene {
       if (cardObj.data.locked) return;
 
       const isSelected = id === this.selectedHeroId;
+      if(this.reduced){cardObj.bgSprite.setTexture(isSelected?'avatar_card_selected':'avatar_card_default');cardObj.container.setY(isSelected?-12:0).setScale(1);return;}
       cardObj.bgSprite.setTexture(isSelected ? 'avatar_card_selected' : 'avatar_card_default');
 
       if (isSelected) {
@@ -532,7 +482,7 @@ export class CharacterSelectScene extends Phaser.Scene {
     // 1. Khung Nhập Tên
     this.inputContainer = this.add.container(width / 2, 650).setDepth(10);
     const inputPlate = this.add.image(0, 0, 'name_input_plate')
-      .setDisplaySize(720, 78)
+      .setDisplaySize(720, 96)
       .setInteractive({ useHandCursor: true });
 
     const labelPrefix = this.add.text(-280, 0, 'Tên Của Bé:', {
@@ -580,7 +530,7 @@ export class CharacterSelectScene extends Phaser.Scene {
     // 2. Khay Gợi Ý Nhanh (Pills)
     this.pillsContainer = this.add.container(width / 2, 730).setDepth(10);
     const pillWidth = 110;
-    const pillHeight = 44;
+    const pillHeight = 88;
     const pillGap = 16;
     const pillStartX = -((this.suggestions.length - 1) * (pillWidth + pillGap)) / 2;
 
@@ -646,6 +596,8 @@ export class CharacterSelectScene extends Phaser.Scene {
     if (!this.input.keyboard) return;
 
     this.input.keyboard.on('keydown', (event: KeyboardEvent) => {
+      if(this.starting)return;
+      if(!this.isTyping&&event.key==='ArrowRight'){this.changePage(1);return;}if(!this.isTyping&&event.key==='ArrowLeft'){this.changePage(-1);return;}if(!this.isTyping&&event.key!=='Enter')return;
       if (event.key === 'Backspace') {
         if (this.currentNickname.length > 0) {
           this.setNickname(this.currentNickname.slice(0, -1));
@@ -697,7 +649,8 @@ export class CharacterSelectScene extends Phaser.Scene {
       this.tweens.add({ targets: this.ctaButtonContainer, scale: 1.0, duration: 150, ease: 'Sine.easeOut' });
     });
 
-    ctaBg.on('pointerdown', () => {
+    ctaBg.on('pointerup', () => {
+      if(this.starting)return;if(this.reduced){this.handleStartAdventure();return;}
       this.tweens.add({
         targets: this.ctaButtonContainer,
         scaleX: 0.95,
@@ -715,6 +668,7 @@ export class CharacterSelectScene extends Phaser.Scene {
    * Lưu hồ sơ và bắt đầu hành trình
    */
   private handleStartAdventure(): void {
+    if(this.starting||!isSelectableAvatar(this.selectedHeroId))return;this.starting=true;this.heroBlink?.remove();
     soundService.playFanfare();
 
     // 1. Lưu hồ sơ bé vào LocalStorage và đồng bộ API (Quy tắc 6 Character Continuity)
@@ -725,7 +679,7 @@ export class CharacterSelectScene extends Phaser.Scene {
     soundService.speakPrompt(`Tuyệt vời! Chúng mình cùng ${finalNickname} lên đường nào!`);
 
     // 3. Hiệu ứng hạt sao bùng nổ chúc mừng
-    this.playCelebrationBurst();
+    if(!this.reduced)this.playCelebrationBurst();
 
     // 4. Chuyển cảnh sang Màn 02 (Bản Đồ Thế Giới - WorldMapScene)
     this.time.delayedCall(1200, () => {
@@ -750,7 +704,7 @@ export class CharacterSelectScene extends Phaser.Scene {
     for (let i = 0; i < 16; i++) {
       const angle = (i / 16) * Math.PI * 2;
       const dist = Phaser.Math.Between(80, 220);
-      const star = this.add.image(width / 2, 860, 'cta_play_plate')
+      const star = this.add.image(width / 2, 860, 'chibi_star_sparkle')
         .setDisplaySize(24, 24)
         .setDepth(25);
 
@@ -786,8 +740,11 @@ export class CharacterSelectScene extends Phaser.Scene {
     if (this.ctaButtonContainer) this.ctaButtonContainer.setX(width / 2);
   }
 
+  private poseHero(id:string,action:'blink'|'greet',frame:string){const card=this.cardGameObjects.get(id);if(!card?.heroSprite||!card.container.active)return;this.tweens.killTweensOf(card.heroSprite);card.heroSprite.destroy();card.heroSprite=framedArt(this,0,110,id+'_'+action,frame,248).setOrigin(.5,1);card.container.add(card.heroSprite);if(!this.reduced&&action==='blink'&&frame==='open')this.tweens.add({targets:card.heroSprite,scaleY:card.heroSprite.scaleY*1.025,duration:1800,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});}
+  private changePage(delta:number){if(this.starting)return;this.page=(this.page+delta+2)%2;this.poseGeneration++;this.greetingId='';this.cardGameObjects.forEach(card=>{if(card.heroSprite)this.tweens.killTweensOf(card.heroSprite);this.tweens.killTweensOf(card.container);});this.cardsContainer.destroy(true);this.cardGameObjects.clear();this.createCharacterCards();}
   shutdown(): void {
-    this.cursorBlinkTimer?.remove();
+    this.heroBlink?.remove();this.poseGeneration++;soundService.stopVoice();
+    this.input.off('pointerdown');this.cursorBlinkTimer?.remove();
     this.scale.off('resize', this.handleResize, this);
     if (this.input.keyboard) {
       this.input.keyboard.off('keydown');

@@ -99,9 +99,36 @@
         "chibi_dino",
         "name_input_plate",
         "name_suggestion_pill",
-        "cta_green_plate"
+        "cta_green_plate",
+        "chibi_bo_superman_blink",
+        "chibi_bo_superman_greet",
+        "chibi_miu_cat_blink",
+        "chibi_miu_cat_greet",
+        "chibi_dino_blink",
+        "chibi_dino_greet"
       ],
-      "status": "asset-prepared-and-registered"
+      "status": "implemented-awaiting-Founder-QA",
+      "selectableAvatars": [
+        "chibi_bo_superman",
+        "chibi_miu_cat",
+        "chibi_dino"
+      ],
+      "lockedAvatars": [
+        "chibi_tho",
+        "chibi_gautruc",
+        "chibi_duahau",
+        "chibi_caodo",
+        "chibi_phihanhgia",
+        "chibi_phuthuy",
+        "chibi_cuubong",
+        "chibi_hovan",
+        "chibi_rongcon"
+      ],
+      "checks": {
+        "characterSelectionFixture": "pass",
+        "typecheck": "pass",
+        "manualViewportQA": "pending"
+      }
     },
     "02": {
       "screenId": "02",
@@ -178,7 +205,15 @@
         "chibi_dino",
         "nene_idle",
         "nene_wave",
-        "leaf_particle"
+        "leaf_particle",
+        "quest_mailbox",
+        "cta_play_plate",
+        "chibi_bo_superman_closet_turn",
+        "chibi_bo_superman_jump_land",
+        "chibi_miu_cat_closet_turn",
+        "chibi_miu_cat_jump_land",
+        "chibi_dino_closet_turn",
+        "chibi_dino_jump_land"
       ],
       "status": "asset-prepared-and-registered"
     },
@@ -204,7 +239,10 @@
         "chibi_miu_cat_celebrate",
         "chibi_dino_celebrate",
         "tree_apple",
-        "apple_counted"
+        "apple_counted",
+        "pause_gear",
+        "caption_hint_mark",
+        "nene_quiet_help"
       ],
       "status": "accepted",
       "runtimeAcceptance": "Founder passed review 2026-10-01",
@@ -273,10 +311,13 @@
         "chibi_dino",
         "chibi_bo_superman_celebrate",
         "chibi_miu_cat_celebrate",
-        "chibi_dino_celebrate"
+        "chibi_dino_celebrate",
+        "pause_gear",
+        "caption_hint_mark",
+        "nene_quiet_help"
       ],
-      "status": "implemented-awaiting-Founder-QA",
-      "runtimeAcceptance": "Founder manual QA pending",
+      "status": "accepted",
+      "runtimeAcceptance": "Founder accepted 2026-10-01; authorized batch continuation",
       "reviewEntry": "http://localhost:5174/?scene=03F&level=nf_003",
       "checks": {
         "typecheck": "pass",
@@ -304,10 +345,13 @@
         "shape_square",
         "chibi_bo_superman",
         "chibi_miu_cat",
-        "chibi_dino"
+        "chibi_dino",
+        "chibi_bo_superman_encourage",
+        "chibi_miu_cat_encourage",
+        "chibi_dino_encourage"
       ],
-      "status": "implemented-awaiting-Founder-QA",
-      "runtimeAcceptance": "Founder manual QA pending",
+      "status": "accepted",
+      "runtimeAcceptance": "Founder accepted 2026-10-01; authorized batch continuation",
       "reviewEntry": "http://localhost:5174/?scene=03F&level=nf_003",
       "checks": {
         "typecheck": "pass",
@@ -315,6 +359,470 @@
         "build": "pass"
       },
       "notes": "Only current three selectable heroes. 03F seeded circle/square targets; four selectable shapes. 04B retries wrong puzzle slots only; other mechanic adapters remain open. No auto unlock from preview URL."
+    },
+    "03C": {
+      "screenId": "03C",
+      "scene": "Gameplay03CScene",
+      "levelIds": [
+        "nf_004",
+        "nf_007"
+      ],
+      "backgroundFamily": "forest_clearing",
+      "reusedSharedAssets": [
+        "loading_forest_clearing",
+        "wooden_sign",
+        "cta_play_plate",
+        "close_button",
+        "number_glyphs",
+        "math_signs",
+        "nene_idle",
+        "nene_wave",
+        "nene_think",
+        "chibi_star_sparkle",
+        "pause_gear",
+        "caption_hint_mark",
+        "nene_quiet_help",
+        "balance_base",
+        "balance_beam",
+        "balance_pan",
+        "berry",
+        "carrot",
+        "chibi_bo_superman",
+        "chibi_bo_superman_celebrate",
+        "chibi_bo_superman_think",
+        "chibi_bo_superman_encourage",
+        "chibi_miu_cat",
+        "chibi_miu_cat_celebrate",
+        "chibi_miu_cat_think",
+        "chibi_miu_cat_encourage",
+        "chibi_dino",
+        "chibi_dino_celebrate",
+        "chibi_dino_think",
+        "chibi_dino_encourage"
+      ],
+      "dynamicAssets": [
+        "ChildProfile.chosenAvatarId",
+        "ChildProfile.chosenAvatarId_celebrate"
+      ],
+      "status": "implemented-awaiting-combined-Founder-QA",
+      "checks": [
+        "headless scene/model PASS",
+        "game typecheck/build PASS"
+      ],
+      "runtimeAcceptance": "Founder batch final review pending",
+      "reviewUrl": "http://localhost:5174/?scene=03C"
+    },
+    "03A": {
+      "screenId": "03A",
+      "scene": "Gameplay03AScene",
+      "levelIds": [
+        "nf_005",
+        "nf_006"
+      ],
+      "backgroundFamily": "forest_clearing",
+      "reusedSharedAssets": [
+        "loading_forest_clearing",
+        "wooden_sign",
+        "cta_play_plate",
+        "close_button",
+        "number_glyphs",
+        "math_signs",
+        "nene_idle",
+        "nene_wave",
+        "nene_think",
+        "chibi_star_sparkle",
+        "pause_gear",
+        "caption_hint_mark",
+        "nene_quiet_help",
+        "wicker_basket",
+        "white_rabbit_npc",
+        "tree_apple",
+        "carrot",
+        "chibi_bo_superman",
+        "chibi_bo_superman_celebrate",
+        "chibi_bo_superman_think",
+        "chibi_bo_superman_encourage",
+        "chibi_miu_cat",
+        "chibi_miu_cat_celebrate",
+        "chibi_miu_cat_think",
+        "chibi_miu_cat_encourage",
+        "chibi_dino",
+        "chibi_dino_celebrate",
+        "chibi_dino_think",
+        "chibi_dino_encourage"
+      ],
+      "dynamicAssets": [
+        "ChildProfile.chosenAvatarId",
+        "ChildProfile.chosenAvatarId_celebrate"
+      ],
+      "status": "implemented-awaiting-combined-Founder-QA",
+      "checks": [
+        "headless scene/model PASS",
+        "game typecheck/build PASS"
+      ],
+      "runtimeAcceptance": "Founder batch final review pending",
+      "reviewUrl": "http://localhost:5174/?scene=03A"
+    },
+    "03B": {
+      "screenId": "03B",
+      "scene": "Gameplay03BScene",
+      "levelIds": [
+        "nf_008"
+      ],
+      "backgroundFamily": "forest_clearing",
+      "reusedSharedAssets": [
+        "loading_forest_clearing",
+        "wooden_sign",
+        "cta_play_plate",
+        "close_button",
+        "number_glyphs",
+        "math_signs",
+        "nene_idle",
+        "nene_wave",
+        "nene_think",
+        "chibi_star_sparkle",
+        "pause_gear",
+        "caption_hint_mark",
+        "nene_quiet_help",
+        "number_stone",
+        "forest_stream",
+        "chibi_bo_superman",
+        "chibi_bo_superman_celebrate",
+        "chibi_bo_superman_think",
+        "chibi_bo_superman_encourage",
+        "chibi_miu_cat",
+        "chibi_miu_cat_celebrate",
+        "chibi_miu_cat_think",
+        "chibi_miu_cat_encourage",
+        "chibi_dino",
+        "chibi_dino_celebrate",
+        "chibi_dino_think",
+        "chibi_dino_encourage",
+        "chibi_bo_superman_jump_land",
+        "chibi_miu_cat_jump_land",
+        "chibi_dino_jump_land"
+      ],
+      "dynamicAssets": [
+        "ChildProfile.chosenAvatarId",
+        "ChildProfile.chosenAvatarId_celebrate",
+        "ChildProfile.chosenAvatarId_jump_land"
+      ],
+      "status": "implemented-awaiting-combined-Founder-QA",
+      "checks": [
+        "headless scene/model PASS",
+        "game typecheck/build PASS"
+      ],
+      "runtimeAcceptance": "Founder batch final review pending",
+      "reviewUrl": "http://localhost:5174/?scene=03B"
+    },
+    "05": {
+      "screenId": "05",
+      "name": "Real-history remediation mailbox",
+      "backgroundFamily": "forest_clearing",
+      "reusedSharedAssets": [
+        "loading_forest_clearing",
+        "quest_mailbox",
+        "quest_letter",
+        "wicker_basket",
+        "nene_wave",
+        "cta_play_plate",
+        "close_button",
+        "number_glyphs",
+        "chibi_star_sparkle",
+        "chibi_bo_superman_encourage",
+        "chibi_miu_cat_encourage",
+        "chibi_dino_encourage",
+        "icon_acorn"
+      ],
+      "status": "implemented-awaiting-Founder-QA",
+      "reviewEntry": "http://localhost:5174/?scene=05",
+      "checks": {
+        "headlessQuestLoop": "pass",
+        "typecheck": "pass",
+        "manualViewportQA": "pending"
+      },
+      "rewardPolicy": "60 acorns once per accepted, actual failed-question letter; first-clear base included, no duplicate stars"
+    },
+    "06": {
+      "screenId": "06",
+      "name": "Canonical selected-hero closet",
+      "backgroundFamily": "closet_room",
+      "status": "implemented-awaiting-Founder-QA",
+      "reusedSharedAssets": [
+        "closet_attic",
+        "closet_pedestal",
+        "hat_straw",
+        "backpack_dino",
+        "angel_wings",
+        "cat_headband",
+        "chibi_bo_superman_closet_turn",
+        "chibi_miu_cat_closet_turn",
+        "chibi_dino_closet_turn"
+      ],
+      "reviewEntry": "http://localhost:5174/?scene=06",
+      "checks": {
+        "headlessClosetLoop": "pass",
+        "typecheck": "pass",
+        "manualWearableFitQA": "pending"
+      }
+    },
+    "07": {
+      "screenId": "07",
+      "name": "Actual-data adventure journal",
+      "backgroundFamily": "closet_room",
+      "status": "implemented-awaiting-Founder-QA",
+      "reusedSharedAssets": [
+        "journal_open",
+        "journal_cover",
+        "journal_turn",
+        "avatar_card_default",
+        "closet_attic",
+        "nene_wave",
+        "nene_think",
+        "leaf_particle",
+        "cognitive_branch",
+        "icon_star",
+        "icon_acorn",
+        "forest_badge"
+      ],
+      "reviewEntry": "http://localhost:5174/?scene=07",
+      "checks": {
+        "journalFixture": "pass",
+        "typecheck": "pass",
+        "manualViewportQA": "pending"
+      }
+    },
+    "03D": {
+      "screenId": "03D",
+      "reusedSharedAssets": [
+        "loading_forest_clearing",
+        "wooden_sign",
+        "cta_play_plate",
+        "close_button",
+        "number_glyphs",
+        "math_signs",
+        "nene_idle",
+        "nene_wave",
+        "nene_think",
+        "chibi_star_sparkle",
+        "pause_gear",
+        "caption_hint_mark",
+        "nene_quiet_help",
+        "forest_stream",
+        "forest_bridge",
+        "sorting_egg",
+        "sorting_nest",
+        "chibi_bo_superman",
+        "chibi_bo_superman_celebrate",
+        "chibi_bo_superman_think",
+        "chibi_bo_superman_encourage",
+        "chibi_miu_cat",
+        "chibi_miu_cat_celebrate",
+        "chibi_miu_cat_think",
+        "chibi_miu_cat_encourage",
+        "chibi_dino",
+        "chibi_dino_celebrate",
+        "chibi_dino_think",
+        "chibi_dino_encourage"
+      ],
+      "status": "implemented-awaiting-combined-Founder-QA",
+      "checks": [
+        "headless scene/model PASS",
+        "game typecheck/build PASS"
+      ],
+      "reviewUrl": "http://localhost:5174/?scene=03D"
+    },
+    "03E": {
+      "screenId": "03E",
+      "reusedSharedAssets": [
+        "loading_forest_clearing",
+        "wooden_sign",
+        "cta_play_plate",
+        "close_button",
+        "number_glyphs",
+        "math_signs",
+        "nene_idle",
+        "nene_wave",
+        "nene_think",
+        "chibi_star_sparkle",
+        "pause_gear",
+        "caption_hint_mark",
+        "nene_quiet_help",
+        "bear_npc",
+        "hedgehog_npc",
+        "pear",
+        "number_tile",
+        "number_socket",
+        "wicker_basket",
+        "chibi_bo_superman",
+        "chibi_bo_superman_celebrate",
+        "chibi_bo_superman_think",
+        "chibi_bo_superman_encourage",
+        "chibi_miu_cat",
+        "chibi_miu_cat_celebrate",
+        "chibi_miu_cat_think",
+        "chibi_miu_cat_encourage",
+        "chibi_dino",
+        "chibi_dino_celebrate",
+        "chibi_dino_think",
+        "chibi_dino_encourage"
+      ],
+      "status": "implemented-awaiting-combined-Founder-QA",
+      "checks": [
+        "headless scene/model PASS",
+        "game typecheck/build PASS"
+      ],
+      "reviewUrl": "http://localhost:5174/?scene=03E"
+    },
+    "03G": {
+      "screenId": "03G",
+      "reusedSharedAssets": [
+        "loading_forest_clearing",
+        "wooden_sign",
+        "cta_play_plate",
+        "close_button",
+        "number_glyphs",
+        "math_signs",
+        "nene_idle",
+        "nene_wave",
+        "nene_think",
+        "chibi_star_sparkle",
+        "pause_gear",
+        "caption_hint_mark",
+        "nene_quiet_help",
+        "forest_spirit",
+        "forest_log",
+        "mushroom",
+        "forest_badge",
+        "leaf_particle",
+        "number_socket",
+        "chibi_bo_superman",
+        "chibi_bo_superman_celebrate",
+        "chibi_bo_superman_think",
+        "chibi_bo_superman_encourage",
+        "chibi_miu_cat",
+        "chibi_miu_cat_celebrate",
+        "chibi_miu_cat_think",
+        "chibi_miu_cat_encourage",
+        "chibi_dino",
+        "chibi_dino_celebrate",
+        "chibi_dino_think",
+        "chibi_dino_encourage"
+      ],
+      "status": "implemented-awaiting-combined-Founder-QA",
+      "checks": [
+        "headless scene/model PASS",
+        "game typecheck/build PASS"
+      ],
+      "reviewUrl": "http://localhost:5174/?scene=03G"
+    },
+    "08": {
+      "screenId": "08",
+      "reusedSharedAssets": [
+        "closet_attic",
+        "parchment_modal",
+        "family_shield",
+        "settings_toggle_track",
+        "settings_toggle_knob",
+        "audio_speaker",
+        "motion_leaf",
+        "close_button",
+        "cta_play_plate",
+        "chibi_bo_superman_encourage",
+        "chibi_miu_cat_encourage",
+        "chibi_dino_encourage"
+      ],
+      "status": "implemented-awaiting-combined-Founder-QA",
+      "checks": [
+        "headless behavior PASS",
+        "game typecheck/build PASS"
+      ],
+      "entry": "http://localhost:5174/?scene=08"
+    },
+    "18": {
+      "screenId": "18",
+      "reusedSharedAssets": [
+        "parchment_modal",
+        "pause_leaf_button",
+        "volume_slider_track",
+        "icon_acorn",
+        "audio_speaker",
+        "motion_leaf",
+        "settings_toggle_track",
+        "settings_toggle_knob",
+        "pause_gear"
+      ],
+      "status": "implemented-awaiting-combined-Founder-QA",
+      "checks": [
+        "headless behavior PASS",
+        "game typecheck/build PASS"
+      ],
+      "entry": "Gameplay gear / Escape"
+    },
+    "20B": {
+      "screenId": "20B",
+      "reusedSharedAssets": [
+        "courier_bird",
+        "sync_state_icons"
+      ],
+      "status": "implemented-awaiting-combined-Founder-QA",
+      "checks": [
+        "headless behavior PASS",
+        "game typecheck/build PASS"
+      ],
+      "entry": "Actual network, audio or API session state"
+    },
+    "20C": {
+      "screenId": "20C",
+      "reusedSharedAssets": [
+        "audio_off",
+        "caption_hint_mark",
+        "nene_quiet_help"
+      ],
+      "status": "implemented-awaiting-combined-Founder-QA",
+      "checks": [
+        "headless behavior PASS",
+        "game typecheck/build PASS"
+      ],
+      "entry": "Actual network, audio or API session state"
+    },
+    "20D": {
+      "screenId": "20D",
+      "reusedSharedAssets": [
+        "parchment_modal",
+        "session_key",
+        "nene_quiet_help",
+        "cta_play_plate",
+        "close_button"
+      ],
+      "status": "implemented-awaiting-combined-Founder-QA",
+      "checks": [
+        "headless behavior PASS",
+        "game typecheck/build PASS"
+      ],
+      "entry": "Actual network, audio or API session state"
+    },
+    "00B": {
+      "screenId": "00B",
+      "name": "Family Google authentication",
+      "reusedSharedAssets": [
+        "parchment_modal",
+        "nene_key",
+        "close_button",
+        "loading_forest_clearing",
+        "nene_idle",
+        "cta_play_plate",
+        "cta_google_plate",
+        "google_brand"
+      ],
+      "status": "implemented-awaiting-real-OAuth-QA",
+      "checks": [
+        "web build/typecheck PASS",
+        "real OAuth configuration required"
+      ],
+      "runtimeAlias": {
+        "auth_forest": "loading_forest_clearing"
+      }
     }
   }
 }

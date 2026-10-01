@@ -1,6 +1,8 @@
+import { prefersReducedMotion } from '../services/preferences';
 import Phaser from 'phaser';
 import { beginGoogleSignIn, getFamilyProfile, getFamilySession } from '../services/auth';
 import { soundService } from '../services/audio';
+import { gameApi } from '../services/api';
 
 /**
  * Màn 00B — Đăng Nhập Google Gia Đình (Family Auth Scene)
@@ -41,7 +43,7 @@ export class FamilyAuthScene extends Phaser.Scene {
     this.statusMessage = '';
     this.abortController = new AbortController();
     if (typeof window !== 'undefined') {
-      this.prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.prefersReducedMotion = prefersReducedMotion();
     }
   }
 
@@ -118,7 +120,7 @@ export class FamilyAuthScene extends Phaser.Scene {
     // 6. Cleanup khi shutdown
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.abortController?.abort();
-      window.speechSynthesis?.cancel();
+      soundService.stopVoice();
     });
 
     // 7. Kiểm tra khôi phục phiên đăng nhập có sẵn
@@ -370,6 +372,7 @@ export class FamilyAuthScene extends Phaser.Scene {
 
       this.registry.set('familySession', session);
       this.registry.set('familyProfile', profile);
+      if(profile)gameApi.adoptProfile(profile);
 
       this.showStatus('Đã nhận diện gia đình! Đang mở thế giới toán...');
       this.time.delayedCall(600, () => {

@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const {load,fixture,root,gameApi,started,registry}=require('./check-counting-loop.cjs');
+const {journalSnapshot}=load(path.join(root,'apps/game/src/models/journal.ts'));
+const {RemediationQuestScene}=load(path.join(root,'apps/game/src/scenes/RemediationQuestScene.ts'));
+const base={eventId:'quest-proof-1',runId:'quest-failed',childId:gameApi.getProfile().childId,levelId:'nf_008',questionId:'nf_008:answer',skillId:'number_sequence',cognitiveLevel:2,attemptNumber:1,isCorrect:false,timeSpentMs:3000,hintsUsed:0,interactionType:'number_line_jump',timestamp:Date.now()};
+const catalog=load(path.join(root,'apps/game/src/models/regionPath.ts')).blueprintForLevel('nf_008').blueprint;
+base.skillId=catalog.targetSkillId;base.cognitiveLevel=catalog.cognitiveLevel;
+const failed=[base,{...base,eventId:'quest-proof-2',attemptNumber:2,isCorrect:true,timestamp:base.timestamp+1,timeSpentMs:1000}];
+assert.equal(journalSnapshot(failed,base.timestamp+2).retry.length,1,'Local correction retains wrong-first-attempt retry');
+const clean={...base,eventId:'quest-proof-3',runId:'quest-clean',isCorrect:true,timestamp:base.timestamp+2,timeSpentMs:2000};
+assert.equal(journalSnapshot([...failed,clean],base.timestamp+3).retry.length,0,'Fresh clean retry clears the letter');
+assert.equal(journalSnapshot([...failed,clean],base.timestamp+3).weekTimeMs,6000,'Report uses actual recorded duration');
+assert.equal(journalSnapshot([{...base,questionId:'invented'}]).retry.length,0,'Unknown question cannot enter a retry scene');
+assert.equal(journalSnapshot([{...base,skillId:'invented'}]).retry.length,0,'Unknown curriculum skill never invents a quest');
+gameApi.updateProfile({chosenAvatarId:'chibi_miu_cat',isFastTrackEnabled:true});
+failed.forEach(e=>gameApi.pushAttempt(e));
+const f=fixture(RemediationQuestScene,{});assert.equal(f.scene.heroId,'chibi_miu_cat');assert.equal(f.scene.quests.find(q=>q.levelId==='nf_008').questionIds[0],base.questionId);
+f.scene.page=f.scene.quests.findIndex(q=>q.levelId==='nf_008');f.scene.startQuest();assert.equal(started.at(-1).key,'Gameplay03BScene');assert.deepEqual(Array.from(started.at(-1).data.retryQuestionIds),[base.questionId]);const count=started.length;f.scene.startQuest();assert.equal(started.length,count,'Double acceptance starts one scene');
+assert.throws(()=>gameApi.setChosenAvatar('chibi_tho'),'Locked future hero cannot become selected');
+console.log('PASS: true failure history, same-run correction, fresh retry, real duration, selected hero, exact original question routing, duplicate start and three-hero MVP boundary.');
+
+const {NumberLineScene}=load(path.join(root,'apps/game/src/scenes/NumberLineScene.ts'));
+gameApi.updateProfile({completedLevels:[],totalAcorns:0,totalStars:0,completedQuestIds:[]});
+const quest=f.scene.quests.find(q=>q.levelId==='nf_008');const lesson=fixture(NumberLineScene,{levelId:quest.levelId,retryQuestionIds:quest.questionIds,remediationQuestId:quest.questId});
+lesson.scene.answer(6);lesson.timers.find(t=>t.delay===1850).callback();
+assert.equal(gameApi.getProfile().totalAcorns,60,'Accepted remediation doubles the 30-acorn reward, including the first-clear base');
+assert.equal(gameApi.getProfile().totalStars,3);
+gameApi.recordLevelCompletion('nf_008',3,30,quest.questId);assert.equal(gameApi.getProfile().totalAcorns,60,'Same quest/reward cannot be paid twice');
+const stale=fixture(NumberLineScene,{levelId:quest.levelId,retryQuestionIds:quest.questionIds,remediationQuestId:quest.questId});assert.ok(stale.scene.error,'A cleared letter cannot start another rewarded quest');
+console.log('PASS: 60-acorn accepted quest, first-clear base included once, duplicate payout guard and stale-letter rejection.');
+
+const {VictoryScene}=load(path.join(root,'apps/game/src/scenes/VictoryScene.ts'));const earned=registry.get('last-level-result');const reward=fixture(VictoryScene,{result:earned});assert.equal(reward.scene.result.acorns,60,'Actual 60-acorn quest result is accepted by reward screen');reward.scene.finishSequence();assert.equal(gameApi.getProfile().totalAcorns,60);

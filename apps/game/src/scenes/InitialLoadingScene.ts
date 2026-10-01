@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from '../services/preferences';
 import Phaser from 'phaser';
 import {
   LANDING_ASSETS, LOADING_BOOT_ASSETS, LOADING_CONTENT_FRAME,
@@ -39,7 +40,7 @@ export class InitialLoadingScene extends Phaser.Scene {
   constructor() { super('InitialLoadingScene'); }
 
   init(): void {
-    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.reducedMotion = prefersReducedMotion();
     this.preview = Boolean((import.meta as any).env?.DEV) && new URLSearchParams(window.location.search).get('preview') === 'loading';
     this.isAssetsLoaded = false;
     this.isFinished = false;
@@ -166,6 +167,16 @@ export class InitialLoadingScene extends Phaser.Scene {
         if (typeof window !== 'undefined') {
           const params = new URLSearchParams(window.location.search);
           const target = params.get('scene') || params.get('preview');
+          if(import.meta.env.DEV&&target==='03C'){this.scene.start('Gameplay03CScene',{levelId:params.get('level')||'nf_004'});return;}
+          if(import.meta.env.DEV&&target==='03A'){this.scene.start('Gameplay03AScene',{levelId:params.get('level')||'nf_005'});return;}
+          if(import.meta.env.DEV&&target==='03B'){this.scene.start('Gameplay03BScene',{levelId:params.get('level')||'nf_008'});return;}
+          if(import.meta.env.DEV&&target==='03E'){this.scene.start('Gameplay03EScene',{levelId:params.get('level')||'nf_009'});return;}
+          if(import.meta.env.DEV&&target==='03G'){this.scene.start('Gameplay03GScene',{levelId:params.get('level')||'nf_010'});return;}
+          if(import.meta.env.DEV&&target==='08'){this.scene.start('FamilySettingsScene');return;}
+          if(import.meta.env.DEV&&target==='07'){this.scene.start('AdventureJournalScene');return;}
+          if(import.meta.env.DEV&&target==='06'){this.scene.start('ClosetScene');return;}
+          if(import.meta.env.DEV&&target==='05'){this.scene.start('RemediationQuestScene');return;}
+          if(import.meta.env.DEV&&target==='03D'){this.scene.start('Gameplay03DScene',{levelId:'nf_008'});return;}
           if (import.meta.env.DEV && target === '03F') {
             this.scene.start('Gameplay03FScene', { levelId: params.get('level') || 'nf_003' });
             return;

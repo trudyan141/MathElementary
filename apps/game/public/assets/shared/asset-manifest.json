@@ -24,7 +24,8 @@
         "04",
         "04B",
         "05",
-        "20C"
+        "20C",
+        "07"
       ],
       "assets": {
         "nene_model_ref": {
@@ -55,7 +56,19 @@
             }
           },
           "consumers": [
-            "03F"
+            "03F",
+            "00A",
+            "00C",
+            "02",
+            "03",
+            "04",
+            "03C",
+            "03A",
+            "03B",
+            "03D",
+            "03E",
+            "03G",
+            "00B"
           ]
         },
         "nene_wave": {
@@ -68,7 +81,20 @@
             "y": 0.9
           },
           "consumers": [
-            "03F"
+            "03F",
+            "00A",
+            "00C",
+            "02",
+            "03",
+            "04",
+            "03C",
+            "03A",
+            "03B",
+            "05",
+            "07",
+            "03D",
+            "03E",
+            "03G"
           ]
         },
         "nene_blink": {
@@ -130,8 +156,20 @@
           "promptSidecar": "assets/shared/characters/nene/nene-think-v1.prompt.md",
           "consumers": [
             "03F",
-            "04B"
-          ]
+            "04B",
+            "03C",
+            "03A",
+            "03B",
+            "07",
+            "03D",
+            "03E",
+            "03G"
+          ],
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
         }
       }
     },
@@ -148,7 +186,19 @@
         "08",
         "18",
         "03",
-        "03F"
+        "03F",
+        "01",
+        "03C",
+        "03A",
+        "03B",
+        "03D",
+        "03E",
+        "03G",
+        "05",
+        "20D",
+        "06",
+        "07",
+        "orientation-guard"
       ],
       "assets": {
         "wooden_sign": {
@@ -157,7 +207,19 @@
           "status": "art-approved",
           "dimensions": "1376x768",
           "consumers": [
-            "04B"
+            "04B",
+            "00A",
+            "00C",
+            "01",
+            "02",
+            "03",
+            "04",
+            "03C",
+            "03A",
+            "03B",
+            "03D",
+            "03E",
+            "03G"
           ]
         },
         "cta_play_plate": {
@@ -167,14 +229,32 @@
           "dimensions": "1264x848",
           "consumers": [
             "03F",
-            "04B"
+            "04B",
+            "00A",
+            "00C",
+            "02",
+            "03",
+            "04",
+            "03C",
+            "03A",
+            "03B",
+            "05",
+            "03D",
+            "03E",
+            "03G",
+            "08",
+            "20D",
+            "00B"
           ]
         },
         "cta_parent_plate": {
           "assetId": "cta_parent_plate",
           "path": "assets/shared/props/ui/cta-parent-plate.png",
           "status": "art-approved",
-          "dimensions": "1024x1024"
+          "dimensions": "1024x1024",
+          "consumers": [
+            "00A"
+          ]
         },
         "close_button": {
           "assetId": "close_button",
@@ -187,7 +267,18 @@
             "07",
             "08",
             "03F",
-            "04B"
+            "04B",
+            "02",
+            "03",
+            "04",
+            "03C",
+            "03A",
+            "03B",
+            "05",
+            "03D",
+            "03E",
+            "03G",
+            "20D"
           ]
         },
         "cta_google_plate": {
@@ -280,7 +371,10 @@
           "alpha": true,
           "consumers": [
             "00B",
-            "04B"
+            "04B",
+            "08",
+            "18",
+            "20D"
           ],
           "phases": [
             1,
@@ -394,7 +488,8 @@
             "03E",
             "03G",
             "04",
-            "04B"
+            "04B",
+            "05"
           ],
           "phases": [
             1,
@@ -422,8 +517,14 @@
           "promptSidecar": "assets/shared/props/ui/cognitive-branch-v1.prompt.md",
           "status": "agent-art-reviewed-awaiting-Founder-QA",
           "consumers": [
-            "04B"
-          ]
+            "04B",
+            "07"
+          ],
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
         }
       }
     },
@@ -436,7 +537,9 @@
         "02",
         "03",
         "04",
-        "04B"
+        "04B",
+        "07",
+        "03G"
       ],
       "assets": {
         "leaf_particle": {
@@ -453,7 +556,12 @@
             }
           },
           "consumers": [
-            "04B"
+            "04B",
+            "00A",
+            "00C",
+            "02",
+            "07",
+            "03G"
           ]
         },
         "star_glint": {
@@ -488,7 +596,14 @@
         "03",
         "04",
         "03F",
-        "04B"
+        "04B",
+        "03C",
+        "03A",
+        "03B",
+        "05",
+        "03D",
+        "03E",
+        "03G"
       ],
       "phases": [
         1,
@@ -513,7 +628,18 @@
           "responsive": "cover crop at center; all actors/UI are independent, quiet center safe for portrait",
           "consumers": [
             "03F",
-            "04B"
+            "04B",
+            "00C",
+            "03",
+            "04",
+            "03C",
+            "03A",
+            "03B",
+            "05",
+            "03D",
+            "03E",
+            "03G",
+            "00B"
           ]
         }
       }
@@ -525,7 +651,8 @@
         "00A",
         "02",
         "03A",
-        "03"
+        "03",
+        "04"
       ],
       "phases": [
         1,
@@ -545,7 +672,11 @@
           },
           "promptSidecar": "assets/shared/props/nature/tree-apple-v1.prompt.md",
           "tool": "FLUX.1-schnell via gradio_client",
-          "description": "Single standalone red apple; legacy assetId/file name retained, not a tree. Reuse as apple token."
+          "description": "Single standalone red apple; legacy assetId/file name retained, not a tree. Reuse as apple token.",
+          "consumers": [
+            "03",
+            "03A"
+          ]
         },
         "apple_counted": {
           "assetId": "apple_counted",
@@ -595,7 +726,8 @@
         "04B",
         "05",
         "06",
-        "07"
+        "07",
+        "08"
       ],
       "phases": [
         1,
@@ -622,7 +754,17 @@
           },
           "consumers": [
             "03F",
-            "04B"
+            "04B",
+            "01",
+            "02",
+            "03",
+            "04",
+            "03C",
+            "03A",
+            "03B",
+            "03D",
+            "03E",
+            "03G"
           ]
         },
         "chibi_miu_cat": {
@@ -645,7 +787,17 @@
           },
           "consumers": [
             "03F",
-            "04B"
+            "04B",
+            "01",
+            "02",
+            "03",
+            "04",
+            "03C",
+            "03A",
+            "03B",
+            "03D",
+            "03E",
+            "03G"
           ]
         },
         "chibi_dino": {
@@ -668,7 +820,17 @@
           },
           "consumers": [
             "03F",
-            "04B"
+            "04B",
+            "01",
+            "02",
+            "03",
+            "04",
+            "03C",
+            "03A",
+            "03B",
+            "03D",
+            "03E",
+            "03G"
           ]
         },
         "chibi_bo_superman_celebrate": {
@@ -689,7 +851,13 @@
           "consumers": [
             "03",
             "04",
-            "03F"
+            "03F",
+            "03C",
+            "03A",
+            "03B",
+            "03D",
+            "03E",
+            "03G"
           ],
           "phases": [
             1,
@@ -717,7 +885,13 @@
           "consumers": [
             "03",
             "04",
-            "03F"
+            "03F",
+            "03C",
+            "03A",
+            "03B",
+            "03D",
+            "03E",
+            "03G"
           ],
           "phases": [
             1,
@@ -745,7 +919,13 @@
           "consumers": [
             "03",
             "04",
-            "03F"
+            "03F",
+            "03C",
+            "03A",
+            "03B",
+            "03D",
+            "03E",
+            "03G"
           ],
           "phases": [
             1,
@@ -754,6 +934,622 @@
           "promptSidecar": "assets/shared/characters/heroes/dino/dino-celebrate-v1.prompt.md",
           "tool": "built-in image_gen",
           "reviewEvidence": "Agent inspected canonical identity, silhouette and alpha 01/10/2026; runtime Founder QA pending"
+        },
+        "chibi_bo_superman_jump_land": {
+          "assetId": "chibi_bo_superman_jump_land",
+          "path": "assets/shared/characters/heroes/bo/bo-jump-land-v1.png",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "jump": {
+              "x": 182,
+              "y": 15,
+              "width": 704,
+              "height": 758
+            },
+            "land": {
+              "x": 1037,
+              "y": 152,
+              "width": 698,
+              "height": 712
+            }
+          },
+          "consumers": [
+            "03B",
+            "02"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-f4fc7c7b-5dff-4cf6-ab12-ef279fb8ccdb.png",
+          "promptSidecar": "assets/shared/characters/heroes/bo/bo-jump-land-v1.prompt.md",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frameContract": {
+            "camera": "approved identity three-quarter",
+            "pivot": "center-bottom alpha silhouette",
+            "states": {
+              "jump": 480,
+              "land": 100
+            },
+            "transition": "parabola; reduced-motion direct settle"
+          }
+        },
+        "chibi_miu_cat_jump_land": {
+          "assetId": "chibi_miu_cat_jump_land",
+          "path": "assets/shared/characters/heroes/miu/miu-jump-land-v1.png",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "jump": {
+              "x": 215,
+              "y": 3,
+              "width": 656,
+              "height": 771
+            },
+            "land": {
+              "x": 983,
+              "y": 147,
+              "width": 593,
+              "height": 715
+            }
+          },
+          "consumers": [
+            "03B",
+            "02"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-d4a93b19-bc90-4521-a561-f213928aaaae.png",
+          "promptSidecar": "assets/shared/characters/heroes/miu/miu-jump-land-v1.prompt.md",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frameContract": {
+            "camera": "approved identity three-quarter",
+            "pivot": "center-bottom alpha silhouette",
+            "states": {
+              "jump": 480,
+              "land": 100
+            },
+            "transition": "parabola; reduced-motion direct settle"
+          }
+        },
+        "chibi_dino_jump_land": {
+          "assetId": "chibi_dino_jump_land",
+          "path": "assets/shared/characters/heroes/dino/dino-jump-land-v1.png",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "jump": {
+              "x": 202,
+              "y": 9,
+              "width": 581,
+              "height": 802
+            },
+            "land": {
+              "x": 972,
+              "y": 103,
+              "width": 620,
+              "height": 746
+            }
+          },
+          "consumers": [
+            "03B",
+            "02"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-967a32d9-1072-4edc-8f99-25319af7575a.png",
+          "promptSidecar": "assets/shared/characters/heroes/dino/dino-jump-land-v1.prompt.md",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frameContract": {
+            "camera": "approved identity three-quarter",
+            "pivot": "center-bottom alpha silhouette",
+            "states": {
+              "jump": 480,
+              "land": 100
+            },
+            "transition": "parabola; reduced-motion direct settle"
+          }
+        },
+        "chibi_bo_superman_encourage": {
+          "assetId": "chibi_bo_superman_encourage",
+          "path": "assets/shared/characters/heroes/bo/bo-encourage-v1.png",
+          "dimensions": "1006x1563",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frames": {
+            "content": {
+              "x": 25,
+              "y": 41,
+              "width": 964,
+              "height": 1444
+            }
+          },
+          "consumers": [
+            "05",
+            "04B",
+            "03C",
+            "03A",
+            "03B",
+            "03D",
+            "03E",
+            "03G",
+            "08"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-631d11e6-2e5a-4d35-be49-41a62f7924a4.png",
+          "promptSidecar": "assets/shared/characters/heroes/bo/bo-encourage-v1.prompt.md"
+        },
+        "chibi_miu_cat_encourage": {
+          "assetId": "chibi_miu_cat_encourage",
+          "path": "assets/shared/characters/heroes/miu/miu-encourage-v1.png",
+          "dimensions": "976x1612",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frames": {
+            "content": {
+              "x": 44,
+              "y": 69,
+              "width": 889,
+              "height": 1401
+            }
+          },
+          "consumers": [
+            "05",
+            "04B",
+            "03C",
+            "03A",
+            "03B",
+            "03D",
+            "03E",
+            "03G",
+            "08"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-c4157f4c-c222-4533-beef-e11619475b2c.png",
+          "promptSidecar": "assets/shared/characters/heroes/miu/miu-encourage-v1.prompt.md"
+        },
+        "chibi_dino_encourage": {
+          "assetId": "chibi_dino_encourage",
+          "path": "assets/shared/characters/heroes/dino/dino-encourage-v1.png",
+          "dimensions": "956x1646",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frames": {
+            "content": {
+              "x": 30,
+              "y": 6,
+              "width": 896,
+              "height": 1536
+            }
+          },
+          "consumers": [
+            "05",
+            "04B",
+            "03C",
+            "03A",
+            "03B",
+            "03D",
+            "03E",
+            "03G",
+            "08"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-026b962c-612d-4d20-af78-e19ddec3aaf8.png",
+          "promptSidecar": "assets/shared/characters/heroes/dino/dino-encourage-v1.prompt.md"
+        },
+        "chibi_bo_superman_closet_turn": {
+          "assetId": "chibi_bo_superman_closet_turn",
+          "path": "assets/shared/characters/heroes/bo/bo-closet-turn-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frames": {
+            "front": {
+              "x": 76,
+              "y": 19,
+              "width": 414,
+              "height": 671
+            },
+            "right": {
+              "x": 1704,
+              "y": 20,
+              "width": 391,
+              "height": 670
+            },
+            "back": {
+              "x": 1160,
+              "y": 19,
+              "width": 402,
+              "height": 670
+            },
+            "left": {
+              "x": 644,
+              "y": 20,
+              "width": 393,
+              "height": 670
+            }
+          },
+          "consumers": [
+            "06",
+            "02"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-5661ba3d-e5b5-42b7-8828-34086d96118b.png",
+          "promptSidecar": "assets/shared/characters/heroes/bo/bo-closet-turn-v1.prompt.md",
+          "frameNotes": "Generated Bo side views are named by facing direction: source column 2 left, column 4 right."
+        },
+        "chibi_miu_cat_closet_turn": {
+          "assetId": "chibi_miu_cat_closet_turn",
+          "path": "assets/shared/characters/heroes/miu/miu-closet-turn-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frames": {
+            "front": {
+              "x": 108,
+              "y": 32,
+              "width": 387,
+              "height": 654
+            },
+            "right": {
+              "x": 592,
+              "y": 12,
+              "width": 413,
+              "height": 674
+            },
+            "back": {
+              "x": 1187,
+              "y": 24,
+              "width": 403,
+              "height": 662
+            },
+            "left": {
+              "x": 1706,
+              "y": 12,
+              "width": 414,
+              "height": 674
+            }
+          },
+          "consumers": [
+            "06",
+            "02"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-5ed96d95-fded-4781-8550-ed3a3da34046.png",
+          "promptSidecar": "assets/shared/characters/heroes/miu/miu-closet-turn-v1.prompt.md"
+        },
+        "chibi_dino_closet_turn": {
+          "assetId": "chibi_dino_closet_turn",
+          "path": "assets/shared/characters/heroes/dino/dino-closet-turn-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frames": {
+            "front": {
+              "x": 79,
+              "y": 10,
+              "width": 399,
+              "height": 675
+            },
+            "right": {
+              "x": 618,
+              "y": 14,
+              "width": 374,
+              "height": 672
+            },
+            "back": {
+              "x": 1165,
+              "y": 14,
+              "width": 386,
+              "height": 674
+            },
+            "left": {
+              "x": 1724,
+              "y": 14,
+              "width": 377,
+              "height": 672
+            }
+          },
+          "consumers": [
+            "06",
+            "02"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-d867a513-2c20-4f50-95ad-c2a7c6390986.png",
+          "promptSidecar": "assets/shared/characters/heroes/dino/dino-closet-turn-v1.prompt.md"
+        },
+        "chibi_bo_superman_blink": {
+          "assetId": "chibi_bo_superman_blink",
+          "path": "assets/shared/characters/heroes/bo/bo-blink-v1.png",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frames": {
+            "open": {
+              "x": 215,
+              "y": 21,
+              "width": 562,
+              "height": 834
+            },
+            "closed": {
+              "x": 1040,
+              "y": 21,
+              "width": 562,
+              "height": 834
+            }
+          },
+          "consumers": [
+            "01"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-0b3f7537-3972-4416-9fd6-6539393b0531.png",
+          "promptSidecar": "assets/shared/characters/heroes/bo/bo-blink-v1.prompt.md"
+        },
+        "chibi_bo_superman_greet": {
+          "assetId": "chibi_bo_superman_greet",
+          "path": "assets/shared/characters/heroes/bo/bo-greet-v1.png",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frames": {
+            "raise": {
+              "x": 108,
+              "y": 15,
+              "width": 655,
+              "height": 834
+            },
+            "wave": {
+              "x": 993,
+              "y": 15,
+              "width": 657,
+              "height": 834
+            }
+          },
+          "consumers": [
+            "01"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-60149d06-c204-4232-8a39-e1fac48b5bd1.png",
+          "promptSidecar": "assets/shared/characters/heroes/bo/bo-greet-v1.prompt.md"
+        },
+        "chibi_miu_cat_blink": {
+          "assetId": "chibi_miu_cat_blink",
+          "path": "assets/shared/characters/heroes/miu/miu-blink-v1.png",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frames": {
+            "open": {
+              "x": 243,
+              "y": 5,
+              "width": 547,
+              "height": 862
+            },
+            "closed": {
+              "x": 982,
+              "y": 5,
+              "width": 547,
+              "height": 862
+            }
+          },
+          "consumers": [
+            "01"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-668a96f5-9c31-461f-a1fd-74cc05d17bb7.png",
+          "promptSidecar": "assets/shared/characters/heroes/miu/miu-blink-v1.prompt.md"
+        },
+        "chibi_miu_cat_greet": {
+          "assetId": "chibi_miu_cat_greet",
+          "path": "assets/shared/characters/heroes/miu/miu-greet-v1.png",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frames": {
+            "raise": {
+              "x": 217,
+              "y": 4,
+              "width": 589,
+              "height": 854
+            },
+            "wave": {
+              "x": 923,
+              "y": 8,
+              "width": 614,
+              "height": 850
+            }
+          },
+          "consumers": [
+            "01"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-7ab27e13-07da-45e6-8306-f60e36c0f50d.png",
+          "promptSidecar": "assets/shared/characters/heroes/miu/miu-greet-v1.prompt.md"
+        },
+        "chibi_dino_blink": {
+          "assetId": "chibi_dino_blink",
+          "path": "assets/shared/characters/heroes/dino/dino-blink-v1.png",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frames": {
+            "open": {
+              "x": 206,
+              "y": 13,
+              "width": 513,
+              "height": 849
+            },
+            "closed": {
+              "x": 1066,
+              "y": 13,
+              "width": 514,
+              "height": 849
+            }
+          },
+          "consumers": [
+            "01"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-148534e9-fbcf-40ae-bcab-bf949abcb9de.png",
+          "promptSidecar": "assets/shared/characters/heroes/dino/dino-blink-v1.prompt.md"
+        },
+        "chibi_dino_greet": {
+          "assetId": "chibi_dino_greet",
+          "path": "assets/shared/characters/heroes/dino/dino-greet-v1.png",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frames": {
+            "raise": {
+              "x": 201,
+              "y": 5,
+              "width": 601,
+              "height": 849
+            },
+            "wave": {
+              "x": 982,
+              "y": 1,
+              "width": 595,
+              "height": 853
+            }
+          },
+          "consumers": [
+            "01"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-ec315abd-a70a-4916-a661-55d29375dc37.png",
+          "promptSidecar": "assets/shared/characters/heroes/dino/dino-greet-v1.prompt.md"
         }
       }
     },
@@ -774,37 +1570,56 @@
           "assetId": "avatar_card_default",
           "path": "assets/shared/props/ui/avatar-card-default.png",
           "dimensions": "240x340",
-          "alpha": true
+          "alpha": true,
+          "consumers": [
+            "01",
+            "07"
+          ]
         },
         "avatar_card_selected": {
           "assetId": "avatar_card_selected",
           "path": "assets/shared/props/ui/avatar-card-selected.png",
           "dimensions": "240x340",
-          "alpha": true
+          "alpha": true,
+          "consumers": [
+            "01"
+          ]
         },
         "avatar_card_locked": {
           "assetId": "avatar_card_locked",
           "path": "assets/shared/props/ui/avatar-card-locked.png",
           "dimensions": "240x340",
-          "alpha": true
+          "alpha": true,
+          "consumers": [
+            "01"
+          ]
         },
         "name_input_plate": {
           "assetId": "name_input_plate",
           "path": "assets/shared/props/ui/name-input-plate.png",
           "dimensions": "800x88",
-          "alpha": true
+          "alpha": true,
+          "consumers": [
+            "01"
+          ]
         },
         "name_suggestion_pill": {
           "assetId": "name_suggestion_pill",
           "path": "assets/shared/props/ui/name-suggestion-pill.png",
           "dimensions": "140x56",
-          "alpha": true
+          "alpha": true,
+          "consumers": [
+            "01"
+          ]
         },
         "cta_green_plate": {
           "assetId": "cta_green_plate",
           "path": "assets/shared/props/ui/cta-green-plate.png",
           "dimensions": "420x100",
-          "alpha": true
+          "alpha": true,
+          "consumers": [
+            "01"
+          ]
         }
       }
     },
@@ -818,7 +1633,15 @@
         "07",
         "04",
         "03F",
-        "04B"
+        "04B",
+        "03C",
+        "03A",
+        "03B",
+        "05",
+        "03D",
+        "03E",
+        "03G",
+        "18"
       ],
       "phases": [
         1,
@@ -829,25 +1652,37 @@
           "assetId": "cloud_modular",
           "path": "assets/shared/props/nature/cloud-modular.png",
           "dimensions": "836x594",
-          "alpha": true
+          "alpha": true,
+          "consumers": [
+            "02"
+          ]
         },
         "wooden_lock_small": {
           "assetId": "wooden_lock_small",
           "path": "assets/shared/props/ui/wooden-lock-small.png",
           "dimensions": "136x136",
-          "alpha": true
+          "alpha": true,
+          "consumers": [
+            "02"
+          ]
         },
         "path_step_node": {
           "assetId": "path_step_node",
           "path": "assets/shared/props/ui/path-step-node.png",
           "dimensions": "168x168",
-          "alpha": true
+          "alpha": true,
+          "consumers": [
+            "02"
+          ]
         },
         "boss_flag_marker": {
           "assetId": "boss_flag_marker",
           "path": "assets/shared/props/ui/boss-flag-marker.png",
           "dimensions": "130x170",
-          "alpha": true
+          "alpha": true,
+          "consumers": [
+            "02"
+          ]
         },
         "hud_avatar_frame": {
           "assetId": "hud_avatar_frame",
@@ -877,7 +1712,10 @@
           "assetId": "hud_top_bar",
           "path": "assets/shared/props/ui/hud-top-bar.png",
           "dimensions": "565x216",
-          "alpha": true
+          "alpha": true,
+          "consumers": [
+            "02"
+          ]
         },
         "chibi_star_sparkle": {
           "assetId": "chibi_star_sparkle",
@@ -885,14 +1723,27 @@
           "dimensions": "128x128",
           "alpha": true,
           "consumers": [
-            "03F"
+            "03F",
+            "02",
+            "03",
+            "04",
+            "03C",
+            "03A",
+            "03B",
+            "05",
+            "03D",
+            "03E",
+            "03G"
           ]
         },
         "chibi_soft_glow": {
           "assetId": "chibi_soft_glow",
           "path": "assets/shared/fx/chibi-soft-glow.png",
           "dimensions": "256x256",
-          "alpha": true
+          "alpha": true,
+          "consumers": [
+            "02"
+          ]
         },
         "icon_star": {
           "assetId": "icon_star",
@@ -902,7 +1753,10 @@
           "status": "existing-art-reused",
           "provenance": "Existing independent production sprite already used in WorldMapScene before this task; original generation prompt/tool unknown. Inspected 2026-10-01; reused unchanged, not extracted from mockup.",
           "consumers": [
-            "04B"
+            "04B",
+            "03",
+            "04",
+            "07"
           ]
         },
         "icon_acorn": {
@@ -911,14 +1765,23 @@
           "dimensions": "128x128",
           "alpha": true,
           "status": "existing-art-reused",
-          "provenance": "Existing independent production sprite already used in WorldMapScene before this task; original generation prompt/tool unknown. Inspected 2026-10-01; reused unchanged, not extracted from mockup."
+          "provenance": "Existing independent production sprite already used in WorldMapScene before this task; original generation prompt/tool unknown. Inspected 2026-10-01; reused unchanged, not extracted from mockup.",
+          "consumers": [
+            "03",
+            "04",
+            "05",
+            "07",
+            "18"
+          ]
         }
       }
     },
     "reward_chest": {
       "familyId": "reward_chest",
       "consumers": [
-        "04"
+        "04",
+        "03G",
+        "07"
       ],
       "phases": [
         1,
@@ -979,7 +1842,42 @@
           ],
           "tool": "built-in image_gen",
           "promptSidecar": "assets/shared/props/reward/chest-opening-v1.prompt.md",
-          "reviewEvidence": "Four isolated states inspected, empty chest no baked rewards; equal cell dimensions with per-frame foot anchors to normalize generator padding. Agent QA 01/10/2026; Founder runtime QA pending."
+          "reviewEvidence": "Four isolated states inspected, empty chest no baked rewards; equal cell dimensions with per-frame foot anchors to normalize generator padding. Agent QA 01/10/2026; Founder runtime QA pending.",
+          "consumers": [
+            "04"
+          ]
+        },
+        "forest_badge": {
+          "assetId": "forest_badge",
+          "path": "assets/shared/props/reward/forest-badge-v1.png",
+          "dimensions": "1312x1199",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 228,
+              "y": 72,
+              "width": 869,
+              "height": 1058
+            }
+          },
+          "consumers": [
+            "03G",
+            "04",
+            "07"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-bf953851-a818-4aba-86f9-f3716a6216b4.png",
+          "promptSidecar": "assets/shared/props/reward/forest-badge-v1.prompt.md"
         }
       }
     },
@@ -1015,7 +1913,12 @@
           "consumers": [
             "03F",
             "04B"
-          ]
+          ],
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
         },
         "shape_square": {
           "assetId": "shape_square",
@@ -1037,7 +1940,12 @@
           "consumers": [
             "03F",
             "04B"
-          ]
+          ],
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
         },
         "shape_triangle": {
           "assetId": "shape_triangle",
@@ -1058,7 +1966,12 @@
           "promptSidecar": "assets/shared/props/puzzle/shape-triangle-v1.prompt.md",
           "consumers": [
             "03F"
-          ]
+          ],
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
         },
         "shape_rectangle": {
           "assetId": "shape_rectangle",
@@ -1079,7 +1992,12 @@
           "promptSidecar": "assets/shared/props/puzzle/shape-rectangle-v1.prompt.md",
           "consumers": [
             "03F"
-          ]
+          ],
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
         },
         "socket_circle": {
           "assetId": "socket_circle",
@@ -1100,7 +2018,12 @@
           "promptSidecar": "assets/shared/props/puzzle/socket-circle-v1.prompt.md",
           "consumers": [
             "03F"
-          ]
+          ],
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
         },
         "puzzle_gate_leaf": {
           "assetId": "puzzle_gate_leaf",
@@ -1121,7 +2044,12 @@
           "promptSidecar": "assets/shared/props/puzzle/puzzle-gate-leaf-v1.prompt.md",
           "consumers": [
             "03F"
-          ]
+          ],
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
         },
         "socket_square": {
           "assetId": "socket_square",
@@ -1142,7 +2070,2058 @@
           "promptSidecar": "assets/shared/props/puzzle/socket-square-v1.prompt.md",
           "consumers": [
             "03F"
-          ]
+          ],
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    "math_manipulatives": {
+      "familyId": "math_manipulatives",
+      "description": "math manipulatives",
+      "consumers": [
+        "03C",
+        "03A",
+        "03B",
+        "03E",
+        "03G",
+        "03D",
+        "05"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "balance_base": {
+          "assetId": "balance_base",
+          "path": "assets/shared/props/math/balance-base-v1.png",
+          "dimensions": "1024x1536",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "content": {
+              "x": 100,
+              "y": 88,
+              "width": 824,
+              "height": 1358
+            }
+          },
+          "consumers": [
+            "03C"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-7877537d-b4e5-4261-9c16-6b6d53c7d28a.png",
+          "promptSidecar": "assets/shared/props/math/balance-base-v1.prompt.md",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "balance_beam": {
+          "assetId": "balance_beam",
+          "path": "assets/shared/props/math/balance-beam-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "content": {
+              "x": 44,
+              "y": 273,
+              "width": 2084,
+              "height": 167
+            }
+          },
+          "consumers": [
+            "03C"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-8d997127-f5d5-4138-b807-33335fcd9a70.png",
+          "promptSidecar": "assets/shared/props/math/balance-beam-v1.prompt.md",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "balance_pan": {
+          "assetId": "balance_pan",
+          "path": "assets/shared/props/math/balance-pan-v1.png",
+          "dimensions": "1312x1199",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "content": {
+              "x": 145,
+              "y": 37,
+              "width": 1026,
+              "height": 1113
+            }
+          },
+          "consumers": [
+            "03C"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-5cc57918-a619-42cc-b677-4e13bb824a45.png",
+          "promptSidecar": "assets/shared/props/math/balance-pan-v1.prompt.md",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "math_signs": {
+          "assetId": "math_signs",
+          "path": "assets/shared/props/math/math-signs-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "greater": {
+              "x": 74,
+              "y": 195,
+              "width": 311,
+              "height": 339
+            },
+            "less": {
+              "x": 494,
+              "y": 200,
+              "width": 312,
+              "height": 334
+            },
+            "equal": {
+              "x": 907,
+              "y": 250,
+              "width": 354,
+              "height": 242
+            },
+            "plus": {
+              "x": 1338,
+              "y": 197,
+              "width": 354,
+              "height": 339
+            },
+            "minus": {
+              "x": 1768,
+              "y": 308,
+              "width": 346,
+              "height": 122
+            }
+          },
+          "consumers": [
+            "03C",
+            "03A",
+            "03B",
+            "03D",
+            "03E",
+            "03G"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-96034443-9a6d-43c2-a8cc-dda78ead6c34.png",
+          "promptSidecar": "assets/shared/props/math/math-signs-v1.prompt.md",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "berry": {
+          "assetId": "berry",
+          "path": "assets/shared/props/fruit/berry-v1.png",
+          "dimensions": "1254x1254",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "content": {
+              "x": 169,
+              "y": 100,
+              "width": 916,
+              "height": 1056
+            }
+          },
+          "consumers": [
+            "03C"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-12c7a46d-8bc1-474c-9a04-662f0e7748e5.png",
+          "promptSidecar": "assets/shared/props/fruit/berry-v1.prompt.md",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "carrot": {
+          "assetId": "carrot",
+          "path": "assets/shared/props/fruit/carrot-v1.png",
+          "dimensions": "1208x1302",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "content": {
+              "x": 154,
+              "y": 37,
+              "width": 1018,
+              "height": 1216
+            }
+          },
+          "consumers": [
+            "03C",
+            "03A"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-e03872e4-ab1d-42ec-b406-a167b4486c4f.png",
+          "promptSidecar": "assets/shared/props/fruit/carrot-v1.prompt.md",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "wicker_basket": {
+          "assetId": "wicker_basket",
+          "path": "assets/shared/props/game/wicker-basket-v1.png",
+          "dimensions": "1536x1024",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "content": {
+              "x": 74,
+              "y": 178,
+              "width": 1391,
+              "height": 739
+            }
+          },
+          "consumers": [
+            "03A",
+            "05",
+            "03E"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-0e732dd5-5245-41b9-99be-440cc3429978.png",
+          "promptSidecar": "assets/shared/props/game/wicker-basket-v1.prompt.md",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "number_stone": {
+          "assetId": "number_stone",
+          "path": "assets/shared/props/game/number-stone-v2.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "idle": {
+              "x": 34,
+              "y": 215,
+              "width": 641,
+              "height": 331
+            },
+            "land": {
+              "x": 754,
+              "y": 302,
+              "width": 663,
+              "height": 248
+            },
+            "settled": {
+              "x": 1502,
+              "y": 222,
+              "width": 641,
+              "height": 325
+            }
+          },
+          "consumers": [
+            "03B"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-7fc80b31-3a48-4b38-8f8e-1b0d8690a507.png",
+          "promptSidecar": "assets/shared/props/game/number-stone-v2.prompt.md",
+          "version": "2.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "forest_stream": {
+          "assetId": "forest_stream",
+          "path": "assets/shared/props/game/forest-stream-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 215,
+              "width": 2172,
+              "height": 339
+            }
+          },
+          "consumers": [
+            "03B",
+            "03D"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-f15329f7-ee19-4e09-845d-bacf08d341f7.png",
+          "promptSidecar": "assets/shared/props/game/forest-stream-v1.prompt.md",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "pear": {
+          "assetId": "pear",
+          "path": "assets/shared/props/fruit/pear-v1.png",
+          "dimensions": "1278x1230",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "content": {
+              "x": 216,
+              "y": 62,
+              "width": 911,
+              "height": 1135
+            }
+          },
+          "consumers": [
+            "03E"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-456521d5-bdb0-44a0-b206-81bfe1c411e4.png",
+          "promptSidecar": "assets/shared/props/fruit/pear-v1.prompt.md",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "number_tile": {
+          "assetId": "number_tile",
+          "path": "assets/shared/props/game/number-tile-v1.png",
+          "dimensions": "1254x1254",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "content": {
+              "x": 131,
+              "y": 131,
+              "width": 994,
+              "height": 993
+            }
+          },
+          "consumers": [
+            "03E"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-f4715c42-8aed-475f-98eb-b6f906bb7b98.png",
+          "promptSidecar": "assets/shared/props/game/number-tile-v1.prompt.md",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "number_socket": {
+          "assetId": "number_socket",
+          "path": "assets/shared/props/game/number-socket-v1.png",
+          "dimensions": "1254x1254",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "content": {
+              "x": 127,
+              "y": 151,
+              "width": 998,
+              "height": 958
+            }
+          },
+          "consumers": [
+            "03E",
+            "03G"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-f5674688-356c-4387-952a-c8b4054ac80a.png",
+          "promptSidecar": "assets/shared/props/game/number-socket-v1.prompt.md",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "forest_log": {
+          "assetId": "forest_log",
+          "path": "assets/shared/props/game/forest-log-v1.png",
+          "dimensions": "1536x1024",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 107,
+              "y": 203,
+              "width": 1340,
+              "height": 638
+            }
+          },
+          "consumers": [
+            "03G"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-91d91917-3644-42de-8380-c1a77d056c7f.png",
+          "promptSidecar": "assets/shared/props/game/forest-log-v1.prompt.md"
+        },
+        "mushroom": {
+          "assetId": "mushroom",
+          "path": "assets/shared/props/game/mushroom-v1.png",
+          "dimensions": "1294x1216",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 249,
+              "y": 227,
+              "width": 812,
+              "height": 794
+            }
+          },
+          "consumers": [
+            "03G"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-44d67518-f5f5-4dd9-8631-f0a027f0d7ae.png",
+          "promptSidecar": "assets/shared/props/game/mushroom-v1.prompt.md"
+        },
+        "sorting_egg": {
+          "assetId": "sorting_egg",
+          "path": "assets/shared/props/game/sorting-egg-v1.png",
+          "dimensions": "1295x1214",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 267,
+              "y": 155,
+              "width": 761,
+              "height": 960
+            }
+          },
+          "consumers": [
+            "03D"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-1d98f5b1-c9c4-446a-9829-cad53bd074de.png",
+          "promptSidecar": "assets/shared/props/game/sorting-egg-v1.prompt.md"
+        },
+        "sorting_nest": {
+          "assetId": "sorting_nest",
+          "path": "assets/shared/props/game/sorting-nest-v1.png",
+          "dimensions": "1312x1199",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 65,
+              "y": 113,
+              "width": 1193,
+              "height": 961
+            }
+          },
+          "consumers": [
+            "03D"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-702bf790-96a0-40e2-94be-d37e65bc7fb0.png",
+          "promptSidecar": "assets/shared/props/game/sorting-nest-v1.prompt.md"
+        },
+        "forest_bridge": {
+          "assetId": "forest_bridge",
+          "path": "assets/shared/props/game/forest-bridge-v1.png",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 17,
+              "y": 61,
+              "width": 1736,
+              "height": 762
+            }
+          },
+          "consumers": [
+            "03D"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-875711d1-2466-466f-8811-6b8cf34dd4ea.png",
+          "promptSidecar": "assets/shared/props/game/forest-bridge-v1.prompt.md"
+        }
+      }
+    },
+    "forest_npcs": {
+      "familyId": "forest_npcs",
+      "description": "forest npcs",
+      "consumers": [
+        "03A",
+        "03E"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "white_rabbit_npc": {
+          "assetId": "white_rabbit_npc",
+          "path": "assets/shared/characters/npc/white-rabbit-v1.png",
+          "dimensions": "1199x1312",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "content": {
+              "x": 190,
+              "y": 34,
+              "width": 895,
+              "height": 1248
+            }
+          },
+          "consumers": [
+            "03A"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-64e1e410-5c8a-4037-aa23-0e42f6f7e379.png",
+          "promptSidecar": "assets/shared/characters/npc/white-rabbit-v1.prompt.md",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "bear_npc": {
+          "assetId": "bear_npc",
+          "path": "assets/shared/characters/npc/bear-v1.png",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "idle": {
+              "x": 39,
+              "y": 17,
+              "width": 848,
+              "height": 840
+            },
+            "wave": {
+              "x": 887,
+              "y": 11,
+              "width": 848,
+              "height": 847
+            }
+          },
+          "consumers": [
+            "03E"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-2b10015b-fbfc-49e1-ae7c-d392fce8a56d.png",
+          "promptSidecar": "assets/shared/characters/npc/bear-v1.prompt.md",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "hedgehog_npc": {
+          "assetId": "hedgehog_npc",
+          "path": "assets/shared/characters/npc/hedgehog-v1.png",
+          "dimensions": "1236x1272",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "frames": {
+            "content": {
+              "x": 52,
+              "y": 18,
+              "width": 1110,
+              "height": 1215
+            }
+          },
+          "consumers": [
+            "03E"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-d4415615-2909-4d32-b11b-aa8b7846d287.png",
+          "promptSidecar": "assets/shared/characters/npc/hedgehog-v1.prompt.md",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    "forest_boss": {
+      "familyId": "forest_boss",
+      "description": "forest boss",
+      "consumers": [
+        "03G"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "forest_spirit": {
+          "assetId": "forest_spirit",
+          "path": "assets/shared/characters/boss/forest-spirit-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "idle": {
+              "x": 35,
+              "y": 9,
+              "width": 498,
+              "height": 691
+            },
+            "blink": {
+              "x": 578,
+              "y": 10,
+              "width": 498,
+              "height": 690
+            },
+            "smile": {
+              "x": 1122,
+              "y": 10,
+              "width": 496,
+              "height": 690
+            },
+            "offer": {
+              "x": 1664,
+              "y": 8,
+              "width": 493,
+              "height": 692
+            }
+          },
+          "consumers": [
+            "03G"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-aa9c4071-6665-4058-b35d-c20ffe9fe9cc.png",
+          "promptSidecar": "assets/shared/characters/boss/forest-spirit-v1.prompt.md"
+        }
+      }
+    },
+    "quest_props": {
+      "familyId": "quest_props",
+      "description": "quest props",
+      "consumers": [
+        "05",
+        "02"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "quest_mailbox": {
+          "assetId": "quest_mailbox",
+          "path": "assets/shared/props/quest/mailbox-v1.png",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "closed": {
+              "x": 191,
+              "y": 80,
+              "width": 577,
+              "height": 733
+            },
+            "open": {
+              "x": 987,
+              "y": 81,
+              "width": 667,
+              "height": 732
+            }
+          },
+          "consumers": [
+            "05",
+            "02"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-cc90f5b4-4ee9-4972-95fc-064b9fee3e89.png",
+          "promptSidecar": "assets/shared/props/quest/mailbox-v1.prompt.md"
+        },
+        "quest_letter": {
+          "assetId": "quest_letter",
+          "path": "assets/shared/props/quest/letter-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "closed": {
+              "x": 22,
+              "y": 255,
+              "width": 693,
+              "height": 178
+            },
+            "half": {
+              "x": 757,
+              "y": 124,
+              "width": 691,
+              "height": 461
+            },
+            "open": {
+              "x": 1471,
+              "y": 65,
+              "width": 685,
+              "height": 577
+            }
+          },
+          "consumers": [
+            "05"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-48cb6392-3e6a-403d-801b-4e9e43270bc2.png",
+          "promptSidecar": "assets/shared/props/quest/letter-v1.prompt.md"
+        }
+      }
+    },
+    "closet_room": {
+      "familyId": "closet_room",
+      "description": "closet room",
+      "consumers": [
+        "06",
+        "07",
+        "08"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "closet_attic": {
+          "assetId": "closet_attic",
+          "path": "assets/shared/backgrounds/closet/attic-v1.png",
+          "dimensions": "1672x941",
+          "alpha": false,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 0,
+              "width": 1672,
+              "height": 941
+            }
+          },
+          "consumers": [
+            "06",
+            "07",
+            "08"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-adb42d4d-8d7b-4560-a3c6-6da6533f0350.png",
+          "promptSidecar": "assets/shared/backgrounds/closet/attic-v1.prompt.md"
+        }
+      }
+    },
+    "closet_props": {
+      "familyId": "closet_props",
+      "description": "closet props",
+      "consumers": [
+        "06"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "closet_pedestal": {
+          "assetId": "closet_pedestal",
+          "path": "assets/shared/props/closet/pedestal-v1.png",
+          "dimensions": "1536x1024",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 55,
+              "y": 178,
+              "width": 1429,
+              "height": 741
+            }
+          },
+          "consumers": [
+            "06"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-3d1dd0de-7ec3-4c08-8e43-5aa1a157a312.png",
+          "promptSidecar": "assets/shared/props/closet/pedestal-v1.prompt.md"
+        }
+      }
+    },
+    "closet_wearables": {
+      "familyId": "closet_wearables",
+      "description": "closet wearables",
+      "consumers": [
+        "06"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "hat_straw": {
+          "assetId": "hat_straw",
+          "path": "assets/shared/props/closet/hat_straw-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "front": {
+              "x": 13,
+              "y": 163,
+              "width": 517,
+              "height": 360
+            },
+            "right": {
+              "x": 565,
+              "y": 163,
+              "width": 507,
+              "height": 331
+            },
+            "back": {
+              "x": 1099,
+              "y": 157,
+              "width": 517,
+              "height": 386
+            },
+            "left": {
+              "x": 1641,
+              "y": 161,
+              "width": 508,
+              "height": 333
+            }
+          },
+          "consumers": [
+            "06"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-07c1d4a5-fb7f-4ec2-81c4-5768d9ab84a4.png",
+          "promptSidecar": "assets/shared/props/closet/hat_straw-v1.prompt.md"
+        },
+        "backpack_dino": {
+          "assetId": "backpack_dino",
+          "path": "assets/shared/props/closet/backpack_dino-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "front": {
+              "x": 23,
+              "y": 73,
+              "width": 499,
+              "height": 559
+            },
+            "right": {
+              "x": 1666,
+              "y": 92,
+              "width": 444,
+              "height": 535
+            },
+            "back": {
+              "x": 1107,
+              "y": 75,
+              "width": 503,
+              "height": 560
+            },
+            "left": {
+              "x": 606,
+              "y": 92,
+              "width": 443,
+              "height": 535
+            }
+          },
+          "consumers": [
+            "06"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-a8eeb1c6-c3bb-4da9-ab5e-265c39996425.png",
+          "promptSidecar": "assets/shared/props/closet/backpack_dino-v1.prompt.md"
+        },
+        "angel_wings": {
+          "assetId": "angel_wings",
+          "path": "assets/shared/props/closet/angel_wings-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "front": {
+              "x": 29,
+              "y": 118,
+              "width": 514,
+              "height": 437
+            },
+            "right": {
+              "x": 543,
+              "y": 115,
+              "width": 540,
+              "height": 472
+            },
+            "back": {
+              "x": 1117,
+              "y": 117,
+              "width": 512,
+              "height": 418
+            },
+            "left": {
+              "x": 1629,
+              "y": 115,
+              "width": 524,
+              "height": 472
+            }
+          },
+          "consumers": [
+            "06"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-07184c39-8ed3-4a24-879f-1305c8bc742e.png",
+          "promptSidecar": "assets/shared/props/closet/angel_wings-v1.prompt.md"
+        },
+        "cat_headband": {
+          "assetId": "cat_headband",
+          "path": "assets/shared/props/closet/cat_headband-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "front": {
+              "x": 44,
+              "y": 115,
+              "width": 499,
+              "height": 458
+            },
+            "right": {
+              "x": 543,
+              "y": 98,
+              "width": 442,
+              "height": 492
+            },
+            "back": {
+              "x": 1130,
+              "y": 117,
+              "width": 499,
+              "height": 456
+            },
+            "left": {
+              "x": 1629,
+              "y": 98,
+              "width": 420,
+              "height": 492
+            }
+          },
+          "consumers": [
+            "06"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-e525b856-16ad-4131-9e9c-57fdf8d30e03.png",
+          "promptSidecar": "assets/shared/props/closet/cat_headband-v1.prompt.md"
+        }
+      }
+    },
+    "journal_book": {
+      "familyId": "journal_book",
+      "description": "journal book",
+      "consumers": [
+        "07"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "journal_open": {
+          "assetId": "journal_open",
+          "path": "assets/shared/props/journal/open-v1.png",
+          "dimensions": "1536x1024",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 6,
+              "y": 54,
+              "width": 1525,
+              "height": 937
+            }
+          },
+          "consumers": [
+            "07"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-11c45b53-cb3d-484f-8e12-4b4a41e1d641.png",
+          "promptSidecar": "assets/shared/props/journal/open-v1.prompt.md"
+        },
+        "journal_cover": {
+          "assetId": "journal_cover",
+          "path": "assets/shared/props/journal/cover-v1.png",
+          "dimensions": "1145x1374",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 118,
+              "y": 98,
+              "width": 928,
+              "height": 1179
+            }
+          },
+          "consumers": [
+            "07"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-e17e0263-b804-46e6-86f6-8f422dfae532.png",
+          "promptSidecar": "assets/shared/props/journal/cover-v1.prompt.md"
+        },
+        "journal_turn": {
+          "assetId": "journal_turn",
+          "path": "assets/shared/props/journal/turn-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "open": {
+              "x": 12,
+              "y": 158,
+              "width": 531,
+              "height": 418
+            },
+            "lift": {
+              "x": 543,
+              "y": 101,
+              "width": 539,
+              "height": 476
+            },
+            "cross": {
+              "x": 1092,
+              "y": 100,
+              "width": 526,
+              "height": 482
+            },
+            "settle": {
+              "x": 1629,
+              "y": 158,
+              "width": 532,
+              "height": 418
+            }
+          },
+          "consumers": [
+            "07"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-ca7e9593-d1f6-4b16-9c08-245739dd320d.png",
+          "promptSidecar": "assets/shared/props/journal/turn-v1.prompt.md"
+        }
+      }
+    },
+    "settings_controls": {
+      "familyId": "settings_controls",
+      "description": "settings controls",
+      "consumers": [
+        "08",
+        "18",
+        "20C"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "settings_toggle_track": {
+          "assetId": "settings_toggle_track",
+          "path": "assets/shared/props/settings/toggle-track-v2.png",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "2.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "on": {
+              "x": 52,
+              "y": 300,
+              "width": 783,
+              "height": 285
+            },
+            "off": {
+              "x": 938,
+              "y": 300,
+              "width": 784,
+              "height": 285
+            }
+          },
+          "consumers": [
+            "08",
+            "18"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-e7c09bee-bb97-4462-b18b-2415ae5f51c4.png",
+          "promptSidecar": "assets/shared/props/settings/toggle-track-v2.prompt.md"
+        },
+        "settings_toggle_knob": {
+          "assetId": "settings_toggle_knob",
+          "path": "assets/shared/props/settings/toggle-knob-v1.png",
+          "dimensions": "1305x1206",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 163,
+              "y": 120,
+              "width": 976,
+              "height": 991
+            }
+          },
+          "consumers": [
+            "08",
+            "18"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-3f690133-0edc-47dc-9926-86676105c58b.png",
+          "promptSidecar": "assets/shared/props/settings/toggle-knob-v1.prompt.md"
+        },
+        "audio_speaker": {
+          "assetId": "audio_speaker",
+          "path": "assets/shared/props/settings/audio-speaker-v2.png",
+          "dimensions": "2048x768",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "2.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "on": {
+              "x": 266,
+              "y": 114,
+              "width": 672,
+              "height": 543
+            },
+            "off": {
+              "x": 1294,
+              "y": 115,
+              "width": 536,
+              "height": 534
+            },
+            "content": {
+              "x": 266,
+              "y": 114,
+              "width": 672,
+              "height": 543
+            }
+          },
+          "consumers": [
+            "08",
+            "18",
+            "20C"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-79808a15-ca58-4a86-b675-84cb51e84025.png",
+          "promptSidecar": "assets/shared/props/settings/audio-speaker-v2.prompt.md"
+        },
+        "motion_leaf": {
+          "assetId": "motion_leaf",
+          "path": "assets/shared/props/settings/motion-leaf-v1.png",
+          "dimensions": "1374x1145",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 252,
+              "y": 120,
+              "width": 927,
+              "height": 918
+            }
+          },
+          "consumers": [
+            "08",
+            "18"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-746065e3-1984-42fa-9839-37a5d9e52789.png",
+          "promptSidecar": "assets/shared/props/settings/motion-leaf-v1.prompt.md"
+        },
+        "family_shield": {
+          "assetId": "family_shield",
+          "path": "assets/shared/props/settings/family-shield-v1.png",
+          "dimensions": "1289x1220",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 137,
+              "y": 63,
+              "width": 1015,
+              "height": 1094
+            }
+          },
+          "consumers": [
+            "08"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-9428f7b6-b56a-4502-9b80-0477f05dee7b.png",
+          "promptSidecar": "assets/shared/props/settings/family-shield-v1.prompt.md"
+        }
+      }
+    },
+    "pause_controls": {
+      "familyId": "pause_controls",
+      "description": "pause controls",
+      "consumers": [
+        "18",
+        "03",
+        "03F",
+        "03C",
+        "03A",
+        "03B",
+        "03D",
+        "03E",
+        "03G"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "pause_gear": {
+          "assetId": "pause_gear",
+          "path": "assets/shared/props/pause/gear-v1.png",
+          "dimensions": "1319x1192",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 121,
+              "y": 69,
+              "width": 1075,
+              "height": 1039
+            }
+          },
+          "consumers": [
+            "18",
+            "03",
+            "03F",
+            "03C",
+            "03A",
+            "03B",
+            "03D",
+            "03E",
+            "03G"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-9a8ce77e-e802-4923-8434-614a0a2c8291.png",
+          "promptSidecar": "assets/shared/props/pause/gear-v1.prompt.md"
+        },
+        "pause_leaf_button": {
+          "assetId": "pause_leaf_button",
+          "path": "assets/shared/props/pause/leaf-button-v1.png",
+          "dimensions": "1983x793",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 52,
+              "y": 95,
+              "width": 1878,
+              "height": 598
+            }
+          },
+          "consumers": [
+            "18"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-cc3ab060-2c46-4cc0-8c20-eb67fc8ffacb.png",
+          "promptSidecar": "assets/shared/props/pause/leaf-button-v1.prompt.md"
+        },
+        "volume_slider_track": {
+          "assetId": "volume_slider_track",
+          "path": "assets/shared/props/pause/slider-track-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 64,
+              "y": 217,
+              "width": 2045,
+              "height": 281
+            }
+          },
+          "consumers": [
+            "18"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-a94fd087-21be-43bc-9361-6a523530fa13.png",
+          "promptSidecar": "assets/shared/props/pause/slider-track-v1.prompt.md"
+        }
+      }
+    },
+    "connectivity_status": {
+      "familyId": "connectivity_status",
+      "description": "connectivity status",
+      "consumers": [
+        "20B"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "courier_bird": {
+          "assetId": "courier_bird",
+          "path": "assets/shared/props/status/courier-bird-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "sleep": {
+              "x": 115,
+              "y": 45,
+              "width": 458,
+              "height": 631
+            },
+            "awake": {
+              "x": 840,
+              "y": 45,
+              "width": 458,
+              "height": 632
+            },
+            "fly": {
+              "x": 1448,
+              "y": 64,
+              "width": 704,
+              "height": 576
+            }
+          },
+          "consumers": [
+            "20B"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-17d17b0f-c9e5-4e1a-959d-88205294ed34.png",
+          "promptSidecar": "assets/shared/props/status/courier-bird-v1.prompt.md"
+        },
+        "offline_mail": {
+          "assetId": "offline_mail",
+          "path": "assets/shared/props/status/offline-mail-v2.png",
+          "dimensions": "1536x1024",
+          "alpha": true,
+          "status": "unused-canonical-reuse",
+          "version": "2.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 201,
+              "y": 165,
+              "width": 1134,
+              "height": 722
+            }
+          },
+          "consumers": [],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-d25e752f-e1d8-45e6-bc74-c42690ccfd0f.png",
+          "promptSidecar": "assets/shared/props/status/offline-mail-v2.prompt.md",
+          "reviewNote": "Standalone envelope redundant: runtime reuses canonical letter-tray local frame. Alpha metadata confirms RGB outside artwork is transparent."
+        },
+        "sync_state_icons": {
+          "assetId": "sync_state_icons",
+          "path": "assets/shared/props/status/sync-state-icons-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "local": {
+              "x": 74,
+              "y": 175,
+              "width": 600,
+              "height": 392
+            },
+            "sync": {
+              "x": 847,
+              "y": 102,
+              "width": 486,
+              "height": 501
+            },
+            "done": {
+              "x": 1572,
+              "y": 152,
+              "width": 514,
+              "height": 430
+            }
+          },
+          "consumers": [
+            "20B"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-d552bf78-9af7-415c-959e-c4ee51f5e67a.png",
+          "promptSidecar": "assets/shared/props/status/sync-state-icons-v1.prompt.md"
+        }
+      }
+    },
+    "audio_fallback": {
+      "familyId": "audio_fallback",
+      "description": "audio fallback",
+      "consumers": [
+        "20C",
+        "03",
+        "03F",
+        "03C",
+        "03A",
+        "03B",
+        "03D",
+        "03E",
+        "03G"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "audio_off": {
+          "assetId": "audio_off",
+          "path": "assets/shared/props/settings/audio-speaker-v2.png",
+          "dimensions": "2048x768",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "2.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 1294,
+              "y": 115,
+              "width": 536,
+              "height": 534
+            }
+          },
+          "consumers": [
+            "20C"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-79808a15-ca58-4a86-b675-84cb51e84025.png",
+          "promptSidecar": "assets/shared/props/settings/audio-speaker-v2.prompt.md",
+          "canonicalStateOf": "audio_speaker"
+        },
+        "caption_hint_mark": {
+          "assetId": "caption_hint_mark",
+          "path": "assets/shared/props/status/hint-mark-v1.png",
+          "dimensions": "1312x1199",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 357,
+              "y": 247,
+              "width": 628,
+              "height": 723
+            }
+          },
+          "consumers": [
+            "20C",
+            "03",
+            "03F",
+            "03C",
+            "03A",
+            "03B",
+            "03D",
+            "03E",
+            "03G"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-392fe4d4-6093-4025-8135-4749cf62ff25.png",
+          "promptSidecar": "assets/shared/props/status/hint-mark-v1.prompt.md"
+        }
+      }
+    },
+    "nene": {
+      "familyId": "nene",
+      "description": "nene",
+      "consumers": [
+        "20C",
+        "03",
+        "03F",
+        "03C",
+        "03A",
+        "03B",
+        "03D",
+        "03E",
+        "03G",
+        "20D"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "nene_quiet_help": {
+          "assetId": "nene_quiet_help",
+          "path": "assets/shared/characters/nene/nene-quiet-help-v1.png",
+          "dimensions": "1254x1254",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 137,
+              "y": 107,
+              "width": 1070,
+              "height": 1028
+            }
+          },
+          "consumers": [
+            "20C",
+            "03",
+            "03F",
+            "03C",
+            "03A",
+            "03B",
+            "03D",
+            "03E",
+            "03G",
+            "20D"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-ce219ad9-4b2b-402a-a6cb-bad366936de0.png",
+          "promptSidecar": "assets/shared/characters/nene/nene-quiet-help-v1.prompt.md"
+        }
+      }
+    },
+    "session_status": {
+      "familyId": "session_status",
+      "description": "session status",
+      "consumers": [
+        "20D"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "session_key": {
+          "assetId": "session_key",
+          "path": "assets/shared/props/status/session-key-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "dusty": {
+              "x": 101,
+              "y": 70,
+              "width": 543,
+              "height": 555
+            },
+            "wipe": {
+              "x": 824,
+              "y": 70,
+              "width": 544,
+              "height": 555
+            },
+            "clean": {
+              "x": 1548,
+              "y": 70,
+              "width": 543,
+              "height": 555
+            }
+          },
+          "consumers": [
+            "20D"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-c4a61200-7c5d-4e53-9637-046135c23f86.png",
+          "promptSidecar": "assets/shared/props/status/session-key-v1.prompt.md"
+        }
+      }
+    },
+    "mvp_hero_think": {
+      "familyId": "mvp_hero_think",
+      "description": "mvp hero think",
+      "consumers": [
+        "03C",
+        "03A",
+        "03B",
+        "03D",
+        "03E",
+        "03G"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "chibi_bo_superman_think": {
+          "assetId": "chibi_bo_superman_think",
+          "path": "assets/shared/characters/heroes/bo/bo-think-v1.png",
+          "dimensions": "1006x1563",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frames": {
+            "content": {
+              "x": 49,
+              "y": 17,
+              "width": 890,
+              "height": 1482
+            }
+          },
+          "consumers": [
+            "03C",
+            "03A",
+            "03B",
+            "03D",
+            "03E",
+            "03G"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-8cd9e486-fb53-473e-81b3-1dbb01a398ae.png",
+          "promptSidecar": "assets/shared/characters/heroes/bo/bo-think-v1.prompt.md"
+        },
+        "chibi_miu_cat_think": {
+          "assetId": "chibi_miu_cat_think",
+          "path": "assets/shared/characters/heroes/miu/miu-think-v1.png",
+          "dimensions": "976x1612",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frames": {
+            "content": {
+              "x": 52,
+              "y": 14,
+              "width": 871,
+              "height": 1549
+            }
+          },
+          "consumers": [
+            "03C",
+            "03A",
+            "03B",
+            "03D",
+            "03E",
+            "03G"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-f1d3fc66-6adb-47c6-9b94-f67e2dac46db.png",
+          "promptSidecar": "assets/shared/characters/heroes/miu/miu-think-v1.prompt.md"
+        },
+        "chibi_dino_think": {
+          "assetId": "chibi_dino_think",
+          "path": "assets/shared/characters/heroes/dino/dino-think-v1.png",
+          "dimensions": "956x1646",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frames": {
+            "content": {
+              "x": 4,
+              "y": 3,
+              "width": 933,
+              "height": 1581
+            }
+          },
+          "consumers": [
+            "03C",
+            "03A",
+            "03B",
+            "03D",
+            "03E",
+            "03G"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-ec103d1e-df7d-4c81-9048-e290ead5524b.png",
+          "promptSidecar": "assets/shared/characters/heroes/dino/dino-think-v1.prompt.md"
+        }
+      }
+    },
+    "official_branding": {
+      "familyId": "official_branding",
+      "description": "Existing provider identity; preserved brand colors/shape as specified by 00B catalog",
+      "consumers": [
+        "00B"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "google_brand": {
+          "assetId": "google_brand",
+          "path": "brand/google-g.svg",
+          "dimensions": "48x48",
+          "alpha": true,
+          "status": "existing-brand-preserved",
+          "consumers": [
+            "00B"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "existing provider mark, Phaser rasterization",
+          "version": "1.0.0"
         }
       }
     }

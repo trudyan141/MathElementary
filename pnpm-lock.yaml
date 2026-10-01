@@ -29,6 +29,9 @@ importers:
       '@math-for-kids/shared-types':
         specifier: workspace:*
         version: link:../../packages/shared-types
+      '@next/env':
+        specifier: 14.2.13
+        version: 14.2.13
       better-auth:
         specifier: ^1.7.6
         version: 1.7.6(next@14.2.13(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(pg@8.23.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)

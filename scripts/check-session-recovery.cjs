@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),path=require('node:path');
+const {load,fixture,root,gameApi,setFetchHandler}=require('./check-counting-loop.cjs');
+const {SessionRecoveryScene}=load(path.join(root,'apps/game/src/scenes/SessionRecoveryScene.ts'));
+(async()=>{gameApi.updateProfile({parentId:'recovery-parent',childId:'recovery-child'});gameApi.syncStatus='expired';const owner={input:{enabled:false,keyboard:{enabled:false}}};let resumes=0,redirects=0;
+ const before=JSON.stringify(gameApi.getProfile()),history=gameApi.getHistory().length;
+ setFetchHandler(async url=>url.endsWith('get-session')?{ok:true,json:async()=>({user:{id:'recovery-parent'},session:{expiresAt:new Date(Date.now()+60000).toISOString()}})}:{ok:false,status:503});
+ let f=fixture(SessionRecoveryScene,{owner:'gameplay'},{isPaused:()=>true,get:()=>owner,resume(){resumes++;},stop(){}});await f.scene.recover();assert.ok(f.timers.some(t=>t.delay===550));f.timers.find(t=>t.delay===550).callback();f.scene.close();assert.equal(resumes,1);assert.equal(owner.input.enabled,true);assert.equal(JSON.stringify(gameApi.getProfile()),before);assert.equal(gameApi.getHistory().length,history);
+ setFetchHandler(async url=>{if(url.endsWith('get-session'))return {ok:true,json:async()=>({user:{id:'different-parent'},session:{expiresAt:new Date(Date.now()+60000).toISOString()}})};redirects++;return {ok:false,status:503};});
+ f=fixture(SessionRecoveryScene,{owner:'gameplay'},{isPaused:()=>true,get:()=>owner,resume(){resumes++;},stop(){}});await f.scene.recover();assert.equal(f.scene.busy,false);assert.equal(redirects,1);assert.equal(gameApi.getProfile().parentId,'recovery-parent');assert.equal(gameApi.resumeAuthenticatedParent('different-parent'),false);f.scene.close();assert.equal(gameApi.getHistory().length,history);f.shutdown.forEach(fn=>fn());assert.equal(f.scene.controller.signal.aborted,true);
+ console.log('PASS: matching refreshed session resumes retained child, different parent cannot adopt child, failed login keeps ledger/profile, cancel and cleanup.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

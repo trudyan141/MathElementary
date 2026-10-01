@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from '../services/preferences';
 import Phaser from 'phaser';
 import manifest from '../../public/assets/shared/asset-manifest.json';
 import { type LevelResult } from '../models/tapCount';
@@ -20,7 +21,7 @@ export class VictoryScene extends Phaser.Scene {
   init(data: { result?: LevelResult } = {}) {
     this.result = data.result || this.registry.get('last-level-result');
     this.leaving = false; this.sequenceFinished = false; this.stars = []; this.actors = [];
-    this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.reduced = prefersReducedMotion();
     if (!this.result || this.result.chosenAvatarId !== gameApi.getChosenAvatarId() || !HERO_IDS.includes(this.result.chosenAvatarId as typeof HERO_IDS[number]) ||
       !Number.isInteger(this.result.stars) || this.result.stars < 0 || this.result.stars > 3 || !Number.isInteger(this.result.acorns) || this.result.acorns < 0 ||
       !blueprintForLevel(this.result.levelId)) this.result = undefined;
@@ -41,7 +42,7 @@ export class VictoryScene extends Phaser.Scene {
     }
     this.draw();
     this.scale.on('resize', this.onResize, this);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.scale.off('resize', this.onResize, this); window.speechSynthesis?.cancel(); });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.scale.off('resize', this.onResize, this); soundService.stopVoice(); });
     if (this.reduced) this.finishSequence(); else this.startSequence();
   }
   private draw() {

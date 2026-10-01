@@ -1,0 +1,3 @@
+# 01 — Character selection reference sidecar
+
+Existing image is style/layout only; original prompt unavailable. Approved Phase 1 scope is exactly Bo Superman, Miu Cat and Dino selectable, plus nine canonical catalog IDs locked. Preserve the already approved charcoal-dress Miu model and teal/coral Bo costume; mockup differences do not redesign them. Two pages of six canonical wood cards keep the landscape layout within safe bounds; selecting a locked card never changes chosenAvatarId. Missing blink/greet strips are generated separately from each approved model, not cropped from this mockup. Name input/pills/CTA reuse their shared art. Production prompts live beside each PNG.

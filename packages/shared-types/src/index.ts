@@ -40,12 +40,14 @@ export interface ChildProfile {
   parentId: string;
   nickname: string;          // Biệt danh gọi trong game (vd: "Bé Bo", "Bông")
   fullName?: string;         // Tên khai sinh (nếu cha mẹ muốn lưu)
-  chosenAvatarId: string;    // 1 trong 12 mẫu Chibi (vd: "chibi_bo_superman")
+  chosenAvatarId: string;    // 3 MVP selectable, 9 catalog IDs locked; (vd: "chibi_bo_superman")
   currentWorld: string;      // Mặc định: "number_forest"
   currentLevel: string;      // Màn đang chơi (vd: "nf_001")
   completedLevels: string[]; // Danh sách ID màn đã vượt qua
   totalStars: number;        // Tổng số ⭐ sao tích lũy
   totalAcorns: number;       // Tổng số quả sồi tích lũy
+  equippedItems?: string[]; // One owned cosmetic per head/back slot
+  completedQuestIds?: string[]; // Idempotent accepted-remediation rewards
   inventory: string[];       // Danh sách ID phụ kiện tủ đồ đang sở hữu
   isFastTrackEnabled: boolean; // Công tắc vượt cấp do cha mẹ bật/tắt
   createdAt: string;
@@ -54,6 +56,8 @@ export interface ChildProfile {
 
 // 3. Sự kiện lượt làm bài (Idempotent Attempt Event)
 export interface LearningAttemptEvent {
+  runId?: string;
+  answer?: string | number;
   eventId: string;           // UUIDv4 (Idempotency Key chống trùng lặp khi retry offline)
   childId: string;
   levelId: string;
@@ -105,4 +109,3 @@ export interface PrebuiltLevelBlueprint {
   deterministicValidation: Record<string, unknown>; // Nghiệm toán học kiểm chứng 100% bằng code logic
   starThresholds: { threeStarTimeSec: number; maxMistakesForThreeStars: number };
 }
-

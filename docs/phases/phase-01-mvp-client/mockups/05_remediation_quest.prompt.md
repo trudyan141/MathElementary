@@ -1,0 +1,3 @@
+# 05 — Remediation Quest reference sidecar
+
+Existing mockup style/layout only; original prompt unavailable. Independent mailbox closed/open and blank letter unroll frames; reuse canonical forest, Nene, selected child, basket and true numerals. Runtime tasks come exclusively from actual incorrect-question history, grouped by original seed blueprint; local correction in the same failed run does not clear the retry requirement. No invented carrot problem, mastery percentage or static fake quest. Empty mailbox is a real state. Sorting 03D is supplemental nonreward practice of nf_008 sequence. Exact production prompts live beside shared PNGs.

@@ -1,3 +1,4 @@
+import { SELECTABLE_AVATAR_IDS } from '../../../../packages/shared-types/src/avatars';
 import Phaser from 'phaser';
 import manifest from '../../public/assets/shared/asset-manifest.json';
 import { queueMissingImages } from '../scenes/loadingAssets';
@@ -5,7 +6,7 @@ import { queueMissingImages } from '../scenes/loadingAssets';
 type ContentFrame = { x: number; y: number; width: number; height: number };
 type Asset = { path: string; frames?: { content?: ContentFrame; [key: string]: ContentFrame | undefined } };
 const assets: Record<string, Asset> = Object.assign({}, ...Object.values(manifest.families).map(family => family.assets));
-export const HERO_IDS = ['chibi_bo_superman', 'chibi_miu_cat', 'chibi_dino'] as const;
+export const HERO_IDS = SELECTABLE_AVATAR_IDS;
 const oldFrames: Record<string, ContentFrame> = {
   tree_apple: { x: 34, y: 18, width: 188, height: 220 },
   icon_acorn: { x: 14, y: 9, width: 100, height: 110 },
@@ -40,6 +41,15 @@ export function digit(scene: Phaser.Scene, x: number, y: number, number: number,
   if (!texture.has(name)) texture.add(name, 0, frame.x, frame.y, frame.width, frame.height);
   const image = scene.add.image(x, y, 'number_glyphs', name);
   return image.setScale(height / image.height);
+}
+export function framedArt(scene: Phaser.Scene, x: number, y: number, key: string, frameId: string, height: number) {
+  const frame=assets[key]?.frames?.[frameId]; if(!frame) throw new Error('Missing frame '+key+':'+frameId);
+  const texture=scene.textures.get(key);if(!texture.has(frameId))texture.add(frameId,0,frame.x,frame.y,frame.width,frame.height);
+  const image=scene.add.image(x,y,key,frameId);return image.setScale(height/image.height);
+}
+export function mathSign(scene:Phaser.Scene,x:number,y:number,value:string,height:number){
+  const frame:Record<string,string>={'>':'greater','<':'less','=':'equal','+':'plus','-':'minus'};
+  return framedArt(scene,x,y,'math_signs',frame[value],height);
 }
 export function gameButton(scene: Phaser.Scene, x: number, y: number, label: string, action: () => void, reduced: boolean, width = 250) {
   const button = scene.add.container(x, y);

@@ -1,3 +1,6 @@
+import { warmOfflinePack } from '../services/offline';
+import { loadShared,framedArt,gameButton,HERO_IDS } from '../ui/gameplayArt';
+import { prefersReducedMotion } from '../services/preferences';
 /**
  * Math for Kids — WorldMapScene (Màn 02: Bản Đồ Thế Giới & Đường Đi Màn Chơi)
  * 
@@ -173,6 +176,7 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   preload(): void {
+    loadShared(this,['quest_mailbox','cta_play_plate']);const chosen=gameApi.getChosenAvatarId();if(HERO_IDS.includes(chosen as typeof HERO_IDS[number]))loadShared(this,[chosen+'_closet_turn',chosen+'_jump_land']);
     // 1. Tải nền biển nước pastel và con đường rừng cuộn ngang
     if (!this.textures.exists('02_world_overview_bg')) {
       this.load.image('02_world_overview_bg', 'assets/phase1/backgrounds/02/world-overview.png');
@@ -264,7 +268,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.gameTexts = [];
     this.regionGroups = [];
     this.levelNodes.clear();
-    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.reducedMotion = prefersReducedMotion();
     this.forestLevels = layoutPath(FOREST_CATALOG, this.scale.height);
 
     // 1. Đồng bộ thông tin nhân vật từ hồ sơ bé (Character Continuity Guarantee)
@@ -766,10 +770,15 @@ export class WorldMapScene extends Phaser.Scene {
     return sprite;
   }
 
+  private lookTimer?:Phaser.Time.TimerEvent;private lookReset?:Phaser.Time.TimerEvent;
+  private pathPose(key:string,frame?:string){this.pathHero?.destroy();this.pathHero=frame?framedArt(this,0,0,key,frame,130).setOrigin(.5,1):this.addFootAnchoredActor(key,130);this.heroBody.add(this.pathHero);}
+  private stopLooking(){this.lookTimer?.remove();this.lookReset?.remove();}
   private startPathIdle(): void {
+    this.stopLooking();this.pathPose(this.chosenAvatarKey);
     this.tweens.killTweensOf([this.heroBody, this.neneBody]);
     this.heroBody.setScale(1); this.neneBody.setScale(1);
     if (this.reducedMotion || this.currentView !== 'region-level-path') return;
+    let right=false;this.lookTimer=this.time.addEvent({delay:4800,loop:true,callback:()=>{if(this.isMovingHero||this.currentView!=='region-level-path')return;right=!right;this.pathPose(this.chosenAvatarKey+'_closet_turn',right?'right':'left');this.lookReset=this.time.delayedCall(800,()=>{if(!this.isMovingHero&&this.currentView==='region-level-path')this.pathPose(this.chosenAvatarKey);});}});
     // Breathe at the foot pivot; never bob the feet off their platform.
     this.tweens.add({ targets: [this.heroBody, this.neneBody], scaleY: 1.015, duration: 1500,
       yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -876,7 +885,7 @@ export class WorldMapScene extends Phaser.Scene {
   private moveHeroToNode(target: LevelStepData): void {
     const node = this.levelNodes.get(target.levelId);
     if (this.isMovingHero || !node || node.access === 'locked' || this.currentView !== 'region-level-path') return;
-    this.isMovingHero = true;
+    this.isMovingHero = true;this.stopLooking();
     const epoch = ++this.motionEpoch;
     this.pathNotice.setVisible(false);
     this.tweens.killTweensOf([this.heroBody, this.neneBody, this.pathActors, this.pathContainer]);
@@ -886,7 +895,7 @@ export class WorldMapScene extends Phaser.Scene {
     const end = { x: target.x, y: target.y + 14 };
     const direction = end.x - start.x;
     // Nene's asymmetric tail must remain on its canonical side; no full-body somersault.
-    if (direction) this.pathHero.setFlipX(direction < 0);
+    if(!this.reducedMotion){this.pathPose(this.chosenAvatarKey+'_jump_land','jump');if(direction)this.pathHero.setFlipX(direction<0);}
     const finish = () => {
       if (epoch !== this.motionEpoch || this.currentView !== 'region-level-path') return;
       this.pathActors.setPosition(end.x, end.y);
@@ -960,6 +969,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.registry.set('number-forest-path-focus', { levelId: this.currentLevelId, scrollX: this.pathContainer.x });
   }
   private cancelPathMotion(): void {
+    this.stopLooking();
     const wasMoving = this.isMovingHero;
     ++this.motionEpoch;
     this.pathHopTween?.stop(); this.pathHopTween = undefined;
@@ -1040,6 +1050,11 @@ export class WorldMapScene extends Phaser.Scene {
   // - Cả Icon và Số lượng 3 & 5 nằm CHÍNH GIỮA rãnh theo cả 2 trục ngang và dọc!
   // ===========================================================================
   private createTopHUD(): void {
+    const mailbox=framedArt(this, this.scale.width-150,230,'quest_mailbox','closed',125).setDepth(35);
+    mailbox.setInteractive({useHandCursor:true}).on('pointerup',()=>this.scene.start('RemediationQuestScene'));
+    this.hudContainer.add(mailbox);
+    const family=gameButton(this,this.scale.width-160,555,'Gia đình',()=>this.scene.start('FamilySettingsScene'),this.reducedMotion,210).setDepth(35);this.hudContainer.add(family);
+    const closet=gameButton(this,this.scale.width-160,400,'Tủ đồ',()=>this.scene.start('ClosetScene'),this.reducedMotion,210).setDepth(35);this.hudContainer.add(closet);
     const { width } = this.scale;
 
     // 1. Thanh Top Bar gỗ Chibi nguyên khối ở giữa trên cùng
@@ -1066,6 +1081,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.avatarMaskShape.fillCircle(width / 2 + avatarOffsetX, hudY + avatarOffsetY, 36);
     const mask = this.avatarMaskShape.createGeometryMask();
     avatarHero.setMask(mask);
+    const journalHit=this.add.zone(avatarOffsetX,avatarOffsetY,110,110).setInteractive({useHandCursor:true}).on('pointerup',()=>this.scene.start('AdventureJournalScene'));this.topBarContainer.add(journalHit);
 
     // Bảng tên gỗ nhỏ treo dưới khung avatar
     const namePlate = this.add.image(avatarOffsetX, 68, 'wooden_sign').setDisplaySize(105, 28);
@@ -1217,6 +1233,7 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   shutdown(): void {
+    this.stopLooking();
     this.scale.off('resize', this.handleResize, this);
     this.cancelPathMotion();
     this.savePathFocus();

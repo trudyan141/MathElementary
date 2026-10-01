@@ -4,10 +4,11 @@
  */
 
 import { NextResponse } from 'next/server';
-import { isDatabaseConfigured } from '@/src/lib/db';
+import { pool } from '@/src/lib/pool';
 import { isAuthConfigured } from '@/src/lib/auth';
 
 export async function GET() {
+  let connected=false;if(pool){try{await pool.query('SELECT 1');connected=true;}catch{}}
   return NextResponse.json({
     status: 'healthy',
     phase: 'Phase 1 MVP',
@@ -17,17 +18,19 @@ export async function GET() {
       auth: {
         provider: 'Better Auth (Google OAuth)',
         configured: isAuthConfigured(),
-        mode: isAuthConfigured() ? 'production_oauth' : 'dev_mock_mode'
+        mode: isAuthConfigured() ? 'configured_oauth' : 'unavailable'
       },
       database: {
         engine: 'Neon Postgres',
-        configured: isDatabaseConfigured(),
-        mode: isDatabaseConfigured() ? 'neon_postgres_connected' : 'in_memory_dev_fallback'
+        configured: Boolean(pool),
+        connected,
+        mode: connected ? 'postgres_connected' : 'unavailable'
       },
       endpoints: [
         '/api/auth/[...all]',
         '/api/child-profile',
         '/api/learning/sync-attempts',
+        '/api/learning/complete-level',
         '/api/health'
       ]
     }

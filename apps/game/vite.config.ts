@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
+import { offlineCachePlugin } from './offline-cache-plugin.mjs';
 
 export default defineConfig({
+  plugins:[offlineCachePlugin()],
   server: {
     port: 5174,
     host: true,

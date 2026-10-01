@@ -7,10 +7,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {
     "@math-for-kids/shared-types": "workspace:*",
+    "@next/env": "14.2.13",
     "better-auth": "^1.7.6",
     "next": "14.2.13",
     "pg": "^8.23.0",

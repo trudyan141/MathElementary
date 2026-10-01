@@ -1,0 +1,3 @@
+# 07 — Adventure journal reference sidecar
+
+Existing mockup provides two-page layout/material/style only; original prompt unavailable. Generate isolated blank book props and page-turn frames. Runtime shows the chosen MVP hero, true nickname/currency/badge, actual weekly active learning duration, three cognitive-level first-attempt outcome counts and original incorrect-question queues. No baked chart, fake 42 minutes, invented mastery percentage, editable curriculum or model copied from the mockup. Reuse canonical hero/UI/leaf/branch/star/reward assets; use the already prepared home attic context behind the book. Exact production prompts live beside PNGs.

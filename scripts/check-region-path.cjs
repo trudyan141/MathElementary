@@ -43,7 +43,7 @@ const {WorldMapScene}=loadTS(path.join(root,'apps/game/src/scenes/WorldMapScene.
 function fixture(reduced=false) {
   const scene=new WorldMapScene(), queue=[];
   Object.assign(scene,{currentView:'region-level-path',chosenAvatarKey:'chibi_miu_cat',currentLevelId:'nf_001',completedLevels:['nf_001'],reducedMotion:reduced,
-    scale:{width:1920,height:1080,displaySize:{width:960},off(){}},registry:{get(){},set(){}},
+    textures:{get:()=>({has:()=>true})},time:{addEvent(config){return {...config,remove(){}};},delayedCall(delay,callback){return {delay,callback,remove(){}};}},scale:{width:1920,height:1080,displaySize:{width:960},off(){}},registry:{get(){},set(){}},
     input:{on(){},off(name){calls.push('off:'+name);}},game:{events:{emit:(name,data)=>calls.push({name,data})}},scene:{manager:{keys:{}},start(){throw Error('Unexpected scene handoff');}}});
   const create=(x,y,key)=>new Object2D(x,y,key);
   scene.add={image:create,text:create,zone:create,container:create,graphics:()=>create(0,0)};
