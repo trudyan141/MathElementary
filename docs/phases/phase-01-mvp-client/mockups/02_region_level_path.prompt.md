@@ -40,4 +40,4 @@ Founder has supplied the image at the target path. This sidecar is the previousl
 
 ## Founder review delta — 01/10/2026
 
-02 không đặt bảng yêu cầu hay nút Chơi/Chơi mới/Luyện tiếp. Node hop → vào gameplay trực tiếp. Requirements frame dùng chung trong 03–03G/Phase 3, chữ đề runtime; ON mặc định, OFF chỉ ẩn bảng. Chơi lại tạo seed mới chỉ sau hoàn thành. Sao ở cạnh trên, chân cờ trong node. Descriptor practice version/seed theo childId, retry cùng instance, 0 reward/unlock.
+02 không đặt bảng yêu cầu hay nút Chơi/Chơi mới/Luyện tiếp. Node hop → vào gameplay trực tiếp. Requirements frame dùng chung trong 03–03G/Phase 3, chữ đề runtime; ON mặc định, OFF chỉ ẩn bảng. Chơi lại tạo seed mới chỉ sau hoàn thành. Sao ở cạnh trên, chân cờ trong node. Descriptor practice version/seed theo childId, retry cùng instance (hoàn thành câu làm lại thưởng 5 hạt sồi động viên sự chăm chỉ của bé, 0 sao/unlock).

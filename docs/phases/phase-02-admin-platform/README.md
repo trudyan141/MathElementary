@@ -1,10 +1,12 @@
 # Phase 2 — Admin Platform, School Ingestion & Exam Inbox
 
-## Handoff hiện tại — 01/10/2026
+## Handoff hiện tại — 02/10/2026
 
-**Admin UI redesign — plan review:** [Plan sửa CSS và Admin UI](admin-ui-redesign-plan.md) đã đối chiếu source; chờ Founder duyệt qua Antigravity Interactive Artifact. Bao phủ Tailwind v3, shell/login, sáu phân hệ và trang con/dialog; giữ route runtime không prefix `/admin`, auth/query/API/game client. Fixture upload và purge chưa có integration evidence, không suy thành OCR/R2 production-ready. Chưa sửa runtime/acceptance; sau duyệt làm A+B rồi Founder manual QA. Xung đột skill và `.env.example` được ghi trong plan.
+**Audio — quyết định hiện hành 02/10/2026:** Founder giữ default browser/Web Speech tùy thiết bị để ưu tiên phản hồi ngay; tiếng Việt natural đồng thời phản hồi tức thì chưa giải được. [AUDIO-001 OPEN](open-issues.md#audio-001), không chặn UI. Trang `/settings/voice` đã dựng tạm, nằm trong scope làm đẹp; không tự đổi/publish policy DB. Quyết định này thay policy ưu tiên VieNeu/Edge trước đây; source default browser ON/Edge OFF, deployment chưa xác minh.
 
-**Mobile/voice — Founder chốt làm 01/10/2026:** [Plan chuyển màn & voice động](mobile-transition-vietnamese-voice-plan.md) đã được phê duyệt triển khai. Đã code Edge TTS → browser Web Speech 0ms fallback, dynamic exact-text/cache, Web Admin `/settings/voice` và giảm tải map views/handoff. [Báo cáo, số đo và phần cần Founder manual QA/deploy](mobile-voice-implementation-report.md). Giữ nguyên trạng thái nghiệm thu phase/gói performance trước đó; không tự chuyển Phase1 DONE hoặc claim mobile đã đạt FPS.
+**Admin UI redesign — bản cuối 02/10:** [Plan sửa CSS và Admin UI](admin-ui-redesign-plan.md) đã đối chiếu source; chờ Founder duyệt qua Antigravity Interactive Artifact. Bao phủ Tailwind v3 hiện có (scan còn hẹp), shell/login, sáu phân hệ, trang audio và trang con/dialog; giữ route runtime không prefix `/admin`, auth/query/API/game client. Fixture upload và purge chưa có integration evidence, không suy thành OCR/R2 production-ready. Chưa sửa runtime/acceptance; sau duyệt làm A+B rồi Founder manual QA. Xung đột skill và `.env.example` được ghi trong plan.
+
+**Mobile/voice — lịch sử triển khai 01/10/2026, policy audio được thay bởi quyết định 02/10 ở trên:** [Plan chuyển màn & voice động](mobile-transition-vietnamese-voice-plan.md) đã được phê duyệt triển khai. Đã code Edge TTS → browser Web Speech 0ms fallback, dynamic exact-text/cache, Web Admin `/settings/voice` và giảm tải map views/handoff. [Báo cáo, số đo và phần cần Founder manual QA/deploy](mobile-voice-implementation-report.md). Giữ nguyên trạng thái nghiệm thu phase/gói performance trước đó; không tự chuyển Phase1 DONE hoặc claim mobile đã đạt FPS.
 
 **Founder xác nhận Phase 1 DONE. Phase 2 có source Admin/backend và build/typecheck PASS; chưa nghiệm thu toàn bộ chức năng hoặc production integration.**
 

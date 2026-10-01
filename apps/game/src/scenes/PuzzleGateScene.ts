@@ -45,6 +45,7 @@ export class PuzzleGateScene extends Phaser.Scene {
   private neneReset?: Phaser.Time.TimerEvent;
   private focusedSlot = 0;
   private practice?:PracticeDescriptor;
+  private retryQuestionIds?: string[];
   constructor() { super('Gameplay03FScene'); }
   init(data: { practice?:PracticeDescriptor; levelId?: string; retryQuestionIds?: string[];remediationQuestId?:string } = {}) {
     this.remediationQuestId=undefined;this.error = ''; this.elapsed = 0; this.lastAnswerElapsed = 0; this.hints = 0; this.settled = false; this.selected = undefined; this.activeDrag = undefined; this.focusedSlot = 0;
@@ -52,6 +53,7 @@ export class PuzzleGateScene extends Phaser.Scene {
     this.heroId = gameApi.getChosenAvatarId(); this.runId = crypto.randomUUID();
     this.reduced = prefersReducedMotion();
     this.practice=data.practice;
+    this.retryQuestionIds=data.retryQuestionIds;
     if(this.practice)try{savePractice(this.practice,data.retryQuestionIds);}catch{this.error='Chưa lưu được bài luyện.';return;}
     if(data.practice&&!isPractice(data.practice,data.levelId||'nf_003')){this.error='Bài luyện chưa đọc được.';return;}
     const mapped = blueprintForLevel(data.levelId || 'nf_003',this.practice), profile = gameApi.getProfile();
@@ -206,10 +208,25 @@ export class PuzzleGateScene extends Phaser.Scene {
   private finish() {
     if (this.settled) return; this.settled = true; this.visualCue?.destroy();this.hintFlash?.stop();this.hintFlash=undefined;this.hint?.remove(); this.neneReset?.remove(); this.activeDrag = undefined;
     const profile = gameApi.getProfile(), wrong = [...this.round.missed], first = !this.practice && !profile.completedLevels.includes(this.level.levelId);
-    if (!this.practice && !wrong.length) gameApi.recordLevelCompletion(this.level.levelId, PERFECT_CLEAR_REWARD.stars, PERFECT_CLEAR_REWARD.acorns,this.remediationQuestId);
+    let stars = 0, acorns = 0;
+    if (!wrong.length) {
+      if (!this.practice && first) {
+        stars = PERFECT_CLEAR_REWARD.stars;
+        acorns = this.remediationQuestId ? 60 : PERFECT_CLEAR_REWARD.acorns;
+        gameApi.recordLevelCompletion(this.level.levelId, stars, 30, this.remediationQuestId);
+      } else if (this.remediationQuestId) {
+        stars = 0;
+        acorns = 60;
+        gameApi.recordLevelCompletion(this.level.levelId, 0, 60, this.remediationQuestId);
+      } else {
+        stars = 0;
+        acorns = 5;
+        gameApi.recordRetryReward(5);
+      }
+    }
     const result: LevelResult = { practice:this.practice, runId: this.runId, levelId: this.level.levelId, screenId: '03F', childId: profile.childId,
       chosenAvatarId: this.heroId, timeSpentMs: Math.round(this.elapsed), correctCount: this.round.activeSlots.length - wrong.length,
-      totalQuestions: this.round.activeSlots.length, stars: this.practice||wrong.length ? 0 : 3, acorns: !this.practice&&!wrong.length?(this.remediationQuestId?60:first?30:0):0,
+      totalQuestions: this.round.activeSlots.length, stars, acorns,
       firstCompletion: !wrong.length && first, incorrectQuestionIds: wrong };
     if(this.practice)try{savePractice(this.practice,wrong);}catch{/* Keep the original persisted seed even when storage fills. */}
     this.registry.set('last-level-result', result);

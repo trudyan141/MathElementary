@@ -4,10 +4,12 @@ Status: approved-implementation-awaiting-device-QA
 RequestFeedback: true
 UserFacing: true
 AuditDate: 2026-10-01
-VoicePolicy: Founder-agreed-vieneu-edge-browser-2026-10-01
+VoicePolicy: Founder-browser-default-natural-latency-open-2026-10-02
 ---
 
 # Plan xử lý chuyển màn mobile và giọng đọc tiếng Việt
+
+> **Quyết định mới 02/10/2026 có ưu tiên hơn các mục voice cũ bên dưới:** dùng browser/Web Speech mặc định theo thiết bị, ưu tiên phản hồi ngay; chưa giải được natural tiếng Việt + phản hồi tức thì. [AUDIO-001 OPEN](open-issues.md#audio-001). VieNeu/Edge chain và benchmark bên dưới giữ làm lịch sử nghiên cứu, không phải policy hiện hành hoặc SLA. `/settings/voice` đã có UI tạm và sẽ được restyle theo [plan Admin cuối](admin-ui-redesign-plan.md). Không thay trạng thái nghiệm thu chuyển màn; lượt này chỉ cập nhật docs.
 
 **Founder đồng ý policy giọng ngày 01/10/2026:** tầng1 **pnnbao97/VieNeu-TTS v3 Turbo**, tầng2 **rany2/edge-tts**, tầng3 **giọng browser tiếng Việt tự nhiên nếu thiết bị có giọng phù hợp**. Voice động đọc câu hỏi thực tế sau mỗi lần sinh bài; cache audio theo nội dung/provider/giọng và phát qua audio service đã unlock. Không dùng video hoặc lời đọc seed cũ cho câu hỏi mới. Founder đã chốt “chốt plan làm luôn đi” ngày 01/10/2026; triển khai theo policy này.
 

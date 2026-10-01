@@ -34,11 +34,13 @@ export class LessonScene extends Phaser.Scene {
   protected options:Phaser.GameObjects.Container[]=[];
   protected feedback?:FeedbackSequence;
   protected practice?:PracticeDescriptor;
+  protected retryQuestionIds?:string[];
   constructor(readonly screenId:string,readonly defaultLevel:string,readonly requiredArt:string[]){super('Gameplay'+screenId+'Scene');}
   init(data:{practice?:PracticeDescriptor;levelId?:string;retryQuestionIds?:string[];remediationQuestId?:string}={}){
     this.remediationQuestId=undefined;this.error='';this.elapsed=0;this.lastTime=0;this.hints=0;this.settled=false;this.busy=false;this.runId=crypto.randomUUID();this.options=[];
     this.heroId=gameApi.getChosenAvatarId();this.reduced=prefersReducedMotion();
     this.practice=data.practice;
+    this.retryQuestionIds=data.retryQuestionIds;
     if(this.practice)try{savePractice(this.practice,data.retryQuestionIds);}catch{this.error='Chưa lưu được bài luyện.';return;}
     if(data.practice&&!isPractice(data.practice,data.levelId||this.defaultLevel)){this.error='Bài luyện chưa đọc được.';return;}
     const mapped=blueprintForLevel(data.levelId||this.defaultLevel,this.practice),profile=gameApi.getProfile();
@@ -89,10 +91,28 @@ export class LessonScene extends Phaser.Scene {
   }
   protected afterAnswer(_correct:boolean){}
   private finish(){
-    if(this.settled)return;this.settled=true;const profile=gameApi.getProfile(),wrong=[...this.session.outcomes].filter(([,correct])=>!correct).map(([id])=>id),first=!this.practice&&!profile.completedLevels.includes(this.level.levelId);
-    if(!this.practice&&!wrong.length)gameApi.recordLevelCompletion(this.level.levelId,3,30,this.remediationQuestId);
+    if(this.settled)return;this.settled=true;
+    const profile=gameApi.getProfile(),wrong=[...this.session.outcomes].filter(([,correct])=>!correct).map(([id])=>id);
+    const first=!this.practice&&!profile.completedLevels.includes(this.level.levelId);
+    const isRetry=!this.remediationQuestId&&Boolean(this.retryQuestionIds?.length||this.session.active.length<this.session.questions.length);
+    let stars=0,acorns=0;
+    if(!wrong.length){
+      if(!this.practice&&first){
+        stars=3;
+        acorns=this.remediationQuestId?60:30;
+        gameApi.recordLevelCompletion(this.level.levelId,stars,30,this.remediationQuestId);
+      }else if(this.remediationQuestId){
+        stars=0;
+        acorns=60;
+        gameApi.recordLevelCompletion(this.level.levelId,0,60,this.remediationQuestId);
+      }else{
+        stars=0;
+        acorns=5;
+        gameApi.recordRetryReward(5);
+      }
+    }
     const result:LevelResult={practice:this.practice,runId:this.runId,levelId:this.level.levelId,screenId:this.screenId,childId:profile.childId,chosenAvatarId:this.heroId,timeSpentMs:Math.round(this.elapsed),
-      correctCount:this.session.active.length-wrong.length,totalQuestions:this.session.active.length,stars:this.practice||wrong.length?0:3,acorns:!this.practice&&!wrong.length?(this.remediationQuestId?60:first?30:0):0,firstCompletion:!wrong.length&&first,incorrectQuestionIds:wrong};
+      correctCount:this.session.active.length-wrong.length,totalQuestions:this.session.active.length,stars,acorns,firstCompletion:!wrong.length&&first,incorrectQuestionIds:wrong};
     if(this.practice)try{savePractice(this.practice,wrong);}catch{/* Keep the original persisted seed even when storage fills. */}
     this.registry.set('last-level-result',result);this.scene.start(wrong.length?'SummaryRetryScene':'VictoryScene',{result});
   }

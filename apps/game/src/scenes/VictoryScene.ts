@@ -56,7 +56,8 @@ export class VictoryScene extends Phaser.Scene {
     const close = this.add.container(safeX, 110);
     close.add(this.add.image(0, 0, 'close_button').setDisplaySize(76, 76));
     close.setSize(100, 100).setInteractive({ useHandCursor: true }).on('pointerup', () => this.continueToMap());
-    if (this.result!.practice) this.add.text(width/2,height*.38,'Bài luyện đã hoàn thành!\nTiến trình và quà của hành trình được giữ nguyên.',{fontFamily:'Nunito',fontSize:'30px',color:'#5C3D2E',align:'center'}).setOrigin(.5);
+    if (this.result!.acorns === 5) this.add.text(width/2,height*.38,'Con học rất chăm chỉ!\nThưởng 5 hạt sồi động viên con nhé.',{fontFamily:'Nunito',fontSize:'30px',color:'#5C3D2E',align:'center'}).setOrigin(.5);
+    else if (this.result!.practice) this.add.text(width/2,height*.38,'Bài luyện đã hoàn thành!\nTiến trình và quà của hành trình được giữ nguyên.',{fontFamily:'Nunito',fontSize:'30px',color:'#5C3D2E',align:'center'}).setOrigin(.5);
     this.stars = Array.from({ length: this.result!.stars }, (_, index) => art(this, width / 2 + (index - (this.result!.stars - 1) / 2) * 160, height * .36, 'icon_star', index === 1 ? 145 : 115).setVisible(false));
     const texture = this.textures.get('reward_chest_opening');
     Object.entries(CHEST.frames).forEach(([key, frame]) => { if (!texture.has(key)) texture.add(key, 0, frame.x, frame.y, frame.width, frame.height); });

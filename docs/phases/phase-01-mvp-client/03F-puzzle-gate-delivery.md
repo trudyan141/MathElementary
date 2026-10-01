@@ -14,7 +14,7 @@ Reuse same interior forest camera `loading_forest_clearing`, actual chosen Bo/Mi
 - Keyboard/tap alternative: select a token then tap a slot. Same validation as drag. If dragging, pointer-up must not also activate tap placement.
 - Three-second hint points to next unfilled shape/slot without changing answer. Reduced-motion keeps explicit static state.
 - Resize/back/shutdown cancels active drag and owned timers/listeners; model retains filled targets during resize. Async completion settles once, no reward on early exit.
-- All first-try target answers correct → doors open → actual 04 result, first-completion reward only. Any target first answered incorrectly → 04B summary with only those slot question IDs. Retry pre-fills previously correct slots; no duplicated question or reward.
+- All first-try target answers correct → doors open → actual 04 result, first-completion reward only. Any target first answered incorrectly → 04B summary with only those slot question IDs. Retry pre-fills previously correct slots; completing retry questions awards 5 acorns to encourage diligence (no duplicate stars/unlock).
 - Track per-slot attempts, actual selected hero, active duration and hints. No seed mutation, no timer penalties added. Client completion guard remains local; production persistence is separate outstanding work.
 
 ## Verification and gate

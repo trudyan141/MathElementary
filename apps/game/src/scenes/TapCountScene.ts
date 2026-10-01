@@ -35,11 +35,13 @@ export class TapCountScene extends Phaser.Scene {
   private tokenViews = new Map<number, Phaser.GameObjects.Container>();
   private error = '';
   private practice?:PracticeDescriptor;
+  private retryQuestionIds?: string[];
   constructor() { super('Gameplay03Scene'); }
-  init(data: { practice?:PracticeDescriptor; levelId?: string } = {}) {
+  init(data: { practice?:PracticeDescriptor; levelId?: string; retryQuestionIds?: string[] } = {}) {
     const previewLevel = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('level') : null;
     this.practice=data.practice;
-    if(this.practice)try{savePractice(this.practice);}catch{this.error='Chưa lưu được bài luyện.';return;}
+    this.retryQuestionIds=data.retryQuestionIds;
+    if(this.practice)try{savePractice(this.practice,data.retryQuestionIds);}catch{this.error='Chưa lưu được bài luyện.';return;}
     if(data.practice&&!isPractice(data.practice,data.levelId||previewLevel||'nf_001')){this.error='Bài luyện chưa đọc được.';return;}
     const mapped = blueprintForLevel(data.levelId || previewLevel || 'nf_001',this.practice);
     this.error = ''; this.elapsedMs = 0; this.settled = false; this.hintsUsed = 0; this.tokenViews.clear();
@@ -159,15 +161,24 @@ export class TapCountScene extends Phaser.Scene {
     this.settled = true; this.visualCue?.destroy();this.hintFlash?.stop();this.hintFlash=undefined;this.hint?.remove();
     const profile = gameApi.getProfile();
     const first = !this.practice && !profile.completedLevels.includes(this.level.levelId);
+    let stars = 0, acorns = 0;
+    if (!this.practice && first) {
+      stars = PERFECT_CLEAR_REWARD.stars;
+      acorns = PERFECT_CLEAR_REWARD.acorns;
+      gameApi.recordLevelCompletion(this.level.levelId, stars, acorns);
+    } else {
+      stars = 0;
+      acorns = 5;
+      gameApi.recordRetryReward(5);
+    }
     gameApi.pushAttempt({practice:this.practice, eventId: this.runId, runId: this.runId, answer: this.round.target, childId: profile.childId, levelId: this.level.levelId,
       questionId: this.level.levelId + ':count', skillId: this.level.targetSkillId, cognitiveLevel: this.level.cognitiveLevel,
       attemptNumber: 1, isCorrect: true, timeSpentMs: Math.round(this.elapsedMs), hintsUsed: this.hintsUsed,
       interactionType: 'tap_count', timestamp: Date.now() });
-    if(!this.practice) gameApi.recordLevelCompletion(this.level.levelId, PERFECT_CLEAR_REWARD.stars, PERFECT_CLEAR_REWARD.acorns);
     const result: LevelResult = { practice:this.practice, runId: this.runId, levelId: this.level.levelId, screenId: '03', childId: profile.childId,
       chosenAvatarId: this.heroId, timeSpentMs: Math.round(this.elapsedMs), correctCount: 1, totalQuestions: 1,
-      stars: this.practice?0:PERFECT_CLEAR_REWARD.stars, acorns: first ? PERFECT_CLEAR_REWARD.acorns : 0, firstCompletion: first };
-    if(this.practice)try{savePractice(this.practice);}catch{}
+      stars, acorns, firstCompletion: first };
+    if(this.practice)try{savePractice(this.practice,this.retryQuestionIds);}catch{}
     this.registry.set('last-level-result', result);
     this.hero.destroy(); this.hero = art(this, this.scale.width * .15, this.scale.height - 95, this.heroId + '_celebrate', 310).setOrigin(.5, 1);
     this.nene.destroy(); this.nene = art(this, this.scale.width * .84, this.scale.height - 95, 'nene_wave', 205).setOrigin(.5, 1);

@@ -275,7 +275,7 @@ Dữ liệu nguồn: `docs/seed-levels-phase1.json` — 100% nội dung SGK "K�
 - **Đối tượng:** Bé & Cha mẹ cùng xem và hỗ trợ con.
 - **Luồng vào (Entry):** Khi kết thúc lượt chơi mà có ít nhất 1 câu bé chưa làm đúng.
 - **Luồng ra (Exit):**
-  - Bấm nút to bản **"LÀM LẠI CÂU SAI"** $\rightarrow$ Khởi chạy ngay phiên chơi chỉ chứa các câu bé vừa làm sai (cùng mechanic của level đó), không ép bé làm lại các câu đã đúng.
+  - Bấm nút to bản **"LÀM LẠI CÂU SAI"** $\rightarrow$ Khởi chạy ngay phiên chơi chỉ chứa các câu bé vừa làm sai (cùng mechanic của level đó), không ép bé làm lại các câu đã đúng; **khi bé hoàn thành câu làm lại, hệ thống thưởng 5 hạt sồi động viên sự chăm chỉ của bé chứ không phải bằng 0** (không cộng sao).
   - Bấm nút **"VỀ BẢN ĐỒ"** $\rightarrow$ Quay về `02` (tiến độ được ghi nhận an toàn).
 - **Nội dung hiển thị:** Bảng gỗ giấy da dịu êm; dòng chữ ấm áp: *"Con làm tốt lắm! Cùng Nene rèn luyện thêm chút xíu nhé"*; Phân loại kết quả theo đúng chuẩn 3 Mức độ nhận thức của Bộ GD&ĐT:
   - *Mức 1 — Chiếc lá:* Nhận biết nhanh nhạy (Đạt $2/2$).

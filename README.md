@@ -44,14 +44,14 @@ Miu có pose cùng nhân vật với đỉnh đầu trống chỉ khi thử/mặ
    - Phản hồi xúc giác sống động (**Game Juice**): Squash & Stretch nảy co dãn đàn hồi khi chạm, nam châm hút khi kéo-thả đúng ($< 50\text{px}$), rung nhẹ jiggle và âm thanh _bloop_ dịu êm khi chưa đúng.
 2. **Thiết Kế Thân Thiện Tâm Lý Trẻ (Zero-Text UI & Voice First):**
    - Vùng cảm ứng lớn (Hitbox $\ge 64\text{px} \times 88\text{px}$), phù hợp ngón tay nhỏ của trẻ trên màn hình cảm ứng.
-   - Không áp lực chữ viết: Giọng đọc tiếng Việt (Microsoft Edge TTS → Browser Web Speech) tự động hỗ trợ sau 3 giây bé dừng tay.
+   - Không áp lực chữ viết: Giọng đọc mặc định browser/Web Speech (tùy thiết bị) tự động hỗ trợ sau 3 giây bé dừng tay.
 3. **Đánh Giá Năng Lực 3 Mức Độ Dịu Êm & Nút "Làm Lại Câu Sai":**
    - Áp dụng thang 3 mức độ nhận thức của Bộ GD&ĐT nhưng chuyển hóa thành biểu tượng thiên nhiên ấm áp:
      - 🍃 **Mức 1: Chiếc lá** _(Nhận biết nhanh nhạy)_
      - 🪵 **Mức 2: Cành cây** _(Tính toán vững vàng)_
      - ⭐ **Mức 3: Ngôi sao** _(Thử thách thông minh)_
    - Không dùng điểm số % khô khan, không có dấu X đỏ hay âm thanh buzzer phạt.
-   - Nút to bản **"LÀM LẠI CÂU SAI"** tại màn kết quả và Sổ nhật ký: **chỉ gom đúng các câu bé làm chưa đúng** trong lượt vừa chơi để ôn luyện tức thì, bảo toàn các câu đã làm đúng.
+   - Nút to bản **"LÀM LẠI CÂU SAI"** tại màn kết quả và Sổ nhật ký: **chỉ gom đúng các câu bé làm chưa đúng** trong lượt vừa chơi để ôn luyện tức thì, bảo toàn các câu đã làm đúng. **Khi bé hoàn thành câu làm lại, hệ thống thưởng 5 hạt sồi động viên sự chăm chỉ của bé chứ không phải bằng 0** (không cộng sao để bảo toàn chuẩn đánh giá).
 4. **Trải Nghiệm Thống Nhất Trẻ Em & Cha Mẹ:**
    - Bé và cha mẹ cùng dùng chung tài khoản/hồ sơ trên Game Client.
    - Mở **Sổ Nhật Ký Thám Hiểm (Màn 07)** trực tiếp từ avatar nhân vật trên bản đồ để theo dõi tiến độ, thời gian chơi và lời khuyên ấm áp từ Sóc Nene.
@@ -294,11 +294,11 @@ R2_BUCKET_NAME=math-kids-temp-docs
 
 ### 📖 Hướng Dẫn Từng Bước Lấy Thông Số & Đường Dẫn Đăng Ký (Chi Tiết 100%)
 
-#### 🟢 5.1 Giọng Việt dùng chung 100% Miễn Phí (Microsoft Edge-TTS → Web Speech API)
+#### 🟢 5.1 Audio mặc định browser — quyết định 02/10/2026
 
-Runtime đọc **câu hỏi thực tế**, kể cả Chơi lại sinh bài mới. Không dùng video/MP3 câu seed cũ. Tầng 1 sử dụng **Microsoft Edge-TTS** (giọng Hoài My / Nam Minh) chạy trực tiếp trong Node.js trên Vercel; Tầng 2 dự phòng sử dụng Web Speech API có sẵn của trình duyệt trên máy bé khi offline. Hoàn toàn **0đ chi phí, 0đ API key và không cần thuê server VPS**. [Xem hướng dẫn chi tiết](SETUP_AND_DEPLOYMENT.md#vietnamese-voice-worker).
+Founder chọn giọng sẵn có của browser/thiết bị để ưu tiên phản hồi ngay, không chờ tổng hợp cloud trên đường phát. Runtime đọc đúng câu hỏi thực tế, kể cả Chơi lại thay số. Chất lượng/giọng tùy browser/OS; không cam kết 0ms, natural hoặc cùng giọng trên mọi máy. **Tiếng Việt natural với phản hồi tức thì chưa giải được:** [AUDIO-001 OPEN](docs/phases/phase-02-admin-platform/open-issues.md#audio-001).
 
-Trang Admin `/settings/voice` cho phép chọn giọng (Hoài My / Nam Minh), chỉnh tốc độ, cao độ, nghe thử và xuất bản cấu hình lưu trên database Neon. Game tự động áp dụng chính sách giọng đọc đã publish.
+Source default Edge OFF/browser ON; config DB/last-known-good có thể khác, chưa xác minh deployment trong lượt docs này. `/settings/voice` đã có UI tạm; tiếp tục làm đẹp trong [plan Admin UI cuối](docs/phases/phase-02-admin-platform/admin-ui-redesign-plan.md), giữ nhãn giới hạn và trạng thái thực từ API. Không tự bật provider/publish config. [Hướng dẫn](SETUP_AND_DEPLOYMENT.md#vietnamese-voice-worker).
 
 ---
 
@@ -422,7 +422,7 @@ _Lưu trữ tệp trường học tải lên tạm thời (PDF/DOCX/Ảnh) để
 
 **Lượt batch 01/10/2026:** `?scene=03C&level=nf_004` / `nf_007` và `?scene=03A&level=nf_005` / `nf_006` trên http://localhost:5174 là entry kiểm tra dev; vẫn áp dụng khóa tiến độ thật. `node scripts/check-lesson-loop.cjs` kiểm tra seed, thao tác bắt buộc, retry, chống lặp và thưởng. Không dùng browser test tự động.
 
-**Audio configuration:** Microsoft Edge TTS (Cloud AI) → Browser vi-VN (Web Speech API 0ms fallback). Audio cache theo nội dung chuẩn hóa + policy revision + voice/settings, giới hạn bộ nhớ và IndexedDB local (128 câu/16 MiB/7 ngày). WebAudio unlock từ chạm/phím; hủy phát cũ khi đổi màn. Mất mạng dùng audio đã cache hoặc browser phù hợp/gợi ý hình. `GAME_ORIGIN` xác định origin API chấp nhận.
+**Audio configuration — 02/10/2026:** browser/Web Speech là default theo Founder, ưu tiên phản hồi ngay; natural tiếng Việt + phản hồi tức thì còn [AUDIO-001 OPEN](docs/phases/phase-02-admin-platform/open-issues.md#audio-001). Edge/cache/config APIs hiện có giữ cho tùy chọn/thử nghiệm; không lấy cache lookup làm latency end-to-end. Không thay ENV/config DB trong lượt docs này; mute/unlock/cancel theo lifecycle được giữ.
 
 **Scope nhân vật được Founder chốt lại 01/10/2026:** 3 selectable MVP (Bo/Miu/Dino), 9 locked future identities; server profile validation and client selection reject locked IDs. 05 mailbox now uses actual incorrect-question history and independent mailbox/letter/3 encouragement poses, linked from map. Quest logic/typecheck pass; accepted remediation now pays 60 acorns with proof-based, idempotent client/server ledgers. All 10 seeded gameplay mechanics and nf_008 supplemental sorting now have implementations and headless checks; historical interim status superseded by Founder Phase1 DONE confirmation 01/10/2026.
 

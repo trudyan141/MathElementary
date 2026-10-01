@@ -10,6 +10,7 @@
 
 import { voiceClient, type PreparedVoice } from './voiceClient';
 import { normalizeVoiceText, type VoiceConfig } from '../../../../packages/shared-types/src/voice';
+import { initVoice, speak as browserSpeak, unlockTTS, stopTTS } from './browserTts';
 class SoundSynthesizer {
   private ctx: AudioContext | null = null;
   private isMuted: boolean = false;
@@ -158,6 +159,8 @@ class SoundSynthesizer {
     if(this.isMuted)return;
     const ctx=this.getContext();
     if(ctx){const source=ctx.createBufferSource();source.buffer=ctx.createBuffer(1,1,ctx.sampleRate);source.connect(ctx.destination);source.start();}
+    unlockTTS();
+    void initVoice();
     void voiceClient.refresh();
   }
   prepareVoice(textVi:string) {
@@ -208,32 +211,21 @@ class SoundSynthesizer {
       }catch{if(generation===this.voiceGeneration && browserEnabled)this.speakFallback(textVi,config,generation);}
     });
   }
-  stopVoice(){this.voiceGeneration++;try{this.voiceSource?.stop();}catch{}this.voiceSource=undefined;window.speechSynthesis?.cancel();}
+  stopVoice(){this.voiceGeneration++;try{this.voiceSource?.stop();}catch{}this.voiceSource=undefined;stopTTS();}
   private speakFallback(textVi:string,config:VoiceConfig,generation:number){
     if(generation!==this.voiceGeneration)return;
     if(!config?.policy?.browser?.enabled)return;
-    if(typeof window==='undefined'||!('speechSynthesis' in window)){this.audioUnavailable=true;return;}
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(normalizeVoiceText(textVi));
-      utterance.lang = 'vi-VN';
-      utterance.rate = config?.policy?.browser?.rate || 0.9;
-      utterance.pitch = config?.policy?.browser?.pitch || 1.1;
-      utterance.volume = this.settings.voice;
-      let voice = voiceClient.browserVoice(config);
-      if (!voice && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        const voices = window.speechSynthesis.getVoices();
-        voice = voices.find(v => /^vi(?:-|$|_)/i.test(v.lang) || /tiếng việt|vietnamese/i.test(v.name));
-      }
-      if (voice) {
-        utterance.voice = voice;
-        utterance.lang = voice.lang || 'vi-VN';
-      }
-      utterance.onerror=()=>{if(generation===this.voiceGeneration)this.audioUnavailable=true;};
-      utterance.onstart=()=>{if(generation===this.voiceGeneration)this.audioUnavailable=false;};
-      window.speechSynthesis.speak(utterance);
-      this.audioUnavailable=false;
-    }catch{this.audioUnavailable=true;}
+    const rate = config?.policy?.browser?.rate || 0.95;
+    const pitch = config?.policy?.browser?.pitch || 1.0;
+    const ok = browserSpeak(textVi, {
+      rate,
+      pitch,
+      volume: this.settings.voice,
+      onError: () => { if (generation === this.voiceGeneration) this.audioUnavailable = true; },
+      onEnd: () => { if (generation === this.voiceGeneration) this.audioUnavailable = false; },
+    });
+    if (!ok) this.audioUnavailable = true;
+    else this.audioUnavailable = false;
   }
 
   get muted(){return this.isMuted;}
@@ -252,6 +244,7 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try { window.speechSynthesis.getVoices(); } catch {}
     };
   } catch {}
+  void initVoice();
 }
 
 export const soundService = new SoundSynthesizer();

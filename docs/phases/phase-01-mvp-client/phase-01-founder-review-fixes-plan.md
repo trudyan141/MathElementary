@@ -80,7 +80,7 @@
 ### 5.1. Tách progression với practice
 
 - Giữ 10 seed `nf_001…nf_010` làm bài tiến trình chuẩn. Chạm node mở vào gameplay campaign; **Chơi lại** sau hoàn thành tạo biến thể của level vừa chơi, không mở khóa bằng deep link. Không có nút chơi trên path.
-- **Đề xuất:** practice ghi history/thời gian và feedback thật, nhưng **0 sao/0 sồi, không unlock, không thưởng quest**. Không cộng vào mẫu số đánh giá 10 màn chuẩn. Journal có phần luyện thêm; sai practice retry tại kết quả/lịch sử practice, không tự tạo thư quest thưởng.
+- **Đề xuất:** practice ghi history/thời gian và feedback thật, nhưng **0 sao, không unlock, không thưởng quest**; **riêng đối với các câu làm lại (retry queue) khi hoàn thành đúng được thưởng 5 hạt sồi động viên sự chăm chỉ của bé chứ không phải bằng 0**. Không cộng vào mẫu số đánh giá 10 màn chuẩn. Journal có phần luyện thêm; sai practice retry tại kết quả/lịch sử practice, không tự tạo thư quest thưởng.
 - Session descriptor chung: `childId`, `baseLevelId`, `mode: campaign|practice`, `instanceId`, `generatorVersion`, `seed`, `templateVersion`, question IDs/ordered content. Retry thêm `retryQuestionIds` và giữ instance gốc; `runId` mới cho lượt thử, không sinh lại đề.
 - Persist instance trước vào scene để offline/reload có thể tái dựng. Không đổi seed vì resize/pause/đổi setting. Client/server share pure generator trong `packages/shared-types` hoặc package riêng, có allowlist version và runtime validator.
 - Server tự tính đề/đáp án từ descriptor và constraint registry; không tin `isCorrect`, expected answer hoặc arbitrary gameplayData client gửi. Practice sync tách khỏi completion reward. Unknown version/invalid parameter báo lỗi rõ, giữ event local; instance cũ cần version còn được hỗ trợ để retry.
@@ -195,7 +195,7 @@ Nguồn: [router rules](../../../router/AGENTS.md), [Phase1 README](README.md), 
 | 9 | Đã làm đúng/Cần thử lại + đơn vị câu; prompt thật; Con đã chọn/Đáp án đúng; phân trang câu sai | Retry/headless practice summary PASS; bố cục manual |
 | 10 | Pause trước launch overlay, resume/input restore trong finally dù motion hook lỗi; SessionRecovery cùng thứ tự | Cached-create race/hook exception PASS. Chưa tái hiện đúng entry/build góc phải Founder báo; không khẳng định runtime bug đã được tái hiện |
 | 11 | autoHints mặc định OFF; toggle global ở Cài đặt/Pause; live OFF dừng hand/flash/idle voice/timer, không ảnh hưởng feedback/lời đề | Headless default/mute/live cleanup PASS |
-| 12 | Chơi lại sau hoàn thành ở 10 trạm và 03D; generator deterministic v1, descriptor seed riêng; retry cùng seed; luyện 0 reward/unlock; events flagged/sync API rebuild đáp án, history tách campaign | 256 seed × 10 template + scene clear/retry tests PASS; reload/offline/Neon cần manual/integration |
+| 12 | Chơi lại sau hoàn thành ở 10 trạm và 03D; generator deterministic v1, descriptor seed riêng; retry cùng seed (hoàn thành câu làm lại thưởng 5 hạt sồi động viên sự chăm chỉ của bé, 0 sao/unlock); events flagged/sync API rebuild đáp án, history tách campaign | 256 seed × 10 template + scene clear/retry tests PASS; reload/offline/Neon cần manual/integration |
 
 ### Contract runtime đã dùng
 
@@ -224,7 +224,7 @@ Nguồn: [router rules](../../../router/AGENTS.md), [Phase1 README](README.md), 
 
 - 01 roster: tách header khỏi card, actor thu nhẹ, tên/tiến trình có khoảng trống với đáy; nút phía dưới giữ khoảng cách. Back hoặc “Bạn đã lưu” từ Tạo mới restart với `newProfile:false`, trả về roster mà không tạo/xóa tiến trình. Back từ roster về landing.
 - 02 không còn bảng hay nút chọn chế độ; chỉ chạm node mở → hop → vào màn chơi. 03–03G dùng chung `level_requirements_frame`, runtime title/prompt theo câu hiện tại; toggle requirements hoạt động ngay trong màn.
-- 04 chỉ sau chuỗi hoàn thành mới hiện Chơi lại; nút tạo seed mới, 0 reward/unlock. 03D tương tự sau xếp xong. Làm lại câu sai vẫn giữ seed/đề. Phase 3 áp dụng cùng quy tắc.
+- 04 chỉ sau chuỗi hoàn thành mới hiện Chơi lại; nút tạo seed mới, 0 reward/unlock. 03D tương tự sau xếp xong. Làm lại câu sai vẫn giữ seed/đề; **đối với các câu làm lại, khi bé hoàn thành đúng được thưởng 5 hạt sồi động viên sự chăm chỉ của bé chứ không phải bằng 0** (không cộng sao). Phase 3 áp dụng cùng quy tắc.
 - Asset audit: không gap mới; reuse canonical card/actor/khung hiện có, cập nhật consumers trong hai manifests. Chưa nghiệm thu visual; Founder manual test tại localhost:5174.
 
 Validation correction: typecheck/Phase 1 headless/game build/diff whitespace PASS; HTTP 200. Headless regression: cancel Tạo mới quay đúng roster không đổi slot; hop tự vào scene một lần; replay bị chặn trước completion và tạo seed mới khi đã hoàn thành; toggle requirements ẩn/hiện live. Visual acceptance vẫn pending.

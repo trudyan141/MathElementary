@@ -29,8 +29,8 @@ for(const hero of ['chibi_bo_superman','chibi_miu_cat','chibi_dino']){
  f.flushFeedback();assert.equal(started.at(-1).key,'VictoryScene');let result=started.at(-1).data.result;
  assert.equal(result.chosenAvatarId,hero);assert.equal(result.totalQuestions,2);assert.equal(result.correctCount,2);
  let v=fixture(VictoryScene,{result});v.scene.finishSequence();v.scene.replay();assert.equal(started.at(-1).key,'Gameplay03FScene');
- // Replay cannot farm currency.
- f=fixture(PuzzleGateScene,{levelId:'nf_003'});f.scene.place('circle','slot_circle');f.scene.place('square','slot_square');assert.equal(registry.get('last-level-result').acorns,0);assert.equal(gameApi.getProfile().totalAcorns,90);
+ // Replay awards 5 acorns for diligence.
+ f=fixture(PuzzleGateScene,{levelId:'nf_003'});f.scene.place('circle','slot_circle');f.scene.place('square','slot_square');assert.equal(registry.get('last-level-result').acorns,5);assert.equal(gameApi.getProfile().totalAcorns,95);
  // First wrong response persists in summary even after resolving the shape locally.
  gameApi.updateProfile({completedLevels:['nf_001','nf_002'],totalStars:6,totalAcorns:60});
  f=fixture(PuzzleGateScene,{levelId:'nf_003'});s=f.scene;s.place('triangle','slot_square');s.place('circle','slot_circle');s.place('square','slot_square');

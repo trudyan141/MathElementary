@@ -45,7 +45,7 @@ export class ClosetScene extends Phaser.Scene {
   const item=CLOSET_ITEMS[this.selected],owned=profile.inventory.includes(item.id),affordable=profile[item.currency==='acorns'?'totalAcorns':'totalStars']>=item.price;
   const worn=profile.equippedItems?.includes(item.id)||false;
   const apply=gameButton(this,cx+120,970,owned?(worn?'Tháo ra':'Mặc vào'):'Mở khóa',()=>this.confirm(),this.reduced,250);if(!owned&&!affordable)apply.setAlpha(.55).disableInteractive();gameButton(this,cx+505,970,'Hoàn tác',()=>{this.preview=false;this.redraw();},this.reduced,240);
-  this.add.text(cx+320,875,item.name+(this.preview?' · Đang thử':''),{fontFamily:'Nunito',fontSize:'30px',color:'#5C3D2E'}).setOrigin(.5);
+  this.add.text(cx-510,255,item.name+(this.preview?' · Đang thử':(worn?' · Đang mặc':'')),{fontFamily:"'Baloo 2', Nunito, sans-serif",fontSize:'32px',fontStyle:'bold',color:'#5C3D2E',stroke:'#FFF8EE',strokeThickness:4}).setOrigin(.5);
   const safeX=Math.round(Math.max(90,Math.min(220,(width-1920)*.15+90)));
   const close=this.add.container(safeX,110);close.add(art(this,0,0,'close_button',76));close.setSize(100,110).setInteractive({useHandCursor:true}).on('pointerup',()=>this.back());
  }

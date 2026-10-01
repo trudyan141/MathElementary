@@ -1,5 +1,6 @@
 # Mobile transitions và giọng Việt — báo cáo triển khai 01/10/2026
 
+> **Cập nhật Founder 02/10/2026:** default browser/Web Speech tùy thiết bị để ưu tiên phản hồi ngay; natural tiếng Việt + phản hồi tức thì vẫn [AUDIO-001 OPEN](open-issues.md#audio-001). Provider chain/số đo bên dưới là lịch sử thử nghiệm, không phải cấu hình release hiện hành hoặc bằng chứng issue đã đóng. Source default Edge OFF/browser ON; chưa kiểm config DB/deployment. UI audio hiện có tiếp tục được làm đẹp theo plan Admin.
 Founder chốt làm theo plan. Code đã triển khai; nghiệm thu thiết bị, migration DB thật và host production còn mở. Không đổi trạng thái nghiệm thu các phase đã có.
 
 ## Thay đổi và tác dụng

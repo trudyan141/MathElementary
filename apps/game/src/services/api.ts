@@ -245,6 +245,17 @@ export class GameApiService {
     return this.activeProfile;
   }
 
+  recordRetryReward(acornsGained: number = 5): ChildProfile {
+    if (!Number.isInteger(acornsGained) || acornsGained < 0) {
+      throw new Error('Invalid retry reward');
+    }
+    this.activeProfile.totalAcorns += acornsGained;
+    this.activeProfile.updatedAt = new Date().toISOString();
+    this.saveLocalProfile(this.activeProfile);
+    void this.flushPendingAttempts();
+    return this.activeProfile;
+  }
+
   // --- Attempts Event Queue ---
   pushAttempt(event: LearningAttemptEvent) {
     if (this.pendingAttempts.some(attempt => attempt.eventId === event.eventId)) return;

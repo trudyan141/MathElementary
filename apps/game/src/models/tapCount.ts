@@ -30,6 +30,6 @@ export interface LevelResult {
   firstCompletion: boolean;
   incorrectQuestionIds?: string[];
 }
-// MVP correctness reward: counting is one completely correct question. No penalty for slower counting.
-// Inventory 04 defines +30 acorns; replay rewards are suppressed by the profile service.
+// Inventory 04 defines +30 acorns for first clear; retry questions award 5 acorns to encourage diligence.
 export const PERFECT_CLEAR_REWARD = { stars: 3, acorns: 30 } as const;
+export const RETRY_REWARD = { stars: 0, acorns: 5 } as const;

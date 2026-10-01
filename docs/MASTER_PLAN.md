@@ -167,7 +167,7 @@ Math for Kids là một tựa game phiêu lưu 2D đích thực dành cho học 
 | **Mô hình học tập** | Parent-led: bé chơi, cha mẹ cấu hình và theo dõi, admin vận hành. Không có vai trò giáo viên trường học trong bản MVP |
 | **Điểm khởi đầu** | Bắt đầu từ đầu Lớp 1, hỗ trợ cơ chế vượt cấp có kiểm soát (Fast-track) cho từng trẻ |
 | **Mỹ thuật** | 2D thuần túy, Art-first, Style Bible chuẩn Chibi, bộ ảnh tham chiếu vàng (Golden References). Antigravity hỗ trợ tạo asset rời, con người kiểm duyệt, ghép scene bằng code Phaser |
-| **Âm thanh** | Ưu tiên tiếng Việt. Microsoft Edge TTS (Cloud AI) → Browser Web Speech (0ms fallback); chuẩn bị/cache đúng câu hỏi động, Admin publish policy versioned, 100% miễn phí 0đ server |
+| **Âm thanh** | Founder 02/10: default browser/Web Speech tùy thiết bị để ưu tiên phản hồi ngay; natural tiếng Việt + phản hồi tức thì còn AUDIO-001 OPEN; không cam kết 0ms/chất lượng đồng nhất |
 | **Hạ tầng** | Vercel Hobby cho App/API; Neon Postgres cho DB; Cloudflare R2 cho lưu trữ ảnh/audio/PDF (không tốn phí egress) |
 | **Xác thực** | Google OAuth từ ngày đầu; không làm đăng nhập Zalo ở MVP |
 | **Bản quyền & Thương mại** | Mã nguồn giấy phép MIT; hoàn toàn miễn phí, không quảng cáo, không nạp tiền trong game |
@@ -623,7 +623,7 @@ flowchart TD
 > - **Nếu có câu bé làm chưa đúng:**
 >   - Giao diện thân thiện không trừng phạt, Nene động viên bằng giọng đọc tiếng Việt.
 >   - Hiển thị rõ: Câu bé làm tốt và **kỹ năng cần luyện thêm** (kèm hình vẽ trực quan củ cà rốt/quả táo).
->   - Cung cấp nút to bản: **"LÀM LẠI CÂU SAI"** để bé thử sức lại ngay với chính những câu đó nhằm khắc sâu kiến thức.
+>   - Cung cấp nút to bản: **"LÀM LẠI CÂU SAI"** để bé thử sức lại ngay với chính những câu đó nhằm khắc sâu kiến thức. **Khi bé hoàn thành câu làm lại, hệ thống thưởng 5 hạt sồi động viên sự chăm chỉ của bé chứ không phải bằng 0** (không cộng thêm sao để bảo toàn chuẩn đánh giá).
 > - **Báo cáo cho Cha Mẹ:** Kết quả đúng/sai và kỹ năng tương ứng được ghi nhận vào Sổ Nhật Ký Thám Hiểm của bé để phụ huynh theo dõi.
 
 ---
@@ -856,7 +856,7 @@ Mỗi màn chơi trong hệ thống luôn có một trong 4 trạng thái rõ r�
 | **Object Storage** | Cloudflare R2 (10 GB miễn phí, 0đ egress) | Lưu tệp tạm thời cho OCR ở Phase 2 (xóa ngay sau khi duyệt) |
 | **Backend API** | Next.js Route Handlers trong `apps/web` kết nối Neon Postgres (hoạt động từ Phase 1) | Phục vụ Auth (`/api/auth/*`), Child Profile (`/api/child-profile`), Sync Attempts (`/api/learning/sync-attempts`) cho Game Client; Admin CMS UI mở rộng ở Phase 2 |
 | **AI Engine** | Gemini API qua giao diện chuẩn LLMProvider | **Chỉ** cho phân tích tài liệu và sinh nội dung offline ở Phase 2 |
-| **TTS Tiếng Việt** | Runtime VieNeu → Edge → browser đã duyệt + visual help | Dynamic exact-text audio, bounded local/worker cache, Admin voice config revision |
+| **TTS Tiếng Việt** | Default browser/Web Speech + visual help; natural/latency OPEN (02/10) | Dynamic exact-text audio, bounded local/worker cache, Admin voice config revision |
 
 ---
 
@@ -1233,6 +1233,8 @@ Chặn triệt để: 3D render, photorealistic, CGI, bóng nhựa, neon glow,
 ---
 
 ### Phụ lục F — Cấu hình TTS Tiếng Việt
+
+> **Policy hiện hành — Founder 02/10/2026:** browser/Web Speech mặc định, giọng tùy browser/thiết bị để ưu tiên phản hồi ngay. Natural tiếng Việt + phản hồi tức thì chưa giải được: [AUDIO-001 OPEN](phases/phase-02-admin-platform/open-issues.md#audio-001). Source Edge OFF/browser ON; config DB/deployment chưa kiểm. Các mô tả chain/benchmark bên dưới là lịch sử nghiên cứu; không phải SLA hoặc policy mặc định mới. Trang Admin audio đã dựng tạm và được restyle trong plan Admin, không tự đổi provider/runtime.
 
 **Founder chốt & triển khai 01/10/2026:**
 

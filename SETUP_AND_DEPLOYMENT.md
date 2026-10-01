@@ -93,7 +93,7 @@ GOOGLE_CLIENT_SECRET=""
 # 6. GOOGLE CLOUD TEXT-TO-SPEECH (LEGACY - RUNTIME KHÔNG DÙNG)
 # 👉 Cách lấy: Tại Google Cloud Console > APIs & Services > Library > Tìm "Cloud Text-to-Speech API"
 #    > Bấm "ENABLE" > Vào Credentials > "+ Create credentials" > "API key" > Copy dán vào đây.
-#    Runtime dùng Microsoft Edge TTS và Web Speech API miễn phí 100%. Không cần key Google TTS.
+#    Default hiện tại dùng browser/Web Speech tùy thiết bị; chưa giải natural tiếng Việt + phản hồi tức thì.
 # ==============================================================================
 GOOGLE_CLOUD_API_KEY=""
 
@@ -343,23 +343,19 @@ Chạy `pnpm --filter @math-for-kids/game typecheck`, `pnpm check:performance`, 
 
 <a id="vietnamese-voice-worker"></a>
 
-## Giọng Đọc Tiếng Việt 100% Miễn Phí (Microsoft Edge-TTS → Web Speech API) — 01/10/2026
+## Audio mặc định browser — quyết định Founder 02/10/2026
 
-Hệ thống giọng đọc tiếng Việt được thiết kế **100% MIỄN PHÍ**, chạy trực tiếp trên Vercel và máy của bé mà **KHÔNG CẦN thuê máy chủ VPS, KHÔNG CẦN cài Python và KHÔNG tốn tiền API Google**:
+Dùng Web Speech/giọng có sẵn của browser/thiết bị để ưu tiên phản hồi ngay, không chờ cloud synth trên đường phát. Giọng/khả năng đọc phụ thuộc browser/OS và quyền phát; không bảo đảm natural, offline, 0ms hoặc cùng giọng mọi máy. Nếu không phát được, giữ visual help/feedback hiện có.
 
-1. **Tầng 1 (Chính — Microsoft Edge-TTS):**
-   - Sử dụng 2 giọng đọc AI tiếng Việt tự nhiên chuẩn MC: **Hoài My (Nữ)** và **Nam Minh (Nam)**.
-   - Chạy trực tiếp bên trong Node.js của Next.js Route Handler (`/api/voice`) trên Vercel thông qua kết nối WebSocket an toàn.
-   - Có sẵn bộ nhớ đệm in-memory LRU cache để các câu đọc quen thuộc phản hồi ngay tức thì trong 0ms.
-   - **Chi phí: 0 VNĐ vĩnh viễn**, không cần API Key, không giới hạn.
-2. **Tầng 2 (Dự phòng — Web Speech API của thiết bị):**
-   - Khi thiết bị mất kết nối mạng (offline), Game Client tự động chuyển sang giọng đọc tiếng Việt tích hợp sẵn trong hệ điều hành của máy bé (iOS Safari, Android Chrome, Windows, macOS).
+**Vấn đề chưa giải:** [AUDIO-001 — natural tiếng Việt + phản hồi tức thì](docs/phases/phase-02-admin-platform/open-issues.md#audio-001), trạng thái OPEN. Các thử nghiệm VieNeu/Edge/cache trước đây không chứng minh đáp ứng cả hai yêu cầu trên thiết bị mục tiêu.
 
-### Quản Trị Cấu Hình Giọng Đọc (Web Admin):
-- Quản trị viên có thể vào trang Web Admin (`/settings/voice`) để nghe thử các giọng đọc (Hoài My / Nam Minh), điều chỉnh tốc độ, cao độ và bấm **"Xuất bản"** để toàn bộ game cập nhật theo.
-- Cấu hình được lưu an toàn trong database Neon.
+### Trang Admin `/settings/voice`
 
-### Triển Khai Local & Vercel:
-- **Không cần cài Python, không cần VPS:** Đã loại bỏ hoàn toàn Python Worker và các biến phức tạp `VOICE_WORKER_URL`, `VOICE_WORKER_TOKEN`, `VOICE_ENABLE_VIENEU`.
-- **Deploy Vercel:** Bạn chỉ cần deploy 2 project Web & Game lên Vercel bình thường như hướng dẫn ở Phần B. Tính năng đọc tiếng Việt sẽ tự động hoạt động ngay lập tức mà không cần thêm bất kỳ cấu hình nào!
+Trang đã có UI tạm, tiếp tục được restyle theo [plan Admin UI cuối](docs/phases/phase-02-admin-platform/admin-ui-redesign-plan.md). Bỏ claim 0ms/miễn phí vĩnh viễn, hiển thị active revision/provider thật từ API, giữ preview/draft/history và ghi limitation của thao tác chưa hỗ trợ. Nghe browser ở máy Admin không bảo đảm giọng trên máy bé; không tự publish hoặc bật Edge khi redesign.
 
+### Local và Vercel
+
+- Source default đã có Edge OFF (`secondary.enabled=false`), browser ON. Config đã publish trong DB hoặc last-known-good ở game có thể override; chỉ Founder kiểm active policy khi manual QA, không đọc ENV/DB để giả định cấu hình trong lượt docs này.
+- Chưa thay runtime, ENV, credentials hoặc deployment trong lượt cập nhật plan. Không có biến mới và không mở/sửa `.env.example` theo Rule13.
+- Không cần thêm TTS key cho browser default. OAuth/Neon và cấu hình vận hành Admin hiện có vẫn theo hướng dẫn tương ứng; không xóa biến/worker hay tuyên bố production tự sẵn sàng.
+- Founder manual kiểm trên browser/thiết bị mục tiêu, mute/gesture unlock, câu mới/rapid count/pause/scene change; agent không tự mở browser.
