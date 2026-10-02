@@ -1,3 +1,5 @@
+import {CountCategoryScene} from './scenes/CountCategoryScene';
+import {CountCompositeScene} from './scenes/CountCompositeScene';
 import { isPreviewWindow } from './services/pinnedRuntime';
 import Phaser from 'phaser';
 import { soundService } from './services/audio';
@@ -21,6 +23,7 @@ import { WorldMapScene } from './scenes/WorldMapScene';
 import { PuzzleGateScene } from './scenes/PuzzleGateScene';
 import { SummaryRetryScene } from './scenes/SummaryRetryScene';
 import { CompareBalanceScene } from './scenes/CompareBalanceScene';
+import {SelectExtremeScene} from './scenes/SelectExtremeScene';
 import { DragDropScene } from './scenes/DragDropScene';
 import { NumberLineScene } from './scenes/NumberLineScene';
 import { MissingNumberScene } from './scenes/MissingNumberScene';
@@ -79,7 +82,7 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
       scene.events.on('pause', () => soundService.stopVoice());
     }
   } },
-  scene: [LoadingBootstrapScene, InitialLoadingScene, HomeLandingScene, FamilyAuthScene, CharacterSelectScene, WorldMapScene, TapCountScene, PuzzleGateScene, CompareBalanceScene, DragDropScene, NumberLineScene, MissingNumberScene, FriendlyBossScene, SortingEggsScene, RemediationQuestScene, ExamLevelPathScene, ClosetScene, AdventureJournalScene, FamilySettingsScene, PauseControlsScene, ConnectionStatusScene, SessionRecoveryScene, SummaryRetryScene, VictoryScene]
+  scene: [LoadingBootstrapScene, InitialLoadingScene, HomeLandingScene, FamilyAuthScene, CharacterSelectScene, WorldMapScene, TapCountScene, PuzzleGateScene, CompareBalanceScene, SelectExtremeScene, CountCompositeScene, CountCategoryScene, DragDropScene, NumberLineScene, MissingNumberScene, FriendlyBossScene, SortingEggsScene, RemediationQuestScene, ExamLevelPathScene, ClosetScene, AdventureJournalScene, FamilySettingsScene, PauseControlsScene, ConnectionStatusScene, SessionRecoveryScene, SummaryRetryScene, VictoryScene]
 };
 
 export function setupResponsiveScale(game: Phaser.Game) {

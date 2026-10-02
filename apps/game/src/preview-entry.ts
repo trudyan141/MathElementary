@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { setPinned, CONTENT_RUNTIME_REVISION } from './services/pinnedRuntime';
 import { compileContent } from '../../../packages/shared-types/src/content-runtime';
 import { SELECTABLE_AVATAR_IDS } from '../../../packages/shared-types/src/avatars';
+import {practiceBlueprint,isPractice} from '../../../packages/shared-types/src/practice';
 const params=new URLSearchParams(location.hash.slice(1)),origin=params.get('origin'),sessionId=params.get('session');
 let game:Phaser.Game|undefined,activeVersion='',generation=0;
 const send=(type:string,data:Record<string,unknown>={})=>{if(origin&&sessionId)parent.postMessage({type,sessionId,versionId:activeVersion,runtimeRevision:CONTENT_RUNTIME_REVISION,...data},origin);};
@@ -12,8 +13,9 @@ if(origin&&new URL(origin).origin===origin&&parent!==window&&sessionId){
   if(b.type==='PREVIEW_STOP'){generation++;game?.destroy(true);game=undefined;setPinned(undefined);return;}
   if(b.type!=='PREVIEW_START'||b.runtimeRevision!==CONTENT_RUNTIME_REVISION||!SELECTABLE_AVATAR_IDS.includes(b.heroId)||typeof b.versionId!=='string')return;
   const epoch=++generation;let failed=false;
-  try{const compiled=compileContent(b.blueprint.levelId,b.blueprint.mechanicType,b.blueprint.gameplayData,b.blueprint.questionPromptVi,b.blueprint.nameVi);activeVersion=b.versionId;game?.destroy(true);
-   setPinned({mode:'preview',blueprint:b.blueprint,heroId:b.heroId,versionId:b.versionId,sessionId,answers:{},startedAt:Date.now(),finish:async answers=>{send('PREVIEW_COMPLETE',{answers,contentHash:b.contentHash});}});
+  try{let compiled=compileContent(b.blueprint.levelId,b.blueprint.mechanicType,b.blueprint.gameplayData,b.blueprint.questionPromptVi,b.blueprint.nameVi);activeVersion=b.versionId;game?.destroy(true);
+   if(b.practiceSeed!==undefined){const p={version:1,seed:b.practiceSeed,levelId:compiled.blueprint.levelId};if(!isPractice(p,p.levelId)||!['select_extreme','count_composite','count_by_category'].includes(compiled.blueprint.mechanicType))throw Error('Invalid preview practice');const next=practiceBlueprint(p.levelId,p,compiled.blueprint);compiled=compileContent(next.levelId,next.mechanicType,next.gameplayData,next.questionPromptVi,next.nameVi);}
+   setPinned({mode:'preview',blueprint:compiled.blueprint,heroId:b.heroId,versionId:b.versionId,sessionId,answers:{},startedAt:Date.now(),finish:async answers=>{send('PREVIEW_COMPLETE',{answers,contentHash:b.contentHash,practiceSeed:b.practiceSeed});}});
    const {gameConfig,setupResponsiveScale}=await import('./main');if(epoch!==generation)return;
    const scenes=(gameConfig.scene as (new()=>Phaser.Scene)[]).map(S=>new S());const key='Gameplay'+compiled.screenId+'Scene';const first=scenes.find(s=>s.sys.settings.key===key);if(!first)throw Error('Unsupported scene');
    // Scene plugins/events do not exist until Systems.init; attach through the scene init hook.

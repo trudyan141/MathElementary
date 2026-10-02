@@ -1,4 +1,7 @@
+import {CATEGORY_SCREEN_ID} from '../../../../packages/shared-types/src/count-category';
+import {COMPOSITE_SCREEN_ID} from '../../../../packages/shared-types/src/composite-shapes';
 import { pinnedBlueprint } from '../services/pinnedRuntime';
+import {EXTREME_SCREEN_ID} from '../../../../packages/shared-types/src/select-extreme';
 import {practiceBlueprint,type PracticeDescriptor} from '../../../../packages/shared-types/src/practice';
 import seed from '../../../../docs/seed-levels-phase1.json';
 import { gameApi } from '../services/api';
@@ -65,6 +68,7 @@ export function setDynamicCatalog(catalog: PathCatalogEntry[], fullLevels?: any[
     for (const lvl of fullLevels) {
       dynamicBlueprints.set(lvl.levelId, {
         levelId: lvl.levelId,
+        contentVersionId: lvl.contentVersionId,
         order: lvl.order,
         nameVi: lvl.nameVi,
         worldId: lvl.worldId || 'number_forest',
@@ -92,6 +96,7 @@ export function blueprintForLevel(levelId: string, practice?:PracticeDescriptor)
   const runtime=pinnedBlueprint();if(runtime)return runtime;
   const blueprint = dynamicBlueprints.get(levelId) || seed.levels.find(level => level.levelId === levelId);
   if (!blueprint) return undefined;
-  const screens: Record<string, string> = { tap_count: '03', drag_drop: '03A', number_line: '03B', compare_balance: '03C', sort: '03D', puzzle_gate: '03F', boss_review: '03G' };
+  const screens: Record<string, string> = { tap_count: '03', drag_drop: '03A', number_line: '03B', compare_balance: '03C', sort: '03D', puzzle_gate: '03F', boss_review: '03G',select_extreme:EXTREME_SCREEN_ID,count_composite:COMPOSITE_SCREEN_ID,count_by_category:CATEGORY_SCREEN_ID };
+  if(levelId!=='nf_009'&&!screens[blueprint.mechanicType])return undefined;
   return { blueprint: practice ? practiceBlueprint(levelId,practice,blueprint) : blueprint, screenId: levelId === 'nf_009' ? '03E' : (screens[blueprint.mechanicType] || '03') };
 }

@@ -56,6 +56,7 @@ export interface ChildProfile {
 
 // 3. Sự kiện lượt làm bài (Idempotent Attempt Event)
 export interface LearningAttemptEvent {
+  contentVersionId?: string; // Admin campaign version used when the answer was played.
   practice?: import('./practice').PracticeDescriptor;
   runId?: string;
   answer?: string | number;
@@ -69,7 +70,7 @@ export interface LearningAttemptEvent {
   isCorrect: boolean;
   timeSpentMs: number;
   hintsUsed: number;
-  interactionType: 'tap_count' | 'drag_drop' | 'number_line' | 'compare_balance' | 'sort' | 'puzzle_gate' | 'boss_review';
+  interactionType: 'tap_count' | 'drag_drop' | 'number_line' | 'compare_balance' | 'sort' | 'puzzle_gate' | 'boss_review' | 'select_extreme' | 'count_composite' | 'count_by_category';
   errorType?: 'interaction_slip' | 'arithmetic_error' | 'misread_concept';
   timestamp: number;
 }
@@ -94,6 +95,7 @@ export interface SessionSummaryReport {
 
 // 5. Cấu trúc Blueprint 10 Màn Chơi Tạo Sẵn Rừng Số Học (Phase 1 MVP)
 export interface PrebuiltLevelBlueprint {
+  contentVersionId?: string;
   levelId: string;
   worldId: 'number_forest';
   order: number;             // 1 đến 10
@@ -101,7 +103,7 @@ export interface PrebuiltLevelBlueprint {
   cognitiveLevel: CognitiveLevel; // 1, 2, hoặc 3
   cognitiveLabelVi: string;  // "Nhận Biết Nhanh Nhạy" | "Tính Toán Vững Vàng" | "Thử Thách Thông Minh"
   symbol: 'leaf' | 'branch' | 'star'; // Biểu tượng trực quan
-  mechanicType: 'tap_count' | 'drag_drop' | 'number_line' | 'compare_balance' | 'sort' | 'puzzle_gate' | 'boss_review';
+  mechanicType: 'tap_count' | 'drag_drop' | 'number_line' | 'compare_balance' | 'sort' | 'puzzle_gate' | 'boss_review' | 'select_extreme' | 'count_composite' | 'count_by_category';
   topic: string;             // Chuỗi tên chủ đề SGK (vd: "Chủ đề 1: Các số từ 0 đến 10")
   topicNumber: number;       // Số thứ tự chủ đề SGK Kết Nối Tri Thức (1, 2, 3, 4, 6)
   targetSkillId: string;     // Mã định danh kỹ năng SGK

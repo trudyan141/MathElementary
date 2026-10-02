@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "version": "1.0.0",
   "phase": "shared",
-  "updatedAt": "2026-10-01",
+  "updatedAt": "2026-10-02",
   "families": {
     "mascot_nene": {
       "familyId": "mascot_nene",
@@ -25,7 +25,10 @@
         "04B",
         "05",
         "20C",
-        "07"
+        "07",
+        "03N",
+        "03O",
+        "03P"
       ],
       "assets": {
         "nene_model_ref": {
@@ -68,7 +71,10 @@
             "03D",
             "03E",
             "03G",
-            "00B"
+            "00B",
+            "03N",
+            "03O",
+            "03P"
           ]
         },
         "nene_wave": {
@@ -95,7 +101,10 @@
             "03D",
             "03E",
             "03G",
-            "05A"
+            "05A",
+            "03N",
+            "03O",
+            "03P"
           ]
         },
         "nene_blink": {
@@ -164,7 +173,10 @@
             "07",
             "03D",
             "03E",
-            "03G"
+            "03G",
+            "03N",
+            "03O",
+            "03P"
           ],
           "version": "1.0.0",
           "anchor": {
@@ -199,7 +211,10 @@
         "20D",
         "06",
         "07",
-        "orientation-guard"
+        "orientation-guard",
+        "03N",
+        "03O",
+        "03P"
       ],
       "assets": {
         "wooden_sign": {
@@ -221,7 +236,10 @@
             "03D",
             "03E",
             "03G",
-            "05A"
+            "05A",
+            "03N",
+            "03O",
+            "03P"
           ]
         },
         "cta_play_plate": {
@@ -246,7 +264,10 @@
             "03G",
             "08",
             "20D",
-            "00B"
+            "00B",
+            "03N",
+            "03O",
+            "03P"
           ]
         },
         "cta_parent_plate": {
@@ -280,7 +301,10 @@
             "03D",
             "03E",
             "03G",
-            "20D"
+            "20D",
+            "03N",
+            "03O",
+            "03P"
           ]
         },
         "cta_google_plate": {
@@ -491,7 +515,10 @@
             "03G",
             "04",
             "04B",
-            "05"
+            "05",
+            "03N",
+            "03O",
+            "03P"
           ],
           "phases": [
             1,
@@ -605,7 +632,10 @@
         "05",
         "03D",
         "03E",
-        "03G"
+        "03G",
+        "03N",
+        "03O",
+        "03P"
       ],
       "phases": [
         1,
@@ -641,7 +671,10 @@
             "03D",
             "03E",
             "03G",
-            "00B"
+            "00B",
+            "03N",
+            "03O",
+            "03P"
           ]
         }
       }
@@ -654,7 +687,9 @@
         "02",
         "03A",
         "03",
-        "04"
+        "04",
+        "03N",
+        "03P"
       ],
       "phases": [
         1,
@@ -677,7 +712,9 @@
           "description": "Single standalone red apple; legacy assetId/file name retained, not a tree. Reuse as apple token.",
           "consumers": [
             "03",
-            "03A"
+            "03A",
+            "03N",
+            "03P"
           ]
         },
         "apple_counted": {
@@ -729,7 +766,10 @@
         "05",
         "06",
         "07",
-        "08"
+        "08",
+        "03N",
+        "03O",
+        "03P"
       ],
       "phases": [
         1,
@@ -766,7 +806,10 @@
             "03B",
             "03D",
             "03E",
-            "03G"
+            "03G",
+            "03N",
+            "03O",
+            "03P"
           ]
         },
         "chibi_miu_cat": {
@@ -799,7 +842,10 @@
             "03B",
             "03D",
             "03E",
-            "03G"
+            "03G",
+            "03N",
+            "03O",
+            "03P"
           ]
         },
         "chibi_dino": {
@@ -832,7 +878,10 @@
             "03B",
             "03D",
             "03E",
-            "03G"
+            "03G",
+            "03N",
+            "03O",
+            "03P"
           ]
         },
         "chibi_bo_superman_celebrate": {
@@ -859,7 +908,10 @@
             "03B",
             "03D",
             "03E",
-            "03G"
+            "03G",
+            "03N",
+            "03O",
+            "03P"
           ],
           "phases": [
             1,
@@ -893,7 +945,10 @@
             "03B",
             "03D",
             "03E",
-            "03G"
+            "03G",
+            "03N",
+            "03O",
+            "03P"
           ],
           "phases": [
             1,
@@ -927,7 +982,10 @@
             "03B",
             "03D",
             "03E",
-            "03G"
+            "03G",
+            "03N",
+            "03O",
+            "03P"
           ],
           "phases": [
             1,
@@ -1103,7 +1161,10 @@
             "03D",
             "03E",
             "03G",
-            "08"
+            "08",
+            "03N",
+            "03O",
+            "03P"
           ],
           "phases": [
             1,
@@ -1141,7 +1202,10 @@
             "03D",
             "03E",
             "03G",
-            "08"
+            "08",
+            "03N",
+            "03O",
+            "03P"
           ],
           "phases": [
             1,
@@ -1179,7 +1243,10 @@
             "03D",
             "03E",
             "03G",
-            "08"
+            "08",
+            "03N",
+            "03O",
+            "03P"
           ],
           "phases": [
             1,
@@ -1929,7 +1996,10 @@
         "03D",
         "03E",
         "03G",
-        "18"
+        "18",
+        "03N",
+        "03O",
+        "03P"
       ],
       "phases": [
         1,
@@ -1978,7 +2048,10 @@
           "assetId": "hud_avatar_frame",
           "path": "assets/shared/props/ui/hud-avatar-frame.png",
           "dimensions": "168x168",
-          "alpha": true
+          "alpha": true,
+          "consumers": [
+            "03P"
+          ]
         },
         "hud_star_plate": {
           "assetId": "hud_star_plate",
@@ -2024,7 +2097,10 @@
             "03D",
             "03E",
             "03G",
-            "05A"
+            "05A",
+            "03N",
+            "03O",
+            "03P"
           ]
         },
         "chibi_soft_glow": {
@@ -2049,7 +2125,10 @@
             "03",
             "04",
             "07",
-            "05A"
+            "05A",
+            "03N",
+            "03O",
+            "03P"
           ]
         },
         "icon_acorn": {
@@ -2179,7 +2258,8 @@
       "description": "Canonical flat wooden shapes, recessed sockets and independently moving gate leaf",
       "consumers": [
         "03F",
-        "04B"
+        "04B",
+        "03O"
       ],
       "phases": [
         1,
@@ -2232,7 +2312,8 @@
           "promptSidecar": "assets/shared/props/puzzle/shape-square-v1.prompt.md",
           "consumers": [
             "03F",
-            "04B"
+            "04B",
+            "03O"
           ],
           "version": "1.0.0",
           "anchor": {
@@ -2258,7 +2339,8 @@
           "generator": "built-in image_gen",
           "promptSidecar": "assets/shared/props/puzzle/shape-triangle-v1.prompt.md",
           "consumers": [
-            "03F"
+            "03F",
+            "03O"
           ],
           "version": "1.0.0",
           "anchor": {
@@ -2284,7 +2366,8 @@
           "generator": "built-in image_gen",
           "promptSidecar": "assets/shared/props/puzzle/shape-rectangle-v1.prompt.md",
           "consumers": [
-            "03F"
+            "03F",
+            "03O"
           ],
           "version": "1.0.0",
           "anchor": {
@@ -2436,7 +2519,10 @@
         "03E",
         "03G",
         "03D",
-        "05"
+        "05",
+        "03N",
+        "03O",
+        "03P"
       ],
       "phases": [
         1,
@@ -2577,7 +2663,10 @@
             "03B",
             "03D",
             "03E",
-            "03G"
+            "03G",
+            "03N",
+            "03O",
+            "03P"
           ],
           "phases": [
             1,
@@ -2607,7 +2696,9 @@
             }
           },
           "consumers": [
-            "03C"
+            "03C",
+            "03N",
+            "03P"
           ],
           "phases": [
             1,
@@ -2638,7 +2729,9 @@
           },
           "consumers": [
             "03C",
-            "03A"
+            "03A",
+            "03N",
+            "03P"
           ],
           "phases": [
             1,
@@ -2670,7 +2763,9 @@
           "consumers": [
             "03A",
             "05",
-            "03E"
+            "03E",
+            "03N",
+            "03P"
           ],
           "phases": [
             1,
@@ -2773,7 +2868,9 @@
             }
           },
           "consumers": [
-            "03E"
+            "03E",
+            "03N",
+            "03P"
           ],
           "phases": [
             1,
@@ -2803,7 +2900,10 @@
             }
           },
           "consumers": [
-            "03E"
+            "03E",
+            "03N",
+            "03O",
+            "03P"
           ],
           "phases": [
             1,
@@ -2899,7 +2999,9 @@
             }
           },
           "consumers": [
-            "03G"
+            "03G",
+            "03N",
+            "03P"
           ],
           "phases": [
             1,
@@ -4082,7 +4184,10 @@
         "03B",
         "03D",
         "03E",
-        "03G"
+        "03G",
+        "03N",
+        "03O",
+        "03P"
       ],
       "phases": [
         1,
@@ -4118,7 +4223,10 @@
             "03",
             "02",
             "03E",
-            "03F"
+            "03F",
+            "03N",
+            "03O",
+            "03P"
           ],
           "phases": [
             1,
@@ -4148,7 +4256,8 @@
             }
           },
           "consumers": [
-            "18"
+            "18",
+            "03P"
           ],
           "phases": [
             1,
@@ -4178,7 +4287,8 @@
             }
           },
           "consumers": [
-            "18"
+            "18",
+            "03P"
           ],
           "phases": [
             1,
@@ -4328,7 +4438,10 @@
         "03B",
         "03D",
         "03E",
-        "03G"
+        "03G",
+        "03N",
+        "03O",
+        "03P"
       ],
       "phases": [
         1,
@@ -4355,7 +4468,8 @@
             }
           },
           "consumers": [
-            "20C"
+            "20C",
+            "03P"
           ],
           "phases": [
             1,
@@ -4394,7 +4508,10 @@
             "03B",
             "03D",
             "03E",
-            "03G"
+            "03G",
+            "03N",
+            "03O",
+            "03P"
           ],
           "phases": [
             1,
@@ -4419,7 +4536,10 @@
         "03D",
         "03E",
         "03G",
-        "20D"
+        "20D",
+        "03N",
+        "03O",
+        "03P"
       ],
       "phases": [
         1,
@@ -4455,7 +4575,10 @@
             "03D",
             "03E",
             "03G",
-            "20D"
+            "20D",
+            "03N",
+            "03O",
+            "03P"
           ],
           "phases": [
             1,
@@ -4531,7 +4654,10 @@
         "03B",
         "03D",
         "03E",
-        "03G"
+        "03G",
+        "03N",
+        "03O",
+        "03P"
       ],
       "phases": [
         1,
@@ -4563,7 +4689,10 @@
             "03B",
             "03D",
             "03E",
-            "03G"
+            "03G",
+            "03N",
+            "03O",
+            "03P"
           ],
           "phases": [
             1,
@@ -4598,7 +4727,10 @@
             "03B",
             "03D",
             "03E",
-            "03G"
+            "03G",
+            "03N",
+            "03O",
+            "03P"
           ],
           "phases": [
             1,
@@ -4633,7 +4765,10 @@
             "03B",
             "03D",
             "03E",
-            "03G"
+            "03G",
+            "03N",
+            "03O",
+            "03P"
           ],
           "phases": [
             1,
@@ -4717,7 +4852,10 @@
         "03D",
         "03E",
         "03F",
-        "03G"
+        "03G",
+        "03N",
+        "03O",
+        "03P"
       ],
       "assets": {
         "wardrobe_navigation": {
@@ -4770,7 +4908,10 @@
             "03D",
             "03E",
             "03F",
-            "03G"
+            "03G",
+            "03N",
+            "03O",
+            "03P"
           ],
           "promptSidecar": "assets/shared/props/ui/level-requirements-frame-v1.prompt.md",
           "generationTool": "built-in image_gen",
@@ -4864,6 +5005,105 @@
           "generator": "built-in image_gen",
           "source": "/Users/trunglk/.codex/generated_images/01a0fae1-a1ab-73e0-8268-8698e59a0017/exec-2a5738be-7043-41e1-b964-abc538b2339e.png",
           "promptSidecar": "assets/phase-02/backgrounds/exam-path-v1.prompt.md"
+        }
+      }
+    },
+    "geometry_diagram": {
+      "familyId": "geometry_diagram",
+      "description": "Canonical straight segment/joint plus pentagon prompt token for audited composite-shape diagrams",
+      "consumers": [
+        "03O"
+      ],
+      "assets": {
+        "shape_pentagon": {
+          "assetId": "shape_pentagon",
+          "path": "assets/shared/props/geometry/shape-pentagon-v1.png",
+          "revision": 1,
+          "status": "art-approved",
+          "approvalAuthority": "Agent silhouette/alpha/content-frame inspection 02/10/2026; Founder visual QA pending",
+          "dimensions": "1313x1198",
+          "alpha": true,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 92,
+              "y": 65,
+              "width": 1126,
+              "height": 1062
+            }
+          },
+          "consumers": [
+            "03O"
+          ],
+          "prompt": "props/geometry/shape-pentagon-v1.prompt.md",
+          "provenance": {
+            "generator": "built-in image_gen",
+            "source": "Independent transparent sprite; not a mockup crop",
+            "review": "Raw alpha preserved. Content frame surrounds alpha>32 silhouette with 3px safety to omit isolated low-alpha noise outside sprite."
+          }
+        },
+        "math_rope_segment": {
+          "assetId": "math_rope_segment",
+          "path": "assets/shared/props/geometry/geometry-stick-v1.png",
+          "revision": 1,
+          "status": "art-approved",
+          "approvalAuthority": "Agent silhouette/alpha/content-frame inspection 02/10/2026; Founder visual QA pending",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 120,
+              "y": 311,
+              "width": 1932,
+              "height": 102
+            }
+          },
+          "consumers": [
+            "03O"
+          ],
+          "prompt": "props/geometry/geometry-stick-v1.prompt.md",
+          "provenance": {
+            "generator": "built-in image_gen",
+            "source": "Independent transparent sprite; not a mockup crop",
+            "review": "Raw alpha preserved. Content frame surrounds alpha>32 silhouette with 3px safety to omit isolated low-alpha noise outside sprite."
+          }
+        },
+        "math_rope_joint": {
+          "assetId": "math_rope_joint",
+          "path": "assets/shared/props/geometry/geometry-joint-v1.png",
+          "revision": 1,
+          "status": "art-approved",
+          "approvalAuthority": "Agent silhouette/alpha/content-frame inspection 02/10/2026; Founder visual QA pending",
+          "dimensions": "1295x1214",
+          "alpha": true,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 349,
+              "y": 308,
+              "width": 595,
+              "height": 592
+            }
+          },
+          "consumers": [
+            "03O"
+          ],
+          "prompt": "props/geometry/geometry-joint-v1.prompt.md",
+          "provenance": {
+            "generator": "built-in image_gen",
+            "source": "Independent transparent sprite; not a mockup crop",
+            "review": "Raw alpha preserved. Content frame surrounds alpha>32 silhouette with 3px safety to omit isolated low-alpha noise outside sprite."
+          }
         }
       }
     }

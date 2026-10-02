@@ -1,0 +1,3 @@
+# shape_pentagon — MG-03 / 03O
+One regular convex pentagon learning token, vertex at top, flat front orthographic view, warm pastel mint matte fill, thick softly rounded chocolate #5C3D2E outline, clean 2D Chibi Storybook family matching canonical circle/square/triangle/rectangle puzzle tokens. Exactly five straight equal sides and five clear corners, no perspective, no face/eyes/pattern/text/lock/shadow. Transparent alpha and safe margin. Runtime icon only; geometry diagrams use certified coordinates.
+Negative: English, letters, numbers, watermark, UI, 3D, glossy plastic, photorealism, black outline, gradients, background, hexagon, star, house roof, multiple tokens.

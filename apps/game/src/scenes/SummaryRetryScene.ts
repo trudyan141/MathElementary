@@ -74,8 +74,9 @@ export class SummaryRetryScene extends Phaser.Scene {
     // Khối hiển thị đáp án con đã chọn vs đáp án đúng (to rõ, trong suốt trên nền giấy da, không dùng khung xanh)
     this.add.text(cx-200,725,'Con đã chọn',{fontFamily:"'Baloo 2', Nunito, sans-serif",fontSize:'26px',fontStyle:'bold',color:'#715845'}).setOrigin(.5);
     this.add.text(cx+200,725,'Đáp án đúng',{fontFamily:"'Baloo 2', Nunito, sans-serif",fontSize:'26px',fontStyle:'bold',color:'#2E7D32'}).setOrigin(.5);
-    this.drawAnswer(cx-200,805,prior?.answer);
-    this.drawAnswer(cx+200,805,expected);
+    const displayedAnswer=(answer:string|number|undefined)=>level.mechanicType==='select_extreme'?(level.gameplayData.options as {optionId:string;value:number}[]).find(x=>x.optionId===answer)?.value:answer;
+    this.drawAnswer(cx-200,805,displayedAnswer(prior?.answer));
+    this.drawAnswer(cx+200,805,displayedAnswer(expected));
 
     if(ids.length>1){
       gameButton(this,cx-430,765,'Trước',()=>{this.answerPage=(this.answerPage+ids.length-1)%ids.length;this.resize();},this.reduced,150);

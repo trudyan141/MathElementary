@@ -1,5 +1,11 @@
 "use client";
 
+import {CategoryFields} from '@/src/components/admin/category-fields';
+import {defaultCategories,validateCategories,categoryPrompt,categoryPayload} from '@/src/lib/category-builder';
+import {CompositeFields} from '@/src/components/admin/composite-fields';
+import {defaultComposite,validateComposite,compositePrompt,compositePayload} from '@/src/lib/composite-builder';
+import {ExtremeFields} from '@/src/components/admin/extreme-fields';
+import {isExtremeTemplate,extremeForTemplate,defaultExtreme,extremePayload,extremeBuilderPrompt} from '@/src/lib/extreme-builder';
 import { Button } from "@/src/components/ui/button";
 import { useRef, useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -110,6 +116,9 @@ export default function NewGamePage() {
   const didPrefill = useRef(false);
 
   const [templateId, setTemplateId] = useState("count");
+  const [extreme, setExtreme] = useState(defaultExtreme);
+  const [composite,setComposite]=useState(defaultComposite);
+  const [categories,setCategories]=useState(defaultCategories);
   const [search, setSearch] = useState("");
   const [values, setValues] = useState<BuilderValues>({
     ...DEFAULT_BUILDER_VALUES,
@@ -246,7 +255,7 @@ export default function NewGamePage() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             mechanicType: template.mechanic,
-            gameplayData: builderPayload(templateId, values),
+            gameplayData: templateId==='categories'?categoryPayload(categories):templateId==='composite'?compositePayload(composite):isExtremeTemplate(templateId) ? extremePayload(extreme) : builderPayload(templateId, values),
           }),
         },
       });
@@ -275,8 +284,8 @@ export default function NewGamePage() {
             gradeLevel: grade,
             curriculumNodeId: nodeId || undefined,
             questionPromptVi:
-              prompt.trim() || `Bé hãy cùng Nene chơi ${name.trim()} nhé!`,
-            gameplayData: builderPayload(templateId, values),
+              prompt.trim() || (templateId==='categories'?categoryPrompt(categories):templateId==='composite'?compositePrompt(composite):isExtremeTemplate(templateId) ? extremeBuilderPrompt(extreme) : `Bé hãy cùng Nene chơi ${name.trim()} nhé!`),
+            gameplayData: templateId==='categories'?categoryPayload(categories):templateId==='composite'?compositePayload(composite):isExtremeTemplate(templateId) ? extremePayload(extreme) : builderPayload(templateId, values),
             publishImmediately: false,
             orderIndex:
               typeof orderIndex === "number" && orderIndex > 0
@@ -371,6 +380,7 @@ export default function NewGamePage() {
                       setTemplateId(t.id);
                       setLevel(t.level);
                       setValues({ ...DEFAULT_BUILDER_VALUES });
+                      setExtreme(extremeForTemplate(t.id));setComposite(defaultComposite());setCategories(defaultCategories());
                       change();
                       setSearch("");
                       if (picker.current) picker.current.open = false;
@@ -430,6 +440,9 @@ export default function NewGamePage() {
 
           {/* Dynamic Builder Fields */}
           <div className="grid gap-4 sm:grid-cols-2 pt-1">
+            {templateId==='categories'&&<CategoryFields value={categories} onChange={next=>{setCategories(next);change();}}/>}
+            {templateId==='composite'&&<CompositeFields value={composite} onChange={next=>{setComposite(next);change();}}/>}
+            {isExtremeTemplate(templateId) && <ExtremeFields value={extreme} onChange={next=>{setExtreme(next);change();}}/>}
             {templateId === "count" && (
               <>
                 {numberField("count", "Số đồ vật cần đếm (0–10)", 1)}

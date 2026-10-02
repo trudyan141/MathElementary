@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { compileContent, CONTENT_RUNTIME_REVISION, scoreContent } from '../../../../packages/shared-types/src/content-runtime';
 export { compileContent, CONTENT_RUNTIME_REVISION, scoreContent };
+export {questionAccepts} from '../../../../packages/shared-types/src/content-runtime';
 function stable(value:any):string{if(Array.isArray(value))return '['+value.map(stable).join(',')+']';if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+stable(value[k])).join(',')+'}';return JSON.stringify(value);}
 export function contentHash(row:Record<string,unknown>){return createHash('sha256').update(stable(row)).digest('hex');}
 export async function loadVersion(c:Pick<PoolClient,'query'>,versionId:string){const r=await c.query(`SELECT v.*,b.mechanic_type,b.region_id,b.source_type,b.lifecycle_status FROM game_blueprint_versions v JOIN game_blueprints b ON b.blueprint_id=v.blueprint_id WHERE v.version_id=$1`,[versionId]);if(!r.rowCount)throw Error('Version unavailable');return r.rows[0];}

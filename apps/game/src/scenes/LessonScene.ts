@@ -44,7 +44,8 @@ export class LessonScene extends Phaser.Scene {
     this.retryQuestionIds=data.retryQuestionIds;
     if(this.practice)try{savePractice(this.practice,data.retryQuestionIds);}catch{this.error='Chưa lưu được bài luyện.';return;}
     if(data.practice&&!isPractice(data.practice,data.levelId||this.defaultLevel)){this.error='Bài luyện chưa đọc được.';return;}
-    const mapped=blueprintForLevel(data.levelId||this.defaultLevel,this.practice);
+    let mapped:ReturnType<typeof blueprintForLevel>;
+    try{mapped=blueprintForLevel(data.levelId||this.defaultLevel,this.practice);}catch{this.error='Hành trình chưa sẵn sàng.';return;}
     if(!mapped||mapped.screenId!==this.screenId||!HERO_IDS.includes(this.heroId as typeof HERO_IDS[number])){this.error='Con quay lại chọn hành trình nhé.';return;}
     if(!isLevelUnlocked(mapped.blueprint.levelId,1080)){this.error='Con hoàn thành trạm trước nhé.';return;}
     if(data.remediationQuestId&&this.practice){this.error='Bài luyện không dùng thư nhiệm vụ.';return;}
@@ -82,7 +83,7 @@ export class LessonScene extends Phaser.Scene {
   protected answer(value:LessonAnswer){
     if(this.settled||this.busy)return;const question=this.session.current,answer=this.session.answer(value);if(!answer.accepted)return;this.busy=true;this.visualCue?.destroy();
     const profile=gameApi.getProfile();gameApi.pushAttempt({practice:this.practice,eventId:this.runId+':'+question.id,runId:this.runId,answer:value,childId:profile.childId,levelId:this.level.levelId,
-      questionId:question.id,skillId:this.level.targetSkillId,cognitiveLevel:this.level.cognitiveLevel,attemptNumber:1,isCorrect:answer.correct,timeSpentMs:Math.round(this.elapsed-this.lastTime),hintsUsed:this.hints,
+      contentVersionId:this.level.contentVersionId,questionId:question.id,skillId:this.level.targetSkillId,cognitiveLevel:this.level.cognitiveLevel,attemptNumber:1,isCorrect:answer.correct,timeSpentMs:Math.round(this.elapsed-this.lastTime),hintsUsed:this.hints,
       interactionType:this.level.mechanicType as 'compare_balance',timestamp:Date.now()});this.lastTime=this.elapsed;this.hint?.remove();this.options.forEach(option=>option.disableInteractive());
     this.setNenePose(answer.correct?'nene_wave':'nene_think');
     answer.correct?soundService.playCorrectChime():soundService.playSoftRetry();soundService.speakPrompt(answer.correct?'Đúng rồi!':'Không sao, mình cùng luyện thêm nhé.');
@@ -114,7 +115,7 @@ export class LessonScene extends Phaser.Scene {
         stars=0;
         acorns=60;
         gameApi.recordLevelCompletion(this.level.levelId,0,60,this.remediationQuestId);
-      }else{
+      }else if(!['select_extreme','count_composite','count_by_category'].includes(this.level.mechanicType)){
         stars=0;
         acorns=5;
         gameApi.recordRetryReward(5);

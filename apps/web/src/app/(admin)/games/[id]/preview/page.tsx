@@ -53,6 +53,7 @@ export default function GamePreview() {
   }>("/api/admin/curriculum");
   const [nodeId, setNodeId] = useState("");
   const frame = useRef<HTMLIFrameElement>(null);
+  const [practiceSeed,setPracticeSeed]=useState<number|undefined>();
   const [selected, setSelected] = useState(""),
     [hero, setHero] = useState("chibi_bo_superman"),
     [session, setSession] = useState<any>(),
@@ -99,6 +100,7 @@ export default function GamePreview() {
             runtimeRevision: session.runtimeRevision,
             blueprint: session.blueprint,
             heroId: hero,
+            practiceSeed,
           },
           session.gameOrigin,
         );
@@ -111,9 +113,10 @@ export default function GamePreview() {
         b.type === "PREVIEW_COMPLETE" &&
         b.contentHash === session.contentHash
       ) {
+        if(b.practiceSeed!==practiceSeed)return;
         setAnswers(b.answers);
         setStatus(
-          "Đã hoàn thành lượt thử. Kiểm tra kết quả rồi xác nhận phiên bản.",
+          practiceSeed===undefined?"Đã hoàn thành lượt thử. Kiểm tra kết quả rồi xác nhận phiên bản.":"Đã thử biến thể chơi mới. Khởi động lại bài gốc để xác nhận phiên bản.",
         );
       } else if (b.type === "PREVIEW_ERROR" || b.type === "PREVIEW_CLOSED") {
         clearTimeout(timeout);
@@ -136,12 +139,13 @@ export default function GamePreview() {
         session.gameOrigin,
       );
     };
-  }, [session, hero]);
+  }, [session, hero, practiceSeed]);
   async function start() {
     if (!version) return;
     setError("");
     setErrorCode("");
     setSession(undefined);
+    setPracticeSeed(undefined);
     setAnswers(undefined);
     setAccepted(false);
     setStatus("Đang kết nối Canvas…");
@@ -165,6 +169,7 @@ export default function GamePreview() {
     }
   }
   async function accept() {
+    if(practiceSeed!==undefined||!session||!answers)return;
     try {
       await write.mutateAsync({
         url: `/api/admin/games/${id}/preview`,
@@ -300,9 +305,13 @@ export default function GamePreview() {
                 )}
                 Chơi thử / Khởi động lại
               </Button>
+              {['select_extreme','count_composite','count_by_category'].includes(session?.blueprint?.mechanicType||'') && <Button variant="outline" disabled={!answers||write.isPending} onClick={()=>{
+                let next=crypto.getRandomValues(new Uint32Array(1))[0];if(next===practiceSeed)next=(next+1)>>>0;
+                setAnswers(undefined);setAccepted(false);setError('');setStatus('Đang mở biến thể chơi mới…');setPracticeSeed(next);
+              }}>Chơi mới — thử biến thể</Button>}
               <Button
                 variant="outline"
-                disabled={!answers || write.isPending || accepted}
+                disabled={!answers || practiceSeed!==undefined || write.isPending || accepted}
                 onClick={accept}
               >
                 Xác nhận phiên bản

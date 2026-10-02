@@ -1,5 +1,8 @@
+import {validateCategories,randomCategories,categoryQuestions,categoryPrompt} from './count-category';
+import {validateComposite,randomComposite,compositeQuestions,compositePrompt} from './composite-shapes';
 import type {PrebuiltLevelBlueprint} from './index';
 import seedLevels from '../../../docs/seed-levels-phase1.json';
+import {validateExtremeData,randomExtreme,extremeAnswers,extremePrompt} from './select-extreme';
 export interface PracticeDescriptor {version:1;seed:number;levelId:string}
 export function isPractice(value:unknown,levelId:string):value is PracticeDescriptor {
  const p=value as PracticeDescriptor|undefined;
@@ -37,7 +40,19 @@ export function practiceBlueprint(levelId:string,p:PracticeDescriptor,baseBluepr
   const count=int(1,10),a=int(1,9),b=int(1,10-a),left=int(0,10),right=int(0,10);v.steps=[{step:1,task:'count_mushrooms',answer:count},{step:2,task:'addition_puzzle',formula:`${a} + ${b} = ${a+b}`,answer:a+b},{step:3,task:'compare_final',statement:`${left} ${sign(left,right)} ${right}`,answer:sign(left,right)}];
  }
  // 2. Universal Mechanic Randomizer for Admin-created and Dynamic levels
- else if(level.mechanicType==='tap_count'){
+ else if(level.mechanicType==='count_by_category'){
+  const next=randomCategories(validateCategories(d),int);level.gameplayData=next as unknown as Record<string,unknown>;
+  level.deterministicValidation={answers:Object.fromEntries(categoryQuestions(levelId,next).map(q=>[q.id,q.expected])),isValid:true};level.questionPromptVi=categoryPrompt(next);
+ }else if(level.mechanicType==='count_composite'){
+  const next=randomComposite(validateComposite(d),int);level.gameplayData=next as unknown as Record<string,unknown>;
+  level.deterministicValidation={answers:Object.fromEntries(compositeQuestions(levelId,next).map(q=>[q.id,q.expected])),isValid:true};
+  level.questionPromptVi=compositePrompt(next);
+ }else if(level.mechanicType==='select_extreme'){
+  const next=randomExtreme(validateExtremeData(d),int);
+  level.gameplayData=next as unknown as Record<string,unknown>;
+  const answers=extremeAnswers(next);level.deterministicValidation={expectedAnswer:answers[0],acceptedAnswers:answers,isValid:true};
+  level.questionPromptVi=extremePrompt(next);
+ }else if(level.mechanicType==='tap_count'){
   const min=typeof d.minCount==='number'?d.minCount:(Number(d.targetCount)>5?6:1);
   const max=typeof d.maxCount==='number'?d.maxCount:(Number(d.targetCount)>5?10:5);
   const n=int(Math.max(1,min),Math.min(10,Math.max(min,max)));
@@ -87,6 +102,8 @@ export function practiceBlueprint(levelId:string,p:PracticeDescriptor,baseBluepr
 }
 export function practiceExpected(p:PracticeDescriptor,questionId:string,baseBlueprint?:PrebuiltLevelBlueprint):string|number|undefined {
  const l=practiceBlueprint(p.levelId,p,baseBlueprint),v=l.deterministicValidation;
+ if(l.mechanicType==='count_by_category')return categoryQuestions(p.levelId,validateCategories(l.gameplayData)).find(q=>q.id===questionId)?.expected;
+ if(l.mechanicType==='count_composite')return compositeQuestions(p.levelId,validateComposite(l.gameplayData)).find(q=>q.id===questionId)?.expected;
  if(l.mechanicType==='tap_count')return questionId===p.levelId+':count'?Number(v.expectedAnswer):undefined;
  if(l.mechanicType==='puzzle_gate')return (v.slotsMapping as Record<string,string>)[questionId]?.replace('shape_','');
  if(l.mechanicType==='boss_review')return (v.steps as {step:number;answer:string|number}[]).find(s=>questionId===p.levelId+':step:'+s.step)?.answer;

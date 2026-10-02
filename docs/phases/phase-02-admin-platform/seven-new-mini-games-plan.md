@@ -1,8 +1,8 @@
 # Plan bổ sung 7 mini-game từ dạng bài trong đề toán
 
-**Ngày:** 02/10/2026. **Trạng thái:** BẢN ĐỀ XUẤT — CHỜ FOUNDER REVIEW, chưa triển khai.
+**Ngày:** 02/10/2026. **Trạng thái:** FOUNDER ĐÃ DUYỆT TRIỂN KHAI — MG-01–04 đã code, chờ manual QA; MG-05–07 chưa triển khai.
 
-**Cập nhật góp ý Founder 02/10/2026:** MG-03 mở rộng thành đếm hình ghép (tam giác, vuông, chữ nhật, ngũ giác), không bó hẹp tam giác. Mỗi mini-game phải được bổ sung đồng thời vào lựa chọn Tạo game của Web Admin, có form thông số theo mẫu và chơi thử bằng runtime thật như các mini-game hiện có. Chỉ cập nhật các mục liên quan trong bản plan này; chưa triển khai.
+**Cập nhật góp ý Founder 02/10/2026:** MG-03 mở rộng thành đếm hình ghép (tam giác, vuông, chữ nhật, ngũ giác), không bó hẹp tam giác. Mỗi mini-game phải được bổ sung đồng thời vào lựa chọn Tạo game của Web Admin, có form thông số theo mẫu và chơi thử bằng runtime thật như các mini-game hiện có. Phạm vi góp ý đã được giữ nguyên trong plan được duyệt. Xem trạng thái triển khai ở mục 10.
 
 **Phạm vi:** mở rộng thư viện mini-game dùng cho Admin tạo thủ công, nhập đề/OCR, chơi thử và đề thi của bé trong Phase 2; Phase 3 tái dùng sau này. Giữ Phase 1 đã nghiệm thu và trạng thái Phase 3 đang tạm dừng. Không tự thêm 7 trạm vào 10 seed, không tự đổi phân bổ 64 level.
 
@@ -22,7 +22,7 @@
 | MG-06 | Nối nhóm với số | Hình 4 | Chạm nhóm → chạm số; hỗ trợ kéo nối | 2–4 nhóm đồ vật, cột số xáo trộn |
 | MG-07 | Nối tổng bằng hình | Hình 5 | Chạm phép cộng → chạm kết quả; hỗ trợ kéo nối | Hai nhóm token mỗi hàng và dấu cộng |
 
-Ảnh đề chỉ mô tả yêu cầu toán; không dùng pixel, crop, trace hoặc tách ảnh thành asset. Dùng art hiện có hoặc generate độc lập theo Chibi Storybook. Tên MG là mã trong plan, chưa cấp screen ID runtime: `03H–03L` đã dành cho đề xuất Phase 3; kiểm tra cả proposal `03M` trước khi cấp ID chính thức.
+Ảnh đề chỉ mô tả yêu cầu toán; không dùng pixel, crop, trace hoặc tách ảnh thành asset. Dùng art hiện có hoặc generate độc lập theo Chibi Storybook. Tên MG là mã trong plan. Đã cấp `03N` cho engine cực trị dùng chung MG-01/02 sau khi kiểm tra: `03H–03L` dành cho đề xuất Phase 3, `03M` là proposal cinematic. Các họ còn lại chưa cấp ID runtime.
 
 ### Những thiếu hụt đã đối chiếu source
 
@@ -85,12 +85,12 @@ Mức Chiếc lá/Cành cây/Ngôi sao do nội dung và Admin duyệt quyết �
 
 **Hình 2:** có 3 bánh và 2 thìa; cần hai câu trả lời, không chỉ một tổng là 5.
 
-**Cảnh:** bàn quà rừng có hai loại vật, không che nhau; dưới bàn là hai ô gỗ trống kèm icon loại vật. Ví dụ game mẫu: 3 táo + 2 cà rốt.
+**Cảnh (Founder sửa sau manual review 02/10/2026):** một rổ ở giữa chứa toàn bộ các loại vật, không che nhau. Ví dụ game mẫu: 3 táo + 2 cà rốt. Bên dưới chỉ có ba thẻ số. Không còn bảng gỗ, ô điền bên cạnh hoặc icon nhỏ trên rổ.
 
-- Bé chạm ô táo rồi chọn 3, chạm ô cà rốt rồi chọn 2. Không bàn phím/nhập chữ; thẻ số sprite to và dễ chạm.
-- Có thể chạm từng vật để đánh dấu hỗ trợ tự đếm; đánh dấu độc lập theo objectId, không tự điền kết quả vào ô. Không hiển thị bộ đếm chạy tiết lộ đáp án.
+- Mỗi lượt hỏi một loại: “Trong rổ có mấy quả táo?” → bé chọn số trực tiếp → hỏi tiếp cà rốt. Toàn bộ vật luôn hiện cùng lúc và giữ vị trí qua các câu; không đổi trang, không cần chạm ô trước.
+- Vật tĩnh để bé quan sát và tự đếm, không là nút, không marker hoặc tổng chạy. Chỉ ba thẻ số tương tác. objectId vẫn ổn định trong dữ liệu.
 - Mỗi nhóm là một câu con có ID ổn định. Cả hai được trả lời mới kết thúc item; giữ nguyên câu đã đúng khi “Làm lại câu sai”. Không bỏ mất nhóm thứ hai sau lần chọn đầu.
-- Đúng: ô số snap/pop, nhóm tương ứng bật nhẹ rồi đứng yên; sai: ô vừa chọn wobble/bloop. Hoàn thành tất cả → chime tổng và avatar celebrate.
+- Đúng: thẻ số pop và nhóm tương ứng bật nhẹ rồi đứng yên; sai: thẻ số vừa chọn wobble/bloop. Hoàn thành tất cả → chime tổng và avatar celebrate.
 - Sinh đề đổi count từng nhóm, loại vật trong whitelist, bố trí và distractor; giữ số nhóm và khoảng đếm. Không sinh vật không có texture.
 - Nếu cần giữ nguyên ngữ nghĩa bánh/thìa: generate hai sprite độc lập `cake_slice`, `spoon`; không lấy art từ ảnh đề. Hai sprite này chưa cần cho bản trái cây đầu tiên.
 
@@ -304,13 +304,13 @@ Mỗi mẫu nghiệm thu khi tạo/sửa/preview/publish được từ Admin, v�
 
 ## 8. Nội dung đề xuất Founder duyệt
 
-- [ ] Duyệt đúng 7 mẫu ở mục 1, hai cực trị có cả rổ và dãy số, dùng 6 họ engine.
-- [ ] MG-03 theo góp ý Founder phải hỗ trợ tam giác/vuông/chữ nhật/ngũ giác trong cùng engine/form; không nghiệm thu phiên bản chỉ có tam giác.
-- [ ] Mỗi game có ngay lựa chọn Tạo game, form thông số riêng và Chơi thử thật trong Web Admin trước khi ghi hoàn tất.
-- [ ] Duyệt tap chọn là chính; game nối có tap-tap + kéo nối tùy ý.
-- [ ] Duyệt reuse trái cây cho bài mẫu; khi nhập đề thật phải giữ đối tượng/mục tiêu hoặc Admin xác nhận bài chuyển thể.
-- [ ] Duyệt generate tối thiểu 7 sprite gap (đã thêm icon ngũ giác); 6 sprite bánh/thìa/con vật/lục giác chỉ khi consumer cần.
-- [ ] Duyệt lộ trình từng màn ở mục 6; không sửa 10 seed hoặc tự mở Phase 3.
+- [x] Duyệt đúng 7 mẫu ở mục 1, hai cực trị có cả rổ và dãy số, dùng 6 họ engine.
+- [x] MG-03 theo góp ý Founder phải hỗ trợ tam giác/vuông/chữ nhật/ngũ giác trong cùng engine/form; không nghiệm thu phiên bản chỉ có tam giác.
+- [x] Mỗi game có ngay lựa chọn Tạo game, form thông số riêng và Chơi thử thật trong Web Admin trước khi ghi hoàn tất.
+- [x] Duyệt tap chọn là chính; game nối có tap-tap + kéo nối tùy ý.
+- [x] Duyệt reuse trái cây cho bài mẫu; khi nhập đề thật phải giữ đối tượng/mục tiêu hoặc Admin xác nhận bài chuyển thể.
+- [x] Duyệt generate tối thiểu 7 sprite gap (đã thêm icon ngũ giác); 6 sprite bánh/thìa/con vật/lục giác chỉ khi consumer cần.
+- [x] Duyệt lộ trình từng màn ở mục 6; không sửa 10 seed hoặc tự mở Phase 3.
 
 Nếu Founder góp ý một mục, chỉ chỉnh đúng mục đó; bảo toàn bảng, đặc tả và quyết định của các phần khác. Approval của plan chưa phải bằng chứng manual acceptance hoặc production release.
 
@@ -321,4 +321,158 @@ Nếu Founder góp ý một mục, chỉ chỉnh đúng mục đó; bảo toàn 
 - [Phase 2 handoff](README.md), [resource package](02-assets.md), [exam package](04-exam-client.md); Master Plan §3.5 và flow/inventory gameplay hiện hành.
 - Source: `packages/shared-types/src/{index,content-runtime,practice}.ts`; `apps/web/src/lib/{game-builder,document-worker,learning-validation}.ts`; `apps/game/src/models/{regionPath,lessonSession}.ts`, `services/{audio,pinnedRuntime}.ts`, `ui/feedbackSequence.ts`, scenes hiện có và shared/Phase1 asset manifests.
 
-**Lượt này:** chỉ thêm plan và link điều hướng. Chưa code/generate/chạy browser/deploy/Git mutations; không đọc file ENV hoặc yêu cầu key.
+**Lịch sử lượt lập plan:** chỉ thêm plan và link điều hướng; chưa code/generate trong lượt đó. Lượt triển khai theo approval được ghi riêng dưới đây.
+
+
+## 10. Triển khai sau approval — MG-01 / 03N, 02/10/2026
+
+**Gate hiện tại: `implemented-awaiting-Founder-QA`.** Approval “ok duyệt bắt đầu làm theo plan” cho phép triển khai; chưa thay thế việc xem và nghiệm thu từng màn ở mục 6. Mẫu kế tiếp là MG-02 sau khi MG-01 được nghiệm thu. Không tự mở Phase 3.
+
+- **Game:** `SelectExtremeScene` (key `Gameplay03NScene`), chạm số lớn nhất hoặc rổ nhiều nhất; reuse toàn bộ rổ/fruit/glyph/background/actors/FX canonical. Có squash 120ms, sparkle/chime, wobble/bloop dịu, actor pose đúng chosenAvatarId, hints/preference, close/pause, reduced motion và keyboard. Không cần generate sprite mới cho MG-01.
+- **Admin:** lựa chọn “Số lớn nhất / Rổ nhiều nhất” tại Tạo game, form thêm/xóa 3–6 thẻ hoặc 3–4 rổ, loại vật, từng giá trị, miền chơi mới và tie policy. Sửa game giữ payload/ID, compiler tự tính đáp án. Lưu nháp rồi chơi thử cùng scene thật; từ preview có khởi động lại bài gốc và thử biến thể. Acceptance biến thể không thay acceptance của bài gốc.
+- **Scoring/replay:** compiler và server nhận optionId; hỗ trợ chọn một đáp án đồng hạng. Practice dùng seed từ persisted runId cho client/server, giữ miền số/asset/metadata; retry giữ bài gốc; preview/practice exam không cấp thưởng hoặc sửa profile. Runtime revision `phase2-pinned-v2-extreme`; bản nháp chưa có proof của revision này cần chơi thử lại trước publish theo policy hiện hành.
+- **Campaign:** catalog/payload/attempt mang `contentVersionId`; API sync/chốt màn MG-01 kiểm active published Grade1 version, placement và các trạm published trước đó, tính đúng/sai từ compiler và ledger thưởng một lần. Practice MG-01 không thưởng/unlock lại (10 seed giữ 5 sồi cũ). Stale/hidden/deleted version bị reject thay vì chấm đề mới; offline event cũ giữ nguyên nhưng cần xử lý khi Admin đổi revision. Guest-to-account import còn dùng pipeline seed, chưa mở cho màn Admin động; đây là giới hạn integration cần giải quyết trước release, không claim full guest/offline QA.
+- **OCR:** dãy số lớn nhất đọc đủ 3–6 số mới được ánh xạ. Bài hình chưa đọc đủ quantity giữ pending/manual; có nút chuyển sang form thông số mẫu do Admin chủ động biên soạn. Không tự tạo skill/topic SGK.
+- **Contract và asset consumers:** [03N layout/state sidecar](mockups/03N-select-extreme.prompt.md), [screen inventory](screen-inventory.md); shared manifest bổ sung consumer 03N, giữ status/provenance/file của từng asset.
+- **Kiểm tra:** Game/Web typecheck và production build PASS. `check-extreme.cjs`, `check-extreme-exam.cjs`, `check-practice.cjs`, `check-lesson-loop.cjs`, `check-exam-security.cjs` PASS. Test MG-01 gồm 256 seeds/bộ cấu hình, ties, cold assets/3 heroes, hitbox responsive, pointer/keyboard/reduced motion, Admin create/edit/detail/preview SQL, campaign sync/completion/prerequisites/once-only reward, exam/retry/practice và bridge seed. Auth/ticket interfaces của test Admin là fixture; bridge dùng Phaser lifecycle stub, chưa thay manual QA. Fixture sorting trong lesson-loop đã đổi từ bài nf_008 có ô null sang blueprint sort hợp lệ; giữ toàn bộ assertion.
+- **Regression còn đỏ ngoài MG-01:** `check-phase2-integration.cjs` dừng ở fixture MFA (null.status, dòng 44); `check-admin-style.cjs` còn kỳ vọng màu hex cũ thay vì semantic token CSS. Không ghi toàn bộ Phase 2 PASS; không đổi production auth/theme để vượt fixture.
+- **Manual QA còn thiếu:** kiểm form thật, ba avatar, phone landscape/tablet/desktop, portrait rotate-state, audio/mute/hints, đúng/sai/replay/close/pause và publish/đề thi thật. Rig phụ kiện hiện chỉ có anchors cho `closet_turn`; chưa có anchors được duyệt cho pose think/celebrate/encourage. MG-01 giữ equippedItems/identity như LessonScene hiện hành; phần hiển thị phụ kiện trên các pose này chưa đạt tiêu chí plan, phải xác nhận/gắn rig đúng trong vòng sửa QA, không suy tọa độ từ ảnh pose khác.
+
+**URL và cách xem:** server hiện chạy tại Web `http://localhost:3000/games/new`, Game `http://localhost:5174/preview.html` (preview cần ticket, không mở URL Game trực tiếp). Đăng nhập Admin → chọn lớp/vùng → chọn mẫu MG-01 → để mẫu rổ 2/5/3 hoặc đổi chế độ dãy số → Validate → Lưu nháp và Chơi thử. Khi hoàn thành dùng “Chơi mới — thử biến thể”; dùng “Chơi thử / Khởi động lại” để trở lại bài gốc trước xác nhận. HTTP cả hai entry trả 200; chưa tự mở browser.
+
+**Deployment:** không thêm ENV, dependency hoặc migration cho MG-01. Khi deploy, redeploy cả Web và Game để compiler/runtime revision khớp; giữ cấu hình local/Vercel hiện hành. README, SETUP và template môi trường đã đồng bộ trong lượt này.
+
+
+### Danh sách file của lượt triển khai
+
+Chỉ thay working tree; chưa commit/push/deploy. `.env.example` chỉ được append comment bằng write-only, không đọc nội dung. Dev Web được restart sau build do Next build/dev dùng chung cache `.next`; entry Web và Game đã kiểm lại HTTP200.
+
+**Shared compiler và replay**
+
+- [packages/shared-types/src/content-runtime.ts](</Users/trunglk/Documents/trung-github/MathElementary/packages/shared-types/src/content-runtime.ts>)
+- [packages/shared-types/src/index.ts](</Users/trunglk/Documents/trung-github/MathElementary/packages/shared-types/src/index.ts>)
+- [packages/shared-types/src/practice.ts](</Users/trunglk/Documents/trung-github/MathElementary/packages/shared-types/src/practice.ts>)
+- [packages/shared-types/src/extreme-practice-content.ts](</Users/trunglk/Documents/trung-github/MathElementary/packages/shared-types/src/extreme-practice-content.ts>)
+- [packages/shared-types/src/select-extreme.ts](</Users/trunglk/Documents/trung-github/MathElementary/packages/shared-types/src/select-extreme.ts>)
+
+**Game client và registry**
+
+- [apps/game/public/assets/shared/asset-manifest.json](</Users/trunglk/Documents/trung-github/MathElementary/apps/game/public/assets/shared/asset-manifest.json>)
+- [apps/game/src/main.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/game/src/main.ts>)
+- [apps/game/src/models/lessonSession.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/game/src/models/lessonSession.ts>)
+- [apps/game/src/models/regionPath.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/game/src/models/regionPath.ts>)
+- [apps/game/src/preview-entry.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/game/src/preview-entry.ts>)
+- [apps/game/src/scenes/LessonScene.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/game/src/scenes/LessonScene.ts>)
+- [apps/game/src/scenes/SummaryRetryScene.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/game/src/scenes/SummaryRetryScene.ts>)
+- [apps/game/src/services/examRuntime.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/game/src/services/examRuntime.ts>)
+- [apps/game/src/models/extremeLayout.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/game/src/models/extremeLayout.ts>)
+- [apps/game/src/scenes/SelectExtremeScene.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/game/src/scenes/SelectExtremeScene.ts>)
+
+**Web Admin/API**
+
+- [apps/web/src/app/(admin)/documents/[jobId]/review/page.tsx](</Users/trunglk/Documents/trung-github/MathElementary/apps/web/src/app/(admin)/documents/[jobId]/review/page.tsx>)
+- [apps/web/src/app/(admin)/games/[id]/edit/page.tsx](</Users/trunglk/Documents/trung-github/MathElementary/apps/web/src/app/(admin)/games/[id]/edit/page.tsx>)
+- [apps/web/src/app/(admin)/games/[id]/preview/page.tsx](</Users/trunglk/Documents/trung-github/MathElementary/apps/web/src/app/(admin)/games/[id]/preview/page.tsx>)
+- [apps/web/src/app/(admin)/games/new/page.tsx](</Users/trunglk/Documents/trung-github/MathElementary/apps/web/src/app/(admin)/games/new/page.tsx>)
+- [apps/web/src/app/api/learning/catalog/route.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/web/src/app/api/learning/catalog/route.ts>)
+- [apps/web/src/app/api/learning/complete-level/route.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/web/src/app/api/learning/complete-level/route.ts>)
+- [apps/web/src/app/api/learning/sync-attempts/route.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/web/src/app/api/learning/sync-attempts/route.ts>)
+- [apps/web/src/lib/content.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/web/src/lib/content.ts>)
+- [apps/web/src/lib/document-worker.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/web/src/lib/document-worker.ts>)
+- [apps/web/src/lib/exam-store.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/web/src/lib/exam-store.ts>)
+- [apps/web/src/lib/game-builder.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/web/src/lib/game-builder.ts>)
+- [apps/web/src/lib/learning-validation.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/web/src/lib/learning-validation.ts>)
+- [apps/web/src/components/admin/extreme-fields.tsx](</Users/trunglk/Documents/trung-github/MathElementary/apps/web/src/components/admin/extreme-fields.tsx>)
+- [apps/web/src/lib/extreme-builder.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/web/src/lib/extreme-builder.ts>)
+- [apps/web/src/lib/extreme-campaign.ts](</Users/trunglk/Documents/trung-github/MathElementary/apps/web/src/lib/extreme-campaign.ts>)
+
+**Regression checks**
+
+- [scripts/check-lesson-loop.cjs](</Users/trunglk/Documents/trung-github/MathElementary/scripts/check-lesson-loop.cjs>)
+- [scripts/check-extreme-exam.cjs](</Users/trunglk/Documents/trung-github/MathElementary/scripts/check-extreme-exam.cjs>)
+- [scripts/check-extreme.cjs](</Users/trunglk/Documents/trung-github/MathElementary/scripts/check-extreme.cjs>)
+
+**Tài liệu/template môi trường**
+
+- [README.md](</Users/trunglk/Documents/trung-github/MathElementary/README.md>)
+- [SETUP_AND_DEPLOYMENT.md](</Users/trunglk/Documents/trung-github/MathElementary/SETUP_AND_DEPLOYMENT.md>)
+- [docs/FULL_SCREEN_FLOW.md](</Users/trunglk/Documents/trung-github/MathElementary/docs/FULL_SCREEN_FLOW.md>)
+- [docs/MASTER_PLAN.md](</Users/trunglk/Documents/trung-github/MathElementary/docs/MASTER_PLAN.md>)
+- [docs/phases/phase-02-admin-platform/README.md](</Users/trunglk/Documents/trung-github/MathElementary/docs/phases/phase-02-admin-platform/README.md>)
+- [docs/phases/phase-02-admin-platform/screen-inventory.md](</Users/trunglk/Documents/trung-github/MathElementary/docs/phases/phase-02-admin-platform/screen-inventory.md>)
+- [docs/phases/phase-02-admin-platform/seven-new-mini-games-plan.md](</Users/trunglk/Documents/trung-github/MathElementary/docs/phases/phase-02-admin-platform/seven-new-mini-games-plan.md>)
+- [docs/phases/phase-02-admin-platform/mockups/03N-select-extreme.prompt.md](</Users/trunglk/Documents/trung-github/MathElementary/docs/phases/phase-02-admin-platform/mockups/03N-select-extreme.prompt.md>)
+- [.env.example](</Users/trunglk/Documents/trung-github/MathElementary/.env.example>)
+
+
+## 11. Tiếp tục theo yêu cầu Founder — MG-02 / 03N, 02/10/2026
+
+Founder yêu cầu “tiếp tục làm tiếp đi”: chuyển sang MG-02, giữ MG-01 chưa nghiệm thu. Đây là cập nhật tiếp nối mục 10, không xóa lịch sử gate hoặc tự đánh dấu acceptance. MG-01 và MG-02 đều `implemented-awaiting-Founder-QA`; MG-03–07 vẫn planned.
+
+- **Admin:** thêm mẫu “Số bé nhất / Rổ ít nhất”; form Tạo/Sửa/OCR review nhận đúng target min, labels và prompt bé nhất/ít nhất. Template khóa max/min; builder không để trạng thái max từ mẫu khác lọt vào mẫu min. Edit giữ IDs/thứ tự/ties/domain. Miền min=0 cho phép số 0/rổ rỗng; lỗi miền hoặc đồng hạng unique chặn lưu. Preview dùng scene 03N và cùng cơ chế khởi động lại/thử biến thể; biến thể không làm proof bài gốc.
+- **Game:** reuse scene/asset family MG-01, không generate art trùng. Compiler/chấm/replay đã hỗ trợ min; test riêng chọn cực tiểu, cực đại là đáp án sai, hai rổ rỗng đồng hạng và số 0. Giữ input animation/pop, feedback chime/sparkle hoặc wobble/retry sound, reduced motion, chosenAvatarId và lifecycle recovery.
+- **OCR:** chỉ map min khi đọc đủ dãy 3–6 số; hỗ trợ bé/nhỏ/ít nhất. Câu vừa hỏi max vừa hỏi min hoặc thiếu số lượng hình giữ manual review; không sinh ngẫu nhiên đáp án từ ảnh thiếu dữ liệu. Worker schema hỗ trợ target max/min. Không tự gán xác nhận SGK.
+- **Checks:** `node scripts/check-extreme.cjs` PASS; `node scripts/check-extreme-exam.cjs` và `--minimum` PASS: real SQL/Admin version round-trip, preview, campaign/prerequisites/ledger, exam/retry/practice và bridge; auth/ticket/Phaser interfaces vẫn fixture. Game/Web typecheck và production build PASS; practice regression PASS. các regression MFA/style cũ và gap guest-import/phụ kiện/visual/audio trong mục 10 vẫn mở.
+- **File bổ sung/sửa ở lượt MG-02:** `apps/web/src/lib/{game-builder,extreme-builder,document-worker}.ts`, `apps/web/src/components/admin/extreme-fields.tsx`, ba page Tạo/Sửa/OCR review, `scripts/check-extreme{,-exam}.cjs`; cập nhật source-of-truth README/SETUP/MASTER_PLAN/FULL_SCREEN_FLOW, phase README/inventory/03N sidecar/plan và comment template môi trường. Không sửa seed/migration/dependency/runtime revision.
+- **Server:** Web `/games/new` và Game `/preview.html` HTTP 200 sau build; không mở browser.
+- **Xem:** `/games/new` → “Số bé nhất / Rổ ít nhất” → rổ mẫu 2/5/3 (đáp án 2), hoặc đổi thẻ số; đặt min=0 rồi nhập 3/0/0 với tiePolicy any → Lưu nháp và Chơi thử. Thử chọn 3 sai, chọn một rổ 0 đúng, rồi “Chơi mới”.
+- **Triển khai:** không ENV/key mới; giữ local/Vercel hiện hành, redeploy Web/Game và worker OCR nếu chạy riêng. Chưa deploy hoặc tạo dữ liệu thật. MG-03 là màn kế tiếp, phạm vi đủ bốn loại hình như plan, không suy nghiệm thu MG-01/MG-02 từ test PASS.
+
+
+## 12. Tiếp tục theo yêu cầu Founder — MG-03 / 03O, 02/10/2026
+
+Founder yêu cầu “tiếp tục đi”: triển khai **Thám tử hình ghép** đủ tam giác/vuông/chữ nhật/ngũ giác. Giữ các mục10/11 là lịch sử, không đánh dấu MG-01/MG-02 accepted. MG-01–03 `implemented-awaiting-Founder-QA`; MG-04–07 planned. [Contract bố cục/state/geometry/asset](mockups/03O-count-composite.prompt.md).
+
+- **Shared:** thêm `composite-shapes.ts`, compiler count_composite/03O và stable IDs theo từng targetShape. Quạt1/2/3 cho1/3/6; grid2×2 cho5 vuông,9/4 chữ nhật theo includeSquares; nhà ngũ giác có1/2/4 hình với0/1/2 đường chia. Duyệt simple cycles từ vertices/segments, dedupe/reduce collinear/area/crossing/classify; render dùng đúng coordinates. Form chỉ hỗ trợ bốn family hữu hạn (grid1–2 hàng/1–3 cột, rotation0/90/180/270). Graph bất kỳ từ ảnh chưa hỗ trợ, không tự đổi thành tam giác.
+- **Game:** CountCompositeScene / Gameplay03OScene dùng LessonScene, icon mục tiêu, diagram trên bảng gỗ, ba thẻ số chọn bằng pointer/keyboard. Chạm pop/squash, đúng pulse/sparkle + lần lượt outline đúng polygon nhỏ đến lớn; sai wobble/bloop và không lộ outlines. Debounce đến hết FeedbackSequence; reduced-motion static reveal/hold, resize/shutdown/recovery an toàn, chosenAvatarId và preference hiện hành. Gap phụ kiện gameplay mục10 vẫn mở.
+- **Assets:** reuse nền/bảng/thẻ số/3shape/actors/FX/audio canonical. Generate mới độc lập bằng built-in image_gen đúng3 sprite đã dự toán: math_rope_segment, math_rope_joint, shape_pentagon (file trong shared/props/geometry/); xem trực tiếp, kiểm alpha và content frame, có prompt/provenance/consumer03O. Raw PNG giữ nguyên, frame có safe margin để bỏ noise alpha thấp ngoài sprite. Không crop mockup/ảnh đề; không tạo thêm avatar/background. Founder visual QA pending.
+- **Admin:** mẫu “Thám tử hình ghép” trong Tạo/Sửa, form family/parameters/multiple targets/includeSquares/rotation/option order và đáp án compiler. Lưu version/Validate/preview dùng scene thật; Edit giữ version cũ. OCR chỉ hỗ trợ manual biên soạn khi đếm hình trong ảnh, không đoán graph hoặc biến thành ghép hình/đếm táo. Nút dùng mẫu có warning khớp đề gốc. Form nhiều target tạo câu con riêng, không chỉ một tổng.
+- **Practice/retry/exam/campaign:** practice đổi cấu trúc trong family đã chọn + xoay + phương án, giữ target/policy; shared runId hash đảm bảo client/server khớp. Retry giữ câu đúng trong carryForward, làm lại đúng câu sai. Preview biến thể không là proof gốc. Campaign checks version/placement/prerequisites và đủ mọi questionId; ledger một lần, practice/completed replay không farm reward. Guest import/offline stale limits mục10 còn mở.
+- **Checks:** typecheck Game/Web PASS; check-composite (256 seeds/config, bốn loại, policies/rotations, cold assets/3heroes, pointer/keyboard/finite feedback/retry/reduced-motion/resize/recovery, campaign rewards) PASS. check-extreme và check-extreme-exam (+--minimum) PASS, bổ sung actual SQL Admin multi-target version/preview/exam retry/practice/campaign proof; bridge03N/03O PASS. check-practice/check-lesson-loop/check-exam-security PASS. Auth/ticket và Phaser interfaces vẫn fixture; không browser/DB thật. Production build Game/Web PASS; Web /games/new và Game /preview.html HTTP200 sau restart, không mở browser. Regression MFA/style cũ chưa đóng.
+- **File nhóm:** shared composite/compiler/types/practice + persisted-run variant helper; client CountCompositeScene/main/lessonSession/regionPath/LessonScene/preview bridge; Admin CompositeFields/composite-builder/template builder/Tạo/Sửa/OCR review/preview; campaign version resolver/sync/learning validation; worker manual guard; scripts geometry và isolated SQL/bridge; shared registry/3PNG/3prompt; source-of-truth docs và comment .env.example. Không sửa10 seed/schema/dependency hoặc commit/push/deploy.
+- **Xem:** Admin `/games/new` → “Thám tử hình ghép” → mẫu quạt3 phần → chọn6. Thử lưới2×2 và mục tiêu vuông/chữ nhật, bật/tắt tính vuông →5 và9/4; nhà ngũ giác biến thể3 →4. Lưu nháp → chơi thử; thử câu sai, nhiều target và chơi mới.
+- **Deployment:** revision mới `phase2-pinned-v3-composite` thayv2 cho tất cả mẫu; redeploy Web/Game cùng revision và worker nếu chạy riêng. Không ENV/key/migration mới, giữ cấu hìnhlocal/Vercel. Preview acceptance revision cũ phải chơi thử/xác nhận lại; không đổi điểm/lịch sử đã nộp. MG-04 là màn tiếp theo theo plan, không suy accepted từ headless checks.
+
+
+## 13. Handoff MG-04 — 02/10/2026
+
+Founder yêu cầu tiếp tục sau MG-03; giữ nguyên các mục đã duyệt và lịch sử MG-01–03. Đã triển khai MG-04 `count_by_category` / 03P. Trạng thái `implemented-awaiting-Founder-QA`, chưa accepted. MG-05–07 planned, Phase1 DONE/10 seed giữ nguyên, Phase3 paused.
+
+- Shared compiler: whitelist5 asset,2–3 nhóm với stableID, count/options/range/layout/seed validation, đáp án từng nhóm; replay deterministic thay count/asset/layout/options, ít nhất một count khác, unknown fallback an toàn.
+- Canvas: dấu từng vật độc lập, không điền tổng; page3/10 vật theo displayScale, xem đủ trang rồi chạm ô/chọn số. Pointercancel/debounce, keyboard, resize giữ marks/seen, animation/sound/reduced-motion/preferences và hero continuity theo base. Retry chỉ nhóm sai, carryForward giữ nhóm đúng.
+- Admin Tạo/Sửa/OCR manual có form đầy đủ và preview thật. OCR số lượng chưa chắc/asset chưa có giữ raw/manual; không đổi bài thành đếm tổng, không suy SGK. Preview Chơi mới tách acceptance version gốc.
+- Server: campaign active version/placement/prerequisite/đủ câu/ledger một lần; exam đủ response, retry carryForward, practice persisted-run seed và immutable first score. Isolated DB, không publish/migrate DB thật.
+- Asset audit: reuse táo/cà rốt/dâu/lê/nấm và shared actor/UI/FX/background; không generate hoặc crop ảnh. [Contract03P](mockups/03P-count-category.prompt.md) ghi layout/input/payload/QA.
+- Kiểm tra: `node scripts/check-categories.cjs` (256 seeds/config, compiler/OCR, marks/paging/real hit areas,3heroes/5cold sprites/retry/reduced-motion/rewards); `node scripts/check-extreme-exam.cjs` (+--minimum) thêm Admin version/preview/exam/campaign/bridge03P. Headless/SQL PASS không thay thế manual QA; build/typecheck được ghi trong báo cáo lượt này. MFA/style regression cũ và phụ kiện rig gameplay còn mở.
+- Deployment: revision `phase2-pinned-v4-categories` thayv3; redeploy Web+Game và worker riêng khi phát hành, acceptance cũ cần xác nhận lại. Không ENV/key/dependency/migration mới. MG-01–04 vẫn chờ Founder QA art/audio/input/Admin/publish/assignment thật. Chưa commit/push/deploy.
+
+**Evidence chốt MG-04:** typecheck/build Game+Web PASS; categories/composite/extreme/exam-SQL (--minimum)/practice/lesson/exam-security/admin-edit-cache PASS. Web đã restart sau build, Game /preview.html HTTP200; không mở browser hoặc nghiệm thu manual. Các regression MFA/style cũ chưa sửa.
+
+
+**Files MG-04 thêm/sửa trong lượt này (working tree, không commit):**
+
+- Shared: `packages/shared-types/src/count-category.ts`, `content-runtime.ts`, `index.ts`, `practice.ts`, `extreme-practice-content.ts`.
+- Game: `apps/game/src/scenes/CountCategoryScene.ts`, `models/categoryLayout.ts`, `main.ts`, `models/lessonSession.ts`, `models/regionPath.ts`, `scenes/LessonScene.ts`, `preview-entry.ts`, `public/assets/shared/asset-manifest.json`.
+- Admin: `apps/web/src/components/admin/category-fields.tsx`, `src/lib/category-builder.ts`, `game-builder.ts`, `document-worker.ts`, `src/app/(admin)/games/new/page.tsx`, `games/[id]/edit/page.tsx`, `games/[id]/preview/page.tsx`, `documents/[jobId]/review/page.tsx`.
+- Server: `apps/web/src/lib/extreme-campaign.ts`, `learning-validation.ts`, `src/app/api/learning/sync-attempts/route.ts`.
+- Checks: `scripts/check-categories.cjs`, `check-extreme-exam.cjs`.
+- Docs: README/SETUP_AND_DEPLOYMENT, `.env.example` chỉ append comment (không đọc), phaseREADME/inventory/plan/03P sidecar, MASTER_PLAN/FULL_SCREEN_FLOW. Web /games/new HTTP200 sau restart; Game /preview.html HTTP200.
+
+
+## 14. Sửa MG-04 theo ảnh Founder — 02/10/2026
+
+Founder không nghiệm thu UI §13: vật lệch khỏi bảng, ô gỗ bên phải và icon nhỏ trên cùng làm cách chơi khó hiểu. Bản §13 giữ lại như lịch sử, **layout/paging/markers/arm của bản đó đã bỏ**, contract03P và đặc tả MG-04 ở trên là bản hiện hành.
+
+Thay bằng một wicker_basket canonical lớn ở giữa, chứa toàn bộ vật cùng lúc (0–30,2–3 loại), không chồng hoặc đổi vị trí khi chuyển câu. Ba số phía dưới chọn ngay; câu ngắn “Trong rổ có mấy quả táo? Con chọn số nhé.” rồi đến cà rốt/loại tiếp theo. Bỏ bảng, field/pager, icon trạng thái, marker vật, seen-page gate và Enter arm. Giữ subquestionIDs/retry/practice/scoring/rewards/actor/preferences/feedback lifecycle, sửa feedback đúng theo nhóm và sai theo thẻ số. Form Admin mô tả đúng luật mới. Không generate asset, không đổi schema/ENV/key; reuse wicker_basket qua registry.
+
+Revision hiện `phase2-pinned-v5-category-basket`, cần Web+Game/worker riêng cùng phiên bản khi phát hành; acceptance cũ chơi thử lại. Checks mới xác nhận direct input, hiện đủ30 vật trên phone, positions ổn định qua hai câu, không overlay/field/pager/markers; shared seed và SQL regression vẫn giữ. Founder manual visual/audio QA tiếp tục pending; chưa commit/push/deploy. Files: CountCategoryScene/categoryLayout/count-category/content-runtime/category-fields/shared manifest/check-categories và các tài liệu liên quan.
+
+**Evidence bản sửa rổ:** typecheck/build Game+Web PASS, check-categories (tổng0–30,4display widths, direct input, stable positions,256 seeds/config, avatars/retry/rewards) PASS; check-extreme-exam actual isolated Admin/preview/exam/campaign/bridge PASS. Game preview HTTP200; Web restart sau build. Không browser/manual nghiệm thu tự động.
+
+
+**Review tiếp MG-04 (02/10/2026):** Founder yêu cầu giỏ nhỏ hơn và vật rải lung tung nhưng phải nằm trong giỏ. Basket cao420 thay620; seeded scatter trong ellipse lòng giỏ, góc±12°, giữ khoảng cách giữa các silhouette và không cắt qua miệng rổ. Toàn bộ vật vẫn hiện; vị trí không đổi khi chuyển câu. Reuse art, không ENV/key/dependency/migration mới. Runtime hiện `phase2-pinned-v6-category-scatter`; phát hành redeploy Web+Game/worker riêng đồng bộ, acceptance cũ chơi thử lại. Giữ cấu hìnhlocal/Vercel, không cần lấy key mới. Manual visual/audio QA tiếp tục pending, chưa commit/push/deploy.
+
+**Evidence scatter:** check-categories PASS (mọi tổng0–30,32 seeds×4 viewport; ellipse envelope/no-overlap/determinism/đổi câu), typecheck và build Game/Web PASS. Sửa categoryLayout, CountCategoryScene, runtime revision, check-categories và tài liệu/ENV example comment; không đọc ENV. Web restart sau build, Founder visual QA pending.
+
+
+**MG-04 review03/10/2026 — tỷ lệ theo ảnh2:** Founder bác tỷ lệ giỏ420/fruit64; sửa sang giỏ190/fruit84 ở bài mẫu đúng mức DragDropScene, không scale nhỏ cả hai. Trộn vị trí có jitter/xoay, cho phép che nhẹ và nhô qua miệng rổ, sort theo y để vẽ sau–trước; vẫn thấy đủ và giữ vị trí qua câu. Bản này thay ràng buộc ellipse/no-overlap ở review trước. Current revision `phase2-pinned-v7-category-pile`, redeploy Web+Game/worker riêng khi phát hành và refresh preview. Không ENV/key/dependency/migration mới; giữ cấu hìnhlocal/Vercel, không cần lấy key mới. Founder visual/audio QA pending; không commit/push/deploy.

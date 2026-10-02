@@ -1,7 +1,11 @@
+import {validateCategories,categoryQuestions,categoryPrompt,CATEGORY_SCREEN_ID} from './count-category';
 import type { PrebuiltLevelBlueprint } from './index';
 import seed from '../../../docs/seed-levels-phase1.json';
-export const CONTENT_RUNTIME_REVISION='phase2-pinned-v1';
-export type RuntimeQuestion={id:string; expected:string|number; options:(string|number)[]};
+import {validateExtremeData,extremeAnswers,extremePrompt,EXTREME_SCREEN_ID} from './select-extreme';
+import {validateComposite,compositeQuestions,compositePrompt,COMPOSITE_SCREEN_ID} from './composite-shapes';
+export const CONTENT_RUNTIME_REVISION='phase2-pinned-v7-category-pile';
+export type RuntimeQuestion={id:string; expected:string|number; options:(string|number)[]; acceptedAnswers?:(string|number)[]};
+export function questionAccepts(question:RuntimeQuestion,value:unknown){return question.options.includes(value as string|number)&&(question.acceptedAnswers||[question.expected]).includes(value as string|number);}
 export type CompiledContent={blueprint:PrebuiltLevelBlueprint;screenId:string;questions:RuntimeQuestion[]};
 const integer=(v:unknown,max=10)=>typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<=max;
 const signs=['>','<','='];
@@ -14,6 +18,25 @@ export function compileContent(id:string,mechanic:string,payload:unknown,prompt=
  const d={...object(payload)};let screenId='',validation:Record<string,any>={},questions:RuntimeQuestion[]=[];
  const q=(expected:string|number,options:(string|number)[],suffix='answer')=>{if(!options.includes(expected))fail('Answer missing from options');questions.push({id:id+':'+suffix,expected,options});};
  switch(mechanic){
+ case 'select_extreme':{
+  const data=validateExtremeData(d),accepted=extremeAnswers(data);
+  for(const key of Object.keys(d))delete d[key];Object.assign(d,data);
+  validation={expectedAnswer:accepted[0],acceptedAnswers:accepted,isValid:true};
+  screenId=EXTREME_SCREEN_ID;q(accepted[0],data.options.map(x=>x.optionId));questions[0].acceptedAnswers=accepted;
+  prompt=prompt||extremePrompt(data);break;
+ }
+ case 'count_by_category':{
+  const data=validateCategories(d);for(const key of Object.keys(d))delete d[key];Object.assign(d,data);
+  questions=categoryQuestions(id,data).map(({id,expected,options})=>({id,expected,options}));
+  validation={answers:Object.fromEntries(questions.map(q=>[q.id,q.expected])),isValid:true};
+  screenId=CATEGORY_SCREEN_ID;prompt=prompt||categoryPrompt(data);break;
+ }
+ case 'count_composite':{
+  const data=validateComposite(d);for(const key of Object.keys(d))delete d[key];Object.assign(d,data);
+  questions=compositeQuestions(id,data).map(({id,expected,options})=>({id,expected,options}));
+  validation={answers:Object.fromEntries(questions.map(q=>[q.id,q.expected])),isValid:true};
+  screenId=COMPOSITE_SCREEN_ID;prompt=prompt||compositePrompt(data);break;
+ }
  case 'tap_count':{
   let objType = String(d.objectType || 'apple_red');
   if (objType === 'apple') objType = 'apple_red';
@@ -75,4 +98,4 @@ export function compileContent(id:string,mechanic:string,payload:unknown,prompt=
  }
  return {screenId,questions,blueprint:{levelId:id,worldId:'number_forest',order:1,nameVi:name,cognitiveLevel:1,cognitiveLabelVi:'Chiếc lá',symbol:'leaf',mechanicType:mechanic as PrebuiltLevelBlueprint['mechanicType'],topic:'',topicNumber:1,targetSkillId:'',questionPromptVi:prompt,gameplayData:d,deterministicValidation:validation,starThresholds:{threeStarTimeSec:60,maxMistakesForThreeStars:0}}};
 }
-export function scoreContent(compiled:CompiledContent,answers:unknown){const a=object(answers);if(Object.keys(a).length!==compiled.questions.length||compiled.questions.some(q=>!Object.hasOwn(a,q.id)||!q.options.includes(a[q.id])))fail('Incomplete or invalid response');return compiled.questions.every(q=>a[q.id]===q.expected);}
+export function scoreContent(compiled:CompiledContent,answers:unknown){const a=object(answers);if(Object.keys(a).length!==compiled.questions.length||compiled.questions.some(q=>!Object.hasOwn(a,q.id)||!q.options.includes(a[q.id])))fail('Incomplete or invalid response');return compiled.questions.every(q=>questionAccepts(q,a[q.id]));}

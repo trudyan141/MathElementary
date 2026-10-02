@@ -1,0 +1,3 @@
+# math_rope_segment — MG-03 / 03O
+Independent raster generation, never from mockup pixels. One perfectly straight horizontal counting stick, pale warm cream fill with chocolate #5C3D2E rounded outline, flat front orthographic view, matte warm Chibi Storybook style. Uniform width, symmetric blunt rounded ends, clean centered silhouette, transparent alpha, no bends/knots/holes/decorations/text/shadows. Intended long thin aspect ratio about 12:1, safe padding. Runtime fits length to certified segment endpoints, rotates, keeps thickness fixed; does not use AI pixels as geometry/answer source.
+Negative: English, letters, numbers, watermark, UI, 3D, glossy plastic, photorealism, black outline, gradients, background, multiple sticks.

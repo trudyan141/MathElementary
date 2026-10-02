@@ -32,6 +32,7 @@ export async function GET(request: NextRequest) {
           b.mechanic_type AS "mechanicType",
           b.lifecycle_status AS "status",
           v.version_number AS "version",
+          v.version_id AS "contentVersionId",
           v.name_vi AS "nameVi",
           v.cognitive_level AS "cognitiveLevel",
           v.cognitive_label_vi AS "cognitiveLabelVi",

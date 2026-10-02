@@ -1,4 +1,10 @@
 "use client";
+import {CategoryFields} from '@/src/components/admin/category-fields';
+import {defaultCategories,validateCategories,categoryPrompt,categoryPayload} from '@/src/lib/category-builder';
+import {CompositeFields} from '@/src/components/admin/composite-fields';
+import {defaultComposite,validateComposite,compositePrompt,compositePayload} from '@/src/lib/composite-builder';
+import {ExtremeFields} from '@/src/components/admin/extreme-fields';
+import {isExtremeTemplate,extremeForTemplate,defaultExtreme,extractExtreme,extremePayload} from '@/src/lib/extreme-builder';
 import { Button } from "@/src/components/ui/button";
 import { AdminIcon } from "@/src/components/admin/icon";
 
@@ -20,7 +26,7 @@ import {
   inferTemplateId,
   extractBuilderValues,
   builderPayload,
-  parseMathQuestionHeuristic,
+  parseMathQuestionHeuristic,isCategoryQuestion,
 } from "@/src/lib/game-builder";
 import { Sliders, Code2, MapPin, CheckCircle2 } from "lucide-react";
 
@@ -81,6 +87,9 @@ export default function DocumentReviewPage() {
   } | null>(null);
 
   // Form edit current question
+  const [extreme,setExtreme]=useState(defaultExtreme);
+  const [composite,setComposite]=useState(defaultComposite);
+  const [categories,setCategories]=useState(defaultCategories);
   const [templateId, setTemplateId] = useState<string>("addition");
   const [builderValues, setBuilderValues] = useState<BuilderValues>(DEFAULT_BUILDER_VALUES);
   const [showRawJson, setShowRawJson] = useState(false);
@@ -183,11 +192,29 @@ export default function DocumentReviewPage() {
       activeValues = { ...DEFAULT_BUILDER_VALUES, ...heuristic.values };
       if (!initialSkill) initialSkill = heuristic.targetSkillId;
       if (!item.extracted_payload?.topicNumber) initialTopic = heuristic.topicNumber;
+    } else if (isCategoryQuestion(rawText)) {
+      activeTid='categories';
+    } else if (/(?:lớn|nhiều|bé|nhỏ|ít) nhất/i.test(rawText)) {
+      // An image without readable quantities is not a default counting exercise.
+      activeTid = /(?:bé|nhỏ|ít) nhất/i.test(rawText)?'smallest':'largest';
+    } else if (/(?:tam giác|ngũ giác|hình vuông|hình chữ nhật)/i.test(rawText)&&/(?:đếm|bao nhiêu|trong (?:hình|sơ đồ)|hình ghép)/i.test(rawText)) {
+      activeTid='composite';
     } else {
       activeTid = inferTemplateId(item.suggested_mechanic || "tap_count", {});
       activeValues = { ...DEFAULT_BUILDER_VALUES };
     }
 
+    setActionError("");
+    let invalidExtreme=false;
+    let nextExtreme=extremeForTemplate(activeTid);
+    if(isExtremeTemplate(activeTid)){try{nextExtreme=extractExtreme(existingPayload||heuristic?.gameplayData||{});}catch(e){invalidExtreme=true;setShowRawJson(true);setActionError((e as Error).message);}}
+    let nextCategories=defaultCategories();
+    if(activeTid==='categories'){try{nextCategories=validateCategories(existingPayload||heuristic?.gameplayData||{});}catch(e){invalidExtreme=true;setShowRawJson(true);setActionError((e as Error).message);}}
+    setCategories(nextCategories);
+    let nextComposite=defaultComposite();
+    if(activeTid==='composite'){try{nextComposite=validateComposite(existingPayload||{});}catch(e){invalidExtreme=true;setShowRawJson(true);setActionError((e as Error).message);}}
+    setComposite(nextComposite);
+    setExtreme(nextExtreme);
     setTemplateId(activeTid);
     setBuilderValues(activeValues);
     setEditSkill(initialSkill);
@@ -199,7 +226,7 @@ export default function DocumentReviewPage() {
 
     let compiledPayload: Record<string, unknown> = {};
     try {
-      compiledPayload = builderPayload(activeTid, activeValues);
+      compiledPayload = invalidExtreme?(existingPayload||{}):activeTid==='categories'?categoryPayload(nextCategories):activeTid==='composite'?compositePayload(nextComposite):builderPayload(activeTid, activeValues,nextExtreme);
     } catch {
       compiledPayload = existingPayload || {};
     }
@@ -237,7 +264,9 @@ export default function DocumentReviewPage() {
     setEditMechanic(tpl.mechanic);
     setDirty(true);
     try {
-      const nextPayload = builderPayload(newTid, builderValues);
+      const nextExtreme={...extreme,target:extremeForTemplate(newTid).target};
+      if(isExtremeTemplate(newTid))setExtreme(nextExtreme);
+      const nextPayload = newTid==='categories'?categoryPayload(categories):newTid==='composite'?compositePayload(composite):builderPayload(newTid, builderValues,nextExtreme);
       setEditJson(JSON.stringify(nextPayload, null, 2));
     } catch {}
   }
@@ -272,7 +301,7 @@ export default function DocumentReviewPage() {
         extractedPayload: {
           ...currentQ.extracted_payload,
           nenePromptVi: editPrompt,
-          gameplayData: JSON.parse(editJson),
+          gameplayData: templateId==='categories'&&!showRawJson?categoryPayload(categories):templateId==='composite'&&!showRawJson?compositePayload(composite):isExtremeTemplate(templateId)&&!showRawJson?extremePayload(extreme):JSON.parse(editJson),
           targetSkillId: editSkill,
           topicNumber: editTopic,
           regionId: editRegion,
@@ -933,13 +962,27 @@ export default function DocumentReviewPage() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => setShowRawJson(!showRawJson)}
+                    onClick={() => {
+                      if(showRawJson&&templateId==='categories'){try{setCategories(validateCategories(JSON.parse(editJson)));}catch(e){setActionError((e as Error).message);return;}}
+                      if(showRawJson&&templateId==='composite'){try{setComposite(validateComposite(JSON.parse(editJson)));}catch(e){setActionError((e as Error).message);return;}}
+                      if(showRawJson&&isExtremeTemplate(templateId)){
+                        try{setExtreme(extractExtreme(JSON.parse(editJson)));setActionError("");}
+                        catch(e){setActionError((e as Error).message);return;}
+                      }
+                      setShowRawJson(!showRawJson);
+                    }}
                     className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 font-mono underline"
                   >
                     <Code2 className="size-3" />
                     {showRawJson ? "Ẩn JSON" : "Mã JSON"}
                   </button>
                 </div>
+                {templateId==='categories'&&showRawJson&&<Button type="button" variant="outline" onClick={()=>{const sample=defaultCategories();setCategories(sample);setEditJson(JSON.stringify(sample,null,2));setShowRawJson(false);setDirty(true);setActionError('Đang dùng mẫu giỏ quà; nhập số lượng đúng theo đề gốc trước khi duyệt.');}}>Dùng mẫu giỏ quà để biên soạn</Button>}
+                {templateId==='composite'&&showRawJson&&<Button type="button" variant="outline" size="sm" onClick={()=>{const sample=defaultComposite();setComposite(sample);setEditJson(JSON.stringify(sample,null,2));setShowRawJson(false);setDirty(true);setActionError('Đang dùng mẫu sơ đồ; chọn thông số khớp với đề gốc trước khi duyệt.');}}>Dùng mẫu hình ghép để biên soạn</Button>}
+                {isExtremeTemplate(templateId)&&showRawJson&&<Button type="button" variant="outline" size="sm" onClick={()=>{
+                  const sample=extremeForTemplate(templateId);setExtreme(sample);setEditJson(JSON.stringify(sample,null,2));setShowRawJson(false);setDirty(true);
+                  setActionError('Đang dùng thông số mẫu để biên soạn thủ công. Hãy nhập đúng loại vật, chế độ và số lượng từ đề trước khi duyệt.');
+                }}>Biên soạn thủ công bằng form từ thông số mẫu</Button>}
 
                 {/* 1. Addition Form */}
                 {templateId === "addition" && (
@@ -1022,6 +1065,9 @@ export default function DocumentReviewPage() {
                 )}
 
                 {/* 3. Count Form */}
+                {templateId==='categories'&&!showRawJson&&<CategoryFields value={categories} onChange={next=>{setCategories(next);setDirty(true);setEditJson(JSON.stringify(next,null,2));}}/>}
+                {templateId==='composite'&&!showRawJson&&<CompositeFields value={composite} onChange={next=>{setComposite(next);setDirty(true);setEditJson(JSON.stringify(next,null,2));}}/>}
+                {isExtremeTemplate(templateId)&&!showRawJson&&<ExtremeFields value={extreme} onChange={next=>{setExtreme(next);setDirty(true);setEditJson(JSON.stringify(next,null,2));}}/>}
                 {templateId === "count" && (
                   <div className="space-y-2.5 text-xs">
                     <div className="grid grid-cols-2 gap-3">

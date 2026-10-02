@@ -1,11 +1,20 @@
+import {categoryQuestions,validateCategories} from '../../../../packages/shared-types/src/count-category';
+import {compositeQuestions,validateComposite} from '../../../../packages/shared-types/src/composite-shapes';
 import type {PracticeDescriptor} from '../../../../packages/shared-types/src/practice';
 import type { PrebuiltLevelBlueprint } from '@math-for-kids/shared-types';
 import { blueprintForLevel } from './regionPath';
+import {compileContent} from '../../../../packages/shared-types/src/content-runtime';
 export type LessonAnswer = number | string;
-export type LessonQuestion = { id: string; kind: string; expected: LessonAnswer; options: LessonAnswer[]; prompt: string; data: Record<string, unknown>; moves: number };
+export type LessonQuestion = { id: string; kind: string; expected: LessonAnswer; acceptedAnswers?:LessonAnswer[]; options: LessonAnswer[]; prompt: string; data: Record<string, unknown>; moves: number };
 export function lessonQuestions(levelId: string,practice?:PracticeDescriptor): LessonQuestion[] {
   const mapped=blueprintForLevel(levelId,practice); if(!mapped) throw new Error('Unknown lesson');
   const level=mapped.blueprint as PrebuiltLevelBlueprint, d=level.gameplayData, v=level.deterministicValidation;
+  if(level.mechanicType==='count_by_category')return categoryQuestions(levelId,validateCategories(d)).map(q=>({...q,kind:'count-category',data:{...d,groupId:q.groupId},moves:0}));
+  if(level.mechanicType==='count_composite'){return compositeQuestions(levelId,validateComposite(d)).map(q=>({...q,kind:'count-composite',data:{...d,targetShape:q.shape},moves:0}));}
+  if(level.mechanicType==='select_extreme'){
+    const compiled=compileContent(levelId,level.mechanicType,d,level.questionPromptVi,level.nameVi);
+    return compiled.questions.map(q=>({...q,kind:'select-extreme',prompt:compiled.blueprint.questionPromptVi,data:compiled.blueprint.gameplayData,moves:0}));
+  }
   const options=(answer:number)=>[answer-1,answer,answer+1].filter(n=>n>=0&&n<=10);
   const make=(kind:string,expected:LessonAnswer,choices:LessonAnswer[],moves=0,data=d):LessonQuestion=>({id:levelId+':answer',kind,expected,options:choices,prompt:level.questionPromptVi,data,moves});
   if(mapped.screenId==='03C') {
@@ -38,6 +47,6 @@ export class LessonSession {
   move(id:number){if(this.finished||!Number.isInteger(id)||id<0||id>=Number(this.current.kind==='remove'?this.current.data.initialCount:this.current.moves)||this.moved.size>=this.current.moves||this.moved.has(id))return false;this.moved.add(id);return true;}
   answer(value:LessonAnswer){
     if(this.finished||this.moved.size<this.current.moves||!this.current.options.includes(value))return {accepted:false,correct:false,finished:this.finished};
-    const correct=value===this.current.expected;this.outcomes.set(this.current.id,correct);this.index++;this.moved.clear();return {accepted:true,correct,finished:this.finished};
+    const correct=(this.current.acceptedAnswers||[this.current.expected]).includes(value);this.outcomes.set(this.current.id,correct);this.index++;this.moved.clear();return {accepted:true,correct,finished:this.finished};
   }
 }

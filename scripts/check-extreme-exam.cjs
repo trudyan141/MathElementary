@@ -1,0 +1,233 @@
+// Real exam SQL and version compiler on isolated PostgreSQL. No ENV or Neon.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const ts=require('../apps/web/node_modules/typescript'),{PGlite}=require('../apps/web/node_modules/@electric-sql/pglite');
+const root=path.resolve(__dirname,'..');
+const normal=value=>JSON.parse(JSON.stringify(value));
+(async()=>{
+ const pg=new PGlite();
+ try{
+  await pg.exec(fs.readFileSync(root+'/apps/web/src/lib/schema.sql','utf8'));
+  const query=async(text,values)=>{const r=await pg.query(text,values);return {rows:r.rows,rowCount:r.affectedRows||r.rows.length};};
+  const pool={query,connect:async()=>({query,release(){}})},cache=new Map();
+  // Authentication/ticket interfaces are fixtures; route SQL/content logic remains real.
+  const tickets=new Map();let ticketCount=0;
+  const authFixture={getAdminSession:async()=>({userId:'admin',sessionHash:'fixture-session'}),adminDenied:async()=>null,recordAdminAudit:async()=>{}};
+  function load(file,overrides={},globals={}){
+   const full=path.resolve(root,file);if(cache.has(full)&&!Object.keys(overrides).length)return cache.get(full);
+   if(full.endsWith('.json'))return JSON.parse(fs.readFileSync(full,'utf8'));
+   const module={exports:{}};cache.set(full,module.exports);
+   const req=id=>{
+    if(id in overrides)return overrides[id];
+    const resolved=id.startsWith('@/')?path.resolve(root,'apps/web',id.slice(2)):path.resolve(path.dirname(full),id);
+    if(resolved===root+'/apps/web/src/lib/pool')return {pool};
+    if(resolved===root+'/apps/web/src/lib/admin-auth')return authFixture;
+    if(resolved===root+'/apps/web/src/lib/access')return {validOrigin:()=>true,parentFor:async()=> 'owner'};
+    if(resolved===root+'/apps/web/src/lib/origin-policy')return {configuredOrigins:()=>['https://game.test']};
+    if(resolved===root+'/apps/web/src/lib/admin-preview-token')return {issuePreviewTicket:value=>{const token='fixture-'+(++ticketCount);tickets.set(token,value);return token;},verifyPreviewTicket:token=>tickets.get(token)};
+    if(id==='next/server')return {NextResponse:{json:(body,options)=>({body,status:options?.status||200,headers:options?.headers})}};
+    if(id==='@math-for-kids/shared-types')return load('packages/shared-types/src/index.ts');
+    if(id.startsWith('.')||id.startsWith('@/'))return load(resolved+(id.endsWith('.json')?'':'.ts'));
+    return require(id);
+   };
+   const source=ts.transpileModule(fs.readFileSync(full,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
+   vm.runInNewContext(source,{module,exports:module.exports,require:req,crypto:require('node:crypto').webcrypto,console,...globals},{filename:full});
+   cache.set(full,module.exports);return module.exports;
+  }
+  const shared=load('packages/shared-types/src/content-runtime.ts'),variant=load('packages/shared-types/src/extreme-practice-content.ts');
+  const minimum=process.argv.includes('--minimum');
+  const data={target:minimum?'min':'max',presentation:'numbers',options:(minimum?[8,0,0]:[2,8,8]).map((value,i)=>({optionId:'option_'+(i+1),value})),tiePolicy:'any',range:{min:0,max:99}};
+  const compiled=shared.compileContent('mg','select_extreme',data),qid=compiled.questions[0].id;
+  const profile={childId:'child',parentId:'owner',chosenAvatarId:'chibi_miu_cat',totalStars:0,totalAcorns:0,inventory:[],completedLevels:[]};
+  await query('INSERT INTO game_child_profiles(child_id,parent_id,profile) VALUES($1,$2,$3)',['child','owner',profile]);
+  await pg.exec(`INSERT INTO game_region_catalogs(region_id,name_vi,order_index) VALUES('number_forest','Forest',1);
+   INSERT INTO game_blueprints(blueprint_id,region_id,mechanic_type) VALUES('mg','number_forest','select_extreme');
+   INSERT INTO game_exams(exam_id,title_vi,status,active_version_id) VALUES('exam','Exam','published','ev');
+   INSERT INTO game_exam_versions(exam_version_id,exam_id,version_number,reward_config) VALUES('ev','exam',1,'{"completionStars":0,"completionAcorns":0}');`);
+  await query(`INSERT INTO game_blueprint_versions(version_id,blueprint_id,version_number,name_vi,cognitive_level,cognitive_label_vi,symbol,topic,target_skill_id,topic_number,question_prompt_vi,star_thresholds,gameplay_payload,deterministic_validation)
+   VALUES('v','mg',1,'Largest',1,'Leaf','leaf','Math','unmapped',1,'','{}',$1,$2)`,[data,compiled.blueprint.deterministicValidation]);
+  await pg.exec(`INSERT INTO game_exam_items(item_id,exam_version_id,order_index,blueprint_version_id) VALUES('item','ev',1,'v');
+   INSERT INTO game_exam_dispatches(dispatch_id,exam_version_id,dispatch_key) VALUES('dispatch','ev','dispatch'),('wrong-dispatch','ev','wrong');
+   INSERT INTO game_exam_assignments(assignment_id,dispatch_id,child_id,exam_version_id) VALUES('a','dispatch','child','ev'),('b','wrong-dispatch','child','ev');`);
+  const store=load('apps/web/src/lib/exam-store.ts'),content=load('apps/web/src/lib/content.ts');
+  const create=load('apps/web/src/app/api/admin/games/route.ts'),edit=load('apps/web/src/app/api/admin/games/[id]/route.ts'),preview=load('apps/web/src/app/api/admin/games/[id]/preview/route.ts');
+  const request=body=>({json:async()=>body,url:'https://web.test/api/admin/games'});
+  const metadata={regionId:'number_forest',gradeLevel:1,nameVi:minimum?'Tìm số bé nhất':'Tìm số lớn nhất',cognitiveLevel:1,questionPromptVi:minimum?'Con chọn số bé nhất nhé.':'Con chọn số lớn nhất nhé.',mechanicType:'select_extreme',gameplayData:data};
+  assert.equal((await create.POST(request({...metadata,gameplayData:{...data,tiePolicy:'unique'}}))).status,400);
+  const draft=await create.POST(request(metadata));assert.equal(draft.status,201);const params={params:{id:draft.body.blueprintId}};
+  const detail=await edit.GET(request({}),params);assert.equal(detail.status,200);assert.deepEqual(detail.body.versions[0].gameplayData,data);
+  const sample=load('apps/web/src/lib/extreme-builder.ts').extremeForTemplate(minimum?'smallest':'largest');
+  if(minimum){sample.range.min=0;sample.options=[5,0,3].map((value,i)=>({optionId:'option_'+(i+1),value}));}
+  const updated=await edit.PUT(request({...metadata,nameVi:minimum?'Rổ ít nhất':'Rổ nhiều nhất',gameplayData:sample,status:'draft'}),params);assert.equal(updated.status,200);
+  const roundTrip=await edit.GET(request({}),params);assert.equal(roundTrip.body.versions.length,2);assert.deepEqual(roundTrip.body.versions[0].gameplayData,JSON.parse(JSON.stringify(sample)));assert.deepEqual(roundTrip.body.versions[1].gameplayData,data,'Editing keeps original version immutable');
+  const started=await preview.POST(request({action:'start',versionId:draft.body.versionId}),params);assert.equal(started.status,200);assert.equal(started.body.blueprint.mechanicType,'select_extreme');
+  const previewQuestion=content.compileVersion(await content.loadVersion(pool,draft.body.versionId)).questions[0];
+  const acceptance={action:'accept',versionId:draft.body.versionId,sessionId:started.body.sessionId,previewToken:started.body.previewToken,runtimeRevision:shared.CONTENT_RUNTIME_REVISION};
+  assert.equal((await preview.POST(request({...acceptance,answers:{[previewQuestion.id]:'option_1'}}),params)).status,409);
+  assert.equal((await preview.POST(request({...acceptance,answers:{[previewQuestion.id]:'option_3'}}),params)).status,200);
+  assert.equal((await query('SELECT count(*)::int AS n FROM admin_preview_sessions')).rows[0].n,1);
+  console.log((minimum?'MG-02: ':'MG-01: ')+'PASS: actual Admin create/edit/detail routes round-trip extrema groups/numbers, reject unique ties, preserve old version, and preview exact-version scoring accepts a tied answer (auth/ticket interfaces stubbed).');
+  const fromVersion=content.compileVersion(await content.loadVersion(pool,'v'));assert.equal(fromVersion.screenId,'03N');
+  await store.examRun('owner','child','a',{action:'start',mode:'first',runId:'first'});
+  const submit=(assignment,run,answer)=>store.examRun('owner','child',assignment,{action:'answer',runId:run,itemId:'item',answers:{[qid]:answer}});
+  for(const answers of [{},{[qid]:8},{[qid]:'unknown'},{[qid]:'option_3',forged:8}])await assert.rejects(store.examRun('owner','child','a',{action:'answer',runId:'first',itemId:'item',answers}),e=>e.status===400);
+  assert.equal((await submit('a','first','option_3')).isCorrect,true,'Second tied option accepted by real server');
+  assert.equal((await submit('a','first','option_3')).isCorrect,true);await assert.rejects(submit('a','first','option_2'),e=>e.status===409);
+  await store.examRun('owner','child','b',{action:'start',mode:'first',runId:'wrong-first'});
+  assert.equal((await submit('b','wrong-first','option_1')).isCorrect,false);
+  const retry=await store.examRun('owner','child','b',{action:'start',mode:'retry',runId:'retry'});assert.deepEqual(Array.from(retry.requiredItemIds),['item']);
+  assert.equal((await submit('b','retry','option_2')).isCorrect,true);
+  assert.equal((await query("SELECT score FROM game_exam_runs WHERE run_id='wrong-first'")).rows[0].score,0,'Retry preserves first score');
+  let practiceId,practiceCompiled;
+  for(let i=0;i<100;i++){
+   const id='practice-'+i,c=variant.extremePracticeContent(fromVersion,'practice',id);
+   if(c.questions[0].expected==='option_1'){practiceId=id;practiceCompiled=c;break;}
+  }
+  assert.ok(practiceId,'Find a persisted run whose variant changes the winner');
+  await store.examRun('owner','child','a',{action:'start',mode:'practice',runId:practiceId});
+  assert.equal((await submit('a',practiceId,practiceCompiled.questions[0].expected)).isCorrect,true,'Client variant matches server scorer');
+  assert.equal((await store.examRun('owner','child','a',{action:'start',mode:'practice',runId:practiceId})).runId,practiceId);
+  let otherId;for(let i=100;i<200;i++)if(variant.extremePracticeContent(fromVersion,'practice','practice-'+i).questions[0].expected==='option_1'){otherId='practice-'+i;break;}
+  await store.examRun('owner','child','a',{action:'start',mode:'practice',runId:otherId});
+  assert.equal((await submit('a',otherId,'option_3')).isCorrect,false,'Original tied answer does not bypass variant scorer');
+  assert.equal((await query('SELECT count(*)::int AS n FROM game_exam_rewards')).rows[0].n,0);
+  assert.deepEqual((await query("SELECT profile FROM game_child_profiles WHERE child_id='child'")).rows[0].profile,profile);
+  assert.equal((await query("SELECT score FROM game_exam_runs WHERE run_id='first'")).rows[0].score,100);
+  console.log((minimum?'MG-02: ':'MG-01: ')+'PASS: real extrema version/SQL scoring, alternate tied answer, invalid/duplicate responses, wrong-only retry, immutable first score, seeded practice/resume agreement and no practice rewards/profile writes.');
+  const sync=load('apps/web/src/app/api/learning/sync-attempts/route.ts'),complete=load('apps/web/src/app/api/learning/complete-level/route.ts');
+  const activeVersion=roundTrip.body.blueprint.activeVersionId,levelId=draft.body.blueprintId;
+  const campaignEvent={eventId:'campaign-proof',runId:'campaign-first',childId:'child',levelId,contentVersionId:activeVersion,questionId:levelId+':answer',skillId:'unmapped',cognitiveLevel:1,interactionType:'select_extreme',answer:'option_2',isCorrect:true,attemptNumber:1,timestamp:Date.now(),timeSpentMs:200,hintsUsed:0};
+  const syncRequest=event=>request({childId:'child',attempts:[event]});
+  assert.equal((await sync.POST(syncRequest(campaignEvent))).status,400,'Draft/unpublished cannot submit campaign attempts');
+  await query("UPDATE game_blueprints SET lifecycle_status='published' WHERE blueprint_id=$1",[levelId]);
+  for(const patch of [{contentVersionId:draft.body.versionId},{contentVersionId:undefined},{answer:'option_1',isCorrect:true},{answer:'option_2',isCorrect:false},{childId:'foreign'}])assert.equal((await sync.POST(syncRequest({...campaignEvent,...patch}))).status,400);
+  assert.equal((await sync.POST(syncRequest(campaignEvent))).status,200);assert.equal((await sync.POST(syncRequest(campaignEvent))).body.syncResult.duplicates,1);
+  await query("UPDATE game_level_placements SET order_index=2 WHERE blueprint_id=$1",[levelId]);
+  await pg.exec(`INSERT INTO game_blueprints(blueprint_id,region_id,mechanic_type,lifecycle_status,active_version_id) VALUES('previous','number_forest','tap_count','published','previous-v');
+    INSERT INTO game_blueprint_versions(version_id,blueprint_id,version_number,name_vi,cognitive_level,cognitive_label_vi,symbol,topic,target_skill_id,topic_number,question_prompt_vi,star_thresholds,gameplay_payload,deterministic_validation)
+      SELECT 'previous-v','previous',1,name_vi,cognitive_level,cognitive_label_vi,symbol,topic,target_skill_id,topic_number,question_prompt_vi,star_thresholds,'{"targetCount":1,"objectType":"apple_red"}',deterministic_validation FROM game_blueprint_versions WHERE version_id='v';
+    INSERT INTO game_level_placements(placement_id,region_id,order_index,blueprint_id,is_boss) VALUES('previous-placement','number_forest',1,'previous',false);`);
+  const completion=request({childId:'child',levelId,runId:'campaign-first'});
+  assert.equal((await complete.POST(completion)).status,400,'Server enforces preceding published placements');
+  await query("UPDATE game_child_profiles SET profile=$1 WHERE child_id='child'",[{...profile,completedLevels:['previous']}]);
+  const awarded=await complete.POST(completion);assert.equal(awarded.status,200);assert.equal(awarded.body.profile.totalStars,3);assert.equal(awarded.body.profile.totalAcorns,30);
+  assert.equal((await complete.POST(completion)).body.profile.totalAcorns,30);assert.equal((await query('SELECT count(*)::int AS n FROM game_rewards')).rows[0].n,1);
+  const practiceBase=(await load('apps/web/src/lib/extreme-campaign.ts').extremeCampaign(levelId,activeVersion)).level;
+  const descriptor={version:1,seed:123,levelId},practicedCampaign=load('packages/shared-types/src/practice.ts').practiceBlueprint(levelId,descriptor,practiceBase);
+  const practiceEvent={...campaignEvent,eventId:'campaign-practice',runId:'campaign-practice',practice:descriptor,answer:practicedCampaign.deterministicValidation.expectedAnswer};
+  assert.equal((await sync.POST(syncRequest(practiceEvent))).status,200);
+  assert.equal((await complete.POST(request({childId:'child',levelId,runId:'campaign-practice'}))).status,409,'Practice is not a completion proof');
+  await query("UPDATE game_blueprints SET lifecycle_status='hidden' WHERE blueprint_id=$1",[levelId]);
+  assert.equal((await sync.POST(syncRequest({...campaignEvent,eventId:'hidden-event'}))).status,400);
+  console.log((minimum?'MG-02: ':'MG-01: ')+'PASS: actual extrema campaign sync/completion SQL pins active published version, rejects forged/stale/hidden answers, enforces prior placement, persists once-only reward and saves practice without unlocking/awarding.');
+  // MG-03 exercises real route/SQL multi-question semantics, not just an extrema adapter.
+  const geometry=load('packages/shared-types/src/composite-shapes.ts');
+  const compositeData={...geometry.defaultComposite(),family:'square-grid',targetShapes:['square','rectangle'],includeSquares:true};
+  const compositeMeta={...metadata,nameVi:'Thám tử hình ghép',mechanicType:'count_composite',gameplayData:compositeData,questionPromptVi:''};
+  const compDraft=await create.POST(request(compositeMeta));assert.equal(compDraft.status,201);const compParams={params:{id:compDraft.body.blueprintId}};
+  const compDetail=await edit.GET(request({}),compParams);assert.deepEqual(compDetail.body.versions[0].gameplayData,normal(compositeData));
+  const house={...compositeData,family:'pentagon-house',targetShapes:['pentagon'],parts:3};
+  assert.equal((await edit.PUT(request({...compositeMeta,gameplayData:house,status:'draft'}),compParams)).status,200);
+  const compEdited=await edit.GET(request({}),compParams);assert.deepEqual(compEdited.body.versions[0].gameplayData,normal(house));assert.deepEqual(compEdited.body.versions[1].gameplayData,normal(compositeData));
+  const compCompiled=content.compileVersion(await content.loadVersion(pool,compDraft.body.versionId));
+  const compAnswers=Object.fromEntries(compCompiled.questions.map(q=>[q.id,q.expected]));assert.deepEqual(Object.values(compAnswers),[5,9]);
+  const compStart=await preview.POST(request({action:'start',versionId:compDraft.body.versionId}),compParams);assert.equal(compStart.status,200);assert.equal(compStart.body.blueprint.mechanicType,'count_composite');
+  const compAccept={action:'accept',versionId:compDraft.body.versionId,sessionId:compStart.body.sessionId,previewToken:compStart.body.previewToken,runtimeRevision:shared.CONTENT_RUNTIME_REVISION};
+  assert.equal((await preview.POST(request({...compAccept,answers:{[compCompiled.questions[0].id]:5}}),compParams)).status,409);
+  assert.equal((await preview.POST(request({...compAccept,answers:compAnswers}),compParams)).status,200);
+  await pg.exec(`INSERT INTO game_exams(exam_id,title_vi,status,active_version_id) VALUES('geometry-exam','Geometry','published','geometry-ev');
+    INSERT INTO game_exam_versions(exam_version_id,exam_id,version_number,reward_config) VALUES('geometry-ev','geometry-exam',1,'{}');
+    INSERT INTO game_exam_dispatches(dispatch_id,exam_version_id,dispatch_key) VALUES('geometry-dispatch','geometry-ev','geometry');
+    INSERT INTO game_exam_assignments(assignment_id,dispatch_id,child_id,exam_version_id) VALUES('geometry-a','geometry-dispatch','child','geometry-ev');`);
+  await query("INSERT INTO game_exam_items(item_id,exam_version_id,order_index,blueprint_version_id) VALUES('geometry-item','geometry-ev',1,$1)",[compDraft.body.versionId]);
+  const geometryRun=body=>store.examRun('owner','child','geometry-a',body);
+  await geometryRun({action:'start',mode:'first',runId:'geometry-first'});
+  const wrongGeometry={...compAnswers,[compCompiled.questions[1].id]:8};
+  await assert.rejects(geometryRun({action:'answer',runId:'geometry-first',itemId:'geometry-item',answers:{[compCompiled.questions[0].id]:5}}),e=>e.status===400);
+  assert.equal((await geometryRun({action:'answer',runId:'geometry-first',itemId:'geometry-item',answers:wrongGeometry})).isCorrect,false);
+  const geometryRetry=await geometryRun({action:'start',mode:'retry',runId:'geometry-retry'});assert.deepEqual(normal(geometryRetry.carryForward['geometry-item']),{[compCompiled.questions[0].id]:5});
+  assert.equal((await geometryRun({action:'answer',runId:'geometry-retry',itemId:'geometry-item',answers:compAnswers})).isCorrect,true);
+  assert.equal((await query("SELECT score FROM game_exam_runs WHERE run_id='geometry-first'")).rows[0].score,0);
+  const compVariant=variant.extremePracticeContent(compCompiled,'practice','geometry-practice');
+  await geometryRun({action:'start',mode:'practice',runId:'geometry-practice'});
+  assert.equal((await geometryRun({action:'answer',runId:'geometry-practice',itemId:'geometry-item',answers:Object.fromEntries(compVariant.questions.map(q=>[q.id,q.expected]))})).isCorrect,true);
+  await query("UPDATE game_blueprints SET active_version_id=$1,lifecycle_status='published' WHERE blueprint_id=$2",[compDraft.body.versionId,compDraft.body.blueprintId]);
+  await query("UPDATE game_level_placements SET order_index=3 WHERE blueprint_id=$1",[compDraft.body.blueprintId]);
+  const compEvents=compCompiled.questions.map((q,i)=>({...campaignEvent,eventId:'geometry-proof-'+i,runId:'geometry-campaign',levelId:compDraft.body.blueprintId,contentVersionId:compDraft.body.versionId,questionId:q.id,interactionType:'count_composite',answer:q.expected,timestamp:Date.now()+i}));
+  assert.equal((await sync.POST(syncRequest(compEvents[0]))).status,200);
+  const compCompletion=request({childId:'child',levelId:compDraft.body.blueprintId,runId:'geometry-campaign'});
+  assert.equal((await complete.POST(compCompletion)).status,409,'One correct shape cannot complete a two-shape campaign');
+  assert.equal((await sync.POST(syncRequest(compEvents[1]))).status,200);
+  const compAward=await complete.POST(compCompletion);assert.equal(compAward.status,200);assert.equal(compAward.body.profile.totalStars,6);assert.equal(compAward.body.profile.totalAcorns,60);
+  assert.equal((await complete.POST(compCompletion)).body.profile.totalAcorns,60);
+  console.log('PASS: MG-03 real Admin create/edit/version/preview round-trip, full response enforcement, correct-shape carry-forward on retry, seeded exam scoring, multi-question campaign proof and once-only ledger.');
+  const categories=load('packages/shared-types/src/count-category.ts');
+  const categoryData=categories.defaultCategories();
+  const categoryMeta={...metadata,nameVi:'Kiểm kê giỏ quà',mechanicType:'count_by_category',gameplayData:categoryData,questionPromptVi:''};
+  const catDraft=await create.POST(request(categoryMeta));assert.equal(catDraft.status,201);const catParams={params:{id:catDraft.body.blueprintId}};
+  const catDetail=await edit.GET(request({}),catParams);assert.deepEqual(catDetail.body.versions[0].gameplayData,normal(categoryData));
+  const grouped={...categoryData,layout:'grouped',layoutSeed:9};
+  assert.equal((await edit.PUT(request({...categoryMeta,gameplayData:grouped,status:'draft'}),catParams)).status,200);
+  const catEdited=await edit.GET(request({}),catParams);assert.deepEqual(catEdited.body.versions[0].gameplayData,normal(grouped));assert.deepEqual(catEdited.body.versions[1].gameplayData,normal(categoryData));
+  const catCompiled=content.compileVersion(await content.loadVersion(pool,catDraft.body.versionId));
+  const catAnswers=Object.fromEntries(catCompiled.questions.map(q=>[q.id,q.expected]));assert.deepEqual(Object.values(catAnswers),[3,2]);
+  const catStart=await preview.POST(request({action:'start',versionId:catDraft.body.versionId}),catParams);assert.equal(catStart.status,200);assert.equal(catStart.body.blueprint.mechanicType,'count_by_category');
+  const catAccept={action:'accept',versionId:catDraft.body.versionId,sessionId:catStart.body.sessionId,previewToken:catStart.body.previewToken,runtimeRevision:shared.CONTENT_RUNTIME_REVISION};
+  assert.equal((await preview.POST(request({...catAccept,answers:{[catCompiled.questions[0].id]:3}}),catParams)).status,409);
+  assert.equal((await preview.POST(request({...catAccept,answers:catAnswers}),catParams)).status,200);
+  await pg.exec(`INSERT INTO game_exams(exam_id,title_vi,status,active_version_id) VALUES('category-exam','Categories','published','category-ev');
+    INSERT INTO game_exam_versions(exam_version_id,exam_id,version_number,reward_config) VALUES('category-ev','category-exam',1,'{}');
+    INSERT INTO game_exam_dispatches(dispatch_id,exam_version_id,dispatch_key) VALUES('category-dispatch','category-ev','categories');
+    INSERT INTO game_exam_assignments(assignment_id,dispatch_id,child_id,exam_version_id) VALUES('category-a','category-dispatch','child','category-ev');`);
+  await query("INSERT INTO game_exam_items(item_id,exam_version_id,order_index,blueprint_version_id) VALUES('category-item','category-ev',1,$1)",[catDraft.body.versionId]);
+  const categoryRun=body=>store.examRun('owner','child','category-a',body);
+  await categoryRun({action:'start',mode:'first',runId:'category-first'});
+  const wrongCategory={...catAnswers,[catCompiled.questions[1].id]:1};
+  await assert.rejects(categoryRun({action:'answer',runId:'category-first',itemId:'category-item',answers:{[catCompiled.questions[0].id]:3}}),e=>e.status===400);
+  assert.equal((await categoryRun({action:'answer',runId:'category-first',itemId:'category-item',answers:wrongCategory})).isCorrect,false);
+  const categoryRetry=await categoryRun({action:'start',mode:'retry',runId:'category-retry'});assert.deepEqual(normal(categoryRetry.carryForward['category-item']),{[catCompiled.questions[0].id]:3});
+  assert.equal((await categoryRun({action:'answer',runId:'category-retry',itemId:'category-item',answers:catAnswers})).isCorrect,true);
+  assert.equal((await query("SELECT score FROM game_exam_runs WHERE run_id='category-first'")).rows[0].score,0);
+  const catVariant=variant.extremePracticeContent(catCompiled,'practice','category-practice');
+  await categoryRun({action:'start',mode:'practice',runId:'category-practice'});
+  assert.equal((await categoryRun({action:'answer',runId:'category-practice',itemId:'category-item',answers:Object.fromEntries(catVariant.questions.map(q=>[q.id,q.expected]))})).isCorrect,true);
+  await query("UPDATE game_blueprints SET active_version_id=$1,lifecycle_status='published' WHERE blueprint_id=$2",[catDraft.body.versionId,catDraft.body.blueprintId]);
+  await query("UPDATE game_level_placements SET order_index=4 WHERE blueprint_id=$1",[catDraft.body.blueprintId]);
+  const catEvents=catCompiled.questions.map((q,i)=>({...campaignEvent,eventId:'category-proof-'+i,runId:'category-campaign',levelId:catDraft.body.blueprintId,contentVersionId:catDraft.body.versionId,questionId:q.id,interactionType:'count_by_category',answer:q.expected,timestamp:Date.now()+i}));
+  assert.equal((await sync.POST(syncRequest(catEvents[0]))).status,200);
+  const catCompletion=request({childId:'child',levelId:catDraft.body.blueprintId,runId:'category-campaign'});
+  assert.equal((await complete.POST(catCompletion)).status,409,'One correct category cannot complete a two-category campaign');
+  assert.equal((await sync.POST(syncRequest(catEvents[1]))).status,200);
+  const catAward=await complete.POST(catCompletion);assert.equal(catAward.status,200);assert.equal(catAward.body.profile.totalStars,9);assert.equal(catAward.body.profile.totalAcorns,90);
+  assert.equal((await complete.POST(catCompletion)).body.profile.totalAcorns,90);
+  console.log('PASS: MG-04 real Admin create/edit/version/preview round-trip, full response enforcement, correct-category carry-forward on retry, seeded exam scoring, multi-question campaign proof and once-only ledger.');
+  const {EventEmitter}=require('node:events'),messages=[],handlers={},gameOptions=[];
+  const parent={postMessage:message=>messages.push(message)},window={addEventListener:(event,fn)=>handlers[event]=fn};
+  class ExtremeScene{constructor(){this.sys={settings:{key:'Gameplay03NScene'}};this.init=()=>{};}}
+  class CompositeScene{constructor(){this.sys={settings:{key:'Gameplay03OScene'}};this.init=()=>{};}}
+  class CategoryScene{constructor(){this.sys={settings:{key:'Gameplay03PScene'}};this.init=()=>{};}}
+  class PauseScene{constructor(){this.sys={settings:{key:'PauseControlsScene'}};}}
+  class FakeGame{constructor(config){this.events=new EventEmitter();gameOptions.push(config);const scene=config.scene[0];scene.events=new EventEmitter();scene.load=new EventEmitter();scene.init({});scene.events.emit('create');config.callbacks.postBoot(this);}destroy(){this.events.emit('destroy');}}
+  load('apps/game/src/preview-entry.ts',{'phaser':{Game:FakeGame},'./main':{gameConfig:{scene:[ExtremeScene,CompositeScene,CategoryScene,PauseScene]},setupResponsiveScale(){}}},
+   {window,parent,location:{pathname:'/preview.html',hash:'#origin=https%3A%2F%2Fweb.test&session=bridge'},URL,URLSearchParams,console:{...console,error(){}},document:{addEventListener(){},removeEventListener(){}}});
+  const pinned=load('apps/game/src/services/pinnedRuntime.ts'),startMessage={type:'PREVIEW_START',sessionId:'bridge',versionId:'v',runtimeRevision:shared.CONTENT_RUNTIME_REVISION,blueprint:compiled.blueprint,heroId:'chibi_dino',contentHash:'hash'};
+  const send=data=>handlers.message({source:parent,origin:'https://web.test',data});
+  await handlers.message({source:{},origin:'https://web.test',data:startMessage});await handlers.message({source:parent,origin:'https://foreign.test',data:startMessage});assert.equal(gameOptions.length,0);
+  await send(startMessage);assert.equal(messages.at(-1).type,'PREVIEW_RUNNING');assert.equal(pinned.pinned().heroId,'chibi_dino');
+  assert.deepEqual(JSON.parse(JSON.stringify(pinned.pinned().blueprint.gameplayData)),data);
+  await pinned.pinned().finish({[qid]:'option_3'});assert.equal(messages.at(-1).type,'PREVIEW_COMPLETE');assert.equal(messages.at(-1).practiceSeed,undefined);
+  await send({type:'PREVIEW_STOP',sessionId:'bridge'});assert.equal(pinned.pinned(),undefined);
+  await send({...startMessage,practiceSeed:0});assert.equal(messages.at(-1).type,'PREVIEW_RUNNING');
+  const practiced=pinned.pinned().blueprint;assert.notDeepEqual(JSON.parse(JSON.stringify(practiced.gameplayData.options)),data.options);
+  await pinned.pinned().finish({[qid]:practiced.deterministicValidation.expectedAnswer});assert.equal(messages.at(-1).practiceSeed,0);
+  await send({type:'PREVIEW_STOP',sessionId:'bridge'});await send({...startMessage,practiceSeed:-1});assert.equal(messages.at(-1).type,'PREVIEW_ERROR');assert.equal(pinned.pinned(),undefined);
+  const compMessage={...startMessage,versionId:compDraft.body.versionId,blueprint:compCompiled.blueprint};
+  await send(compMessage);assert.equal(messages.at(-1).type,'PREVIEW_RUNNING');assert.equal(gameOptions.at(-1).scene[0].sys.settings.key,'Gameplay03OScene');assert.deepEqual(normal(pinned.pinned().blueprint.gameplayData),normal(compositeData));
+  await send({...compMessage,practiceSeed:42});assert.equal(messages.at(-1).type,'PREVIEW_RUNNING');assert.notDeepEqual(normal(pinned.pinned().blueprint.gameplayData),normal(compositeData));
+  await send({type:'PREVIEW_STOP',sessionId:'bridge'});assert.equal(pinned.pinned(),undefined);
+  const catMessage={...startMessage,versionId:catDraft.body.versionId,blueprint:catCompiled.blueprint};
+  await send(catMessage);assert.equal(messages.at(-1).type,'PREVIEW_RUNNING');assert.equal(gameOptions.at(-1).scene[0].sys.settings.key,'Gameplay03PScene');assert.deepEqual(normal(pinned.pinned().blueprint.gameplayData),normal(categoryData));
+  await send({...catMessage,practiceSeed:42});assert.equal(messages.at(-1).type,'PREVIEW_RUNNING');assert.notDeepEqual(normal(pinned.pinned().blueprint.gameplayData),normal(categoryData));
+  await send({type:'PREVIEW_STOP',sessionId:'bridge'});assert.equal(pinned.pinned(),undefined);
+  console.log('PASS: actual preview bridge picks 03N/03O/03P/Dino, rejects foreign messages, pins original then seeded variant, returns seed with completion, stops and safely rejects invalid seed (headless Phaser lifecycle stub).');
+ }finally{await pg.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -488,6 +488,8 @@ Toàn bộ thế giới Math for Kids được quy hoạch thành **5 Đại L�
 
 ### 3.5 Các Cơ chế Mini-Game Cốt lõi
 
+**Mở rộng thư viện Admin Phase 2 — Founder duyệt 02/10/2026:** [Plan 7 mini-game](phases/phase-02-admin-platform/seven-new-mini-games-plan.md) thêm lớn nhất/bé nhất, đếm hình ghép (tam giác/vuông/chữ nhật/ngũ giác), đếm loại đồ vật, đếm đồ vật theo hình dạng, nối lượng với số, nối tổng bằng hình. Mỗi mẫu có Admin Tạo/Sửa/form/preview thật. MG-01 đã code `select_extreme` / `03N` (engine dùng chung cực trị), reuse sprites, tie policy/optionId và replay seed chung server/client; `implemented-awaiting-Founder-QA`, chưa accepted. MG-02 min đã có lựa chọn/form/preview Tạo/Sửa/OCR review theo yêu cầu tiếp tục của Founder; MG-01/MG-02 pending manual QA. MG-03 count_composite/03O đã triển khai đủ bốn loại/geometry/form/preview, ba gap sprites được generate độc lập; pending Founder QA. MG-04–07 triển khai theo gate từng màn; không sửa 10 seed, không tự mở Phase 3/03H–03L hoặc proposal03M. [03N contract](phases/phase-02-admin-platform/mockups/03N-select-extreme.prompt.md).
+
 **[v2.3]**
 
 | Cơ chế                                                                           | Mô tả tương tác                                                                                                                                                                                                                                          |
@@ -1952,3 +1954,17 @@ Founder đã yêu cầu triển khai plan redesign. [Báo cáo](phases/phase-02-
 ### Runtime Phase 2 — Founder yêu cầu 02/10/2026
 
 AUTH/MFA/capability, same-runtime Canvas sandbox, gate publish exact revision, real document worker/R2 verified purge, exam pinned adapter/owned run/response đã code. [Báo cáo hiện trạng](phases/phase-02-admin-platform/runtime-integration-report.md) thay audit chỉ UI trước đó. Không thay acceptance Phase 1; deployment và Founder manual QA còn pending. AUDIO-001 browser default, natural/instant OPEN.
+
+
+### Phase2 —03P / MG-04 Kiểm kê giỏ quà (02/10/2026)
+
+Founder tiếp tục sau03O: Admin16E/16C chọn count_by_category,2–3 canonical loại/count/3options/range/layout/seed → Validate → draft →16B Canvas03P preview. OCR15C thiếu số giữ raw/manual. Bé xem đủ trang, tự đánh dấu vật (không auto tổng), chạm ô hiện tại rồi chọn số; feedback/sound/hero/prefs/recovery shared. Mỗi nhóm stablequestionID, đủ nhóm mới kết thúc, retry giữ nhóm đúng và chỉ làm nhóm sai; practice thay counts/assets/positions/options deterministic. Server exam/campaign version/proofs/ledger như03O, không sửa first score hoặc thưởng khi practice. [Contract03P](phases/phase-02-admin-platform/mockups/03P-count-category.prompt.md). Reuse5 fruit/mushroom art, không generation mới. MG-01–04 implemented-awaiting-Founder-QA, MG-05–07 planned; current revision phase2-pinned-v4-categories, redeploy Web/Game/worker khi phát hành. Không thêm ENV/dependency/migration/seed, Phase3 paused. Manual QA/rig gameplay/guest import/stale offline limits vẫn mở.
+
+
+**MG-04 UI sửa theo Founder 02/10/2026:** bản hiện hành là **một rổ chứa toàn bộ vật, ba số chọn trực tiếp**. Hỏi táo rồi cà rốt/loại tiếp theo, giữ nguyên vật và vị trí. Đã bỏ bảng/ô gỗ cạnh/icon trên cùng/marker/paging/arm được mô tả trong handoff đầu. Tạo/Sửa/preview dùng scene03P và form luật mới; scoring/retry/replay/server giữ. Reuse wicker_basket canonical, không generation. Revision hiện `phase2-pinned-v5-category-basket` thayv4; phát hành cần redeploy Web+Game và worker riêng, acceptance cũ chơi thử lại. Không ENV/key/dependency/migration mới, giữ cấu hìnhlocal/Vercel và không cần lấy key mới. Founder visual/audio QA pending; chưa commit/push/deploy. `/games/new` chọn Kiểm kê giỏ quà → Chơi thử; reload preview cũ để nhận runtime mới.
+
+
+**Review tiếp MG-04 (02/10/2026):** Founder yêu cầu giỏ nhỏ hơn và vật rải lung tung nhưng phải nằm trong giỏ. Basket cao420 thay620; seeded scatter trong ellipse lòng giỏ, góc±12°, giữ khoảng cách giữa các silhouette và không cắt qua miệng rổ. Toàn bộ vật vẫn hiện; vị trí không đổi khi chuyển câu. Reuse art, không ENV/key/dependency/migration mới. Runtime hiện `phase2-pinned-v6-category-scatter`; phát hành redeploy Web+Game/worker riêng đồng bộ, acceptance cũ chơi thử lại. Giữ cấu hìnhlocal/Vercel, không cần lấy key mới. Manual visual/audio QA tiếp tục pending, chưa commit/push/deploy.
+
+
+**MG-04 review03/10/2026 — tỷ lệ theo ảnh2:** Founder bác tỷ lệ giỏ420/fruit64; sửa sang giỏ190/fruit84 ở bài mẫu đúng mức DragDropScene, không scale nhỏ cả hai. Trộn vị trí có jitter/xoay, cho phép che nhẹ và nhô qua miệng rổ, sort theo y để vẽ sau–trước; vẫn thấy đủ và giữ vị trí qua câu. Bản này thay ràng buộc ellipse/no-overlap ở review trước. Current revision `phase2-pinned-v7-category-pile`, redeploy Web+Game/worker riêng khi phát hành và refresh preview. Không ENV/key/dependency/migration mới; giữ cấu hìnhlocal/Vercel, không cần lấy key mới. Founder visual/audio QA pending; không commit/push/deploy.

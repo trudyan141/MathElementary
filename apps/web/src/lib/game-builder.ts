@@ -1,21 +1,32 @@
+import {defaultCategories,validateCategories,countOptions,CATEGORY_ASSETS} from '../../../../packages/shared-types/src/count-category';
+import {defaultComposite,validateComposite} from '../../../../packages/shared-types/src/composite-shapes';
 /** Authoring choices map to existing Canvas variants; no future mechanic is silently enabled. */
+import {extremeForTemplate,extremePayload} from './extreme-builder';
+import type {ExtremeData} from '../../../../packages/shared-types/src/select-extreme';
 export const GAME_TEMPLATES = [
  {id:'count',name:'Chạm để đếm',group:'Số và thứ tự',mechanic:'tap_count',level:1,description:'Bé chạm từng quả táo hoặc quả sồi để đếm.'},
+ {id:'largest',name:'Số lớn nhất / Rổ nhiều nhất',group:'So sánh',mechanic:'select_extreme',level:1,description:'Bé chọn số lớn nhất trong dãy hoặc rổ có nhiều đồ vật nhất.'},
+ {id:'smallest',name:'Số bé nhất / Rổ ít nhất',group:'So sánh',mechanic:'select_extreme',level:1,description:'Bé chọn số bé nhất trong dãy hoặc rổ có ít đồ vật nhất, có thể có rổ rỗng.'},
  {id:'number-line',name:'Tìm số còn thiếu',group:'Số và thứ tự',mechanic:'number_line',level:2,description:'Bé tìm số bị khuyết trong một dãy tăng dần.'},
  {id:'compare-side',name:'So sánh hai nhóm đồ vật',group:'So sánh',mechanic:'compare_balance',level:1,description:'Bé chọn nhóm có nhiều đồ vật hơn. Hai nhóm cần khác số lượng.'},
  {id:'compare-sign',name:'Chọn dấu lớn, bé hoặc bằng',group:'So sánh',mechanic:'compare_balance',level:2,description:'Bé chọn dấu >, < hoặc = cho hai số.'},
  {id:'addition',name:'Kéo thả — phép cộng',group:'Phép tính',mechanic:'drag_drop',level:2,description:'Bé gộp thêm đồ vật và chọn kết quả phép cộng.'},
  {id:'subtraction',name:'Kéo thả — phép trừ',group:'Phép tính',mechanic:'drag_drop',level:2,description:'Bé lấy bớt đồ vật và chọn số còn lại.'},
  {id:'story',name:'Toán qua câu chuyện',group:'Phép tính',mechanic:'compare_balance',level:3,description:'Bé nghe chuyện về Gấu và Nhím rồi tìm tổng số quả lê.'},
+ {id:'categories',name:'Kiểm kê giỏ quà',group:'Số và thứ tự',mechanic:'count_by_category',level:1,description:'Đếm riêng 2–3 loại vật, tự đánh dấu từng vật và chọn số cho từng ô.'},
+ {id:'composite',name:'Thám tử hình ghép',group:'Hình học',mechanic:'count_composite',level:2,description:'Đếm tam giác, vuông, chữ nhật và ngũ giác trong sơ đồ, kể cả hình ghép lớn.'},
  {id:'shapes',name:'Ghép hình vào ô',group:'Hình học',mechanic:'puzzle_gate',level:1,description:'Bé kéo hình tròn, vuông, tam giác hoặc chữ nhật vào đúng ô.'},
  {id:'boss',name:'Thử thách ba bước',group:'Tổng hợp',mechanic:'boss_review',level:3,description:'Một lượt gồm đếm nấm, phép cộng và so sánh hai số.'},
  {id:'sorting',name:'Sắp xếp số',group:'Số và thứ tự',mechanic:'sort',level:2,description:'Bé kéo các quả trứng vào tổ theo thứ tự từ bé đến lớn.'},
 ] as const;
 export type BuilderValues={count:number;objectType:string;left:number;right:number;a:number;b:number;start:number;length:number;missing:number;shapes:string[]};
 export const DEFAULT_BUILDER_VALUES:BuilderValues={count:5,objectType:'apple_red',left:6,right:4,a:3,b:2,start:2,length:5,missing:3,shapes:['circle','square']};
-export function builderPayload(id:string,v:BuilderValues):Record<string,unknown>{
+export function builderPayload(id:string,v:BuilderValues,extreme?:ExtremeData):Record<string,unknown>{
  const sign=v.left>v.right?'>':v.left<v.right?'<':'=';
  switch(id){
+ case 'categories':return validateCategories(defaultCategories()) as unknown as Record<string,unknown>;
+ case 'composite':return validateComposite(defaultComposite()) as unknown as Record<string,unknown>;
+ case 'largest':case 'smallest':return extremePayload({... (extreme||extremeForTemplate(id)),target:id==='smallest'?'min':'max'});
  case 'count':{
   let obj = v.objectType || 'apple_red';
   if (obj === 'apple') obj = 'apple_red';
@@ -52,6 +63,9 @@ export function builderPayload(id:string,v:BuilderValues):Record<string,unknown>
 
 export function inferTemplateId(mechanicType: string, payload: Record<string, unknown>): string {
   const m = (mechanicType || '').toLowerCase().trim();
+  if(m==='count_by_category')return 'categories';
+  if(m==='count_composite')return 'composite';
+  if(m==='select_extreme')return payload.target==='min'?'smallest':'largest';
   if (m === 'tap_count' || m === 'count') return 'count';
   if (m === 'number_line' || m === 'number-line') return 'number-line';
   if (m === 'sort' || m === 'sorting') return 'sorting';
@@ -119,11 +133,43 @@ export interface HeuristicParseResult {
   values: Partial<BuilderValues>;
   targetSkillId: string;
   topicNumber: number;
+  gameplayData?:Record<string,unknown>;
 }
 
+export function isCategoryQuestion(raw:string){
+ const text=raw.toLowerCase();if(/(?:tất cả|tổng|cộng|gộp|thêm|bớt|phép tính|(?:lớn|nhiều|bé|nhỏ|ít) nhất|[+−])/.test(text))return false;
+ const names=['táo','cà rốt','dâu','lê','nấm','bánh','thìa'];
+ return /(?:từng loại|mỗi loại|kiểm kê|đếm riêng)/.test(text)||names.filter(n=>text.includes(n)).length>=2&&/(?:có|đếm|bao nhiêu|số lượng)/.test(text);
+}
 export function parseMathQuestionHeuristic(rawText: string): HeuristicParseResult | null {
   if (!rawText || typeof rawText !== 'string') return null;
   const text = rawText.toLowerCase();
+
+  if(isCategoryQuestion(text)){
+   if(/(?:bánh|thìa)/.test(text))return null;
+   const labels=['táo','cà rốt','dâu','lê','nấm'];
+   const groups=CATEGORY_ASSETS.flatMap((a,i)=>{
+    if(!text.includes(labels[i]))return [];
+    const matches=Array.from(text.matchAll(new RegExp('(?:^|[^0-9])([0-9]{1,2})\\s*(?:quả|củ|cây)?\\s*'+labels[i]+'(?![\\p{L}])','gu')));
+    const match=matches.length===1?matches[0]:null;
+    if(!match)return [{groupId:'group_'+i,assetId:a.assetId,count:NaN,options:[],range:{min:0,max:10}}];
+    const count=Number(match[1]);return [{groupId:'group_'+i,assetId:a.assetId,count,options:countOptions(count),range:{min:0,max:10}}];
+   });
+   try{return {templateId:'categories',values:{},targetSkillId:'',topicNumber:0,gameplayData:validateCategories({groups,layout:'mixed',layoutSeed:1}) as unknown as Record<string,unknown>};}catch{return null;}
+  }
+
+  // Recognize extrema before generic sequences/counting; missing visual counts need review.
+  const maximum=/(?:lớn|nhiều) nhất/.test(text),minimum=/(?:bé|nhỏ|ít) nhất/.test(text);
+  if(maximum&&minimum)return null;
+  if(maximum||minimum){
+    const list=/(?:các số|dãy số|số sau)\s*[:：]?\s*((?:\d{1,2}\s*[,;]\s*){2,5}\d{1,2})(?!\d)/.exec(text);
+    if(!list||/^\s*[,;]\s*\d/.test(text.slice(list.index+list[0].length)))return null;
+    const values=list[1].split(/[,;]/).map(x=>Number(x.trim()));
+    const data:ExtremeData={target:minimum?'min':'max',presentation:'numbers',options:values.map((value,i)=>({optionId:'option_'+(i+1),value})),tiePolicy:'any',range:{min:0,max:99}};
+    return {templateId:minimum?'smallest':'largest',values:{},targetSkillId:'',topicNumber:0,gameplayData:extremePayload(data)};
+  }
+
+  if(/(?:tam giác|ngũ giác|hình vuông|hình chữ nhật)/.test(text)&&/(?:đếm|bao nhiêu|trong (?:hình|sơ đồ)|hình ghép)/.test(text))return null;
 
   // 1. Phép cộng: "4 + 5" hoặc "phép tính 4 + 5"
   const addMatch = text.match(/(?:phép tính\s*)?(\d+)\s*\+\s*(\d+)/);
@@ -218,4 +264,3 @@ export function parseMathQuestionHeuristic(rawText: string): HeuristicParseResul
 
   return null;
 }
-

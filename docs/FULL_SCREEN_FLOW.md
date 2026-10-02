@@ -227,6 +227,27 @@ Có 23 mã màn/state client gồm 00C; hàng 19 bên dưới là quy chuẩn fe
 | **20C** | **Trạng thái âm thanh không phát / Mất asset** | Bé trực tiếp chơi | Tự động chuyển sang chế độ không âm thanh hoặc dùng asset dự phòng an toàn; giữ cho phiên chơi không bị crash. | Không hiện crash error; Nene ra hiệu bằng cử chỉ tay thay thế lời đọc nếu âm thanh chưa kịp tải. | [`20C_audio_or_asset_fallback.png`](ui-mockups/20C_audio_or_asset_fallback.png) |
 | **20D** | **Trạng thái phiên đăng nhập hết hạn** | Cha mẹ | Hộp thoại thông báo nhẹ nhàng hiển thị khi phiên Google OAuth hết hạn; bảo toàn toàn bộ tiến độ offline và cho phép cha mẹ đăng nhập lại 1 chạm. | Khung giấy da thân thiện, không lộ mã lỗi kỹ thuật; dữ liệu làm bài của bé được giữ nguyên vẹn. | [`20D_expired_session.png`](ui-mockups/20D_expired_session.png) |
 
+### Phase 2 — 03N / Chọn cực trị, Founder duyệt 02/10/2026
+
+MG-01 thuộc [plan 7 mini-game](phases/phase-02-admin-platform/seven-new-mini-games-plan.md), không thêm seed Phase 1. ID `03N`, scene key `Gameplay03NScene`, mechanic `select_extreme`; MG-01 max và MG-02 min đã code form/preview, pending manual QA. `03H–03L` và proposal `03M` giữ phạm vi riêng.
+
+| Context/state | Entry / interaction / return |
+|---|---|
+| 16E create / 16C edit | Chọn “Số lớn nhất / Rổ nhiều nhất” hoặc “Số bé nhất / Rổ ít nhất” → form số/rổ/quantity/asset/range/ties → validate → immutable draft revision → 16B |
+| 15C OCR review | Max/min nhận đủ số mới map; thiếu quantity hình giữ pending/manual, không đổi thành bài đếm mặc định |
+| 03N preview | Ticket đúng version/runtime → cùng Canvas/hero/FX/audio → answers về16B; khởi động lại bài gốc hoặc seed biến thể; proof gốc không lấy từ biến thể |
+| 03N exam | 05A → select optionId → finite correct/wrong feedback → 05A; đủ item → exam result; retry giữ bản gốc, practice seed theo persisted runId |
+| 03N campaign | Placement đã xuất bản → cùng scene; đúng04/sai04B, replay practiceBlueprint theo template; không tự tạo placement/seed mới trong lượt triển khai |
+| Close/pause/error | Close safeX/safeY110 về đúng context; pause18; invalid payload/asset về recovery, không throw ra scene lifecycle |
+
+[Contract/responsive/asset IDs](phases/phase-02-admin-platform/mockups/03N-select-extreme.prompt.md). Status `implemented-awaiting-Founder-QA`; chưa nghiệm thu art/input/audio/publish/assignment thật hoặc rig phụ kiện gameplay. Founder yêu cầu tiếp tục MG-02 trước acceptance; giữ hai mẫu pending. MG-03 đã triển khai03O theo yêu cầu tiếp tục; QA vẫn pending, giữ toàn bộ scope Phase 3 bên dưới.
+
+### Phase 2 — 03O / Thám tử hình ghép, Founder duyệt 02/10/2026
+
+MG-03 trong plan7 mini-game, mechanic count_composite/Gameplay03OScene, không thêm seed Phase1. Admin16E/16C chọn family quạt/lưới/nhà, target tam giác/vuông/chữ nhật/ngũ giác, includeSquares, cấu trúc/xoay/phương án → Validate → immutable draft →16B ticket → cùng Canvas. OCR15C thiếu graph giữ manual/raw, không đoán. Bé chọn số cho từng loại hình; đúng highlight polygon nhỏ đến lớn, sai selected-card wobble; feedback hold rồi câu tiếp theo/result. Preview thử biến thể trả seed, không chứng nhận bài gốc. Exam05A first/retry giữ version/carryForward; practice persisted-run seed. Campaign version/placement/prerequisites/đủ từng questionId + reward ledger một lần; practice không farm thưởng. Close/pause/recovery theo shared contract.
+
+[03O state/layout/geometry/art](phases/phase-02-admin-platform/mockups/03O-count-composite.prompt.md). Ba sprites gap được AI-generate độc lập, shared registry/prompt/alpha/frame; Founder art/audio/input/phụ kiện và publish/assignment thật QA pending. MG-01–03 implemented-awaiting-Founder-QA, MG-04 kế tiếp; revision hiện phase2-pinned-v3-composite. Giữ Phase3 paused và các screen proposals03H–03M.
+
 ### Phase 3 — Sáu vùng Lớp 1: màn hình/state delta và hành trình
 
 **Phase 3 review audit — 02/10/2026 (draft, chưa duyệt triển khai):** [Kế hoạch thực thi](phases/phase-03-grade1-expansion/implementation-plan.md), [64-row register](phases/phase-03-grade1-expansion/curriculum-level-map.md) và [screen inventory](phases/phase-03-grade1-expansion/screen-inventory.md) đã có; source/coverage/prerequisites/mechanic decisions vẫn pending. Giữ 10 seed thật (có cả shape/arithmetic/story), nf_009→03E và 03D practice-only; 3 selectable MVP avatars, 9 khóa; phone game landscape/portrait rotate-state; hints OFF, requirements ON; browser audio default 02/10. Không force Forest completed; không tạo catalog API thứ hai, không bank-publish→core-placement tự động. 03M/Unlock All/cinematic 3.5s là proposal. [Thông báo NXB 29/04/2026](https://www.nxbgd.vn/bai-viet/nha-xuat-ban-giao-duc-viet-nam-thong-bao-ve-viec-su-dung-sach-giao-khoa-nam-hoc-2026-2027) cho phép tiếp tục dùng sách in trước 2026 ngoài danh mục chỉnh sửa; không bắt buộc bản in mới 2026, vẫn xác minh nguồn/bài/trang thực tế.
@@ -421,3 +442,17 @@ Progression: mỗi vùng mở level theo thứ tự. Mở vùng kế tiếp ph�
 ### Runtime Phase 2 — Founder yêu cầu 02/10/2026
 
 AUTH/MFA/capability, same-runtime Canvas sandbox, gate publish exact revision, real document worker/R2 verified purge, exam pinned adapter/owned run/response đã code. [Báo cáo hiện trạng](phases/phase-02-admin-platform/runtime-integration-report.md) thay audit chỉ UI trước đó. Không thay acceptance Phase 1; deployment và Founder manual QA còn pending. AUDIO-001 browser default, natural/instant OPEN.
+
+
+### Phase2 —03P / MG-04 Kiểm kê giỏ quà (02/10/2026)
+
+Founder tiếp tục sau03O: Admin16E/16C chọn count_by_category,2–3 canonical loại/count/3options/range/layout/seed → Validate → draft →16B Canvas03P preview. OCR15C thiếu số giữ raw/manual. Bé xem đủ trang, tự đánh dấu vật (không auto tổng), chạm ô hiện tại rồi chọn số; feedback/sound/hero/prefs/recovery shared. Mỗi nhóm stablequestionID, đủ nhóm mới kết thúc, retry giữ nhóm đúng và chỉ làm nhóm sai; practice thay counts/assets/positions/options deterministic. Server exam/campaign version/proofs/ledger như03O, không sửa first score hoặc thưởng khi practice. [Contract03P](phases/phase-02-admin-platform/mockups/03P-count-category.prompt.md). Reuse5 fruit/mushroom art, không generation mới. MG-01–04 implemented-awaiting-Founder-QA, MG-05–07 planned; current revision phase2-pinned-v4-categories, redeploy Web/Game/worker khi phát hành. Không thêm ENV/dependency/migration/seed, Phase3 paused. Manual QA/rig gameplay/guest import/stale offline limits vẫn mở.
+
+
+**MG-04 UI sửa theo Founder 02/10/2026:** bản hiện hành là **một rổ chứa toàn bộ vật, ba số chọn trực tiếp**. Hỏi táo rồi cà rốt/loại tiếp theo, giữ nguyên vật và vị trí. Đã bỏ bảng/ô gỗ cạnh/icon trên cùng/marker/paging/arm được mô tả trong handoff đầu. Tạo/Sửa/preview dùng scene03P và form luật mới; scoring/retry/replay/server giữ. Reuse wicker_basket canonical, không generation. Revision hiện `phase2-pinned-v5-category-basket` thayv4; phát hành cần redeploy Web+Game và worker riêng, acceptance cũ chơi thử lại. Không ENV/key/dependency/migration mới, giữ cấu hìnhlocal/Vercel và không cần lấy key mới. Founder visual/audio QA pending; chưa commit/push/deploy. `/games/new` chọn Kiểm kê giỏ quà → Chơi thử; reload preview cũ để nhận runtime mới.
+
+
+**Review tiếp MG-04 (02/10/2026):** Founder yêu cầu giỏ nhỏ hơn và vật rải lung tung nhưng phải nằm trong giỏ. Basket cao420 thay620; seeded scatter trong ellipse lòng giỏ, góc±12°, giữ khoảng cách giữa các silhouette và không cắt qua miệng rổ. Toàn bộ vật vẫn hiện; vị trí không đổi khi chuyển câu. Reuse art, không ENV/key/dependency/migration mới. Runtime hiện `phase2-pinned-v6-category-scatter`; phát hành redeploy Web+Game/worker riêng đồng bộ, acceptance cũ chơi thử lại. Giữ cấu hìnhlocal/Vercel, không cần lấy key mới. Manual visual/audio QA tiếp tục pending, chưa commit/push/deploy.
+
+
+**MG-04 review03/10/2026 — tỷ lệ theo ảnh2:** Founder bác tỷ lệ giỏ420/fruit64; sửa sang giỏ190/fruit84 ở bài mẫu đúng mức DragDropScene, không scale nhỏ cả hai. Trộn vị trí có jitter/xoay, cho phép che nhẹ và nhô qua miệng rổ, sort theo y để vẽ sau–trước; vẫn thấy đủ và giữ vị trí qua câu. Bản này thay ràng buộc ellipse/no-overlap ở review trước. Current revision `phase2-pinned-v7-category-pile`, redeploy Web+Game/worker riêng khi phát hành và refresh preview. Không ENV/key/dependency/migration mới; giữ cấu hìnhlocal/Vercel, không cần lấy key mới. Founder visual/audio QA pending; không commit/push/deploy.

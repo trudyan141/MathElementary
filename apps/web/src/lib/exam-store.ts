@@ -123,7 +123,7 @@ export async function completeAssignment(parentId: string, childId: string, assi
 
 export async function examRun(parentId:string,childId:string,assignmentId:string,request:{action:'read'|'start'|'answer';mode?:string;runId?:string;itemId?:string;answers?:unknown}){
  if(!pool)throw new ExamAccessError(503,'Database unavailable');
- const {compileVersion,scoreContent}=await import('./content');const c=await pool.connect();try{
+ const {compileVersion,scoreContent,questionAccepts}=await import('./content');const c=await pool.connect();try{
   await c.query('BEGIN');const owned=await c.query('SELECT child_id FROM game_child_profiles WHERE parent_id=$1 AND child_id=$2 FOR UPDATE',[parentId,childId]);if(!owned.rowCount)throw new ExamAccessError(403,'Child unavailable');
   const assigned=await c.query(`SELECT a.*,e.status AS exam_status FROM game_exam_assignments a JOIN game_exam_versions v ON v.exam_version_id=a.exam_version_id JOIN game_exams e ON e.exam_id=v.exam_id WHERE a.assignment_id=$1 AND a.child_id=$2 FOR UPDATE OF a`,[assignmentId,childId]);
   const a=assigned.rows[0];if(!a)throw new ExamAccessError(404,'Assignment unavailable');if(['withdrawn','revoked','cancelled'].includes(a.status)||['withdrawn','deleted'].includes(a.exam_status))throw new ExamAccessError(409,'Assignment withdrawn');
@@ -150,7 +150,7 @@ export async function examRun(parentId:string,childId:string,assignmentId:string
    const carry:Record<string,Record<string,string|number>>={};
    for(const item of required){try{const content=compileVersion(item);if(mode==='retry'){
     const source=latest.rows.find(s=>s.item_id===item.item_id);const answers=source?.answer?JSON.parse(source.answer):{};
-    carry[item.item_id]=Object.fromEntries(content.questions.filter(q=>answers[q.id]===q.expected).map(q=>[q.id,q.expected]));
+    carry[item.item_id]=Object.fromEntries(content.questions.filter(q=>questionAccepts(q,answers[q.id])).map(q=>[q.id,answers[q.id]]));
    }}catch{throw new ExamAccessError(409,'Unsupported exam payload');}}
    await c.query(`INSERT INTO game_exam_runs(run_id,assignment_id,child_id,mode,total_items,state,required_item_ids,carry_forward) VALUES($1,$2,$3,$4,$5,'active',$6,$7)`,[request.runId,assignmentId,childId,mode,required.length,JSON.stringify(required.map(i=>i.item_id)),JSON.stringify(carry)]);
    await c.query(`UPDATE game_exam_assignments SET status=CASE WHEN status IN('unread','read') THEN 'started' ELSE status END,started_at=COALESCE(started_at,now()) WHERE assignment_id=$1`,[assignmentId]);await c.query('COMMIT');return {runId:request.runId,mode,requiredItemIds:required.map(i=>i.item_id),carryForward:carry};
@@ -159,7 +159,7 @@ export async function examRun(parentId:string,childId:string,assignmentId:string
   const required=r.required_item_ids as string[];const item=items.rows.find(i=>i.item_id===request.itemId);if(!item||!Array.isArray(required)||!required.includes(item.item_id))throw new ExamAccessError(409,'Item not authorized in this run');
   const carried=r.carry_forward?.[item.item_id]||{};
   if(Object.entries(carried).some(([id,value])=>(request.answers as any)?.[id]!==value))throw new ExamAccessError(400,'Retry cannot change carried correct answers');
-  let correct:boolean;try{correct=scoreContent(compileVersion(item),request.answers);}catch{throw new ExamAccessError(400,'Invalid answers');}
+  let correct:boolean;try{correct=scoreContent(extremePracticeContent(compileVersion(item),r.mode,r.run_id),request.answers);}catch{throw new ExamAccessError(400,'Invalid answers');}
   const previous=await c.query('SELECT answer,is_correct FROM game_exam_responses WHERE run_id=$1 AND item_id=$2',[r.run_id,item.item_id]);const answer=JSON.stringify(request.answers);
   if(previous.rowCount){if(JSON.stringify(Object.entries(JSON.parse(previous.rows[0].answer)).sort())!==JSON.stringify(Object.entries(request.answers as Record<string,unknown>).sort()))throw new ExamAccessError(409,'Response already recorded');await c.query('COMMIT');return {success:true,isCorrect:previous.rows[0].is_correct};}
   if(r.state!=='active')throw new ExamAccessError(409,'Run already completed');
@@ -169,3 +169,4 @@ export async function examRun(parentId:string,childId:string,assignmentId:string
   await c.query(`UPDATE game_exam_runs SET correct_count=$2::int,score=round(100.0*$2::int/total_items),active_duration_sec=$3,state=CASE WHEN $4=total_items THEN 'completed' ELSE 'active' END,completed_at=CASE WHEN $4=total_items THEN now() ELSE completed_at END WHERE run_id=$1`,[r.run_id,n.correct,Math.round(elapsed/1000),n.total]);await c.query('COMMIT');return {success:true,isCorrect:correct,runCompleted:n.total===required.length};
  }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
 }
+import {extremePracticeContent} from '../../../../packages/shared-types/src/extreme-practice-content';
