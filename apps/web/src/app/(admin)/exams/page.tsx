@@ -5,6 +5,7 @@ import { AdminIcon } from "@/src/components/admin/icon";
 import { Modal, Notice, StatusBadge } from "@/src/components/admin/ui";
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { ChildSelector } from "./child-selector";
 import {
   AdminQueryError,
   useAdminQuery,
@@ -41,7 +42,7 @@ export default function ExamsListPage() {
     null,
   );
   const [audienceType, setAudienceType] = useState<"all" | "selected">("all");
-  const [selectedChildIdsText, setSelectedChildIdsText] = useState("");
+  const [selectedChildIds, setSelectedChildIds] = useState<string[]>([]);
   const [dispatchKey, setDispatchKey] = useState("");
   const [dispatchError, setDispatchError] = useState("");
   const [dispatching, setDispatching] = useState(false);
@@ -60,17 +61,16 @@ export default function ExamsListPage() {
     if (!dispatchModalExam || dispatching) return;
     setDispatchError("");
 
+    if (audienceType === "selected" && selectedChildIds.length === 0) {
+      setDispatchError("Vui lòng chọn ít nhất 1 học sinh nhận đề thi.");
+      return;
+    }
+
     setDispatching(true);
     setDispatchSuccessMessage(null);
 
     try {
-      const selectedIds =
-        audienceType === "selected"
-          ? selectedChildIdsText
-              .split(",")
-              .map((s) => s.trim())
-              .filter(Boolean)
-          : [];
+      const selectedIds = audienceType === "selected" ? selectedChildIds : [];
 
       const res = await write.mutateAsync({
         url: `/api/admin/exams/${dispatchModalExam.exam_id}/dispatch`,
@@ -240,6 +240,7 @@ export default function ExamsListPage() {
                     onClick={() => {
                       setDispatchModalExam(exam);
                       setDispatchKey(crypto.randomUUID());
+                      setSelectedChildIds([]);
                       setDispatchSuccessMessage(null);
                       setDispatchError("");
                     }}
@@ -263,6 +264,7 @@ export default function ExamsListPage() {
         <Modal
           title="Phát đề thi vào hòm thư"
           busy={dispatching}
+          className="max-w-2xl"
           onClose={() => setDispatchModalExam(null)}
         >
           {dispatchError && <Notice tone="error">{dispatchError}</Notice>}
@@ -343,23 +345,10 @@ export default function ExamsListPage() {
               </div>
 
               {audienceType === "selected" && (
-                <div>
-                  <label
-                    className="block font-bold text-foreground mb-1"
-                    htmlFor="field-exams-1"
-                  >
-                    Danh sách Child ID (Phân cách bằng dấu phẩy):
-                  </label>
-                  <textarea
-                    id="field-exams-1"
-                    rows={3}
-                    required
-                    placeholder="ví dụ: child_123, child_456"
-                    value={selectedChildIdsText}
-                    onChange={(e) => setSelectedChildIdsText(e.target.value)}
-                    className="w-full px-3 py-2 border border-border rounded-lg text-xs font-mono"
-                  />
-                </div>
+                <ChildSelector
+                  selectedIds={selectedChildIds}
+                  onChange={setSelectedChildIds}
+                />
               )}
 
               <div className="flex items-center justify-end gap-3 pt-3 border-t">

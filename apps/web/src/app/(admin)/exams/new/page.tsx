@@ -3,7 +3,7 @@ import { Button } from "@/src/components/ui/button";
 import { AdminIcon } from "@/src/components/admin/icon";
 
 import { useUnsavedChanges } from "@/src/components/admin/use-unsaved-changes";
-import { ArrowUp, ArrowDown } from "lucide-react";
+import { ArrowUp, ArrowDown, Check, Trash2, Play } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { examFormSchema } from "@/src/lib/admin-form-schemas";
@@ -26,6 +26,29 @@ interface GameItem {
   cognitive_label_vi: string;
   active_version_id: string;
   region_id: string;
+  topic?: string;
+  skill_name_vi?: string;
+}
+
+function formatMechanic(mechanic: string) {
+  switch (mechanic) {
+    case "tap_count":
+      return { label: "Đếm đồ vật", icon: "🍎", color: "bg-rose-500/10 text-rose-600 border-rose-500/20" };
+    case "compare_balance":
+      return { label: "So sánh cân bằng", icon: "⚖️", color: "bg-amber-500/10 text-amber-600 border-amber-500/20" };
+    case "drag_drop":
+      return { label: "Kéo thả phép tính", icon: "🧺", color: "bg-blue-500/10 text-blue-600 border-blue-500/20" };
+    case "number_line":
+      return { label: "Tia số & Phiến đá", icon: "🪵", color: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" };
+    case "sort":
+      return { label: "Sắp xếp thứ tự", icon: "🥚", color: "bg-purple-500/10 text-purple-600 border-purple-500/20" };
+    case "puzzle_gate":
+      return { label: "Cổng ghép hình", icon: "🧩", color: "bg-indigo-500/10 text-indigo-600 border-indigo-500/20" };
+    case "boss_review":
+      return { label: "Thử thách tổng hợp", icon: "👑", color: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30" };
+    default:
+      return { label: mechanic || "Bài tập toán", icon: "✏️", color: "bg-muted text-muted-foreground border-border" };
+  }
 }
 
 export default function NewExamPage() {
@@ -68,6 +91,8 @@ export default function NewExamPage() {
       cognitive_label_vi: game.cognitive_label_vi ?? game.cognitiveLabelVi,
       active_version_id: game.active_version_id ?? game.activeVersionId,
       region_id: game.region_id ?? game.regionId,
+      topic: game.topic,
+      skill_name_vi: game.skill_name_vi ?? game.skillNameVi,
     }),
   );
   const loadingGames = query.isPending;
@@ -311,44 +336,65 @@ export default function NewExamPage() {
                 const isSelected = selectedVersionIds.includes(
                   g.active_version_id,
                 );
+                const mech = formatMechanic(g.mechanic_type);
                 return (
                   <button
                     type="button"
                     aria-pressed={isSelected}
                     key={g.blueprint_id}
                     onClick={() => handleToggleGame(g.active_version_id)}
-                    className={`p-3 rounded-xl border cursor-pointer transition flex items-center justify-between gap-3 ${
+                    className={`p-3.5 rounded-xl border text-left cursor-pointer transition-all duration-200 flex items-start justify-between gap-3 ${
                       isSelected
-                        ? "border-primary bg-accent shadow-sm"
-                        : "border-border hover:bg-muted"
+                        ? "border-primary bg-primary/5 shadow-sm ring-1 ring-primary/30"
+                        : "border-border/80 bg-card hover:border-primary/40 hover:bg-muted/30"
                     }`}
                   >
-                    <span className="space-y-1 text-left">
-                      <span className="flex items-center gap-1.5">
-                        <span className="text-xs font-mono font-bold bg-card px-1.5 py-0.5 rounded border border-border">
-                          {g.blueprint_id}
+                    <div className="space-y-1.5 min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className={`text-[11px] px-2 py-0.5 rounded-md font-medium border inline-flex items-center gap-1 ${mech.color}`}>
+                          <span>{mech.icon}</span>
+                          <span>{mech.label}</span>
                         </span>
-                        <span className="text-[11px] text-muted-foreground">
-                          {g.mechanic_type}
-                        </span>
-                      </span>
-                      <span className="text-xs font-bold text-foreground">
+                        {g.cognitive_label_vi && (
+                          <span className="text-[11px] px-2 py-0.5 rounded-md bg-muted text-muted-foreground font-medium">
+                            {g.cognitive_label_vi}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-sm font-bold text-foreground line-clamp-2">
                         {g.name_vi}
-                      </span>
-                      <span className="text-[11px] text-success-foreground">
-                        {g.cognitive_label_vi}
-                      </span>
-                    </span>
+                      </div>
+                      {(g.skill_name_vi || g.topic) && (
+                        <div className="text-xs text-muted-foreground flex items-center gap-1">
+                          <span className="size-1.5 rounded-full bg-primary/40" />
+                          <span className="truncate">{g.skill_name_vi || g.topic}</span>
+                        </div>
+                      )}
+                    </div>
 
-                    <span
-                      className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold border ${
-                        isSelected
-                          ? "bg-primary border-primary text-primary-foreground"
-                          : "border-border text-transparent"
-                      }`}
-                    >
-                      <AdminIcon name="check" />
-                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Link
+                        href={`/games/${encodeURIComponent(g.blueprint_id)}/preview`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="px-2.5 py-1 rounded-lg text-xs font-medium border border-border/80 bg-background hover:bg-accent hover:text-accent-foreground flex items-center gap-1 text-muted-foreground transition shadow-2xs"
+                        title="Mở màn chơi thử trong tab mới"
+                      >
+                        <Play className="size-3 text-primary fill-primary" />
+                        <span>Chơi thử</span>
+                      </Link>
+
+                      <div
+                        className={`size-6 rounded-full flex items-center justify-center text-xs font-bold border transition-colors ${
+                          isSelected
+                            ? "bg-primary border-primary text-primary-foreground shadow-sm"
+                            : "border-border text-transparent bg-background"
+                        }`}
+                      >
+                        <Check className="size-3.5 stroke-[3]" />
+                      </div>
+                    </div>
                   </button>
                 );
               })}
@@ -357,57 +403,122 @@ export default function NewExamPage() {
         </div>
 
         {selectedVersionIds.length > 0 && (
-          <section className="admin-card space-y-3">
-            <h2>Thứ tự câu hỏi đã chọn</h2>
-            {selectedVersionIds.map((id, index) => (
-              <div
-                key={id}
-                className="flex items-center justify-between gap-3 rounded-lg border border-border p-3"
-              >
-                <span className="min-w-0 break-all text-xs">
-                  {index + 1}. {id}
-                </span>
-                <div className="flex gap-1">
-                  {[-1, 1].map((direction) => (
-                    <button
-                      key={direction}
-                      type="button"
-                      className="admin-icon-button"
-                      aria-label={
-                        direction < 0 ? "Chuyển câu lên" : "Chuyển câu xuống"
-                      }
-                      disabled={
-                        index + direction < 0 ||
-                        index + direction >= selectedVersionIds.length
-                      }
-                      onClick={() =>
-                        setSelectedVersionIds((old) => {
-                          const next = [...old];
-                          [next[index], next[index + direction]] = [
-                            next[index + direction],
-                            next[index],
-                          ];
-                          return next;
-                        })
-                      }
-                    >
-                      {direction < 0 ? (
-                        <ArrowUp size={16} />
-                      ) : (
-                        <ArrowDown size={16} />
-                      )}
-                    </button>
-                  ))}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => handleToggleGame(id)}
-                  >
-                    Bỏ chọn
-                  </Button>
-                </div>
+          <section className="bg-card border border-border rounded-xl p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+                  <span>Thứ Tự Câu Hỏi Trong Đề Thi</span>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-bold">
+                    {selectedVersionIds.length} câu
+                  </span>
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Các câu hỏi sẽ xuất hiện lần lượt theo thứ tự dưới đây khi học sinh làm bài thi.
+                </p>
               </div>
-            ))}
+            </div>
+
+            <div className="space-y-2.5">
+              {selectedVersionIds.map((id, index) => {
+                const game = availableGames.find((g) => g.active_version_id === id);
+                const mech = game ? formatMechanic(game.mechanic_type) : null;
+                return (
+                  <div
+                    key={id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 shadow-xs hover:border-border/80 transition"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <span className="shrink-0 size-7 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center border border-primary/20">
+                        {index + 1}
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="text-sm font-semibold text-foreground truncate">
+                          {game?.name_vi || `Câu hỏi ${index + 1}`}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                          {mech && (
+                            <span className={`text-[11px] px-1.5 py-0.5 rounded font-medium border inline-flex items-center gap-1 ${mech.color}`}>
+                              <span>{mech.icon}</span>
+                              <span>{mech.label}</span>
+                            </span>
+                          )}
+                          {(game?.cognitive_label_vi || game?.topic) && (
+                            <span className="text-[11px] text-muted-foreground truncate">
+                              • {game?.cognitive_label_vi || game?.topic}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {game?.blueprint_id && (
+                        <Link
+                          href={`/games/${encodeURIComponent(game.blueprint_id)}/preview`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2 py-1 rounded-lg text-xs font-medium border border-border/80 bg-background hover:bg-accent hover:text-accent-foreground flex items-center gap-1 text-muted-foreground transition mr-1"
+                          title="Chơi thử câu này trong tab mới"
+                        >
+                          <Play className="size-3 text-primary fill-primary" />
+                          <span>Chơi thử</span>
+                        </Link>
+                      )}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        className="size-8"
+                        aria-label="Chuyển câu lên trên"
+                        disabled={index === 0}
+                        onClick={() =>
+                          setSelectedVersionIds((old) => {
+                            const next = [...old];
+                            [next[index], next[index - 1]] = [
+                              next[index - 1],
+                              next[index],
+                            ];
+                            return next;
+                          })
+                        }
+                      >
+                        <ArrowUp className="size-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        className="size-8"
+                        aria-label="Chuyển câu xuống dưới"
+                        disabled={index === selectedVersionIds.length - 1}
+                        onClick={() =>
+                          setSelectedVersionIds((old) => {
+                            const next = [...old];
+                            [next[index], next[index + 1]] = [
+                              next[index + 1],
+                              next[index],
+                            ];
+                            return next;
+                          })
+                        }
+                      >
+                        <ArrowDown className="size-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive hover:text-destructive hover:bg-destructive/10 text-xs px-2.5 h-8 ml-1"
+                        onClick={() => handleToggleGame(id)}
+                      >
+                        <Trash2 className="size-3.5 mr-1" />
+                        Bỏ chọn
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </section>
         )}
         {/* Submit Bar */}

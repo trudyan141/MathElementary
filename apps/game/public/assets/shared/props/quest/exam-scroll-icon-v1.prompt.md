@@ -1,0 +1,1 @@
+Single isolated Cream parchment scroll with wooden ends and leaf seal. 2D hand-painted Chibi Storybook, soft chocolate #5C3D2E outlines, cream/butter yellow/mint pastel, rounded silhouette, matte cel shading, frontal centered square, transparent alpha. No text, emoji, 3D, black stroke, watermark or background. Generated independently using built-in image_gen; no mockup pixels.

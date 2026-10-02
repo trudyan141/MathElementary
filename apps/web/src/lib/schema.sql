@@ -305,3 +305,17 @@ ALTER TABLE admin_ingestion_jobs ADD COLUMN IF NOT EXISTS upload_expires_at time
 ALTER TABLE game_exam_dispatches ADD COLUMN IF NOT EXISTS request_hash text;
 
 ALTER TABLE game_exam_runs ADD COLUMN IF NOT EXISTS carry_forward jsonb NOT NULL DEFAULT '{}';
+
+-- Grade metadata on immutable content revisions; existing content is Grade 1.
+ALTER TABLE game_blueprint_versions ADD COLUMN IF NOT EXISTS grade_level int NOT NULL DEFAULT 1 CHECK (grade_level BETWEEN 1 AND 5);
+
+-- Each island belongs to its configured grade; existing six islands are Grade 1.
+ALTER TABLE game_region_catalogs ADD COLUMN IF NOT EXISTS grade_level int NOT NULL DEFAULT 1 CHECK (grade_level BETWEEN 1 AND 5);
+
+-- System-wide admin settings (Gemini API Key, OCR Model, etc.) stored in DB for zero-reboot updates
+CREATE TABLE IF NOT EXISTS admin_system_settings (
+  key text PRIMARY KEY,
+  value text NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  updated_by text
+);

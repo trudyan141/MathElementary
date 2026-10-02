@@ -61,6 +61,16 @@ export function compileContent(id:string,mechanic:string,payload:unknown,prompt=
    const task=s.task;if(!['count_mushrooms','addition_puzzle','compare_final'].includes(task))fail('Unsupported boss task');q(answer,typeof answer==='number'?choices(answer):signs,'step:'+(i+1));return {...s,...(task==='addition_puzzle'?{formula:s.formula??s.statement}:task==='compare_final'?{statement:s.statement??s.formula}:{}),step:i+1,answer};});
   validation={steps:compiled,allStepsVerified:true,isValid:true};screenId='03G';break;
  }
+ case 'sort':{
+  const seq = d.sequence ?? d.items;
+  if(!Array.isArray(seq)||seq.length<2||seq.length>10||new Set(seq).size!==seq.length||seq.some((v:any)=>typeof v!=='number'||!Number.isInteger(v)||v<0||v>99))fail('Invalid sort sequence');
+  const sorted=[...seq].sort((a:number,b:number)=>a-b);
+  d.sequence=sorted;
+  validation={fullSequence:sorted,order:'asc',isValid:true};
+  screenId='03D';
+  q(sorted.join(','),[sorted.join(',')], 'sequence');
+  break;
+ }
  default:fail('Unsupported mechanic');
  }
  return {screenId,questions,blueprint:{levelId:id,worldId:'number_forest',order:1,nameVi:name,cognitiveLevel:1,cognitiveLabelVi:'Chiếc lá',symbol:'leaf',mechanicType:mechanic as PrebuiltLevelBlueprint['mechanicType'],topic:'',topicNumber:1,targetSkillId:'',questionPromptVi:prompt,gameplayData:d,deterministicValidation:validation,starThresholds:{threeStarTimeSec:60,maxMistakesForThreeStars:0}}};

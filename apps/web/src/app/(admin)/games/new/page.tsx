@@ -57,7 +57,7 @@ type Node = {
 };
 
 type Curriculum = {
-  regions: { region_id: string; name_vi: string; is_active: boolean }[];
+  regions: { region_id: string; name_vi: string; grade_level: number; is_active: boolean }[];
   curriculumNodes: Node[];
 };
 
@@ -114,11 +114,12 @@ export default function NewGamePage() {
   const [values, setValues] = useState<BuilderValues>({
     ...DEFAULT_BUILDER_VALUES,
   });
-  const [region, setRegion] = useState("number_forest");
+  const [region, setRegion] = useState("");
+  const [grade, setGrade] = useState(0);
   const [nodeId, setNodeId] = useState("");
   const [orderIndex, setOrderIndex] = useState<number | "">("");
   const [isBoss, setIsBoss] = useState(false);
-  const [currentMaxOrder, setCurrentMaxOrder] = useState<number>(10);
+  const [currentMaxOrder, setCurrentMaxOrder] = useState<number>(0);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -140,6 +141,7 @@ export default function NewGamePage() {
     metadata.setValue("level", level, { shouldDirty: true });
 
   useEffect(() => {
+    if (!grade || !region) {setOrderIndex("");setCurrentMaxOrder(0);return;}
     let isMounted = true;
     fetch(`/api/learning/catalog?regionId=${region}`)
       .then((r) => (r.ok ? r.json() : null))
@@ -158,7 +160,7 @@ export default function NewGamePage() {
     return () => {
       isMounted = false;
     };
-  }, [region]);
+  }, [region, grade]);
 
   useEffect(() => {
     if (didPrefill.current) return;
@@ -168,7 +170,9 @@ export default function NewGamePage() {
     const n = curriculum.data?.curriculumNodes.find(
       (n) => n.node_id === requested,
     );
-    if (n && n.region_id === "number_forest" && n.grade_level === 1) {
+    if (n) {
+      setGrade(n.grade_level);
+      setRegion(n.region_id);
       setNodeId(n.node_id);
       didPrefill.current = true;
     }
@@ -180,7 +184,7 @@ export default function NewGamePage() {
   );
   const nodes =
     curriculum.data?.curriculumNodes.filter(
-      (n) => n.region_id === region && n.grade_level === 1,
+      (n) => n.region_id === region && n.grade_level === grade,
     ) || [];
 
   const shown = GAME_TEMPLATES.filter((t) =>
@@ -254,6 +258,7 @@ export default function NewGamePage() {
 
   async function save() {
     if (!(await metadata.trigger(undefined, { shouldFocus: true }))) return;
+    if (!grade || !region) {setError("Chọn lớp rồi chọn vùng đất trước khi lưu.");return;}
     setSaving(true);
     setError("");
     try {
@@ -267,6 +272,7 @@ export default function NewGamePage() {
             mechanicType: template.mechanic,
             nameVi: name.trim(),
             cognitiveLevel: level,
+            gradeLevel: grade,
             curriculumNodeId: nodeId || undefined,
             questionPromptVi:
               prompt.trim() || `Bé hãy cùng Nene chơi ${name.trim()} nhé!`,
@@ -359,7 +365,7 @@ export default function NewGamePage() {
                   <button
                     type="button"
                     key={t.id}
-                    disabled={"disabled" in t && t.disabled}
+                    disabled={Boolean((t as any).disabled)}
                     aria-pressed={templateId === t.id}
                     onClick={() => {
                       setTemplateId(t.id);
@@ -380,7 +386,7 @@ export default function NewGamePage() {
                       </span>
                     </div>
                     <span className="text-xs text-muted-foreground line-clamp-2">
-                      {"disabled" in t ? "Chưa hỗ trợ trong Admin" : t.description}
+                      {(t as any).disabled ? "Chưa hỗ trợ trong Admin" : t.description}
                     </span>
                   </button>
                 ))}
@@ -479,6 +485,13 @@ export default function NewGamePage() {
               </>
             )}
 
+            {templateId === "sorting" && (
+              <>
+                {numberField("start", "Số bắt đầu dãy (0–7)", 0, 7)}
+                {numberField("length", "Số lượng quả trứng cần xếp (2–6)", 2, 6)}
+              </>
+            )}
+
             {templateId === "shapes" && (
               <div className="sm:col-span-2 space-y-2">
                 <label className="text-xs font-semibold text-foreground block">
@@ -574,16 +587,18 @@ export default function NewGamePage() {
             <span className="text-xs text-muted-foreground font-medium">Bản đồ thế giới & Sư phạm</span>
           </div>
 
+<div className="space-y-1.5"><label htmlFor="game-grade" className="text-sm font-semibold">1. Lớp</label><select id="game-grade" className="w-full rounded-xl border border-input bg-background px-3 py-2" value={grade} onChange={e=>{setGrade(Number(e.target.value));setRegion("");setNodeId("");setDirty(true);}}><option value={0}>Chọn lớp trước</option>{[1,2,3,4,5].map(g=><option key={g} value={g}>Lớp {g}</option>)}</select><p className="text-xs text-muted-foreground">Chọn lớp → vùng đất → kỹ năng.</p></div>
           {/* Map Placement Settings */}
           <div className="grid gap-4 sm:grid-cols-3 p-4 rounded-xl border border-border/70 bg-muted/20">
             <div className="space-y-1.5">
               <div className="flex items-center gap-1.5">
                 <label className="text-xs font-semibold text-foreground block">
-                  Vùng đất (Island)
+                  2. Vùng đất (Island)
                 </label>
                 <Help text="Chọn đại lục mà màn chơi sẽ xuất hiện trên bản đồ thế giới của bé." />
               </div>
               <select
+                disabled={!grade}
                 value={region}
                 onChange={(e) => {
                   setRegion(e.target.value);
@@ -591,9 +606,9 @@ export default function NewGamePage() {
                 }}
                 className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
               >
-                <option value="number_forest">Rừng Số Học</option>
+                <option value="">{grade ? "Chọn vùng đất của lớp" : "Chọn lớp trước"}</option>
                 {curriculum.data?.regions
-                  .filter((r) => r.region_id !== "number_forest")
+                  .filter((r) => r.grade_level === grade)
                   .map((r) => (
                     <option
                       key={r.region_id}
@@ -651,6 +666,7 @@ export default function NewGamePage() {
             </div>
           </div>
 
+
           {/* SGK Curriculum linkage */}
           <details className="rounded-xl border border-border/70 p-4 bg-muted/10">
             <summary className="cursor-pointer text-sm font-semibold text-primary hover:underline">
@@ -664,6 +680,7 @@ export default function NewGamePage() {
                   Kỹ năng bài học theo khung SGK
                 </label>
                 <select
+                  disabled={!region}
                   value={nodeId}
                   onChange={(e) => setNodeId(e.target.value)}
                   className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"

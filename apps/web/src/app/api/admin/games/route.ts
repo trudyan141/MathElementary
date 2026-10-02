@@ -1,3 +1,4 @@
+import { ORDERED_PLACEMENTS_CTE } from '@/src/lib/game-placement';
 import { compileContent } from '@/src/lib/content';
 import { readPage, pageResult, type Page } from '@/src/lib/admin-pagination';
 import { NextRequest, NextResponse } from 'next/server';
@@ -32,6 +33,7 @@ export async function GET(request: NextRequest) {
   try {
     const summary = searchParams.get('summary') === '1';
     let query = `
+      WITH ${ORDERED_PLACEMENTS_CTE}
       SELECT 
         b.blueprint_id AS "blueprintId",
         b.region_id AS "regionId",
@@ -49,6 +51,8 @@ export async function GET(request: NextRequest) {
         v.topic AS "topic",
         v.topic_number AS "topicNumber",
         v.target_skill_id AS "targetSkillId",
+        v.grade_level AS "gradeLevel",
+        skill.skill_name_vi AS "skillNameVi",
         v.question_prompt_vi AS "questionPromptVi",
         ${summary ? '' : 'v.gameplay_payload AS "gameplayData", v.deterministic_validation AS "deterministicValidation",'}
         p.order_index AS "pathOrder",
@@ -56,7 +60,9 @@ export async function GET(request: NextRequest) {
       FROM game_blueprints b
       LEFT JOIN game_region_catalogs r ON b.region_id = r.region_id
       LEFT JOIN game_blueprint_versions v ON b.active_version_id = v.version_id
-      LEFT JOIN LATERAL (SELECT order_index, is_boss FROM game_level_placements
+      LEFT JOIN LATERAL (SELECT skill_name_vi FROM game_curriculum_nodes n
+        WHERE n.region_id=b.region_id AND n.grade_level=v.grade_level AND n.target_skill_id=v.target_skill_id AND n.topic_number=v.topic_number ORDER BY node_id LIMIT 1) skill ON true
+      LEFT JOIN LATERAL (SELECT display_order AS order_index, is_boss FROM ordered_placements
         WHERE blueprint_id = b.blueprint_id ORDER BY order_index, placement_id LIMIT 1) p ON true
       WHERE 1=1
     `;
@@ -80,6 +86,10 @@ export async function GET(request: NextRequest) {
       values.push(mechanic);
     }
 
+    const grade = searchParams.get('gradeLevel'), skillId = searchParams.get('targetSkillId');
+    if (grade && (!/^[1-5]$/.test(grade))) return NextResponse.json({error:'Invalid grade'},{status:400});
+    if (grade) { query += ` AND v.grade_level=$${idx++}`; values.push(Number(grade)); }
+    if (skillId) { query += ` AND v.target_skill_id=$${idx++}`; values.push(skillId); }
     if (page.cursor) {
       const start = values.length + 1;
       query += ` AND (COALESCE(p.order_index,999) > $${start} OR (COALESCE(p.order_index,999) = $${start}
@@ -144,14 +154,19 @@ export async function POST(request: NextRequest) {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
+      await client.query('LOCK TABLE game_level_placements IN SHARE ROW EXCLUSIVE MODE');
       if(curriculumNodeId!==undefined){
         if(typeof curriculumNodeId!=='string'||!curriculumNodeId){await client.query('ROLLBACK');return NextResponse.json({error:'Chọn mục tiêu học tập hợp lệ.'},{status:400});}
-        const nodes=await client.query('SELECT * FROM game_curriculum_nodes WHERE node_id=$1 AND region_id=$2 AND grade_level=1 FOR SHARE',[curriculumNodeId,regionId]);
+        const nodes=await client.query('SELECT * FROM game_curriculum_nodes WHERE node_id=$1 AND region_id=$2 AND grade_level=$3 FOR SHARE',[curriculumNodeId,regionId,body.gradeLevel ?? 1]);
         const node=nodes.rows[0];if(!node){await client.query('ROLLBACK');return NextResponse.json({error:'Mục tiêu học tập không thuộc vùng đã chọn.'},{status:400});}
         targetSkillId=node.target_skill_id;topic=node.topic_name_vi;topicNumber=node.topic_number;
       }
       if(targetSkillId===undefined||!targetSkillId){targetSkillId='unmapped';topicNumber=0;topic='';}
 
+      const gradeLevel = body.gradeLevel ?? 1;
+      if(!Number.isInteger(gradeLevel)||gradeLevel<1||gradeLevel>5)throw Error('Chọn lớp từ 1 đến 5.');
+      if(curriculumNodeId){const chosen=(await client.query('SELECT grade_level FROM game_curriculum_nodes WHERE node_id=$1',[curriculumNodeId])).rows[0];if(chosen?.grade_level!==gradeLevel)throw Error('Kỹ năng không thuộc lớp đã chọn.');}
+      if(!(await client.query('SELECT 1 FROM game_region_catalogs WHERE region_id=$1 AND grade_level=$2 LIMIT 1',[regionId,gradeLevel])).rowCount){await client.query('ROLLBACK');return NextResponse.json({error:'Vùng đất chưa được cấu hình cho lớp đã chọn.'},{status:400});}
       const blueprintId = `gm_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
       const versionId = `${blueprintId}_v1`;
       const status = publishImmediately ? 'published' : 'draft';
@@ -194,6 +209,8 @@ export async function POST(request: NextRequest) {
           JSON.stringify(starThresholds || { threeStarTimeSec: 45, maxMistakesForThreeStars: 0 })
         ]
       );
+
+      await client.query('UPDATE game_blueprint_versions SET grade_level=$2 WHERE version_id=$1',[versionId,gradeLevel]);
 
       // 3. Quản lý Vị trí Trạm chơi trên Bản đồ (Level Placement)
       let targetOrder = Number(body.orderIndex);

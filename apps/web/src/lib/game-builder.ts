@@ -9,7 +9,7 @@ export const GAME_TEMPLATES = [
  {id:'story',name:'Toán qua câu chuyện',group:'Phép tính',mechanic:'compare_balance',level:3,description:'Bé nghe chuyện về Gấu và Nhím rồi tìm tổng số quả lê.'},
  {id:'shapes',name:'Ghép hình vào ô',group:'Hình học',mechanic:'puzzle_gate',level:1,description:'Bé kéo hình tròn, vuông, tam giác hoặc chữ nhật vào đúng ô.'},
  {id:'boss',name:'Thử thách ba bước',group:'Tổng hợp',mechanic:'boss_review',level:3,description:'Một lượt gồm đếm nấm, phép cộng và so sánh hai số.'},
- {id:'sorting',name:'Sắp xếp số',group:'Số và thứ tự',mechanic:'sort',level:2,description:'Đã có trong game luyện tập. Chưa hỗ trợ biên soạn và xuất bản từ Admin.',disabled:true},
+ {id:'sorting',name:'Sắp xếp số',group:'Số và thứ tự',mechanic:'sort',level:2,description:'Bé kéo các quả trứng vào tổ theo thứ tự từ bé đến lớn.'},
 ] as const;
 export type BuilderValues={count:number;objectType:string;left:number;right:number;a:number;b:number;start:number;length:number;missing:number;shapes:string[]};
 export const DEFAULT_BUILDER_VALUES:BuilderValues={count:5,objectType:'apple_red',left:6,right:4,a:3,b:2,start:2,length:5,missing:3,shapes:['circle','square']};
@@ -35,6 +35,12 @@ export function builderPayload(id:string,v:BuilderValues):Record<string,unknown>
   const answer=start+missingIdx;
   return {sequence,options:[answer-1,answer,answer+1].filter(n=>n>=0&&n<=99)};
  }
+ case 'sorting':{
+  const seqLen=Math.min(6,Math.max(2,Number(v.length)||4));
+  const start=Math.max(0,Number(v.start)||1);
+  const sequence=Array.from({length:seqLen},(_,i)=>start+i);
+  return {sequence,order:'asc'};
+ }
  case 'shapes':{
   const shapes = Array.isArray(v.shapes) && v.shapes.length > 0 ? v.shapes : ['circle', 'square'];
   return {availableShapes:shapes,targetSlots:shapes.map(s=>'slot_'+s)};
@@ -48,6 +54,7 @@ export function inferTemplateId(mechanicType: string, payload: Record<string, un
   const m = (mechanicType || '').toLowerCase().trim();
   if (m === 'tap_count' || m === 'count') return 'count';
   if (m === 'number_line' || m === 'number-line') return 'number-line';
+  if (m === 'sort' || m === 'sorting') return 'sorting';
   if (m === 'drag_drop' || m === 'addition' || m === 'subtraction') {
     return payload?.removeCount !== undefined ? 'subtraction' : 'addition';
   }
@@ -101,7 +108,114 @@ export function builderError(message:string){const errors:Record<string,string>=
  'Sequence must advance by one':'Dãy số phải tăng từng đơn vị và nằm trong phạm vi 0–10.',
  'Invalid number sequence':'Chọn đúng một ô trống trong dãy số.',
  'Invalid shape puzzle':'Chọn ít nhất một hình để bé ghép vào ô.',
+ 'Invalid sort sequence':'Dãy số cần sắp xếp phải từ 2 đến 6 số nguyên và không trùng lặp.',
  'Count/object unsupported':'Số đồ vật cần đếm phải từ 1 đến 10.',
  'Visual side comparison cannot have equal counts':'Hai nhóm đồ vật cần khác số lượng để bé chọn nhóm nhiều hơn.',
  'Boss result exceeds range':'Kết quả phép cộng trong thử thách phải từ 0 đến 10.',
 };return errors[message]||message;}
+
+export interface HeuristicParseResult {
+  templateId: string;
+  values: Partial<BuilderValues>;
+  targetSkillId: string;
+  topicNumber: number;
+}
+
+export function parseMathQuestionHeuristic(rawText: string): HeuristicParseResult | null {
+  if (!rawText || typeof rawText !== 'string') return null;
+  const text = rawText.toLowerCase();
+
+  // 1. Phép cộng: "4 + 5" hoặc "phép tính 4 + 5"
+  const addMatch = text.match(/(?:phép tính\s*)?(\d+)\s*\+\s*(\d+)/);
+  if (addMatch) {
+    const a = parseInt(addMatch[1], 10);
+    const b = parseInt(addMatch[2], 10);
+    if (!isNaN(a) && !isNaN(b) && a >= 0 && b >= 0 && a + b <= 20) {
+      return {
+        templateId: 'addition',
+        values: { a, b },
+        targetSkillId: a + b <= 10 ? 'add_within_10' : 'add_within_20',
+        topicNumber: 3,
+      };
+    }
+  }
+
+  // 2. Phép trừ: "9 - 4" hoặc "phép tính 9 - 4"
+  const subMatch = text.match(/(?:phép tính\s*)?(\d+)\s*-\s*(\d+)/);
+  if (subMatch) {
+    const a = parseInt(subMatch[1], 10);
+    const b = parseInt(subMatch[2], 10);
+    if (!isNaN(a) && !isNaN(b) && a >= b && a <= 20) {
+      return {
+        templateId: 'subtraction',
+        values: { a, b },
+        targetSkillId: a <= 10 ? 'sub_within_10' : 'sub_within_20',
+        topicNumber: 4,
+      };
+    }
+  }
+
+  // 3. So sánh: "so sánh", "lớn hơn", "bé hơn" hoặc "4 > 3", "4 ... 5"
+  const compMatch = text.match(/(\d+)\s*(?:[><=]|điền dấu|\.{2,})\s*(\d+)/);
+  if (compMatch) {
+    const left = parseInt(compMatch[1], 10);
+    const right = parseInt(compMatch[2], 10);
+    if (!isNaN(left) && !isNaN(right) && left <= 20 && right <= 20) {
+      return {
+        templateId: 'compare-sign',
+        values: { left, right },
+        targetSkillId: 'compare_0_10',
+        topicNumber: 1,
+      };
+    }
+  }
+
+  // 4. Đếm số: "đếm", "có bao nhiêu"
+  const countMatch = text.match(/(?:có\s+bao\s+nhiêu|đếm\s+số|đếm\s+được)\s*.*?(\d+)?/);
+  if (countMatch || text.includes('đếm')) {
+    const numMatch = text.match(/(\d+)/);
+    const count = numMatch ? Math.min(10, Math.max(1, parseInt(numMatch[1], 10))) : 5;
+    return {
+      templateId: 'count',
+      values: { count, objectType: 'apple_red' },
+      targetSkillId: 'count_0_10',
+      topicNumber: 1,
+    };
+  }
+
+  // 5. Trục số / Dãy số khuyết
+  if (text.includes('dãy số') || text.includes('số còn thiếu') || text.includes('trục số')) {
+    return {
+      templateId: 'number-line',
+      values: { start: 1, length: 5, missing: 3 },
+      targetSkillId: 'count_0_10',
+      topicNumber: 1,
+    };
+  }
+
+  // 6. Hình học: "hình tròn", "hình vuông", "hình tam giác", "hình chữ nhật"
+  if (text.includes('hình tròn') || text.includes('hình vuông') || text.includes('hình tam giác') || text.includes('hình chữ nhật')) {
+    return {
+      templateId: 'shapes',
+      values: { shapes: ['circle', 'square'] },
+      targetSkillId: 'shapes_identify',
+      topicNumber: 2,
+    };
+  }
+
+  // 7. Sắp xếp dãy số theo thứ tự
+  if (text.includes('sắp xếp') || text.includes('thứ tự') || text.includes('bé đến lớn') || text.includes('tăng dần') || text.includes('thứ tự từ')) {
+    const nums = (text.match(/\d+/g) || []).map(n => parseInt(n, 10)).filter(n => !isNaN(n) && n <= 20);
+    const start = nums.length > 0 ? Math.min(...nums) : 1;
+    const length = nums.length >= 2 ? Math.min(6, nums.length) : 4;
+    return {
+      templateId: 'sorting',
+      values: { start, length },
+      targetSkillId: 'count_0_10',
+      topicNumber: 1,
+    };
+  }
+
+  return null;
+}
+

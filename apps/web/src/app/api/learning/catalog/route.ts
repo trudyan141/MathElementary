@@ -1,3 +1,4 @@
+import { ORDERED_PLACEMENTS_CTE } from '@/src/lib/game-placement';
 import { NextRequest, NextResponse } from 'next/server';
 import { pool } from '../../../../lib/pool';
 import { validOrigin } from '../../../../lib/access';
@@ -21,8 +22,9 @@ export async function GET(request: NextRequest) {
   if (pool) {
     try {
       const query = `
+        WITH ${ORDERED_PLACEMENTS_CTE}
         SELECT 
-          p.order_index AS "order",
+          p.display_order AS "order",
           p.is_boss AS "isBoss",
           p.prerequisite_placement_id AS "prerequisiteId",
           b.blueprint_id AS "levelId",
@@ -41,11 +43,11 @@ export async function GET(request: NextRequest) {
           v.gameplay_payload AS "gameplayData",
           v.deterministic_validation AS "deterministicValidation",
           v.star_thresholds AS "starThresholds"
-        FROM game_level_placements p
+        FROM ordered_placements p
         JOIN game_blueprints b ON p.blueprint_id = b.blueprint_id
         JOIN game_blueprint_versions v ON b.active_version_id = v.version_id
-        WHERE p.region_id = $1 AND b.lifecycle_status = 'published'
-        ORDER BY p.order_index ASC;
+        WHERE p.region_id = $1 AND b.lifecycle_status = 'published' AND v.grade_level=1
+        ORDER BY p.display_order ASC;
       `;
 
       const result = await pool.query(query, [regionId]);

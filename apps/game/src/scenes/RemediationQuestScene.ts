@@ -16,7 +16,9 @@ const KEYS = [
   'nene_wave',
   'number_glyphs',
   'chibi_star_sparkle',
-  'icon_acorn'
+  'icon_acorn',
+  'icon_exam_scroll',
+  'icon_practice_letter'
 ];
 
 export class RemediationQuestScene extends Phaser.Scene {
@@ -121,31 +123,41 @@ export class RemediationQuestScene extends Phaser.Scene {
     // 2 Tab Chuyển Đổi Phía Trên Hòm Thư
     const tabExam = gameButton(
       this,
-      cx - 190,
+      cx - 210,
       240,
-      `📜 ĐỀ THI (${this.inboxExams.length})`,
+      `ĐỀ THI (${this.inboxExams.length})`,
       () => {
         this.activeTab = 'exams';
         soundService.playPop();
         this.redraw();
       },
       this.reduced,
-      250
+      330
     );
 
     const tabQuest = gameButton(
       this,
-      cx + 190,
+      cx + 210,
       240,
-      `✉️ LUYỆN TẬP (${this.quests.length})`,
+      `LUYỆN TẬP (${this.quests.length})`,
       () => {
         this.activeTab = 'quests';
         soundService.playPop();
         this.redraw();
       },
       this.reduced,
-      250
+      330
     );
+
+    for (const [tab, key] of [[tabExam, 'icon_exam_scroll'], [tabQuest, 'icon_practice_letter']] as const) {
+      const label = tab.list[1] as Phaser.GameObjects.Text;
+      label.setFontSize(27);
+      const icon = art(this, 0, -3, key, 62);
+      const groupWidth = icon.displayWidth + 12 + label.width;
+      icon.setX(-groupWidth / 2 + icon.displayWidth / 2);
+      label.setX(-groupWidth / 2 + icon.displayWidth + 12 + label.width / 2);
+      tab.add(icon);
+    }
 
     if (this.activeTab === 'exams') {
       tabExam.setScale(1.05);
@@ -203,7 +215,7 @@ export class RemediationQuestScene extends Phaser.Scene {
         this,
         cx,
         660,
-        exam.status === 'completed' ? 'Làm Lại Đề Thi' : 'Vào Trường Thi (05A)',
+        exam.status === 'completed' ? 'Làm Lại Đề Thi' : 'Vào Trường Thi',
         () => this.startExam(exam),
         this.reduced,
         360

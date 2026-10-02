@@ -51,6 +51,7 @@ import {
   FieldError,
 } from "@/src/components/ui/field";
 type Region = {
+  grade_level: number;
   region_id: string;
   name_vi: string;
   total_core_levels: number;
@@ -67,6 +68,7 @@ type Node = {
   is_verified: boolean;
 };
 type Stat = {
+  grade_level: number;
   region_id: string;
   target_skill_id: string;
   total_games: string;
@@ -74,6 +76,7 @@ type Stat = {
 };
 type Form = z.infer<typeof curriculumFormSchema>;
 export default function CurriculumPage() {
+  const [grade, setGrade] = useState(1);
   const [regionId, setRegionId] = useState("number_forest"),
     [search, setSearch] = useState(""),
     [open, setOpen] = useState(false),
@@ -88,6 +91,7 @@ export default function CurriculumPage() {
     resolver: zodResolver(curriculumFormSchema),
     mode: "onBlur",
     defaultValues: {
+      gradeLevel: 1,
       nodeId: "",
       targetSkillId: "",
       topicNumber: 1,
@@ -96,13 +100,13 @@ export default function CurriculumPage() {
       isVerified: false,
     },
   });
-  const regions = query.data?.regions || [],
+  const regions = query.data?.regions.filter(r=>r.grade_level===grade) || [],
     nodes = (query.data?.curriculumNodes || []).filter(
-      (n) => n.region_id === regionId && n.grade_level === 1,
+      (n) => n.region_id === regionId && n.grade_level === grade,
     ),
     region = regions.find((r) => r.region_id === regionId),
     stats = (query.data?.gameStats || []).filter(
-      (s) => s.region_id === regionId,
+      (s) => s.region_id === regionId && s.grade_level === grade,
     );
   const filtered = nodes.filter((n) =>
     (n.skill_name_vi + " " + n.topic_name_vi)
@@ -120,7 +124,7 @@ export default function CurriculumPage() {
         init: {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...values, regionId, gradeLevel: 1 }),
+          body: JSON.stringify({ ...values, regionId }),
         },
       });
       setOpen(false);
@@ -157,7 +161,7 @@ export default function CurriculumPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Chương trình & kỹ năng"
-        description="Quản lý mục tiêu học tập lớp 1 và nội dung gắn với từng chủ đề."
+        description="Quản lý mục tiêu học tập lớp 1–5 và nội dung gắn với từng chủ đề."
         icon={Network}
         actions={
           <>
@@ -170,6 +174,7 @@ export default function CurriculumPage() {
             <Button
               onClick={() => {
                 setError("");
+                form.setValue("gradeLevel",grade);
                 setOpen(true);
               }}
             >
@@ -179,6 +184,7 @@ export default function CurriculumPage() {
           </>
         }
       />
+      <label className="text-sm font-medium">Lớp<select aria-label="Lớp kỹ năng" value={grade} onChange={e=>{setGrade(Number(e.target.value));setRegionId("");setSearch("");}} className="ml-3 rounded-lg border border-input bg-background p-2">{[1,2,3,4,5].map(g=><option key={g} value={g}>Lớp {g}</option>)}</select></label>
       <AdminQueryError query={query} />
       {query.isPending ? (
         <LoadingSkeleton />
@@ -228,7 +234,7 @@ export default function CurriculumPage() {
                       </Badge>
                       <CardTitle>{r.name_vi}</CardTitle>
                       <CardDescription>
-                        {r.total_core_levels} màn chính tuyến · Bộ Kết nối tri
+                        Lớp {grade} · Bộ Kết nối tri
                         thức với cuộc sống
                       </CardDescription>
                     </div>
@@ -412,6 +418,7 @@ export default function CurriculumPage() {
             className="flex flex-col gap-6"
           >
             <FieldGroup>
+              <Field><FieldLabel htmlFor="curr-grade">Lớp</FieldLabel><select id="curr-grade" className="rounded-lg border border-input bg-background p-2" {...form.register("gradeLevel",{valueAsNumber:true})}>{[1,2,3,4,5].map(g=><option key={g} value={g}>Lớp {g}</option>)}</select><FieldError errors={[form.formState.errors.gradeLevel]} /></Field>
               {textField(
                 "skillNameVi",
                 "Tên kỹ năng",

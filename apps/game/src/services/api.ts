@@ -410,7 +410,7 @@ export class GameApiService {
 
   async getLearningCatalog(regionId: string = 'number_forest'): Promise<any[]> {
     try {
-      const res = await fetch(apiUrl(`/api/learning/catalog?regionId=${encodeURIComponent(regionId)}`));
+      const res = await fetch(apiUrl(`/api/learning/catalog?regionId=${encodeURIComponent(regionId)}`), { cache: 'no-store' });
       if (!res.ok) throw new Error('Catalog fetch failed');
       const body = await res.json();
       return Array.isArray(body.levels) ? body.levels : [];

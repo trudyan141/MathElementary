@@ -18,7 +18,13 @@ export async function PATCH(request:NextRequest,{params}:{params:{jobId:string;q
   const compiled=compileContent('ocr',mechanic,payload.gameplayData,payload.nenePromptVi);
   if(blueprintId){const previous=await c.query('SELECT mechanic_type FROM game_blueprints WHERE blueprint_id=$1',[blueprintId]);if(previous.rows[0]?.mechanic_type!==mechanic)blueprintId=undefined;}
   if(!blueprintId)blueprintId='ocr_'+createHash('sha256').update(params.questionId+':'+mechanic).digest('hex').slice(0,24);
-  await c.query(`INSERT INTO game_blueprints(blueprint_id,region_id,mechanic_type,source_type) VALUES($1,'number_forest',$2,'ocr_ingested') ON CONFLICT(blueprint_id) DO NOTHING`,[blueprintId,mechanic]);
+  let regionId=b.regionId||payload.regionId;
+  if(!regionId&&payload.targetSkillId){
+    const nodeRow=await c.query('SELECT region_id FROM game_curriculum_nodes WHERE target_skill_id=$1 LIMIT 1',[payload.targetSkillId]);
+    if(nodeRow.rows[0]?.region_id)regionId=nodeRow.rows[0].region_id;
+  }
+  regionId||='number_forest';
+  await c.query(`INSERT INTO game_blueprints(blueprint_id,region_id,mechanic_type,source_type) VALUES($1,$2,$3,'ocr_ingested') ON CONFLICT(blueprint_id) DO UPDATE SET region_id=$2,mechanic_type=$3`,[blueprintId,regionId,mechanic]);
   const game=await c.query('SELECT * FROM game_blueprints WHERE blueprint_id=$1 FOR UPDATE',[blueprintId]);
   if(game.rows[0].mechanic_type!==mechanic&&game.rows[0].active_version_id)throw Error('Mechanic thay đổi: cần tạo câu hỏi mới');
   const old=await c.query('SELECT * FROM game_blueprint_versions WHERE version_id=$1',[game.rows[0].active_version_id]);const v=old.rows[0];

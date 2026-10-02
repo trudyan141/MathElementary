@@ -11,7 +11,7 @@
   + **Gói 2.2 (Resource & Asset Audit & Fixtures):** Đã chốt `asset-resource-matrix.md` và tài liệu fixtures kiểm thử (`fixtures/grade1-sample-exam.json`).
   + **Gói 2.3A (Backend Foundation & Neon Postgres Migration):** Mở rộng 18 bảng schema mới, script seed idempotent `seed-phase2-content.mjs`, module phân quyền `admin-auth.ts`, route `/api/admin/session`.
   + **Gói 2.3B (Manual Bank, Dynamic Catalog, Review Canvas & Curriculum Tree):** Hoàn thành API Dynamic Catalog `/api/learning/catalog`, bộ Game Bank CRUD APIs `/api/admin/games*`, API Cây kỹ năng SGK `/api/admin/curriculum`, trang Kho Game (`/games`), trang Tạo Game (`/games/new`), trang Cây Kỹ Năng SGK Lớp 1 (`/curriculum`), và trang dữ liệu preview (`/games/[id]/preview`). Canvas sandbox pinned revision và server publish gate đã code; QA môi trường thật pending.
-  + **Gói 2.3C (AI Ingestion Pipeline & Cloudflare R2 Purge):** Hoàn thành API `/api/admin/documents*`, luồng fixture tài liệu, trang Tải lên (`/documents/upload`), trang Split-View Rà soát OCR (`/documents/[jobId]/review`), và chốt duyệt fixture (Screen 16D). Upload/OCR tệp thật, leased worker và purge DELETE+HEAD404 đã code; cần cấu hình và chạy worker.
+  + **Gói 2.3C (AI Ingestion Pipeline, Auto-Mapping, Auto-Pass & Cloudflare R2 Purge):** Hoàn thành API `/api/admin/documents*`, luồng fixture tài liệu, trang Tải lên (`/documents/upload`), trang Split-View Rà soát OCR (`/documents/[jobId]/review`), và chốt duyệt fixture (Screen 16D). Tích hợp **AI Auto-Mapping & Auto-Pass**: Tự động bóc tách ngữ nghĩa toán học, chọn mini-game tối ưu từ Game Catalog, kiểm định tính hợp lệ toán học (Deterministic Validation) và **tự động duyệt thẳng (Auto-pass)** các câu hợp lệ thành blueprint vào Kho Game. Các câu chưa map được hoặc có cảnh báo giữ trạng thái `pending` với thẻ Đỏ nổi bật để Admin xử lý nhanh, hỗ trợ nút **"Duyệt tất cả câu hợp lệ" (Batch Approve)** 1-chạm. Đã tích hợp cấu hình Gemini API Key & Model trực tiếp trong DB/UI mà không cần phụ thuộc biến môi trường cứng.
   + **Gói 2.3D (Learners & Exam Admin):** Hoàn thành trang Quản lý học viên Read-only (`/users`), trang Soạn & Phát đề thi (`/exams`, `/exams/new`) với 2 cơ chế Broadcast All & Targeted Selected, API `/api/admin/exams/[examId]/dispatch`.
   + **Gói 2.4 (Client Exam Quest, Dynamic Map Placements & Level Path Integration):** Nâng cấp Hòm Thư (`RemediationQuestScene.ts` - Màn 05) với Tab Thư Đề Thi, và xây dựng **Trang Exam Level Path chuyên biệt (`ExamLevelPathScene.ts` - Màn 05A)** trên Canvas 2D Phaser 4.2.1. Đã triển khai cơ chế **Định vị Trạm Chơi Động & Cờ Boss trên Bản Đồ Game** (màn xuất bản tự động nối tiếp thành Trạm 11, 12...), kết hợp **Virtual Background Panel Recycling & Viewport Frustum Culling** (chống dãn méo ảnh, bộ nhớ VRAM cố định $O(1)$, duy trì 60 FPS tuyệt đối).
   + **Kiểm thử chất lượng:** Toàn bộ monorepo (`packages/shared-types`, `apps/game`, `apps/web`) đạt **typecheck PASS 100% (0 errors)**. Ready để Founder manual test!
@@ -215,7 +215,18 @@ Khởi chạy máy chủ Next.js cung cấp Backend API & Auth cho Game Client (
 pnpm dev:web
 ```
 
-- Máy chủ Next.js sẽ khởi động tại: `http://localhost:3000` (cung cấp API endpoints `/api/auth/*`, `/api/child-profile`, `/api/learning/sync-attempts`).
+- Máy chủ Next.js sẽ khởi động tại: `http://localhost:3000` (cung cấp API endpoints `/api/auth/*`, `/api/child-profile`, `/api/learning/sync-attempts`, Admin Dashboard, CMS & OCR upload).
+
+### 4.2.1 Khởi chạy OCR Worker Xử Lý Đề Thi (`worker:documents`)
+
+Khi nạp đề thi thật (PDF, DOCX, ảnh) trên trang `/documents/upload`, khởi chạy tiến trình worker để tự động bóc tách câu hỏi bằng Gemini AI OCR:
+
+```bash
+pnpm --filter @math-for-kids/web worker:documents
+```
+
+> 💡 **Cấu hình Gemini AI OCR (Lưu Database):** Admin có thể nhập và đổi `GEMINI_API_KEY` trực tiếp trên UI tại `/documents` hoặc `/documents/upload` để lưu vào DB (ưu tiên cao nhất, không cần restart server). Model mặc định là `gemini-3.5-flash-lite` (chuyển đổi linh hoạt giữa `gemini-2.5-flash`, `gemini-3.8-flash`, `gemini-2.5-pro` qua Dropdown trên UI).
+> 💡 **Lưu ý cấu hình Cloudflare R2:** Bucket `math-kids-temp-docs` cần được thêm **CORS Policy** (cho phép `AllowedOrigins: ["http://localhost:3000", ...]` và `AllowedMethods: ["GET", "PUT", "HEAD"]`) để trình duyệt tải trực tiếp tệp lên mà không bị chặn lỗi mạng `Failed to fetch`. Xem chi tiết tại [SETUP_AND_DEPLOYMENT.md](SETUP_AND_DEPLOYMENT.md).
 
 ### 4.3 Kiểm tra Seed Data 10 màn chơi Phase 1
 
@@ -558,6 +569,8 @@ Files: globals.css/tailwind.config/components.json/root layout; mọi page dư�
 
 ### Phase 3 plan review và bộ tài liệu — 02/10/2026
 
+**Đề xuất 7 mini-game từ đề toán — chờ review:** [Plan tiếng Việt](docs/phases/phase-02-admin-platform/seven-new-mini-games-plan.md) cho chọn lớn nhất/bé nhất, đếm hình ghép (tam giác/vuông/chữ nhật/ngũ giác), đếm nhóm/đồ vật theo hình, nối lượng với số và nối phép cộng bằng hình. Có inventory reuse/gap, animation/sound, Admin/OCR/chấm điểm/replay và lộ trình nghiệm thu từng màn. Chỉ bổ sung tài liệu draft; chưa thay runtime, ENV, scripts, dependency hoặc deployment. Không tự mở Phase 3 hay sửa 10 seed hiện có. Theo góp ý Founder, mỗi mẫu phải có lựa chọn Tạo game, form thông số và Chơi thử bằng runtime thật trong Web Admin ngay khi hoàn thiện.
+
 Đã audit [plan Phase 3](docs/phases/phase-03-grade1-expansion/implementation-plan.md), thêm [64-row curriculum map + 54 kịch bản](docs/phases/phase-03-grade1-expansion/curriculum-level-map.md), [screen inventory](docs/phases/phase-03-grade1-expansion/screen-inventory.md) và các contracts/asset inventory/verification tại [README phase](docs/phases/phase-03-grade1-expansion/README.md). Đây là thay đổi tài liệu draft: chưa mở năm vùng, chưa code/generate/deploy. Theo góp ý Founder 02/10/2026, mục tiêu là trò chơi bổ trợ tạo hứng thú với toán; không yêu cầu phủ toàn bộ SGK. Nội dung được chọn, thứ tự chơi và mechanic candidates còn chờ review 03.1. Không đổi cấu hình môi trường hoặc cách triển khai. Đã bổ sung [mô tả nâng cấp bằng tiếng Việt](docs/phases/phase-03-grade1-expansion/nang-cap-mini-game-va-cau-hinh-admin.md), có cấu hình Admin, hiển thị game và cách giữ bài cũ; các nâng cấp này chưa được code.
 
 Local/Vercel: không có script, dependency, service, migration hay biến ENV mới cho lượt lập plan; không cần key/config mới và `.env.example` không đổi. Giữ cấu hình runtime Phase 1/2 hiện có; không đọc ENV để xác minh. Khi implementation thật bổ sung config, cập nhật README/SETUP/template cùng lượt và Founder tự nhập key. Phone game landscape/rotate-state; 3 hero MVP; hints OFF/requirements ON và audio browser default 02/10 là baseline Phase 3.
@@ -565,3 +578,31 @@ Local/Vercel: không có script, dependency, service, migration hay biến ENV m
 **Fix Edit → Chơi thử (02/10/2026):** Sau lưu nội dung/mục tiêu hoặc đổi trạng thái game, Admin làm mới cache chi tiết đúng game và tài khoản, kể cả cache không còn được hiển thị, trước khi chuyển trang. Tránh Chơi thử dùng revision cũ trong TTL 60 giây. Không thêm biến môi trường hoặc migration; production cần build/redeploy Web. Regression headless kiểm tra cache revision và cô lập tài khoản; Founder manual QA còn pending.
 
 Kiểm chứng fix cache: `node scripts/check-admin-edit-cache.cjs` và Web typecheck PASS. `check-performance.cjs` còn lỗi fixture ExamLevelPathScene trước phần Admin cache; chưa xác nhận toàn bộ suite PASS.
+
+**Fix Nene đi cùng Bé ở 03B (02/10/2026):** Đổi biểu cảm khi trả lời/gợi ý giữ tọa độ và parent container của Nene; phản hồi của avatar cũng giữ parent. Dòng suối cuộn không làm Nene lệch ra khỏi màn hình khi nhảy. Không đổi asset/ENV/schema; bản production cần build/redeploy Game. Kiểm tra headless `node scripts/check-lesson-loop.cjs`; Founder visual QA pending.
+
+**Thẻ hồ sơ chơi tiếp — 02/10/2026:** Chỉ hiển thị số màn đã chơi từ `completedLevels.length`, tổng sao và hạt sồi của từng hồ sơ; bỏ mẫu số `/10` hardcode. Không hiển thị tổng số màn/island hoặc giới hạn theo lớp. Không đổi ENV/schema; production cần build/redeploy Game.
+
+**Xóa màn và thứ tự liên tiếp — 02/10/2026:** DELETE Admin gỡ placement, nối prerequisite, dồn `order_index` từ 1 và cập nhật số trạm trong cùng transaction; giữ blueprint/version/history IDs. Khóa thay đổi placement khi tạo/xóa để tránh trùng thứ tự. Kho game hiển thị ordinal liên tiếp theo từng vùng trên toàn danh sách trước filter/pagination, kể cả khoảng trống từ lần xóa cũ. Không cần ENV mới/migration; build/redeploy Web. `node scripts/check-game-placement-delete.cjs` và Web typecheck PASS; Founder manual QA pending.
+
+**Đồng nhất số màn Admin/Game — 02/10/2026:** Hai API dùng chung `ORDERED_PLACEMENTS_CTE` để tính ordinal theo vùng, loại deleted trước khi đánh số và lọc published sau khi đánh số. Game đã xuất bản có cùng số với kho Admin; màn draft/hidden không xuất hiện trên bản đồ nên có thể có khoảng số dành cho chúng. Catalog Game fetch no-store. Không đổi ENV/schema; redeploy Web và Game, tải lại Game để nạp catalog. Kiểm tra `node scripts/check-game-placement-delete.cjs` gồm parity trên khoảng thứ tự cũ/hidden; Founder manual QA pending.
+
+**CMS lớp/kỹ năng 02/10/2026:** Kho game thêm cột Lớp & Kỹ năng và filter lớp → kỹ năng (kết hợp vùng/trạng thái, server lọc trước phân trang). Trang chương trình chia lớp 1–5, form thêm kỹ năng chọn lớp; tạo/sửa game chọn lớp và mục tiêu tương ứng, link từ kỹ năng prefill đúng lớp/vùng. Metadata lớp lưu trên revision, dữ liệu cũ mặc định lớp 1; publish đối chiếu đúng lớp, đổi lớp không có mục tiêu đưa về unmapped. Game hiện chỉ tải lớp 1, không tự mở lớp/đảo mới. Không tự sinh kỹ năng/claim SGK cho lớp 2–5. Cần Founder chạy `pnpm db:migrate` với cấu hình DB hiện có trước deploy Web để thêm `game_blueprint_versions.grade_level` (1–5); migration idempotent, không ENV/key mới, giữ cấu hình local/Vercel hiện có. Chưa chạy DB thật. Web typecheck và tests grade/placement headless; manual QA pending. Bộ check-phase2-integration hiện dừng ở fixture MFA cũ (null.status), không claim toàn suite PASS.
+
+**Luồng tạo/sửa game 02/10:** Lớp → Vùng đất → Kỹ năng. Tạo mới bắt đầu chưa chọn lớp/vùng; đổi lớp xóa vùng/kỹ năng. Lớp 1 giữ sáu vùng canonical; lớp 2–5 chỉ hiện vùng có curriculum node thuộc lớp đó, không tự gán sáu vùng lớp 1. Chưa cấu hình thì không lưu game vào vùng giả. Không ENV/schema mới trong sửa luồng này. Founder manual QA pending.
+
+**Fix chọn lớp ở Kho game — 02/10/2026:** Khởi tạo state vùng trước khi lọc kỹ năng, sửa ReferenceError `region` khi curriculum đã tải và chọn lớp. `node scripts/check-game-bank-render.cjs` kiểm thực thi component với dữ liệu curriculum cho chưa chọn lớp/lớp 1/lớp 2 PASS. Không thay ENV/schema; reload dev hoặc redeploy Web.
+
+**Vùng đất thuộc lớp — 02/10:** `game_region_catalogs.grade_level` xác định lớp của từng island, sáu vùng hiện có mặc định lớp 1. CMS lọc vùng theo lớp ở kho/tạo/sửa/chương trình; đổi lớp reset vùng/kỹ năng. API tạo game/thêm kỹ năng kiểm tra lớp của vùng. Lớp chưa cấu hình island hiện danh sách trống. Chạy `pnpm db:migrate` trước redeploy Web để thêm trường grade cho region; không ENV mới và chưa chạy DB thật.
+
+**Kho game gọn hơn — 02/10:** Bỏ cột mức độ; sửa/chơi thử/ẩn-phát hành/xóa dùng nút icon với tooltip và aria-label. Badge trạng thái không xuống dòng. Giữ xác nhận xóa. Không ENV/schema mới; Web redeploy, Founder visual QA pending.
+
+**Inbox tab art 02/10:** Thay emoji bằng `icon_exam_scroll`/`icon_practice_letter` tạo độc lập bằng built-in image_gen, PNG alpha + prompt trong shared props/quest. Tab 330px, tâm ±210, icon 62px, chữ động 27px. Không ENV/schema mới; redeploy Game. Founder visual QA pending.
+
+**Exam Path art/interaction — 02/10/2026:** 05A dùng nền challenge valley `bg_exam_level_path` tạo mới độc lập bằng built-in image_gen (phase-02/backgrounds/exam-path-v1.png + prompt). Reuse canonical trạm tròn/khóa/sao/biển tên, avatar chosenAvatarId và Nene; path cuộn theo N exam items, culling nodes ngoài viewport, locked node bất hoạt, hover/hop trước openExamItem. Nền fit đồng tỷ lệ trong viewport, không kéo dãn theo chiều dài path. Giữ assignment/version/run/proof/reward flow. Icon tab inbox nhóm icon+chữ cách 12px, căn giữa theo chiều rộng thật. Không ENV/schema mới; redeploy Game; Founder manual QA pending.
+
+Kiểm tra 05A: Game typecheck, `node scripts/check-quest-loop.cjs`, `node scripts/check-exam-path-art.cjs` PASS; regression 12 node/cold assets/3 avatar/culling/khóa. Nền mới đã xem trực tiếp; chưa tự mở browser, Founder visual QA và đề thi thật end-to-end pending.
+
+**05A animation/result correction — 02/10:** Reuse chosen hero jump/land/closet-turn frames; idle thở/nhìn, squash 80ms, hop cung 42px (350–550ms), camera follow, land squash 75ms và sparkle; chờ đáp xong mới mở item. Quay lại từ completedItemIndex đi tới trạm tiếp theo, Nene cùng container/tọa độ; motion epoch chặn callback sau shutdown/resize. Khung hoàn thành title ở vùng trống, avatar giữa, 2/3 nút cùng hàng 230px với tọa độ cân giữa; giữ flow proof/reward/retry. Game typecheck và exam-path-art regression (motion/landing/3 heroes/2–3 buttons) PASS; Founder visual QA pending. Không ENV/schema mới.
+
+**05A vị trí & chúc mừng — 02/10/2026:** Theo plan Founder đã duyệt, Bé/Nene giữ trạm vừa hoàn thành (hoặc vừa chọn khi thoát bài chưa xong); chỉ bấm trạm tiếp theo mới hop/land rồi vào bài. `standingIndex` tách khỏi next unlocked index, vị trí registry scoped parent/child/assignment/mode/run; fallback trạm đã hoàn thành gần nhất. Bảng gỗ fade/scale 300ms, chosen avatar và Nene nhún hai lần, 10 sparkle cùng glow dùng asset canonical; fanfare một lần/lượt và giọng chúc mừng sau 750ms. Overlay chặn map; resize không phát lại, action/shutdown hủy effects/voice; reduced motion chỉ fade. Không đổi proof/điểm/thưởng và không ENV mới. Game typecheck, check-exam-path-art và check-quest-loop PASS; Founder manual QA animation/sound còn pending.

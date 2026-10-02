@@ -40,7 +40,7 @@
 | **Biểu tượng Phần thưởng** | `icon_star`<br/>`icon_acorn`<br/>`icon_leaf` | `public/assets/shared/tokens/` | `REUSE CANONICAL` | Điểm số, sao vàng, quả sồi và 3 mức độ nhận thức dịu êm. |
 | **Hiệu ứng Pháo hoa FX** | `chibi_star_sparkle`<br/>`fx_confetti_burst` | `public/assets/shared/fx/` | `REUSE CANONICAL` | Bùng nổ khen thưởng khi hoàn thành đề thi và chạm vạch đích. |
 | **Thư Đề Thi (Cuộn giấy)** | `exam_quest_scroll` | `public/assets/shared/props/ui/exam-quest-scroll.png` | `NEW ART GAP` | Biểu tượng cuộn giấy cổ có dấu triện sáp đỏ trên thẻ Hòm Thư (`05`). |
-| **Cảnh quan Exam Path** | `bg_exam_level_path` | `public/assets/phase-02/backgrounds/exam-path.png` | `NEW ART GAP` | Background con đường trường thi cổ tích qua cầu gỗ suối nước trong (`05A`). |
+| **Cảnh quan Exam Path** | `bg_exam_level_path` | `public/assets/phase-02/backgrounds/exam-path-v1.png` | `GENERATED — Founder QA pending` | Thung lũng thử thách hoàng hôn/cầu treo theo yêu cầu Founder 02/10; 05A dùng nền viewport và path cuộn, reuse node/lock/star canonical. |
 | **Cổng Vinh Danh Đích** | `exam_graduation_arch`| `public/assets/phase-02/props/graduation-arch.png` | `NEW ART GAP` | Cổng đích cuối con đường Exam Path để trao thưởng và kết thúc đề. |
 | **Huy hiệu Đề Thi** | `badge_exam_master` | `public/assets/shared/tokens/badge-exam-master.png` | `NEW ART GAP` | Huy hiệu thưởng dành riêng cho các đề thi trường học đặc biệt. |
 

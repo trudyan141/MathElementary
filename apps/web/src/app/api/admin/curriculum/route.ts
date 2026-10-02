@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
   try {
     // 1. Lấy danh sách 6 vùng canonical
     const regionsRes = await pool.query(
-      `SELECT region_id, name_vi, total_core_levels, is_active, order_index
+      `SELECT region_id, name_vi, grade_level, total_core_levels, is_active, order_index
        FROM game_region_catalogs
        ORDER BY order_index ASC;`
     );
@@ -39,12 +39,14 @@ export async function GET(request: NextRequest) {
     const gameStatsRes = await pool.query(
       `SELECT 
          b.region_id,
+         v.grade_level,
          v.target_skill_id,
          COUNT(b.blueprint_id) as total_games,
          COUNT(CASE WHEN b.lifecycle_status = 'published' THEN 1 END) as published_games
        FROM game_blueprints b
        JOIN game_blueprint_versions v ON b.active_version_id = v.version_id
-       GROUP BY b.region_id, v.target_skill_id;`
+       WHERE b.lifecycle_status!='deleted'
+       GROUP BY b.region_id, v.grade_level, v.target_skill_id;`
     );
 
     return NextResponse.json({
@@ -78,7 +80,10 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { nodeId, regionId, gradeLevel = 1, topicNumber, topicNameVi, targetSkillId, skillNameVi, isVerified = false } = body;
 
+    if(!Number.isInteger(gradeLevel)||gradeLevel<1||gradeLevel>5)return NextResponse.json({error:'Chọn lớp từ 1 đến 5.'},{status:400});
     if(isVerified){const denial=await adminDenied(admin,'publish');if(denial)return denial;}
+    const regionCheck=await pool.query('SELECT 1 FROM game_region_catalogs WHERE region_id=$1 AND grade_level=$2',[regionId,gradeLevel]);
+    if(!regionCheck.rowCount)return NextResponse.json({error:'Vùng đất không thuộc lớp đã chọn.'},{status:400});
     if (!nodeId || !regionId || !topicNumber || !topicNameVi || !targetSkillId || !skillNameVi) {
       return NextResponse.json({ error: 'Missing required curriculum fields' }, { status: 400 });
     }

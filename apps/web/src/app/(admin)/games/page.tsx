@@ -1,12 +1,14 @@
 "use client";
 
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/src/components/ui/tooltip";
 import { Button } from "@/src/components/ui/button";
 import { useState } from "react";
 import Link from "next/link";
-import { Gamepad2, Plus, Play, Trash2, RefreshCw, Crown, Sparkles, Filter, Leaf, Trees, Star, Pencil } from "lucide-react";
+import { Gamepad2, Plus, Play, Trash2, RefreshCw, Crown, Sparkles, Filter, Pencil, Eye, EyeOff } from "lucide-react";
 import {
   AdminQueryError,
   useAdminMutation,
+  useAdminQuery,
   useAdminPaged,
   AdminPagination,
 } from "@/src/lib/admin-query";
@@ -20,6 +22,8 @@ import {
 } from "@/src/components/admin/ui";
 
 type Game = {
+  gradeLevel: number;
+  skillNameVi?: string;
   blueprintId: string;
   regionNameVi: string;
   mechanicType: string;
@@ -32,25 +36,20 @@ type Game = {
   versionNumber?: number;
 };
 
-const regions = [
-  ["", "Tất cả 6 vùng đất"],
-  ["number_forest", "Rừng Số Học (Number Forest)"],
-  ["addition_village", "Làng Phép Cộng (Addition Village)"],
-  ["subtraction_river", "Dòng Sông Phép Trừ (Subtraction River)"],
-  ["shape_city", "Thành Phố Hình Khối (Shape City)"],
-  ["measurement_mountain", "Đỉnh Núi Đo Lường (Measurement Mountain)"],
-  ["time_castle", "Lâu Đài Thời Gian (Time Castle)"],
-];
-
 export default function GameBank() {
+  const [grade, setGrade] = useState("");
+  const [skill, setSkill] = useState("");
   const [region, setRegion] = useState("");
+  const curriculum = useAdminQuery<{regions:{region_id:string;name_vi:string;grade_level:number}[];curriculumNodes:{node_id:string;grade_level:number;region_id:string;target_skill_id:string;skill_name_vi:string}[]}>("/api/admin/curriculum");
+  const regions = curriculum.data?.regions.filter(r=>String(r.grade_level)===grade) || [];
+  const skills = curriculum.data?.curriculumNodes.filter(n=>String(n.grade_level)===grade && (!region || n.region_id===region)) || [];
   const [status, setStatus] = useState("");
   const [message, setMessage] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<Game | null>(null);
   const [actionError, setActionError] = useState("");
 
   const query = useAdminPaged<{ games: Game[] }>(
-    `/api/admin/games?summary=1&regionId=${encodeURIComponent(region)}&status=${encodeURIComponent(status)}`,
+    `/api/admin/games?summary=1&regionId=${encodeURIComponent(region)}&status=${encodeURIComponent(status)}&gradeLevel=${grade}&targetSkillId=${encodeURIComponent(skill)}`,
   );
   const write = useAdminMutation();
 
@@ -140,22 +139,33 @@ export default function GameBank() {
           <Filter size={14} className="text-primary" />
           <span>Bộ Lọc Kho Màn Chơi</span>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label className="text-xs font-medium">Lớp</label>
+            <select aria-label="Lọc lớp" className="w-full rounded-lg border border-input bg-background p-2" value={grade} onChange={e=>{setGrade(e.target.value);setRegion("");setSkill("");}}><option value="">Tất cả lớp</option>{[1,2,3,4,5].map(g=><option key={g} value={g}>Lớp {g}</option>)}</select>
+          </div>
           <div>
             <label className="text-xs font-medium text-muted-foreground block mb-1.5">
               Phân vùng đại lục
             </label>
             <select
+              aria-label="Lọc vùng đất"
+              disabled={!grade}
               value={region}
-              onChange={(e) => setRegion(e.target.value)}
+              onChange={(e) => {setRegion(e.target.value);setSkill("");}}
               className="w-full rounded-xl border border-border/80 bg-background px-3 py-2 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
-              {regions.map(([id, label]) => (
-                <option key={id} value={id}>
-                  {label}
+              <option value="">{!grade ? "Chọn lớp trước" : regions.length ? "Tất cả vùng đất của lớp" : "Lớp này chưa có vùng đất"}</option>
+              {regions.map(r => (
+                <option key={r.region_id} value={r.region_id}>
+                  {r.name_vi}
                 </option>
               ))}
             </select>
+          </div>
+          <div>
+            <label className="text-xs font-medium">Kỹ năng</label>
+            <select aria-label="Lọc kỹ năng" disabled={!grade} className="w-full rounded-lg border border-input bg-background p-2" value={skill} onChange={e=>setSkill(e.target.value)}><option value="">{grade ? "Tất cả kỹ năng" : "Chọn lớp trước"}</option>{skills.map(n=><option key={n.node_id} value={n.target_skill_id}>{n.skill_name_vi}</option>)}</select>
           </div>
           <div>
             <label className="text-xs font-medium text-muted-foreground block mb-1.5">
@@ -199,8 +209,8 @@ export default function GameBank() {
                 <tr className="border-b border-border/70 bg-muted/40 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   <th className="py-3.5 px-4 w-16">Thứ tự</th>
                   <th className="py-3.5 px-4">Tên Màn & Chủ Đề</th>
+                  <th className="py-3.5 px-4">Lớp & Kỹ năng</th>
                   <th className="py-3.5 px-4">Cơ chế Gameplay</th>
-                  <th className="py-3.5 px-4">Mức độ</th>
                   <th className="py-3.5 px-4">Trạng thái</th>
                   <th className="py-3.5 px-4 text-right">Thao tác</th>
                 </tr>
@@ -238,75 +248,19 @@ export default function GameBank() {
                         {game.blueprintId} · v{game.versionNumber ?? "1"}
                       </div>
                     </td>
+                    <td className="py-3.5 px-4"><div className="font-medium">Lớp {game.gradeLevel}</div><div className="text-xs text-muted-foreground">{game.skillNameVi || "Chưa gắn kỹ năng"}</div></td>
                     <td className="py-3.5 px-4">
                       <span className="inline-block px-2.5 py-1 rounded-lg bg-muted/80 text-xs font-mono font-medium text-foreground">
                         {game.mechanicType}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 whitespace-nowrap">
-                      {game.cognitiveLevel === 3 ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-600 dark:text-amber-400">
-                          <Star size={13} className="fill-amber-500 text-amber-500" />
-                          Mức 3 (Ngôi sao)
-                        </span>
-                      ) : game.cognitiveLevel === 2 ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 dark:text-blue-400">
-                          <Trees size={13} className="text-blue-500" />
-                          Mức 2 (Cành cây)
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                          <Leaf size={13} className="text-emerald-500" />
-                          Mức 1 (Chiếc lá)
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <div className="space-y-1">
-                        <StatusBadge status={game.status} />
-                        {["published", "hidden"].includes(game.status) && (
-                          <button
-                            className="block text-[11px] text-primary hover:underline font-medium transition-colors disabled:opacity-50"
-                            disabled={write.isPending}
-                            onClick={() => visibility(game)}
-                          >
-                            {game.status === "published"
-                              ? "Chuyển tạm ẩn"
-                              : "Kích hoạt phát hành"}
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <Link
-                          href={`/games/${encodeURIComponent(game.blueprintId)}/edit`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border/80 bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors shadow-sm"
-                          title="Chỉnh sửa nội dung & tham số màn chơi"
-                        >
-                          <Pencil size={12} className="text-primary" />
-                          <span>Chỉnh sửa</span>
-                        </Link>
-                        <Link
-                          href={`/games/${encodeURIComponent(game.blueprintId)}/preview`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border/80 bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors shadow-sm"
-                          title="Chơi thử trên Canvas Phaser"
-                        >
-                          <Play size={12} className="text-emerald-600 fill-emerald-600" />
-                          <span>Chơi thử</span>
-                        </Link>
-                        {game.status !== "deleted" && !game.blueprintId.startsWith("nf_") && (
-                          <button
-                            className="flex h-7 w-7 items-center justify-center rounded-lg text-rose-600 hover:bg-rose-500/10 transition-colors"
-                            onClick={() => {
-                              setActionError("");
-                              setDeleteTarget(game);
-                            }}
-                            title="Xóa màn chơi này"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        )}
+                    <td className="py-3.5 px-4 whitespace-nowrap"><StatusBadge status={game.status} /></td>
+                    <td className="py-3.5 px-4 text-right w-px whitespace-nowrap">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" asChild><Link aria-label="Chỉnh sửa màn chơi" href={`/games/${encodeURIComponent(game.blueprintId)}/edit`}><Pencil className="size-4" /></Link></Button></TooltipTrigger><TooltipContent>Chỉnh sửa màn chơi</TooltipContent></Tooltip>
+                        <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" asChild><Link aria-label="Chơi thử" href={`/games/${encodeURIComponent(game.blueprintId)}/preview`}><Play className="size-4" /></Link></Button></TooltipTrigger><TooltipContent>Chơi thử</TooltipContent></Tooltip>
+                        {["published","hidden"].includes(game.status) && <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" disabled={write.isPending} aria-label={game.status === "published" ? "Tạm ẩn màn chơi" : "Phát hành màn chơi"} onClick={()=>visibility(game)}>{game.status === "published" ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</Button></TooltipTrigger><TooltipContent>{game.status === "published" ? "Tạm ẩn màn chơi" : "Phát hành màn chơi"}</TooltipContent></Tooltip>}
+                        {game.status !== "deleted" && !game.blueprintId.startsWith("nf_") && <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" disabled={write.isPending} className="text-destructive hover:text-destructive" aria-label="Xóa màn chơi" onClick={()=>{setActionError("");setDeleteTarget(game);}}><Trash2 className="size-4" /></Button></TooltipTrigger><TooltipContent>Xóa màn chơi</TooltipContent></Tooltip>}
                       </div>
                     </td>
                   </tr>

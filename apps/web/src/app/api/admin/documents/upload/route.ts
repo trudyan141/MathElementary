@@ -1,4 +1,5 @@
 import {createUpload,confirmUpload} from '@/src/lib/document-jobs';
+import { workerTick } from '@/src/lib/document-worker';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSession, adminDenied, recordAdminAudit } from '@/src/lib/admin-auth';
 import { pool } from '@/src/lib/pool';
@@ -34,7 +35,12 @@ export async function POST(request: NextRequest) {
     if (contentType.includes('application/json')) {
       const jsonBody = await request.json();
       if(jsonBody.action==='intent')return NextResponse.json(await createUpload(session.userId,jsonBody),{status:201});
-      if(jsonBody.action==='confirm')return NextResponse.json(await confirmUpload(session.userId,jsonBody.jobId));
+      if(jsonBody.action==='confirm') {
+        const model = typeof jsonBody.model === 'string' && /^[a-zA-Z0-9._-]+$/.test(jsonBody.model) ? jsonBody.model : undefined;
+        const confirmResult = await confirmUpload(session.userId, jsonBody.jobId, model);
+        void workerTick(pool).catch((err) => console.error('[OCR-AutoTrigger] Error processing job:', err));
+        return NextResponse.json(confirmResult);
+      }
       if(jsonBody.useFixture!==true)return NextResponse.json({error:'Use signed upload intent for real files'},{status:400});
       isSyntheticFixture = true;
       if (jsonBody.filename) originalFilename = jsonBody.filename;

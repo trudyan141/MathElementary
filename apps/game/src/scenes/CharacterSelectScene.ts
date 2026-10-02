@@ -809,7 +809,7 @@ export class CharacterSelectScene extends Phaser.Scene {
       this.add.image(x,500,'avatar_card_default').setDisplaySize(370,510);
       framedArt(this,x,535,p.chosenAvatarId+'_blink','open',245).setOrigin(.5,1);
       this.add.text(x,575,p.nickname,{fontFamily:'Nunito',fontSize:'32px',fontStyle:'bold',color:'#5C3D2E',align:'center',wordWrap:{width:280}}).setOrigin(.5);
-      this.add.text(x,670,`${p.completedLevels.length}/10 trạm · ${p.totalStars} sao
+      this.add.text(x,670,`${p.completedLevels.length} màn đã chơi · ${p.totalStars} sao
 ${p.totalAcorns} hạt sồi`,{fontFamily:'Nunito',fontSize:'25px',color:'#5C3D2E',align:'center'}).setOrigin(.5);
       gameButton(this,x,825,'Chơi tiếp',()=>{if(this.rosterBusy)return;gameApi.selectProfile(p.childId);this.scene.start('WorldMapScene',{view:'region-level-path'});},this.reduced,320);
       gameButton(this,x,950,'Xóa bạn này',()=>this.confirmDelete(p.childId,p.nickname),this.reduced,280);

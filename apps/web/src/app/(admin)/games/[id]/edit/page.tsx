@@ -56,7 +56,7 @@ type Node = {
 };
 
 type Curriculum = {
-  regions: { region_id: string; name_vi: string; is_active: boolean }[];
+  regions: { region_id: string; name_vi: string; grade_level: number; is_active: boolean }[];
   curriculumNodes: Node[];
 };
 
@@ -73,6 +73,7 @@ type GameDetailResponse = {
   versions: {
     versionId: string;
     versionNumber: number;
+    gradeLevel: number;
     cognitiveLevel: number;
     cognitiveLabelVi: string;
     symbol: string;
@@ -138,6 +139,7 @@ export default function EditGamePage() {
   const [templateId, setTemplateId] = useState("count");
   const [values, setValues] = useState<BuilderValues>({ ...DEFAULT_BUILDER_VALUES });
   const [region, setRegion] = useState("number_forest");
+  const [grade, setGrade] = useState(1);
   const [nodeId, setNodeId] = useState("");
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -163,6 +165,7 @@ export default function EditGamePage() {
       gameQuery.data.versions?.[0];
     if (!bp || !activeVer) return;
 
+    setGrade(activeVer.gradeLevel || 1);
     setRegion(bp.regionId || "number_forest");
     metadata.reset({
       name: activeVer.nameVi || "",
@@ -200,7 +203,7 @@ export default function EditGamePage() {
   const template = GAME_TEMPLATES.find((t) => t.id === templateId) || GAME_TEMPLATES[0];
   const nodes =
     curriculum.data?.curriculumNodes.filter(
-      (n) => n.region_id === region && n.grade_level === 1
+      (n) => n.region_id === region && n.grade_level === grade
     ) || [];
 
   const change = () => {
@@ -260,6 +263,7 @@ export default function EditGamePage() {
       return;
     }
 
+    if (!grade || !region) {setError("Chọn lớp rồi chọn vùng đất trước khi lưu.");return;}
     setSaving(true);
     setError("");
     setErrorCode("");
@@ -275,6 +279,7 @@ export default function EditGamePage() {
             questionPromptVi: prompt,
             cognitiveLevel: level,
             regionId: region,
+            gradeLevel: grade,
             curriculumNodeId: nodeId || undefined,
             gameplayData: payload,
           }),
@@ -376,6 +381,7 @@ export default function EditGamePage() {
               <FieldError errors={[metadata.formState.errors.prompt]} />
             </Field>
 
+<div className="space-y-1.5"><label htmlFor="game-grade" className="text-sm font-semibold">1. Lớp</label><select id="game-grade" className="w-full rounded-xl border border-input bg-background px-3 py-2" value={grade} onChange={e=>{setGrade(Number(e.target.value));setRegion("");setNodeId("");setDirty(true);}}><option value={0}>Chọn lớp trước</option>{[1,2,3,4,5].map(g=><option key={g} value={g}>Lớp {g}</option>)}</select><p className="text-xs text-muted-foreground">Chọn lớp → vùng đất → kỹ năng.</p></div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div>
                 <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center mb-1.5">
@@ -384,6 +390,7 @@ export default function EditGamePage() {
                 </label>
                 <select
                   className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                  disabled={!grade}
                   value={region}
                   onChange={(e) => {
                     setRegion(e.target.value);
@@ -391,7 +398,8 @@ export default function EditGamePage() {
                     change();
                   }}
                 >
-                  {curriculum.data?.regions.map((r) => (
+                  <option value="">Chọn vùng đất của lớp</option>
+                  {curriculum.data?.regions.filter(r=>r.grade_level===grade).map((r) => (
                     <option key={r.region_id} value={r.region_id}>
                       {r.name_vi}
                     </option>
@@ -406,6 +414,7 @@ export default function EditGamePage() {
                 </label>
                 <select
                   className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                  disabled={!region}
                   value={nodeId}
                   onChange={(e) => {
                     setNodeId(e.target.value);
@@ -467,6 +476,7 @@ export default function EditGamePage() {
                 Template: {template.id}
               </span>
             </div>
+
 
             {/* Bộ chọn biến thể nếu mechanic hỗ trợ nhiều template */}
             {gameQuery.data?.blueprint?.mechanicType === "drag_drop" && (
@@ -567,6 +577,33 @@ export default function EditGamePage() {
                           }`}
                         >
                           {isMissing ? "?" : num}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {template.id === "sorting" && (
+              <div className="space-y-4">
+                {numberField("Số bắt đầu của dãy", "start", "Số đầu tiên bé cần xếp (0 đến 10).", 0, 10)}
+                {numberField("Số lượng quả trứng cần xếp", "length", "Tổng số quả trứng bé xếp vào tổ (2 đến 6).", 2, 6)}
+
+                <div className="rounded-xl border border-border/60 bg-muted/40 p-3.5 text-xs text-muted-foreground space-y-1.5">
+                  <div className="font-semibold text-foreground flex items-center gap-1.5">
+                    <CheckCircle2 size={14} className="text-emerald-500" />
+                    Xem trước dãy trứng theo thứ tự:
+                  </div>
+                  <div className="flex flex-wrap gap-2 pt-1 font-mono text-xs">
+                    {Array.from({ length: Math.min(6, Math.max(2, values.length || 4)) }, (_, i) => {
+                      const num = (values.start || 1) + i;
+                      return (
+                        <span
+                          key={i}
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-primary/40 bg-primary/10 text-primary font-bold shadow-xs"
+                        >
+                          {num}
                         </span>
                       );
                     })}

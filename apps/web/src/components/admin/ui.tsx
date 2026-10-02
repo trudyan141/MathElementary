@@ -165,7 +165,7 @@ export function StatusBadge({ status }: { status: string }) {
   return (
     <Badge
       variant="outline"
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border transition-colors ${toneClasses[data.tone]}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${toneClasses[data.tone]}`}
       title={status}
     >
       <span className="relative flex h-2 w-2">
@@ -274,11 +274,13 @@ export function Modal({
   children,
   onClose,
   busy = false,
+  className = "max-w-lg",
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   busy?: boolean;
+  className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const closeRef = useRef(onClose);
@@ -299,7 +301,7 @@ export function Modal({
     <dialog
       ref={ref}
       aria-labelledby={id}
-      className="m-auto rounded-2xl border border-border/80 bg-card p-6 shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm max-w-lg w-[calc(100%-2rem)] text-foreground focus:outline-none"
+      className={`m-auto rounded-2xl border border-border/80 bg-card p-6 shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm ${className} w-[calc(100%-2rem)] text-foreground focus:outline-none`}
       onCancel={(e) => {
         e.preventDefault();
         if (!busy) closeRef.current();

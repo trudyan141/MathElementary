@@ -58,7 +58,7 @@ export class LessonScene extends Phaser.Scene {
       this.add.text(this.scale.width/2,400,this.error||'Chưa tải đủ hình. Mình thử lại nhé.',{fontFamily:'Nunito',fontSize:'36px',color:'#5C3D2E'}).setOrigin(.5);
       gameButton(this,this.scale.width/2,580,this.error?'Về bản đồ':'Thử lại',()=>this.error?this.back():this.scene.restart({practice:this.practice,levelId:this.level.levelId,retryQuestionIds:this.session.active.map(q=>q.id)}),true);return;
     }
-    this.draw();this.events.once('shutdown',observeGamePreferences(key=>{if(key==='showLevelRequirements')this.requirements?.setVisible(gamePreference(key));if(key==='autoHints'){if(!gamePreference('autoHints')&&this.visualCue){soundService.stopVoice();this.nene.destroy();this.nene=art(this,this.scale.width*.87,this.scale.height-90,'nene_idle',205).setOrigin(.5,1);}this.resetHint();}}));this.resetHint();this.scale.on('resize',this.resize,this);this.input.keyboard?.on('keydown',this.keyboard,this);
+    this.draw();this.events.once('shutdown',observeGamePreferences(key=>{if(key==='showLevelRequirements')this.requirements?.setVisible(gamePreference(key));if(key==='autoHints'){if(!gamePreference('autoHints')&&this.visualCue){soundService.stopVoice();this.setNenePose('nene_idle');}this.resetHint();}}));this.resetHint();this.scale.on('resize',this.resize,this);this.input.keyboard?.on('keydown',this.keyboard,this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{this.hint?.remove();this.scale.off('resize',this.resize,this);this.input.keyboard?.off('keydown',this.keyboard,this);soundService.stopVoice();});
   }
   update(_time:number,delta:number){if(!this.error&&!this.settled)this.elapsed+=Math.min(delta,250);}
@@ -84,11 +84,18 @@ export class LessonScene extends Phaser.Scene {
     const profile=gameApi.getProfile();gameApi.pushAttempt({practice:this.practice,eventId:this.runId+':'+question.id,runId:this.runId,answer:value,childId:profile.childId,levelId:this.level.levelId,
       questionId:question.id,skillId:this.level.targetSkillId,cognitiveLevel:this.level.cognitiveLevel,attemptNumber:1,isCorrect:answer.correct,timeSpentMs:Math.round(this.elapsed-this.lastTime),hintsUsed:this.hints,
       interactionType:this.level.mechanicType as 'compare_balance',timestamp:Date.now()});this.lastTime=this.elapsed;this.hint?.remove();this.options.forEach(option=>option.disableInteractive());
-    this.nene.destroy();this.nene=art(this,this.scale.width*.87,this.scale.height-90,answer.correct?'nene_wave':'nene_think',205).setOrigin(.5,1);
+    this.setNenePose(answer.correct?'nene_wave':'nene_think');
     answer.correct?soundService.playCorrectChime():soundService.playSoftRetry();soundService.speakPrompt(answer.correct?'Đúng rồi!':'Không sao, mình cùng luyện thêm nhé.');
-    const foot={x:this.hero.x,y:this.hero.y};this.hero.destroy();this.hero=art(this,foot.x,foot.y,this.heroId+(answer.correct?'_celebrate':'_encourage'),285).setOrigin(.5,1);
+    const foot={x:this.hero.x,y:this.hero.y,parent:this.hero.parentContainer};this.hero.destroy();this.hero=art(this,foot.x,foot.y,this.heroId+(answer.correct?'_celebrate':'_encourage'),285).setOrigin(.5,1);foot.parent?.add(this.hero);
     this.feedback=new FeedbackSequence(this,()=>{if(answer.finished)this.finish();else {this.tweens.killAll();this.children.removeAll(true);this.options=[];this.busy=false;this.draw();this.resetHint();}},this.reduced);
     this.afterAnswer(answer.correct);
+  }
+  protected setNenePose(key:string){
+    // Coordinates belong to the current parent (the scrolling stream in 03B).
+    const {x,y,parentContainer}=this.nene;
+    this.nene.destroy();
+    this.nene=art(this,x,y,key,205).setOrigin(.5,1);
+    parentContainer?.add(this.nene);
   }
   protected afterAnswer(_correct:boolean){}
   private finish(){
@@ -119,7 +126,7 @@ export class LessonScene extends Phaser.Scene {
     this.registry.set('last-level-result',result);this.scene.start(wrong.length?'SummaryRetryScene':'VictoryScene',{result});
   }
   protected hintPoint(){return {x:this.scale.width/2,y:900};}
-  protected resetHint(){this.visualCue?.destroy();this.hintFlash?.stop();this.hintFlash=undefined;this.hint?.remove();if(!gamePreference('autoHints')){this.options.forEach(option=>{option.setAlpha(1);});return;}this.hint=this.time.delayedCall(3000,()=>{if(!gamePreference('autoHints')||this.settled||this.session.finished)return;this.hints++;soundService.speakPrompt(this.session.current.prompt);const point=this.hintPoint();this.visualCue=visualHint(this,point.x,point.y);if(needsVisualVoice()){this.nene.destroy();this.nene=art(this,this.scale.width*.87,this.scale.height-90,'nene_quiet_help',205).setOrigin(.5,1);}if(!this.reduced)this.hintFlash=this.tweens.add({targets:this.options,alpha:.65,duration:300,yoyo:true,repeat:1});});}
+  protected resetHint(){this.visualCue?.destroy();this.hintFlash?.stop();this.hintFlash=undefined;this.hint?.remove();if(!gamePreference('autoHints')){this.options.forEach(option=>{option.setAlpha(1);});return;}this.hint=this.time.delayedCall(3000,()=>{if(!gamePreference('autoHints')||this.settled||this.session.finished)return;this.hints++;soundService.speakPrompt(this.session.current.prompt);const point=this.hintPoint();this.visualCue=visualHint(this,point.x,point.y);if(needsVisualVoice()){this.setNenePose('nene_quiet_help');}if(!this.reduced)this.hintFlash=this.tweens.add({targets:this.options,alpha:.65,duration:300,yoyo:true,repeat:1});});}
   applyReducedMotion(){const next=prefersReducedMotion();if(next===this.reduced)return;this.reduced=next;if(next){this.tweens.killAll();this.feedback?.skipMotion();}if(!this.busy&&!this.session.finished)this.resize();}
   protected resize(){if(this.busy||this.session.finished)return;this.tweens.killAll();this.children.removeAll(true);this.options=[];this.draw();this.resetHint();}
   protected interactionKey(_e:KeyboardEvent){return false;}

@@ -94,7 +94,8 @@
             "07",
             "03D",
             "03E",
-            "03G"
+            "03G",
+            "05A"
           ]
         },
         "nene_blink": {
@@ -219,7 +220,8 @@
             "03B",
             "03D",
             "03E",
-            "03G"
+            "03G",
+            "05A"
           ]
         },
         "cta_play_plate": {
@@ -1949,7 +1951,8 @@
           "dimensions": "136x136",
           "alpha": true,
           "consumers": [
-            "02"
+            "02",
+            "05A"
           ]
         },
         "path_step_node": {
@@ -1958,7 +1961,8 @@
           "dimensions": "168x168",
           "alpha": true,
           "consumers": [
-            "02"
+            "02",
+            "05A"
           ]
         },
         "boss_flag_marker": {
@@ -2019,7 +2023,8 @@
             "05",
             "03D",
             "03E",
-            "03G"
+            "03G",
+            "05A"
           ]
         },
         "chibi_soft_glow": {
@@ -2028,7 +2033,8 @@
           "dimensions": "256x256",
           "alpha": true,
           "consumers": [
-            "02"
+            "02",
+            "05A"
           ]
         },
         "icon_star": {
@@ -2042,7 +2048,8 @@
             "04B",
             "03",
             "04",
-            "07"
+            "07",
+            "05A"
           ]
         },
         "icon_acorn": {
@@ -4769,6 +4776,94 @@
           "generationTool": "built-in image_gen",
           "sourceFile": "exec-256dd57c-a6eb-431c-acfa-34253f52fba1.png",
           "alphaReview": "RGBA genuine alpha, blank center, original unchanged"
+        }
+      }
+    },
+    "inbox_tab_icons": {
+      "familyId": "inbox_tab_icons",
+      "description": "Chibi Storybook inbox tab icons",
+      "assets": {
+        "icon_exam_scroll": {
+          "assetId": "icon_exam_scroll",
+          "path": "assets/shared/props/quest/exam-scroll-icon-v1.png",
+          "dimensions": "1254x1254",
+          "alpha": true,
+          "version": "1.0.0",
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 9,
+              "width": 1254,
+              "height": 1245
+            }
+          },
+          "consumers": [
+            "05/exam-inbox"
+          ],
+          "phases": [
+            2,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0fae1-a1ab-73e0-8268-8698e59a0017/exec-365ee89d-40e8-4c72-9308-84e3d4712a3c.png",
+          "promptSidecar": "assets/shared/props/quest/exam-scroll-icon-v1.prompt.md"
+        },
+        "icon_practice_letter": {
+          "assetId": "icon_practice_letter",
+          "path": "assets/shared/props/quest/practice-letter-icon-v1.png",
+          "dimensions": "1254x1254",
+          "alpha": true,
+          "version": "1.0.0",
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 21,
+              "y": 19,
+              "width": 1208,
+              "height": 1235
+            }
+          },
+          "consumers": [
+            "05/exam-inbox"
+          ],
+          "phases": [
+            2,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0fae1-a1ab-73e0-8268-8698e59a0017/exec-d5b504e1-a159-4f9e-bbcf-7430ea703ec4.png",
+          "promptSidecar": "assets/shared/props/quest/practice-letter-icon-v1.prompt.md"
+        }
+      }
+    },
+    "exam_environment": {
+      "familyId": "exam_environment",
+      "assets": {
+        "bg_exam_level_path": {
+          "assetId": "bg_exam_level_path",
+          "path": "assets/phase-02/backgrounds/exam-path-v1.png",
+          "dimensions": "1672x941",
+          "alpha": false,
+          "version": "1.0.0",
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "consumers": [
+            "05A"
+          ],
+          "phases": [
+            2
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a0fae1-a1ab-73e0-8268-8698e59a0017/exec-2a5738be-7043-41e1-b964-abc538b2339e.png",
+          "promptSidecar": "assets/phase-02/backgrounds/exam-path-v1.prompt.md"
         }
       }
     }

@@ -1,3 +1,4 @@
+import { removeGamePlacements } from '@/src/lib/game-placement';
 import { randomUUID } from 'node:crypto';
 import { loadVersion, compileContent } from '@/src/lib/content';
 import { NextRequest, NextResponse } from 'next/server';
@@ -51,6 +52,7 @@ export async function GET(
       `SELECT 
         version_id AS "versionId",
         version_number AS "versionNumber",
+        grade_level AS "gradeLevel",
         cognitive_level AS "cognitiveLevel",
         cognitive_label_vi AS "cognitiveLabelVi",
         symbol AS "symbol",
@@ -108,31 +110,27 @@ export async function DELETE(
       }, { status: 403 });
     }
 
-    // 1. Tự động nối lại chuỗi hành trình (relink prerequisite) nếu game có placement
-    const currPlacementRes = await pool.query(
-      'SELECT placement_id, prerequisite_placement_id FROM game_level_placements WHERE blueprint_id = $1',
-      [blueprintId]
-    );
-    if (currPlacementRes.rows.length > 0) {
-      const curr = currPlacementRes.rows[0];
-      await pool.query(
-        'UPDATE game_level_placements SET prerequisite_placement_id = $1 WHERE prerequisite_placement_id = $2',
-        [curr.prerequisite_placement_id, curr.placement_id]
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      // Serialize changes to placement order with create/insert operations.
+      await client.query('LOCK TABLE game_level_placements IN SHARE ROW EXCLUSIVE MODE');
+      const updateRes = await client.query(
+        `UPDATE game_blueprints SET lifecycle_status='deleted',updated_at=now()
+         WHERE blueprint_id=$1 AND lifecycle_status!='deleted' RETURNING blueprint_id`,
+        [blueprintId],
       );
-      await pool.query('DELETE FROM game_level_placements WHERE blueprint_id = $1', [blueprintId]);
-    }
-
-    // 2. Thực hiện soft-delete (Không bao giờ hard-delete để bảo vệ bảng game_attempts)
-    const updateRes = await pool.query(
-      `UPDATE game_blueprints 
-       SET lifecycle_status = 'deleted', updated_at = now()
-       WHERE blueprint_id = $1 AND lifecycle_status != 'deleted'
-       RETURNING blueprint_id`,
-      [blueprintId]
-    );
-
-    if (updateRes.rowCount === 0) {
-      return NextResponse.json({ error: 'Game không tồn tại hoặc đã bị xóa trước đó.' }, { status: 404 });
+      if (updateRes.rowCount === 0) {
+        await client.query('ROLLBACK');
+        return NextResponse.json({ error: 'Game không tồn tại hoặc đã bị xóa trước đó.' }, { status: 404 });
+      }
+      await removeGamePlacements(client, blueprintId);
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
     }
 
     await recordAdminAudit(
@@ -164,12 +162,13 @@ export async function PATCH(request:NextRequest,{params}:{params:{id:string}}){
   const b=(await client.query('SELECT * FROM game_blueprints WHERE blueprint_id=$1 FOR UPDATE',[params.id])).rows[0];
   if(!b||b.lifecycle_status==='deleted'){await client.query('ROLLBACK');return NextResponse.json({error:'Game không còn khả dụng.'},{status:404});}
   if(b.active_version_id!==body.versionId){await client.query('ROLLBACK');return NextResponse.json({error:'Chọn phiên bản hiện hành trước khi đổi mục tiêu.'},{status:409});}
-  const node=(await client.query('SELECT * FROM game_curriculum_nodes WHERE node_id=$1 AND region_id=$2 AND grade_level=1 FOR SHARE',[body.curriculumNodeId,b.region_id])).rows[0];
+  const node=(await client.query('SELECT * FROM game_curriculum_nodes WHERE node_id=$1 AND region_id=$2 AND grade_level=$3 FOR SHARE',[body.curriculumNodeId,b.region_id,body.gradeLevel ?? (await loadVersion(client,body.versionId)).grade_level])).rows[0];
   if(!node){await client.query('ROLLBACK');return NextResponse.json({error:'Mục tiêu không thuộc vùng của game.'},{status:400});}
   const old=await loadVersion(client,body.versionId),versionId=`${params.id}_${randomUUID()}`;
   const next=(await client.query('SELECT COALESCE(MAX(version_number),0)+1 AS n FROM game_blueprint_versions WHERE blueprint_id=$1',[params.id])).rows[0].n;
   await client.query(`INSERT INTO game_blueprint_versions(version_id,blueprint_id,version_number,cognitive_level,cognitive_label_vi,symbol,target_skill_id,topic,topic_number,name_vi,question_prompt_vi,gameplay_payload,deterministic_validation,star_thresholds)
    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,[versionId,params.id,next,old.cognitive_level,old.cognitive_label_vi,old.symbol,node.target_skill_id,node.topic_name_vi,node.topic_number,old.name_vi,old.question_prompt_vi,JSON.stringify(old.gameplay_payload),JSON.stringify(old.deterministic_validation),JSON.stringify(old.star_thresholds)]);
+  await client.query('UPDATE game_blueprint_versions SET grade_level=$2 WHERE version_id=$1',[versionId,node.grade_level]);
   await client.query("UPDATE game_blueprints SET active_version_id=$2,lifecycle_status='draft',updated_at=now() WHERE blueprint_id=$1",[params.id,versionId]);
   await client.query('COMMIT');
   await recordAdminAudit(admin.userId,'UPDATE_GAME_CURRICULUM','game_blueprint',params.id,{versionId,nodeId:node.node_id});
@@ -222,8 +221,12 @@ export async function PUT(
         return NextResponse.json({ error: 'Game không còn khả dụng hoặc đã bị xóa.' }, { status: 404 });
       }
 
+      const gradeLevel=body.gradeLevel ?? (await loadVersion(client,blueprint.active_version_id)).grade_level;
+      if(!Number.isInteger(gradeLevel)||gradeLevel<1||gradeLevel>5){await client.query('ROLLBACK');return NextResponse.json({error:'Chọn lớp từ 1 đến 5.'},{status:400});}
       const mechanicType = blueprint.mechanic_type;
       const effectiveRegionId = regionId || blueprint.region_id;
+
+      if(!(await client.query('SELECT 1 FROM game_region_catalogs WHERE region_id=$1 AND grade_level=$2 LIMIT 1',[effectiveRegionId,gradeLevel])).rowCount){await client.query('ROLLBACK');return NextResponse.json({error:'Vùng đất chưa được cấu hình cho lớp đã chọn.'},{status:400});}
 
       // Validate content
       let compiled;
@@ -241,8 +244,9 @@ export async function PUT(
 
       // Check curriculum node if provided
       if (curriculumNodeId !== undefined && curriculumNodeId) {
-        const nodeRes = await client.query('SELECT * FROM game_curriculum_nodes WHERE node_id=$1 AND region_id=$2 AND grade_level=1 FOR SHARE', [curriculumNodeId, effectiveRegionId]);
+        const nodeRes = await client.query('SELECT * FROM game_curriculum_nodes WHERE node_id=$1 AND region_id=$2 AND grade_level=$3 FOR SHARE', [curriculumNodeId, effectiveRegionId, gradeLevel]);
         const node = nodeRes.rows[0];
+        if (!node) {await client.query('ROLLBACK');return NextResponse.json({error:'Kỹ năng không thuộc lớp/vùng đã chọn.'},{status:400});}
         if (node) {
           targetSkillId = node.target_skill_id;
           topic = node.topic_name_vi;
@@ -250,6 +254,9 @@ export async function PUT(
         }
       }
 
+      if (!curriculumNodeId && gradeLevel !== (await loadVersion(client,blueprint.active_version_id)).grade_level) {
+        targetSkillId='unmapped';topic='';topicNumber=0;
+      }
       if (!targetSkillId) {
         const activeVer = await client.query('SELECT * FROM game_blueprint_versions WHERE version_id=$1', [blueprint.active_version_id]);
         if (activeVer.rows[0]) {
@@ -305,6 +312,8 @@ export async function PUT(
           JSON.stringify(compiled.blueprint.starThresholds || { threeStarTimeSec: 45, maxMistakesForThreeStars: 0 })
         ]
       );
+
+      await client.query('UPDATE game_blueprint_versions SET grade_level=$2 WHERE version_id=$1',[newVersionId,gradeLevel]);
 
       // Cập nhật blueprint
       const nextStatus = status && ['draft', 'published', 'hidden'].includes(status) ? status : blueprint.lifecycle_status;

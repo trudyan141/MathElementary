@@ -18,6 +18,7 @@ import {
 } from "@/src/components/admin/ui";
 import { CONTENT_RUNTIME_REVISION } from "../../../../../../../../packages/shared-types/src/content-runtime";
 type Version = {
+  gradeLevel: number;
   versionId: string;
   versionNumber: number;
   nameVi: string;
@@ -346,7 +347,7 @@ export default function GamePreview() {
                         .filter(
                           (n) =>
                             n.region_id === query.data?.blueprint.regionId &&
-                            n.grade_level === 1,
+                            n.grade_level === version?.gradeLevel,
                         )
                         .map((n) => (
                           <option key={n.node_id} value={n.node_id}>

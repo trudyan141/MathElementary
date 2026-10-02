@@ -337,3 +337,7 @@ Google OAuth recovery: a refreshed matching session closes the modal and resumes
 ### Regression chuyển scene/view — 01/10/2026
 
 Giữ art/layout Phase1 đã nghiệm thu. Khi `start/restart` cần preload, giữ khung hình Canvas cuối của màn cũ đến khi `create` màn mới dựng xong (hoặc dựng UI retry), chặn thao tác xuyên khung hình giữ và khôi phục input khi sẵn sàng; cached-ready không thêm delay giả. Hai map views `02` reveal incoming trên outgoing còn opaque, chỉ ẩn outgoing sau reveal; reduced-motion đổi ngay. Không fade outgoing về 0 trước khi incoming xuất hiện, không dùng màu clear làm màn chờ và không lấy pixel mockup. Runtime snapshot chỉ tồn tại trong bộ nhớ trong lúc handoff. Xem regression evidence ở [performance report](../phase-02-admin-platform/performance-implementation-report.md#regression-fix-chuyển-sceneview--01102026); Founder visual QA pending.
+
+**Fix Nene đi cùng Bé ở 03B (02/10/2026):** Đổi biểu cảm khi trả lời/gợi ý giữ tọa độ và parent container của Nene; phản hồi của avatar cũng giữ parent. Dòng suối cuộn không làm Nene lệch ra khỏi màn hình khi nhảy. Không đổi asset/ENV/schema; bản production cần build/redeploy Game. Kiểm tra headless `node scripts/check-lesson-loop.cjs`; Founder visual QA pending.
+
+**Thẻ hồ sơ chơi tiếp — 02/10/2026:** Chỉ hiển thị số màn đã chơi từ `completedLevels.length`, tổng sao và hạt sồi của từng hồ sơ; bỏ mẫu số `/10` hardcode. Không hiển thị tổng số màn/island hoặc giới hạn theo lớp. Không đổi ENV/schema; production cần build/redeploy Game.

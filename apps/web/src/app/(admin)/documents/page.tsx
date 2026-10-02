@@ -2,9 +2,17 @@
 import { Button } from "@/src/components/ui/button";
 import { AdminIcon } from "@/src/components/admin/icon";
 
-import { Notice, StatusBadge } from "@/src/components/admin/ui";
+import { Notice, StatusBadge, Modal } from "@/src/components/admin/ui";
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { Trash2, RefreshCw, Eye, Ban, RotateCcw, FileText } from "lucide-react";
+import { ModelSelector } from "@/src/components/admin/model-selector";
+import { DEFAULT_GEMINI_OCR_MODEL } from "@/src/lib/gemini-models";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/src/components/ui/tooltip";
 import {
   AdminQueryError,
   useAdminQuery,
@@ -39,6 +47,23 @@ export default function DocumentsListPage() {
   const error = query.isError ? "Không thể nạp danh sách tài liệu." : null;
   const write = useAdminMutation();
   const [actionError, setActionError] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<IngestionJob | null>(null);
+  const [selectedModel, setSelectedModel] = useState<string>(DEFAULT_GEMINI_OCR_MODEL);
+
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    setActionError("");
+    try {
+      await write.mutateAsync({
+        url: `/api/admin/documents/${deleteTarget.job_id}`,
+        init: { method: "DELETE" },
+      });
+      setDeleteTarget(null);
+      query.refetch();
+    } catch (e) {
+      setActionError((e as Error).message || "Không thể xóa tài liệu.");
+    }
+  }
   useEffect(() => {
     if (
       !query.data?.jobs.some(
@@ -59,7 +84,7 @@ export default function DocumentsListPage() {
         init: {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action }),
+          body: JSON.stringify({ action, model: selectedModel }),
         },
       });
       query.refetch();
@@ -100,6 +125,9 @@ export default function DocumentsListPage() {
         </Link>
       </div>
 
+      {/* Model Selection Bar */}
+      <ModelSelector value={selectedModel} onChange={setSelectedModel} />
+
       {loading ? (
         <div className="py-16 text-center text-muted-foreground flex flex-col items-center justify-center gap-3">
           <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
@@ -127,15 +155,15 @@ export default function DocumentsListPage() {
         </div>
       ) : (
         <div className="bg-card rounded-xl border border-border overflow-x-auto shadow-sm">
-          <table className="w-full min-w-[800px] text-left border-collapse text-sm">
+          <table className="w-full min-w-[850px] text-left border-collapse text-sm">
             <thead>
-              <tr className="bg-muted border-b border-border text-xs font-semibold text-muted-foreground">
-                <th className="py-3 px-4">Mã Tác Vụ / Tên Tệp</th>
-                <th className="py-3 px-4">Trạng Thái Xử Lý</th>
-                <th className="py-3 px-4 text-center">Tiến Độ Rà Soát</th>
-                <th className="py-3 px-4 text-center">Độ Tin Cậy AI</th>
-                <th className="py-3 px-4 text-center">Bảo Mật R2</th>
-                <th className="py-3 px-4 text-right">Thao Tác</th>
+              <tr className="bg-muted/70 border-b border-border text-xs font-semibold text-muted-foreground">
+                <th className="py-3 px-4 min-w-[280px]">Tên Tài Liệu</th>
+                <th className="py-3 px-4 w-[130px] whitespace-nowrap">Trạng Thái</th>
+                <th className="py-3 px-4 text-center w-[120px] whitespace-nowrap">Tiến Độ Rà Soát</th>
+                <th className="py-3 px-4 text-center w-[100px] whitespace-nowrap">Độ Tin Cậy AI</th>
+                <th className="py-3 px-4 text-center w-[130px] whitespace-nowrap">Bảo Mật Tệp Nguồn</th>
+                <th className="py-3 px-4 text-right min-w-[260px] whitespace-nowrap">Thao Tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -155,109 +183,177 @@ export default function DocumentsListPage() {
                     className="hover:bg-accent/40 transition"
                   >
                     <td className="py-3 px-4">
-                      <div className="font-semibold text-foreground">
-                        {job.original_filename}
-                      </div>
-                      <div className="text-xs text-muted-foreground font-mono">
-                        {job.job_id} •{" "}
-                        {new Date(job.created_at).toLocaleDateString("vi-VN")}
+                      <div className="font-semibold text-foreground text-sm flex items-center gap-2">
+                        <FileText className="size-4 text-primary shrink-0" />
+                        <span className="truncate max-w-[340px]" title={job.original_filename}>
+                          {job.original_filename}
+                        </span>
                       </div>
                     </td>
-                    <td className="py-3 px-4">
+                    <td className="py-3 px-4 whitespace-nowrap">
                       <StatusBadge status={job.status} />
-                      {job.synthetic && <p className="text-xs">Fixture</p>}
+                      {job.synthetic && <p className="text-xs text-muted-foreground mt-0.5">Dữ liệu mẫu</p>}
                       {job.error_code && (
-                        <p className="text-xs text-error-foreground">
-                          {job.error_code}
+                        <p className="text-xs text-destructive font-medium mt-0.5" title={job.error_code}>
+                          {job.error_code === "OCR_NOT_CONFIGURED"
+                            ? "Chưa cấu hình API Key"
+                            : job.error_code}
                         </p>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-center">
+                    <td className="py-3 px-4 text-center whitespace-nowrap">
                       <div className="text-xs font-bold text-foreground">
                         {total - pending}/{total} câu
                       </div>
-                      <div className="text-[11px] text-muted-foreground flex items-center justify-center gap-1">
-                        <span className="text-success-foreground font-bold">
+                      <div className="text-[11px] text-muted-foreground flex items-center justify-center gap-1.5 mt-0.5">
+                        <span className="text-success-foreground font-semibold">
                           {approved} duyệt
-                        </span>{" "}
-                        •{" "}
-                        <span className="text-amber-600">
+                        </span>
+                        <span className="text-muted-foreground/40">•</span>
+                        <span className="text-amber-600 font-semibold">
                           {approvedHidden} ẩn
-                        </span>{" "}
-                        •{" "}
-                        <span className="text-muted-foreground">
+                        </span>
+                        <span className="text-muted-foreground/40">•</span>
+                        <span className="text-muted-foreground font-semibold">
                           {discarded} bỏ
                         </span>
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-center">
+                    <td className="py-3 px-4 text-center whitespace-nowrap">
                       <span className="font-mono text-xs font-bold text-accent-foreground">
                         {job.confidence_avg == null
                           ? "—"
-                          : `${Math.round(Number(job.confidence_avg) * 100)}% ${job.synthetic ? "(mẫu)" : ""}`}
+                          : `${Math.round(Number(job.confidence_avg) * 100)}%`}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-center">
+                    <td className="py-3 px-4 text-center whitespace-nowrap">
                       <span
-                        className="admin-badge admin-badge-neutral"
+                        className="admin-badge admin-badge-neutral whitespace-nowrap inline-block"
                         title={job.cleanup_status}
                       >
                         {job.synthetic
-                          ? "Fixture — không có R2"
+                          ? "Dữ liệu mẫu"
                           : job.cleanup_status === "purged"
                             ? job.cleanup_verified
-                              ? "Đã xóa nguồn, kiểm HEAD 404"
-                              : "Cờ cũ — chưa có evidence xóa"
+                              ? "Đã xóa nguồn R2"
+                              : "Đã đánh dấu xóa"
                             : job.cleanup_status === "failed"
-                              ? "Xóa thất bại — cần retry"
+                              ? "Lỗi xóa R2"
                               : job.cleanup_status === "pending"
                                 ? "Đang chờ xóa"
-                                : "Nguồn đang lưu"}
+                                : "Nguồn đang lưu R2"}
                       </span>
                     </td>
                     <td className="py-3 px-4 text-right">
-                      <div className="flex flex-wrap justify-end gap-2">
-                        {[
-                          "failed",
-                          "uploading",
-                          "queued",
-                          "processing",
-                          "ready_for_review",
-                        ].includes(job.status) &&
+                      <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
+                        {/* 1. Nút Rà Soát (Split-View) / Xem Kết Quả */}
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Link
+                              href={`/documents/${job.job_id}/review`}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 border shadow-sm ${
+                                isFinalized
+                                  ? "bg-secondary text-secondary-foreground border-border hover:bg-secondary/80"
+                                  : "bg-primary text-primary-foreground border-primary hover:bg-primary/90"
+                              }`}
+                            >
+                              <Eye className="size-3.5" />
+                              <span>{isFinalized ? "Xem kết quả" : "Rà soát"}</span>
+                            </Link>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            {isFinalized
+                              ? "Xem lại các câu hỏi và game đã được duyệt và xuất bản"
+                              : "Mở giao diện Split-View đối chiếu đề gốc và duyệt câu hỏi"}
+                          </TooltipContent>
+                        </Tooltip>
+
+                        {/* 2. Nút Chạy lại OCR */}
+                        {["failed", "ready_for_review"].includes(job.status) && !job.synthetic && (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={write.isPending}
+                                onClick={() => retry(job.job_id, "ocr")}
+                                className="text-xs h-8 px-2.5 gap-1.5 border-border hover:bg-accent hover:text-accent-foreground"
+                              >
+                                <RefreshCw className="size-3.5 text-primary" />
+                                <span>Chạy lại OCR</span>
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              Quét lại đề thi bằng mô hình AI đang chọn ({selectedModel})
+                            </TooltipContent>
+                          </Tooltip>
+                        )}
+
+                        {/* 3. Nút Hủy và xóa nguồn */}
+                        {["failed", "uploading", "queued", "processing", "ready_for_review"].includes(job.status) &&
                           !job.synthetic && (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  disabled={write.isPending}
+                                  onClick={() => retry(job.job_id, "cancel")}
+                                  className="text-xs h-8 px-2.5 gap-1.5 text-muted-foreground hover:text-destructive hover:border-destructive/30 border-border"
+                                >
+                                  <Ban className="size-3.5" />
+                                  <span>Hủy nguồn</span>
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                Hủy tác vụ và xóa tệp tài liệu gốc trên Cloudflare R2 để bảo mật
+                              </TooltipContent>
+                            </Tooltip>
+                          )}
+
+                        {/* 4. Thử lại xóa R2 nếu purge thất bại */}
+                        {job.cleanup_status === "failed" && !job.synthetic && (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={write.isPending}
+                                onClick={() => retry(job.job_id, "purge")}
+                                className="text-xs h-8 px-2.5 gap-1.5 text-amber-600 border-amber-500/30 hover:bg-amber-500/10"
+                              >
+                                <RotateCcw className="size-3.5" />
+                                <span>Thử lại xóa</span>
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              Thử lại thao tác xóa tệp tài liệu gốc trên Cloudflare R2
+                            </TooltipContent>
+                          </Tooltip>
+                        )}
+
+                        {/* 5. Nút Xóa vĩnh viễn (Trash) */}
+                        <Tooltip>
+                          <TooltipTrigger asChild>
                             <Button
                               variant="outline"
+                              size="icon"
                               disabled={write.isPending}
-                              onClick={() => retry(job.job_id, "cancel")}
+                              className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 h-8 w-8 shrink-0 border-border"
+                              aria-label="Xóa vĩnh viễn tài liệu"
+                              onClick={() => {
+                                setActionError("");
+                                setDeleteTarget(job);
+                              }}
                             >
-                              Hủy và xóa nguồn
+                              <Trash2 className="size-3.5" />
                             </Button>
-                          )}
-                        {job.status === "failed" && !job.synthetic && (
-                          <Button
-                            variant="outline"
-                            disabled={write.isPending}
-                            onClick={() => retry(job.job_id, "ocr")}
-                          >
-                            Thử lại OCR
-                          </Button>
-                        )}
-                        {job.cleanup_status === "failed" && !job.synthetic && (
-                          <Button
-                            variant="outline"
-                            disabled={write.isPending}
-                            onClick={() => retry(job.job_id, "purge")}
-                          >
-                            Thử lại xóa
-                          </Button>
-                        )}
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            Xóa vĩnh viễn bản ghi tài liệu này khỏi hệ thống
+                          </TooltipContent>
+                        </Tooltip>
                       </div>
-                      <Link
-                        href={`/documents/${job.job_id}/review`}
-                        className="px-3 py-1.5 bg-accent hover:bg-accent text-accent-foreground border border-primary/30 rounded text-xs font-semibold transition inline-flex items-center gap-1"
-                      >
-                        {isFinalized ? "Xem Kết Quả" : "Rà Soát (Split-View)"}
-                      </Link>
                     </td>
                   </tr>
                 );
@@ -267,6 +363,43 @@ export default function DocumentsListPage() {
         </div>
       )}
       <AdminPagination query={query} />
+
+      {deleteTarget && (
+        <Modal
+          title="Xác nhận xóa tài liệu"
+          busy={write.isPending}
+          onClose={() => setDeleteTarget(null)}
+        >
+          <div className="space-y-3">
+            <p className="text-sm text-foreground">
+              Bạn có chắc chắn muốn xóa bản ghi tài liệu{" "}
+              <strong>{deleteTarget.original_filename}</strong>?
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Thao tác này sẽ xóa vĩnh viễn bản ghi tài liệu, toàn bộ các câu hỏi bóc tách liên quan và dọn sạch tệp nguồn trên Cloudflare R2 (nếu có). Hành động này không thể hoàn tác.
+            </p>
+            {actionError && <Notice tone="error">{actionError}</Notice>}
+            <div className="flex justify-end gap-2.5 pt-3">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setDeleteTarget(null)}
+                disabled={write.isPending}
+              >
+                Hủy bỏ
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={confirmDelete}
+                disabled={write.isPending}
+              >
+                {write.isPending ? "Đang xóa..." : "Xác nhận xóa"}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

@@ -6,6 +6,7 @@ const required = (label: string, max = 200) =>
     .min(1, `${label} không được để trống.`)
     .max(max, `${label} tối đa ${max} ký tự.`);
 export const curriculumFormSchema = z.object({
+  gradeLevel: z.number().int().min(1).max(5).default(1),
   nodeId: required("Mã kỹ năng", 100).regex(
     /^[a-zA-Z0-9_-]+$/,
     "Mã chỉ gồm chữ, số, dấu gạch dưới hoặc gạch ngang.",

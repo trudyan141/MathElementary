@@ -55,3 +55,26 @@ const switched=fixture(CompareBalanceScene,{levelId:'nf_004'});switched.scene.an
 soundStub.setReducedMotion(true);switched.scene.applyReducedMotion();const old=started.length;switched.flushFeedback();assert.equal(started.length,old+1,'Switching to reduced motion cannot strand pending feedback');assert.equal(switched.scene.beam.angle,-6);
 soundStub.setReducedMotion(false);const cancelled=fixture(CompareBalanceScene,{levelId:'nf_004'});cancelled.scene.answer('left');const current=started.length;cancelled.shutdown.forEach(fn=>fn());cancelled.flushFeedback();assert.equal(started.length,current,'Leaving the scene cancels its queued transition');
 console.log('PASS: feedback survives resize, reduced-motion skip resolves finite wait, shutdown cancels late navigation.');
+
+// A long scrolling line must retain the mascot's coordinate space on pose changes.
+soundStub.setReducedMotion(false);
+gameApi.updateProfile({completedLevels:[],isFastTrackEnabled:true});
+const companions=fixture(NumberLineScene,{levelId:'nf_008'});
+companions.scene.session.current.data.sequence=Array.from({length:12},(_,i)=>i===2?null:i+4);
+companions.scene.draw();
+const stream=companions.scene.streamContainer;
+stream.x=-900;
+const neneStart={x:companions.scene.nene.x,y:companions.scene.nene.y};
+companions.scene.setNenePose('nene_quiet_help');
+assert.equal(companions.scene.nene.parentContainer,stream);
+assert.equal(companions.scene.nene.x,neneStart.x);
+assert.equal(companions.scene.nene.y,neneStart.y);
+companions.scene.setNenePose('nene_idle');
+companions.scene.answer(6);
+assert.equal(companions.scene.nene.parentContainer,stream,'Answer pose must stay inside the scrolling stream');
+companions.flushFeedback();
+assert.equal(companions.scene.nene.parentContainer,stream);
+assert.equal(companions.scene.hero.parentContainer,stream);
+assert.equal(companions.scene.hero.x-companions.scene.nene.x,150,'Nene stays beside the hero through all twelve stones');
+assert.equal(companions.scene.nene.y,555);
+console.log('PASS: Nene hint/answer poses retain stream parent and stay beside the hero after a long scrolling jump sequence.');

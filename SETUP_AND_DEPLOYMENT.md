@@ -98,7 +98,7 @@ GOOGLE_CLIENT_SECRET=""
 GOOGLE_CLOUD_API_KEY=""
 
 # ==============================================================================
-# 7. CLOUDFLARE R2 OBJECT STORAGE (TÙY CHỌN - NẠP ĐỀ THI OCR PHASE 2)
+# 7. CLOUDFLARE R2 OBJECT STORAGE (NẠP TÀI LIỆU & ĐỀ THI OCR PHASE 2)
 # 👉 Cách lấy: Tại https://dash.cloudflare.com/ > R2 Object Storage > Tạo bucket "math-kids-temp-docs"
 #    > Manage R2 API Tokens > Tạo Token Object Read & Write > Copy Access Key & Secret dán vào đây.
 # ==============================================================================
@@ -106,7 +106,51 @@ R2_ACCOUNT_ID=""
 R2_ACCESS_KEY_ID=""
 R2_SECRET_ACCESS_KEY=""
 R2_BUCKET_NAME="math-kids-temp-docs"
+
+# ==============================================================================
+# 8. GOOGLE GEMINI AI OCR (BÓC TÁCH CÂU HỎI TỪ ĐỀ THI PDF/DOCX/ẢNH)
+# 👉 Cách lấy: Tại https://aistudio.google.com/ > Get API key > Tạo API Key miễn phí.
+#    💡 MỚI: Admin có thể nhập và lưu trực tiếp API Key vào Database ngay trên giao diện Web (/documents),
+#    không bắt buộc phải khai báo biến ENV hay khởi động lại máy chủ!
+#    Biến ENV dưới đây đóng vai trò giá trị fallback dự phòng khi chưa cấu hình trong DB.
+#    Model khuyến nghị: "gemini-3.5-flash-lite" (mặc định), "gemini-2.5-flash", hoặc "gemini-3.8-flash".
+# ==============================================================================
+GEMINI_API_KEY=""
+GEMINI_OCR_MODEL="gemini-3.5-flash-lite"
 ```
+
+> ⚠️ **BẮT BUỘC CẤU HÌNH CORS CHO CLOUDFLARE R2 BUCKET (TRÁNH LỖI "Failed to fetch"):**
+> Khi trình duyệt Web (`http://localhost:3000` hoặc domain Vercel) tải trực tiếp file PDF/Ảnh lên R2, trình duyệt sẽ gửi preflight request (`OPTIONS`). Nếu Bucket chưa bật CORS, trình duyệt sẽ chặn kết nối và báo lỗi `TypeError: Failed to fetch`.
+>
+> **👉 Cách cấu hình CORS trong 30 giây:**
+> 1. Truy cập [Cloudflare Dashboard](https://dash.cloudflare.com/) > chọn **R2 Object Storage** > bấm vào bucket `math-kids-temp-docs`.
+> 2. Chọn tab **Settings** > cuộn xuống mục **CORS Policy** > bấm **Add CORS Policy**.
+> 3. Dán đoạn JSON sau vào:
+>    ```json
+>    [
+>      {
+>        "AllowedOrigins": [
+>          "http://localhost:3000",
+>          "http://localhost:5174",
+>          "https://admin-math-lands.vercel.app",
+>          "https://math-lands.vercel.app"
+>        ],
+>        "AllowedMethods": [
+>          "GET",
+>          "PUT",
+>          "HEAD"
+>        ],
+>        "AllowedHeaders": [
+>          "*"
+>        ],
+>        "ExposeHeaders": [
+>          "ETag"
+>        ],
+>        "MaxAgeSeconds": 3600
+>      }
+>    ]
+>    ```
+> 4. Bấm **Save**. Cấu hình sẽ có hiệu lực ngay lập tức!
 
 > 💡 **Phân hệ Game (`apps/game`):** Mặc định khi chạy local, Game Client tự động kết nối API qua proxy nội bộ `http://localhost:3000`, **bạn không cần tạo bất kỳ file ENV nào cho game khi chạy local!**
 
@@ -172,6 +216,14 @@ pnpm dev:web
   - Nạp đề thi AI OCR: **[http://localhost:3000/documents/upload](http://localhost:3000/documents/upload)**
   - Soạn & Phát đề thi: **[http://localhost:3000/exams](http://localhost:3000/exams)**
   - Cây kỹ năng SGK: **[http://localhost:3000/curriculum](http://localhost:3000/curriculum)**
+
+#### 🤖 Tab 3: Chạy Worker OCR Xử Lý Đề Thi (Tùy chọn - Khi nạp file thật)
+
+```bash
+pnpm --filter @math-for-kids/web worker:documents
+```
+
+- 👉 Tiến trình worker này sẽ lắng nghe hàng đợi `admin_job_outbox`, tự động đọc tệp từ Cloudflare R2, gửi qua Gemini AI OCR bóc tách câu hỏi, **tự động ánh xạ ngữ nghĩa (AI Auto-Mapping) vào mini-game tối ưu từ Game Catalog, kiểm định tính hợp lệ toán học (Deterministic Validation), và tự động duyệt thẳng (Auto-Pass) các câu hợp lệ thành blueprint vào Kho Game (`approved`)**. Các câu chưa ánh xạ được hoặc có cảnh báo sẽ ở trạng thái `pending` (hiển thị màu Đỏ cảnh báo nổi bật trên giao diện review) để Admin rà soát hoặc dùng nút **"Duyệt tất cả câu hợp lệ" (Batch Approve)** 1-chạm.
 
 ---
 
@@ -434,3 +486,31 @@ Local/Vercel: không có script, dependency, service, migration hay biến ENV m
 **Fix Edit → Chơi thử (02/10/2026):** Sau lưu nội dung/mục tiêu hoặc đổi trạng thái game, Admin làm mới cache chi tiết đúng game và tài khoản, kể cả cache không còn được hiển thị, trước khi chuyển trang. Tránh Chơi thử dùng revision cũ trong TTL 60 giây. Không thêm biến môi trường hoặc migration; production cần build/redeploy Web. Regression headless kiểm tra cache revision và cô lập tài khoản; Founder manual QA còn pending.
 
 Kiểm chứng fix cache: `node scripts/check-admin-edit-cache.cjs` và Web typecheck PASS. `check-performance.cjs` còn lỗi fixture ExamLevelPathScene trước phần Admin cache; chưa xác nhận toàn bộ suite PASS.
+
+**Fix Nene đi cùng Bé ở 03B (02/10/2026):** Đổi biểu cảm khi trả lời/gợi ý giữ tọa độ và parent container của Nene; phản hồi của avatar cũng giữ parent. Dòng suối cuộn không làm Nene lệch ra khỏi màn hình khi nhảy. Không đổi asset/ENV/schema; bản production cần build/redeploy Game. Kiểm tra headless `node scripts/check-lesson-loop.cjs`; Founder visual QA pending.
+
+**Thẻ hồ sơ chơi tiếp — 02/10/2026:** Chỉ hiển thị số màn đã chơi từ `completedLevels.length`, tổng sao và hạt sồi của từng hồ sơ; bỏ mẫu số `/10` hardcode. Không hiển thị tổng số màn/island hoặc giới hạn theo lớp. Không đổi ENV/schema; production cần build/redeploy Game.
+
+**Xóa màn và thứ tự liên tiếp — 02/10/2026:** DELETE Admin gỡ placement, nối prerequisite, dồn `order_index` từ 1 và cập nhật số trạm trong cùng transaction; giữ blueprint/version/history IDs. Khóa thay đổi placement khi tạo/xóa để tránh trùng thứ tự. Kho game hiển thị ordinal liên tiếp theo từng vùng trên toàn danh sách trước filter/pagination, kể cả khoảng trống từ lần xóa cũ. Không cần ENV mới/migration; build/redeploy Web. `node scripts/check-game-placement-delete.cjs` và Web typecheck PASS; Founder manual QA pending.
+
+**Đồng nhất số màn Admin/Game — 02/10/2026:** Hai API dùng chung `ORDERED_PLACEMENTS_CTE` để tính ordinal theo vùng, loại deleted trước khi đánh số và lọc published sau khi đánh số. Game đã xuất bản có cùng số với kho Admin; màn draft/hidden không xuất hiện trên bản đồ nên có thể có khoảng số dành cho chúng. Catalog Game fetch no-store. Không đổi ENV/schema; redeploy Web và Game, tải lại Game để nạp catalog. Kiểm tra `node scripts/check-game-placement-delete.cjs` gồm parity trên khoảng thứ tự cũ/hidden; Founder manual QA pending.
+
+**CMS lớp/kỹ năng 02/10/2026:** Kho game thêm cột Lớp & Kỹ năng và filter lớp → kỹ năng (kết hợp vùng/trạng thái, server lọc trước phân trang). Trang chương trình chia lớp 1–5, form thêm kỹ năng chọn lớp; tạo/sửa game chọn lớp và mục tiêu tương ứng, link từ kỹ năng prefill đúng lớp/vùng. Metadata lớp lưu trên revision, dữ liệu cũ mặc định lớp 1; publish đối chiếu đúng lớp, đổi lớp không có mục tiêu đưa về unmapped. Game hiện chỉ tải lớp 1, không tự mở lớp/đảo mới. Không tự sinh kỹ năng/claim SGK cho lớp 2–5. Cần Founder chạy `pnpm db:migrate` với cấu hình DB hiện có trước deploy Web để thêm `game_blueprint_versions.grade_level` (1–5); migration idempotent, không ENV/key mới, giữ cấu hình local/Vercel hiện có. Chưa chạy DB thật. Web typecheck và tests grade/placement headless; manual QA pending. Bộ check-phase2-integration hiện dừng ở fixture MFA cũ (null.status), không claim toàn suite PASS.
+
+**Luồng tạo/sửa game 02/10:** Lớp → Vùng đất → Kỹ năng. Tạo mới bắt đầu chưa chọn lớp/vùng; đổi lớp xóa vùng/kỹ năng. Lớp 1 giữ sáu vùng canonical; lớp 2–5 chỉ hiện vùng có curriculum node thuộc lớp đó, không tự gán sáu vùng lớp 1. Chưa cấu hình thì không lưu game vào vùng giả. Không ENV/schema mới trong sửa luồng này. Founder manual QA pending.
+
+**Fix chọn lớp ở Kho game — 02/10/2026:** Khởi tạo state vùng trước khi lọc kỹ năng, sửa ReferenceError `region` khi curriculum đã tải và chọn lớp. `node scripts/check-game-bank-render.cjs` kiểm thực thi component với dữ liệu curriculum cho chưa chọn lớp/lớp 1/lớp 2 PASS. Không thay ENV/schema; reload dev hoặc redeploy Web.
+
+**Vùng đất thuộc lớp — 02/10:** `game_region_catalogs.grade_level` xác định lớp của từng island, sáu vùng hiện có mặc định lớp 1. CMS lọc vùng theo lớp ở kho/tạo/sửa/chương trình; đổi lớp reset vùng/kỹ năng. API tạo game/thêm kỹ năng kiểm tra lớp của vùng. Lớp chưa cấu hình island hiện danh sách trống. Chạy `pnpm db:migrate` trước redeploy Web để thêm trường grade cho region; không ENV mới và chưa chạy DB thật.
+
+**Kho game gọn hơn — 02/10:** Bỏ cột mức độ; sửa/chơi thử/ẩn-phát hành/xóa dùng nút icon với tooltip và aria-label. Badge trạng thái không xuống dòng. Giữ xác nhận xóa. Không ENV/schema mới; Web redeploy, Founder visual QA pending.
+
+**Inbox tab art 02/10:** Thay emoji bằng `icon_exam_scroll`/`icon_practice_letter` tạo độc lập bằng built-in image_gen, PNG alpha + prompt trong shared props/quest. Tab 330px, tâm ±210, icon 62px, chữ động 27px. Không ENV/schema mới; redeploy Game. Founder visual QA pending.
+
+**Exam Path art/interaction — 02/10/2026:** 05A dùng nền challenge valley `bg_exam_level_path` tạo mới độc lập bằng built-in image_gen (phase-02/backgrounds/exam-path-v1.png + prompt). Reuse canonical trạm tròn/khóa/sao/biển tên, avatar chosenAvatarId và Nene; path cuộn theo N exam items, culling nodes ngoài viewport, locked node bất hoạt, hover/hop trước openExamItem. Nền fit đồng tỷ lệ trong viewport, không kéo dãn theo chiều dài path. Giữ assignment/version/run/proof/reward flow. Icon tab inbox nhóm icon+chữ cách 12px, căn giữa theo chiều rộng thật. Không ENV/schema mới; redeploy Game; Founder manual QA pending.
+
+Kiểm tra 05A: Game typecheck, `node scripts/check-quest-loop.cjs`, `node scripts/check-exam-path-art.cjs` PASS; regression 12 node/cold assets/3 avatar/culling/khóa. Nền mới đã xem trực tiếp; chưa tự mở browser, Founder visual QA và đề thi thật end-to-end pending.
+
+**05A animation/result correction — 02/10:** Reuse chosen hero jump/land/closet-turn frames; idle thở/nhìn, squash 80ms, hop cung 42px (350–550ms), camera follow, land squash 75ms và sparkle; chờ đáp xong mới mở item. Quay lại từ completedItemIndex đi tới trạm tiếp theo, Nene cùng container/tọa độ; motion epoch chặn callback sau shutdown/resize. Khung hoàn thành title ở vùng trống, avatar giữa, 2/3 nút cùng hàng 230px với tọa độ cân giữa; giữ flow proof/reward/retry. Game typecheck và exam-path-art regression (motion/landing/3 heroes/2–3 buttons) PASS; Founder visual QA pending. Không ENV/schema mới.
+
+**05A vị trí & chúc mừng — 02/10/2026:** Theo plan Founder đã duyệt, Bé/Nene giữ trạm vừa hoàn thành (hoặc vừa chọn khi thoát bài chưa xong); chỉ bấm trạm tiếp theo mới hop/land rồi vào bài. `standingIndex` tách khỏi next unlocked index, vị trí registry scoped parent/child/assignment/mode/run; fallback trạm đã hoàn thành gần nhất. Bảng gỗ fade/scale 300ms, chosen avatar và Nene nhún hai lần, 10 sparkle cùng glow dùng asset canonical; fanfare một lần/lượt và giọng chúc mừng sau 750ms. Overlay chặn map; resize không phát lại, action/shutdown hủy effects/voice; reduced motion chỉ fade. Không đổi proof/điểm/thưởng và không ENV mới. Game typecheck, check-exam-path-art và check-quest-loop PASS; Founder manual QA animation/sound còn pending.
