@@ -5,7 +5,7 @@
 
 ---
 
-## 1. Màn Hình 15A & 20A: Nạp Tài Liệu Trường Học & Bắt Lỗi Tệp (`/admin/documents/upload`)
+## 1. Màn Hình 15A & 20A: Nạp Tài Liệu Trường Học & Bắt Lỗi Tệp (`/documents/upload`)
 
 ### 1.1. Bố Cục Vùng Kéo Thả (Dropzone Area)
 - **Vùng tải file:** Khung chữ nhật bo góc với viền nét đứt màu xám ấm, có icon đám mây tải lên và dòng chữ:
@@ -27,7 +27,7 @@
 
 ---
 
-## 2. Màn Hình 15B: Tiến Trình AI Bóc Tách OCR Ngầm (`/admin/documents/[jobId]/processing`)
+## 2. Màn Hình 15B: Tiến Trình AI Bóc Tách OCR Ngầm (`/documents/[jobId]/processing`)
 
 ### 2.1. Bố Cục Trạng Thái Xử Lý (Job Stepper & Live Log)
 - **Thanh tiến trình 4 giai đoạn:**

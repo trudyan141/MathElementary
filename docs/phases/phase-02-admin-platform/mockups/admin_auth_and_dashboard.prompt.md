@@ -25,19 +25,19 @@
 
 ---
 
-## 2. Màn Hình 14: Bảng Điều Khiển & Hàng Đợi Job AI (`/admin/dashboard`)
+## 2. Màn Hình 14: Bảng Điều Khiển & Hàng Đợi Job AI (`/dashboard`)
 
 ### 2.1. Bố Cục Tổng Thể (Admin Shell Layout)
 - **Thanh bên điều hướng (Sidebar bên trái):**
   - Brand header: Biểu tượng sóc Nene nhỏ xinh & dòng chữ *"Toán Tiểu Học CMS"*.
   - Menu Items:
-    + 📊 **Tổng Quan** (`/admin/dashboard` — Active).
-    + 📁 **Nạp Đề Thi (AI OCR)** (`/admin/documents/upload`).
-    + ➕ **Tạo Game Thủ Công** (`/admin/games/new`).
-    + 🎮 **Kho Game Lớp 1** (`/admin/games`).
-    + 📚 **Cây Kỹ Năng SGK** (`/admin/curriculum`).
-    + 👥 **Quản Lý Người Học** (`/admin/users`).
-    + 📮 **Quản Lý Đề Thi (Exam)** (`/admin/exams`).
+    + 📊 **Tổng Quan** (`/dashboard` — Active).
+    + 📁 **Nạp Đề Thi (AI OCR)** (`/documents/upload`).
+    + ➕ **Tạo Game Thủ Công** (`/games/new`).
+    + 🎮 **Kho Game Lớp 1** (`/games`).
+    + 📚 **Cây Kỹ Năng SGK** (`/curriculum`).
+    + 👥 **Quản Lý Người Học** (`/users`).
+    + 📮 **Quản Lý Đề Thi (Exam)** (`/exams`).
   - Footer sidebar: Tên tài khoản Admin đang đăng nhập, nút Đăng xuất.
 - **Thanh trạng thái trên cùng (Topbar):**
   - Breadcrumbs chỉ đường.

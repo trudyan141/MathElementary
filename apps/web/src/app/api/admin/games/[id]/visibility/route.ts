@@ -1,79 +1,41 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getAdminSession, recordAdminAudit } from '../../../../../../lib/admin-auth';
-import { pool } from '../../../../../../lib/pool';
-import { validOrigin } from '../../../../../../lib/access';
-
-export async function POST(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
-  if (!validOrigin(request)) {
-    return NextResponse.json({ error: 'Invalid origin' }, { status: 403 });
-  }
-
-  const session = await getAdminSession(request);
-  if (!session) {
-    return NextResponse.json({ error: 'Unauthorized Admin Access' }, { status: 401 });
-  }
-
-  if (!pool) {
-    return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
-  }
-
-  const blueprintId = params.id;
-
-  try {
-    const body = await request.json();
-    const targetStatus = body.status;
-
-    if (!['published', 'hidden'].includes(targetStatus)) {
-      return NextResponse.json({ error: 'Status must be "published" or "hidden"' }, { status: 400 });
-    }
-
-    // Nếu muốn chuyển sang 'hidden', kiểm tra xem node này có đang là prerequisite cho node khác trên level path không
-    if (targetStatus === 'hidden') {
-      const prereqCheck = await pool.query(
-        `SELECT p.placement_id, p.region_id, p.order_index 
-         FROM game_level_placements p
-         WHERE p.prerequisite_placement_id = (SELECT placement_id FROM game_level_placements WHERE blueprint_id = $1)
-         LIMIT 1`,
-        [blueprintId]
+import { NextRequest,NextResponse } from 'next/server';
+import { getAdminSession,adminDenied,recordAdminAudit } from '@/src/lib/admin-auth';
+import { validOrigin } from '@/src/lib/access';
+import { pool } from '@/src/lib/pool';
+import { requirePublishable } from '@/src/lib/content';
+export const dynamic='force-dynamic';
+export async function POST(request:NextRequest,{params}:{params:{id:string}}){
+ if(!validOrigin(request))return NextResponse.json({error:'Invalid origin'},{status:403});
+ const s=await getAdminSession(request);if(!s)return NextResponse.json({error:'Unauthorized'},{status:401});
+ const denied=await adminDenied(s,'publish');if(denied)return denied;
+ if(!pool)return NextResponse.json({error:'Database unavailable'},{status:503});
+ const b=await request.json().catch(()=>null);if(!['published','hidden'].includes(b?.status))return NextResponse.json({error:'Invalid status'},{status:400});
+ const c=await pool.connect();try{
+  await c.query('BEGIN');const game=await c.query(`SELECT active_version_id FROM game_blueprints WHERE blueprint_id=$1 AND lifecycle_status!='deleted' FOR UPDATE`,[params.id]);if(!game.rowCount)throw Error('Game unavailable');
+  if(b.status==='published'){
+    await requirePublishable(c,game.rows[0].active_version_id);
+    const checkPl=await c.query(`SELECT placement_id FROM game_level_placements WHERE blueprint_id=$1`,[params.id]);
+    if(!checkPl.rowCount){
+      const bp=await c.query(`SELECT region_id FROM game_blueprints WHERE blueprint_id=$1`,[params.id]);
+      const regId=bp.rows[0]?.region_id||'number_forest';
+      const nextOrderRes=await c.query(`SELECT COALESCE(MAX(order_index), 0) + 1 AS next_order FROM game_level_placements WHERE region_id = $1`,[regId]);
+      const nextOrder=Number(nextOrderRes.rows[0]?.next_order)||1;
+      await c.query(
+        `INSERT INTO game_level_placements (placement_id, region_id, order_index, blueprint_id, is_boss)
+         VALUES ($1, $2, $3, $4, false)
+         ON CONFLICT (region_id, order_index) DO NOTHING`,
+        [`pl_${params.id}`, regId, nextOrder, params.id]
       );
-
-      if (prereqCheck.rows.length > 0) {
-        return NextResponse.json({
-          error: 'Cannot hide: This game is currently a prerequisite for another active core level'
-        }, { status: 409 });
-      }
+      await c.query(
+        `UPDATE game_region_catalogs 
+         SET total_core_levels = (SELECT count(*) FROM game_level_placements WHERE region_id = $1)
+         WHERE region_id = $1`,
+        [regId]
+      );
     }
-
-    const updateRes = await pool.query(
-      `UPDATE game_blueprints 
-       SET lifecycle_status = $1, updated_at = now()
-       WHERE blueprint_id = $2 AND lifecycle_status != 'deleted'
-       RETURNING blueprint_id, lifecycle_status AS "status"`,
-      [targetStatus, blueprintId]
-    );
-
-    if (updateRes.rowCount === 0) {
-      return NextResponse.json({ error: 'Game not found or has been deleted' }, { status: 404 });
-    }
-
-    await recordAdminAudit(
-      session.userId,
-      targetStatus === 'hidden' ? 'HIDE_GAME' : 'PUBLISH_GAME',
-      'game_blueprint',
-      blueprintId,
-      { newStatus: targetStatus }
-    );
-
-    return NextResponse.json({
-      success: true,
-      blueprintId,
-      status: targetStatus
-    });
-  } catch (error) {
-    console.error('[AdminGamesAPI] Toggle visibility failed:', error);
-    return NextResponse.json({ error: 'Failed to update visibility' }, { status: 500 });
   }
+  else{const dep=await c.query(`SELECT 1 FROM game_level_placements p WHERE p.prerequisite_placement_id IN (SELECT placement_id FROM game_level_placements WHERE blueprint_id=$1) LIMIT 1`,[params.id]);if(dep.rowCount)throw Error('Game là điều kiện tiên quyết của trạm khác');}
+  await c.query('UPDATE game_blueprints SET lifecycle_status=$1,updated_at=now() WHERE blueprint_id=$2',[b.status,params.id]);await c.query('COMMIT');
+  await recordAdminAudit(s.userId,'GAME_VISIBILITY','game_blueprint',params.id,{status:b.status});return NextResponse.json({success:true,status:b.status});
+ }catch(e){await c.query('ROLLBACK');return NextResponse.json({error:(e as Error).message},{status:409});}finally{c.release();}
 }

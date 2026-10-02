@@ -1,6 +1,10 @@
+> **Theme superseded 02/10/2026:** Founder bác bỏ warm/cream/amber Admin, cho phép thư viện/skill GitHub. Theme hiện hành là slate/indigo, Inter Variable, light/dark; shadcn new-york/Radix trên stack Next14/React18/Tailwind3. [Implementation/evidence](runtime-integration-report.md#theme-shadcn-và-form-validation--02102026). Chỉ bảng màu và component/style được thay; gate nghiệp vụ giữ nguyên.
+
+> **Runtime 02/10/2026:** AUTH/MFA, sandbox/publish gate, upload/OCR/purge worker và exam adapter/run/response đã được triển khai theo yêu cầu Founder. [Source/evidence/hạn chế](runtime-integration-report.md); trạng thái cũ nói “chưa có source/chỉ fixture” được thay bởi cập nhật này. Migration, cấu hình dịch vụ và Founder QA còn pending. Browser audio mặc định; AUDIO-001 vẫn OPEN.
+
 # Kế hoạch sửa CSS & tái thiết kế Admin CMS
 
-> Cập nhật: 02/10/2026. Trạng thái: bản cuối để Founder xác nhận và giao Antigravity code; đã rà lại source và quyết định audio mới. Chưa thay đổi runtime hoặc nghiệm thu Phase 2.
+> Cập nhật: 02/10/2026. Trạng thái: Founder đã yêu cầu triển khai; UI đã code 02/10/2026, chờ manual QA. Xem [báo cáo triển khai](admin-ui-implementation-report.md) và [issues còn mở](open-issues.md). Chưa nghiệm thu toàn Phase 2.
 > Phạm vi: Web Admin `apps/web`, gồm sáu phân hệ nghiệp vụ, trang cấu hình audio hiện có, đăng nhập, các trang con và dialog.
 > Antigravity phải đưa nội dung này vào Interactive Artifact Plan với `RequestFeedback: true`, `UserFacing: true` theo Rule 11. File plan không tự thay thế thẻ tương tác hoặc xác nhận phê duyệt của Founder.
 
@@ -11,7 +15,7 @@ Hoàn thiện pipeline CSS hiện có để utility classes hoạt động trên
 - Giữ Next.js 14.2.13, React 18, **Tailwind v3**, TanStack Query v5 và API contracts hiện có. Không nâng framework/Tailwind v4 trong lượt redesign.
 - Bảo toàn Admin session, authorization, origin checks, cache theo tài khoản, cursor pagination, mutation invalidation và form chưa lưu.
 - Learners read-only; không sửa ví/sao/inventory/equippedItems/avatar/tiến độ. Hide/delete game không làm mất lịch sử học tập.
-- Không sửa game client/Phaser runtime, campaign/exam gameplay, voice, schema hoặc worker để phục vụ redesign. Preview giữ runtime và assets hiện có.
+- Không sửa game client/Phaser runtime, campaign/exam gameplay, voice, schema hoặc worker để phục vụ redesign. Preview chỉ hiển thị dữ liệu tới khi có sandbox thật; không mount game thường và nhận định đã isolated.
 - Không thêm Seed DB button, quản lý lớp, analytics mới, command palette hoặc chart library. Trang `/settings/voice` đã có: làm đẹp UI hiện có, không thêm provider hoặc giải bài toán TTS trong task này.
 - Không đọc `.env*`/secrets, tự mở browser, migrate/seed production, deploy, commit/push. Founder manual QA theo quy định hiện hành.
 - Root CSS/Preflight có ảnh hưởng trang API `/` và login: đưa cả hai vào regression checklist.
@@ -31,7 +35,7 @@ Sidecar cần đối chiếu: `mockups/admin_auth_and_dashboard.prompt.md`, `adm
 | Upload handler đọc fixture; finalize ghi `purged` trong DB nhưng chưa có thao tác xóa R2 thực trong handler | Gắn nhãn luồng thử nghiệm, gate upload thật; không tuyên bố OCR/purge thật hoặc tạo ACK giả |
 | Curriculum DTO chỉ có regions/nodes/gameStats | Coverage nội dung theo dữ liệu, giữ verified/unverified; không thêm mastery học viên |
 | Web chưa có script lint | Nếu lint là gate, cấu hình script cụ thể; không suy root lint thành Web lint PASS |
-| Router/lock yêu cầu `ui-ux-pro-max-skill` nhưng chưa thấy local; skill Admin mới ghi v3/v4 với cấu hình v3 | Quyết định đề nghị xác nhận cùng bản cuối: dùng `admin-cms-ui-ux` local + navigator, đồng bộ router/lock theo phạm vi Admin; không cài skill mới. Sửa mô tả kỹ thuật thành v3 |
+| Router/lock yêu cầu `ui-ux-pro-max-skill` nhưng chưa thấy local; skill Admin mới ghi v3/v4 với cấu hình v3 | Quyết định triển khai theo yêu cầu Founder: dùng `admin-cms-ui-ux` local + navigator, đồng bộ router/lock theo phạm vi Admin; không cài skill mới. Sửa mô tả kỹ thuật thành v3 |
 
 Audit UI này không xác nhận MFA, preview isolation, OCR/R2 hoặc production integration đã đạt. Giữ các yêu cầu security của Phase 2; phát hiện thiếu phải ghi issue, không trình bày tính năng là đã sẵn sàng.
 
@@ -51,9 +55,9 @@ Sáu mục sidebar không có nghĩa chỉ sửa sáu file. Login hiện là gua
 |---|---|---|---|
 | 13 | Guard ở trang Admin | Google sign-in hiện có, session loading/error/denied/expired theo API, sign-out | `/api/admin/session`, Better Auth |
 | 14 | `/dashboard` | KPI đúng nhãn, audit gần đây, shortcuts | `/api/admin/dashboard`, `/api/health` |
-| 17B | `/games` | Search/filter/paging, version/status, preview, action lifecycle hiện có | `/api/admin/games`, `/api/admin/games/[id]`, visibility API |
-| 16E | `/games/new` | Form mechanic/data, validate, draft/publish hiện có, lỗi trường/submit | games validate + create APIs |
-| 16B | `/games/[id]/preview` | Canvas, hero selector và controls thực sự có; loading/error/restart/return | Game detail + bridge hiện có |
+| 17B | `/games` | Filter region/status/paging theo API, version/status, preview, action lifecycle hiện có | `/api/admin/games`, `/api/admin/games/[id]`, visibility API |
+| 16E | `/games/new` | Form mechanic/data, validate, lưu draft; publish mới gated PUBLISH-001, lỗi submit | games validate + create APIs |
+| 16B | `/games/[id]/preview` | Đọc active revision/payload; trạng thái sandbox chưa khả dụng PREVIEW-001, return/retry | Game detail + bridge hiện có |
 | 17 | `/curriculum` | Vùng/topic/skill, coverage nội dung, verified/unverified, form hiện có | `/api/admin/curriculum` |
 | 15B/16A overview | `/documents` | Jobs, counts/dispositions, job status và cleanup status tách biệt | `/api/admin/documents` |
 | 15A/20A | `/documents/upload` | Fixture mode có nhãn; upload thật gated đến khi integration xác minh; lỗi/submit/return | document upload API |

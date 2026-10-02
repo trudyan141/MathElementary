@@ -1,390 +1,744 @@
-'use client';
-import { useAdminMutation } from '@/src/lib/admin-query';
+"use client";
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { Button } from "@/src/components/ui/button";
+import { useRef, useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { gameMetadataSchema } from "@/src/lib/admin-form-schemas";
+import { Input } from "@/src/components/ui/input";
+import { Field, FieldLabel, FieldError } from "@/src/components/ui/field";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/src/components/ui/tooltip";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import {
+  Plus,
+  ArrowLeft,
+  CheckCircle2,
+  Search,
+  ChevronDown,
+  HelpCircle,
+  Gamepad2,
+  Sparkles,
+  Layers,
+  Leaf,
+  Trees,
+  Star,
+  Play,
+  Save,
+} from "lucide-react";
+import { PageHeader, Notice } from "@/src/components/admin/ui";
+import { useUnsavedChanges } from "@/src/components/admin/use-unsaved-changes";
+import {
+  useAdminMutation,
+  useAdminQuery,
+  AdminHttpError,
+} from "@/src/lib/admin-query";
+import {
+  GAME_TEMPLATES,
+  DEFAULT_BUILDER_VALUES,
+  builderPayload,
+  builderError,
+  type BuilderValues,
+} from "@/src/lib/game-builder";
 
-const REGIONS = [
-  { id: 'number_forest', name: '🌲 Rừng Số Học (Number Forest)' },
-  { id: 'addition_village', name: '🏡 Làng Phép Cộng (Addition Village)' },
-  { id: 'subtraction_river', name: '🌊 Dòng Sông Phép Trừ (Subtraction River)' },
-  { id: 'shape_city', name: '🏛️ Thành Phố Hình Khối (Shape City)' },
-  { id: 'measurement_mountain', name: '⛰️ Đỉnh Núi Đo Lường (Measurement Mountain)' },
-  { id: 'time_castle', name: '🏰 Lâu Đài Thời Gian (Time Castle)' },
+type Node = {
+  node_id: string;
+  region_id: string;
+  grade_level: number;
+  topic_number: number;
+  topic_name_vi: string;
+  target_skill_id: string;
+  skill_name_vi: string;
+  is_verified: boolean;
+};
+
+type Curriculum = {
+  regions: { region_id: string; name_vi: string; is_active: boolean }[];
+  curriculumNodes: Node[];
+};
+
+const LEVELS = [
+  {
+    value: 1,
+    name: "Nhận biết · Chiếc lá",
+    icon: Leaf,
+    color: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/25",
+    help: "Bé nhận ra hoặc đếm trực tiếp: đếm đồ vật, nhận diện và ghép hình.",
+  },
+  {
+    value: 2,
+    name: "Kết nối và tính toán · Cành cây",
+    icon: Trees,
+    color: "text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/25",
+    help: "Bé dùng một quy tắc hoặc phép tính: cộng, trừ, so sánh số, tìm số còn thiếu.",
+  },
+  {
+    value: 3,
+    name: "Vận dụng · Ngôi sao",
+    icon: Star,
+    color: "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/25",
+    help: "Bé hiểu tình huống hoặc kết hợp nhiều bước: giải toán kể chuyện, thử thách tổng hợp.",
+  },
 ];
 
-const MECHANICS = [
-  { id: 'tap_count', name: '🍎 Đếm Chạm (Tap Count)', desc: 'Chạm đếm từng đồ vật sinh động trên cây hoặc thảm cỏ' },
-  { id: 'compare_balance', name: '⚖️ Cán Cân (Compare Balance)', desc: 'So sánh lớn hơn, bé hơn, bằng nhau bằng bập bênh' },
-  { id: 'drag_drop', name: '🧺 Kéo Thả (Drag & Drop)', desc: 'Kéo kết quả hoặc đồ vật thả vào giỏ tương ứng' },
-  { id: 'number_line', name: '📏 Trục Số (Number Line)', desc: 'Bước nhảy tìm số còn thiếu trên tia số' },
-];
+function Help({ text }: { text: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span
+          tabIndex={0}
+          aria-label="Giải thích trường này"
+          className="ml-1.5 inline-flex cursor-help text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <HelpCircle size={15} />
+        </span>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-xs">{text}</TooltipContent>
+    </Tooltip>
+  );
+}
 
 export default function NewGamePage() {
-  const write = useAdminMutation();
   const router = useRouter();
+  const write = useAdminMutation();
+  const curriculum = useAdminQuery<Curriculum>("/api/admin/curriculum");
+  const picker = useRef<HTMLDetailsElement>(null);
+  const didPrefill = useRef(false);
 
-  // Form states
-  const [regionId, setRegionId] = useState('number_forest');
-  const [mechanicType, setMechanicType] = useState('tap_count');
-  const [nameVi, setNameVi] = useState('');
-  const [cognitiveLevel, setCognitiveLevel] = useState(1);
-  const [topic, setTopic] = useState('Chủ đề 1: Các số từ 0 đến 10');
-  const [questionPromptVi, setQuestionPromptVi] = useState('');
+  const [templateId, setTemplateId] = useState("count");
+  const [search, setSearch] = useState("");
+  const [values, setValues] = useState<BuilderValues>({
+    ...DEFAULT_BUILDER_VALUES,
+  });
+  const [region, setRegion] = useState("number_forest");
+  const [nodeId, setNodeId] = useState("");
+  const [orderIndex, setOrderIndex] = useState<number | "">("");
+  const [isBoss, setIsBoss] = useState(false);
+  const [currentMaxOrder, setCurrentMaxOrder] = useState<number>(10);
+  const [dirty, setDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [errorCode, setErrorCode] = useState("");
+  const [validation, setValidation] = useState<{
+    isValid: boolean;
+    error?: string;
+    questionCount?: number;
+  } | null>(null);
 
-  // Mechanic specific states
-  const [tapTargetCount, setTapTargetCount] = useState(5);
-  const [leftValue, setLeftValue] = useState(6);
-  const [rightValue, setRightValue] = useState(4);
-  const [dragFormula, setDragFormula] = useState('3 + 2');
-  const [dragExpected, setDragExpected] = useState(5);
+  const metadata = useForm<{ name: string; prompt: string; level: number }>({
+    resolver: zodResolver(gameMetadataSchema),
+    mode: "onBlur",
+    defaultValues: { name: "", prompt: "", level: 1 },
+  });
 
-  // Validation & Submit states
-  const [validationResult, setValidationResult] = useState<{ isValid: boolean; calculation?: string; error?: string } | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
+  const { name, prompt, level } = metadata.watch();
+  const setLevel = (level: number) =>
+    metadata.setValue("level", level, { shouldDirty: true });
 
-  // Sinh dữ liệu gameplayData theo mechanic đã chọn
-  const buildGameplayData = () => {
-    switch (mechanicType) {
-      case 'tap_count': {
-        const count = Number(tapTargetCount) || 5;
-        const positions = [];
-        for (let i = 0; i < count; i++) {
-          positions.push({
-            x: 400 + (i % 4) * 160,
-            y: 380 + Math.floor(i / 4) * 80
-          });
-        }
-        return {
-          targetCount: count,
-          objectType: 'apple_red',
-          spawnPositions: positions
-        };
-      }
-      case 'compare_balance': {
-        const left = Number(leftValue);
-        const right = Number(rightValue);
-        return {
-          leftValue: left,
-          rightValue: right,
-          expectedAnswer: left > right ? '>' : left < right ? '<' : '=',
-          options: ['>', '<', '=']
-        };
-      }
-      case 'drag_drop': {
-        return {
-          formula: dragFormula,
-          correctNumber: Number(dragExpected),
-          distractors: [Number(dragExpected) - 1, Number(dragExpected) + 1, Number(dragExpected) + 2]
-        };
-      }
-      default:
-        return { value: 1 };
-    }
-  };
-
-  const handleValidate = async () => {
-    setFormError(null);
-    const gameplayData = buildGameplayData();
-
-    try {
-      const res = await write.mutateAsync({ url: '/api/admin/games/validate', init: {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mechanicType, gameplayData })
-      } });
-      const data = await res.json();
-      setValidationResult(data);
-    } catch (err: any) {
-      setFormError(`Lỗi kiểm tra: ${err.message}`);
-    }
-  };
-
-  const handleSubmit = async (publishImmediately: boolean) => {
-    if (!nameVi.trim()) {
-      setFormError('Vui lòng nhập tên màn chơi');
-      return;
-    }
-
-    setIsSubmitting(true);
-    setFormError(null);
-    const gameplayData = buildGameplayData();
-
-    const payload = {
-      regionId,
-      mechanicType,
-      nameVi: nameVi.trim(),
-      cognitiveLevel: Number(cognitiveLevel),
-      topic,
-      topicNumber: 1,
-      targetSkillId: `${mechanicType}_custom`,
-      questionPromptVi: questionPromptVi || `Bé hãy cùng Nene hoàn thành thử thách ${nameVi} nhé!`,
-      gameplayData,
-      deterministicValidation: validationResult || { isValid: true },
-      starThresholds: { threeStarTimeSec: 45, maxMistakesForThreeStars: 0 },
-      publishImmediately
+  useEffect(() => {
+    let isMounted = true;
+    fetch(`/api/learning/catalog?regionId=${region}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!isMounted || !data?.levels) return;
+        const maxOrd = data.levels.reduce(
+          (max: number, lvl: { order?: number; orderIndex?: number }) =>
+            Math.max(max, lvl.order || lvl.orderIndex || 0),
+          0
+        );
+        const next = maxOrd > 0 ? maxOrd + 1 : data.levels.length + 1;
+        setCurrentMaxOrder(next - 1);
+        setOrderIndex((prev) => (prev === "" || typeof prev === "number" ? next : prev));
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
     };
+  }, [region]);
 
-    try {
-      const res = await write.mutateAsync({ url: '/api/admin/games', init: {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      } });
-      const data = await res.json();
-
-      if (res.ok) {
-        router.push('/admin/games');
-      } else {
-        setFormError(data.error || 'Tạo game thất bại');
-        setIsSubmitting(false);
-      }
-    } catch (err: any) {
-      setFormError(`Lỗi: ${err.message}`);
-      setIsSubmitting(false);
+  useEffect(() => {
+    if (didPrefill.current) return;
+    const requested = new URLSearchParams(window.location.search).get(
+      "curriculumNodeId",
+    );
+    const n = curriculum.data?.curriculumNodes.find(
+      (n) => n.node_id === requested,
+    );
+    if (n && n.region_id === "number_forest" && n.grade_level === 1) {
+      setNodeId(n.node_id);
+      didPrefill.current = true;
     }
+  }, [curriculum.data]);
+
+  const template = GAME_TEMPLATES.find((t) => t.id === templateId)!;
+  const node = curriculum.data?.curriculumNodes.find(
+    (n) => n.node_id === nodeId,
+  );
+  const nodes =
+    curriculum.data?.curriculumNodes.filter(
+      (n) => n.region_id === region && n.grade_level === 1,
+    ) || [];
+
+  const shown = GAME_TEMPLATES.filter((t) =>
+    (t.name + " " + t.group + " " + t.description)
+      .toLocaleLowerCase("vi")
+      .includes(search.toLocaleLowerCase("vi")),
+  );
+
+  const change = () => {
+    setDirty(true);
+    setValidation(null);
+    setError("");
   };
+
+  useUnsavedChanges(dirty && !saving);
+
+  function numberField(
+    key: keyof BuilderValues,
+    label: string,
+    min = 0,
+    max = 10,
+  ) {
+    return (
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold text-foreground block">
+          {label}
+        </label>
+        <input
+          type="number"
+          min={min}
+          max={max}
+          required
+          value={values[key] as number}
+          onChange={(e) =>
+            setValues({ ...values, [key]: Number(e.target.value) })
+          }
+          className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
+        />
+      </div>
+    );
+  }
+
+  function failure(e: unknown) {
+    setError(
+      e instanceof Error
+        ? builderError(e.message)
+        : "Không thực hiện được thao tác.",
+    );
+    setErrorCode(e instanceof AdminHttpError ? e.code || "" : "");
+  }
+
+  async function validate() {
+    setError("");
+    try {
+      const r = await write.mutateAsync({
+        url: "/api/admin/games/validate",
+        init: {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mechanicType: template.mechanic,
+            gameplayData: builderPayload(templateId, values),
+          }),
+        },
+      });
+      setValidation(await r.json());
+    } catch (e) {
+      failure(e);
+    }
+  }
+
+  async function save() {
+    if (!(await metadata.trigger(undefined, { shouldFocus: true }))) return;
+    setSaving(true);
+    setError("");
+    try {
+      const r = await write.mutateAsync({
+        url: "/api/admin/games",
+        init: {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            regionId: region,
+            mechanicType: template.mechanic,
+            nameVi: name.trim(),
+            cognitiveLevel: level,
+            curriculumNodeId: nodeId || undefined,
+            questionPromptVi:
+              prompt.trim() || `Bé hãy cùng Nene chơi ${name.trim()} nhé!`,
+            gameplayData: builderPayload(templateId, values),
+            publishImmediately: false,
+            orderIndex:
+              typeof orderIndex === "number" && orderIndex > 0
+                ? orderIndex
+                : undefined,
+            isBoss: Boolean(isBoss),
+          }),
+        },
+      });
+      const b = await r.json();
+      setDirty(false);
+      router.push(`/games/${b.blueprintId}/preview`);
+    } catch (e) {
+      failure(e);
+      setSaving(false);
+    }
+  }
 
   return (
-    <div style={{ maxWidth: 860, margin: '0 auto' }}>
-      <div style={{ marginBottom: 24 }}>
-        <Link href="/admin/games" style={{ fontSize: 13, color: '#4B5563', textDecoration: 'none' }}>
-          ← Quay lại Kho Game
-        </Link>
-        <h2 style={{ fontSize: 24, fontWeight: 700, color: '#111827', margin: '8px 0 0 0' }}>
-          ➕ Tạo Màn Chơi Thủ Công (Manual Game Builder)
-        </h2>
-        <p style={{ fontSize: 14, color: '#6B7280', margin: '4px 0 0 0' }}>
-          Tạo trực tiếp câu hỏi toán Lớp 1 theo chuẩn SGK Kết nối tri thức mà không cần nạp tệp.
-        </p>
-      </div>
+    <div className="space-y-6 max-w-4xl mx-auto">
+      <PageHeader
+        title="Tạo Màn Game Cho Bé"
+        description="Chọn cách chơi, thiết lập số liệu bài toán và lưu bản nháp để chơi thử trực tiếp trên Canvas."
+        icon={Plus}
+        actions={
+          <Link
+            href="/games"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-border/80 bg-card hover:bg-muted text-foreground transition-all shadow-sm active:scale-[0.98]"
+          >
+            <ArrowLeft size={16} />
+            Kho game
+          </Link>
+        }
+      />
 
-      {formError && (
-        <div style={{ padding: '12px 16px', borderRadius: 8, backgroundColor: '#FEE2E2', border: '1px solid #FCA5A5', color: '#991B1B', fontSize: 14, marginBottom: 20 }}>
-          ⚠️ {formError}
-        </div>
-      )}
+      <form
+        className="space-y-6"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+        onChange={change}
+      >
+        {/* Section 1: Template Selection */}
+        <section className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10 text-primary text-xs font-bold">1</span>
+              Chọn Cách Chơi (Mini-Game Mechanic)
+            </h2>
+            <span className="text-xs text-muted-foreground font-medium">9 mẫu tương tác hỗ trợ</span>
+          </div>
 
-      <div style={{ backgroundColor: '#FFFFFF', padding: 28, borderRadius: 12, border: '1px solid #E5E7EB', display: 'flex', flexDirection: 'column', gap: 24 }}>
-        {/* Bước 1: Vùng đất & Tên */}
-        <div>
-          <h3 style={{ fontSize: 16, fontWeight: 600, color: '#374151', margin: '0 0 12px 0' }}>
-            1. Vùng Đất & Định Danh Bài Học
-          </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-            <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#4B5563', marginBottom: 4 }}>
-                Chọn Vùng Đất:
-              </label>
-              <select
-                value={regionId}
-                onChange={e => setRegionId(e.target.value)}
-                style={{ width: '100%', padding: '10px 12px', borderRadius: 6, border: '1px solid #D1D5DB', fontSize: 14 }}
-              >
-                {REGIONS.map(r => (
-                  <option key={r.id} value={r.id}>{r.name}</option>
+          <details ref={picker} className="admin-template-picker">
+            <summary>
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary font-bold">
+                  <Gamepad2 size={20} />
+                </div>
+                <div>
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    {template.group}
+                  </div>
+                  <strong className="text-sm font-bold text-foreground block">
+                    {template.name}
+                  </strong>
+                </div>
+              </div>
+              <ChevronDown size={18} className="text-muted-foreground" />
+            </summary>
+
+            <div className="space-y-3 border-t border-border/60 p-4 bg-muted/20">
+              <div className="relative">
+                <Search size={16} className="absolute left-3 top-3 text-muted-foreground" />
+                <input
+                  aria-label="Tìm dạng mini-game"
+                  placeholder="Tìm dạng chơi: đếm, ghép hình, phép tính, so sánh…"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-border/80 bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+
+              <div className="admin-template-options">
+                {shown.map((t) => (
+                  <button
+                    type="button"
+                    key={t.id}
+                    disabled={"disabled" in t && t.disabled}
+                    aria-pressed={templateId === t.id}
+                    onClick={() => {
+                      setTemplateId(t.id);
+                      setLevel(t.level);
+                      setValues({ ...DEFAULT_BUILDER_VALUES });
+                      change();
+                      setSearch("");
+                      if (picker.current) picker.current.open = false;
+                    }}
+                    className="admin-template-option group"
+                  >
+                    <div className="flex items-center justify-between w-full mb-1">
+                      <span className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors">
+                        {t.name}
+                      </span>
+                      <span className="text-[10px] font-medium uppercase px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                        {t.group}
+                      </span>
+                    </div>
+                    <span className="text-xs text-muted-foreground line-clamp-2">
+                      {"disabled" in t ? "Chưa hỗ trợ trong Admin" : t.description}
+                    </span>
+                  </button>
                 ))}
-              </select>
+                {!shown.length && (
+                  <p className="text-xs text-muted-foreground col-span-full py-4 text-center">
+                    Không tìm thấy mẫu phù hợp.
+                  </p>
+                )}
+              </div>
             </div>
-            <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#4B5563', marginBottom: 4 }}>
-                Tên Màn Chơi (tiếng Việt):
-              </label>
-              <input
-                type="text"
-                placeholder="VD: Thu Hoạch Táo Đỏ Cùng Nene"
-                value={nameVi}
-                onChange={e => setNameVi(e.target.value)}
-                style={{ width: '100%', padding: '10px 12px', borderRadius: 6, border: '1px solid #D1D5DB', fontSize: 14, boxSizing: 'border-box' }}
-              />
-            </div>
+          </details>
+
+          <p className="text-xs text-muted-foreground italic">
+            💡 {template.description}
+          </p>
+        </section>
+
+        {/* Section 2: Game Content & Level */}
+        <section className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm space-y-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10 text-primary text-xs font-bold">2</span>
+              Nội Dung & Dữ Liệu Bài Toán
+            </h2>
           </div>
-        </div>
 
-        {/* Bước 2: Chọn Cơ chế Mini-game */}
-        <div>
-          <h3 style={{ fontSize: 16, fontWeight: 600, color: '#374151', margin: '0 0 12px 0' }}>
-            2. Chọn Dạng Mini-Game Tương Tác
-          </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            {MECHANICS.map(m => (
-              <div
-                key={m.id}
-                onClick={() => { setMechanicType(m.id); setValidationResult(null); }}
-                style={{
-                  padding: 14,
-                  borderRadius: 8,
-                  border: `2px solid ${mechanicType === m.id ? '#FF9F1C' : '#E5E7EB'}`,
-                  backgroundColor: mechanicType === m.id ? '#FFFBEB' : '#FFFFFF',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease'
-                }}
-              >
-                <div style={{ fontWeight: 600, fontSize: 14, color: '#111827' }}>{m.name}</div>
-                <div style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>{m.desc}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Bước 3: Cấu hình thông số toán học */}
-        <div style={{ padding: 16, backgroundColor: '#F9FAFB', borderRadius: 8, border: '1px solid #E5E7EB' }}>
-          <h3 style={{ fontSize: 15, fontWeight: 600, color: '#374151', margin: '0 0 12px 0' }}>
-            3. Thông Số Bài Toán & Lời Thoại Nene
-          </h3>
-
-          {mechanicType === 'tap_count' && (
-            <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#4B5563', marginBottom: 4 }}>
-                Số lượng đồ vật cần đếm (1 đến 10):
-              </label>
-              <input
-                type="number"
-                min="1"
-                max="10"
-                value={tapTargetCount}
-                onChange={e => setTapTargetCount(Number(e.target.value))}
-                style={{ width: 140, padding: '8px 12px', borderRadius: 6, border: '1px solid #D1D5DB', fontSize: 14 }}
-              />
-            </div>
-          )}
-
-          {mechanicType === 'compare_balance' && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-              <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#4B5563', marginBottom: 4 }}>
-                  Số Bên Trái:
-                </label>
-                <input
-                  type="number"
-                  value={leftValue}
-                  onChange={e => setLeftValue(Number(e.target.value))}
-                  style={{ width: 100, padding: '8px 12px', borderRadius: 6, border: '1px solid #D1D5DB', fontSize: 14 }}
-                />
-              </div>
-              <div style={{ fontSize: 20, fontWeight: 700, color: '#9CA3AF', marginTop: 20 }}>
-                {leftValue > rightValue ? '>' : leftValue < rightValue ? '<' : '='}
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#4B5563', marginBottom: 4 }}>
-                  Số Bên Phải:
-                </label>
-                <input
-                  type="number"
-                  value={rightValue}
-                  onChange={e => setRightValue(Number(e.target.value))}
-                  style={{ width: 100, padding: '8px 12px', borderRadius: 6, border: '1px solid #D1D5DB', fontSize: 14 }}
-                />
-              </div>
-            </div>
-          )}
-
-          {mechanicType === 'drag_drop' && (
-            <div style={{ display: 'flex', gap: 16 }}>
-              <div style={{ flex: 1 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#4B5563', marginBottom: 4 }}>
-                  Phép tính (VD: 4 + 3):
-                </label>
-                <input
-                  type="text"
-                  value={dragFormula}
-                  onChange={e => setDragFormula(e.target.value)}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid #D1D5DB', fontSize: 14 }}
-                />
-              </div>
-              <div style={{ width: 140 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#4B5563', marginBottom: 4 }}>
-                  Đáp án đúng:
-                </label>
-                <input
-                  type="number"
-                  value={dragExpected}
-                  onChange={e => setDragExpected(Number(e.target.value))}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid #D1D5DB', fontSize: 14 }}
-                />
-              </div>
-            </div>
-          )}
-
-          <div style={{ marginTop: 14 }}>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#4B5563', marginBottom: 4 }}>
-              Lời Dẫn Tiếng Việt Của Bạn Sóc Nene (3s voice prompt):
-            </label>
-            <input
-              type="text"
-              placeholder="VD: Bé hãy chạm đếm đủ 5 quả táo đỏ trên cành cây nhé!"
-              value={questionPromptVi}
-              onChange={e => setQuestionPromptVi(e.target.value)}
-              style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid #D1D5DB', fontSize: 14, boxSizing: 'border-box' }}
+          <Field data-invalid={!!metadata.formState.errors.name}>
+            <FieldLabel htmlFor="game-name">Tên trò chơi cho bé</FieldLabel>
+            <Input
+              id="game-name"
+              {...metadata.register("name")}
+              aria-invalid={!!metadata.formState.errors.name}
+              aria-describedby="game-name-error"
+              placeholder="Ví dụ: Thu hoạch táo cùng Sóc Nene, Đếm hạt sồi vàng…"
             />
-          </div>
+            <FieldError
+              id="game-name-error"
+              errors={[metadata.formState.errors.name]}
+            />
+          </Field>
 
-          <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 16 }}>
-            <button
-              type="button"
-              onClick={handleValidate}
-              style={{
-                padding: '8px 14px',
-                borderRadius: 6,
-                backgroundColor: '#EEF2FF',
-                color: '#4338CA',
-                border: '1px solid #C7D2FE',
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: 'pointer'
-              }}
-            >
-              ⚙️ Kiểm Tra Toán Học Bằng Code
-            </button>
-            {validationResult && (
-              <span style={{ fontSize: 13, fontWeight: 600, color: validationResult.isValid ? '#047857' : '#DC2626' }}>
-                {validationResult.isValid ? `✓ Hợp lệ: ${validationResult.calculation}` : `✗ Lỗi: ${validationResult.error}`}
-              </span>
+          {/* Dynamic Builder Fields */}
+          <div className="grid gap-4 sm:grid-cols-2 pt-1">
+            {templateId === "count" && (
+              <>
+                {numberField("count", "Số đồ vật cần đếm (0–10)", 1)}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-foreground block">
+                    Loại đồ vật tương tác
+                  </label>
+                  <select
+                    value={values.objectType}
+                    onChange={(e) =>
+                      setValues({ ...values, objectType: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  >
+                    <option value="apple_red">🍎 Táo đỏ tươi</option>
+                    <option value="acorn_gold">🌰 Quả sồi vàng cổ tích</option>
+                  </select>
+                </div>
+              </>
+            )}
+
+            {["compare-side", "compare-sign", "boss"].includes(templateId) && (
+              <>
+                {numberField("left", "Số lượng bên trái (0–10)")}
+                {numberField("right", "Số lượng bên phải (0–10)")}
+              </>
+            )}
+
+            {["addition", "subtraction", "story", "boss"].includes(templateId) && (
+              <>
+                {numberField(
+                  "a",
+                  templateId === "story"
+                    ? "Số quả lê của Gấu ban đầu"
+                    : "Số đồ vật ban đầu (a)",
+                )}
+                {numberField(
+                  "b",
+                  templateId === "story"
+                    ? "Số quả lê Nhím mang đến thêm"
+                    : templateId === "subtraction"
+                      ? "Số đồ vật bớt đi (b)"
+                      : "Số đồ vật thêm vào (b)",
+                )}
+              </>
+            )}
+
+            {templateId === "number-line" && (
+              <>
+                {numberField("start", "Số bắt đầu dãy (0–7)", 0, 7)}
+                {numberField("length", "Độ dài dãy số (2–8)", 2, 8)}
+                {numberField("missing", "Vị trí số khuyết (1 đến độ dài)", 1, values.length || 5)}
+              </>
+            )}
+
+            {templateId === "shapes" && (
+              <div className="sm:col-span-2 space-y-2">
+                <label className="text-xs font-semibold text-foreground block">
+                  Các hình học bé cần ghép
+                </label>
+                <div className="flex flex-wrap gap-3">
+                  {[
+                    { id: "circle", label: "⚪ Hình tròn" },
+                    { id: "square", label: "🟦 Hình vuông" },
+                    { id: "triangle", label: "🔺 Hình tam giác" },
+                    { id: "rectangle", label: "▭ Hình chữ nhật" },
+                  ].map((s) => {
+                    const checked = values.shapes.includes(s.id);
+                    return (
+                      <label
+                        key={s.id}
+                        className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border cursor-pointer transition-all ${
+                          checked
+                            ? "border-primary bg-primary/10 text-primary font-medium"
+                            : "border-border/80 bg-card hover:bg-muted text-foreground"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => {
+                            const next = e.target.checked
+                              ? [...values.shapes, s.id]
+                              : values.shapes.filter((x) => x !== s.id);
+                            setValues({ ...values, shapes: next });
+                            change();
+                          }}
+                          className="h-4 w-4 rounded accent-primary"
+                        />
+                        <span className="text-xs">{s.label}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
             )}
           </div>
-        </div>
 
-        {/* Nút hành động */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, paddingTop: 12, borderTop: '1px solid #E5E7EB' }}>
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={() => handleSubmit(false)}
-            style={{
-              padding: '10px 18px',
-              borderRadius: 8,
-              backgroundColor: '#FFFFFF',
-              color: '#374151',
-              border: '1px solid #D1D5DB',
-              fontSize: 14,
-              fontWeight: 600,
-              cursor: 'pointer'
-            }}
-          >
-            Lưu Bản Nháp (Draft)
-          </button>
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={() => handleSubmit(true)}
-            style={{
-              padding: '10px 22px',
-              borderRadius: 8,
-              backgroundColor: '#FF9F1C',
-              color: '#FFFFFF',
-              border: 'none',
-              fontSize: 14,
-              fontWeight: 600,
-              cursor: 'pointer',
-              boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
-            }}
-          >
-            {isSubmitting ? 'Đang Lưu...' : 'Duyệt & Xuất Bản Ngay'}
-          </button>
-        </div>
-      </div>
+          {/* Cognitive Levels (Thang 3 Mức Nhận Thức) */}
+          <div className="space-y-3 pt-3 border-t border-border/60">
+            <div className="flex items-center gap-1.5">
+              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
+                Mức độ nhận thức (Thang 3 Mức Bộ GD&ĐT)
+              </label>
+              <Help text="Thang đánh giá dịu êm của Bộ GD&ĐT: Mức 1 (Nhận biết/Chiếc lá), Mức 2 (Kết nối/Cành cây), Mức 3 (Vận dụng/Ngôi sao). Không dùng % điểm số khô khan." />
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-3">
+              {LEVELS.map((l) => {
+                const Icon = l.icon;
+                const active = level === l.value;
+                return (
+                  <button
+                    type="button"
+                    key={l.value}
+                    onClick={() => setLevel(l.value)}
+                    className={`flex items-start gap-3 p-3.5 rounded-2xl border text-left transition-all ${
+                      active
+                        ? "border-primary bg-primary/10 shadow-sm ring-1 ring-primary"
+                        : "border-border/80 bg-card hover:bg-muted/50"
+                    }`}
+                  >
+                    <div className={`flex h-8 w-8 items-center justify-center rounded-xl shrink-0 border ${l.color}`}>
+                      <Icon size={16} />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-foreground">
+                        {l.name}
+                      </div>
+                      <div className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
+                        {l.help}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Section 3: Vị Trí Bản Đồ & Mục Tiêu SGK */}
+        <section className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm space-y-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10 text-primary text-xs font-bold">3</span>
+              Thiết Lập Vị Trí Bản Đồ & Mục Tiêu SGK
+            </h2>
+            <span className="text-xs text-muted-foreground font-medium">Bản đồ thế giới & Sư phạm</span>
+          </div>
+
+          {/* Map Placement Settings */}
+          <div className="grid gap-4 sm:grid-cols-3 p-4 rounded-xl border border-border/70 bg-muted/20">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-1.5">
+                <label className="text-xs font-semibold text-foreground block">
+                  Vùng đất (Island)
+                </label>
+                <Help text="Chọn đại lục mà màn chơi sẽ xuất hiện trên bản đồ thế giới của bé." />
+              </div>
+              <select
+                value={region}
+                onChange={(e) => {
+                  setRegion(e.target.value);
+                  setNodeId("");
+                }}
+                className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
+              >
+                <option value="number_forest">Rừng Số Học</option>
+                {curriculum.data?.regions
+                  .filter((r) => r.region_id !== "number_forest")
+                  .map((r) => (
+                    <option
+                      key={r.region_id}
+                      value={r.region_id}
+                      disabled={!r.is_active}
+                    >
+                      {r.name_vi}
+                      {!r.is_active ? " — chưa mở" : ""}
+                    </option>
+                  ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-1.5">
+                <label className="text-xs font-semibold text-foreground block">
+                  Thứ tự trạm trên bản đồ
+                </label>
+                <Help text={`Thứ tự trạm (Màn số mấy) trên đường mòn. Hiện tại vùng này có ${currentMaxOrder} trạm. Nếu chọn số đã tồn tại, hệ thống sẽ tự động chèn vào và dời các trạm sau lên 1 nấc.`} />
+              </div>
+              <input
+                type="number"
+                min={1}
+                max={99}
+                value={orderIndex}
+                onChange={(e) => {
+                  const val = e.target.value === "" ? "" : Number(e.target.value);
+                  setOrderIndex(val);
+                }}
+                placeholder={`Màn ${currentMaxOrder + 1}`}
+                className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+              <span className="text-[11px] text-muted-foreground block">
+                Mặc định: <strong>Màn {currentMaxOrder + 1}</strong> (nối tiếp cuối bản đồ)
+              </span>
+            </div>
+
+            <div className="space-y-1.5 flex flex-col justify-end">
+              <label className="flex items-center gap-2.5 p-3 rounded-xl border border-border/80 bg-card hover:bg-muted/40 cursor-pointer transition-all">
+                <input
+                  type="checkbox"
+                  checked={isBoss}
+                  onChange={(e) => setIsBoss(e.target.checked)}
+                  className="h-4 w-4 rounded accent-primary"
+                />
+                <div>
+                  <span className="text-xs font-bold text-foreground block">
+                    🚩 Màn Thử Thách Boss
+                  </span>
+                  <span className="text-[11px] text-muted-foreground">
+                    Cắm cờ đỏ lớn & thử thách đặc biệt
+                  </span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          {/* SGK Curriculum linkage */}
+          <details className="rounded-xl border border-border/70 p-4 bg-muted/10">
+            <summary className="cursor-pointer text-sm font-semibold text-primary hover:underline">
+              {node
+                ? `Đã liên kết mục tiêu SGK: ${node.skill_name_vi}`
+                : "Liên kết với chuẩn kỹ năng SGK Kết Nối Tri Thức (Tùy chọn)"}
+            </summary>
+            <div className="mt-4 grid gap-4 sm:grid-cols-1">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-muted-foreground block">
+                  Kỹ năng bài học theo khung SGK
+                </label>
+                <select
+                  value={nodeId}
+                  onChange={(e) => setNodeId(e.target.value)}
+                  className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
+                >
+                  <option value="">Chưa gắn — lưu nháp và chơi thử trước</option>
+                  {nodes.map((n) => (
+                    <option key={n.node_id} value={n.node_id}>
+                      {n.skill_name_vi} · {n.topic_name_vi}
+                      {!n.is_verified ? " — chưa đối chiếu" : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {node && (
+                <p className="text-xs text-muted-foreground">
+                  Chủ đề: <strong>{node.topic_name_vi}</strong>.{" "}
+                  {node.is_verified
+                    ? "✓ Đã đối chiếu chính thức với ấn bản SGK Kết Nối Tri Thức."
+                    : "Chưa đối chiếu; sẽ được thẩm định trước khi xuất bản chính thức."}
+                </p>
+              )}
+            </div>
+          </details>
+        </section>
+
+        {/* Section 4: Validation & Save Actions */}
+        <section className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-xl border-border/80 bg-background hover:bg-muted"
+              disabled={write.isPending}
+              onClick={validate}
+            >
+              <CheckCircle2 size={16} className="text-emerald-600" />
+              {write.isPending ? "Đang kiểm tra…" : "Kiểm tra luật và tính đáp án"}
+            </Button>
+            <Help text="Hệ thống tự động tính toán đáp án toán học, bảo đảm tính đúng đắn 100% không để xảy ra câu đố vô nghiệm." />
+          </div>
+
+          {validation && (
+            <Notice tone={validation.isValid ? "success" : "error"}>
+              {validation.isValid
+                ? `✓ Luật và đáp án hoàn toàn hợp lệ${validation.questionCount ? ` (${validation.questionCount} lượt chơi)` : ""}. Sẵn sàng lưu bản nháp!`
+                : builderError(validation.error || "Kiểm tra lại số liệu đã nhập.")}
+            </Notice>
+          )}
+
+          {error && (
+            <Notice tone="error">
+              {error}
+            </Notice>
+          )}
+
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-border/60">
+            <Link
+              href="/games"
+              className="px-4 py-2 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            >
+              Hủy bỏ
+            </Link>
+            <button
+              type="submit"
+              disabled={saving}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:brightness-110 shadow-md shadow-primary/25 transition-all active:scale-[0.98] disabled:opacity-50"
+            >
+              <Save size={16} />
+              {saving ? "Đang lưu game…" : "Lưu bản nháp & Chơi thử ngay"}
+            </button>
+          </div>
+        </section>
+      </form>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import { soundService } from '../services/audio';
 import { gameApi,GameApiService } from '../services/api';
 import { LANDING_ASSETS, queueMissingImages } from './loadingAssets';
+import { isMobileDevice } from '../services/mobileFullscreen';
 
 /**
  * 00A — Home Landing Scene (Cổng vào thế giới game)
@@ -165,6 +166,45 @@ export class HomeLandingScene extends Phaser.Scene {
       this.cancelNeneBlink();
       this.scale.off('resize', this.handleResize, this);
     });
+
+    // 14. Trên Mobile: Chạm 1 lần đầu tiên vào bất kỳ đâu trên màn hình để mở khóa và chào mừng bé,
+    // sau lần đầu đó thì chỉ khi bé chạm trực tiếp vào con sóc Nene thì mới nói câu đó nữa.
+    if (isMobileDevice()) {
+      let screenTouchDownPos: { x: number; y: number; time: number } | null = null;
+      let hasScreenTappedOnce = false;
+
+      this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+        soundService.unlock();
+        screenTouchDownPos = { x: pointer.x, y: pointer.y, time: Date.now() };
+      });
+
+      this.input.on('pointerup', (pointer: Phaser.Input.Pointer, currentlyOver: Phaser.GameObjects.GameObject[]) => {
+        if (!screenTouchDownPos) return;
+        const dist = Math.hypot(pointer.x - screenTouchDownPos.x, pointer.y - screenTouchDownPos.y);
+        const elapsed = Date.now() - screenTouchDownPos.time;
+        screenTouchDownPos = null;
+
+        if (dist > 60 || elapsed > 800) return;
+
+        // Nếu chạm vào các nút chức năng cụ thể (BẮT ĐẦU, Gia đình, Bật/Tắt loa) thì để các nút đó tự xử lý
+        const hitButton = currentlyOver?.some(obj => {
+          return obj === this.ctaPlayContainer ||
+            obj === this.ctaParentContainer ||
+            obj === this.audioToggleContainer ||
+            this.ctaPlayContainer?.list?.includes(obj) ||
+            this.ctaParentContainer?.list?.includes(obj) ||
+            this.audioToggleContainer?.list?.includes(obj);
+        });
+        if (hitButton) return;
+
+        // Chỉ kích hoạt toàn màn hình 1 LẦN DUY NHẤT để mở khóa giọng đọc đầu game
+        if (!hasScreenTappedOnce) {
+          hasScreenTappedOnce = true;
+          soundService.playPop();
+          this.triggerNeneGreeting();
+        }
+      });
+    }
   }
 
   /**
@@ -226,9 +266,6 @@ export class HomeLandingScene extends Phaser.Scene {
       .setDepth(12)
       .setInteractive({ useHandCursor: true });
 
-    // Hitbox rộng rãi chuẩn >= 64x88px
-    this.neneSprite.input?.hitArea.setTo(100, 100, 824, 824);
-
     // Same canonical blink texture as 00C, not a second landing-specific asset.
     // Full square canvases normalize idle 1024px and blink 1254px to the same size.
     this.neneBlinkSprite = this.add.image(neneX, neneY, 'nene_blink')
@@ -250,15 +287,40 @@ export class HomeLandingScene extends Phaser.Scene {
       });
     }
 
-    // Tương tác khi bé rê chuột hoặc chạm vào Nene
-    this.neneSprite.on('pointerover', () => {
-      this.triggerNeneGreeting();
-    });
+    // Hitbox chuẩn
+    this.neneSprite.input?.hitArea.setTo(100, 100, 824, 824);
 
-    this.neneSprite.on('pointerdown', () => {
-      this.triggerNeneGreeting();
-      soundService.playPop();
-    });
+    // Tách riêng biệt 2 trường hợp Mobile và Desktop
+    const isMobile = isMobileDevice();
+
+    if (!isMobile) {
+      // Nhánh Desktop (chuột): rê chuột qua Nene là vẫy tay nhún nhảy và cất giọng chào mừng ngay!
+      this.neneSprite.on('pointerover', (pointer: Phaser.Input.Pointer) => {
+        if (pointer.wasTouch) return;
+        this.triggerNeneGreeting();
+      });
+      this.neneSprite.on('pointerdown', () => {
+        soundService.playPop();
+        this.triggerNeneGreeting();
+      });
+    } else {
+      // Nhánh Mobile (cảm ứng): pointerdown để unlock AudioContext/TTS, pointerup để phát tiếng (chuẩn WebKit iOS)
+      let neneDownPointer: { x: number; y: number; time: number } | null = null;
+      this.neneSprite.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+        soundService.unlock();
+        neneDownPointer = { x: pointer.x, y: pointer.y, time: Date.now() };
+      });
+      this.neneSprite.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+        if (!neneDownPointer) return;
+        const dist = Math.hypot(pointer.x - neneDownPointer.x, pointer.y - neneDownPointer.y);
+        const elapsed = Date.now() - neneDownPointer.time;
+        neneDownPointer = null;
+        if (dist < 60 && elapsed < 800) {
+          soundService.playPop();
+          this.triggerNeneGreeting();
+        }
+      });
+    }
   }
 
   private playNeneBlink(): void {
@@ -301,8 +363,8 @@ export class HomeLandingScene extends Phaser.Scene {
 
     soundService.speakPrompt(`Chào mừng bạn nhỏ đến với ${GAME_TITLE}! ${GAME_DESCRIPTION} nhé!`);
 
-    // Tự động trở về trạng thái idle sau 2 giây
-    this.time.delayedCall(2000, () => {
+    // Tự động trở về trạng thái idle sau 2.5 giây
+    this.time.delayedCall(2500, () => {
       this.neneSprite.setTexture('nene_idle');
       this.isNeneWaving = false;
     });

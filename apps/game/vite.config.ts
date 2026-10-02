@@ -5,7 +5,7 @@ const optimizedAssets = assetOptimizationPlugin();
 
 export default defineConfig({
   plugins:[optimizedAssets.plugin, offlineCachePlugin(optimizedAssets.resolveUrl)],
-  build: { rollupOptions: { output: { manualChunks: { 'phaser-engine': ['phaser'] } } } },
+  build: { rollupOptions: { input: {game:'index.html',preview:'preview.html'}, output: { manualChunks: { 'phaser-engine': ['phaser'] } } } },
   server: {
     port: 5174,
     host: true,

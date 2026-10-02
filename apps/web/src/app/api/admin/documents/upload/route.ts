@@ -1,5 +1,6 @@
+import {createUpload,confirmUpload} from '@/src/lib/document-jobs';
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminSession, recordAdminAudit } from '@/src/lib/admin-auth';
+import { getAdminSession, adminDenied, recordAdminAudit } from '@/src/lib/admin-auth';
 import { pool } from '@/src/lib/pool';
 import { validOrigin } from '@/src/lib/access';
 import { readFile } from 'node:fs/promises';
@@ -16,6 +17,9 @@ export async function POST(request: NextRequest) {
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized Admin Access' }, { status: 401 });
   }
+  const denied = await adminDenied(session, 'author');
+  if (denied) return denied;
+
 
   if (!pool) {
     return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
@@ -29,28 +33,12 @@ export async function POST(request: NextRequest) {
 
     if (contentType.includes('application/json')) {
       const jsonBody = await request.json();
-      isSyntheticFixture = Boolean(jsonBody.useFixture);
+      if(jsonBody.action==='intent')return NextResponse.json(await createUpload(session.userId,jsonBody),{status:201});
+      if(jsonBody.action==='confirm')return NextResponse.json(await confirmUpload(session.userId,jsonBody.jobId));
+      if(jsonBody.useFixture!==true)return NextResponse.json({error:'Use signed upload intent for real files'},{status:400});
+      isSyntheticFixture = true;
       if (jsonBody.filename) originalFilename = jsonBody.filename;
-    } else if (contentType.includes('multipart/form-data')) {
-      const formData = await request.formData();
-      const file = formData.get('file') as File | null;
-      if (file) {
-        originalFilename = file.name;
-        fileType = file.type || 'application/octet-stream';
-        // Giới hạn 15MB
-        if (file.size > 15 * 1024 * 1024) {
-          return NextResponse.json({ error: 'Tệp vượt quá dung lượng tối đa 15MB' }, { status: 400 });
-        }
-        // Kiểm tra định dạng cho phép
-        const allowedTypes = ['application/pdf', 'image/png', 'image/jpeg', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/json'];
-        const isAllowed = allowedTypes.includes(fileType) || /\.(pdf|docx|png|jpe?g|json)$/i.test(originalFilename);
-        if (!isAllowed) {
-          return NextResponse.json({ error: 'Định dạng tệp không được hỗ trợ. Vui lòng tải lên PDF, DOCX, PNG hoặc JPG' }, { status: 400 });
-        }
-      } else {
-        isSyntheticFixture = true;
-      }
-    }
+    } else { return NextResponse.json({error:'Use signed upload intent'},{status:400}); }
 
     // Đọc bộ câu hỏi mẫu từ fixtures nếu là synthetic hoặc file thử nghiệm
     const fixturePath = join(process.cwd(), '../../docs/phases/phase-02-admin-platform/fixtures/grade1-sample-exam.json');
@@ -96,14 +84,14 @@ export async function POST(request: NextRequest) {
     await pool.query(
       `INSERT INTO admin_ingestion_jobs (
          job_id, user_id, original_filename, file_type, status,
-         source_r2_key, page_count, confidence_avg, cleanup_status
-       ) VALUES ($1, $2, $3, $4, 'ready_for_review', $5, $6, $7, 'retained');`,
+         source_r2_key, page_count, confidence_avg, cleanup_status, synthetic
+       ) VALUES ($1, $2, $3, $4, 'ready_for_review', $5, $6, $7, 'not_applicable', true);`,
       [
         jobId,
         session.userId,
         originalFilename,
         fileType,
-        `temp/ingest/${jobId}/${originalFilename}`,
+        null,
         1,
         Number(avgConfidence.toFixed(3))
       ]

@@ -1,3 +1,4 @@
+import { examRequest, openExamItem } from '../services/examRuntime';
 import Phaser from 'phaser';
 import { gameApi } from '../services/api';
 import { soundService } from '../services/audio';
@@ -17,6 +18,8 @@ const COMMON_KEYS = [
 ];
 
 interface ExamItemPayload {
+  itemId: string;
+  blueprintVersionId: string;
   order: number;
   blueprintId?: string;
   mechanicType: string;
@@ -43,6 +46,12 @@ interface ExamData {
 }
 
 export class ExamLevelPathScene extends Phaser.Scene {
+  private pathObjects:Phaser.GameObjects.GameObject[]=[];
+  private requiredIndices=new Set<number>();
+  private mode='first';
+  private runId?:string;
+  private busy=false;
+  private outcomes:Record<string,boolean>={};
   private heroId = '';
   private reduced = false;
   private exam!: ExamData;
@@ -58,7 +67,8 @@ export class ExamLevelPathScene extends Phaser.Scene {
     super('ExamLevelPathScene');
   }
 
-  init(data: { exam?: ExamData; completedItemIndex?: number }) {
+  init(data: { exam?: ExamData; completedItemIndex?: number;mode?:string;runId?:string }) {
+    this.mode=data.mode||'first';this.runId=data.runId;this.busy=false;this.isExamCompleted=false;this.completedIndices=new Set();this.requiredIndices=new Set();this.currentIndex=0;this.pathObjects=[];
     this.heroId = gameApi.getChosenAvatarId();
     this.reduced = prefersReducedMotion();
 
@@ -83,7 +93,7 @@ export class ExamLevelPathScene extends Phaser.Scene {
   preload() {
     const heroKeys = HERO_IDS.includes(this.heroId as typeof HERO_IDS[number])
       ? [this.heroId, this.heroId + '_celebrate']
-      : ['hero_boy_yellow', 'hero_boy_yellow_celebrate'];
+      : [];
     loadShared(this, [...COMMON_KEYS, ...heroKeys]);
   }
 
@@ -144,6 +154,7 @@ export class ExamLevelPathScene extends Phaser.Scene {
     soundService.speakPrompt('Chào mừng bé đến với Trường Thi Toán Học. Bé chạm vào từng trạm để làm bài nhé!');
 
     // 8. Lắng nghe Resize & Shutdown
+    this.scale.off('resize', this.handleResize, this);
     this.scale.on('resize', this.handleResize, this);
     this.events.once('shutdown', () => {
       this.scale.off('resize', this.handleResize, this);
@@ -151,14 +162,13 @@ export class ExamLevelPathScene extends Phaser.Scene {
       soundService.stopVoice();
     });
 
-    // 9. Kiểm tra nếu đã hoàn thành tất cả các câu
-    if (this.completedIndices.size === this.exam.items.length && this.exam.items.length > 0) {
-      this.showExamVictory(cx, height);
-    }
+    if(this.exam.assignmentId)void this.refreshProgress();
+
   }
 
   private drawExamLevelPath(cx: number, height: number) {
-    const items = this.exam.items;
+    const offset=Math.floor(Math.min(this.currentIndex,Math.max(0,this.exam.items.length-1))/8)*8;
+    const items = this.exam.items.slice(offset,offset+8);
     const total = items.length;
     if (total === 0) return;
 
@@ -175,7 +185,8 @@ export class ExamLevelPathScene extends Phaser.Scene {
     }
 
     // 6.1. Vẽ đường nối nét đứt viền nâu sô-cô-la #5C3D2E
-    const graphics = this.add.graphics();
+    this.pathObjects.forEach(o=>o.destroy());this.pathObjects=[];this.heroSprite?.destroy();
+    const graphics = this.add.graphics();this.pathObjects.push(graphics);
     graphics.lineStyle(10, 0x5C3D2E, 0.45);
     for (let i = 0; i < pathPoints.length - 1; i++) {
       graphics.beginPath();
@@ -185,13 +196,14 @@ export class ExamLevelPathScene extends Phaser.Scene {
     }
 
     // 6.2. Vẽ từng Node Câu Hỏi
-    pathPoints.forEach((pt, index) => {
-      const item = items[index];
+    pathPoints.forEach((pt, localIndex) => {
+      const index=offset+localIndex;
+      const item = items[localIndex];
       const isCompleted = this.completedIndices.has(index);
       const isCurrent = index === this.currentIndex;
-      const isUnlocked = index <= this.currentIndex;
+      const isUnlocked = this.requiredIndices.has(index)&&index <= this.currentIndex&&!isCompleted;
 
-      const nodeContainer = this.add.container(pt.x, pt.y);
+      const nodeContainer = this.add.container(pt.x, pt.y);this.pathObjects.push(nodeContainer);
 
       // Đĩa đá / gỗ nền node
       const plate = art(this, 0, 0, 'cta_play_plate', 90).setDisplaySize(110, 85);
@@ -228,7 +240,7 @@ export class ExamLevelPathScene extends Phaser.Scene {
       if (isCurrent && !this.isExamCompleted) {
         const heroKey = HERO_IDS.includes(this.heroId as typeof HERO_IDS[number])
           ? this.heroId
-          : 'hero_boy_yellow';
+          : this.heroId;
         this.heroSprite = art(this, pt.x, pt.y - 45, heroKey, 150).setOrigin(0.5, 1);
         if (!this.reduced) {
           // Animation thở nhún nhảy nhẹ nhàng
@@ -246,86 +258,38 @@ export class ExamLevelPathScene extends Phaser.Scene {
     });
   }
 
-  private handleNodeClick(index: number, item: ExamItemPayload) {
-    soundService.playPop();
-
-    // Map mechanicType sang Gameplay Scene
-    const targetScene = ({
-      tap_count: 'Gameplay03Scene', compare_balance: 'Gameplay03CScene',
-      drag_drop: 'Gameplay03AScene', number_line: 'Gameplay03BScene',
-      missing_number: 'Gameplay03EScene', sort: 'Gameplay03DScene',
-      puzzle_gate: 'Gameplay03FScene', boss_review: 'Gameplay03GScene',
-    } as Record<string, string>)[item.mechanicType];
-    // Campaign scenes currently ignore examContext. Never silently play their seed
-    // defaults or grant campaign rewards for an assigned exam. An adapter must opt
-    // in only after it consumes the pinned item and persists server exam responses.
-    let acceptsExam = false;
-    if (targetScene) try {
-      acceptsExam = (this.scene.get(targetScene) as Phaser.Scene & { acceptsExamContext?: boolean }).acceptsExamContext === true;
-    } catch { /* Missing/unsupported scene is an unavailable exam, not a campaign fallback. */ }
-    if (!acceptsExam) {
-      soundService.speakPrompt('Bài thi này đang được chuẩn bị. Mình quay lại hành trình nhé.');
-      return;
-    }
-
-    this.scene.start(targetScene, {
-      examContext: {
-        exam: this.exam,
-        itemIndex: index,
-        totalItems: this.exam.items.length,
-        itemData: item
-      }
-    });
+  private async handleNodeClick(index:number,_item:ExamItemPayload){
+    if(this.busy||this.completedIndices.has(index)||!this.requiredIndices.has(index))return;this.busy=true;
+    try{await openExamItem(this,this.exam,index,this.mode,this.runId);}catch{this.busy=false;soundService.speakPrompt('Câu hỏi chưa mở được. Con thử lại nhé.');}
   }
 
-  private showExamVictory(cx: number, height: number) {
-    this.isExamCompleted = true;
-    soundService.speakPrompt('Chúc mừng bé đã xuất sắc vượt qua toàn bộ đề thi!');
-
-    // Modal Khen Thưởng Chiến Binh Toán Học
-    const victoryOverlay = this.add.container(cx, height / 2);
-    const bgPlate = art(this, 0, 0, 'wooden_sign', 600).setDisplaySize(900, 520);
-    victoryOverlay.add(bgPlate);
-
-    const title = this.add.text(0, -160, 'CHIẾN BINH TOÁN HỌC XUẤT SẮC!', {
-      fontFamily: "'Baloo 2', Nunito, sans-serif",
-      fontSize: '36px',
-      color: '#5C3D2E',
-      fontStyle: 'bold'
-    }).setOrigin(0.5);
-    victoryOverlay.add(title);
-
-    // Phần thưởng
-    const stars = this.exam.rewardConfig?.completionStars || 3;
-    const acorns = this.exam.rewardConfig?.completionAcorns || 50;
-
-    const rewardText = this.add.text(0, -50, `Bé nhận được: ⭐ ${stars} Sao • 🌰 ${acorns} Hạt Dẻ`, {
-      fontFamily: "'Baloo 2', Nunito, sans-serif",
-      fontSize: '28px',
-      color: '#5C3D2E',
-      fontStyle: 'bold'
-    }).setOrigin(0.5);
-    victoryOverlay.add(rewardText);
-
-    // Nhân vật của bé ăn mừng
-    const heroKey = HERO_IDS.includes(this.heroId as typeof HERO_IDS[number])
-      ? this.heroId + '_celebrate'
-      : 'hero_boy_yellow_celebrate';
-    const heroImg = art(this, 0, 70, heroKey, 180).setOrigin(0.5, 0.5);
-    victoryOverlay.add(heroImg);
-
-    // Nút Hoàn Tất Quay Về Hòm Thư
-    const doneBtn = gameButton(this, 0, 180, 'Nhận Thưởng & Trở Về', () => {
-      void gameApi.completeExam(this.exam.assignmentId);
-      this.scene.start('RemediationQuestScene');
-    }, this.reduced, 360);
-    victoryOverlay.add(doneBtn);
+  private async refreshProgress(){
+    const assignmentId=this.exam.assignmentId,runId=this.runId,mode=this.mode;
+    try{const result=await examRequest(assignmentId,{action:'read',runId});if(!this.sys.isActive()||this.exam.assignmentId!==assignmentId||this.runId!==runId||this.mode!==mode)return;this.outcomes=result.outcomes;
+      this.requiredIndices=new Set(this.exam.items.map((item,i)=>result.requiredItemIds.includes(item.itemId)?i:-1).filter(i=>i>=0));
+      this.completedIndices=new Set(this.exam.items.map((item,i)=>result.completedItemIds.includes(item.itemId)?i:-1).filter(i=>i>=0));
+      if(this.mode==='first')this.runId=result.firstRun?.run_id;
+      this.currentIndex=this.exam.items.findIndex((_,i)=>this.requiredIndices.has(i)&&!this.completedIndices.has(i));if(this.currentIndex<0)this.currentIndex=this.exam.items.length;
+      this.drawExamLevelPath(this.scale.width/2,this.scale.height);
+      if(this.requiredIndices.size>0&&[...this.requiredIndices].every(i=>this.completedIndices.has(i))&&!this.isExamCompleted)this.showExamVictory(this.scale.width/2,this.scale.height);
+    }catch{soundService.speakPrompt('Chưa đọc được kết quả. Con quay lại thư và thử lại nhé.');}
+  }
+  private showExamVictory(cx:number,height:number){
+    if(this.isExamCompleted)return;this.isExamCompleted=true;
+    const panel=this.add.container(cx,height/2);panel.add(art(this,0,0,'wooden_sign',520).setDisplaySize(1000,650));
+    panel.add(this.add.text(0,-220,this.mode==='first'?'Bé đã hoàn thành lượt đầu':'Bé đã hoàn thành lượt luyện',{fontSize:'34px',color:'#5C3D2E'}).setOrigin(.5));
+    panel.add(art(this,0,-80,this.heroId+'_celebrate',210));
+    const message=this.add.text(0,70,'Kết quả được giữ theo phiên bản đề.',{fontSize:'26px',color:'#5C3D2E'}).setOrigin(.5);panel.add(message);
+    panel.add(gameButton(this,0,155,'Hoàn tất',async()=>{if(this.busy)return;this.busy=true;const ok=this.mode==='practice'||await gameApi.completeExam(this.exam.assignmentId);this.busy=false;if(ok){soundService.speakPrompt('Kết quả đã được lưu.');this.scene.start('RemediationQuestScene');}else message.setText('Chưa xác nhận được. Con thử lại nhé.');},this.reduced,320));
+    const retry=this.exam.items.findIndex(item=>this.outcomes[item.itemId]===false);
+    if(retry>=0)panel.add(gameButton(this,-240,255,'Làm lại câu sai',()=>{this.isExamCompleted=false;this.mode='retry';this.runId=undefined;this.currentIndex=retry;this.completedIndices.clear();this.requiredIndices=new Set(this.exam.items.map((item,i)=>this.outcomes[item.itemId]===false?i:-1).filter(i=>i>=0));void this.handleNodeClick(retry,this.exam.items[retry]);},this.reduced,360));
+    panel.add(gameButton(this,240,255,'Luyện lại',()=>{this.isExamCompleted=false;this.mode='practice';this.runId=undefined;this.completedIndices.clear();this.requiredIndices=new Set(this.exam.items.map((_,i)=>i));this.currentIndex=0;void this.handleNodeClick(0,this.exam.items[0]);},this.reduced,300));
   }
 
   private formatTime(totalSeconds: number): string {
     const mins = Math.floor(totalSeconds / 60);
     const secs = totalSeconds % 60;
-    return `⏳ ${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   }
 
   private handleBack() {
@@ -334,6 +298,9 @@ export class ExamLevelPathScene extends Phaser.Scene {
   }
 
   private handleResize() {
+    this.timerEvent?.destroy();
+    this.isExamCompleted=false;
+    this.pathObjects=[];
     this.tweens.killAll();
     this.children.removeAll(true);
     this.create();

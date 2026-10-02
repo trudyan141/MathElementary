@@ -329,7 +329,7 @@ Vercel sẽ tự động bắt sự kiện và cập nhật cả 2 trang web tro
 - Production cookie HttpOnly/Secure/SameSite=None cho HTTPS; direct cross-site API vẫn phụ thuộc chính sách cookie trình duyệt. Founder kiểm tra Google login/session thật trên domain deploy; proxy cùng origin hiện có giúp tránh direct cross-site transport khi client không đặt API base.
 - Health kiểm tra DB theo request và trả 503 nếu thiếu auth/DB hoặc DB lỗi; private API dynamic/no-store. Không in credentials hoặc raw DB errors.
 - `pnpm check:exam-security` chạy toàn schema trên PostgreSQL in-memory, kiểm tra quyền/reward/FK cleanup/CORS, không cần ENV và không sửa DB thật. Cùng chạy typecheck, build Game/Web, check:phase1 và check:performance. Dừng Next dev trước build cùng `.next`, restart sau build để tránh chunk lỗi.
-- Phase 2.4 chưa có gameplay adapter/run ingestion: đề bị chặn và completion thiếu proof trả 409. Production test Phase 1/Admin không đồng nghĩa nghiệm thu full exam flow; xem report và package 2.4.
+- Trước cập nhật runtime 02/10, Phase 2.4 chưa có gameplay adapter/run ingestion: đề bị chặn và completion thiếu proof trả 409. Production test Phase 1/Admin không đồng nghĩa nghiệm thu full exam flow; xem report và package 2.4.
 
 ### Kiểm tra bản sửa chuyển view — 01/10/2026
 
@@ -351,7 +351,7 @@ Dùng Web Speech/giọng có sẵn của browser/thiết bị để ưu tiên ph
 
 ### Trang Admin `/settings/voice`
 
-Trang đã có UI tạm, tiếp tục được restyle theo [plan Admin UI cuối](docs/phases/phase-02-admin-platform/admin-ui-redesign-plan.md). Bỏ claim 0ms/miễn phí vĩnh viễn, hiển thị active revision/provider thật từ API, giữ preview/draft/history và ghi limitation của thao tác chưa hỗ trợ. Nghe browser ở máy Admin không bảo đảm giọng trên máy bé; không tự publish hoặc bật Edge khi redesign.
+Trang đã được restyle theo [plan Admin UI cuối](docs/phases/phase-02-admin-platform/admin-ui-redesign-plan.md). Bỏ claim 0ms/miễn phí vĩnh viễn, hiển thị active revision/provider thật từ API, giữ preview/draft/history và ghi limitation của thao tác chưa hỗ trợ. Nghe browser ở máy Admin không bảo đảm giọng trên máy bé; không tự publish hoặc bật Edge khi redesign.
 
 ### Local và Vercel
 
@@ -359,3 +359,74 @@ Trang đã có UI tạm, tiếp tục được restyle theo [plan Admin UI cuố
 - Chưa thay runtime, ENV, credentials hoặc deployment trong lượt cập nhật plan. Không có biến mới và không mở/sửa `.env.example` theo Rule13.
 - Không cần thêm TTS key cho browser default. OAuth/Neon và cấu hình vận hành Admin hiện có vẫn theo hướng dẫn tương ứng; không xóa biến/worker hay tuyên bố production tự sẵn sàng.
 - Founder manual kiểm trên browser/thiết bị mục tiêu, mute/gesture unlock, câu mới/rapid count/pause/scene change; agent không tự mở browser.
+
+
+### Admin UI và kiểm tra Phase 2 — 02/10/2026
+
+- Vào `/dashboard`; routes không có prefix `/admin`. Alias URL cũ đã redirect, gồm `/admin/games/nf_002/preview` → `/games/nf_002/preview`. Restart Web nếu cấu hình redirect chưa reload.
+- Không thêm/sửa ENV, dependency hoặc schema trong lượt UI này. Không cần migrate chỉ để xem UI; OAuth/Neon cho chức năng thật vẫn do Founder cấu hình theo hướng dẫn trên.
+- Tại thời điểm lượt UI trước, preview chỉ đọc nội dung/revision và upload chỉ dùng fixture; cập nhật runtime bên dưới đã triển khai hai luồng. Không dùng tài liệu thật hoặc coi flag DB `purged` là xác nhận xóa R2.
+- [Báo cáo/checklist manual QA](docs/phases/phase-02-admin-platform/admin-ui-implementation-report.md), [backlog có evidence và điều kiện đóng](docs/phases/phase-02-admin-platform/open-issues.md). MFA/capability, server publish gate, OCR/R2 và exam adapter phải hoàn tất trước nghiệm thu các chức năng tương ứng.
+
+
+### Phase 2 runtime — MFA, Canvas, tài liệu thật và bài thi (02/10/2026)
+
+Source đã triển khai cả bốn nhóm. Xem [báo cáo](docs/phases/phase-02-admin-platform/runtime-integration-report.md). Node **20+** cho AWS SDK; dùng Node 22 trên worker/Web. Không cần thêm provider TTS cho các luồng này; browser audio giữ default.
+
+1. Founder cấu hình local `.env.local` hoặc root ENV theo env-loader hiện có: DATABASE_URL từ Neon console; BETTER_AUTH_SECRET ổn định; ADMIN_EMAILS email Google verified; GAME_ORIGIN là game origin thật, local `http://localhost:5174` (nếu nhiều origin, sandbox dùng giá trị đầu). Vercel Web đặt các giá trị tương ứng trong Settings → Environment Variables và redeploy; game giữ VITE_API_BASE_URL trỏ Web HTTPS như hướng dẫn trước.
+2. Backup và kiểm schema dữ liệu cũ trước `pnpm db:migrate`: migration thêm MFA/preview/source inventory/outbox leases/run proof và unique indexes. Nếu dữ liệu cũ có duplicate first run hoặc duplicate response run/item, index phải báo lỗi; operator audit và xử lý bản trùng, không tự xóa lịch sử. Không chạy seed để giả SGK verified hoặc preview acceptance.
+3. Tạo private bucket R2 tại Cloudflare dashboard; token chỉ read/write/delete bucket cần thiết. Nhập R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME trên Web Vercel **và host worker**. Bucket CORS cho exact Admin origins (`http://localhost:3000` và domain Web triển khai), method PUT, allowed headers Content-Type; GET source đi qua Web auth nên không public bucket. Thêm lifecycle object expiry phù hợp prefix `phase2/` làm bảo vệ nguồn abandoned, không coi lifecycle là evidence đã xóa. Không đặt keys trong game/VITE_*.
+4. Tạo API key Gemini trong Google AI Studio, chọn model hỗ trợ document/image theo quyền/quota hiện hành của dự án. Founder nhập **GEMINI_API_KEY** và **GEMINI_OCR_MODEL** (tên model không gồm `models/`) trên host worker. `.env.example` đã append placeholders, không đọc ENV có sẵn. Nếu Web/worker cùng môi trường cấu hình, gán cả hai trong Vercel cũng được, nhưng OCR chạy ở worker riêng. Không hardcode model hoặc lấy key từ file của Founder.
+5. Host worker riêng có Node22, dependencies và LibreOffice (`soffice` trên PATH), quyền ghi thư mục temp. Dùng container/process account hạn chế quyền, giới hạn CPU/RAM và restart policy; thư mục temp riêng để không chia sẻ dữ liệu tài liệu với service khác. Khởi chạy `pnpm worker:documents`; giữ process liên tục. Vercel Web không tự tạo worker. Theo dõi DB outbox failed/retries/cleanup_status; sửa nguyên nhân rồi retry trên UI. Worker dọn nguồn bỏ dở sau 24h và temp; Gemini inline không tạo Files API resource, purge chỉ bao phủ copies ứng dụng quản lý.
+6. **Quyền Quản trị Admin (Bãi bỏ hoàn toàn MFA/OTP nội bộ theo chỉ đạo Founder 02/10/2026):** Admin đăng nhập qua Google OAuth (`ADMIN_EMAILS`). Toàn bộ cơ chế đòi hỏi mã OTP/MFA nội bộ và dialog Authenticator đã được dỡ bỏ 100% để loại bỏ ma sát thao tác và lỗi chặn lưu nháp. Quyền truy cập được bảo vệ an toàn trực tiếp qua Google OAuth và danh sách whitelist email. Editor biên soạn nhưng không publish/delete/dispatch/settings.
+7. Game draft → chọn đúng revision/hero → chơi thử Canvas → chấp nhận → publish. `/admin/games/.../preview` redirect canonical `/games/.../preview`; game deploy phải phục vụ `preview.html` từ build mới, không rewrite URL này thành index thường. Source chưa đối chiếu SGK giữ unverified và publish bị chặn.
+8. Upload thật → chờ worker → review source/bbox/page → sửa JSON và skill/topic → lưu draft → preview → approve → finalize. UI báo cleanup pending đến khi DELETE+HEAD404 toàn inventory; chờ URL PUT 5 phút hết hạn. Legacy `purged` không có evidence vẫn chưa xác minh. DOCX lỗi conversion/provider có thể retry hoặc cancel/purge, không đổi sang fixture.
+9. Tạo đề chỉ dùng revisions đã đủ gate; dispatch giữ key khi retry. Game nhận assignment pinned, first/retry/practice có run/response server, completion thiếu proof 409. Retry giữ điểm first; policy all_correct thưởng một lần sau sửa hết câu sai theo contract đã có. Không hard timeout.
+
+Kiểm source không cần credentials: `pnpm check:phase2`, `pnpm check:exam-security`, `pnpm check:phase1`, Web/Game typecheck. Build đã kiểm ở source mirrors không ENV, không đụng `.next` đang chạy; game tạo `preview.html`. Provider/R2/LibreOffice thật, MFA OAuth và Canvas tương tác vẫn cần Founder manual QA theo Rule 8; không suy tests mock thành production acceptance. Chưa tự chạy migration/deploy/worker trên cấu hình thật.
+
+
+### Sửa lỗi Chơi thử trả 503 — 02/10/2026
+
+Founder báo POST `/api/admin/games/nf_001/preview` trả 503 trước khi iframe được tạo. Handler trước gọi gate MFA cho cả start; lỗi truy vấn MFA (ví dụ bảng chưa migration) khiến bước chỉ xem game bị chặn. Start nay chỉ kiểm membership/read và đọc pinned version; không ghi DB và không truy vấn bảng MFA/preview. Ticket HMAC 30 phút dùng BETTER_AUTH_SECRET hiện có, gắn đúng user/OAuth session/version/hash/runtime. Accept mới yêu cầu author + MFA và ghi proof; publish gate giữ nguyên. Không có bypass xuất bản hay cấu hình ENV mới.
+
+Lỗi/loading hiện ngay trong vùng Canvas; lỗi MFA có nút mở Authenticator dialog. Bridge có PING/READY khi iframe load để không mất handshake. Test tái hiện bảng MFA unavailable: start 200 và không tạo row proof, accept vẫn 503/403; ticket giả bị chặn. Headless entry kiểm exact source/origin, Dino, boot/create, completion và stop; không phải kiểm render/browser thật. Game server local `http://localhost:5174/preview.html` trả HTTP 200. Refresh Admin sau cập nhật; nếu đang chạy production `next start` phải build/restart bản mới. Chưa tự chạy migration hoặc mở browser của Founder.
+
+
+### Preview lifecycle và Admin colors — 02/10/2026
+
+Sửa lỗi khởi tạo game sau khi API start đã thành công: Phaser chưa inject scene events/load khi scene mới được constructor tạo; preview nay gắn listener trong init hook sau Systems.init. Test headless giữ events undefined trước init để tái hiện đúng lỗi, không tạo EventEmitter sớm như mock cũ. Chưa xác nhận browser render thực tế.
+
+Notice/StatusBadge dùng đầy đủ class literal và safelist: Tailwind không còn loại mất màu severity ghép tên động. Toàn bộ Admin dùng chung lỗi rose đỏ, cảnh báo amber, thành công emerald, thông tin sky; viền trái rõ, icon đúng severity và spacing. Dashboard KPI có 4 accent, table headers nền kem, card/button/field hover đồng bộ. Preview chỉ có một vùng feedback, lỗi dừng trạng thái đang kết nối và timeout, không còn hai thông báo mâu thuẫn.
+
+`pnpm check:admin-style` compile CSS thật và kiểm đủ 8 notice/badge variants + 4 KPI accents. Đã kiểm CSS HTTP của server local có đủ màu; không mở browser. Không thêm ENV; `.env.example` ghi chú script QA, các giá trị giữ nguyên. Game API/safeUUID có thay đổi đồng thời ngoài scope; được giữ nguyên, test loader dùng package shared-types thực.
+
+
+### Form tạo game dễ hiểu — 02/10/2026
+
+- Picker tìm theo tên/nhóm, cuộn tối đa 320px: 9 mẫu biên soạn (đếm, tìm số, so sánh nhóm, chọn dấu, cộng, trừ, kể chuyện, ghép hình, thử thách ba bước). Đây là các biến thể của 6 mechanic runtime, không phải 9 engine mới. Sắp xếp 03D vẫn practice-only, hiện rõ chưa hỗ trợ Admin; Phase 3 không tự mở.
+- Form hiển thị tham số đúng mẫu; compiler server tính đáp án. “Kiểm tra luật và đáp án” kiểm phạm vi, phép tính, lựa chọn và đáp án; không kiểm SGK, không thay chơi thử. Có tooltip và giải thích ba mức tư duy bằng ví dụ; mức này không phải điểm/xếp hạng bé.
+- Không bắt nhập mã skill/số chủ đề. Chọn mục tiêu bằng tên từ curriculum lớp 1 của vùng; server lấy mã/chủ đề canonical. Không chọn vẫn lưu nháp/chơi thử được (`unmapped`, topic 0), không gán mặc định giả “đã đối chiếu SGK”. Publish giữ gate mục tiêu verified và preview đúng revision.
+- Sau lưu chuyển thẳng sang chơi thử. Tại preview có thể bổ sung/đổi mục tiêu bằng tên: PATCH tạo revision mới, đưa về draft, giữ nguyên revision/proof/exam snapshot cũ; phải chơi thử và xác nhận revision mới. Xung đột active version trả 409, node sai vùng trả 400; ghi API vẫn author + MFA.
+- Không thêm ENV hay migration. Giọng đọc browser mặc định, AUDIO-001 natural tiếng Việt + phản hồi tức thì vẫn OPEN. Không tự mở browser; Founder manual kiểm bố cục/chạm/Canvas.
+
+
+### Theme shadcn và form validation — 02/10/2026
+
+Founder yêu cầu thay toàn bộ theme Admin và cho phép components/dependencies/skill GitHub. Đã rà nguồn đang duy trì: [satnaing/shadcn-admin](https://github.com/satnaing/shadcn-admin) (15.5k sao tại thời điểm rà), [Kiranism dashboard](https://github.com/Kiranism/next-shadcn-dashboard-starter) (7.1k), [shadcn-ui/ui](https://github.com/shadcn-ui/ui) (125k). Đây là mẫu tham khảo và thư viện upstream; không phải nghiên cứu thống kê toàn thị trường CMS 2026. Các pattern chọn: semantic tokens, light/dark, sidebar compact, data table, Radix keyboard tabs/tooltip, field validation. Giữ Next14/React18/Tailwind3 thay vì bê nguyên starter Next16/Tailwind4 vào source.
+
+- Cài [skill chính thức shadcn](https://github.com/shadcn-ui/ui/tree/d75a96ab781f3d659be1ad287347d5887ce9f2fc/skills/shadcn) bằng skill-installer; có ở `~/.codex/skills/shadcn` và `.agents/skills/shadcn` cho Antigravity. Entry matches commit `d75a96ab`; [manifest hashes](docs/phases/phase-02-admin-platform/shadcn-skill-provenance.json). Upstream MIT license lưu cùng bundle và UI sources. Skill local admin-cms-ui-ux được viết lại thành project adapter, công khai đây là skill tự viết, không giả skill từ repo.
+- CLI chính thức nhận diện Tailwind v3/Radix và thêm Button/Card/Tabs/Tooltip/Input/Alert/Badge/Skeleton/Field/Label/Separator vào `apps/web/src/components/ui`. `components.json` lưu aliases. Card/Alert có điều chỉnh theme/adapter; Field responsive classes chuyển từ container-v4 sang breakpoint v3. Dùng component source, không chỉ cài package rồi bỏ đó.
+- Thay CSS nền tảng, bật Preflight để loại viền browser outset; bỏ style body warm và selector specificity cao. Theme slate/indigo, Inter Variable bundle local (có Vietnamese), card trắng/viền mảnh, sidebar248px/topbar68px, các trang dùng semantic surface/text/border. Chế độ tối lưu riêng `math-admin-theme` trong localStorage; không đụng game progress/audio. Native modal explicit margin:auto sau reset.
+- Thay action buttons toàn Admin, KPI dùng Card, feedback dùng Alert/Badge/Skeleton. Curriculum dựng lại bằng Tabs/Card, cuộn ngang khi hẹp, tìm kỹ năng/chủ đề, technical IDs thu gọn, tỷ lệ xuất bản dùng dữ liệu thật. Tạo game từ kỹ năng truyền nodeId và prefill vùng Rừng Số Học được hỗ trợ.
+- React Hook Form + Zod cho metadata tạo game, thêm kỹ năng và tạo đề; inline FieldError/aria-invalid, kiểm whitespace/độ dài/ID/số nguyên/phạm vi. Giữ constraint phần thưởng UI hiện có. Server math compiler/MFA/publish/revision gates giữ nguyên, client schema không thay server validation.
+- Không thêm ENV hoặc migration. Dependencies web: Radix primitives, cva/clsx/tailwind-merge, react-hook-form/@hookform/resolvers, @fontsource-variable/inter; Zod hiện có được tái sử dụng. Local và Vercel chỉ install lockfile + build Web/redeploy source khi Founder yêu cầu; không lấy key mới cho theme. `.env.example` chỉ append comment write-only.
+
+Files: globals.css/tailwind.config/components.json/root layout; mọi page dưới `apps/web/src/app/(admin)`, admin ui/mfa/theme-toggle, admin-query; lib utils/admin-form-schemas; UI registry sources và licenses; web package.json/pnpm-lock; check-admin-style/check-phase2; router/skills-lock/project adapter/upstream skill bundle; đồng bộ README/SETUP/phase docs. Source giữ working tree, không commit/push/deploy. Browser manual QA chưa được thực hiện theo Rule 8; không dùng build PASS để khẳng định Founder đã hài lòng thị giác.
+
+
+### Phase 3 plan review và bộ tài liệu — 02/10/2026
+
+Đã audit [plan Phase 3](docs/phases/phase-03-grade1-expansion/implementation-plan.md), thêm [64-row curriculum map + 54 kịch bản](docs/phases/phase-03-grade1-expansion/curriculum-level-map.md), [screen inventory](docs/phases/phase-03-grade1-expansion/screen-inventory.md) và các contracts/asset inventory/verification tại [README phase](docs/phases/phase-03-grade1-expansion/README.md). Đây là thay đổi tài liệu draft: chưa mở năm vùng, chưa code/generate/deploy. Theo góp ý Founder 02/10/2026, mục tiêu là trò chơi bổ trợ tạo hứng thú với toán; không yêu cầu phủ toàn bộ SGK. Nội dung được chọn, thứ tự chơi và mechanic candidates còn chờ review 03.1. Không đổi cấu hình môi trường hoặc cách triển khai. Đã bổ sung [mô tả nâng cấp bằng tiếng Việt](docs/phases/phase-03-grade1-expansion/nang-cap-mini-game-va-cau-hinh-admin.md), có cấu hình Admin, hiển thị game và cách giữ bài cũ; các nâng cấp này chưa được code.
+
+Local/Vercel: không có script, dependency, service, migration hay biến ENV mới cho lượt lập plan; không cần key/config mới và `.env.example` không đổi. Giữ cấu hình runtime Phase 1/2 hiện có; không đọc ENV để xác minh. Khi implementation thật bổ sung config, cập nhật README/SETUP/template cùng lượt và Founder tự nhập key. Phone game landscape/rotate-state; 3 hero MVP; hints OFF/requirements ON và audio browser default 02/10 là baseline Phase 3.

@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto';
+import { loadVersion } from '@/src/lib/content';
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminSession, recordAdminAudit } from '../../../../../lib/admin-auth';
+import { getAdminSession, adminDenied, recordAdminAudit } from '../../../../../lib/admin-auth';
 import { pool } from '../../../../../lib/pool';
 import { validOrigin } from '../../../../../lib/access';
 
@@ -89,6 +91,9 @@ export async function DELETE(
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized Admin Access' }, { status: 401 });
   }
+  const denied = await adminDenied(session, 'delete');
+  if (denied) return denied;
+
 
   if (!pool) {
     return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
@@ -101,7 +106,7 @@ export async function DELETE(
     const prereqCheck = await pool.query(
       `SELECT p.placement_id, p.region_id, p.order_index 
        FROM game_level_placements p
-       WHERE p.prerequisite_placement_id = (SELECT placement_id FROM game_level_placements WHERE blueprint_id = $1)
+       WHERE p.prerequisite_placement_id IN (SELECT placement_id FROM game_level_placements WHERE blueprint_id = $1)
        LIMIT 1`,
       [blueprintId]
     );
@@ -141,4 +146,31 @@ export async function DELETE(
     console.error('[AdminGamesAPI] Soft delete failed:', error);
     return NextResponse.json({ error: 'Failed to delete game' }, { status: 500 });
   }
+}
+
+/** Curriculum edits create a new revision; existing exam snapshots and proofs remain pinned. */
+export async function PATCH(request:NextRequest,{params}:{params:{id:string}}){
+ if(!validOrigin(request))return NextResponse.json({error:'Invalid origin'},{status:403});
+ const admin=await getAdminSession(request);if(!admin)return NextResponse.json({error:'Unauthorized'},{status:401});
+ const denied=await adminDenied(admin,'author');if(denied)return denied;
+ if(!pool)return NextResponse.json({error:'Database unavailable'},{status:503});
+ const body=await request.json();
+ if(typeof body.versionId!=='string'||typeof body.curriculumNodeId!=='string')return NextResponse.json({error:'Chọn phiên bản và mục tiêu học tập.'},{status:400});
+ const client=await pool.connect();
+ try{
+  await client.query('BEGIN');
+  const b=(await client.query('SELECT * FROM game_blueprints WHERE blueprint_id=$1 FOR UPDATE',[params.id])).rows[0];
+  if(!b||b.lifecycle_status==='deleted'){await client.query('ROLLBACK');return NextResponse.json({error:'Game không còn khả dụng.'},{status:404});}
+  if(b.active_version_id!==body.versionId){await client.query('ROLLBACK');return NextResponse.json({error:'Chọn phiên bản hiện hành trước khi đổi mục tiêu.'},{status:409});}
+  const node=(await client.query('SELECT * FROM game_curriculum_nodes WHERE node_id=$1 AND region_id=$2 AND grade_level=1 FOR SHARE',[body.curriculumNodeId,b.region_id])).rows[0];
+  if(!node){await client.query('ROLLBACK');return NextResponse.json({error:'Mục tiêu không thuộc vùng của game.'},{status:400});}
+  const old=await loadVersion(client,body.versionId),versionId=`${params.id}_${randomUUID()}`;
+  const next=(await client.query('SELECT COALESCE(MAX(version_number),0)+1 AS n FROM game_blueprint_versions WHERE blueprint_id=$1',[params.id])).rows[0].n;
+  await client.query(`INSERT INTO game_blueprint_versions(version_id,blueprint_id,version_number,cognitive_level,cognitive_label_vi,symbol,target_skill_id,topic,topic_number,name_vi,question_prompt_vi,gameplay_payload,deterministic_validation,star_thresholds)
+   VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,[versionId,params.id,next,old.cognitive_level,old.cognitive_label_vi,old.symbol,node.target_skill_id,node.topic_name_vi,node.topic_number,old.name_vi,old.question_prompt_vi,JSON.stringify(old.gameplay_payload),JSON.stringify(old.deterministic_validation),JSON.stringify(old.star_thresholds)]);
+  await client.query("UPDATE game_blueprints SET active_version_id=$2,lifecycle_status='draft',updated_at=now() WHERE blueprint_id=$1",[params.id,versionId]);
+  await client.query('COMMIT');
+  await recordAdminAudit(admin.userId,'UPDATE_GAME_CURRICULUM','game_blueprint',params.id,{versionId,nodeId:node.node_id});
+  return NextResponse.json({versionId});
+ }catch{await client.query('ROLLBACK');return NextResponse.json({error:'Không lưu được mục tiêu học tập.'},{status:500});}finally{client.release();}
 }

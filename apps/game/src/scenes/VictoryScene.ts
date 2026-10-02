@@ -3,7 +3,7 @@ import { prefersReducedMotion } from '../services/preferences';
 import Phaser from 'phaser';
 import manifest from '../../public/assets/shared/asset-manifest.json';
 import { type LevelResult } from '../models/tapCount';
-import { FOREST_CATALOG, blueprintForLevel, layoutPath, levelAccess } from '../models/regionPath';
+import { getActiveCatalog, blueprintForLevel, layoutPath, levelAccess } from '../models/regionPath';
 import { gameApi } from '../services/api';
 import { soundService } from '../services/audio';
 import { HERO_IDS, loadShared, art, gameButton, numberDisplay } from '../ui/gameplayArt';
@@ -119,7 +119,7 @@ export class VictoryScene extends Phaser.Scene {
   }
   private continueToMap() {
     if (this.leaving) return; this.leaving = true;
-    const levels = layoutPath(FOREST_CATALOG, this.scale.height), profile = gameApi.getProfile();
+    const levels = layoutPath(getActiveCatalog(), this.scale.height), profile = gameApi.getProfile();
     const next = levels.find(level => levelAccess(levels, level.levelId, profile.completedLevels, profile.isFastTrackEnabled) === 'available')
       || levels.find(level => level.levelId === this.result?.levelId) || levels[0];
     this.registry.set('number-forest-path-focus', { levelId: next.levelId });

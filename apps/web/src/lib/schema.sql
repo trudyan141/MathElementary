@@ -264,3 +264,44 @@ CREATE TABLE IF NOT EXISTS voice_settings (
 );
 
 ALTER TABLE voice_setting_versions ADD COLUMN IF NOT EXISTS retired_at TIMESTAMPTZ;
+
+-- Phase 2 completion: session-bound MFA, preview evidence, leased document queue, exam proof.
+CREATE TABLE IF NOT EXISTS admin_mfa_factors (
+ user_id text PRIMARY KEY REFERENCES admin_memberships(user_id) ON DELETE CASCADE,
+ encrypted_secret text NOT NULL, verified boolean NOT NULL DEFAULT false,
+ recovery_hashes jsonb NOT NULL DEFAULT '[]', last_counter bigint NOT NULL DEFAULT -1,
+ failed_attempts int NOT NULL DEFAULT 0, locked_until timestamptz,
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS admin_mfa_grants (
+ user_id text NOT NULL REFERENCES admin_mfa_factors(user_id) ON DELETE CASCADE,
+ session_hash text NOT NULL, expires_at timestamptz NOT NULL,
+ PRIMARY KEY(user_id,session_hash)
+);
+CREATE TABLE IF NOT EXISTS admin_preview_sessions (
+ session_id text PRIMARY KEY, user_id text NOT NULL, session_hash text NOT NULL,
+ version_id text NOT NULL REFERENCES game_blueprint_versions(version_id),
+ content_hash text NOT NULL, runtime_revision text NOT NULL,
+ expires_at timestamptz NOT NULL, accepted_at timestamptz
+);
+ALTER TABLE admin_ingestion_jobs ADD COLUMN IF NOT EXISTS synthetic boolean NOT NULL DEFAULT false;
+ALTER TABLE admin_ingestion_jobs ADD COLUMN IF NOT EXISTS error_code text;
+ALTER TABLE admin_ingestion_jobs ADD COLUMN IF NOT EXISTS source_sha256 text;
+ALTER TABLE admin_ingestion_jobs ADD COLUMN IF NOT EXISTS source_size int;
+CREATE TABLE IF NOT EXISTS admin_source_objects (
+ object_key text PRIMARY KEY, job_id text NOT NULL REFERENCES admin_ingestion_jobs(job_id),
+ kind text NOT NULL, sha256 text NOT NULL, deleted_at timestamptz, verified_absent_at timestamptz
+);
+ALTER TABLE admin_job_outbox ADD COLUMN IF NOT EXISTS lease_until timestamptz;
+ALTER TABLE admin_job_outbox ADD COLUMN IF NOT EXISTS lease_token text;
+ALTER TABLE admin_job_outbox ADD COLUMN IF NOT EXISTS last_error text;
+ALTER TABLE game_exam_runs ADD COLUMN IF NOT EXISTS state text NOT NULL DEFAULT 'completed';
+ALTER TABLE game_exam_runs ADD COLUMN IF NOT EXISTS started_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE game_exam_runs ADD COLUMN IF NOT EXISTS required_item_ids jsonb;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_exam_response_item ON game_exam_responses(run_id,item_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_exam_first_run ON game_exam_runs(assignment_id) WHERE mode='first';
+
+ALTER TABLE admin_ingestion_jobs ADD COLUMN IF NOT EXISTS upload_expires_at timestamptz;
+ALTER TABLE game_exam_dispatches ADD COLUMN IF NOT EXISTS request_hash text;
+
+ALTER TABLE game_exam_runs ADD COLUMN IF NOT EXISTS carry_forward jsonb NOT NULL DEFAULT '{}';

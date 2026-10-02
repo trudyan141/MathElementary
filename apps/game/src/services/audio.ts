@@ -1,3 +1,4 @@
+import { isPreviewWindow } from './pinnedRuntime';
 /**
  * Math for Kids — Audio Service & Procedural Sound Synthesizer
  * 
@@ -23,10 +24,10 @@ class SoundSynthesizer {
   private musicTimer?:ReturnType<typeof setInterval>;
   audioUnavailable=false;
   settings={music:.35,effects:.7,voice:.8,reducedMotion:false};
-  constructor(){try{Object.assign(this.settings,JSON.parse(localStorage.getItem('math_kids_audio_settings')||'{}'));}catch{}}
+  constructor(){if(isPreviewWindow())return;try{Object.assign(this.settings,JSON.parse(localStorage.getItem('math_kids_audio_settings')||'{}'));}catch{}}
   setVolume(channel:'music'|'effects'|'voice',value:number){this.settings[channel]=Math.max(0,Math.min(1,value));if(channel==='voice'){if(this.voiceGain)this.voiceGain.gain.value=this.settings.voice;if(!this.settings.voice)this.stopVoice();}if(channel==='music'&&this.musicGain)this.musicGain.gain.value=this.isMuted?0:this.settings.music;this.saveSettings();}
   setReducedMotion(value:boolean){this.settings.reducedMotion=value;this.saveSettings();}
-  private saveSettings(){try{localStorage.setItem('math_kids_audio_settings',JSON.stringify(this.settings));}catch{}}
+  private saveSettings(){try{!isPreviewWindow() && localStorage.setItem('math_kids_audio_settings',JSON.stringify(this.settings));}catch{}}
 
   private getContext(): AudioContext | null {
     if (!this.ctx && typeof window !== 'undefined') {
@@ -183,12 +184,38 @@ class SoundSynthesizer {
     if (this.isMuted||this.settings.voice===0) return;
     this.stopVoice();const generation=this.voiceGeneration;
 
-    // Set default browser voice trực tiếp trên thiết bị (0ms network delay, không gọi admin web)
+    const playCloudFallback = () => {
+      if (generation !== this.voiceGeneration || this.isMuted || !this.settings.voice) return;
+      const config = voiceClient.config;
+      const cloudEnabled = config?.policy?.secondary?.enabled !== false;
+      if (!cloudEnabled) return;
+
+      void voiceClient.prepare(textVi, config).then(async voice => {
+        if (generation !== this.voiceGeneration || this.isMuted || !this.settings.voice) return;
+        if (!voice || !this.ctx || this.ctx.state !== 'running') return;
+        try {
+          const buffer = await this.decode(voice);
+          if (generation !== this.voiceGeneration || this.isMuted || !this.settings.voice) return;
+          const source = this.voiceSource = this.ctx.createBufferSource(), gain = this.voiceGain = this.ctx.createGain();
+          source.buffer = buffer; gain.gain.value = this.settings.voice; source.connect(gain); gain.connect(this.ctx.destination);
+          source.onended = () => { source.disconnect(); gain.disconnect(); if (this.voiceSource === source) { this.voiceSource = undefined; this.voiceGain = undefined; } };
+          source.start(); this.audioUnavailable = false;
+        } catch {}
+      });
+    };
+
+    // Set default browser voice trực tiếp trên thiết bị (0ms network delay)
     const browserHandled = browserSpeak(textVi, {
       rate: 0.95,
       pitch: 1.0,
       volume: this.settings.voice,
-      onError: () => { if (generation === this.voiceGeneration) this.audioUnavailable = true; },
+      onError: () => {
+        if (generation === this.voiceGeneration) {
+          this.audioUnavailable = true;
+          // Tự động kích hoạt Cloud Voice ngay khi Browser TTS báo lỗi trên thiết bị
+          playCloudFallback();
+        }
+      },
       onEnd: () => { if (generation === this.voiceGeneration) this.audioUnavailable = false; },
     });
     if (browserHandled) {
@@ -196,21 +223,8 @@ class SoundSynthesizer {
       return;
     }
 
-    // Fallback cloud voice nếu browser speech synthesis không khả dụng
-    const config=voiceClient.config;
-    const cloudEnabled = config?.policy?.secondary?.enabled !== false;
-    if (!cloudEnabled) return;
-
-    void voiceClient.prepare(textVi,config).then(async voice=>{
-      if(generation!==this.voiceGeneration||this.isMuted||!this.settings.voice)return;
-      if(!voice||!this.ctx||this.ctx.state!=='running')return;
-      try{const buffer=await this.decode(voice);if(generation!==this.voiceGeneration||this.isMuted||!this.settings.voice)return;
-        const source=this.voiceSource=this.ctx.createBufferSource(),gain=this.voiceGain=this.ctx.createGain();
-        source.buffer=buffer;gain.gain.value=this.settings.voice;source.connect(gain);gain.connect(this.ctx.destination);
-        source.onended=()=>{source.disconnect();gain.disconnect();if(this.voiceSource===source){this.voiceSource=undefined;this.voiceGain=undefined;}};
-        source.start();this.audioUnavailable=false;
-      }catch{}
-    });
+    // Fallback cloud voice nếu browser speech synthesis không khả dụng (ví dụ mobile không có voice tiếng Việt)
+    playCloudFallback();
   }
   stopVoice(){this.voiceGeneration++;try{this.voiceSource?.stop();}catch{}this.voiceSource=undefined;stopTTS();}
   private speakFallback(textVi:string,config:VoiceConfig,generation:number){

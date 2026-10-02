@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
     const res = await pool.query(`WITH page_jobs AS (
       SELECT * FROM admin_ingestion_jobs ${where} ORDER BY created_at DESC, job_id DESC ${limit}
     ) SELECT j.job_id, j.user_id, j.original_filename, j.file_type, j.status, j.source_r2_key,
-      j.created_at::text AS "__cursorAt", j.page_count, j.confidence_avg, j.cleanup_status, j.created_at, j.updated_at,
+      j.synthetic,j.error_code,(EXISTS(SELECT 1 FROM admin_source_objects WHERE job_id=j.job_id) AND NOT EXISTS(SELECT 1 FROM admin_source_objects WHERE job_id=j.job_id AND verified_absent_at IS NULL)) AS cleanup_verified,j.created_at::text AS "__cursorAt", j.page_count, j.confidence_avg, j.cleanup_status, j.created_at, j.updated_at,
       q.total_questions, q.approved_count, q.approved_hidden_count, q.discarded_count, q.pending_count
     FROM page_jobs j LEFT JOIN LATERAL (
       SELECT COUNT(*) AS total_questions,

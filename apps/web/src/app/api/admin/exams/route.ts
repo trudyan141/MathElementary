@@ -1,6 +1,7 @@
+import { requirePublishable,loadVersion } from '@/src/lib/content';
 import { readPage, pageResult, type Page } from '@/src/lib/admin-pagination';
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminSession, recordAdminAudit } from '@/src/lib/admin-auth';
+import { getAdminSession, adminDenied, recordAdminAudit } from '@/src/lib/admin-auth';
 import { pool } from '@/src/lib/pool';
 import { validOrigin } from '@/src/lib/access';
 
@@ -72,6 +73,9 @@ export async function POST(request: NextRequest) {
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized Admin Access' }, { status: 401 });
   }
+  const denied = await adminDenied(session, 'publish');
+  if (denied) return denied;
+
 
   if (!pool) {
     return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
@@ -96,6 +100,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Tiêu đề và danh sách câu hỏi không được để trống' }, { status: 400 });
     }
 
+    if(!rewardConfig||!['complete','all_correct'].includes(rewardConfig.condition??rewardConfig.rewardCondition??'complete')||rewardConfig.hasSandTimer!=null&&typeof rewardConfig.hasSandTimer!=='boolean'||rewardConfig.suggestedTimeMinutes!=null&&(!Number.isInteger(rewardConfig.suggestedTimeMinutes)||rewardConfig.suggestedTimeMinutes<1||rewardConfig.suggestedTimeMinutes>180)||blueprintVersionIds.some(id=>typeof id!=='string')||!titleVi.trim()||blueprintVersionIds.length>100||new Set(blueprintVersionIds).size!==blueprintVersionIds.length||typeof titleVi!=='string'||titleVi.length>200||['completionStars','completionAcorns'].some(k=>!Number.isSafeInteger(rewardConfig[k])||rewardConfig[k]<0||rewardConfig[k]>1000000))return NextResponse.json({error:'Invalid exam/rewards'},{status:400});
     const examId = `exam_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
     const examVersionId = `${examId}_v1`;
 
@@ -103,6 +108,7 @@ export async function POST(request: NextRequest) {
     try {
       await client.query('BEGIN');
 
+      for(const id of blueprintVersionIds){await requirePublishable(client,id);const row=await loadVersion(client,id);const state=await client.query('SELECT lifecycle_status FROM game_blueprints WHERE blueprint_id=$1 FOR SHARE',[row.blueprint_id]);if(state.rows[0]?.lifecycle_status!=='published')throw Error('Only published revisions may enter exam');}
       // 1. Insert Exam
       await client.query(
         `INSERT INTO game_exams (
@@ -130,17 +136,7 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      // 4. Audit Log
-      await recordAdminAudit(
-        session.userId,
-        'CREATE_EXAM',
-        'game_exam',
-        examId,
-        {
-          title: titleVi,
-          itemCount: blueprintVersionIds.length
-        }
-      );
+      await client.query(`INSERT INTO admin_audit_logs(log_id,user_id,action,target_type,target_id,details) VALUES($1,$2,'CREATE_EXAM','game_exam',$3,$4)`,[crypto.randomUUID(),session.userId,examId,{itemCount:blueprintVersionIds.length}]);
 
       await client.query('COMMIT');
 
@@ -158,6 +154,6 @@ export async function POST(request: NextRequest) {
     }
   } catch (error) {
     console.error('Error creating exam:', error);
-    return NextResponse.json({ error: 'Failed to create exam' }, { status: 500 });
+    return NextResponse.json({ error: error instanceof Error ? error.message : 'Failed to create exam' }, { status: 409 });
   }
 }

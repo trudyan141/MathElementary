@@ -19,14 +19,17 @@
     "check:exam-security": "node scripts/check-exam-security.cjs",
     "generate:voice": "node scripts/generate-voice.mjs",
     "check:voice": "node scripts/check-voice.cjs",
-    "prepare:map-assets": "node apps/game/prepare-map-derivatives.mjs"
+    "prepare:map-assets": "node apps/game/prepare-map-derivatives.mjs",
+    "check:phase2": "node scripts/check-phase2-integration.cjs",
+    "worker:documents": "pnpm --filter @math-for-kids/web worker:documents",
+    "check:admin-style": "node scripts/check-admin-style.cjs"
   },
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   },
   "license": "MIT"
 }

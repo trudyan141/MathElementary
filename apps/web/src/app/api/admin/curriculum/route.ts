@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminSession } from '@/src/lib/admin-auth';
+import { getAdminSession, adminDenied } from '@/src/lib/admin-auth';
 import { pool } from '@/src/lib/pool';
 import { validOrigin } from '@/src/lib/access';
 
@@ -68,14 +68,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized admin access' }, { status: 401 });
   }
 
+  const denied=await adminDenied(admin,'author');
+  if(denied)return denied;
   if (!pool) {
     return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
   }
 
   try {
     const body = await request.json();
-    const { nodeId, regionId, gradeLevel = 1, topicNumber, topicNameVi, targetSkillId, skillNameVi, isVerified = true } = body;
+    const { nodeId, regionId, gradeLevel = 1, topicNumber, topicNameVi, targetSkillId, skillNameVi, isVerified = false } = body;
 
+    if(isVerified){const denial=await adminDenied(admin,'publish');if(denial)return denial;}
     if (!nodeId || !regionId || !topicNumber || !topicNameVi || !targetSkillId || !skillNameVi) {
       return NextResponse.json({ error: 'Missing required curriculum fields' }, { status: 400 });
     }

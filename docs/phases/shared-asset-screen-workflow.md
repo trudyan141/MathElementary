@@ -52,3 +52,16 @@ Mỗi screen row cần: screen/view, reused/new asset IDs, art review, code stat
 - Khi profile và đúng avatar asset đã sẵn sàng, actor bé dùng `chosenAvatarId`; trước đó chỉ Nene hoặc để trống slot bé, không hardcode bé mẫu trong ảnh loading. Không tải cả 12 animation pack chỉ để vẽ loader.
 - Required asset lỗi: hiển thị trạng thái dịu và retry theo `20C`, không ready giả hoặc vào scene thiếu texture. Audio lỗi dùng visual hint; offline chỉ tiếp tục với required assets/data đã cache theo `20B`. Giữ tiến độ/attempts; không để loader kẹt vô hạn hoặc xóa dữ liệu.
 - Nghiệm thu cold/cached start, progress→ready, asset lỗi/retry, offline cache, chưa/có profile, portrait/landscape, reduced-motion; ghi evidence Founder. Phase 3 reuse `00C` và family đã có, chỉ bổ sung pack vùng theo nhu cầu.
+
+## 6. Quy chuẩn Background Bản Đồ Đảo Vô Tận (Seamless Horizontal Loop & Virtual Culling)
+
+1. **Chuẩn Background Panoramic cho mọi Island (`02/region-level-path`):**
+   - TẤT CẢ các Island (Rừng Số Học, Làng Phép Cộng, Sông Phép Trừ, Núi Đo Lường, Thành Phố Hình Học, Lâu Đài Thời Gian) khi tạo background đường mòn BẮT BUỘC phải là **Seamless Horizontal Loopable (Panoramic 360° Horizontal Tiling)**.
+   - Mép trái ($x=0$) và mép phải ($x=W$) phải khớp nhau 100% về đường chân trời, thảm cỏ, địa hình và màu sắc bầu trời.
+   - **Template Prompt AI:**
+     `"seamless horizontal loop, panoramic 2D side-scrolling chibi storybook background, left edge perfectly matches right edge, 2880x1080, no text, chocolate brown outlines #5C3D2E, pastel palette, clean layered composition"`
+2. **Kỹ thuật Render Client Không Co Dãn (Anti-Stretch & 60 FPS Performance):**
+   - **TUYỆT ĐỐI CẤM** dùng `setDisplaySize(this.pathWidth, height)` ép dãn một bức ảnh đơn lẻ làm méo hình.
+   - **Virtual Panel Recycling:** Client chỉ khởi tạo 2-3 panels (bộ nhớ $O(1)$ $< 25\text{MB}$ VRAM), tự động teleport tuần hoàn khi cuộn ngang.
+   - **Viewport Frustum Culling:** Chỉ hiển thị và kích hoạt tương tác cho các Level Nodes nằm trong tầm nhìn màn hình, tắt hiển thị (`setVisible(false)`) cho các trạm khuất để đạt 0 Draw Call overhead và duy trì 60 FPS mượt mà.
+

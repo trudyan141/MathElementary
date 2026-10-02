@@ -1,3 +1,4 @@
+import { pinned, finishPinned, leavePinned } from '../services/pinnedRuntime';
 import {FeedbackSequence} from '../ui/feedbackSequence';
 import {levelRequirements} from '../ui/levelRequirements';
 import {savePractice} from '../services/practiceSession';
@@ -8,9 +9,9 @@ import { pauseButton,openPause,PAUSE_ASSETS } from '../ui/pauseControls';
 import { journalSnapshot } from '../models/journal';
 import { prefersReducedMotion } from '../services/preferences';
 import Phaser from 'phaser';
-import type { PrebuiltLevelBlueprint } from '@math-for-kids/shared-types';
+import { PrebuiltLevelBlueprint, safeUUID } from '@math-for-kids/shared-types';
 import { LessonSession, type LessonAnswer } from '../models/lessonSession';
-import { blueprintForLevel, FOREST_CATALOG, layoutPath, levelAccess } from '../models/regionPath';
+import { blueprintForLevel, isLevelUnlocked } from '../models/regionPath';
 import type { LevelResult } from '../models/tapCount';
 import { HERO_IDS, art, gameButton, loadShared, numberDisplay, mathSign } from '../ui/gameplayArt';
 import { gameApi } from '../services/api';
@@ -37,15 +38,15 @@ export class LessonScene extends Phaser.Scene {
   protected retryQuestionIds?:string[];
   constructor(readonly screenId:string,readonly defaultLevel:string,readonly requiredArt:string[]){super('Gameplay'+screenId+'Scene');}
   init(data:{practice?:PracticeDescriptor;levelId?:string;retryQuestionIds?:string[];remediationQuestId?:string}={}){
-    this.remediationQuestId=undefined;this.error='';this.elapsed=0;this.lastTime=0;this.hints=0;this.settled=false;this.busy=false;this.runId=crypto.randomUUID();this.options=[];
+    this.remediationQuestId=undefined;this.error='';this.elapsed=0;this.lastTime=0;this.hints=0;this.settled=false;this.busy=false;this.runId=safeUUID();this.options=[];
     this.heroId=gameApi.getChosenAvatarId();this.reduced=prefersReducedMotion();
     this.practice=data.practice;
     this.retryQuestionIds=data.retryQuestionIds;
     if(this.practice)try{savePractice(this.practice,data.retryQuestionIds);}catch{this.error='Chưa lưu được bài luyện.';return;}
     if(data.practice&&!isPractice(data.practice,data.levelId||this.defaultLevel)){this.error='Bài luyện chưa đọc được.';return;}
-    const mapped=blueprintForLevel(data.levelId||this.defaultLevel,this.practice),profile=gameApi.getProfile();
+    const mapped=blueprintForLevel(data.levelId||this.defaultLevel,this.practice);
     if(!mapped||mapped.screenId!==this.screenId||!HERO_IDS.includes(this.heroId as typeof HERO_IDS[number])){this.error='Con quay lại chọn hành trình nhé.';return;}
-    if(levelAccess(layoutPath(FOREST_CATALOG,1080),mapped.blueprint.levelId,profile.completedLevels,profile.isFastTrackEnabled)==='locked'){this.error='Con hoàn thành trạm trước nhé.';return;}
+    if(!isLevelUnlocked(mapped.blueprint.levelId,1080)){this.error='Con hoàn thành trạm trước nhé.';return;}
     if(data.remediationQuestId&&this.practice){this.error='Bài luyện không dùng thư nhiệm vụ.';return;}
     if(data.remediationQuestId){const quest=journalSnapshot(gameApi.getHistory()).retry.find(q=>q.questId===data.remediationQuestId&&q.levelId===mapped.blueprint.levelId);if(!quest||!data.retryQuestionIds||quest.questionIds.length!==data.retryQuestionIds.length||quest.questionIds.some(id=>!data.retryQuestionIds!.includes(id))){this.error='Thư này đã được luyện rồi.';return;}this.remediationQuestId=quest.questId;}
     this.level=mapped.blueprint as PrebuiltLevelBlueprint;try{this.session=new LessonSession(this.level.levelId,data.retryQuestionIds,this.practice);}catch{this.error='Hành trình chưa sẵn sàng.';}
@@ -92,6 +93,7 @@ export class LessonScene extends Phaser.Scene {
   protected afterAnswer(_correct:boolean){}
   private finish(){
     if(this.settled)return;this.settled=true;
+    if(finishPinned(this))return;
     const profile=gameApi.getProfile(),wrong=[...this.session.outcomes].filter(([,correct])=>!correct).map(([id])=>id);
     const first=!this.practice&&!profile.completedLevels.includes(this.level.levelId);
     const isRetry=!this.remediationQuestId&&Boolean(this.retryQuestionIds?.length||this.session.active.length<this.session.questions.length);
@@ -122,5 +124,5 @@ export class LessonScene extends Phaser.Scene {
   protected resize(){if(this.busy||this.session.finished)return;this.tweens.killAll();this.children.removeAll(true);this.options=[];this.draw();this.resetHint();}
   protected interactionKey(_e:KeyboardEvent){return false;}
   private keyboard(e:KeyboardEvent){if(e.key==='Escape'){this.back();return;}if(this.interactionKey(e))return;const index=Number(e.key)-1;if(index>=0&&index<this.session.current?.options.length)this.answer(this.session.current.options[index]);}
-  protected back(){soundService.stopVoice();soundService.playPop();this.scene.start('WorldMapScene',{view:'region-level-path'});}
+  protected back(){if(leavePinned(this))return;soundService.stopVoice();soundService.playPop();this.scene.start('WorldMapScene',{view:'region-level-path'});}
 }

@@ -5,6 +5,8 @@
 
 ---
 
+> Cập nhật Admin 02/10/2026: Founder yêu cầu thay theme và cho phép dùng thư viện/skill GitHub: skill chính thức [shadcn/ui](../.agents/skills/shadcn/SKILL.md) là nguồn component/theme; giữ Next14/React18/Tailwind3, dùng Radix + React Hook Form/Zod. Local admin-cms-ui-ux được viết lại thành project adapter; màu warm đã bị Founder thay, không coi skill local là upstream.
+
 ## 1. Bảng Khóa Phiên Bản Kỹ Năng (Skills Lockfile Matrix)
 
 | Skill Name | Nguồn Gốc / Kho GitHub | Đường Dẫn Workspace | Phiên Bản / Commit | Giấy Phép | Phân Kỳ Áp Dụng | Phạm Vi & Mục Đích Sử Dụng | Quy Tắc Quyết Quyền (Precedence) |
@@ -15,7 +17,8 @@
 | **`game-ui-ux`** | Adapted từ [`gamedev-skills/awesome-gamedev-agent-skills`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | `.agents/skills/game-ui-ux` | Commit SHA `3727d02` *(Đã xác minh 29/09/2026)* | MIT | **Phase 1 (MVP) & Xuyên suốt** | Thiết kế UI/UX dạng thế giới sống động (Diegetic UI): nút biển gỗ, phiến đá, chiếc lá; giao diện Zero-Text UI không áp lực chữ cho trẻ 5–7 tuổi. | **Thứ cấp sau `phaser-game-juice`** (Đảm bảo quy chuẩn Touch Hitbox & Game Juice). |
 | **Phaser runtime skill set** (`animations`, `sprites-and-images`, `loading-assets`, `input-keyboard-mouse-touch`, `tweens`, `particles`, `scenes`, `scale-and-responsive`) | [`phaserjs/phaser/skills`](https://github.com/phaserjs/phaser/tree/02d8931b626d9764c133cbb3fbf99966c03c757c/skills) | `.agents/skills/<skill-name>` (các thư mục đã cài) | Revision `02d8931b626d9764c133cbb3fbf99966c03c757c` | Theo license/attribution upstream | **Phase 1 & Phase 3**, nạp đúng skill theo task | Tài liệu tham khảo Phaser cho sprite/atlas, animation, pointer/touch, tween, particle, scene lifecycle, asset loading và responsive scale. | **Thứ cấp cho kỹ thuật/API**; tuân theo Phaser 4.2.1 và các quy tắc sản phẩm `phaser-game-juice`, `game-ui-ux` cùng animation contract của phase. |
 | **`phase-workflow-navigator`** | Nội bộ dự án *(Internal)* | `.agents/skills/phase-workflow-navigator` | v1.1.0 *(workflow cập nhật 30/09/2026)* | Project MIT | **Mọi phase có work package nhiều bước** | Điều hướng phase/design gate và vòng asset/review/code/Founder QA từng màn; canonical asset reuse và loading 00C; progressive disclosure để tránh bỏ sót nguồn chuẩn nhưng không nạp toàn bộ Markdown và skills vào mọi task. | **Thứ cấp cho workflow**; không thay Master Plan, Full Screen Flow hoặc skill chuyên môn của deliverable. |
-| **`ui-ux-pro-max-skill`** | [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Cài đặt cho `apps/web` khi triển khai Phase 2 | Release `v2.1.0` (Commit SHA `9b2a1f4`) *(Đã xác minh)* | MIT | **CHỈ DÙNG TRONG PHASE 2** | Bộ design intelligence UI/UX web Next.js + Tailwind CSS dành riêng cho **Admin CMS** (Bảng điều khiển, nạp tài liệu, rà soát OCR, quản lý kho game). | **NGHIÊM CẤM 100% trong Canvas Game Client** (`apps/game` dành cho bé và cha mẹ). |
+| **`shadcn`** | Chính thức [shadcn-ui/ui](https://github.com/shadcn-ui/ui/tree/d75a96ab781f3d659be1ad287347d5887ce9f2fc/skills/shadcn) | `.agents/skills/shadcn` | Snapshot 02/10/2026, entrypoint matches `d75a96ab`; [file hashes](phases/phase-02-admin-platform/shadcn-skill-provenance.json) | MIT | **Phase 2 Admin only** | Official CLI/components/composition/theming/forms; Radix + semantic light/dark tokens | Nguồn chính cho components; project adapter `admin-cms-ui-ux` giữ contracts sản phẩm. |
+| **`ui-ux-pro-max-skill`** | [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Tùy chọn; chưa cài local, không phải gate Phase 2 | Release `v2.1.0` (Commit SHA `9b2a1f4`) *(Đã xác minh)* | MIT | **CHỈ DÙNG TRONG PHASE 2** | Bộ design intelligence UI/UX web Next.js + Tailwind CSS dành riêng cho **Admin CMS** (Bảng điều khiển, nạp tài liệu, rà soát OCR, quản lý kho game). | **NGHIÊM CẤM 100% trong Canvas Game Client** (`apps/game` dành cho bé và cha mẹ). |
 
 ---
 
@@ -30,7 +33,7 @@ flowchart TD
   CHECK -- "Tạo Art / Sprites / Asset 2D" --> ART["Kích hoạt: chibi-art-director (Chính)<br/>+ create-game-assets (Quy trình đóng gói)"]
   CHECK -- "Dựng Cảnh Gameplay / Phaser Canvas" --> GAME["Kích hoạt: phaser-game-juice (Chính)<br/>+ game-ui-ux (Diegetic UI Props)"]
   CHECK -- "Animation / Input / Tween / Asset / Responsive Phaser" --> PHASER["Nạp đúng skill kỹ thuật Phaser<br/>animations · input · tweens · particles · scenes · sprites · loading · scale"]
-  CHECK -- "Xây dựng Admin CMS Web [Phase 2]" --> WEB["Kích hoạt: ui-ux-pro-max-skill (Chỉ trong apps/web)"]
+  CHECK -- "Xây dựng Admin CMS Web [Phase 2]" --> WEB["Kích hoạt: shadcn upstream + project adapter (Chỉ apps/web)"]
   CHECK -- "Phase/gate nhiều tài liệu" --> ROUTE["Kích hoạt: phase-workflow-navigator<br/>phase README + package hiện tại + relevant anchors"]
   
   ART --> OUT1["Asset PNG trong suốt, viền sô-cô-la #5C3D2E, đúng tỷ lệ Chibi 1:2"]
@@ -51,7 +54,7 @@ flowchart TD
    - **Bắt buộc:** Áp dụng `game-ui-ux` cho toàn bộ HUD: nút bấm là Game Sprites (biển gỗ, cành cây, phiến đá, quả sồi), Zero-Text UI, font chữ display bo tròn nét mập có stroke viền sô-cô-la.
 
 3. **Khi Xây Dựng Phân Hệ Quản Trị Admin CMS (`apps/web` — [Phase 2]):**
-   - **Bắt buộc:** Chỉ kích hoạt `ui-ux-pro-max-skill` khi làm việc trong thư mục `apps/web`.
+   - **Bắt buộc:** Dùng `shadcn` upstream đã cài trong `.agents/skills/shadcn` cho components/theme `apps/web`, kết hợp navigator và TanStack Query. `admin-cms-ui-ux` local là project adapter; theme slate/indigo và nguồn upstream thay bảng màu warm cũ. `ui-ux-pro-max-skill` là tham khảo tùy chọn, chưa cài local, không chặn triển khai. Không dùng các skill web trong Canvas game.
    - **Ngoại lệ:** Riêng khu vực màn hình Review chơi thử trong CMS (Màn 16B) nhúng khung Canvas Phaser 4.2.1 thì vẫn phải tuân thủ `phaser-game-juice`.
 
 ---

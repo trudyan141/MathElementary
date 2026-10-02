@@ -1,4 +1,6 @@
+import { isPreviewWindow } from './pinnedRuntime';
 import { normalizeVoiceText } from '../../../../packages/shared-types/src/voice';
+import { isMobileDevice } from './mobileFullscreen';
 
 /**
  * Browser Text-to-Speech (Web Speech API) tối ưu cho tiếng Việt trên trình duyệt & thiết bị.
@@ -33,7 +35,7 @@ export function pickBestVoice(voices?: SpeechSynthesisVoice[], preferLocal = fal
   if (!vi.length) return cachedVoice;
 
   let saved: string | null = null;
-  try { saved = localStorage.getItem(STORAGE_KEY); } catch {}
+  try { saved = isPreviewWindow()?null:localStorage.getItem(STORAGE_KEY); } catch {}
   const savedVoice = saved ? vi.find(v => v.voiceURI === saved) : undefined;
   cachedVoice = savedVoice || [...vi].sort((a, b) => scoreVoice(b, preferLocal) - scoreVoice(a, preferLocal))[0] || null;
   return cachedVoice;
@@ -94,7 +96,7 @@ export async function initVoice({ preferLocal = false } = {}): Promise<SpeechSyn
   }
 
   let saved: string | null = null;
-  try { saved = localStorage.getItem(STORAGE_KEY); } catch {}
+  try { saved = isPreviewWindow()?null:localStorage.getItem(STORAGE_KEY); } catch {}
   const savedVoice = saved ? vi.find(v => v.voiceURI === saved) : undefined;
   cachedVoice = savedVoice || [...vi].sort((a, b) => scoreVoice(b, preferLocal) - scoreVoice(a, preferLocal))[0] || null;
   return cachedVoice;
@@ -106,7 +108,7 @@ export function setVoiceByURI(uri: string): void {
   const found = voices.find(v => v.voiceURI === uri);
   if (found) cachedVoice = found;
   try {
-    localStorage.setItem(STORAGE_KEY, uri);
+    !isPreviewWindow() && localStorage.setItem(STORAGE_KEY, uri);
   } catch {}
 }
 
@@ -114,11 +116,18 @@ export function getCurrentVoice(): SpeechSynthesisVoice | null {
   return cachedVoice || pickBestVoice();
 }
 
+export function hasViVoice(): boolean {
+  if (cachedVoice) return true;
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
+  const list = window.speechSynthesis.getVoices() || [];
+  return list.some(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith('vi') || /vietnamese|tiếng việt|linh/i.test(v.name));
+}
+
 let ttsUnlocked = false;
 
 /**
  * Mở khóa TTS trong user gesture đầu tiên trên Mobile (iOS Safari / Android Chrome).
- * Phát một âm thanh siêu ngắn hợp lệ để trình duyệt di động cấp quyền Autoplay TTS vĩnh viễn.
+ * Kích hoạt speech engine một cách an toàn mà không làm kẹt hàng đợi của WebKit.
  */
 export function unlockTTS(): void {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -130,9 +139,8 @@ export function unlockTTS(): void {
 
     if (!ttsUnlocked) {
       ttsUnlocked = true;
-      const u = new SpeechSynthesisUtterance('.');
+      const u = new SpeechSynthesisUtterance(' ');
       u.volume = 0.01;
-      u.rate = 10;
       u.onend = () => {
         if (synth.paused) synth.resume();
       };
@@ -146,7 +154,9 @@ export function stopTTS(): void {
   activeUtterance = null;
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
-    window.speechSynthesis.cancel();
+    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+      window.speechSynthesis.cancel();
+    }
   } catch {}
 }
 
@@ -169,8 +179,13 @@ export function speak(text: string, { rate = 0.95, pitch = 1, volume = 1, onEnd,
       pickBestVoice();
     }
 
-    // Ngắt câu cũ và đánh thức speech engine của Chrome
-    synth.cancel();
+    // Desktop Chrome: cần cancel() để đánh thức speech engine nếu đang kẹt
+    // Mobile WebKit (iOS): chỉ cancel khi đang nói dở để tránh hủy nhầm câu mới trong cùng tick
+    if (!isMobileDevice()) {
+      synth.cancel();
+    } else if (synth.speaking || synth.pending) {
+      synth.cancel();
+    }
     if (synth.paused) synth.resume();
 
     const normalized = normalizeVoiceText(text);

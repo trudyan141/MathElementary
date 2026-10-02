@@ -1,3 +1,4 @@
+import { pinned, finishPinned, leavePinned } from '../services/pinnedRuntime';
 import {FeedbackSequence} from '../ui/feedbackSequence';
 import {levelRequirements} from '../ui/levelRequirements';
 import {savePractice} from '../services/practiceSession';
@@ -7,12 +8,12 @@ import { VISUAL_HELP_ASSETS,visualHint,needsVisualVoice } from '../ui/visualHelp
 import { pauseButton,openPause,PAUSE_ASSETS } from '../ui/pauseControls';
 import { prefersReducedMotion } from '../services/preferences';
 import Phaser from 'phaser';
-import type { PrebuiltLevelBlueprint } from '@math-for-kids/shared-types';
-import { blueprintForLevel, FOREST_CATALOG, levelAccess, layoutPath } from '../models/regionPath';
+import { PrebuiltLevelBlueprint, safeUUID } from '@math-for-kids/shared-types';
+import { blueprintForLevel, isLevelUnlocked } from '../models/regionPath';
 import { TapCountRound, PERFECT_CLEAR_REWARD, type LevelResult } from '../models/tapCount';
 import { gameApi } from '../services/api';
 import { soundService } from '../services/audio';
-import { HERO_IDS, loadShared, art, digit, gameButton } from '../ui/gameplayArt';
+import { HERO_IDS, loadShared, art, digit, gameButton, numberDisplay } from '../ui/gameplayArt';
 
 const COMMON = [...PAUSE_ASSETS,...VISUAL_HELP_ASSETS,'level_requirements_frame','loading_forest_clearing', 'tree_apple', 'apple_counted', 'icon_acorn', 'wooden_sign',
   'close_button', 'cta_play_plate', 'number_glyphs', 'chibi_star_sparkle', 'icon_star', 'nene_idle', 'nene_wave'];
@@ -29,7 +30,7 @@ export class TapCountScene extends Phaser.Scene {
   private reduced = false;
   private hintsUsed = 0;
   private hint?: Phaser.Time.TimerEvent;
-  private glyph?: Phaser.GameObjects.Image;
+  private glyph?: Phaser.GameObjects.Image | Phaser.GameObjects.Container;
   private hero!: Phaser.GameObjects.Image;
   private nene!: Phaser.GameObjects.Image;
   private tokenViews = new Map<number, Phaser.GameObjects.Container>();
@@ -45,13 +46,12 @@ export class TapCountScene extends Phaser.Scene {
     if(data.practice&&!isPractice(data.practice,data.levelId||previewLevel||'nf_001')){this.error='Bài luyện chưa đọc được.';return;}
     const mapped = blueprintForLevel(data.levelId || previewLevel || 'nf_001',this.practice);
     this.error = ''; this.elapsedMs = 0; this.settled = false; this.hintsUsed = 0; this.tokenViews.clear();
-    this.heroId = gameApi.getChosenAvatarId(); this.runId = crypto.randomUUID();
+    this.heroId = gameApi.getChosenAvatarId(); this.runId = safeUUID();
     this.reduced = prefersReducedMotion();
     if (!mapped || mapped.screenId !== '03' || !HERO_IDS.includes(this.heroId as typeof HERO_IDS[number])) {
       this.error = 'Hành trình này chưa sẵn sàng. Con quay lại chọn nhé.'; return;
     }
-    const profile = gameApi.getProfile();
-    if (levelAccess(layoutPath(FOREST_CATALOG, 1080), mapped.blueprint.levelId, profile.completedLevels, profile.isFastTrackEnabled) === 'locked') {
+    if (!isLevelUnlocked(mapped.blueprint.levelId, this.scale.height || 1080)) {
       this.error = 'Con hoàn thành trạm trước rồi quay lại nhé.'; return;
     }
     this.level = mapped.blueprint as PrebuiltLevelBlueprint; this.round = new TapCountRound(this.level);
@@ -89,7 +89,7 @@ export class TapCountScene extends Phaser.Scene {
     close.setSize(100, 100).setInteractive({ useHandCursor: true }).on('pointerup', () => this.backToMap());
     this.requirements=levelRequirements(this,this.level.nameVi,this.level.questionPromptVi);
     art(this, width / 2, 270, 'wooden_sign', 150).setDisplaySize(300, 150);
-    this.glyph = digit(this, width / 2, 282, this.round.counted.size, 90);
+    this.glyph = numberDisplay(this, width / 2, 282, this.round.counted.size, 90);
     this.hero = art(this, width * .15, height - 95, this.settled ? this.heroId + '_celebrate' : this.heroId, 310).setOrigin(.5, 1);
     this.nene = art(this, width * .84, height - 95, this.settled ? 'nene_wave' : 'nene_idle', 205).setOrigin(.5, 1);
     this.tokenViews.clear();
@@ -132,7 +132,7 @@ export class TapCountScene extends Phaser.Scene {
       const replacement = art(this, 0, 0, 'apple_counted', 145);
       image.destroy(); container.addAt(replacement, 0);
     } else container.add(art(this, 39, 43, 'icon_star', 30));
-    this.glyph?.destroy(); this.glyph = digit(this, this.scale.width / 2, 282, result.count, 90);
+    this.glyph?.destroy(); this.glyph = numberDisplay(this, this.scale.width / 2, 282, result.count, 90);
     soundService.playPop(); soundService.speakPrompt(NUMBER_WORDS[result.count]);
     if (NUMBER_WORDS[result.count + 1]) soundService.prepareVoice(NUMBER_WORDS[result.count + 1]);
     if (!this.reduced) {
@@ -159,6 +159,8 @@ export class TapCountScene extends Phaser.Scene {
   }
   private completeRound() {
     this.settled = true; this.visualCue?.destroy();this.hintFlash?.stop();this.hintFlash=undefined;this.hint?.remove();
+    const context=pinned();if(context)context.answers[this.level.levelId+':count']=this.round.target;
+    if(finishPinned(this))return;
     const profile = gameApi.getProfile();
     const first = !this.practice && !profile.completedLevels.includes(this.level.levelId);
     let stars = 0, acorns = 0;
@@ -194,7 +196,7 @@ export class TapCountScene extends Phaser.Scene {
     this.tweens.killAll(); this.children.removeAll(true); this.renderRound();
     if (!this.settled) this.resetHint();
   }
-  private backToMap() { soundService.stopVoice(); soundService.playPop(); this.scene.start('WorldMapScene', { view: 'region-level-path' }); }
+  private backToMap() { if(leavePinned(this))return; soundService.stopVoice(); soundService.playPop(); this.scene.start('WorldMapScene', { view: 'region-level-path' }); }
   private showLoadError() {
     this.add.text(this.scale.width / 2, this.scale.height / 2 - 90, 'Chưa tải đủ hình. Con thử lại nhé.', { fontFamily: 'Nunito', fontSize: '36px', color: '#5C3D2E' }).setOrigin(.5);
     this.add.zone(this.scale.width / 2, this.scale.height / 2 + 80, 400, 150).setInteractive().on('pointerup', () => this.scene.restart({ levelId: this.level?.levelId }));

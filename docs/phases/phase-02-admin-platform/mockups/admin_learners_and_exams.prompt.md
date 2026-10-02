@@ -5,7 +5,7 @@
 
 ---
 
-## 1. Màn Hình ADM-18: Quản Lý Người Học & Hồ Sơ Gia Đình (`/admin/users`)
+## 1. Màn Hình ADM-18: Quản Lý Người Học & Hồ Sơ Gia Đình (`/users`)
 
 ### 1.1. Bố Cục Danh Sách Gia Đình & Người Học
 - **Thanh tìm kiếm & lọc:**
@@ -30,10 +30,10 @@
 
 ---
 
-## 2. Màn Hình ADM-19: Quản Lý & Phát Đề Thi — Exam Quests (`/admin/exams`)
+## 2. Màn Hình ADM-19: Quản Lý & Phát Đề Thi — Exam Quests (`/exams`)
 
 ### 2.1. Bố Cục Soạn & Quản Trị Bộ Đề Thi (Exam Builder)
-- **Tạo bộ đề thi mới (`/admin/exams/new`):**
+- **Tạo bộ đề thi mới (`/exams/new`):**
   - **Thông tin chung:**
     + Tên đề thi (tiếng Việt): Ví dụ *"Đề Khảo Sát Năng Lực Giữa Kỳ 1 — Toán Lớp 1"*.
     + Lời nhắn gửi từ thầy cô/bạn Nene: Ví dụ *"Chúc các bạn nhỏ làm bài thật vui và tự tin nhé!"*.

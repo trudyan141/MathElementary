@@ -1,3 +1,4 @@
+import { isPreviewWindow } from './pinnedRuntime';
 import { readVoiceAudio, writeVoiceAudio } from './voiceStorage';
 import { apiUrl } from './apiUrl';
 import { DEFAULT_VOICE_CONFIG, normalizeVoiceText, validateVoicePolicy, type VoiceConfig } from '../../../../packages/shared-types/src/voice';
@@ -13,11 +14,13 @@ export class VoiceClient {
   private failed = new Map<string, number>();
   private bytes = 0;
   constructor() {
+    if(isPreviewWindow())return;
     try { const c = JSON.parse(localStorage.getItem('math_kids_voice_config') || 'null');
       if (typeof c?.revision === 'string') this.config = { revision: c.revision, policy: validateVoicePolicy(c.policy) };
     } catch { /* Offline first launch uses the safe default. */ }
   }
   async refresh(force = false): Promise<void> {
+    if(isPreviewWindow())return;
     if (typeof navigator !== 'undefined' && !navigator.onLine) return;
     if (this.refreshPending) return this.refreshPending;
     if (!force && this.checkedAt && Date.now() - this.checkedAt < 60_000) return;
@@ -31,13 +34,14 @@ export class VoiceClient {
         const data = await response.json();
         if (typeof data.revision !== 'string' || data.revision.length > 100) return;
         this.config = { revision: data.revision, policy: validateVoicePolicy(data.policy) };
-        try { localStorage.setItem('math_kids_voice_config', JSON.stringify(this.config)); } catch {}
+        try { !isPreviewWindow() && localStorage.setItem('math_kids_voice_config', JSON.stringify(this.config)); } catch {}
       } catch { /* Keep last-known-good config; launch/gameplay never waits for this. */ }
       finally { clearTimeout(timer); this.refreshPending = undefined; }
     })();
     return this.refreshPending;
   }
   prepare(text: string, config = this.config): Promise<PreparedVoice | null> {
+    if(isPreviewWindow())return Promise.resolve(null);
     if (config?.policy?.secondary?.enabled === false) return Promise.resolve(null);
     const normalized = normalizeVoiceText(text);
     if (!normalized || normalized.length > 600) return Promise.resolve(null);

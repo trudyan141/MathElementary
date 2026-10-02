@@ -1,0 +1,63 @@
+import type { PrebuiltLevelBlueprint } from './index';
+import seed from '../../../docs/seed-levels-phase1.json';
+export const CONTENT_RUNTIME_REVISION='phase2-pinned-v1';
+export type RuntimeQuestion={id:string; expected:string|number; options:(string|number)[]};
+export type CompiledContent={blueprint:PrebuiltLevelBlueprint;screenId:string;questions:RuntimeQuestion[]};
+const integer=(v:unknown,max=10)=>typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<=max;
+const signs=['>','<','='];
+function fail(message:string):never{throw new Error(message);}
+function object(v:unknown):Record<string,any>{if(!v||typeof v!=='object'||Array.isArray(v))fail('Gameplay payload must be an object');return v as Record<string,any>;}
+function canonical(v:any):string{return Array.isArray(v)?'['+v.map(canonical).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);}
+function choices(n:number){return [n-1,n,n+1].filter(v=>integer(v));}
+/** Authoritative semantics used by validation, sandbox and exam scoring; never trust isValid. */
+export function compileContent(id:string,mechanic:string,payload:unknown,prompt='',name=''):CompiledContent{
+ const d={...object(payload)};let screenId='',validation:Record<string,any>={},questions:RuntimeQuestion[]=[];
+ const q=(expected:string|number,options:(string|number)[],suffix='answer')=>{if(!options.includes(expected))fail('Answer missing from options');questions.push({id:id+':'+suffix,expected,options});};
+ switch(mechanic){
+ case 'tap_count':
+  if(!integer(d.targetCount)||d.targetCount<1||!['apple_red','acorn_gold'].includes(d.objectType))fail('Count/object unsupported');
+  if(d.spawnPositions!==undefined&&(!Array.isArray(d.spawnPositions)||d.spawnPositions.length!==d.targetCount||d.spawnPositions.some((p:any)=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<300||p.x>1150||p.y<300||p.y>750)))fail('Invalid spawn positions');
+  validation={expectedAnswer:d.targetCount,isValid:true};screenId='03';q(d.targetCount,[d.targetCount],'count');break;
+ case 'compare_balance':{
+  if(integer(d.bearPears)&&integer(d.hedgehogPears)&&typeof d.narrative==='string'){
+   const n=d.bearPears+d.hedgehogPears;if(!integer(n))fail('Story sum exceeds 10');validation={expectedAnswer:n,isValid:true};screenId='03E';q(n,choices(n));break;
+  }
+  const left=d.leftValue??d.leftItemsCount,right=d.rightValue??d.rightItemsCount;
+  if(!integer(left)||!integer(right))fail('Comparison values must be integers 0–10');
+  const sign=left>right?'>':left<right?'<':'=';
+  if(d.expectedAnswer!==undefined&&d.expectedAnswer!==sign)fail('Comparison answer mismatch');
+  if(d.leftItemsCount!==undefined){if(left===right)fail('Visual side comparison cannot have equal counts');validation={correctSide:left>right?'left':'right',leftValue:left,rightValue:right,isValid:true};q(validation.correctSide,['left','right']);}
+  else{d.availableSigns=signs;validation={expectedSign:sign,leftValue:left,rightValue:right,isValid:true};q(sign,signs);}
+  screenId='03C';break;
+ }
+ case 'drag_drop':{
+  if(d.formula!==undefined){const match=/^\s*(\d+)\s*([+-])\s*(\d+)\s*$/.exec(d.formula);if(!match)fail('Formula must be a + b or a - b');d.initialCount=Number(match[1]);d[match[2]==='+'?'addCount':'removeCount']=Number(match[3]);}
+  const initial=d.initialCount,add=d.addCount,remove=d.removeCount;
+  if(!integer(initial)||((add!==undefined)===(remove!==undefined))||!integer(add??remove))fail('Invalid arithmetic quantities');
+  const n=add!==undefined?initial+add:initial-remove;if(!integer(n))fail('Result must be 0–10');if(d.correctNumber!==undefined&&d.correctNumber!==n)fail('Arithmetic answer mismatch');
+  validation={expectedAnswer:n,operation:add!==undefined?'addition':'subtraction',isValid:true};screenId='03A';q(n,choices(n));break;
+ }
+ case 'number_line':{
+  if(!Array.isArray(d.sequence)||d.sequence.length<2||d.sequence.length>8||d.sequence.filter((v:any)=>v===null).length!==1||!Array.isArray(d.options)||new Set(d.options).size!==d.options.length||d.options.some((v:any)=>!integer(v)))fail('Invalid number sequence');
+  const anchor=d.sequence.findIndex((v:any)=>v!==null);if(!integer(d.sequence[anchor]))fail('Invalid anchor');const start=d.sequence[anchor]-anchor;const full=d.sequence.map((v:any,i:number)=>{const expected=start+i;if(!integer(expected)||v!==null&&v!==expected)fail('Sequence must advance by one');return expected;});
+  const n=full[d.sequence.indexOf(null)];validation={missingNumber:n,fullSequence:full,isValid:true};screenId='03B';q(n,d.options);break;
+ }
+ case 'puzzle_gate':{
+  const shapes=['circle','square','triangle','rectangle'];if(!Array.isArray(d.availableShapes)||new Set(d.availableShapes).size!==d.availableShapes.length||d.availableShapes.some((v:any)=>!shapes.includes(v))||!Array.isArray(d.targetSlots)||!d.targetSlots.length||d.targetSlots.length>4||new Set(d.targetSlots).size!==d.targetSlots.length)fail('Invalid shape puzzle');
+  const mapping:Record<string,string>={};for(const slot of d.targetSlots){if(typeof slot!=='string'||!slot.startsWith('slot_')||!d.availableShapes.includes(slot.slice(5)))fail('Unsupported shape slot');mapping[slot]='shape_'+slot.slice(5);q(slot.slice(5),d.availableShapes,slot);}
+  validation={slotsMapping:mapping,isValid:true};screenId='03F';break;
+ }
+ case 'boss_review':{
+  let steps=d.steps;
+  // Retain the archived Phase 1 boss semantics only for the exact archived payload.
+  if(!steps&&canonical(d)===canonical(seed.levels[9].gameplayData))steps=seed.levels[9].deterministicValidation.steps;
+  if(!Array.isArray(steps)||!steps.length||steps.length>3)fail('Boss requires explicit steps');
+  const compiled=steps.map((s:any,i:number)=>{let answer:string|number;if(s.task==='count_mushrooms'){const count=s.count??s.answer;if(!integer(count)||count<1)fail('Invalid boss count');answer=count;}else{const match=/^\s*(\d+)\s*([+\-<>=])\s*(\d+)(?:\s*=\s*\d+)?\s*$/.exec(s.formula??s.statement??'');if(!match)fail('Invalid boss formula');const a=Number(match[1]),b=Number(match[3]);if(!integer(a)||!integer(b))fail('Invalid boss operands');if(s.task==='addition_puzzle'&&match[2]!=='+'||s.task==='compare_final'&&!['<','>','='].includes(match[2]))fail('Boss task/operator mismatch');answer=['+','-'].includes(match[2])?(match[2]==='+'?a+b:a-b):(a>b?'>':a<b?'<':'=');if(typeof answer==='number'&&!integer(answer))fail('Boss result exceeds range');}
+   const task=s.task;if(!['count_mushrooms','addition_puzzle','compare_final'].includes(task))fail('Unsupported boss task');q(answer,typeof answer==='number'?choices(answer):signs,'step:'+(i+1));return {...s,...(task==='addition_puzzle'?{formula:s.formula??s.statement}:task==='compare_final'?{statement:s.statement??s.formula}:{}),step:i+1,answer};});
+  validation={steps:compiled,allStepsVerified:true,isValid:true};screenId='03G';break;
+ }
+ default:fail('Unsupported mechanic');
+ }
+ return {screenId,questions,blueprint:{levelId:id,worldId:'number_forest',order:1,nameVi:name,cognitiveLevel:1,cognitiveLabelVi:'Chiếc lá',symbol:'leaf',mechanicType:mechanic as PrebuiltLevelBlueprint['mechanicType'],topic:'',topicNumber:1,targetSkillId:'',questionPromptVi:prompt,gameplayData:d,deterministicValidation:validation,starThresholds:{threeStarTimeSec:60,maxMistakesForThreeStars:0}}};
+}
+export function scoreContent(compiled:CompiledContent,answers:unknown){const a=object(answers);if(Object.keys(a).length!==compiled.questions.length||compiled.questions.some(q=>!Object.hasOwn(a,q.id)||!q.options.includes(a[q.id])))fail('Incomplete or invalid response');return compiled.questions.every(q=>a[q.id]===q.expected);}

@@ -34,13 +34,27 @@ export function art(scene: Phaser.Scene, x: number, y: number, key: string, heig
   const sprite = scene.add.image(x, y, key, contentFrame(scene, key));
   return sprite.setScale(height / sprite.height);
 }
-export function digit(scene: Phaser.Scene, x: number, y: number, number: number, height: number) {
+function singleDigit(scene: Phaser.Scene, x: number, y: number, digitChar: string, height: number): Phaser.GameObjects.Image {
   const texture = scene.textures.get('number_glyphs');
-  const frame = assets.number_glyphs.frames![String(number)]!;
-  const name = String(number);
-  if (!texture.has(name)) texture.add(name, 0, frame.x, frame.y, frame.width, frame.height);
+  const frame = assets.number_glyphs.frames?.[digitChar] || assets.number_glyphs.frames?.['0'];
+  const name = frame ? digitChar : '0';
+  if (frame && !texture.has(name)) texture.add(name, 0, frame.x, frame.y, frame.width, frame.height);
   const image = scene.add.image(x, y, 'number_glyphs', name);
   return image.setScale(height / image.height);
+}
+export function numberDisplay(scene: Phaser.Scene, x: number, y: number, value: number, height: number): Phaser.GameObjects.Container {
+  const container = scene.add.container(x, y);
+  const digits = String(Math.max(0, Math.floor(value))).split('');
+  const spacing = height * .7;
+  digits.forEach((val, index) => container.add(singleDigit(scene, (index - (digits.length - 1) / 2) * spacing, 0, val, height)));
+  return container;
+}
+export function digit(scene: Phaser.Scene, x: number, y: number, number: number, height: number): Phaser.GameObjects.Image | Phaser.GameObjects.Container {
+  const numStr = String(Math.max(0, Math.floor(number)));
+  if (numStr.length > 1) {
+    return numberDisplay(scene, x, y, number, height);
+  }
+  return singleDigit(scene, x, y, numStr, height);
 }
 export function framedArt(scene: Phaser.Scene, x: number, y: number, key: string, frameId: string, height: number) {
   const frame=assets[key]?.frames?.[frameId]; if(!frame) throw new Error('Missing frame '+key+':'+frameId);
@@ -61,11 +75,4 @@ export function gameButton(scene: Phaser.Scene, x: number, y: number, label: str
   button.on('pointerout', () => { down = false; button.setScale(1); });
   button.on('pointerup', () => { button.setScale(1); if (down) action(); down = false; });
   return button;
-}
-export function numberDisplay(scene: Phaser.Scene, x: number, y: number, value: number, height: number) {
-  const container = scene.add.container(x, y);
-  const digits = String(Math.max(0, Math.floor(value))).split('');
-  const spacing = height * .7;
-  digits.forEach((value, index) => container.add(digit(scene, (index - (digits.length - 1) / 2) * spacing, 0, Number(value), height)));
-  return container;
 }

@@ -1,5 +1,14 @@
 # Phase 3.6 — Grade 1 Content, Scenes, and Animation
 
+## Cập nhật review 02/10/2026 — áp dụng cho package này
+
+**Chốt mục tiêu theo Founder 02/10/2026:** Trò chơi bổ trợ bé học toán và tạo hứng thú; không bắt buộc phủ toàn bộ kiến thức lớp 1. Giữ sáu vùng/64 màn, ưu tiên bài đúng toán, vừa sức, dễ chơi và vui. Không thêm mechanic chỉ để lấp khoảng trống SGK; chỉ xác minh nội dung được dùng và các dẫn nguồn thực sự được nêu. Việc đối chiếu toàn bộ sách không còn là điều kiện triển khai. Các bước duyệt thiết kế, asset và Founder chơi thử vẫn giữ.
+
+Đọc [implementation-plan.md](implementation-plan.md), [curriculum-level-map.md](curriculum-level-map.md), [screen-inventory.md](screen-inventory.md), [mechanic-contracts.md](mechanic-contracts.md), [content-admin-integration.md](content-admin-integration.md), [asset-reuse-matrix.md](asset-reuse-matrix.md) và [verification-and-release.md](verification-and-release.md) theo deliverable. Đây là draft review, không approval. 64 dòng/54 concept đã có, nhưng nội dung được chọn/thứ tự chơi/candidate mechanics chưa duyệt; 03.1 chưa complete.
+
+Baseline thực tế: 3 avatar MVP selectable, 9 khóa; action coverage cho selectable set, không tự mở 12. Phone game landscape, portrait là rotate hint/continuity; không generate gameplay portrait mới. autoHints OFF, requirements ON độc lập; voice 3s chỉ khi hints ON; audio default browser theo Founder 02/10, AUDIO-001 OPEN. 03D practice-only, nf_009→03E; Admin bank publish không auto core placement. Xe buýt 03M và cinematic unlock 3.5s còn proposal; core reveal theo contract hiện có. Bản in trước 2026 có thể được áp dụng theo thông báo NXB; xác minh đúng source/bài/trang, không fabricate.
+
+
 ## Read first
 
 - Approved Phase 3.1 `curriculum-level-map.md`, `screen-inventory.md`, Phase 3.2 animation contract, Phase 3.3 mockups, and updated `docs/FULL_SCREEN_FLOW.md`.
@@ -21,9 +30,9 @@ Inherit Phase 1 `00C` initial loading, real progress/failure/cache/profile handl
 4. **Reuse and extend mechanics:** first route each level through `03`, `03A–03G`. Treat `03H` place value/number grid, `03I` length measurement, `03J` clock, `03K` calendar, and `03L` solids/spatial relations as candidates only. Add/change/reuse each only after Phase 3.1 maps actual adopted lessons and proves the interaction need. Each approved mechanic accepts data/configuration, validates answers deterministically, exposes correctness/retry events, supports pause/resize/touch, and can be previewed in Admin.
 5. **Implement region bosses:** current curriculum design assigns the boss to the final level in each region's content count; store boss identity explicitly as `isBoss: true`. Configure region-specific boss/obstacle/art/questions/reward while reusing common boss logic where appropriate. The path renderer marks the flagged ordinary node with a small flag and does not infer boss from position. On success, grant the badge/reward once, unlock the next approved progression state, and show the region-completion animation; prevent duplicated rewards on retry/offline sync.
 6. **Update shared results/history:** `04` displays actual level reward and region badge; `04B` summarizes correct/incorrect skills with Mức 1/2/3 and retries only wrong questions; `05` builds remediation from the selected errors; `07` reports progress across all six regions and preserves attempt history. Keep copy age-appropriate and player editing forbidden.
-7. **Connect Admin publication:** Grade 1 games created/imported by Admin carry region/topic/learning outcome/mechanic/level source/version/status. Only published items are available to new play; hidden/deleted items disappear from new selection while attempts, stars, and rewards remain historically visible. Edits create an appropriate version and must not mutate completed attempt snapshots.
+7. **Connect Admin publication:** Grade 1 games created/imported by Admin carry region/topic/learning outcome/mechanic/level source/version/status. Only published, approved core placements with released runtime capability are available to new campaign play; hidden/deleted items disappear from new selection while attempts, stars, and rewards remain historically visible. Edits create an appropriate version and must not mutate completed attempt snapshots.
 8. **Implement motion/audio:** every new region screen, level node, mechanic, boss, completion and error/success response follows its screen storyboard and consumes reviewed assets. Use concise, non-punitive correct/try-again feedback; reduced-motion and mute/audio-fallback states remain functional.
-9. **Responsive pass:** implement and review phone portrait/landscape, tablet portrait/landscape and desktop for each changed/new state. Keep touch targets large and visible, preserve safe areas, avoid clipped text, and never require hover. Background/foreground composition and map navigation adapt deliberately; don't only scale the desktop canvas.
+9. **Responsive pass:** implement and review phone landscape plus portrait rotate-state, tablet landscape plus rotate-state continuity and desktop for each changed/new state. Keep touch targets large and visible, preserve safe areas, avoid clipped text, and never require hover. Background/foreground composition and map navigation adapt deliberately; don't only scale the desktop canvas.
 
 ## Grade 1 progression/data invariants
 
@@ -43,4 +52,4 @@ Inherit Phase 1 `00C` initial loading, real progress/failure/cache/profile handl
 - Curriculum mapping/answer validation review, Admin role/access review, historical data/reward preservation review, and full-flow review from new account through completion of each region.
 - Update Master Plan, Full Screen Flow, screen inventory, content/asset manifests, and README links when approved screens, data fields, or decisions change.
 
-Do not expand Grades 2–5 in this package or declare Grade 1 complete while any required region, Admin workflow, content row, boss, result, responsive viewport, or flow is incomplete.
+Do not expand Grades 2–5 in this package. Phase 3 completion means the agreed six-region supplementary game is delivered, not certification of full Grade 1 knowledge; required regions, Admin workflows, content rows, bosses, results, responsive views and flows still need acceptance.

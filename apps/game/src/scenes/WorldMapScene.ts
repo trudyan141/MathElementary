@@ -21,7 +21,7 @@ import { prefersReducedMotion } from '../services/preferences';
 import Phaser from 'phaser';
 import { gameApi } from '../services/api';
 import { soundService } from '../services/audio';
-import { FOREST_CATALOG, layoutPath, levelAccess, resolveFocus, pathWidth, scrollForNode, hopPoint, blueprintForLevel, type LevelStepData, type LevelAccess } from '../models/regionPath';
+import { FOREST_CATALOG, getActiveCatalog, setDynamicCatalog, layoutPath, levelAccess, resolveFocus, pathWidth, scrollForNode, hopPoint, blueprintForLevel, type LevelStepData, type LevelAccess } from '../models/regionPath';
 
 interface RegionData {
   id: string;
@@ -71,7 +71,7 @@ export class WorldMapScene extends Phaser.Scene {
   private regionGroups: Phaser.GameObjects.Container[] = [];
 
   // View B Components
-  private pathBg!: Phaser.GameObjects.Image;
+  private pathBg?: Phaser.GameObjects.Image;
   private pathHero!: Phaser.GameObjects.Image;
   private pathNene!: Phaser.GameObjects.Image;
   private pathScrollX: number = 0;
@@ -102,6 +102,8 @@ export class WorldMapScene extends Phaser.Scene {
   private builtViews = new Set<string>();
   private viewEpoch = 0;
   private pathWidth = 0;
+  private bgPanels: Phaser.GameObjects.Image[] = [];
+  private bgPanelWidth = 2880;
   private gesture?: { id: number; x: number; y: number; scroll: number; dragged: boolean; levelId?: string };
   private motionEpoch = 0;
   private leavingLevel = false;
@@ -240,7 +242,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.regionGroups = [];
     this.levelNodes.clear();
     this.reducedMotion = prefersReducedMotion();
-    this.forestLevels = layoutPath(FOREST_CATALOG, this.scale.height);
+    this.forestLevels = layoutPath(getActiveCatalog(), this.scale.height);
 
     // 1. Đồng bộ thông tin nhân vật từ hồ sơ bé (Character Continuity Guarantee)
     const profile = gameApi.getProfile();
@@ -268,6 +270,7 @@ export class WorldMapScene extends Phaser.Scene {
     }
     this.buildView(this.currentView);
     this.createTopHUD();
+    void this.refreshCatalogAndPath();
 
     // 4. Thiết lập hiển thị View ban đầu
     if (this.currentView === 'world-overview') {
@@ -320,10 +323,36 @@ export class WorldMapScene extends Phaser.Scene {
       if (required.some(key => !this.textures.exists(key))) {
         soundService.speakPrompt('Chưa tải đủ hình. Bé chạm lại để thử nhé.'); return;
       }
+      if (view === 'region-level-path') {
+        this.forestLevels = layoutPath(getActiveCatalog(), this.scale.height);
+      }
       this.buildView(view); done();
     };
     if (this.load.list.size === 0) finish();
     else { this.load.once('complete', finish); this.load.start(); }
+  }
+
+  private async refreshCatalogAndPath(): Promise<void> {
+    try {
+      const levels = await gameApi.getLearningCatalog('number_forest');
+      if (levels && levels.length > 0) {
+        const catalog = levels.map((lvl: any) => ({
+          levelId: lvl.levelId,
+          order: lvl.order,
+          nameVi: lvl.nameVi,
+          isBoss: Boolean(lvl.isBoss),
+        }));
+        setDynamicCatalog(catalog, levels);
+        this.forestLevels = layoutPath(getActiveCatalog(), this.scale.height);
+        if (this.currentView === 'region-level-path' && this.builtViews.has('region-level-path')) {
+          this.pathContainer.removeAll(true);
+          this.levelNodes.clear();
+          this.createForestPathView();
+        }
+      }
+    } catch {
+      // Fallback giữ nguyên
+    }
   }
   private pauseView(container: Phaser.GameObjects.Container, paused: boolean) {
     const objects: Phaser.GameObjects.GameObject[] = [];
@@ -665,9 +694,18 @@ export class WorldMapScene extends Phaser.Scene {
   private createForestPathView(): void {
     const { width, height } = this.scale;
     this.pathWidth = pathWidth(this.forestLevels);
-    this.pathBg = this.add.image(0, height / 2, '02_forest_path_panoramic_bg')
-      .setOrigin(0, .5).setDisplaySize(this.pathWidth, height);
-    this.pathContainer.add(this.pathBg);
+    // Virtual Background Panel Recycling Pool (Chống stretch & tối ưu VRAM O(1))
+    this.bgPanelWidth = Math.round(2880 * (height / 1080));
+    const neededPanels = Math.min(3, Math.max(2, Math.ceil((width + this.bgPanelWidth) / this.bgPanelWidth)));
+    this.bgPanels = [];
+    for (let i = 0; i < neededPanels; i++) {
+      const p = this.add.image(i * this.bgPanelWidth, height / 2, '02_forest_path_panoramic_bg')
+        .setOrigin(0, 0.5)
+        .setDisplaySize(this.bgPanelWidth, height)
+        .setFlipX(i % 2 === 1);
+      this.bgPanels.push(p);
+      this.pathContainer.add(p);
+    }
     const trail = this.add.graphics().lineStyle(8, 0xE0A96D, .7);
     this.forestLevels.slice(1).forEach((level, index) => {
       const previous = this.forestLevels[index];
@@ -1188,6 +1226,55 @@ export class WorldMapScene extends Phaser.Scene {
       this.pathNotice?.setPosition(width / 2, height - 46);
       this.savePathFocus();
       this.startPathIdle();
+    }
+  }
+
+  private updateVirtualPathView(): void {
+    if (this.currentView !== 'region-level-path') return;
+    const scrollX = this.pathContainer.x;
+    const screenW = this.scale.width;
+
+    // 1. Virtual Background Panel Recycling (Tái sử dụng tuần hoàn 2-3 tấm nền)
+    if (this.bgPanels.length > 0) {
+      const viewLeft = -scrollX;
+      const viewRight = viewLeft + screenW;
+      const totalSpan = this.bgPanels.length * this.bgPanelWidth;
+
+      for (const panel of this.bgPanels) {
+        while (panel.x + this.bgPanelWidth < viewLeft - 200) {
+          panel.x += totalSpan;
+        }
+        while (panel.x > viewRight + 200) {
+          panel.x -= totalSpan;
+        }
+        const panelIdx = Math.round(panel.x / this.bgPanelWidth);
+        panel.setFlipX(Math.abs(panelIdx) % 2 === 1);
+      }
+    }
+
+    // 2. Viewport Culling cho Level Nodes (Chỉ render node trong tầm nhìn, Draw Call = 0 cho node khuất)
+    const buffer = 400;
+    const cullLeft = -scrollX - buffer;
+    const cullRight = -scrollX + screenW + buffer;
+
+    this.levelNodes.forEach((node, levelId) => {
+      const lvl = this.forestLevels.find(l => l.levelId === levelId);
+      if (!lvl) return;
+      const inView = lvl.x >= cullLeft && lvl.x <= cullRight;
+      if (node.container.visible !== inView) {
+        node.container.setVisible(inView);
+        if (inView) {
+          if (node.access !== 'locked') node.hit.setInteractive({ useHandCursor: true });
+        } else {
+          node.hit.disableInteractive();
+        }
+      }
+    });
+  }
+
+  update(): void {
+    if (this.currentView === 'region-level-path') {
+      this.updateVirtualPathView();
     }
   }
 

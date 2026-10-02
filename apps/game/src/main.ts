@@ -1,3 +1,4 @@
+import { isPreviewWindow } from './services/pinnedRuntime';
 import Phaser from 'phaser';
 import { soundService } from './services/audio';
 import { installTextureBudget } from './services/textureBudget';
@@ -92,16 +93,13 @@ export function setupResponsiveScale(game: Phaser.Game) {
     }
   };
 
-  window.addEventListener('resize', updateSize);
-  window.addEventListener('orientationchange', () => {
-    setTimeout(updateSize, 150);
-  });
-  document.addEventListener('fullscreenchange', () => {
-    setTimeout(updateSize, 100);
-  });
-  document.addEventListener('webkitfullscreenchange', () => {
-    setTimeout(updateSize, 100);
-  });
+  const timers=new Set<ReturnType<typeof setTimeout>>();
+  const deferred=()=>{const timer=setTimeout(()=>{timers.delete(timer);updateSize();},150);timers.add(timer);};
+  window.addEventListener('resize',updateSize);
+  window.addEventListener('orientationchange',deferred);
+  document.addEventListener('fullscreenchange',deferred);
+  document.addEventListener('webkitfullscreenchange',deferred);
+  game.events.once('destroy',()=>{window.removeEventListener('resize',updateSize);window.removeEventListener('orientationchange',deferred);document.removeEventListener('fullscreenchange',deferred);document.removeEventListener('webkitfullscreenchange',deferred);for(const timer of timers)clearTimeout(timer);});
 }
 
 export function launchGame() {
@@ -126,7 +124,7 @@ export function launchGame() {
 }
 
 // Đăng ký sớm bộ bắt sự kiện fullscreen cho mobile ngay khi module được load
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && !isPreviewWindow()) {
   setupMobileFullscreen();
   window.addEventListener('load', async () => {
     if (document.fonts) {

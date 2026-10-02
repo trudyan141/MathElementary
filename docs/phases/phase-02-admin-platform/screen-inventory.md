@@ -1,3 +1,5 @@
+> **Runtime 02/10/2026:** AUTH/MFA, sandbox/publish gate, upload/OCR/purge worker và exam adapter/run/response đã được triển khai theo yêu cầu Founder. [Source/evidence/hạn chế](runtime-integration-report.md); trạng thái cũ nói “chưa có source/chỉ fixture” được thay bởi cập nhật này. Migration, cấu hình dịch vụ và Founder QA còn pending. Browser audio mặc định; AUDIO-001 vẫn OPEN.
+
 # Phase 2 — Screen/state inventory (draft, 01/10/2026)
 
 IDs/navigation source là FULL_SCREEN_FLOW; file này owns detailed Phase 2 states. New IDs là đề xuất 2.1, chưa có pages/scenes. ADM-18/ADM-19 tránh client 18/19. State suffix không nhất thiết là scene/route riêng.
@@ -7,19 +9,19 @@ IDs/navigation source là FULL_SCREEN_FLOW; file này owns detailed Phase 2 stat
 | ID | Route | States / transitions | Resources |
 |---|---|---|---|
 | 13 | /admin/login | sign-in/MFA/enroll/recovery/denied/expired → dashboard; server API role+MFA | CSS/icons |
-| 14 | /admin/dashboard | aggregates/jobs/review/cleanup alert, empty/loading/error → modules | Web controls |
-| 15A | /admin/documents/upload | intent/upload/verified bytes, reject/cancel → 15B/20A | Web fixtures |
-| 15B | /admin/documents/[jobId]/processing | queued/rendering/extracting/validating/needs_review/retry/failed/cancelled → 15C | Temporary private previews |
-| 15C | /admin/documents/[jobId]/review | page/bbox/field source review, quality/unsupported/blocked/conflict → 16A/B/C/D | Private crops, no permanent source art |
-| 16A | /admin/documents/[jobId]/games | N items and per-question disposition/review remaining → batch finalize | Web table |
-| 16B | /admin/games/[gameId]/preview?revisionId=... | bridge/load/play/error/unsupported, memory-only review matching revision | Same Phaser build + canonical assets |
-| 16C | /admin/games/[gameId]/edit | template form/draft revision/conflict/validate/preview | Web form |
+| 14 | /dashboard | aggregates/jobs/review/cleanup alert, empty/loading/error → modules | Web controls |
+| 15A | /documents/upload | intent/upload/verified bytes, reject/cancel → 15B/20A | Web fixtures |
+| 15B | /documents/[jobId]/processing | queued/rendering/extracting/validating/needs_review/retry/failed/cancelled → 15C | Temporary private previews |
+| 15C | /documents/[jobId]/review | page/bbox/field source review, quality/unsupported/blocked/conflict → 16A/B/C/D | Private crops, no permanent source art |
+| 16A | /documents/[jobId]/games | N items and per-question disposition/review remaining → batch finalize | Web table |
+| 16B | /games/[gameId]/preview?revisionId=... | bridge/load/play/error/unsupported, memory-only review matching revision | Same Phaser build + canonical assets |
+| 16C | /games/[gameId]/edit | template form/draft revision/conflict/validate/preview | Web form |
 | 16D | action dialog | manual publish or whole-document finalize; publish/approved-hidden/discard, purge pending/failed/ACK | Web dialog |
-| 16E | /admin/games/new | Grade1/region/source/template/data/validate/preview/draft/publish | Web form + 16B |
-| 17 | /admin/curriculum | six regions/topic/source verified states/prerequisites/impact | Web tree/form |
-| 17B | /admin/games | bank filters/version/source/lifecycle/placement distinct, blocked prerequisite hide | Web table/dialog |
-| ADM-18 | /admin/users; /admin/users/[parentId]/children/[childId] | read-only family/three profiles/history/wallet/equipment/sync, privacy/no data | Web + canonical thumbnail if needed |
-| ADM-19 | /admin/exams; /admin/exams/[examId] | draft/items/reward/version publish/all-snapshot/selected dispatch/results/withdraw | Web forms/tables |
+| 16E | /games/new | Grade1/region/source/template/data/validate/preview/draft/publish | Web form + 16B |
+| 17 | /curriculum | six regions/topic/source verified states/prerequisites/impact | Web tree/form |
+| 17B | /games | bank filters/version/source/lifecycle/placement distinct, blocked prerequisite hide | Web table/dialog |
+| ADM-18 | /admin/users; /users/[parentId]/children/[childId] | read-only family/three profiles/history/wallet/equipment/sync, privacy/no data | Web + canonical thumbnail if needed |
+| ADM-19 | /admin/exams; /exams/[examId] | draft/items/reward/version publish/all-snapshot/selected dispatch/results/withdraw | Web forms/tables |
 | 20A | state in upload/review | bad/password/blur/missing/oversize/instruction/unsupported → fix/reupload, no invention | Web errors |
 
 ## Client / preview

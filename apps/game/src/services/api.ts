@@ -1,3 +1,4 @@
+import { isPreviewWindow, pinned, recordPinned } from './pinnedRuntime';
 import { apiUrl } from './apiUrl';
 import { ReadCache } from './readCache';
 import { ProfileRoster } from './profileRoster';
@@ -15,7 +16,7 @@ import { journalSnapshot } from '../models/journal';
  * Có hàng đợi ngoại tuyến (Offline Event Queue) lưu tại LocalStorage / IndexedDB.
  */
 
-import { ChildProfile, LearningAttemptEvent, SessionSummaryReport } from '@math-for-kids/shared-types';
+import { ChildProfile, LearningAttemptEvent, SessionSummaryReport, safeUUID } from '@math-for-kids/shared-types';
 import { EventStore } from './eventStore';
 
 
@@ -46,6 +47,7 @@ export class GameApiService {
     this.profileGeneration++; this.inboxCache.clear(); this.inboxStatus = 'idle';
   }
   constructor() {
+    if(isPreviewWindow()){this.activeProfile=this.getDefaultProfile();this.ready=Promise.resolve();return;}
     try{if(typeof localStorage!=='undefined')this.roster=new ProfileRoster();}catch(error){this.rosterError=error instanceof Error?error.message:'Không đọc được hồ sơ.';}
     this.activeProfile = this.roster?.active() || this.getDefaultProfile();
     try{this.cosmetics=JSON.parse(localStorage.getItem('math_kids_cosmetics')||'[]');}catch{}
@@ -102,6 +104,7 @@ export class GameApiService {
   }
 
   private saveLocalProfile(profile: ChildProfile) {
+    if(isPreviewWindow())return;
     if(this.roster?.deleted.includes(profile.childId))return;
     this.activeProfile = profile;
     if(this.roster?.profiles.some(p=>p.childId===profile.childId))this.roster.put(profile);
@@ -145,7 +148,7 @@ export class GameApiService {
   unequipItem(itemId:string){const profile=unequipCosmetic(this.activeProfile,itemId);if(!profile)return false;if(!this.activeProfile.equippedItems?.includes(itemId))return true;this.saveLocalProfile(profile);this.cosmetics.push({action:'unequip',itemId,childId:profile.childId});this.saveCosmetics();void this.flushPendingAttempts();return true;}
   private saveCosmetics(){try{localStorage.setItem('math_kids_cosmetics',JSON.stringify(this.cosmetics));}catch{}}
   getChosenAvatarId(): string {
-    return this.activeProfile.chosenAvatarId;
+    return pinned()?.heroId || this.activeProfile.chosenAvatarId;
   }
   getHistory(){return this.history.filter(event=>event.childId===this.activeProfile.childId);}
   getPendingCount(){return this.pendingAttempts.filter(event=>event.childId===this.activeProfile.childId).length;}
@@ -164,7 +167,7 @@ export class GameApiService {
   async createProfile(avatarId:string,nickname:string){
     if(!this.roster)throw new Error(this.rosterError||'Bộ nhớ chưa sẵn sàng.');if(this.roster.list().length>=MAX_CHILD_PROFILES)throw new Error('Đã đủ 3 bạn. Xóa một bạn để thêm nhé.');
     const parentId=this.roster.parentId,generation=this.profileGeneration;
-    let profile=newChildProfile(crypto.randomUUID(),parentId,avatarId,nickname);
+    let profile=newChildProfile(safeUUID(),parentId,avatarId,nickname);
     if(parentId!==GUEST_PARENT_ID){const response=await fetch(apiUrl('/api/child-profiles'),{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({chosenAvatarId:avatarId,nickname})});if(!response.ok)throw new Error(response.status===409?'Đã đủ ba bạn trong tài khoản.':'Chưa lưu được bạn mới. Cha mẹ thử lại nhé.');profile=(await response.json()).profile;}
     if(generation!==this.profileGeneration||parentId!==this.roster.parentId)throw new Error('Tài khoản đã thay đổi. Hãy chọn lại bạn chơi.');
     this.roster.put(profile);this.roster.select(profile.childId);this.saveLocalProfile(profile);this.advanceProfileGeneration();return profile;
@@ -222,6 +225,7 @@ export class GameApiService {
   }
 
   recordLevelCompletion(levelId: string, starsGained: number, acornsGained: number, questId?:string): ChildProfile {
+    if(pinned()||isPreviewWindow())return this.activeProfile;
     if (!Number.isInteger(starsGained) || starsGained < 0 || starsGained > 3 || !Number.isInteger(acornsGained) || acornsGained < 0) {
       throw new Error('Invalid completion reward');
     }
@@ -246,6 +250,7 @@ export class GameApiService {
   }
 
   recordRetryReward(acornsGained: number = 5): ChildProfile {
+    if(pinned()||isPreviewWindow())return this.activeProfile;
     if (!Number.isInteger(acornsGained) || acornsGained < 0) {
       throw new Error('Invalid retry reward');
     }
@@ -258,6 +263,7 @@ export class GameApiService {
 
   // --- Attempts Event Queue ---
   pushAttempt(event: LearningAttemptEvent) {
+    if(recordPinned(event)||isPreviewWindow())return;
     if (this.pendingAttempts.some(attempt => attempt.eventId === event.eventId)) return;
     this.pendingAttempts.push(event);
     this.history.push(event);void this.events.put(event);
@@ -271,6 +277,7 @@ export class GameApiService {
   }
 
   async flushPendingAttempts(): Promise<SessionSummaryReport | null> {
+    if(isPreviewWindow()||pinned())return null;
     if(this.flushing)return this.flushing;
     const generation=this.profileGeneration;this.flushing=this.flush();try{return await this.flushing;}finally{this.flushing=undefined;if((generation!==this.profileGeneration||this.syncStatus==='synced')&&this.activeProfile.parentId!==GUEST_PARENT_ID&&(this.getPendingCount()>0||this.completions.some(c=>c.childId===this.activeProfile.childId)||this.cosmetics.some(c=>c.childId===this.activeProfile.childId)))void this.flushPendingAttempts();}
   }
@@ -399,6 +406,18 @@ export class GameApiService {
       // Offline fallback
     }
     return false;
+  }
+
+  async getLearningCatalog(regionId: string = 'number_forest'): Promise<any[]> {
+    try {
+      const res = await fetch(apiUrl(`/api/learning/catalog?regionId=${encodeURIComponent(regionId)}`));
+      if (!res.ok) throw new Error('Catalog fetch failed');
+      const body = await res.json();
+      return Array.isArray(body.levels) ? body.levels : [];
+    } catch (err) {
+      console.warn('[GameApi] Không nạp được danh mục trạm chơi động, dùng fallback:', err);
+      return [];
+    }
   }
 }
 

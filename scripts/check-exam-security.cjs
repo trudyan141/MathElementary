@@ -89,8 +89,8 @@ const root=path.resolve(__dirname,'..');
  INSERT INTO game_exam_responses(response_id,run_id,item_id,child_id,answer,is_correct,time_spent_ms) VALUES('bt1','retry-b','item2','child-b','2',true,100);`);
  assert.equal((await store.completeAssignment('owner-b','child-b','b')).rewarded,true);const zero=(await query("SELECT profile FROM game_child_profiles WHERE child_id='child-b'")).rows[0].profile;assert.equal(zero.totalStars,9);assert.equal(zero.totalAcorns,90);assert.equal((await query("SELECT correct_count FROM game_exam_runs WHERE run_id='first-b'")).rows[0].correct_count,1);
  await query("UPDATE game_exam_assignments SET status='withdrawn' WHERE assignment_id='b'");await assert.rejects(store.completeAssignment('owner-b','child-b','b'),e=>e.status===409);parent='owner-b';assert.equal((await inbox.GET(req('child-b'))).body.exams.length,0);
- // A later full replay cannot replace an incomplete original first run.
- await pg.exec(`INSERT INTO game_exam_runs(run_id,assignment_id,child_id,mode,total_items,correct_count) VALUES('s-first','sibling-assignment','sibling','first',2,0),('s-replay','sibling-assignment','sibling','first',2,2);
+ // A later practice replay cannot replace an incomplete original first run; duplicate first is prohibited by the new DB constraint.
+ await pg.exec(`INSERT INTO game_exam_runs(run_id,assignment_id,child_id,mode,total_items,correct_count) VALUES('s-first','sibling-assignment','sibling','first',2,0),('s-replay','sibling-assignment','sibling','practice',2,2);
  INSERT INTO game_exam_responses(response_id,run_id,item_id,child_id,answer,is_correct,time_spent_ms) VALUES('sr1','s-replay','item1','sibling','2',true,100),('sr2','s-replay','item2','sibling','2',true,100);`);
  await assert.rejects(store.completeAssignment('owner-a','sibling','sibling-assignment'),e=>e.status===409);
  await pg.exec(`INSERT INTO game_exam_responses(response_id,run_id,item_id,child_id,answer,is_correct,time_spent_ms) VALUES('sf1','s-first','item1','sibling','2',true,100),('sf2','s-first','item2','sibling','2',true,100);`);

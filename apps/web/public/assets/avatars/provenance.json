@@ -1,0 +1,20 @@
+[
+  {
+    "file": "bo.png",
+    "source": "apps/game/public/assets/shared/characters/heroes/bo/bo-idle.png",
+    "sha256": "d9a8fc46cb4aed13d6111433b19b2cca9344c4acd7294d2a1edd8e31dda64dd7",
+    "transform": "none; unchanged canonical image"
+  },
+  {
+    "file": "miu.png",
+    "source": "apps/game/public/assets/shared/characters/heroes/miu/miu-idle.png",
+    "sha256": "22ad4dd4204e7a80aafccb7c5fa69a4558da6b012cccf27720140e68bb4e154e",
+    "transform": "none; unchanged canonical image"
+  },
+  {
+    "file": "dino.png",
+    "source": "apps/game/public/assets/shared/characters/heroes/dino/dino-idle.png",
+    "sha256": "cfc412041c892d7ef906ac88cc6affe5e22b119173564ca8b6a21f814fde5fce",
+    "transform": "none; unchanged canonical image"
+  }
+]

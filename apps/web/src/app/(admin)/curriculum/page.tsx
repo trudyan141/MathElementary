@@ -1,18 +1,62 @@
-'use client';
-
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { AdminQueryError, useAdminQuery, useAdminMutation } from '@/src/lib/admin-query';
-
-interface Region {
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import {
+  Network,
+  Plus,
+  Gamepad2,
+  Search,
+  BookOpen,
+  CheckCircle2,
+  Layers,
+  Loader2,
+} from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { z } from "zod";
+import { curriculumFormSchema } from "@/src/lib/admin-form-schemas";
+import {
+  AdminQueryError,
+  useAdminQuery,
+  useAdminMutation,
+} from "@/src/lib/admin-query";
+import {
+  PageHeader,
+  Modal,
+  Notice,
+  LoadingSkeleton,
+  EmptyState,
+} from "@/src/components/admin/ui";
+import { Button } from "@/src/components/ui/button";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@/src/components/ui/card";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from "@/src/components/ui/tabs";
+import { Badge } from "@/src/components/ui/badge";
+import { Input } from "@/src/components/ui/input";
+import {
+  FieldGroup,
+  Field,
+  FieldLabel,
+  FieldDescription,
+  FieldError,
+} from "@/src/components/ui/field";
+type Region = {
   region_id: string;
   name_vi: string;
   total_core_levels: number;
   is_active: boolean;
-  order_index: number;
-}
-
-interface CurriculumNode {
+};
+type Node = {
   node_id: string;
   region_id: string;
   grade_level: number;
@@ -21,359 +65,421 @@ interface CurriculumNode {
   target_skill_id: string;
   skill_name_vi: string;
   is_verified: boolean;
-}
-
-interface GameStat {
+};
+type Stat = {
   region_id: string;
   target_skill_id: string;
   total_games: string;
   published_games: string;
-}
-
+};
+type Form = z.infer<typeof curriculumFormSchema>;
 export default function CurriculumPage() {
-  const [selectedRegionId, setSelectedRegionId] = useState<string>('number_forest');
-
-  // Form modal state
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [formNodeId, setFormNodeId] = useState('');
-  const [formTopicNumber, setFormTopicNumber] = useState(1);
-  const [formTopicNameVi, setFormTopicNameVi] = useState('');
-  const [formTargetSkillId, setFormTargetSkillId] = useState('');
-  const [formSkillNameVi, setFormSkillNameVi] = useState('');
-  const [saving, setSaving] = useState(false);
-
-  const query = useAdminQuery<{ regions: Region[]; curriculumNodes: CurriculumNode[]; gameStats: GameStat[] }>('/api/admin/curriculum', 300_000);
-  const regions = query.data?.regions || [];
-  const nodes = query.data?.curriculumNodes || [];
-  const gameStats = query.data?.gameStats || [];
-  const loading = query.isPending;
-  const error = query.isError ? 'Không thể tải cây kỹ năng SGK.' : null;
-  const write = useAdminMutation();
-
-  async function handleCreateNode(e: React.FormEvent) {
-    e.preventDefault();
-    setSaving(true);
+  const [regionId, setRegionId] = useState("number_forest"),
+    [search, setSearch] = useState(""),
+    [open, setOpen] = useState(false),
+    [error, setError] = useState("");
+  const query = useAdminQuery<{
+      regions: Region[];
+      curriculumNodes: Node[];
+      gameStats: Stat[];
+    }>("/api/admin/curriculum", 300_000),
+    write = useAdminMutation();
+  const form = useForm<Form>({
+    resolver: zodResolver(curriculumFormSchema),
+    mode: "onBlur",
+    defaultValues: {
+      nodeId: "",
+      targetSkillId: "",
+      topicNumber: 1,
+      topicNameVi: "",
+      skillNameVi: "",
+      isVerified: false,
+    },
+  });
+  const regions = query.data?.regions || [],
+    nodes = (query.data?.curriculumNodes || []).filter(
+      (n) => n.region_id === regionId && n.grade_level === 1,
+    ),
+    region = regions.find((r) => r.region_id === regionId),
+    stats = (query.data?.gameStats || []).filter(
+      (s) => s.region_id === regionId,
+    );
+  const filtered = nodes.filter((n) =>
+    (n.skill_name_vi + " " + n.topic_name_vi)
+      .toLocaleLowerCase("vi")
+      .includes(search.toLocaleLowerCase("vi")),
+  );
+  const topics = [...new Set(filtered.map((n) => n.topic_number))].sort(
+    (a, b) => a - b,
+  );
+  async function save(values: Form) {
+    setError("");
     try {
-      const res = await write.mutateAsync({ url: '/api/admin/curriculum', init: {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          nodeId: formNodeId.trim(),
-          regionId: selectedRegionId,
-          gradeLevel: 1,
-          topicNumber: Number(formTopicNumber),
-          topicNameVi: formTopicNameVi.trim(),
-          targetSkillId: formTargetSkillId.trim(),
-          skillNameVi: formSkillNameVi.trim(),
-          isVerified: true
-        })
-      } });
-      if (!res.ok) throw new Error('Failed to save skill node');
-      setShowAddModal(false);
-      // Reset form
-      setFormNodeId('');
-      setFormTopicNameVi('');
-      setFormTargetSkillId('');
-      setFormSkillNameVi('');
-    } catch (err: unknown) {
-      alert('Lỗi lưu kỹ năng: ' + (err instanceof Error ? err.message : String(err)));
-    } finally {
-      setSaving(false);
+      await write.mutateAsync({
+        url: "/api/admin/curriculum",
+        init: {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...values, regionId, gradeLevel: 1 }),
+        },
+      });
+      setOpen(false);
+      form.reset();
+    } catch (e) {
+      setError((e as Error).message);
     }
   }
-
-  const selectedRegion = regions.find(r => r.region_id === selectedRegionId);
-  const filteredNodes = nodes.filter(n => n.region_id === selectedRegionId);
-
-  // Group nodes by topic
-  const topicsMap = new Map<number, { name: string; nodes: CurriculumNode[] }>();
-  filteredNodes.forEach(n => {
-    if (!topicsMap.has(n.topic_number)) {
-      topicsMap.set(n.topic_number, { name: n.topic_name_vi, nodes: [] });
-    }
-    topicsMap.get(n.topic_number)!.nodes.push(n);
-  });
-  const groupedTopics = Array.from(topicsMap.entries()).sort(([a], [b]) => a - b);
-
+  function textField(
+    key: "nodeId" | "targetSkillId" | "topicNameVi" | "skillNameVi",
+    label: string,
+    help?: string,
+  ) {
+    const err = form.formState.errors[key];
+    return (
+      <Field data-invalid={!!err}>
+        <FieldLabel htmlFor={`curr-${key}`}>{label}</FieldLabel>
+        <Input
+          id={`curr-${key}`}
+          {...form.register(key)}
+          aria-invalid={!!err}
+          aria-describedby={
+            err ? `curr-${key}-error` : help ? `curr-${key}-help` : undefined
+          }
+        />
+        {help && (
+          <FieldDescription id={`curr-${key}-help`}>{help}</FieldDescription>
+        )}
+        {err && <FieldError id={`curr-${key}-error`} errors={[err]} />}
+      </Field>
+    );
+  }
   return (
-    <div className="space-y-6">
-      <AdminQueryError query={query} />
-      {/* Header & Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-amber-200 pb-4">
-        <div>
-          <h1 className="text-2xl font-bold text-amber-950 flex items-center gap-2">
-            <span>🌲</span> Cây Kỹ Năng SGK Lớp 1 (Curriculum Skill Tree)
-          </h1>
-          <p className="text-sm text-stone-600 mt-1">
-            Chuẩn hóa 100% mục tiêu học tập theo SGK &quot;Kết nối tri thức với cuộc sống&quot; (Quyết định 3588/QĐ-BGDĐT)
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-medium text-sm rounded-lg shadow transition flex items-center gap-2"
-          >
-            <span>➕</span> Thêm Kỹ Năng SGK
-          </button>
-          <Link
-            href="/games/new"
-            className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 font-medium text-sm rounded-lg border border-stone-300 transition flex items-center gap-2"
-          >
-            <span>🎮</span> Soạn Game Mới
-          </Link>
-        </div>
-      </div>
-
-      {/* Region Selector Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-stone-200 pb-2">
-        {regions.map((reg) => {
-          const isSelected = reg.region_id === selectedRegionId;
-          return (
-            <button
-              key={reg.region_id}
-              onClick={() => setSelectedRegionId(reg.region_id)}
-              className={`px-4 py-2 text-sm font-semibold rounded-t-lg transition flex items-center gap-2 ${
-                isSelected
-                  ? 'bg-amber-600 text-white shadow-sm'
-                  : 'bg-stone-100 text-stone-700 hover:bg-amber-50 hover:text-amber-900'
-              }`}
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Chương trình & kỹ năng"
+        description="Quản lý mục tiêu học tập lớp 1 và nội dung gắn với từng chủ đề."
+        icon={Network}
+        actions={
+          <>
+            <Button variant="outline" asChild>
+              <Link href="/games/new">
+                <Gamepad2 data-icon="inline-start" />
+                Tạo game
+              </Link>
+            </Button>
+            <Button
+              onClick={() => {
+                setError("");
+                setOpen(true);
+              }}
             >
-              <span>{reg.region_id === 'number_forest' ? '🌲' : reg.region_id === 'addition_village' ? '🏡' : reg.region_id === 'subtraction_river' ? '🌊' : reg.region_id === 'shape_city' ? '🏰' : reg.region_id === 'measurement_mountain' ? '⛰️' : '⏳'}</span>
-              <span>{reg.name_vi}</span>
-              {reg.is_active && (
-                <span className="ml-1 px-1.5 py-0.5 text-[10px] uppercase font-bold bg-emerald-500 text-white rounded">
-                  Live
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      {loading ? (
-        <div className="py-12 text-center text-stone-500 flex flex-col items-center justify-center gap-3">
-          <div className="w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin"></div>
-          <p>Đang tải cây kỹ năng từ PostgreSQL...</p>
-        </div>
-      ) : error ? (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
-          {error}
-        </div>
+              <Plus data-icon="inline-start" />
+              Thêm kỹ năng
+            </Button>
+          </>
+        }
+      />
+      <AdminQueryError query={query} />
+      {query.isPending ? (
+        <LoadingSkeleton />
       ) : (
-        <div className="space-y-6">
-          {/* Region Overview Banner */}
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-bold text-amber-900 flex items-center gap-2">
-                <span>Vùng đất:</span>
-                <span className="text-amber-800 underline decoration-amber-400">{selectedRegion?.name_vi}</span>
-              </h2>
-              <p className="text-xs text-stone-600 mt-0.5">
-                Mã vùng: <code className="bg-white px-1.5 py-0.5 rounded border border-amber-200">{selectedRegion?.region_id}</code> • Định mức chuẩn: {selectedRegion?.total_core_levels} màn chơi chính tuyến
-              </p>
-            </div>
-            <div className="flex items-center gap-4 text-sm">
-              <div className="bg-white px-3 py-1.5 rounded-lg border border-amber-200 shadow-sm text-center">
-                <div className="text-xs text-stone-500">Tổng Kỹ Năng</div>
-                <div className="text-lg font-bold text-amber-900">{filteredNodes.length}</div>
-              </div>
-              <div className="bg-white px-3 py-1.5 rounded-lg border border-amber-200 shadow-sm text-center">
-                <div className="text-xs text-stone-500">Games Đang Gắn</div>
-                <div className="text-lg font-bold text-emerald-700">
-                  {gameStats.filter(s => s.region_id === selectedRegionId).reduce((acc, curr) => acc + Number(curr.total_games), 0)}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Grouped Topics & Skill Nodes */}
-          {groupedTopics.length === 0 ? (
-            <div className="text-center py-10 bg-stone-50 rounded-xl border border-dashed border-stone-300">
-              <p className="text-stone-500">Chưa có kỹ năng SGK nào được khai báo cho vùng đất này.</p>
-              <button
-                onClick={() => {
-                  setFormTopicNumber(1);
-                  setFormTopicNameVi('Chủ đề 1');
-                  setShowAddModal(true);
-                }}
-                className="mt-3 px-4 py-2 bg-amber-600 text-white text-xs font-semibold rounded-lg hover:bg-amber-700"
+        query.data && (
+          <Tabs
+            value={regionId}
+            onValueChange={(id) => {
+              setRegionId(id);
+              setSearch("");
+            }}
+            className="flex flex-col gap-6"
+          >
+            <div className="overflow-x-auto pb-1">
+              <TabsList
+                aria-label="Các vùng học tập"
+                className="h-auto w-max justify-start gap-1 p-1.5"
               >
-                Khai báo kỹ năng đầu tiên
-              </button>
+                {regions.map((r) => (
+                  <TabsTrigger
+                    key={r.region_id}
+                    value={r.region_id}
+                    className="gap-2 px-4 py-2"
+                  >
+                    {r.name_vi}
+                    {r.is_active && (
+                      <span
+                        aria-label="Đang mở"
+                        className="size-1.5 rounded-full bg-emerald-500"
+                      />
+                    )}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
             </div>
-          ) : (
-            <div className="space-y-6">
-              {groupedTopics.map(([topicNum, topicData]) => (
-                <div key={topicNum} className="border border-stone-200 rounded-xl bg-white shadow-sm overflow-hidden">
-                  <div className="bg-stone-50 px-4 py-3 border-b border-stone-200 flex items-center justify-between">
-                    <h3 className="font-bold text-stone-800 text-sm flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center text-xs font-black">
-                        {topicNum}
-                      </span>
-                      <span>{topicData.name}</span>
-                    </h3>
-                    <span className="text-xs text-stone-500">{topicData.nodes.length} chuẩn kỹ năng</span>
+            {regions.map((r) => (
+              <TabsContent
+                value={r.region_id}
+                key={r.region_id}
+                className="mt-0 flex flex-col gap-6"
+              >
+                <Card>
+                  <CardHeader className="flex-row flex-wrap items-start justify-between gap-6">
+                    <div className="flex flex-col gap-2">
+                      <Badge variant="secondary" className="w-fit">
+                        {r.is_active ? "Đang mở" : "Vùng chưa mở"}
+                      </Badge>
+                      <CardTitle>{r.name_vi}</CardTitle>
+                      <CardDescription>
+                        {r.total_core_levels} màn chính tuyến · Bộ Kết nối tri
+                        thức với cuộc sống
+                      </CardDescription>
+                    </div>
+                    <div className="flex gap-8">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Kỹ năng</p>
+                        <p className="mt-1 text-2xl font-semibold tabular-nums">
+                          {nodes.length}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">
+                          Game đang gắn
+                        </p>
+                        <p className="mt-1 text-2xl font-semibold tabular-nums">
+                          {stats.reduce((a, s) => a + Number(s.total_games), 0)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">
+                          Đã đối chiếu
+                        </p>
+                        <p className="mt-1 text-2xl font-semibold tabular-nums">
+                          {nodes.filter((n) => n.is_verified).length}
+                        </p>
+                      </div>
+                    </div>
+                  </CardHeader>
+                </Card>
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Layers size={16} />
+                    {topics.length} chủ đề · {filtered.length} kỹ năng
                   </div>
-                  <div className="divide-y divide-stone-100">
-                    {topicData.nodes.map((node) => {
-                      const stat = gameStats.find(s => s.region_id === selectedRegionId && s.target_skill_id === node.target_skill_id);
-                      const totalGames = stat ? Number(stat.total_games) : 0;
-                      const pubGames = stat ? Number(stat.published_games) : 0;
-
-                      return (
-                        <div key={node.node_id} className="p-4 hover:bg-amber-50/40 transition flex flex-col md:flex-row md:items-center justify-between gap-3">
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-2">
-                              <span className="font-semibold text-stone-900 text-sm">{node.skill_name_vi}</span>
-                              {node.is_verified && (
-                                <span className="inline-flex items-center gap-1 text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded font-medium">
-                                  ✓ Chuẩn SGK
-                                </span>
-                              )}
-                            </div>
-                            <div className="flex items-center gap-3 text-xs text-stone-500">
-                              <span>Mã Node: <code className="text-stone-700 font-mono">{node.node_id}</code></span>
-                              <span>Target Skill ID: <code className="text-amber-700 font-mono font-semibold">{node.target_skill_id}</code></span>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-4">
-                            <div className="text-right">
-                              <div className="text-xs text-stone-500">Games gắn vào</div>
-                              <div className="text-sm font-bold text-stone-800">
-                                {totalGames > 0 ? (
-                                  <span className="text-emerald-600 font-bold">{pubGames} đã publish / {totalGames} games</span>
-                                ) : (
-                                  <span className="text-stone-400 font-normal">Chưa có game</span>
-                                )}
-                              </div>
-                            </div>
-
-                            <Link
-                              href={`/games/new?region=${selectedRegionId}&skill=${node.target_skill_id}`}
-                              className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded text-xs font-semibold transition"
-                            >
-                              ➕ Tạo Game
-                            </Link>
-                          </div>
+                  <div className="relative w-full max-w-xs">
+                    <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground" />
+                    <Input
+                      aria-label="Tìm kỹ năng hoặc chủ đề"
+                      placeholder="Tìm kỹ năng hoặc chủ đề…"
+                      className="pl-9"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                    />
+                  </div>
+                </div>
+                {!filtered.length ? (
+                  <EmptyState
+                    title={
+                      search
+                        ? "Không tìm thấy kỹ năng"
+                        : "Chưa có kỹ năng trong vùng này"
+                    }
+                    description={
+                      search
+                        ? "Thử từ khóa khác hoặc xóa bộ lọc."
+                        : "Thêm mục tiêu học tập để gắn nội dung game."
+                    }
+                    action={
+                      !search && (
+                        <Button onClick={() => setOpen(true)}>
+                          <Plus />
+                          Thêm kỹ năng
+                        </Button>
+                      )
+                    }
+                  />
+                ) : (
+                  topics.map((topic) => (
+                    <Card key={topic} className="overflow-hidden">
+                      <CardHeader className="flex-row items-center justify-between gap-4 border-b bg-muted/40 py-4">
+                        <div className="flex items-center gap-3">
+                          <span className="flex size-8 items-center justify-center rounded-lg bg-secondary text-sm font-semibold text-secondary-foreground">
+                            {topic}
+                          </span>
+                          <CardTitle>
+                            {
+                              filtered.find((n) => n.topic_number === topic)
+                                ?.topic_name_vi
+                            }
+                          </CardTitle>
                         </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+                        <span className="text-xs text-muted-foreground">
+                          {
+                            filtered.filter((n) => n.topic_number === topic)
+                              .length
+                          }{" "}
+                          kỹ năng
+                        </span>
+                      </CardHeader>
+                      <CardContent className="divide-y p-0">
+                        {filtered
+                          .filter((n) => n.topic_number === topic)
+                          .map((n) => {
+                            const stat = stats.find(
+                              (s) => s.target_skill_id === n.target_skill_id,
+                            );
+                            return (
+                              <div
+                                key={n.node_id}
+                                className="flex flex-col justify-between gap-4 px-6 py-5 transition-colors hover:bg-muted/40 md:flex-row md:items-center"
+                              >
+                                <div className="flex flex-col gap-2">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="font-medium">
+                                      {n.skill_name_vi}
+                                    </span>
+                                    <Badge
+                                      variant="outline"
+                                      className={
+                                        n.is_verified
+                                          ? "admin-badge admin-badge-success"
+                                          : "admin-badge admin-badge-warning"
+                                      }
+                                    >
+                                      {n.is_verified ? (
+                                        <CheckCircle2 size={12} />
+                                      ) : (
+                                        <BookOpen size={12} />
+                                      )}{" "}
+                                      {n.is_verified
+                                        ? "Đã đối chiếu"
+                                        : "Chưa đối chiếu"}
+                                    </Badge>
+                                  </div>
+                                  <details className="text-xs text-muted-foreground">
+                                    <summary className="cursor-pointer">
+                                      Thông tin kỹ thuật
+                                    </summary>
+                                    <p className="mt-2 font-mono">
+                                      {n.node_id} · {n.target_skill_id}
+                                    </p>
+                                  </details>
+                                </div>
+                                <div className="flex items-center gap-5">
+                                  <div className="min-w-28 text-right text-xs text-muted-foreground">
+                                    <span className="font-medium text-foreground">
+                                      {Number(stat?.published_games || 0)} xuất
+                                      bản
+                                    </span>{" "}
+                                    / {Number(stat?.total_games || 0)} game
+                                  </div>
+                                  <Button variant="outline" size="sm" asChild>
+                                    <Link
+                                      href={`/games/new?curriculumNodeId=${encodeURIComponent(n.node_id)}`}
+                                    >
+                                      <Plus />
+                                      Tạo game
+                                    </Link>
+                                  </Button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                      </CardContent>
+                    </Card>
+                  ))
+                )}
+              </TabsContent>
+            ))}
+          </Tabs>
+        )
       )}
-
-      {/* Modal: Thêm Kỹ Năng SGK */}
-      {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4">
-            <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="text-lg font-bold text-stone-900">Thêm Chuẩn Kỹ Năng SGK</h3>
-              <button
-                onClick={() => setShowAddModal(false)}
-                className="text-stone-400 hover:text-stone-600 text-xl font-bold"
+      {open && (
+        <Modal
+          title="Thêm kỹ năng học tập"
+          busy={write.isPending}
+          onClose={() => setOpen(false)}
+        >
+          <p className="text-sm text-muted-foreground">
+            Thêm vào {region?.name_vi}. Chỉ đánh dấu đối chiếu sau khi kiểm tra
+            với ấn bản SGK áp dụng.
+          </p>
+          {error && (
+            <Notice tone="error">
+              {error}
+            </Notice>
+          )}
+          <form
+            noValidate
+            onSubmit={form.handleSubmit(save)}
+            className="flex flex-col gap-6"
+          >
+            <FieldGroup>
+              {textField(
+                "skillNameVi",
+                "Tên kỹ năng",
+                "Mục tiêu bé luyện, ví dụ: đếm trong phạm vi 5.",
+              )}
+              {textField("topicNameVi", "Tên chủ đề")}
+              <Field data-invalid={!!form.formState.errors.topicNumber}>
+                <FieldLabel htmlFor="curr-topic">Số thứ tự chủ đề</FieldLabel>
+                <Input
+                  id="curr-topic"
+                  type="number"
+                  {...form.register("topicNumber", { valueAsNumber: true })}
+                  aria-invalid={!!form.formState.errors.topicNumber}
+                />
+                <FieldError errors={[form.formState.errors.topicNumber]} />
+              </Field>
+              <details
+                open={
+                  !!(
+                    form.formState.errors.nodeId ||
+                    form.formState.errors.targetSkillId
+                  )
+                }
+                className="rounded-lg border p-4"
               >
-                ✕
-              </button>
+                <summary className="cursor-pointer text-sm font-medium">
+                  Mã liên kết kỹ thuật
+                </summary>
+                <FieldGroup className="mt-4">
+                  {textField(
+                    "nodeId",
+                    "Mã kỹ năng",
+                    "Mã duy nhất để hệ thống liên kết dữ liệu.",
+                  )}
+                  {textField(
+                    "targetSkillId",
+                    "Mã mục tiêu",
+                    "Ví dụ: count_0_5. Không phải tên hiển thị cho bé.",
+                  )}
+                </FieldGroup>
+              </details>
+              <Field orientation="horizontal">
+                <input
+                  id="curr-verified"
+                  type="checkbox"
+                  {...form.register("isVerified")}
+                />
+                <FieldLabel htmlFor="curr-verified">
+                  Đã đối chiếu với ấn bản SGK áp dụng
+                </FieldLabel>
+              </Field>
+            </FieldGroup>
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={write.isPending}
+                onClick={() => setOpen(false)}
+              >
+                Hủy
+              </Button>
+              <Button disabled={write.isPending}>
+                {write.isPending && <Loader2 className="animate-spin" />}Lưu kỹ
+                năng
+              </Button>
             </div>
-
-            <form onSubmit={handleCreateNode} className="space-y-4 text-sm">
-              <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">Vùng đất liên kết</label>
-                <input
-                  type="text"
-                  disabled
-                  value={selectedRegion?.name_vi || selectedRegionId}
-                  className="w-full px-3 py-2 bg-stone-100 border border-stone-200 rounded-lg text-stone-600 text-xs"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">Mã Node (node_id)</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="ví dụ: curr_nf_11"
-                    value={formNodeId}
-                    onChange={(e) => setFormNodeId(e.target.value)}
-                    className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-amber-500 font-mono text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">Target Skill ID</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="ví dụ: compare_numbers_20"
-                    value={formTargetSkillId}
-                    onChange={(e) => setFormTargetSkillId(e.target.value)}
-                    className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-amber-500 font-mono text-xs"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <div className="col-span-1">
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">Số Thứ Tự Chủ Đề</label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={20}
-                    required
-                    value={formTopicNumber}
-                    onChange={(e) => setFormTopicNumber(Number(e.target.value))}
-                    className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-amber-500 text-xs"
-                  />
-                </div>
-                <div className="col-span-2">
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">Tên Chủ Đề SGK</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="ví dụ: Chủ đề 1: Các số từ 0 đến 10"
-                    value={formTopicNameVi}
-                    onChange={(e) => setFormTopicNameVi(e.target.value)}
-                    className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-amber-500 text-xs"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">Tên Kỹ Năng / Mục Tiêu Đạt Được</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="ví dụ: Nhận biết thứ tự các số và so sánh trong phạm vi 20"
-                  value={formSkillNameVi}
-                  onChange={(e) => setFormSkillNameVi(e.target.value)}
-                  className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-amber-500 text-xs"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-3 border-t">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 border border-stone-300 text-stone-700 rounded-lg hover:bg-stone-50 text-xs font-semibold"
-                >
-                  Hủy bỏ
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50"
-                >
-                  {saving ? 'Đang lưu...' : 'Thêm Kỹ Năng'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+          </form>
+        </Modal>
       )}
     </div>
   );

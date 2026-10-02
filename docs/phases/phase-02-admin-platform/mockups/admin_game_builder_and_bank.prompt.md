@@ -5,7 +5,7 @@
 
 ---
 
-## 1. Màn Hình 16E: Form Tạo Game Thủ Công (`/admin/games/new`)
+## 1. Màn Hình 16E: Form Tạo Game Thủ Công (`/games/new`)
 
 ### 1.1. Bố Cục Wizard Từng Bước (Step-by-Step Creation)
 - **Bước 1 — Phân Loại Sư Phạm:**
@@ -49,7 +49,7 @@
 
 ---
 
-## 3. Màn Hình 16C: Chỉnh Sửa Game / Xóa (`/admin/games/[gameId]/edit`)
+## 3. Màn Hình 16C: Chỉnh Sửa Game / Xóa (`/games/[gameId]/edit`)
 
 ### 3.1. Cơ Chế Versioning An Toàn
 - Khi Admin mở sửa một game đã xuất bản (`published`):
@@ -60,7 +60,7 @@
 
 ---
 
-## 4. Màn Hình 17 & 17B: Quản Lý Kho Game Bank & Cây Chương Trình (`/admin/games`, `/admin/curriculum`)
+## 4. Màn Hình 17 & 17B: Quản Lý Kho Game Bank & Cây Chương Trình (`/games`, `/curriculum`)
 
 ### 4.1. Bảng Kho Game CRUD Đa Chiều (Screen 17B)
 - **Thanh công cụ lọc mạnh mẽ:**

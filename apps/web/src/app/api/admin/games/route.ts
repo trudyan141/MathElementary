@@ -1,6 +1,7 @@
+import { compileContent } from '@/src/lib/content';
 import { readPage, pageResult, type Page } from '@/src/lib/admin-pagination';
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminSession, recordAdminAudit } from '../../../../lib/admin-auth';
+import { getAdminSession, adminDenied, recordAdminAudit } from '../../../../lib/admin-auth';
 import { pool } from '../../../../lib/pool';
 import { validOrigin } from '../../../../lib/access';
 
@@ -105,6 +106,9 @@ export async function POST(request: NextRequest) {
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized Admin Access' }, { status: 401 });
   }
+  const denied = await adminDenied(session, 'author');
+  if (denied) return denied;
+
 
   if (!pool) {
     return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
@@ -112,7 +116,8 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const {
+    let {
+      curriculumNodeId,
       regionId,
       mechanicType,
       nameVi,
@@ -131,9 +136,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Missing required game fields' }, { status: 400 });
     }
 
+    if (publishImmediately) return NextResponse.json({error:'Save draft, preview exact version, then publish'}, {status:409});
+    let compiled;
+    try { compiled=compileContent('draft',mechanicType,gameplayData,questionPromptVi,nameVi); }
+    catch(e){return NextResponse.json({error:(e as Error).message},{status:400});}
+    if (![1,2,3].includes(cognitiveLevel) || typeof nameVi!=='string' || nameVi.length>200 || typeof questionPromptVi!=='string' || questionPromptVi.length>600 || (topicNumber!==undefined&&(!Number.isInteger(topicNumber)||topicNumber<0||topicNumber>99)))return NextResponse.json({error:'Invalid metadata'},{status:400});
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
+      if(curriculumNodeId!==undefined){
+        if(typeof curriculumNodeId!=='string'||!curriculumNodeId){await client.query('ROLLBACK');return NextResponse.json({error:'Chọn mục tiêu học tập hợp lệ.'},{status:400});}
+        const nodes=await client.query('SELECT * FROM game_curriculum_nodes WHERE node_id=$1 AND region_id=$2 AND grade_level=1 FOR SHARE',[curriculumNodeId,regionId]);
+        const node=nodes.rows[0];if(!node){await client.query('ROLLBACK');return NextResponse.json({error:'Mục tiêu học tập không thuộc vùng đã chọn.'},{status:400});}
+        targetSkillId=node.target_skill_id;topic=node.topic_name_vi;topicNumber=node.topic_number;
+      }
+      if(targetSkillId===undefined||!targetSkillId){targetSkillId='unmapped';topicNumber=0;topic='';}
 
       const blueprintId = `gm_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
       const versionId = `${blueprintId}_v1`;
@@ -170,12 +187,52 @@ export async function POST(request: NextRequest) {
          ) VALUES ($1, $2, 1, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
         [
           versionId, blueprintId, levelNum, cognitiveLabelVi, symbol,
-          targetSkillId || 'general_math', topic || 'Chủ đề SGK Lớp 1',
-          Number(topicNumber) || 1, nameVi, questionPromptVi || '',
-          JSON.stringify(gameplayData),
-          JSON.stringify(deterministicValidation || { isValid: true }),
+          targetSkillId, topic || '',
+          topicNumber ?? 0, nameVi, questionPromptVi || '',
+          JSON.stringify(compiled.blueprint.gameplayData),
+          JSON.stringify(compiled.blueprint.deterministicValidation),
           JSON.stringify(starThresholds || { threeStarTimeSec: 45, maxMistakesForThreeStars: 0 })
         ]
+      );
+
+      // 3. Quản lý Vị trí Trạm chơi trên Bản đồ (Level Placement)
+      let targetOrder = Number(body.orderIndex);
+      if (!Number.isInteger(targetOrder) || targetOrder <= 0) {
+        const maxOrderRes = await client.query(
+          `SELECT COALESCE(MAX(order_index), 0) + 1 AS next_order FROM game_level_placements WHERE region_id = $1`,
+          [regionId]
+        );
+        targetOrder = Number(maxOrderRes.rows[0]?.next_order) || 1;
+      } else {
+        // Dịch chuyển các trạm sau lên 1 nấc bằng chỉ số âm tạm thời để tránh xung đột UNIQUE
+        await client.query(
+          `UPDATE game_level_placements 
+           SET order_index = -order_index 
+           WHERE region_id = $1 AND order_index >= $2`,
+          [regionId, targetOrder]
+        );
+        await client.query(
+          `UPDATE game_level_placements 
+           SET order_index = (-order_index) + 1 
+           WHERE region_id = $1 AND order_index < 0`,
+          [regionId]
+        );
+      }
+
+      const placementId = `pl_${blueprintId}`;
+      await client.query(
+        `INSERT INTO game_level_placements (placement_id, region_id, order_index, blueprint_id, is_boss)
+         VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (region_id, order_index) DO UPDATE SET blueprint_id = EXCLUDED.blueprint_id, is_boss = EXCLUDED.is_boss`,
+        [placementId, regionId, targetOrder, blueprintId, Boolean(body.isBoss)]
+      );
+
+      // Đồng bộ số lượng trạm của vùng
+      await client.query(
+        `UPDATE game_region_catalogs 
+         SET total_core_levels = (SELECT count(*) FROM game_level_placements WHERE region_id = $1)
+         WHERE region_id = $1`,
+        [regionId]
       );
 
       await client.query('COMMIT');

@@ -76,7 +76,7 @@ export async function completeAssignment(parentId: string, childId: string, assi
       FROM game_exam_runs r
       LEFT JOIN game_exam_responses s ON s.run_id=r.run_id
       LEFT JOIN game_exam_items i ON i.item_id=s.item_id AND i.exam_version_id=$3 AND s.child_id=r.child_id
-      WHERE r.assignment_id=$1 AND r.child_id=$2 AND r.mode='first'
+      WHERE r.assignment_id=$1 AND r.child_id=$2 AND r.mode='first' AND r.state='completed'
       GROUP BY r.run_id, r.total_items, r.completed_at
       ORDER BY r.completed_at, r.run_id LIMIT 1`, [assignmentId, childId, assignment.exam_version_id]);
     const first = proof.rows[0];
@@ -119,4 +119,53 @@ export async function completeAssignment(parentId: string, childId: string, assi
     return { success: true, assignmentId, status: 'completed', rewarded: Boolean(reward.rowCount), profile };
   } catch (error) { await client.query('ROLLBACK'); throw error; }
   finally { client.release(); }
+}
+
+export async function examRun(parentId:string,childId:string,assignmentId:string,request:{action:'read'|'start'|'answer';mode?:string;runId?:string;itemId?:string;answers?:unknown}){
+ if(!pool)throw new ExamAccessError(503,'Database unavailable');
+ const {compileVersion,scoreContent}=await import('./content');const c=await pool.connect();try{
+  await c.query('BEGIN');const owned=await c.query('SELECT child_id FROM game_child_profiles WHERE parent_id=$1 AND child_id=$2 FOR UPDATE',[parentId,childId]);if(!owned.rowCount)throw new ExamAccessError(403,'Child unavailable');
+  const assigned=await c.query(`SELECT a.*,e.status AS exam_status FROM game_exam_assignments a JOIN game_exam_versions v ON v.exam_version_id=a.exam_version_id JOIN game_exams e ON e.exam_id=v.exam_id WHERE a.assignment_id=$1 AND a.child_id=$2 FOR UPDATE OF a`,[assignmentId,childId]);
+  const a=assigned.rows[0];if(!a)throw new ExamAccessError(404,'Assignment unavailable');if(['withdrawn','revoked','cancelled'].includes(a.status)||['withdrawn','deleted'].includes(a.exam_status))throw new ExamAccessError(409,'Assignment withdrawn');
+  const items=await c.query(`SELECT i.item_id,v.*,b.mechanic_type,b.region_id FROM game_exam_items i JOIN game_blueprint_versions v ON v.version_id=i.blueprint_version_id JOIN game_blueprints b ON b.blueprint_id=v.blueprint_id WHERE i.exam_version_id=$1 ORDER BY i.order_index`,[a.exam_version_id]);
+  if(!items.rowCount)throw new ExamAccessError(409,'Exam has no questions');
+  const first=await c.query(`SELECT * FROM game_exam_runs WHERE assignment_id=$1 AND child_id=$2 AND mode='first'`,[assignmentId,childId]);
+  const latest=await c.query(`SELECT DISTINCT ON(s.item_id) s.item_id,s.is_correct,s.answer FROM game_exam_responses s JOIN game_exam_runs r ON r.run_id=s.run_id WHERE r.assignment_id=$1 AND r.child_id=$2 AND r.mode IN('first','retry') ORDER BY s.item_id,s.created_at DESC,s.response_id DESC`,[assignmentId,childId]);
+  const outcomes=Object.fromEntries(latest.rows.map(r=>[r.item_id,r.is_correct]));
+  if(request.action==='read'){
+   const active=request.runId?await c.query('SELECT * FROM game_exam_runs WHERE run_id=$1 AND assignment_id=$2 AND child_id=$3',[request.runId,assignmentId,childId]):first;
+   const r=active.rows[0];const responses=r?await c.query('SELECT item_id,is_correct FROM game_exam_responses WHERE run_id=$1',[r.run_id]):{rows:[]};
+   await c.query('COMMIT');return {firstRun:first.rows[0]||null,outcomes,run:r||null,completedItemIds:responses.rows.map((s:any)=>s.item_id),requiredItemIds:r?.required_item_ids||items.rows.map(i=>i.item_id)};
+  }
+  if(request.action==='start'){
+   if(!['first','retry','practice'].includes(request.mode||''))throw new ExamAccessError(400,'Invalid mode');
+   const mode=request.mode!;
+   if(mode==='first'&&first.rowCount){await c.query('COMMIT');return {runId:first.rows[0].run_id,mode,requiredItemIds:first.rows[0].required_item_ids||items.rows.map(i=>i.item_id),completedItemIds:latest.rows.map(i=>i.item_id)};}
+   if(mode!=='first'&&(!first.rowCount||first.rows[0].state!=='completed'))throw new ExamAccessError(409,'Complete first run before replay');
+   if(!validExamId(request.runId))throw new ExamAccessError(400,'Missing run idempotency key');
+   const existing=await c.query('SELECT * FROM game_exam_runs WHERE run_id=$1',[request.runId]);
+   if(existing.rowCount){const r=existing.rows[0];if(r.assignment_id!==assignmentId||r.child_id!==childId||r.mode!==mode)throw new ExamAccessError(409,'Run key conflict');await c.query('COMMIT');return {runId:r.run_id,mode,requiredItemIds:r.required_item_ids,carryForward:r.carry_forward};}
+   const required=mode==='retry'?items.rows.filter(i=>outcomes[i.item_id]===false):items.rows;
+   if(!required.length)throw new ExamAccessError(409,'No incorrect questions');
+   const carry:Record<string,Record<string,string|number>>={};
+   for(const item of required){try{const content=compileVersion(item);if(mode==='retry'){
+    const source=latest.rows.find(s=>s.item_id===item.item_id);const answers=source?.answer?JSON.parse(source.answer):{};
+    carry[item.item_id]=Object.fromEntries(content.questions.filter(q=>answers[q.id]===q.expected).map(q=>[q.id,q.expected]));
+   }}catch{throw new ExamAccessError(409,'Unsupported exam payload');}}
+   await c.query(`INSERT INTO game_exam_runs(run_id,assignment_id,child_id,mode,total_items,state,required_item_ids,carry_forward) VALUES($1,$2,$3,$4,$5,'active',$6,$7)`,[request.runId,assignmentId,childId,mode,required.length,JSON.stringify(required.map(i=>i.item_id)),JSON.stringify(carry)]);
+   await c.query(`UPDATE game_exam_assignments SET status=CASE WHEN status IN('unread','read') THEN 'started' ELSE status END,started_at=COALESCE(started_at,now()) WHERE assignment_id=$1`,[assignmentId]);await c.query('COMMIT');return {runId:request.runId,mode,requiredItemIds:required.map(i=>i.item_id),carryForward:carry};
+  }
+  const runs=await c.query('SELECT * FROM game_exam_runs WHERE run_id=$1 AND assignment_id=$2 AND child_id=$3 FOR UPDATE',[request.runId,assignmentId,childId]);const r=runs.rows[0];if(!r)throw new ExamAccessError(404,'Run unavailable');
+  const required=r.required_item_ids as string[];const item=items.rows.find(i=>i.item_id===request.itemId);if(!item||!Array.isArray(required)||!required.includes(item.item_id))throw new ExamAccessError(409,'Item not authorized in this run');
+  const carried=r.carry_forward?.[item.item_id]||{};
+  if(Object.entries(carried).some(([id,value])=>(request.answers as any)?.[id]!==value))throw new ExamAccessError(400,'Retry cannot change carried correct answers');
+  let correct:boolean;try{correct=scoreContent(compileVersion(item),request.answers);}catch{throw new ExamAccessError(400,'Invalid answers');}
+  const previous=await c.query('SELECT answer,is_correct FROM game_exam_responses WHERE run_id=$1 AND item_id=$2',[r.run_id,item.item_id]);const answer=JSON.stringify(request.answers);
+  if(previous.rowCount){if(JSON.stringify(Object.entries(JSON.parse(previous.rows[0].answer)).sort())!==JSON.stringify(Object.entries(request.answers as Record<string,unknown>).sort()))throw new ExamAccessError(409,'Response already recorded');await c.query('COMMIT');return {success:true,isCorrect:previous.rows[0].is_correct};}
+  if(r.state!=='active')throw new ExamAccessError(409,'Run already completed');
+  const elapsed=Math.max(0,Math.min(3_600_000,Date.now()-new Date(r.started_at).getTime()));
+  await c.query(`INSERT INTO game_exam_responses(response_id,run_id,item_id,child_id,answer,is_correct,time_spent_ms) VALUES($1,$2,$3,$4,$5,$6,$7)`,[crypto.randomUUID(),r.run_id,item.item_id,childId,answer,correct,elapsed]);
+  const counts=await c.query(`SELECT count(*)::int AS total,count(*) FILTER(WHERE is_correct)::int AS correct FROM game_exam_responses WHERE run_id=$1`,[r.run_id]);const n=counts.rows[0];
+  await c.query(`UPDATE game_exam_runs SET correct_count=$2::int,score=round(100.0*$2::int/total_items),active_duration_sec=$3,state=CASE WHEN $4=total_items THEN 'completed' ELSE 'active' END,completed_at=CASE WHEN $4=total_items THEN now() ELSE completed_at END WHERE run_id=$1`,[r.run_id,n.correct,Math.round(elapsed/1000),n.total]);await c.query('COMMIT');return {success:true,isCorrect:correct,runCompleted:n.total===required.length};
+ }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
 }

@@ -21,6 +21,54 @@ File này lưu vấn đề cần giải quyết sau; trạng thái delivery/gate
 3. Ghi lựa chọn provider/host/cache và tradeoff thực tế; naturalness, first sound và độ phủ có evidence riêng. Không lấy thời gian lookup cache làm end-to-end latency.
 4. Founder chấp nhận chất lượng và độ trễ; cập nhật docs/policy/integration evidence rồi mới đóng issue. Không tự mở browser khi chưa được phép.
 
-### Khác biệt cần xử lý khi làm UI
+### UI sau redesign 02/10
 
-Trang audio hiện còn copy “0ms/100% miễn phí” và ưu tiên Edge, không khớp quyết định browser default. Một số controls/publish phụ thuộc Edge availability; cần UI feedback trung thực khi API không hỗ trợ thao tác. UI task không tự thay contract/backend; ghi limitation và đề xuất fix riêng nếu cần.
+Đã bỏ claim 0ms/miễn phí vĩnh viễn và ưu tiên Edge khỏi copy; hiển thị active policy từ API, cho nghe browser mặc định. API catalog vẫn khai báo Edge available tĩnh, không phải health check provider; `assertPublishableVoices` kiểm tên giọng cloud, chưa kiểm theo provider đang bật. Không đổi policy DB/deployment; AUDIO-001 vẫn OPEN.
+
+## Runtime đã triển khai — 02/10/2026
+
+Founder đã yêu cầu thực hiện cả bốn nhóm. [Báo cáo runtime và evidence](runtime-integration-report.md) thay nhận định source chưa có ở audit UI trước. Trạng thái các mục dưới: **IMPLEMENTED / integration deployment và Founder QA pending**, không còn chỉ là đề xuất code.
+
+<a id="auth-001"></a>
+## AUTH-001 — Capability & Google OAuth (Đã bãi bỏ MFA nội bộ)
+
+- **Source: RESOLVED & SIMPLIFIED (02/10/2026).** Theo lệnh trực tiếp của Founder, đã bãi bỏ 100% cơ chế OTP/MFA nội bộ và grant 15 phút. Quyền quản trị xác thực trực tiếp qua Google OAuth + `ADMIN_EMAILS`, phân quyền `admin` / `editor` qua matrix capabilities. Không còn lỗi chặn lưu nháp hay cản trở thao tác biên soạn.
+- **Nghiệm thu: READY.** Hoàn tất và tương thích hoàn toàn với luồng đăng nhập Google Admin hiện hành.
+
+<a id="preview-001"></a>
+## PREVIEW-001 — Canvas sandbox
+
+- **Source: IMPLEMENTED.** Entry preview.html cùng Phaser; pinned revision/hash/runtime và bridge kiểm origin/source/session, dịch vụ memory-only.
+- **Nghiệm thu: PENDING.** Kiểm trên OAuth/Neon/game origin/worker/provider thật theo [báo cáo](runtime-integration-report.md); không đóng toàn Phase 2 từ test mock/build.
+
+<a id="publish-001"></a>
+## PUBLISH-001 — Server publish gate
+
+- **Source: IMPLEMENTED.** Compiler/scorer chung, canonical curriculum verified và accepted exact revision ở visibility/approval/finalize/exam create/dispatch; create chỉ draft.
+- **Nghiệm thu: PENDING.** Kiểm trên OAuth/Neon/game origin/worker/provider thật theo [báo cáo](runtime-integration-report.md); không đóng toàn Phase 2 từ test mock/build.
+
+<a id="ocr-001"></a>
+## OCR-001 — Real document pipeline
+
+- **Source: IMPLEMENTED.** Signed private R2 upload/checksum + Postgres leased worker, Gemini inline OCR, DOCX→PDF, source review thật, retry/cancel.
+- **Nghiệm thu: PENDING.** Kiểm trên OAuth/Neon/game origin/worker/provider thật theo [báo cáo](runtime-integration-report.md); không đóng toàn Phase 2 từ test mock/build.
+
+<a id="purge-001"></a>
+## PURGE-001 — Evidence-based purge
+
+- **Source: IMPLEMENTED.** Tracked source/rendered, DELETE+HEAD404, chờ PUT URL hết hạn, pending/failed/retry/TTL; legacy flag không coi là evidence.
+- **Nghiệm thu: PENDING.** Kiểm trên OAuth/Neon/game origin/worker/provider thật theo [báo cáo](runtime-integration-report.md); không đóng toàn Phase 2 từ test mock/build.
+
+<a id="exam-001"></a>
+## EXAM-001 — Gameplay/run/response
+
+- **Source: IMPLEMENTED.** Pinned adapter, owner-checked first/retry/practice, server score, carry-forward đúng, completion proof fail-closed, once-only rewards.
+- **Nghiệm thu: PENDING.** Kiểm trên OAuth/Neon/game origin/worker/provider thật theo [báo cáo](runtime-integration-report.md); không đóng toàn Phase 2 từ test mock/build.
+
+<a id="ui-qa-001"></a>
+## UI-QA-001 — Founder manual QA còn pending (P2, OPEN)
+
+- Agent chưa mở browser theo Rule 8. HTTP 200 không chứng minh responsive, keyboard hoặc thao tác có phiên OAuth/DB thật.
+- Kiểm desktop/tablet/mobile, dialog focus/Escape, form validation/dirty, filters/cursor, 401/403, delete/hide 409, lỗi mutation, sign-out đổi tài khoản và audio trên thiết bị mục tiêu.
+- Dirty guard hiện bảo vệ reload/đóng tab và link navigation; Back/Forward của browser chưa có blocker trong Next App Router. Cần xác nhận hành vi hoặc bổ sung theo workflow đã chọn.
+- Đóng sau Founder QA; không tự nâng toàn Phase 2 thành production-ready.

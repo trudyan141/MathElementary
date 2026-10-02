@@ -1,5 +1,14 @@
 # Phase 3.4 — Production Asset Prompt Book (Shared Families, Per Screen)
 
+## Cập nhật review 02/10/2026 — áp dụng cho package này
+
+**Chốt mục tiêu theo Founder 02/10/2026:** Trò chơi bổ trợ bé học toán và tạo hứng thú; không bắt buộc phủ toàn bộ kiến thức lớp 1. Giữ sáu vùng/64 màn, ưu tiên bài đúng toán, vừa sức, dễ chơi và vui. Không thêm mechanic chỉ để lấp khoảng trống SGK; chỉ xác minh nội dung được dùng và các dẫn nguồn thực sự được nêu. Việc đối chiếu toàn bộ sách không còn là điều kiện triển khai. Các bước duyệt thiết kế, asset và Founder chơi thử vẫn giữ.
+
+Đọc [implementation-plan.md](implementation-plan.md), [curriculum-level-map.md](curriculum-level-map.md), [screen-inventory.md](screen-inventory.md), [mechanic-contracts.md](mechanic-contracts.md), [content-admin-integration.md](content-admin-integration.md), [asset-reuse-matrix.md](asset-reuse-matrix.md) và [verification-and-release.md](verification-and-release.md) theo deliverable. Đây là draft review, không approval. 64 dòng/54 concept đã có, nhưng nội dung được chọn/thứ tự chơi/candidate mechanics chưa duyệt; 03.1 chưa complete.
+
+Baseline thực tế: 3 avatar MVP selectable, 9 khóa; action coverage cho selectable set, không tự mở 12. Phone game landscape, portrait là rotate hint/continuity; không generate gameplay portrait mới. autoHints OFF, requirements ON độc lập; voice 3s chỉ khi hints ON; audio default browser theo Founder 02/10, AUDIO-001 OPEN. 03D practice-only, nf_009→03E; Admin bank publish không auto core placement. Xe buýt 03M và cinematic unlock 3.5s còn proposal; core reveal theo contract hiện có. Bản in trước 2026 có thể được áp dụng theo thông báo NXB; xác minh đúng source/bài/trang, không fabricate.
+
+
 This file is the canonical prompt source for Phase 3 art. Use it only after Phase 3.1 screens/flow, Phase 3.2 animation contract, and Phase 3.3 mockups are approved. If a mockup, screen ID, animation or consumer changes, update the animation contract, prompt, and manifest before generating replacement art.
 
 Apply [shared-asset-screen-workflow.md](../shared-asset-screen-workflow.md). Inventory the whole phase before generation; then use this book → 03.5 review → 03.6 implementation/run/Founder QA for each screen/view/region variation. No whole-phase asset-first gate.
@@ -60,7 +69,7 @@ Apply prompt blocks A1/A2/A3/B/E/F to these IDs, filling each prompt with the ex
 | `02/world-overview` | `map_world_overview_bg_far`, `map_world_overview_bg_mid`, `map_world_overview_fg_*`; six independent `region_[id]_landmark` assets (reuse all six accepted Phase 1 landmark identities; generate only proven missing/approved revisions); optional `map_enter_region_portal` if approved | Region names, locked/available/current/completed states, lock marks, badges, progress and entry hit areas. No level node/number is baked into the overview. |
 | `02/region-level-path?regionId=...` | Per-region `region_[id]_path_bg_far/mid/fg_*`; reusable `map_path_segment_*` with compatible endpoints/anchors; shared `map_level_node_{locked,available,current,completed}` components; separate `map_boss_flag`; actor enter/walk poses only if approved shared frames/code tween do not cover the storyboard | Runtime creates node count/order/number/state/title/stars/progress, current marker and Nene from the ordered level catalog. It repeats path segments and scrolls/pans as content grows. Current 10/12 counts remain curriculum data. Boss status comes only from `isBoss: true` and adds a flag to a standard node; do not infer it from array position or make a special oversized node. |
 
-**Per-region environment rule:** one reusable path interaction/layout system, with separate environment art for each region that needs a distinct setting. Do not generate 64 map images or one background per level. Generate only assets referenced by approved mockups, animation contract and `asset-manifest.json`; reuse approved Forest/shared assets where they pass review. On phone, create an additional background composition only when the approved portrait mockup cannot be safely reframed; keep nodes and controls as responsive runtime components.
+**Per-region environment rule:** one reusable path interaction/layout system, with separate environment art for each region that needs a distinct setting. Do not generate 64 map images or one background per level. Generate only assets referenced by approved mockups, animation contract and `asset-manifest.json`; reuse approved Forest/shared assets where they pass review. On phone, create an additional background composition only when an approved phone-landscape safe-area composition cannot be safely reframed; keep nodes and controls as responsive runtime components.
 
 #### Copy-ready prompt — six-region world-overview background
 
@@ -76,7 +85,7 @@ Apply prompt blocks A1/A2/A3/B/E/F to these IDs, filling each prompt with the ex
 
 Every output's prompt sidecar must list the exact view consumer (`world-overview` or `region-level-path` plus `regionId`), approved mockup path used as reference, reusable asset ID, dimensions/alpha/anchor, how the path segment joins/repeats, responsive use, animation key if any, and the runtime data intentionally left unbaked.
 
-Also create manifest rows (reuse or generate, never leave implicit) for: shared Nene animation states used in Phase 3 storyboards; each of the 12 avatar identities for every missing shared player animation state that must be shown in Phase 3; shared progress/node states; each distinct prop/interaction/effect confirmed by the mechanic matrix; region completion/reward art; and any approved phone-specific background composition. Existing approved assets count as coverage only when their identity, resolution, alpha and animation state pass review for the new consumer.
+Also create manifest rows (reuse or generate, never leave implicit) for: shared Nene animation states used in Phase 3 storyboards; each currently selectable MVP avatar identity for every missing shared player animation state that must be shown in Phase 3; shared progress/node states; each distinct prop/interaction/effect confirmed by the mechanic matrix; region completion/reward art; and any approved phone-specific background composition. Existing approved assets count as coverage only when their identity, resolution, alpha and animation state pass review for the new consumer.
 
 ### A. Five regional environment packs
 
@@ -124,9 +133,9 @@ Check current approved actor assets first. Generate additional poses only if an 
 
 > Asset ID `nene_[STATE]`; use the approved canonical Nene model/asset identity. Create Nene in `[POSE / EXPRESSION]` for `[SCREEN + ANIMATION KEY]`: `[breathing/blink/wave/curious look/encouragement/celebration/sad-but-kind retry/etc.]`. Keep body proportions, face markings, outfit and silhouette identical to approved base. Full body visible, paws/tail not cropped; neutral camera and same scale/lighting as existing poses. Transparent background. If frames are needed, output a consistent sprite sheet with `[FRAME COUNT]` ordered frames, identical cell size and fixed foot/center anchors; no motion blur between frames. The pose should read clearly at mobile game size and must not alter the character identity.
 
-**D2 — 12 selected child avatars**
+**D2 — Current selectable MVP child avatars (3; nine catalog identities remain locked)**
 
-> Generate the approved animation state `[STATE]` for each of the 12 named avatar IDs in Master Plan Appendix K, referencing that avatar’s approved shared model, as 12 separate transparent files with the same frame size, baseline, pivot, camera, light, pose timing and animation key. Do not make one combined sheet or near-duplicate generic children. Preserve each avatar's distinct face, hair/ears, skin/fur, clothing and palette exactly; the selected player identity persists through every region. Only generate this state if the storyboard/asset matrix shows no reusable approved equivalent.
+> Generate the approved animation state `[STATE]` for each of the 3 currently selectable MVP avatar IDs in Master Plan Appendix K, referencing that avatar’s approved shared model, as separate transparent files for the selectable set with the same frame size, baseline, pivot, camera, light, pose timing and animation key. Do not make one combined sheet or near-duplicate generic children. Preserve each avatar's distinct face, hair/ears, skin/fur, clothing and palette exactly; the selected player identity persists through every region. Only generate this state if the storyboard/asset matrix shows no reusable approved equivalent.
 
 Keep a per-avatar identity checklist in the output sidecar. If a new pose is impossible to keep consistent via image generation, propose a cutout rig/bone animation plan and mark it for manual review; never silently substitute another avatar.
 
@@ -150,7 +159,7 @@ Generate distinct particles or frame assets only where code-rendered Phaser effe
 
 ### I. Responsive-only variants
 
-> Asset ID `[base ID]_portrait` or `[base ID]_landscape`. This is a responsive composition of the same approved source asset, not a new identity. Preserve characters, outline, palette, scale hierarchy and anchor; reposition/recompose only the background or nonessential decor to respect the phone viewport `[SIZE/SAFE AREA]`. Keep the play area and all approved controls unobstructed. Explain why the shared source asset cannot be safely reframed. Do not output a screenshot/UI mockup as the asset.
+> Asset ID `[base ID]_phone_landscape` or `[base ID]_tablet_landscape`; portrait gameplay variants are out of scope unless separately approved. This is a responsive composition of the same approved source asset, not a new identity. Preserve characters, outline, palette, scale hierarchy and anchor; reposition/recompose only the background or nonessential decor to respect the phone viewport `[SIZE/SAFE AREA]`. Keep the play area and all approved controls unobstructed. Explain why the shared source asset cannot be safely reframed. Do not output a screenshot/UI mockup as the asset.
 
 ## Mandatory prompt sidecar for every generated output
 
@@ -197,4 +206,4 @@ revision: 1
 
 Before coding a screen, prove its required asset IDs/files/revisions and storyboard motion frames/components resolve and have passed art/alpha/anchor/identity/responsive review. Missing assets of later screens do not block it. No mockup screenshots/crops/placeholders count as art coverage.
 
-At **phase completion**, audit every approved screen/state/animation, all 64 content rows, six region environments and 12 avatar actions, justified mobile variants and per-screen Founder QA evidence. Whole-phase asset coverage is not a prerequisite for the first screen code. All generated files retain prompts/provenance and review status; changing a shared family requires checking affected implemented consumers.
+At **phase completion**, audit every approved screen/state/animation, all 64 content rows, six region environments and current selectable MVP avatar actions, justified mobile variants and per-screen Founder QA evidence. Whole-phase asset coverage is not a prerequisite for the first screen code. All generated files retain prompts/provenance and review status; changing a shared family requires checking affected implemented consumers.

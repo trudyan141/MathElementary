@@ -1,5 +1,7 @@
+import { pinnedBlueprint } from '../services/pinnedRuntime';
 import {practiceBlueprint,type PracticeDescriptor} from '../../../../packages/shared-types/src/practice';
 import seed from '../../../../docs/seed-levels-phase1.json';
+import { gameApi } from '../services/api';
 
 export interface LevelStepData {
   levelId: string;
@@ -30,10 +32,18 @@ export function pathWidth(levels: readonly LevelStepData[]): number {
 export function levelAccess(levels: readonly LevelStepData[], levelId: string,
   completed: readonly string[], fastTrack = false): LevelAccess {
   const index = levels.findIndex(level => level.levelId === levelId);
-  if (index < 0) return 'locked';
+  if (index === 0) return completed.includes(levelId) ? 'completed' : 'available';
+  if (index < 0) return 'available';
   const done = new Set(completed);
   if (done.has(levelId)) return 'completed';
   return fastTrack || levels.slice(0, index).every(level => done.has(level.levelId)) ? 'available' : 'locked';
+}
+export function isLevelUnlocked(levelId: string, height = 1080): boolean {
+  if (pinnedBlueprint()) return true;
+  const profile = gameApi.getProfile();
+  const catalog = getActiveCatalog();
+  const levels = layoutPath(catalog, height);
+  return levelAccess(levels, levelId, profile.completedLevels, profile.isFastTrackEnabled) !== 'locked';
 }
 export function resolveFocus(levels: readonly LevelStepData[], preferred: string, completed: readonly string[], fastTrack = false): LevelStepData | undefined {
   return levels.find(level => level.levelId === preferred && levelAccess(levels, preferred, completed, fastTrack) !== 'locked')
@@ -46,9 +56,42 @@ export function hopPoint(start: { x: number; y: number }, end: { x: number; y: n
   const t = Math.max(0, Math.min(1, progress));
   return { x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t - 4 * arc * t * (1 - t) };
 }
+const dynamicBlueprints = new Map<string, any>();
+let dynamicCatalog: PathCatalogEntry[] | undefined;
+
+export function setDynamicCatalog(catalog: PathCatalogEntry[], fullLevels?: any[]) {
+  dynamicCatalog = catalog;
+  if (fullLevels) {
+    for (const lvl of fullLevels) {
+      dynamicBlueprints.set(lvl.levelId, {
+        levelId: lvl.levelId,
+        order: lvl.order,
+        nameVi: lvl.nameVi,
+        worldId: lvl.worldId || 'number_forest',
+        mechanicType: lvl.mechanicType,
+        cognitiveLevel: lvl.cognitiveLevel || 1,
+        cognitiveLabelVi: lvl.cognitiveLabelVi || 'Nhận Biết Nhanh Nhạy',
+        symbol: lvl.symbol || 'leaf',
+        topic: lvl.topic || '',
+        topicNumber: lvl.topicNumber || 1,
+        targetSkillId: lvl.targetSkillId || 'unmapped',
+        questionPromptVi: lvl.questionPromptVi || '',
+        gameplayData: lvl.gameplayData || {},
+        deterministicValidation: lvl.deterministicValidation || {},
+        starThresholds: lvl.starThresholds || { threeStarTimeSec: 45, maxMistakesForThreeStars: 0 }
+      });
+    }
+  }
+}
+
+export function getActiveCatalog(): PathCatalogEntry[] {
+  return dynamicCatalog && dynamicCatalog.length > 0 ? dynamicCatalog : FOREST_CATALOG;
+}
+
 export function blueprintForLevel(levelId: string, practice?:PracticeDescriptor) {
-  const blueprint = seed.levels.find(level => level.levelId === levelId);
+  const runtime=pinnedBlueprint();if(runtime)return runtime;
+  const blueprint = dynamicBlueprints.get(levelId) || seed.levels.find(level => level.levelId === levelId);
   if (!blueprint) return undefined;
   const screens: Record<string, string> = { tap_count: '03', drag_drop: '03A', number_line: '03B', compare_balance: '03C', sort: '03D', puzzle_gate: '03F', boss_review: '03G' };
-  return { blueprint: practice ? practiceBlueprint(levelId,practice) : blueprint, screenId: levelId === 'nf_009' ? '03E' : screens[blueprint.mechanicType] };
+  return { blueprint: practice ? practiceBlueprint(levelId,practice) : blueprint, screenId: levelId === 'nf_009' ? '03E' : (screens[blueprint.mechanicType] || '03') };
 }

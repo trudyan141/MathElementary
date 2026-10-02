@@ -7,7 +7,7 @@ import { VISUAL_HELP_ASSETS,visualHint,needsVisualVoice } from '../ui/visualHelp
 import { pauseButton,openPause,PAUSE_ASSETS } from '../ui/pauseControls';
 import Phaser from 'phaser';
 import { SortingPractice } from '../models/sortingPractice';
-import { blueprintForLevel,FOREST_CATALOG,layoutPath,levelAccess } from '../models/regionPath';
+import { blueprintForLevel, isLevelUnlocked } from '../models/regionPath';
 import { HERO_IDS,art,numberDisplay,loadShared,gameButton } from '../ui/gameplayArt';
 import { gameApi } from '../services/api';
 import { soundService } from '../services/audio';
@@ -21,7 +21,7 @@ export class SortingEggsScene extends Phaser.Scene {
  private drag?:{id:number;value:number;x:number;y:number;dx:number;dy:number;moved:boolean};
  constructor(){super('Gameplay03DScene');}
  init(data:{practice?:PracticeDescriptor;levelId?:string}={}){this.resultReady=false;this.error='';this.selected=undefined;this.drag=undefined;this.heroId=gameApi.getChosenAvatarId();this.reduced=prefersReducedMotion();
-  try{this.round=new SortingPractice(data.levelId,data.practice);const p=gameApi.getProfile();if(!HERO_IDS.includes(this.heroId as typeof HERO_IDS[number])||levelAccess(layoutPath(FOREST_CATALOG,1080),this.round.levelId,p.completedLevels,p.isFastTrackEnabled)==='locked')throw new Error();}catch{this.error='Con quay lại hành trình nhé.';}}
+  try{this.round=new SortingPractice(data.levelId,data.practice);if(!HERO_IDS.includes(this.heroId as typeof HERO_IDS[number])||!isLevelUnlocked(this.round.levelId,1080))throw new Error();}catch{this.error='Con quay lại hành trình nhé.';}}
  preload(){loadShared(this,[...KEYS,...(this.error?[]:[this.heroId,this.heroId+'_celebrate'])]);}
  create(){if(this.error||[...KEYS,this.heroId,this.heroId+'_celebrate'].some(key=>!this.textures.exists(key))){this.add.text(this.scale.width/2,400,this.error||'Mình thử tải hình lại nhé.',{fontSize:'36px',color:'#5C3D2E'}).setOrigin(.5);gameButton(this,this.scale.width/2,570,'Về bản đồ',()=>this.back(),true);return;}
   this.draw();this.events.once('shutdown',observeGamePreferences(key=>{if(key==='showLevelRequirements')this.requirements?.setVisible(gamePreference(key));if(key==='autoHints'){if(!gamePreference('autoHints')&&this.visualCue)soundService.stopVoice();this.resetHint();}}));this.resetHint();this.input.on('pointermove',this.move,this);this.input.on('pointerup',this.release,this);this.input.on('gameout',this.cancel,this);this.input.keyboard?.on('keydown',this.key,this);this.scale.on('resize',this.resize,this);

@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminSession } from '@/src/lib/admin-auth';
+import { getAdminSession, adminDenied } from '@/src/lib/admin-auth';
 import { synthesizeVoice } from '@/src/lib/voice-worker';
 import { voiceJson, voiceOriginAllowed } from '@/src/lib/voice-request';
 import { normalizeVoiceText, validateVoicePolicy } from '../../../../../../../../packages/shared-types/src/voice';
 export const dynamic = 'force-dynamic';
 export async function POST(request: NextRequest) {
   if (!voiceOriginAllowed(request, true)) return NextResponse.json({ error: 'Invalid origin' }, { status: 403 });
-  if (!await getAdminSession(request)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const admin=await getAdminSession(request);
+  if(!admin)return NextResponse.json({error:'Unauthorized'},{status:401});
+  const denied=await adminDenied(admin,'settings');if(denied)return denied;
   try {
     const body = await voiceJson(request);
     if (typeof body.text !== 'string' || !body.text.trim() || body.text.length > 600 || !['vieneu', 'edge'].includes(body.provider)) throw new Error('Invalid preview');

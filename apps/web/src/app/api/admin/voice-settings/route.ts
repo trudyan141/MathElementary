@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminSession } from '@/src/lib/admin-auth';
+import { getAdminSession, adminDenied } from '@/src/lib/admin-auth';
 import { changeVoiceSettings, readVoiceSettings, VoiceSettingsError } from '@/src/lib/voice-settings';
 import { assertPublishableVoices, voiceCatalog } from '@/src/lib/voice-worker';
 import { voiceJson, voiceOriginAllowed } from '@/src/lib/voice-request';
@@ -17,6 +17,7 @@ export async function POST(request: NextRequest) {
   if (!voiceOriginAllowed(request, true)) return NextResponse.json({ error: 'Invalid origin' }, { status: 403 });
   const admin = await getAdminSession(request);
   if (!admin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const denied=await adminDenied(admin,'settings');if(denied)return denied;
   if (admin.role !== 'admin') return NextResponse.json({ error: 'Admin role required' }, { status: 403 });
   try {
     const body = await voiceJson(request);

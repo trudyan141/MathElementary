@@ -1,49 +1,112 @@
-'use client';
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+"use client";
+import { Button } from "@/src/components/ui/button";
+import {
+  TreePine,
+  Loader2,
+  LogIn,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+import { Notice, LoadingSkeleton } from "@/src/components/admin/ui";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 type Admin = { userId: string; name: string; email: string; role: string };
 const Identity = createContext<Admin | null>(null);
 export class AdminHttpError extends Error {
-  constructor(public status: number, message: string) { super(message); }
+  constructor(
+    public status: number,
+    message: string,
+    public code?: string,
+  ) {
+    super(message);
+  }
 }
-export async function adminResponse(url: string, init: RequestInit = {}): Promise<Response> {
-  const response = await fetch(url, { ...init, credentials: 'include', cache: 'no-store' });
+export async function adminResponse(
+  url: string,
+  init: RequestInit = {},
+): Promise<Response> {
+  const response = await fetch(url, {
+    ...init,
+    credentials: "include",
+    cache: "no-store",
+  });
   if (!response.ok) {
-    const data = await response.clone().json().catch(() => ({}));
-    throw new AdminHttpError(response.status, data.error || `HTTP ${response.status}`);
+    const data = await response
+      .clone()
+      .json()
+      .catch(() => ({}));
+    throw new AdminHttpError(
+      response.status,
+      data.error || `HTTP ${response.status}`,
+      data.code,
+    );
   }
   return response;
 }
-export async function adminRequest<T>(url: string, init: RequestInit = {}): Promise<T> {
+export async function adminRequest<T>(
+  url: string,
+  init: RequestInit = {},
+): Promise<T> {
   return (await adminResponse(url, init)).json();
 }
 export const adminKeys = {
-  session: ['admin-session'] as const,
-  resource: (owner: string, url: string) => ['admin', owner, url] as const,
+  session: ["admin-session"] as const,
+  resource: (owner: string, url: string) => ["admin", owner, url] as const,
 };
-export const readRetry = (count: number, error: Error) => count < 1 &&
-  (!(error instanceof AdminHttpError) || error.status >= 500);
+export const readRetry = (count: number, error: Error) =>
+  count < 1 && (!(error instanceof AdminHttpError) || error.status >= 500);
 
 function SessionBoundary({ children }: { children: React.ReactNode }) {
   const client = useQueryClient();
   const previous = useRef<string>();
-  const session = useQuery({ queryKey: adminKeys.session,
-    queryFn: ({ signal }) => adminRequest<{ authenticated: boolean; admin: Admin | null }>('/api/admin/session', { signal }),
-    staleTime: 0, refetchOnWindowFocus: true, refetchOnReconnect: true, retry: readRetry });
+  const session = useQuery({
+    queryKey: adminKeys.session,
+    queryFn: ({ signal }) =>
+      adminRequest<{ authenticated: boolean; admin: Admin | null }>(
+        "/api/admin/session",
+        { signal },
+      ),
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    retry: readRetry,
+  });
   const admin = session.data?.authenticated ? session.data.admin : null;
   useEffect(() => {
     const owner = admin?.userId;
     if (previous.current !== owner) {
-      void client.cancelQueries({ predicate: query => query.queryKey[0] === 'admin' && query.queryKey[1] !== owner });
-      client.removeQueries({ predicate: query => query.queryKey[0] === 'admin' && query.queryKey[1] !== owner });
+      void client.cancelQueries({
+        predicate: (query) =>
+          query.queryKey[0] === "admin" && query.queryKey[1] !== owner,
+      });
+      client.removeQueries({
+        predicate: (query) =>
+          query.queryKey[0] === "admin" && query.queryKey[1] !== owner,
+      });
       previous.current = owner;
     }
   }, [admin?.userId, client]);
   if (!admin) {
     return <AdminLoginGuard session={session} />;
   }
-  return <Identity.Provider value={admin}><React.Fragment key={admin.userId}>{children}</React.Fragment></Identity.Provider>;
+  return (
+    <Identity.Provider value={admin}>
+      <React.Fragment key={admin.userId}>{children}</React.Fragment>
+    </Identity.Provider>
+  );
 }
 
 function AdminLoginGuard({ session }: { session: any }) {
@@ -54,213 +117,300 @@ function AdminLoginGuard({ session }: { session: any }) {
     setLoading(true);
     setErrorMsg(null);
     try {
-      const res = await fetch('/api/auth/sign-in/social', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/auth/sign-in/social", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          provider: 'google',
+          provider: "google",
           callbackURL: `${window.location.origin}/dashboard`,
-          errorCallbackURL: `${window.location.origin}/dashboard`
-        })
+          errorCallbackURL: `${window.location.origin}/dashboard`,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (data?.url) {
         window.location.assign(data.url);
       } else {
-        throw new Error(data?.message || data?.error || 'Không thể tạo phiên đăng nhập Google. Vui lòng kiểm tra GOOGLE_CLIENT_ID trên Vercel.');
+        throw new Error(
+          data?.message ||
+            data?.error ||
+            "Không thể tạo phiên đăng nhập Google. Vui lòng liên hệ người quản trị cấu hình đăng nhập.",
+        );
       }
     } catch (e: any) {
-      setErrorMsg(e.message || 'Lỗi kết nối khi gọi đăng nhập Google.');
+      setErrorMsg(e.message || "Lỗi kết nối khi gọi đăng nhập Google.");
       setLoading(false);
     }
   };
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: '#FFF8EE',
-      padding: '24px',
-      fontFamily: 'system-ui, -apple-system, sans-serif'
-    }}>
-      <div style={{
-        width: '100%',
-        maxWidth: '460px',
-        backgroundColor: '#FFFFFF',
-        borderRadius: '16px',
-        border: '2px solid #5C3D2E',
-        boxShadow: '0 20px 25px -5px rgba(92, 61, 46, 0.12), 0 8px 10px -6px rgba(92, 61, 46, 0.08)',
-        padding: '36px 32px',
-        textAlign: 'center',
-        position: 'relative'
-      }}>
-        {/* Logo / Badge */}
-        <div style={{
-          width: 64,
-          height: 64,
-          borderRadius: '50%',
-          backgroundColor: '#FEF3C7',
-          border: '2px solid #FF9F1C',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: 32,
-          margin: '0 auto 16px auto'
-        }}>
-          🌲
+    <div className="flex min-h-screen items-center justify-center p-6">
+      <section className="admin-card w-full max-w-md space-y-6 text-center">
+        <div className="flex justify-center">
+          <span className="admin-title-icon">
+            <TreePine size={30} aria-hidden />
+          </span>
         </div>
-
-        <h2 style={{
-          margin: '0 0 6px 0',
-          fontSize: '20px',
-          fontWeight: 800,
-          color: '#5C3D2E',
-          letterSpacing: '-0.02em'
-        }}>
-          Cổng Quản Trị Sư Phạm
-        </h2>
-        <p style={{
-          margin: '0 0 24px 0',
-          fontSize: '14px',
-          color: '#78716C',
-          lineHeight: '1.5',
-          fontWeight: 500
-        }}>
-          Hệ thống Quản Trị Vùng đất toán học
-        </p>
-
-        {(errorMsg || session.isError) && (
-          <div style={{
-            marginBottom: '18px',
-            padding: '10px 14px',
-            borderRadius: '8px',
-            backgroundColor: '#FEF2F2',
-            border: '1px solid #FECACA',
-            color: '#991B1B',
-            fontSize: '13px',
-            textAlign: 'left'
-          }}>
-            ⚠️ {errorMsg || 'Chưa xác thực được phiên đăng nhập. Vui lòng thử lại.'}
-          </div>
+        <div>
+          <h1>Cổng quản trị sư phạm</h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Không gian biên soạn nội dung và hỗ trợ học tập Lớp 1.
+          </p>
+        </div>
+        {session.isPending ? (
+          <LoadingSkeleton label="Đang kiểm tra phiên đăng nhập…" />
+        ) : (
+          <>
+            {(errorMsg || session.isError) && (
+              <Notice tone="error">
+                {errorMsg || "Chưa kiểm tra được phiên đăng nhập."}
+                {session.isError && (
+                  <button
+                    className="ml-2 underline"
+                    onClick={() => session.refetch()}
+                  >
+                    Thử lại
+                  </button>
+                )}
+              </Notice>
+            )}
+            <Button
+              type="button"
+              onClick={handleGoogleLogin}
+              disabled={loading}
+              variant="default"
+              className="w-full"
+            >
+              {loading ? (
+                <Loader2 size={18} className="animate-spin" />
+              ) : (
+                <LogIn size={18} />
+              )}{" "}
+              {loading ? "Đang chuyển đến Google…" : "Đăng nhập bằng Google"}
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              Chỉ tài khoản được cấp quyền quản trị mới truy cập được nội dung.
+            </p>
+          </>
         )}
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {/* Nút Đăng nhập bằng Google */}
-          <button
-            type="button"
-            onClick={handleGoogleLogin}
-            disabled={loading}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '12px',
-              padding: '14px 20px',
-              backgroundColor: '#FFFFFF',
-              color: '#374151',
-              border: '2px solid #5C3D2E',
-              borderRadius: '10px',
-              fontSize: '15px',
-              fontWeight: 700,
-              cursor: loading ? 'not-allowed' : 'pointer',
-              opacity: loading ? 0.7 : 1,
-              boxShadow: '0 3px 0 #5C3D2E',
-              transition: 'transform 0.1s ease'
-            }}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-            </svg>
-            Đăng nhập bằng Google
-          </button>
-        </div>
-      </div>
+        <a
+          href="/"
+          className="inline-block text-xs text-muted-foreground underline"
+        >
+          Về trang API
+        </a>
+      </section>
     </div>
   );
 }
-export function AdminQueryProvider({ children }: { children: React.ReactNode }) {
-  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: {
-    staleTime: 60_000, gcTime: 600_000, refetchOnWindowFocus: false, retry: readRetry,
-  }, mutations: { retry: false } } }));
-  return <QueryClientProvider client={client}><SessionBoundary>{children}</SessionBoundary></QueryClientProvider>;
+
+export function AdminQueryProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const [client] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 60_000,
+            gcTime: 600_000,
+            refetchOnWindowFocus: false,
+            retry: readRetry,
+          },
+          mutations: { retry: false },
+        },
+      }),
+  );
+  return (
+    <QueryClientProvider client={client}>
+      <SessionBoundary>{children}</SessionBoundary>
+    </QueryClientProvider>
+  );
 }
-export function useAdminIdentity() { return useContext(Identity); }
-export function AdminQueryError({ query }: { query: { isError: boolean; refetch: () => unknown } }) {
+export function useAdminIdentity() {
+  return useContext(Identity);
+}
+export function AdminQueryError({
+  query,
+}: {
+  query: { isError: boolean; refetch: () => unknown };
+}) {
   if (!query.isError) return null;
-  return <div role="alert" style={{ padding: 16, background: '#fff1f2', color: '#9f1239', borderRadius: 8 }}>
-    Chưa tải được dữ liệu. <button type="button" onClick={() => void query.refetch()}>Thử lại</button>
-  </div>;
+  return (
+    <Notice tone="error">
+      Chưa tải được dữ liệu.{" "}
+      <button
+        type="button"
+        className="ml-2 font-semibold underline"
+        onClick={() => void query.refetch()}
+      >
+        Thử lại
+      </button>
+    </Notice>
+  );
 }
 export function useAdminQuery<T>(url: string, staleTime = 60_000) {
   const owner = useAdminIdentity();
   const client = useQueryClient();
-  const query = useQuery({ queryKey: adminKeys.resource(owner?.userId || '', url), enabled: Boolean(owner), staleTime,
+  const query = useQuery({
+    queryKey: adminKeys.resource(owner?.userId || "", url),
+    enabled: Boolean(owner),
+    staleTime,
     queryFn: async ({ signal }) => {
-      try { return await adminRequest<T>(url, { signal }); }
-      catch (error) {
-        if (error instanceof AdminHttpError && (error.status === 401 || error.status === 403) &&
-            (client.getQueryData<{ admin?: Admin }>(adminKeys.session)?.admin?.userId === owner?.userId)) {
-          client.removeQueries({ queryKey: ['admin'] });
-          client.setQueryData(adminKeys.session, { authenticated: false, admin: null });
+      try {
+        return await adminRequest<T>(url, { signal });
+      } catch (error) {
+        if (
+          error instanceof AdminHttpError &&
+          (error.status === 401 || error.status === 403) &&
+          client.getQueryData<{ admin?: Admin }>(adminKeys.session)?.admin
+            ?.userId === owner?.userId
+        ) {
+          client.removeQueries({ queryKey: ["admin"] });
+          client.setQueryData(adminKeys.session, {
+            authenticated: false,
+            admin: null,
+          });
           void client.invalidateQueries({ queryKey: adminKeys.session });
         }
         throw error;
       }
     },
   });
-  return { ...query, setData: (update: (old: T | undefined) => T | undefined) =>
-    client.getQueryData<{ admin?: Admin }>(adminKeys.session)?.admin?.userId === owner?.userId ?
-      client.setQueryData<T>(adminKeys.resource(owner?.userId || '', url), update) : undefined };
+  return {
+    ...query,
+    setData: (update: (old: T | undefined) => T | undefined) =>
+      client.getQueryData<{ admin?: Admin }>(adminKeys.session)?.admin
+        ?.userId === owner?.userId
+        ? client.setQueryData<T>(
+            adminKeys.resource(owner?.userId || "", url),
+            update,
+          )
+        : undefined,
+  };
 }
 export function useAdminMutation() {
   const owner = useAdminIdentity();
   const client = useQueryClient();
-  return useMutation({ mutationFn: ({ url, init }: { url: string; init?: RequestInit }) => adminResponse(url, init),
+  return useMutation({
+    mutationFn: ({ url, init }: { url: string; init?: RequestInit }) =>
+      adminResponse(url, init),
     onSuccess: (_data, { url }) => {
-      const groups = ['/api/admin/dashboard'];
-      for (const group of ['games', 'exams', 'curriculum', 'documents', 'voice-settings']) {
-        if (url.startsWith('/api/admin/' + group)) groups.push('/api/admin/' + group);
+      const groups = ["/api/admin/dashboard"];
+      for (const group of [
+        "games",
+        "exams",
+        "curriculum",
+        "documents",
+        "voice-settings",
+      ]) {
+        if (url.startsWith("/api/admin/" + group))
+          groups.push("/api/admin/" + group);
       }
-      if (url.includes('/finalize')) groups.push('/api/admin/games', '/api/admin/curriculum');
+      if (url.includes("/finalize"))
+        groups.push("/api/admin/games", "/api/admin/curriculum");
       // Review detail is edited locally; a background response must not replace a dirty form.
-      void client.invalidateQueries({ predicate: query => query.queryKey[0] === 'admin' && query.queryKey[1] === owner?.userId &&
-        groups.some(group => String(query.queryKey[2]).split('?')[0] === group) });
+      void client.invalidateQueries({
+        predicate: (query) =>
+          query.queryKey[0] === "admin" &&
+          query.queryKey[1] === owner?.userId &&
+          groups.some(
+            (group) => String(query.queryKey[2]).split("?")[0] === group,
+          ),
+      });
     },
-    onError: error => {
-      if (error instanceof AdminHttpError && (error.status === 401 || error.status === 403) &&
-            (client.getQueryData<{ admin?: Admin }>(adminKeys.session)?.admin?.userId === owner?.userId)) {
-        client.removeQueries({ queryKey: ['admin'] });
-        client.setQueryData(adminKeys.session, { authenticated: false, admin: null });
+    onError: (error) => {
+      if (
+        error instanceof AdminHttpError &&
+        error.status === 401 &&
+        client.getQueryData<{ admin?: Admin }>(adminKeys.session)?.admin
+          ?.userId === owner?.userId
+      ) {
+        client.removeQueries({ queryKey: ["admin"] });
+        client.setQueryData(adminKeys.session, {
+          authenticated: false,
+          admin: null,
+        });
         void client.invalidateQueries({ queryKey: adminKeys.session });
       }
-    }, retry: false,
+    },
+    retry: false,
   });
 }
 
 export function useAdminPaged<T>(baseUrl: string, limit = 25) {
-  const [navigation, setNavigation] = useState({ baseUrl, cursors: [''], index: 0 });
-  const current = navigation.baseUrl === baseUrl ? navigation : { baseUrl, cursors: [''], index: 0 };
-  useEffect(() => { if (navigation.baseUrl !== baseUrl) setNavigation(current); }, [baseUrl]);
-  const [path, search] = baseUrl.split('?');
-  const params = new URLSearchParams(search); params.set('limit', String(limit));
-  if (current.cursors[current.index]) params.set('cursor', current.cursors[current.index]);
-  const query = useAdminQuery<T & { pagination?: { hasMore: boolean; nextCursor: string | null } }>(path + '?' + params);
-  return { ...query, page: current.index + 1,
-    previous: () => setNavigation({ ...current, index: Math.max(0, current.index - 1) }),
-    next: () => { const cursor = query.data?.pagination?.nextCursor; if (cursor)
-      setNavigation({ baseUrl, cursors: [...current.cursors.slice(0, current.index + 1), cursor], index: current.index + 1 }); },
+  const [navigation, setNavigation] = useState({
+    baseUrl,
+    cursors: [""],
+    index: 0,
+  });
+  const current =
+    navigation.baseUrl === baseUrl
+      ? navigation
+      : { baseUrl, cursors: [""], index: 0 };
+  useEffect(() => {
+    if (navigation.baseUrl !== baseUrl) setNavigation(current);
+  }, [baseUrl]);
+  const [path, search] = baseUrl.split("?");
+  const params = new URLSearchParams(search);
+  params.set("limit", String(limit));
+  if (current.cursors[current.index])
+    params.set("cursor", current.cursors[current.index]);
+  const query = useAdminQuery<
+    T & { pagination?: { hasMore: boolean; nextCursor: string | null } }
+  >(path + "?" + params);
+  return {
+    ...query,
+    page: current.index + 1,
+    previous: () =>
+      setNavigation({ ...current, index: Math.max(0, current.index - 1) }),
+    next: () => {
+      const cursor = query.data?.pagination?.nextCursor;
+      if (cursor)
+        setNavigation({
+          baseUrl,
+          cursors: [...current.cursors.slice(0, current.index + 1), cursor],
+          index: current.index + 1,
+        });
+    },
   };
 }
-export function AdminPagination({ query }: { query: { page: number; previous: () => void; next: () => void;
-  isFetching: boolean; data?: { pagination?: { hasMore: boolean } } } }) {
-  return <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 20 }}>
-    <button type="button" disabled={query.page === 1 || query.isFetching} onClick={query.previous}>Trang trước</button>
-    <span>Trang {query.page}</span>
-    <button type="button" disabled={!query.data?.pagination?.hasMore || query.isFetching} onClick={query.next}>Trang tiếp</button>
-  </div>;
+export function AdminPagination({
+  query,
+}: {
+  query: {
+    page: number;
+    previous: () => void;
+    next: () => void;
+    isFetching: boolean;
+    data?: { pagination?: { hasMore: boolean } };
+  };
+}) {
+  return (
+    <nav
+      aria-label="Phân trang"
+      className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm"
+    >
+      <span className="text-muted-foreground">Trang {query.page}</span>
+      <div className="flex gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={query.page === 1 || query.isFetching}
+          onClick={query.previous}
+        >
+          <ChevronLeft size={16} /> Trang trước
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!query.data?.pagination?.hasMore || query.isFetching}
+          onClick={query.next}
+        >
+          Trang tiếp <ChevronRight size={16} />
+        </Button>
+      </div>
+    </nav>
+  );
 }

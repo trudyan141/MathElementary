@@ -5,6 +5,12 @@ process.env.WS_NO_UTF_8_VALIDATE = '1';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async redirects() {
+    // Preserve old documentation/bookmarks while canonical App Router URLs omit /admin.
+    return ['dashboard', 'games', 'curriculum', 'documents', 'exams', 'users', 'settings/voice'].map(path => ({
+      source: `/admin/${path}/:rest*`, destination: `/${path}/:rest*`, permanent: false,
+    }));
+  },
   webpack: (config, { isServer }) => {
     if (isServer) {
       config.externals = config.externals || [];

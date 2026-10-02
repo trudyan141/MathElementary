@@ -1,10 +1,12 @@
 # Phase Delivery Map
 
-## Current delivery target: complete Grade 1
+> **02/10/2026 — Giai đoạn 3 tạm dừng theo Founder:** chờ các chỉnh sửa lớn của trang quản trị giai đoạn 2 hoàn tất. Khi tiếp tục, rà lại mã giai đoạn 2/game rồi cập nhật kế hoạch và tài liệu giai đoạn 3 một lần nữa trước khi triển khai. Xem [chỉ dẫn tiếp tục](phase-03-grade1-expansion/README.md#tạm-dừng--chờ-giai-đoạn-2-sửa-xong).
+
+## Current delivery target: supplementary Grade 1 math game
 
 **Founder 01/10/2026:** Phase1 DONE (map/closet fixed), acceptance baseline 266df0a. Source audit mới tại 977a0a3 đã có Admin/API/Exam scenes; không còn đúng khi nói Phase2 chưa bắt đầu. Xem [Phase2 handoff](phase-02-admin-platform/README.md) và evidence từng gate để xác nhận nghiệm thu. [Performance plan](phase-02-admin-platform/performance-optimization-plan.md) đã được Founder duyệt và triển khai các gói có regression evidence; xem [báo cáo](phase-02-admin-platform/performance-implementation-report.md), còn manual QA; không mở lại Phase1 acceptance.
 
-The active roadmap is Phases 0–3: deliver the Phase 1 player client, the Phase 2 Admin platform for managing Grade 1 games, then the complete playable Grade 1 curriculum in Phase 3. Phase 4 (Grades 2–5) remains in the Master Plan as future scope, but is deferred; do not create its mockups, assets, or implementation package yet.
+The active roadmap is Phases 0–3: deliver the Phase 1 player client, the Phase 2 Admin platform for managing Grade 1 games, then the six-region supplementary Grade 1 math game in Phase 3. Phase 4 (Grades 2–5) remains in the Master Plan as future scope, but is deferred; do not create its mockups, assets, or implementation package yet.
 
 This folder is the canonical index for implementation-phase instructions. Each major phase has its own directory. Work packages are gated; the number varies by phase. For client Phase 1/3, design inventory/flow/animation/layout is phase-wide, then asset generation/review/implementation repeat per screen/view. Follow [shared-asset-screen-workflow.md](shared-asset-screen-workflow.md); package numbering does not require a whole-phase asset pack before code. Typical responsibilities:
 
@@ -25,6 +27,10 @@ For Phase 1/3, do not code the current screen until its own asset review passes;
 | Phase 2 — Admin Platform | Versioned bank/catalog/Admin MFA/manual/OCR/purge, read-only learners, assigned exams/inbox/dedicated Path. | Existing 13–17B/20A; proposed ADM-18/ADM-19, 05/exam-inbox/05A; gameplay reuse 03–03G, result 04/04B. [Plan](phase-02-admin-platform/implementation-plan.md) draft review; 2.1→2.2→2.3A–D→2.4→2.5. | [phase-02-admin-platform](phase-02-admin-platform/README.md) |
 | Phase 3 — Grade 1 Expansion | Six Grade 1 regions, 64 core play levels, region bosses, Admin catalog integration, remediation/progress expansion. | Extends `02` as world overview → enter region → separate region-specific level-path map; updates results/history and Admin curriculum metadata; assesses `03H–03L` mechanic screens as candidates. The package has phase-wide inventory/animation/mockup design gates, then a per-screen asset prompts → review → implementation/run/Founder QA loop; inherits `00C` and shared families; exact 3.1 inventory and curriculum mapping remain mandatory before animation/mockup generation. | [phase-03-grade1-expansion](phase-03-grade1-expansion/README.md) |
 | Phase 4 — Grades 2–5 | Future expansion to four grade islands and age-appropriate curricula/mechanics. | Deferred until Grade 1 is playable and Admin-manageable; no active mockup/assets/implementation package. | Deferred — no phase folder yet |
+
+## Phase 3 review update — 02/10/2026
+
+[Plan review](phase-03-grade1-expansion/implementation-plan.md) và bộ docs chi tiết đã bổ sung: 64-row map/54 concept cards, screen inventory, mechanic contracts, content/Admin integration, canonical asset inventory, verification/release. Theo góp ý Founder, game bổ trợ tạo hứng thú, không buộc phủ hết SGK. Gate 03.1 vẫn chờ chọn bài/cách chơi/thứ tự/decisions; chưa code/art generation. Kế thừa 3 selectable heroes, phone landscape/portrait rotate-state, hints OFF/requirements ON và browser audio 02/10. Không force Forest completed hoặc tự thêm 03M/Unlock All/cinematic.
 
 ## Scope facts and open mapping
 

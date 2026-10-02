@@ -229,7 +229,10 @@ Có 23 mã màn/state client gồm 00C; hàng 19 bên dưới là quy chuẩn fe
 
 ### Phase 3 — Sáu vùng Lớp 1: màn hình/state delta và hành trình
 
-Đây là phần bổ sung roadmap chi tiết, không phải 64 page mockups. Tổng 64 là các level chơi: Rừng Số Học 10, Làng Phép Cộng 12, Dòng Sông Phép Trừ 12, Thành Phố Hình Khối 10, Đỉnh Núi Đo Lường 10, Lâu Đài Thời Gian 10. Mỗi level là blueprint/data instance trong một mechanic layout; level cuối mỗi vùng là boss và đã nằm trong số đếm. Topic numbers currently written beside the regions (including Topic 9 for measurement and Topic 12 for time) have not been checked against the adopted 2026–2027 textbook edition. Older online editions use a different structure and are not authoritative for this mapping. Phase 3.1 must verify the exact adopted volume/topic/lesson/page and reconcile all Grade 1 outcomes before approving the 64-row matrix.
+**Phase 3 review audit — 02/10/2026 (draft, chưa duyệt triển khai):** [Kế hoạch thực thi](phases/phase-03-grade1-expansion/implementation-plan.md), [64-row register](phases/phase-03-grade1-expansion/curriculum-level-map.md) và [screen inventory](phases/phase-03-grade1-expansion/screen-inventory.md) đã có; source/coverage/prerequisites/mechanic decisions vẫn pending. Giữ 10 seed thật (có cả shape/arithmetic/story), nf_009→03E và 03D practice-only; 3 selectable MVP avatars, 9 khóa; phone game landscape/portrait rotate-state; hints OFF, requirements ON; browser audio default 02/10. Không force Forest completed; không tạo catalog API thứ hai, không bank-publish→core-placement tự động. 03M/Unlock All/cinematic 3.5s là proposal. [Thông báo NXB 29/04/2026](https://www.nxbgd.vn/bai-viet/nha-xuat-ban-giao-duc-viet-nam-thong-bao-ve-viec-su-dung-sach-giao-khoa-nam-hoc-2026-2027) cho phép tiếp tục dùng sách in trước 2026 ngoài danh mục chỉnh sửa; không bắt buộc bản in mới 2026, vẫn xác minh nguồn/bài/trang thực tế.
+
+
+Đây là phần bổ sung roadmap chi tiết, không phải 64 page mockups. Tổng 64 là các level chơi: Rừng Số Học 10, Làng Phép Cộng 12, Dòng Sông Phép Trừ 12, Thành Phố Hình Khối 10, Đỉnh Núi Đo Lường 10, Lâu Đài Thời Gian 10. Mỗi level là blueprint/data instance trong một mechanic layout; level cuối mỗi vùng là boss và đã nằm trong số đếm. Topic numbers currently written beside the regions (including Topic 9 for measurement and Topic 12 for time) have not been checked against the adopted 2026–2027 textbook edition. Third-party copies alone do not approve the mapping; eligible older printings can be verified for the applied source under NXB guidance. Theo Founder 02/10/2026, đây là trò chơi bổ trợ tạo hứng thú với toán; 03.1 chọn bài đúng toán, vừa sức và cách chơi vui, không cần đối chiếu toàn bộ mục tiêu SGK. Chỉ xác minh bài/trang khi nêu dẫn nguồn cụ thể hoặc nội dung được chọn còn chưa chắc.
 
 | Màn/state | Dùng lại hay mới | Thay đổi phải thiết kế/triển khai ở Phase 3 |
 |---|---|---|
@@ -249,7 +252,7 @@ Có 23 mã màn/state client gồm 00C; hàng 19 bên dưới là quy chuẩn fe
 
 **Region availability trong Phase 3:** level trong từng vùng mở tuần tự; quy tắc mở khóa giữa các vùng phải lấy từ prerequisite curriculum và được ghi ở `curriculum-level-map.md`/Master Plan trước code. Không mặc định bắt buộc hoàn thành vùng trước nếu SGK prerequisite không yêu cầu.
 
-Flow: landing/auth/profile → `02/world-overview` (chỉ bản đồ sáu vùng) → chọn/đi vào vùng đã mở → transition → `02/region-level-path` riêng của vùng → chọn level → mechanic template → `04` hoặc `04B` → quay lại path của cùng vùng. Nút quay lại từ path đưa bé về `world-overview`; boss hoàn thành cập nhật huy hiệu/tiến độ rồi cho quay về path hoặc overview theo flow được duyệt. Từ Phase 2, Admin publish game Grade 1 vào vùng tương ứng; chỉ game published mới xuất hiện trong path của vùng đó.
+Flow: landing/auth/profile → `02/world-overview` (chỉ bản đồ sáu vùng) → chọn/đi vào vùng đã mở → transition → `02/region-level-path` riêng của vùng → chọn level → mechanic template → `04` hoặc `04B` → quay lại path của cùng vùng. Nút quay lại từ path đưa bé về `world-overview`; boss hoàn thành cập nhật huy hiệu/tiến độ rồi cho quay về path hoặc overview theo flow được duyệt. Từ Phase 2, Admin publish bank game Grade 1; game chỉ xuất hiện trên core path khi có approved core placement/version và region/runtime capability đã release. Published bank item không tự tạo node.
 
 #### Phase 3 — Full player/Admin flow và screen-state register
 
@@ -326,6 +329,9 @@ flowchart TD
 | **15C [Phase 2]** | **Rà soát OCR & Kiểm tra toán học** | Quản trị viên (Admin) | Giao diện đối chiếu song song: bên trái là ảnh crop câu hỏi gốc từ tài liệu; bên phải là text số hóa và kết quả deterministic code validation 100%. | Đánh dấu cờ `NEEDS_ADMIN_REVIEW` nếu scan mờ; code TypeScript kiểm tra logic đáp án; Admin trực tiếp chỉnh sửa; không để AI bịa câu. | Chưa có ảnh riêng |
 | **16A [Phase 2]** | **Danh sách từng game tạo từ tài liệu** | Quản trị viên (Admin) | Bảng danh sách $N$ mini-game độc lập được tạo ra từ tài liệu nạp vào; hiển thị dạng game, kỹ năng SGK, đáp án chuẩn và trạng thái kiểm tra. | Cho phép Admin chọn xem từng game, bấm nút sửa thông số hoặc xóa bỏ vĩnh viễn các game không đạt yêu cầu. | *Chưa có mockup Admin trong `docs/ui-mockups/`; tạo trong gói mockup Phase 2.* |
 | **16B [Phase 2]** | **Màn hình Review chơi thử trực tiếp** | Quản trị viên (Admin) | Khung Canvas tương tác nhúng trực tiếp Phaser 4.2.1 bên trong Next.js: Admin chơi thử trực tiếp từng game y hệt góc nhìn của bé (hitbox, âm thanh, giọng đọc 3s). | Khung chơi thử 60fps chân thực; dùng EventBridge giao tiếp giữa Phaser Canvas và Web Shell CMS; kiểm định chất lượng trước khi phát hành. | Chưa có ảnh riêng |
+
+> Triển khai 02/10/2026: đặc tả 16B ở trên là acceptance mục tiêu; source hiện chỉ có trang đọc phiên bản `/games/[id]/preview`, chưa có Canvas sandbox/EventBridge. Xem [PREVIEW-001 và audit Phase 2](phases/phase-02-admin-platform/open-issues.md#preview-001). Các route detail/results chưa có giữ ở scope đề nghị, không là trang đã chạy.
+
 | **16C [Phase 2]** | **Chỉnh sửa thông số / Xóa từng game** | Quản trị viên (Admin) | Form điều chỉnh số liệu toán học, đáp án đúng/sai, lời thoại tiếng Việt của Nene hoặc bấm nút xóa bỏ hẳn mini-game lỗi khỏi danh sách. | Cập nhật trực tiếp vào Game Blueprint nháp; code re-validate tính đúng đắn trước khi lưu; bảo đảm độ chính xác sư phạm 100%. | Chưa có ảnh riêng |
 | **16D [Phase 2]** | **Duyệt phát hành / Lưu tạm ẩn & Xóa R2** | Quản trị viên (Admin) | Hai nút hành động: **"DUYỆT & XUẤT BẢN"** (`status = 'published'`) hoặc **"LƯU TẠM ẨN"** (`status = 'hidden'`); Approved immutable versions thêm nối tiếp; bank không tự thêm core nodes. Document finalization sau mọi item dispositions, không purge tại câu đầu. | **Purge ngay sau finalize toàn tài liệu**, gồm R2/converted pages/crops/temp/Google uploads do app quản lý; cleanup pending/failed/purged có ACK/retry. Không tự nhận DB/R2 là transaction atomic. | Chưa có ảnh riêng |
 | **16E [Phase 2]** | **Tạo game thủ công** *(Manual Game Builder)* | Quản trị viên (Admin) | Form tạo câu hỏi trực tiếp trên CMS mà không cần nạp file: chọn khối lớp → vùng đất Lớp 1 → chủ đề/kỹ năng SGK → level/quest placement → mechanic, nhập số liệu, đáp án đúng/sai, gợi ý/lời thoại Nene và nguồn học liệu. | Phục vụ biên tập viên tạo game bổ trợ; review Canvas trước khi lưu/publish; validation theo mechanic và curriculum; các field region/level/version phải tương thích với player path. | Chưa có ảnh riêng |
@@ -340,8 +346,8 @@ flowchart TD
 
 | ID/state | Route/context | Contract |
 |---|---|---|
-| ADM-18 | /admin/users; parent/child detail | Read-only cloud families/three children/history/wallet/equipment; guest local không nằm trên Neon Admin |
-| ADM-19 | /admin/exams; exam detail/dispatch/results | Versioned N items/published revisions, reward eligibility, all snapshot at dispatch hoặc selected childIds, immutable first score |
+| ADM-18 | /users; parent/child detail | Read-only cloud families/three children/history/wallet/equipment; guest local không nằm trên Neon Admin |
+| ADM-19 | /exams; exam detail/dispatch/results | Versioned N items/published revisions, reward eligibility, all snapshot at dispatch hoặc selected childIds, immutable first score |
 | 05/exam-inbox | existing mailbox Canvas changed | Giữ remediation, thêm owned exam assignments/list/status; child/parent cache namespaces |
 | 05A/exam-level-path | new dedicated Canvas view | assignmentId/childId/examVersion, N item nodes, chosen hero/Nene; close về inbox, không reuse campaign progression state |
 | 03–03G/exam or preview | capable gameplay scene context | Resolved pinned payload/template; exam no base/quest rewards; preview memory-only/no player writes |
@@ -410,3 +416,8 @@ Progression: mỗi vùng mở level theo thứ tự. Mở vùng kế tiếp ph�
    - **Nguồn Học Liệu:** Duy nhất bộ SGK **"Kết nối tri thức với cuộc sống"** theo **Quyết định 3588/QĐ-BGDĐT**, đảm bảo tính chuẩn mực giáo dục quốc gia.
 
 7. **Asset continuity & từng màn Phase 1/3:** Mockup khác nhau không tạo asset khác nhau. Dùng canonical IDs/files trong shared registry, kế thừa loading `00C`, mở rộng family có lý do; background có thể generate mới và dùng chung cùng context. Asset/review/code/run/Founder manual QA lặp theo màn, coverage toàn phase kiểm ở cuối. Không tự mở browser/Chrome hoặc gọi browser subagent khi chưa có permission rõ ràng (AGENTS Rule 8).
+
+
+### Runtime Phase 2 — Founder yêu cầu 02/10/2026
+
+AUTH/MFA/capability, same-runtime Canvas sandbox, gate publish exact revision, real document worker/R2 verified purge, exam pinned adapter/owned run/response đã code. [Báo cáo hiện trạng](phases/phase-02-admin-platform/runtime-integration-report.md) thay audit chỉ UI trước đó. Không thay acceptance Phase 1; deployment và Founder manual QA còn pending. AUDIO-001 browser default, natural/instant OPEN.

@@ -11,8 +11,18 @@ async function db() {
   });
 }
 async function keyHash(key: string) {
-  const hash = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
-  return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2,'0')).join('');
+  if (typeof crypto !== 'undefined' && crypto.subtle && typeof crypto.subtle.digest === 'function') {
+    try {
+      const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
+      return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
+    } catch {}
+  }
+  let h = 0x811c9dc5;
+  for (let i = 0; i < key.length; i++) {
+    h ^= key.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16);
 }
 export async function readVoiceAudio(key: string): Promise<{data:ArrayBuffer;provider:string}|undefined> {
   try {

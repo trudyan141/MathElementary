@@ -1,3 +1,4 @@
+import { leavePinned } from '../services/pinnedRuntime';
 import { retryMissingArt } from '../ui/artFallback';
 import Phaser from 'phaser';
 import { soundService } from '../services/audio';
@@ -34,5 +35,5 @@ export class PauseControlsScene extends Phaser.Scene {
   try{owner?.applyReducedMotion?.();}catch(error){console.error('Could not update motion preference',error);}
   finally{if(owner){owner.input.enabled=true;if(owner.input.keyboard)owner.input.keyboard.enabled=true;this.scene.resume(this.owner);}this.scene.stop();}
  }
- private leave(){if(this.closing)return;this.closing=true;const owner=this.scene.get(this.owner);this.scene.stop(this.owner);owner.input.enabled=true;if(owner.input.keyboard)owner.input.keyboard.enabled=true;this.scene.start('WorldMapScene',{view:'region-level-path'});}
+ private leave(){if(this.closing)return;this.closing=true;const owner=this.scene.get(this.owner);this.scene.stop(this.owner);owner.input.enabled=true;if(owner.input.keyboard)owner.input.keyboard.enabled=true;if(leavePinned(this))return;this.scene.start('WorldMapScene',{view:'region-level-path'});}
 }

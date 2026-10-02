@@ -1,270 +1,349 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { AdminQueryError, useAdminQuery, useAdminMutation, useAdminPaged, AdminPagination } from '@/src/lib/admin-query';
+import { Button } from "@/src/components/ui/button";
+import { useState } from "react";
+import Link from "next/link";
+import { Gamepad2, Plus, Play, Trash2, RefreshCw, Crown, Sparkles, Filter, Leaf, Trees, Star } from "lucide-react";
+import {
+  AdminQueryError,
+  useAdminMutation,
+  useAdminPaged,
+  AdminPagination,
+} from "@/src/lib/admin-query";
+import {
+  PageHeader,
+  Notice,
+  StatusBadge,
+  EmptyState,
+  LoadingSkeleton,
+  Modal,
+} from "@/src/components/admin/ui";
 
-interface GameItem {
+type Game = {
   blueprintId: string;
-  regionId: string;
   regionNameVi: string;
   mechanicType: string;
-  status: 'published' | 'hidden' | 'draft' | 'deleted';
-  sourceType: string;
+  status: string;
   nameVi: string;
   cognitiveLevel: number;
-  cognitiveLabelVi: string;
-  symbol: string;
   topic: string;
   pathOrder?: number;
   isBoss?: boolean;
-  updatedAt: string;
-}
+  versionNumber?: number;
+};
 
-const REGIONS = [
-  { id: '', name: 'Tất cả 6 Vùng Đất' },
-  { id: 'number_forest', name: '🌲 Rừng Số Học' },
-  { id: 'addition_village', name: '🏡 Làng Phép Cộng' },
-  { id: 'subtraction_river', name: '🌊 Dòng Sông Phép Trừ' },
-  { id: 'shape_city', name: '🏛️ Thành Phố Hình Khối' },
-  { id: 'measurement_mountain', name: '⛰️ Đỉnh Núi Đo Lường' },
-  { id: 'time_castle', name: '🏰 Lâu Đài Thời Gian' },
+const regions = [
+  ["", "Tất cả 6 vùng đất"],
+  ["number_forest", "Rừng Số Học (Number Forest)"],
+  ["addition_village", "Làng Phép Cộng (Addition Village)"],
+  ["subtraction_river", "Dòng Sông Phép Trừ (Subtraction River)"],
+  ["shape_city", "Thành Phố Hình Khối (Shape City)"],
+  ["measurement_mountain", "Đỉnh Núi Đo Lường (Measurement Mountain)"],
+  ["time_castle", "Lâu Đài Thời Gian (Time Castle)"],
 ];
 
-export default function GameBankPage() {
-  const [selectedRegion, setSelectedRegion] = useState('');
-  const [selectedStatus, setSelectedStatus] = useState('');
-  const [actionMessage, setActionMessage] = useState<string | null>(null);
+export default function GameBank() {
+  const [region, setRegion] = useState("");
+  const [status, setStatus] = useState("");
+  const [message, setMessage] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<Game | null>(null);
+  const [actionError, setActionError] = useState("");
 
-  const query = useAdminPaged<{ games: GameItem[] }>(`/api/admin/games?summary=1&regionId=${encodeURIComponent(selectedRegion)}&status=${encodeURIComponent(selectedStatus)}`);
-  const games = query.data?.games || [];
-  const loading = query.isPending;
+  const query = useAdminPaged<{ games: Game[] }>(
+    `/api/admin/games?summary=1&regionId=${encodeURIComponent(region)}&status=${encodeURIComponent(status)}`,
+  );
   const write = useAdminMutation();
 
-  const toggleVisibility = async (blueprintId: string, currentStatus: string) => {
-    const newStatus = currentStatus === 'published' ? 'hidden' : 'published';
-    setActionMessage(`Đang chuyển trạng thái sang "${newStatus === 'published' ? 'Xuất bản' : 'Tạm ẩn'}"...`);
-
+  async function visibility(game: Game) {
+    if (write.isPending || !["published", "hidden"].includes(game.status))
+      return;
+    setMessage("");
+    setActionError("");
     try {
-      const res = await write.mutateAsync({ url: `/api/admin/games/${blueprintId}/visibility`, init: {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: newStatus })
-      } });
-      const data = await res.json();
-      if (res.ok) {
-        setActionMessage(`Đã cập nhật: ${blueprintId} hiện là [${newStatus.toUpperCase()}]`);
-      } else {
-        setActionMessage(`Lỗi: ${data.error}`);
-      }
-    } catch (err: any) {
-      setActionMessage(`Lỗi cập nhật: ${err.message}`);
+      await write.mutateAsync({
+        url: `/api/admin/games/${encodeURIComponent(game.blueprintId)}/visibility`,
+        init: {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            status: game.status === "published" ? "hidden" : "published",
+          }),
+        },
+      });
+      setMessage(
+        `Đã chuyển trạng thái game "${game.nameVi || game.blueprintId}" sang ${game.status === "published" ? "Tạm ẩn" : "Đã xuất bản"}.`,
+      );
+      await query.refetch();
+    } catch (e) {
+      setActionError((e as Error).message);
     }
+  }
 
-    setTimeout(() => setActionMessage(null), 4000);
-  };
-
-  const deleteGame = async (blueprintId: string, nameVi: string) => {
-    if (!confirm(`Bạn có chắc chắn muốn xóa bài học "${nameVi}"? Thao tác này sẽ xóa mềm và ẩn khỏi Level Path.`)) return;
-
+  async function remove(game: Game) {
+    if (write.isPending) return;
+    setMessage("");
+    setActionError("");
     try {
-      const res = await write.mutateAsync({ url: `/api/admin/games/${blueprintId}`, init: { method: 'DELETE' } });
-      const data = await res.json();
-      if (res.ok) {
-        setActionMessage(`Đã xóa bài học: ${nameVi}`);
-      } else {
-        setActionMessage(`Lỗi: ${data.error}`);
-      }
-    } catch (err: any) {
-      setActionMessage(`Lỗi xóa: ${err.message}`);
+      await write.mutateAsync({
+        url: `/api/admin/games/${encodeURIComponent(game.blueprintId)}`,
+        init: { method: "DELETE" },
+      });
+      setMessage(`Đã xóa mềm bản nháp game "${game.nameVi || game.blueprintId}".`);
+      setDeleteTarget(null);
+      await query.refetch();
+    } catch (e) {
+      setActionError((e as Error).message);
     }
-
-    setTimeout(() => setActionMessage(null), 4000);
-  };
+  }
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+    <div className="space-y-6">
+      <PageHeader
+        title="Quản Lý Kho Game"
+        description="Danh mục các màn chơi 2D Chibi cốt lõi và màn thử thách theo chuẩn SGK Kết Nối Tri Thức."
+        icon={Gamepad2}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-2 rounded-xl border-border/80 bg-card hover:bg-muted"
+              onClick={() => query.refetch()}
+              disabled={query.isFetching}
+            >
+              <RefreshCw
+                size={14}
+                className={query.isFetching ? "animate-spin" : ""}
+              />
+              Làm mới
+            </Button>
+            <Link
+              href="/games/new"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:brightness-110 shadow-sm shadow-primary/20 transition-all active:scale-[0.98]"
+            >
+              <Plus size={16} />
+              Tạo game mới
+            </Link>
+          </>
+        }
+      />
+
       <AdminQueryError query={query} />
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <div>
-          <h2 style={{ fontSize: 24, fontWeight: 700, color: '#111827', margin: 0 }}>
-            🎮 Quản Lý Kho Game Lớp 1 (Game Bank)
-          </h2>
-          <p style={{ fontSize: 14, color: '#6B7280', margin: '4px 0 0 0' }}>
-            Kho lưu trữ các bài học, cơ chế mini-game và cấu hình đường đi Level Path của 6 vùng đất.
-          </p>
+      {message && <Notice tone="success">{message}</Notice>}
+      {actionError && !deleteTarget && (
+        <Notice tone="error">{actionError}</Notice>
+      )}
+
+      {/* Filter Toolbar 2026 */}
+      <div className="rounded-2xl border border-border/70 bg-card/60 p-4 shadow-sm backdrop-blur-sm">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
+          <Filter size={14} className="text-primary" />
+          <span>Bộ Lọc Kho Màn Chơi</span>
         </div>
-        <Link
-          href="/admin/games/new"
-          style={{
-            backgroundColor: '#FF9F1C',
-            color: '#FFFFFF',
-            padding: '10px 18px',
-            borderRadius: 8,
-            fontSize: 14,
-            fontWeight: 600,
-            textDecoration: 'none',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
-          }}
-        >
-          <span>➕</span> Tạo Game Thủ Công
-        </Link>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className="text-xs font-medium text-muted-foreground block mb-1.5">
+              Phân vùng đại lục
+            </label>
+            <select
+              value={region}
+              onChange={(e) => setRegion(e.target.value)}
+              className="w-full rounded-xl border border-border/80 bg-background px-3 py-2 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
+            >
+              {regions.map(([id, label]) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="text-xs font-medium text-muted-foreground block mb-1.5">
+              Trạng thái xuất bản
+            </label>
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+              className="w-full rounded-xl border border-border/80 bg-background px-3 py-2 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
+            >
+              <option value="">Tất cả trạng thái</option>
+              <option value="published">Đã xuất bản (Live)</option>
+              <option value="hidden">Tạm ẩn</option>
+              <option value="draft">Bản nháp</option>
+              <option value="deleted">Đã xóa mềm</option>
+            </select>
+          </div>
+        </div>
       </div>
 
-      {/* Action Notification Banner */}
-      {actionMessage && (
-        <div style={{ padding: '12px 16px', borderRadius: 8, backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', color: '#1E40AF', fontSize: 14, marginBottom: 20 }}>
-          ℹ️ {actionMessage}
+      {query.isPending ? (
+        <LoadingSkeleton label="Đang tải danh mục màn chơi…" />
+      ) : query.isError ? null : !query.data?.games.length ? (
+        <EmptyState
+          title="Không tìm thấy game nào"
+          description="Chưa có màn chơi nào phù hợp với bộ lọc hiện tại."
+          action={
+            <Link
+              href="/games/new"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:brightness-110 shadow-sm"
+            >
+              <Plus size={16} /> Tạo game đầu tiên
+            </Link>
+          }
+        />
+      ) : (
+        <div className="rounded-2xl border border-border/70 bg-card overflow-hidden shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-border/70 bg-muted/40 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <th className="py-3.5 px-4 w-16">Thứ tự</th>
+                  <th className="py-3.5 px-4">Tên Màn & Chủ Đề</th>
+                  <th className="py-3.5 px-4">Cơ chế Gameplay</th>
+                  <th className="py-3.5 px-4">Mức độ</th>
+                  <th className="py-3.5 px-4">Trạng thái</th>
+                  <th className="py-3.5 px-4 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/40">
+                {query.data.games.map((game) => (
+                  <tr
+                    key={game.blueprintId}
+                    className="group hover:bg-muted/40 transition-colors"
+                  >
+                    <td className="py-3.5 px-4 tabular-nums">
+                      <div className="flex items-center gap-1.5 font-semibold">
+                        <span className="flex h-7 px-2 items-center justify-center rounded-lg bg-muted text-xs font-bold text-foreground">
+                          {game.pathOrder ? `Màn ${game.pathOrder}` : "—"}
+                        </span>
+                        {game.isBoss && (
+                          <span
+                            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[11px] font-bold"
+                            title="Màn Boss Ôn Tập Vùng"
+                          >
+                            <Crown size={13} />
+                            Boss
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <div className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                        {game.nameVi || game.blueprintId}
+                      </div>
+                      <div className="text-xs text-muted-foreground mt-0.5">
+                        {game.topic}
+                      </div>
+                      <div className="font-mono text-[11px] text-muted-foreground/80 mt-1">
+                        {game.blueprintId} · v{game.versionNumber ?? "1"}
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <span className="inline-block px-2.5 py-1 rounded-lg bg-muted/80 text-xs font-mono font-medium text-foreground">
+                        {game.mechanicType}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      {game.cognitiveLevel === 3 ? (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-600 dark:text-amber-400">
+                          <Star size={13} className="fill-amber-500 text-amber-500" />
+                          Mức 3 (Ngôi sao)
+                        </span>
+                      ) : game.cognitiveLevel === 2 ? (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 dark:text-blue-400">
+                          <Trees size={13} className="text-blue-500" />
+                          Mức 2 (Cành cây)
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                          <Leaf size={13} className="text-emerald-500" />
+                          Mức 1 (Chiếc lá)
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <div className="space-y-1">
+                        <StatusBadge status={game.status} />
+                        {["published", "hidden"].includes(game.status) && (
+                          <button
+                            className="block text-[11px] text-primary hover:underline font-medium transition-colors disabled:opacity-50"
+                            disabled={write.isPending}
+                            onClick={() => visibility(game)}
+                          >
+                            {game.status === "published"
+                              ? "Chuyển tạm ẩn"
+                              : "Kích hoạt phát hành"}
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <Link
+                          href={`/games/${encodeURIComponent(game.blueprintId)}/preview`}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border/80 bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors shadow-sm"
+                          title="Chơi thử trên Canvas Phaser"
+                        >
+                          <Play size={12} className="text-emerald-600 fill-emerald-600" />
+                          <span>Chơi thử</span>
+                        </Link>
+                        {game.status === "draft" && (
+                          <button
+                            className="flex h-7 w-7 items-center justify-center rounded-lg text-rose-600 hover:bg-rose-500/10 transition-colors"
+                            onClick={() => setDeleteTarget(game)}
+                            title="Xóa bản nháp"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
-      {/* Filter Toolbar */}
-      <div style={{ backgroundColor: '#FFFFFF', padding: 16, borderRadius: 12, border: '1px solid #E5E7EB', display: 'flex', gap: 16, marginBottom: 20 }}>
-        <div style={{ flex: 1 }}>
-          <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#4B5563', marginBottom: 4 }}>
-            Lọc Theo Vùng Đất:
-          </label>
-          <select
-            value={selectedRegion}
-            onChange={e => setSelectedRegion(e.target.value)}
-            style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid #D1D5DB', fontSize: 14 }}
-          >
-            {REGIONS.map(r => (
-              <option key={r.id} value={r.id}>{r.name}</option>
-            ))}
-          </select>
-        </div>
-
-        <div style={{ width: 220 }}>
-          <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#4B5563', marginBottom: 4 }}>
-            Trạng Thái Xuất Bản:
-          </label>
-          <select
-            value={selectedStatus}
-            onChange={e => setSelectedStatus(e.target.value)}
-            style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid #D1D5DB', fontSize: 14 }}
-          >
-            <option value="">Tất cả trạng thái</option>
-            <option value="published">🟢 Đã xuất bản (Published)</option>
-            <option value="hidden">🟡 Tạm ẩn (Hidden)</option>
-            <option value="draft">⚪ Bản nháp (Draft)</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Games Table */}
-      <div style={{ backgroundColor: '#FFFFFF', borderRadius: 12, border: '1px solid #E5E7EB', overflow: 'hidden' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 14 }}>
-          <thead>
-            <tr style={{ backgroundColor: '#F9FAFB', borderBottom: '1px solid #E5E7EB', color: '#4B5563', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-              <th style={{ padding: '14px 16px', width: 80 }}>Thứ Tự</th>
-              <th style={{ padding: '14px 16px' }}>Tên Màn Chơi & Kỹ Năng</th>
-              <th style={{ padding: '14px 16px', width: 140 }}>Dạng Game</th>
-              <th style={{ padding: '14px 16px', width: 120 }}>Mức Độ</th>
-              <th style={{ padding: '14px 16px', width: 130 }}>Trạng Thái</th>
-              <th style={{ padding: '14px 16px', width: 200, textAlign: 'center' }}>Thao Tác</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan={6} style={{ padding: 40, textAlign: 'center', color: '#9CA3AF' }}>
-                  Đang tải dữ liệu từ CSDL Postgres...
-                </td>
-              </tr>
-            ) : games.length === 0 ? (
-              <tr>
-                <td colSpan={6} style={{ padding: 40, textAlign: 'center', color: '#9CA3AF' }}>
-                  Chưa có màn chơi nào trong bộ lọc này. Hãy bấm "Tạo Game Thủ Công" hoặc chạy seed!
-                </td>
-              </tr>
-            ) : (
-              games.map(g => (
-                <tr key={g.blueprintId} style={{ borderBottom: '1px solid #F3F4F6' }}>
-                  <td style={{ padding: '14px 16px', fontWeight: 600, color: '#374151' }}>
-                    {g.pathOrder ? `#${g.pathOrder}` : '—'}
-                    {g.isBoss && <span style={{ marginLeft: 4, color: '#DC2626' }}>👑</span>}
-                  </td>
-                  <td style={{ padding: '14px 16px' }}>
-                    <div style={{ fontWeight: 600, color: '#111827' }}>{g.nameVi || g.blueprintId}</div>
-                    <div style={{ fontSize: 12, color: '#6B7280', marginTop: 2 }}>{g.topic}</div>
-                  </td>
-                  <td style={{ padding: '14px 16px' }}>
-                    <span style={{ fontSize: 12, padding: '3px 8px', borderRadius: 4, backgroundColor: '#FEF3C7', color: '#92400E', fontWeight: 500 }}>
-                      {g.mechanicType}
-                    </span>
-                  </td>
-                  <td style={{ padding: '14px 16px' }}>
-                    <span style={{ fontSize: 12, fontWeight: 600, color: g.cognitiveLevel === 3 ? '#B45309' : g.cognitiveLevel === 2 ? '#047857' : '#2563EB' }}>
-                      {g.symbol === 'star' ? '⭐ Mức 3' : g.symbol === 'branch' ? '🪵 Mức 2' : '🍃 Mức 1'}
-                    </span>
-                  </td>
-                  <td style={{ padding: '14px 16px' }}>
-                    <button
-                      onClick={() => toggleVisibility(g.blueprintId, g.status)}
-                      title="Click để chuyển đổi Bật/Tắt Ẩn"
-                      style={{
-                        padding: '4px 10px',
-                        borderRadius: 999,
-                        fontSize: 12,
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        border: 'none',
-                        backgroundColor: g.status === 'published' ? '#DEF7EC' : '#FEF3C7',
-                        color: g.status === 'published' ? '#03543F' : '#92400E',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4
-                      }}
-                    >
-                      <span>{g.status === 'published' ? '🟢 Xuất bản' : '🟡 Tạm ẩn'}</span>
-                    </button>
-                  </td>
-                  <td style={{ padding: '14px 16px', textAlign: 'center' }}>
-                    <div style={{ display: 'inline-flex', gap: 8 }}>
-                      <Link
-                        href={`/admin/games/${g.blueprintId}/preview`}
-                        style={{
-                          padding: '6px 12px',
-                          borderRadius: 6,
-                          fontSize: 12,
-                          fontWeight: 600,
-                          backgroundColor: '#EEF2FF',
-                          color: '#4338CA',
-                          textDecoration: 'none',
-                          border: '1px solid #C7D2FE'
-                        }}
-                      >
-                        Chơi Thử Canvas
-                      </Link>
-                      <button
-                        onClick={() => deleteGame(g.blueprintId, g.nameVi)}
-                        style={{
-                          padding: '6px 10px',
-                          borderRadius: 6,
-                          fontSize: 12,
-                          fontWeight: 500,
-                          backgroundColor: '#FEE2E2',
-                          color: '#991B1B',
-                          border: 'none',
-                          cursor: 'pointer'
-                        }}
-                      >
-                        Xóa
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
       <AdminPagination query={query} />
+
+      {deleteTarget && (
+        <Modal
+          title="Xác nhận xóa mềm game"
+          busy={write.isPending}
+          onClose={() => setDeleteTarget(null)}
+        >
+          <div className="space-y-3">
+            <p className="text-sm text-foreground">
+              Bạn có chắc muốn xóa bản nháp game{" "}
+              <strong>{deleteTarget.nameVi || deleteTarget.blueprintId}</strong>?
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Thao tác này đánh dấu trạng thái <code>deleted</code>. Có thể khôi phục từ cơ sở dữ liệu nếu cần.
+            </p>
+            {actionError && <Notice tone="error">{actionError}</Notice>}
+            <div className="flex justify-end gap-2.5 pt-3">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setDeleteTarget(null)}
+                disabled={write.isPending}
+              >
+                Hủy bỏ
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => remove(deleteTarget)}
+                disabled={write.isPending}
+              >
+                Xác nhận xóa
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }
