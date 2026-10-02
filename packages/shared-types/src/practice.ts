@@ -6,15 +6,20 @@ export function isPractice(value:unknown,levelId:string):value is PracticeDescri
  return !!p&&p.version===1&&p.levelId===levelId&&Number.isInteger(p.seed)&&p.seed>=0&&p.seed<=0xffffffff;
 }
 /** The descriptor is the only input. Both client and server rebuild all answers. */
-export function practiceBlueprint(levelId:string,p:PracticeDescriptor):PrebuiltLevelBlueprint {
+export function practiceBlueprint(levelId:string,p:PracticeDescriptor,baseBlueprint?:PrebuiltLevelBlueprint):PrebuiltLevelBlueprint {
  if(!isPractice(p,levelId))throw new Error('Invalid practice descriptor');
- const source=seedLevels.levels.find(l=>l.levelId===levelId);if(!source)throw new Error('Unknown template');
+ const source=baseBlueprint||seedLevels.levels.find(l=>l.levelId===levelId);
+ if(!source)throw new Error('Unknown template');
  const level=JSON.parse(JSON.stringify(source)) as PrebuiltLevelBlueprint,d=level.gameplayData,v=level.deterministicValidation;
  let state=p.seed>>>0;const int=(min:number,max:number)=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return min+Math.floor(state/4294967296*(max-min+1));};
  const sign=(a:number,b:number)=>a>b?'>':a<b?'<':'=';
- if(level.mechanicType==='tap_count'){
-  const n=int(levelId==='nf_001'?1:6,levelId==='nf_001'?5:10);d.targetCount=n;d.spawnCount=n;delete d.spawnPositions;v.expectedAnswer=n;v.calculation=String(n);level.questionPromptVi=`Con chạm vào từng ${levelId==='nf_001'?'quả táo':'quả sồi'} để đếm nhé.`;
- }else if(level.mechanicType==='puzzle_gate'){
+
+ // 1. Seed level specific generation to preserve 100% test compatibility
+ if(levelId==='nf_001'){
+  const n=int(1,5);d.targetCount=n;d.spawnCount=n;delete d.spawnPositions;v.expectedAnswer=n;v.calculation=String(n);level.questionPromptVi='Con chạm vào từng quả táo để đếm nhé.';
+ }else if(levelId==='nf_002'){
+  const n=int(6,10);d.targetCount=n;d.spawnCount=n;delete d.spawnPositions;v.expectedAnswer=n;v.calculation=String(n);level.questionPromptVi='Con chạm vào từng quả sồi để đếm nhé.';
+ }else if(levelId==='nf_003'){
   const shapes=['circle','square','triangle','rectangle'];for(let i=3;i>0;i--){const j=int(0,i);[shapes[i],shapes[j]]=[shapes[j],shapes[i]];}d.targetSlots=['slot_'+shapes[0],'slot_'+shapes[1]];v.slotsMapping=Object.fromEntries((d.targetSlots as string[]).map(id=>[id,'shape_'+id.slice(5)]));level.questionPromptVi='Con đặt hình khớp vào từng ô của cổng nhé.';
  }else if(levelId==='nf_004'){
   const a=int(1,10),b=int(1,9);const right=b===a?10:b;d.leftItemsCount=a;d.rightItemsCount=right;v.leftValue=a;v.rightValue=right;v.correctSide=a>right?'left':'right';v.comparisonFormula=`${a} ${sign(a,right)} ${right}`;level.questionPromptVi=`Bên trái có ${a} quả dâu, bên phải có ${right} củ cà rốt. Bên nào nhiều hơn?`;
@@ -24,17 +29,64 @@ export function practiceBlueprint(levelId:string,p:PracticeDescriptor):PrebuiltL
   level.questionPromptVi=addition?`Trong giỏ có ${a} quả táo. Con kéo thêm ${b} quả vào giỏ rồi chọn tổng số nhé.`:`Có ${a} củ cà rốt. Con tặng thỏ ${b} củ rồi chọn số còn lại nhé.`;
  }else if(levelId==='nf_007'){
   const a=int(0,10),b=int(0,10);d.leftValue=a;d.rightValue=b;v.leftValue=a;v.rightValue=b;v.expectedSign=sign(a,b);v.statement=`${a} ${v.expectedSign} ${b}`;level.questionPromptVi=`Con chọn dấu để so sánh ${a} và ${b} nhé.`;
- }else if(level.mechanicType==='number_line'){
+ }else if(levelId==='nf_008'){
   const start=int(0,7),missing=int(1,2),full=Array.from({length:4},(_,i)=>start+i),answer=full[missing];d.sequence=full.map((n,i)=>i===missing?null:n);d.options=[answer-1,answer,answer+1];v.fullSequence=full;v.missingNumber=answer;level.questionPromptVi=`Con điền số còn thiếu: ${(d.sequence as (number|null)[]).map(n=>n===null?'?':n).join(', ')}.`;
  }else if(levelId==='nf_009'){
   const a=int(1,9),b=int(1,10-a);d.bearPears=a;d.hedgehogPears=b;d.narrative=`Bác Gấu có ${a} quả lê, Nhím có ${b} quả lê.`;v.expectedAnswer=a+b;v.formula=`${a} + ${b} = ${a+b}`;level.questionPromptVi=`Bác Gấu có ${a} quả lê, Nhím có ${b} quả lê. Cả hai có mấy quả?`;
- }else if(level.mechanicType==='boss_review'){
+ }else if(levelId==='nf_010'){
   const count=int(1,10),a=int(1,9),b=int(1,10-a),left=int(0,10),right=int(0,10);v.steps=[{step:1,task:'count_mushrooms',answer:count},{step:2,task:'addition_puzzle',formula:`${a} + ${b} = ${a+b}`,answer:a+b},{step:3,task:'compare_final',statement:`${left} ${sign(left,right)} ${right}`,answer:sign(left,right)}];
- }else throw new Error('Missing practice generator');
+ }
+ // 2. Universal Mechanic Randomizer for Admin-created and Dynamic levels
+ else if(level.mechanicType==='tap_count'){
+  const min=typeof d.minCount==='number'?d.minCount:(Number(d.targetCount)>5?6:1);
+  const max=typeof d.maxCount==='number'?d.maxCount:(Number(d.targetCount)>5?10:5);
+  const n=int(Math.max(1,min),Math.min(10,Math.max(min,max)));
+  d.targetCount=n;d.spawnCount=n;delete d.spawnPositions;v.expectedAnswer=n;v.calculation=String(n);
+  const objName=d.objectName||(d.objectType==='apple'?'quả táo':d.objectType==='acorn'?'quả sồi':'vật phẩm');
+  level.questionPromptVi=`Con chạm vào từng ${objName} để đếm nhé.`;
+ }else if(level.mechanicType==='puzzle_gate'){
+  const shapes=['circle','square','triangle','rectangle'];for(let i=3;i>0;i--){const j=int(0,i);[shapes[i],shapes[j]]=[shapes[j],shapes[i]];}d.targetSlots=['slot_'+shapes[0],'slot_'+shapes[1]];v.slotsMapping=Object.fromEntries((d.targetSlots as string[]).map(id=>[id,'shape_'+id.slice(5)]));level.questionPromptVi='Con đặt hình khớp vào từng ô của cổng nhé.';
+ }else if(level.mechanicType==='compare_balance'){
+  if(typeof d.leftItemsCount==='number'||(typeof v.leftValue==='number'&&v.correctSide)){
+   const a=int(1,10),b=int(1,9);const right=b===a?10:b;d.leftItemsCount=a;d.rightItemsCount=right;v.leftValue=a;v.rightValue=right;v.correctSide=a>right?'left':'right';v.comparisonFormula=`${a} ${sign(a,right)} ${right}`;level.questionPromptVi=`Bên trái có ${a} vật phẩm, bên phải có ${right} vật phẩm. Bên nào nhiều hơn?`;
+  }else{
+   const a=int(0,10),b=int(0,10);d.leftValue=a;d.rightValue=b;v.leftValue=a;v.rightValue=b;v.expectedSign=sign(a,b);v.statement=`${a} ${v.expectedSign} ${b}`;level.questionPromptVi=`Con chọn dấu để so sánh ${a} và ${b} nhé.`;
+  }
+ }else if(level.mechanicType==='drag_drop'){
+  const isSub=d.removeCount!==undefined||v.operation==='subtraction'||d.operation==='subtraction';
+  if(isSub){
+   const a=int(2,9),b=int(1,a);d.initialCount=a;d.removeCount=b;delete d.addCount;v.operation='subtraction';v.expectedAnswer=a-b;v.formula=`${a} - ${b} = ${v.expectedAnswer}`;level.questionPromptVi=`Có ${a} vật phẩm. Con bớt đi ${b} rồi chọn số còn lại nhé.`;
+  }else{
+   const a=int(1,8),b=int(1,10-a);d.initialCount=a;d.addCount=b;delete d.removeCount;v.operation='addition';v.expectedAnswer=a+b;v.formula=`${a} + ${b} = ${v.expectedAnswer}`;level.questionPromptVi=`Có ${a} vật phẩm. Con kéo thêm ${b} vào rồi chọn tổng số nhé.`;
+  }
+ }else if(level.mechanicType==='number_line'){
+  const seqLen=Array.isArray(d.sequence)&&d.sequence.length>0?d.sequence.length:4;
+  const maxStart=Math.max(0,10-seqLen);const start=int(0,maxStart);const missing=int(0,seqLen-1);
+  const full=Array.from({length:seqLen},(_,i)=>start+i),answer=full[missing];
+  d.sequence=full.map((n,i)=>i===missing?null:n);
+  const optSet=new Set<number>([answer]);
+  if(answer>0)optSet.add(answer-1);if(answer<10)optSet.add(answer+1);
+  let tries=0;while(optSet.size<3&&tries++<20)optSet.add(int(Math.max(0,answer-3),Math.min(10,answer+3)));
+  d.options=Array.from(optSet).sort((x,y)=>x-y);v.fullSequence=full;v.missingNumber=answer;
+  level.questionPromptVi=`Con điền số còn thiếu: ${(d.sequence as (number|null)[]).map(n=>n===null?'?':n).join(', ')}.`;
+ }else if(level.mechanicType==='sort'){
+  if(Array.isArray(d.items)){
+   const len=d.items.length;const nums=Array.from({length:10},(_,i)=>i+1);
+   for(let i=nums.length-1;i>0;i--){const j=int(0,i);[nums[i],nums[j]]=[nums[j],nums[i]];}d.items=nums.slice(0,len);
+  }
+ }else if((level.mechanicType as string)==='story'||d.bearPears!==undefined){
+  const a=int(1,9),b=int(1,10-a);d.bearPears=a;d.hedgehogPears=b;d.narrative=`Bác Gấu có ${a} quả lê, Nhím có ${b} quả lê.`;v.expectedAnswer=a+b;v.formula=`${a} + ${b} = ${a+b}`;level.questionPromptVi=`Bác Gấu có ${a} quả lê, Nhím có ${b} quả lê. Cả hai có mấy quả?`;
+ }else if(level.mechanicType==='boss_review'){
+  const count=int(1,10),a=int(1,9),b=int(1,10-a),left=int(0,10),right=int(0,10);
+  v.steps=[{step:1,task:'count_mushrooms',answer:count},{step:2,task:'addition_puzzle',formula:`${a} + ${b} = ${a+b}`,answer:a+b},{step:3,task:'compare_final',statement:`${left} ${sign(left,right)} ${right}`,answer:sign(left,right)}];
+ }else{
+  // 3. Extensible Fallback: Zero-Freeze Guarantee for future mini-games
+  return level;
+ }
  return level;
 }
-export function practiceExpected(p:PracticeDescriptor,questionId:string):string|number|undefined {
- const l=practiceBlueprint(p.levelId,p),v=l.deterministicValidation;
+export function practiceExpected(p:PracticeDescriptor,questionId:string,baseBlueprint?:PrebuiltLevelBlueprint):string|number|undefined {
+ const l=practiceBlueprint(p.levelId,p,baseBlueprint),v=l.deterministicValidation;
  if(l.mechanicType==='tap_count')return questionId===p.levelId+':count'?Number(v.expectedAnswer):undefined;
  if(l.mechanicType==='puzzle_gate')return (v.slotsMapping as Record<string,string>)[questionId]?.replace('shape_','');
  if(l.mechanicType==='boss_review')return (v.steps as {step:number;answer:string|number}[]).find(s=>questionId===p.levelId+':step:'+s.step)?.answer;

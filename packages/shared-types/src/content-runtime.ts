@@ -14,10 +14,15 @@ export function compileContent(id:string,mechanic:string,payload:unknown,prompt=
  const d={...object(payload)};let screenId='',validation:Record<string,any>={},questions:RuntimeQuestion[]=[];
  const q=(expected:string|number,options:(string|number)[],suffix='answer')=>{if(!options.includes(expected))fail('Answer missing from options');questions.push({id:id+':'+suffix,expected,options});};
  switch(mechanic){
- case 'tap_count':
-  if(!integer(d.targetCount)||d.targetCount<1||!['apple_red','acorn_gold'].includes(d.objectType))fail('Count/object unsupported');
+ case 'tap_count':{
+  let objType = String(d.objectType || 'apple_red');
+  if (objType === 'apple') objType = 'apple_red';
+  if (objType === 'acorn') objType = 'acorn_gold';
+  d.objectType = objType;
+  if(!integer(d.targetCount)||d.targetCount<1||!['apple_red','acorn_gold'].includes(objType))fail('Count/object unsupported');
   if(d.spawnPositions!==undefined&&(!Array.isArray(d.spawnPositions)||d.spawnPositions.length!==d.targetCount||d.spawnPositions.some((p:any)=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<300||p.x>1150||p.y<300||p.y>750)))fail('Invalid spawn positions');
   validation={expectedAnswer:d.targetCount,isValid:true};screenId='03';q(d.targetCount,[d.targetCount],'count');break;
+ }
  case 'compare_balance':{
   if(integer(d.bearPears)&&integer(d.hedgehogPears)&&typeof d.narrative==='string'){
    const n=d.bearPears+d.hedgehogPears;if(!integer(n))fail('Story sum exceeds 10');validation={expectedAnswer:n,isValid:true};screenId='03E';q(n,choices(n));break;
@@ -38,8 +43,8 @@ export function compileContent(id:string,mechanic:string,payload:unknown,prompt=
   validation={expectedAnswer:n,operation:add!==undefined?'addition':'subtraction',isValid:true};screenId='03A';q(n,choices(n));break;
  }
  case 'number_line':{
-  if(!Array.isArray(d.sequence)||d.sequence.length<2||d.sequence.length>8||d.sequence.filter((v:any)=>v===null).length!==1||!Array.isArray(d.options)||new Set(d.options).size!==d.options.length||d.options.some((v:any)=>!integer(v)))fail('Invalid number sequence');
-  const anchor=d.sequence.findIndex((v:any)=>v!==null);if(!integer(d.sequence[anchor]))fail('Invalid anchor');const start=d.sequence[anchor]-anchor;const full=d.sequence.map((v:any,i:number)=>{const expected=start+i;if(!integer(expected)||v!==null&&v!==expected)fail('Sequence must advance by one');return expected;});
+  if(!Array.isArray(d.sequence)||d.sequence.length<2||d.sequence.length>20||d.sequence.filter((v:any)=>v===null).length!==1||!Array.isArray(d.options)||new Set(d.options).size!==d.options.length||d.options.some((v:any)=>typeof v!=='number'||!Number.isInteger(v)||v<0||v>99))fail('Invalid number sequence');
+  const anchor=d.sequence.findIndex((v:any)=>v!==null);if(typeof d.sequence[anchor]!=='number'||!Number.isInteger(d.sequence[anchor]))fail('Invalid anchor');const start=d.sequence[anchor]-anchor;const full=d.sequence.map((v:any,i:number)=>{const expected=start+i;if(typeof expected!=='number'||!Number.isInteger(expected)||expected<0||expected>99||v!==null&&v!==expected)fail('Sequence must advance by one');return expected;});
   const n=full[d.sequence.indexOf(null)];validation={missingNumber:n,fullSequence:full,isValid:true};screenId='03B';q(n,d.options);break;
  }
  case 'puzzle_gate':{

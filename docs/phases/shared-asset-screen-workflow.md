@@ -55,13 +55,18 @@ Mỗi screen row cần: screen/view, reused/new asset IDs, art review, code stat
 
 ## 6. Quy chuẩn Background Bản Đồ Đảo Vô Tận (Seamless Horizontal Loop & Virtual Culling)
 
+**Founder 02/10/2026 — path động theo nội dung Admin:** Background đường đi của mọi đảo phải có khả năng lặp ngang vô tận để khi Admin thêm màn và gắn vào đường đi, client mở rộng theo ordered level/placement data mà không phải vẽ lại nền dài hơn. `forest-path-panoramic.png` (canonical ID `02_forest_path_panoramic_bg`) là tile môi trường của Rừng Số Học, không phải ảnh chứa toàn bộ đường đi hữu hạn. Số màn Phase 1/3 đã quy hoạch là dữ liệu ban đầu, không phải giới hạn asset/UI. Publish vào ngân hàng không tự tạo core placement; chỉ nội dung thực sự được gắn vào path mới làm tăng số node. “Infinity” là khả năng lặp của môi trường; phạm vi cuộn và node chơi vẫn theo dữ liệu hiện có.
+
 1. **Chuẩn Background Panoramic cho mọi Island (`02/region-level-path`):**
    - TẤT CẢ các Island (Rừng Số Học, Làng Phép Cộng, Sông Phép Trừ, Núi Đo Lường, Thành Phố Hình Học, Lâu Đài Thời Gian) khi tạo background đường mòn BẮT BUỘC phải là **Seamless Horizontal Loopable (Panoramic 360° Horizontal Tiling)**.
    - Mép trái ($x=0$) và mép phải ($x=W$) phải khớp nhau 100% về đường chân trời, thảm cỏ, địa hình và màu sắc bầu trời.
+   - Từng layer far/mid/foreground dùng để tile phải tự seamless ngang, kể cả alpha ở mép. Trail segment có điểm nối/anchor khớp; không bake điểm kết thúc, boss, node, số, nhân vật hay UI vào nền. Prop rời không tile vẫn giữ PNG alpha độc lập. Quy tắc này áp dụng cho path bên trong đảo, không ép world overview hoặc background gameplay tĩnh phải lặp.
    - **Template Prompt AI:**
-     `"seamless horizontal loop, panoramic 2D side-scrolling chibi storybook background, left edge perfectly matches right edge, 2880x1080, no text, chocolate brown outlines #5C3D2E, pastel palette, clean layered composition"`
+     `"seamless horizontal loop, infinitely repeatable panoramic 2D side-scrolling chibi storybook environment tile for an Admin-expandable level path, left edge perfectly matches right edge in terrain, horizon, colors and alpha, 2880x1080, no baked start or end, no boss, nodes, characters, UI or text, chocolate brown outlines #5C3D2E, pastel palette, clean layered composition"`
 2. **Kỹ thuật Render Client Không Co Dãn (Anti-Stretch & 60 FPS Performance):**
    - **TUYỆT ĐỐI CẤM** dùng `setDisplaySize(this.pathWidth, height)` ép dãn một bức ảnh đơn lẻ làm méo hình.
    - **Virtual Panel Recycling:** Client chỉ khởi tạo 2-3 panels (bộ nhớ $O(1)$ $< 25\text{MB}$ VRAM), tự động teleport tuần hoàn khi cuộn ngang.
    - **Viewport Frustum Culling:** Chỉ hiển thị và kích hoạt tương tác cho các Level Nodes nằm trong tầm nhìn màn hình, tắt hiển thị (`setVisible(false)`) cho các trạm khuất để đạt 0 Draw Call overhead và duy trì 60 FPS mượt mà.
-
+3. **Gate review trước khi dùng/reuse:**
+   - Kiểm tra preview ít nhất 3 tile đặt ngang liền nhau ở đúng tỉ lệ, từng layer và bản ghép; không lộ đường nối, đổi cao độ, màu/alpha hay méo cảnh. Prompt ghi “seamless” hoặc file tồn tại chưa đủ để coi là đạt.
+   - Sidecar/manifest ghi trục lặp ngang, kích thước tile, anchor/điểm nối, consumers và evidence review. Kiểm tra path dài hơn 2–3 chu kỳ tile cùng trường hợp thêm placement; nền phải tiếp tục lặp mà không đổi file/kéo dãn. Founder manual QA theo quy tắc browser hiện hành.

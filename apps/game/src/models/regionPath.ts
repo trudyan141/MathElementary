@@ -93,5 +93,5 @@ export function blueprintForLevel(levelId: string, practice?:PracticeDescriptor)
   const blueprint = dynamicBlueprints.get(levelId) || seed.levels.find(level => level.levelId === levelId);
   if (!blueprint) return undefined;
   const screens: Record<string, string> = { tap_count: '03', drag_drop: '03A', number_line: '03B', compare_balance: '03C', sort: '03D', puzzle_gate: '03F', boss_review: '03G' };
-  return { blueprint: practice ? practiceBlueprint(levelId,practice) : blueprint, screenId: levelId === 'nf_009' ? '03E' : (screens[blueprint.mechanicType] || '03') };
+  return { blueprint: practice ? practiceBlueprint(levelId,practice,blueprint) : blueprint, screenId: levelId === 'nf_009' ? '03E' : (screens[blueprint.mechanicType] || '03') };
 }

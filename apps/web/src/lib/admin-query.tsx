@@ -296,7 +296,7 @@ export function useAdminMutation() {
   return useMutation({
     mutationFn: ({ url, init }: { url: string; init?: RequestInit }) =>
       adminResponse(url, init),
-    onSuccess: (_data, { url }) => {
+    onSuccess: async (_data, { url }) => {
       const groups = ["/api/admin/dashboard"];
       for (const group of [
         "games",
@@ -310,6 +310,17 @@ export function useAdminMutation() {
       }
       if (url.includes("/finalize"))
         groups.push("/api/admin/games", "/api/admin/curriculum");
+      // Edit and preview share this detail cache. Refresh even an inactive
+      // entry before navigation, otherwise preview can start the previous version.
+      const gameDetail = url.split("?")[0].match(/^\/api\/admin\/games\/([^/]+)(?:\/visibility)?$/);
+      if (gameDetail && gameDetail[1] !== "validate") {
+        const queryKey = adminKeys.resource(
+          owner?.userId || "",
+          `/api/admin/games/${gameDetail[1]}`,
+        );
+        await client.cancelQueries({ queryKey, exact: true });
+        await client.invalidateQueries({ queryKey, exact: true, refetchType: "all" });
+      }
       // Review detail is edited locally; a background response must not replace a dirty form.
       void client.invalidateQueries({
         predicate: (query) =>

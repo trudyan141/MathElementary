@@ -3,7 +3,7 @@
 import { Button } from "@/src/components/ui/button";
 import { useState } from "react";
 import Link from "next/link";
-import { Gamepad2, Plus, Play, Trash2, RefreshCw, Crown, Sparkles, Filter, Leaf, Trees, Star } from "lucide-react";
+import { Gamepad2, Plus, Play, Trash2, RefreshCw, Crown, Sparkles, Filter, Leaf, Trees, Star, Pencil } from "lucide-react";
 import {
   AdminQueryError,
   useAdminMutation,
@@ -280,6 +280,14 @@ export default function GameBank() {
                     <td className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <Link
+                          href={`/games/${encodeURIComponent(game.blueprintId)}/edit`}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border/80 bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors shadow-sm"
+                          title="Chỉnh sửa nội dung & tham số màn chơi"
+                        >
+                          <Pencil size={12} className="text-primary" />
+                          <span>Chỉnh sửa</span>
+                        </Link>
+                        <Link
                           href={`/games/${encodeURIComponent(game.blueprintId)}/preview`}
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border/80 bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors shadow-sm"
                           title="Chơi thử trên Canvas Phaser"
@@ -287,11 +295,14 @@ export default function GameBank() {
                           <Play size={12} className="text-emerald-600 fill-emerald-600" />
                           <span>Chơi thử</span>
                         </Link>
-                        {game.status === "draft" && (
+                        {game.status !== "deleted" && !game.blueprintId.startsWith("nf_") && (
                           <button
                             className="flex h-7 w-7 items-center justify-center rounded-lg text-rose-600 hover:bg-rose-500/10 transition-colors"
-                            onClick={() => setDeleteTarget(game)}
-                            title="Xóa bản nháp"
+                            onClick={() => {
+                              setActionError("");
+                              setDeleteTarget(game);
+                            }}
+                            title="Xóa màn chơi này"
                           >
                             <Trash2 size={14} />
                           </button>
@@ -310,17 +321,22 @@ export default function GameBank() {
 
       {deleteTarget && (
         <Modal
-          title="Xác nhận xóa mềm game"
+          title="Xác nhận xóa màn chơi"
           busy={write.isPending}
           onClose={() => setDeleteTarget(null)}
         >
           <div className="space-y-3">
             <p className="text-sm text-foreground">
-              Bạn có chắc muốn xóa bản nháp game{" "}
+              Bạn có chắc muốn xóa màn chơi{" "}
               <strong>{deleteTarget.nameVi || deleteTarget.blueprintId}</strong>?
             </p>
+            {deleteTarget.status === "published" && (
+              <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 p-2.5 rounded-lg border border-amber-500/20 font-medium">
+                ⚠️ Màn chơi này đang được xuất bản (Live). Khi xóa, màn sẽ được gỡ khỏi bản đồ hành trình của bé.
+              </p>
+            )}
             <p className="text-xs text-muted-foreground">
-              Thao tác này đánh dấu trạng thái <code>deleted</code>. Có thể khôi phục từ cơ sở dữ liệu nếu cần.
+              Thao tác này đánh dấu trạng thái <code>deleted</code> (xóa mềm). Lịch sử làm bài trước đây của bé (nếu có) vẫn được lưu giữ an toàn trong hệ thống báo cáo.
             </p>
             {actionError && <Notice tone="error">{actionError}</Notice>}
             <div className="flex justify-end gap-2.5 pt-3">

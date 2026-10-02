@@ -52,3 +52,7 @@ Tên schema/API và `ADM-18`/`ADM-19`/`05A`; worker Node + Postgres queue; broad
 Form tạo game cập nhật 02/10: 9 mẫu, picker tìm kiếm có cuộn, mục tiêu bằng tên tùy chọn ở nháp; bổ sung mục tiêu tại preview bằng revision mới. Chi tiết và kiểm chứng ở [runtime report](runtime-integration-report.md#form-tạo-game-dễ-hiểu--02102026).
 
 **Theme 02/10/2026 mới:** Founder thay warm bằng slate/indigo + Inter + light/dark. Đã cài skill upstream/shadcn components và RHF/Zod; [report](runtime-integration-report.md#theme-shadcn-và-form-validation--02102026). Manual visual QA pending, không đảo trạng thái nghiệm thu chức năng.
+
+**Fix Edit → Preview 02/10:** Mutation nay chờ làm mới cache chi tiết game (cả inactive) trước khi điều hướng, tránh giữ activeVersionId cũ trong TTL 60s. Regression cache qua TanStack Query thật; Founder manual QA pending. Không đổi ENV/schema.
+
+Kiểm chứng fix cache: `node scripts/check-admin-edit-cache.cjs` và Web typecheck PASS. `check-performance.cjs` còn lỗi fixture ExamLevelPathScene trước phần Admin cache; chưa xác nhận toàn bộ suite PASS.

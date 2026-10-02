@@ -167,6 +167,8 @@
 | island_time_castle | assets/phase1/props/nature/island-time-castle.png | yes | 02/world-overview; reuse identity color/gray state |
 | 02_forest_path_panoramic_bg | assets/phase1/backgrounds/02/forest-path-panoramic.png | yes | 02/region-level-path/number_forest |
 
+**Infinity review — Founder 02/10/2026:** Forest panoramic và nền path của cả năm đảo còn lại phải tuân thủ [shared workflow §6](../shared-asset-screen-workflow.md#6-quy-chuẩn-background-bản-đồ-đảo-vô-tận-seamless-horizontal-loop--virtual-culling): tile/layer seamless ngang để path mở rộng khi Admin thêm ordered placements. `yes` trong bảng chỉ xác nhận tồn tại file, chưa xác nhận khả năng seamless; cần evidence preview ít nhất 3 tile cùng thông số lặp trước reuse. Không thêm background cho từng màn hay kéo dãn nền theo số node.
+
 ## 4. Per-asset handoff contract
 
 Mỗi gap: assetId/familyId/canonical owner/path/revision; consumers screen/state/region/question + selected hero IDs; reuse/extend/new reason; approved mockup role style/layout, model role identity; prompt/job/tool/provenance; alpha/dimensions/frame size/trim/anchor/baseline/pivot; animation keys/timing/stop; responsive scale; review status/evidence. Assets phase-only theo `apps/game/public/assets/phase-03/` và Phase 3 manifest; shared không copy sang phase mới.
