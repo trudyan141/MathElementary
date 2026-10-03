@@ -1,8 +1,11 @@
+import {validateLife,randomLife,lifeQuestions,lifePrompt} from './count-life-shapes';
 import {validateCategories,randomCategories,categoryQuestions,categoryPrompt} from './count-category';
 import {validateComposite,randomComposite,compositeQuestions,compositePrompt} from './composite-shapes';
 import type {PrebuiltLevelBlueprint} from './index';
 import seedLevels from '../../../docs/seed-levels-phase1.json';
 import {validateExtremeData,randomExtreme,extremeAnswers,extremePrompt} from './select-extreme';
+import {validateMatchGroups,randomMatchGroups,matchQuestions} from './match-groups';
+import {validatePictureSums,randomPictureSums,pictureSumQuestions,pictureSumsPrompt} from './picture-sums';
 export interface PracticeDescriptor {version:1;seed:number;levelId:string}
 export function isPractice(value:unknown,levelId:string):value is PracticeDescriptor {
  const p=value as PracticeDescriptor|undefined;
@@ -40,7 +43,9 @@ export function practiceBlueprint(levelId:string,p:PracticeDescriptor,baseBluepr
   const count=int(1,10),a=int(1,9),b=int(1,10-a),left=int(0,10),right=int(0,10);v.steps=[{step:1,task:'count_mushrooms',answer:count},{step:2,task:'addition_puzzle',formula:`${a} + ${b} = ${a+b}`,answer:a+b},{step:3,task:'compare_final',statement:`${left} ${sign(left,right)} ${right}`,answer:sign(left,right)}];
  }
  // 2. Universal Mechanic Randomizer for Admin-created and Dynamic levels
- else if(level.mechanicType==='count_by_category'){
+ else if(level.mechanicType==='count_life_shapes'){
+  const next=randomLife(validateLife(d),int);level.gameplayData=next as unknown as Record<string,unknown>;level.deterministicValidation={answers:Object.fromEntries(lifeQuestions(levelId,next).map(q=>[q.id,q.expected])),isValid:true};level.questionPromptVi=lifePrompt(next);
+ }else if(level.mechanicType==='count_by_category'){
   const next=randomCategories(validateCategories(d),int);level.gameplayData=next as unknown as Record<string,unknown>;
   level.deterministicValidation={answers:Object.fromEntries(categoryQuestions(levelId,next).map(q=>[q.id,q.expected])),isValid:true};level.questionPromptVi=categoryPrompt(next);
  }else if(level.mechanicType==='count_composite'){
@@ -94,6 +99,10 @@ export function practiceBlueprint(levelId:string,p:PracticeDescriptor,baseBluepr
  }else if(level.mechanicType==='boss_review'){
   const count=int(1,10),a=int(1,9),b=int(1,10-a),left=int(0,10),right=int(0,10);
   v.steps=[{step:1,task:'count_mushrooms',answer:count},{step:2,task:'addition_puzzle',formula:`${a} + ${b} = ${a+b}`,answer:a+b},{step:3,task:'compare_final',statement:`${left} ${sign(left,right)} ${right}`,answer:sign(left,right)}];
+ }else if(level.mechanicType==='match_groups'){
+  const next=randomMatchGroups(validateMatchGroups(d),int);level.gameplayData=next;level.deterministicValidation={answers:Object.fromEntries(matchQuestions(levelId,next).map(q=>[q.id,q.expected])),isValid:true};level.questionPromptVi='Con đếm từng nhóm đồ vật rồi nối với số lượng tương ứng nhé.';
+ }else if(level.mechanicType==='match_picture_sum'){
+  const next=randomPictureSums(validatePictureSums(d),int);level.gameplayData=next;level.deterministicValidation={answers:Object.fromEntries(pictureSumQuestions(levelId,next).map(q=>[q.id,q.expected])),isValid:true};level.questionPromptVi=pictureSumsPrompt();
  }else{
   // 3. Extensible Fallback: Zero-Freeze Guarantee for future mini-games
   return level;
@@ -102,6 +111,9 @@ export function practiceBlueprint(levelId:string,p:PracticeDescriptor,baseBluepr
 }
 export function practiceExpected(p:PracticeDescriptor,questionId:string,baseBlueprint?:PrebuiltLevelBlueprint):string|number|undefined {
  const l=practiceBlueprint(p.levelId,p,baseBlueprint),v=l.deterministicValidation;
+ if(l.mechanicType==='count_life_shapes')return lifeQuestions(p.levelId,validateLife(l.gameplayData)).find(q=>q.id===questionId)?.expected;
+ if(l.mechanicType==='match_groups')return matchQuestions(p.levelId,validateMatchGroups(l.gameplayData)).find(q=>q.id===questionId)?.expected;
+ if(l.mechanicType==='match_picture_sum')return pictureSumQuestions(p.levelId,validatePictureSums(l.gameplayData)).find(q=>q.id===questionId)?.expected;
  if(l.mechanicType==='count_by_category')return categoryQuestions(p.levelId,validateCategories(l.gameplayData)).find(q=>q.id===questionId)?.expected;
  if(l.mechanicType==='count_composite')return compositeQuestions(p.levelId,validateComposite(l.gameplayData)).find(q=>q.id===questionId)?.expected;
  if(l.mechanicType==='tap_count')return questionId===p.levelId+':count'?Number(v.expectedAnswer):undefined;

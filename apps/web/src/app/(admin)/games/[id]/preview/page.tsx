@@ -305,7 +305,7 @@ export default function GamePreview() {
                 )}
                 Chơi thử / Khởi động lại
               </Button>
-              {['select_extreme','count_composite','count_by_category'].includes(session?.blueprint?.mechanicType||'') && <Button variant="outline" disabled={!answers||write.isPending} onClick={()=>{
+              {['select_extreme','count_composite','count_by_category','count_life_shapes','match_groups','match_picture_sum'].includes(session?.blueprint?.mechanicType||'') && <Button variant="outline" disabled={!answers||write.isPending} onClick={()=>{
                 let next=crypto.getRandomValues(new Uint32Array(1))[0];if(next===practiceSeed)next=(next+1)>>>0;
                 setAnswers(undefined);setAccepted(false);setError('');setStatus('Đang mở biến thể chơi mới…');setPracticeSeed(next);
               }}>Chơi mới — thử biến thể</Button>}

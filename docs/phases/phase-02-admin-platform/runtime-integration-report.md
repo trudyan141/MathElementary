@@ -91,3 +91,6 @@ Founder yêu cầu thay toàn bộ theme Admin và cho phép components/dependen
 Files: globals.css/tailwind.config/components.json/root layout; mọi page dưới `apps/web/src/app/(admin)`, admin ui/mfa/theme-toggle, admin-query; lib utils/admin-form-schemas; UI registry sources và licenses; web package.json/pnpm-lock; check-admin-style/check-phase2; router/skills-lock/project adapter/upstream skill bundle; đồng bộ README/SETUP/phase docs. Source giữ working tree, không commit/push/deploy. Browser manual QA chưa được thực hiện theo Rule 8; không dùng build PASS để khẳng định Founder đã hài lòng thị giác.
 
 Kết quả cuối: Web typecheck PASS; Next production build của source cuối trong mirror không ENV PASS; check:phase2 PASS gồm schemas và toàn bộ regression trước; check:admin-style PASS gồm Preflight border-style solid, tokens light/dark, dialog margin:auto, 8 severity variants và bounded picker; quick_validate project adapter PASS. Skill upstream entrypoint đã cmp với commit d75a96ab (match). Chưa mở browser/Chrome hoặc chạy services thật.
+
+
+**Cập nhật picker 03/10/2026:** đoạn mô tả “9 mẫu” ở lịch sử báo cáo phản ánh đúng registry tại thời điểm trước khi bổ sung mechanic. Registry hiện có 17 template/13 mechanic runtime; nhãn giao diện đọc động hai số này thay vì dùng hằng số.

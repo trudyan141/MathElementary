@@ -1,3 +1,4 @@
+import {LIFE_SCREEN_ID} from '../../../../packages/shared-types/src/count-life-shapes';
 import {CATEGORY_SCREEN_ID} from '../../../../packages/shared-types/src/count-category';
 import {COMPOSITE_SCREEN_ID} from '../../../../packages/shared-types/src/composite-shapes';
 import { pinnedBlueprint } from '../services/pinnedRuntime';
@@ -96,7 +97,7 @@ export function blueprintForLevel(levelId: string, practice?:PracticeDescriptor)
   const runtime=pinnedBlueprint();if(runtime)return runtime;
   const blueprint = dynamicBlueprints.get(levelId) || seed.levels.find(level => level.levelId === levelId);
   if (!blueprint) return undefined;
-  const screens: Record<string, string> = { tap_count: '03', drag_drop: '03A', number_line: '03B', compare_balance: '03C', sort: '03D', puzzle_gate: '03F', boss_review: '03G',select_extreme:EXTREME_SCREEN_ID,count_composite:COMPOSITE_SCREEN_ID,count_by_category:CATEGORY_SCREEN_ID };
+  const screens: Record<string, string> = { tap_count: '03', drag_drop: '03A', number_line: '03B', compare_balance: '03C', sort: '03D', puzzle_gate: '03F', boss_review: '03G',select_extreme:EXTREME_SCREEN_ID,count_composite:COMPOSITE_SCREEN_ID,count_by_category:CATEGORY_SCREEN_ID,count_life_shapes:LIFE_SCREEN_ID,match_groups:'03R',match_picture_sum:'03S' };
   if(levelId!=='nf_009'&&!screens[blueprint.mechanicType])return undefined;
   return { blueprint: practice ? practiceBlueprint(levelId,practice,blueprint) : blueprint, screenId: levelId === 'nf_009' ? '03E' : (screens[blueprint.mechanicType] || '03') };
 }

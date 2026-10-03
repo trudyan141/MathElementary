@@ -15,7 +15,7 @@ export function expectedFor(levelId: string, questionId: string): string | numbe
   return (validation.expectedAnswer ?? validation.correctSide ?? validation.expectedSign ?? validation.missingNumber) as string | number | undefined;
 }
 export function questionIds(levelId: string,base?:PrebuiltLevelBlueprint): string[] {
-  if(base?.levelId===levelId&&['select_extreme','count_composite','count_by_category'].includes(base.mechanicType))return compileContent(levelId,base.mechanicType,base.gameplayData).questions.map(q=>q.id);
+  if(base?.levelId===levelId&&['select_extreme','count_composite','count_by_category','count_life_shapes','match_groups','match_picture_sum'].includes(base.mechanicType))return compileContent(levelId,base.mechanicType,base.gameplayData).questions.map(q=>q.id);
   const level=seed.levels.find(row=>row.levelId===levelId); if(!level) return [];
   if(level.mechanicType==='tap_count') return [levelId+':count'];
   if(level.mechanicType==='puzzle_gate') return Object.keys(level.deterministicValidation.slotsMapping || {});
@@ -23,7 +23,7 @@ export function questionIds(levelId: string,base?:PrebuiltLevelBlueprint): strin
   return [levelId+':answer'];
 }
 export function validAttempt(event: LearningAttemptEvent, childId: string,base?:PrebuiltLevelBlueprint) {
-  if(base?.levelId===event.levelId&&['select_extreme','count_composite','count_by_category'].includes(base.mechanicType)){
+  if(base?.levelId===event.levelId&&['select_extreme','count_composite','count_by_category','count_life_shapes','match_groups','match_picture_sum'].includes(base.mechanicType)){
     try{
       if(!base.contentVersionId||event.contentVersionId!==base.contentVersionId||event.practice&&!isPractice(event.practice,event.levelId))return false;
       const level=event.practice?practiceBlueprint(event.levelId,event.practice,base):base;
@@ -47,7 +47,17 @@ export function validCompletion(events: LearningAttemptEvent[], levelId: string,
   if(events.some(e=>e.practice&&e.levelId===levelId&&e.runId===runId))return false;
   const relevant=events.filter(event=>!event.practice&&event.levelId===levelId&&event.answer!==undefined&&(!base||event.contentVersionId===base.contentVersionId)), run=relevant.filter(event=>(event.runId||event.eventId)===runId);
   const latest=new Map<string,LearningAttemptEvent>(); relevant.forEach(event=>{const old=latest.get(event.questionId);if(!old||event.timestamp>old.timestamp||event.timestamp===old.timestamp&&event.attemptNumber>old.attemptNumber)latest.set(event.questionId,event);});
-  return run.length>0 && run.every(event=>event.isCorrect) && questionIds(levelId,base).every(id=>latest.get(id)?.isCorrect);
+  const complete=run.length>0 && run.every(event=>event.isCorrect) && questionIds(levelId,base).every(id=>latest.get(id)?.isCorrect);
+  if(!complete)return false;
+  if(base?.mechanicType==='match_groups'){
+    const correctAnswers=questionIds(levelId,base).map(id=>latest.get(id)?.answer);
+    if(base.gameplayData.reusePolicy==='unique_slot'&&new Set(correctAnswers).size!==correctAnswers.length)return false;
+  }
+  if(base?.mechanicType==='match_picture_sum'){
+    const correctAnswers=questionIds(levelId,base).map(id=>latest.get(id)?.answer);
+    if(base.gameplayData.reusePolicy==='unique_slot'&&new Set(correctAnswers).size!==correctAnswers.length)return false;
+  }
+  return true;
 }
 export function validRemediation(events:LearningAttemptEvent[],levelId:string,runId:string,questId:string,base?:PrebuiltLevelBlueprint){
  const run=events.filter(e=>!e.practice&&e.levelId===levelId&&e.runId===runId&&e.answer!==undefined);

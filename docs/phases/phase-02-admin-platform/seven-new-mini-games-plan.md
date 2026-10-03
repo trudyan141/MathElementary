@@ -1,6 +1,6 @@
 # Plan bổ sung 7 mini-game từ dạng bài trong đề toán
 
-**Ngày:** 02/10/2026. **Trạng thái:** FOUNDER ĐÃ DUYỆT TRIỂN KHAI — MG-01–04 đã code, chờ manual QA; MG-05–07 chưa triển khai.
+**Ngày:** 02/10/2026. **Trạng thái cập nhật 03/10/2026:** Founder đã duyệt triển khai; MG-01–07 đã có implementation source, tất cả còn chờ Founder manual QA. Lịch sử tiến độ chi tiết nằm tại các mục 10–17.
 
 **Cập nhật góp ý Founder 02/10/2026:** MG-03 mở rộng thành đếm hình ghép (tam giác, vuông, chữ nhật, ngũ giác), không bó hẹp tam giác. Mỗi mini-game phải được bổ sung đồng thời vào lựa chọn Tạo game của Web Admin, có form thông số theo mẫu và chơi thử bằng runtime thật như các mini-game hiện có. Phạm vi góp ý đã được giữ nguyên trong plan được duyệt. Xem trạng thái triển khai ở mục 10.
 
@@ -476,3 +476,63 @@ Revision hiện `phase2-pinned-v5-category-basket`, cần Web+Game/worker riêng
 
 
 **MG-04 review03/10/2026 — tỷ lệ theo ảnh2:** Founder bác tỷ lệ giỏ420/fruit64; sửa sang giỏ190/fruit84 ở bài mẫu đúng mức DragDropScene, không scale nhỏ cả hai. Trộn vị trí có jitter/xoay, cho phép che nhẹ và nhô qua miệng rổ, sort theo y để vẽ sau–trước; vẫn thấy đủ và giữ vị trí qua câu. Bản này thay ràng buộc ellipse/no-overlap ở review trước. Current revision `phase2-pinned-v7-category-pile`, redeploy Web+Game/worker riêng khi phát hành và refresh preview. Không ENV/key/dependency/migration mới; giữ cấu hìnhlocal/Vercel, không cần lấy key mới. Founder visual/audio QA pending; không commit/push/deploy.
+
+## 15. Tiếp tục MG-05 — Tìm hình quanh mình / 03Q (03/10/2026)
+
+Founder tiếp tục triển khai sau MG-04. Giữ nguyên nội dung và lịch sử các mục trước; chỉ thêm tiến độ cho MG-05. MG-05 `count_life_shapes`/03Q đã tích hợp vào Shared, runtime Phaser, form Admin Tạo/Sửa, OCR review thủ công và preview thật. Trạng thái `implemented-awaiting-Founder-QA`; MG-06/07 còn planned. MG-01–05 vẫn cần Founder manual QA, không đổi sang accepted.
+
+- **Luật chơi:** một bảng gỗ chứa 4–12 vật phẩm; bé đếm loại hình được hỏi (vuông/tròn/chữ nhật/tam giác) rồi chạm một trong ba thẻ số lớn. Có thể hỏi nhiều hình theo từng câu; vật và vị trí được giữ xuyên câu, hình mục tiêu và câu tiếng Việt đổi rõ ràng. Vật xếp rải nhẹ/xoay nhẹ, không chồng che gây hiểu nhầm. Không yêu cầu kéo nối, tự đánh dấu hay phân loại vật bằng phỏng đoán.
+- **Nội dung/đáp án:** payload chứa objectId, canonical assetId, shapeClass, rotation, targetShapes, layoutSeed và practiceRange. Compiler đếm theo lớp hình được khai báo, validation khóa asset với shape class; mỗi câu có options và đáp án duy nhất. Replay dùng PRNG trong miền hợp lệ và phải thay đổi ít nhất một count mục tiêu. Retry/campaign/exam giữ version/proof/carry-forward/reward ledger hiện hữu; replay practice không farm thưởng; unknown mechanic fallback không throw.
+- **Tạo/Sửa/OCR:** Admin có danh sách vật, chọn vật canonical/hình, số câu mục tiêu, xoay bố cục, seed và miền replay; câu hướng dẫn tự sinh và preview bằng scene gameplay thật. Edit round-trip payload object (không prompt string). OCR chỉ nhận diện ý bài; nếu không rõ đồ vật/shape class thì giữ nguyên raw source để biên tập viên xác nhận, không auto-convert thành count. Không thêm DB schema/migration/API/ENV/key/dependency.
+- **Canvas:** `CountLifeShapesScene` dùng Phaser 4.2.1, LessonScene và dynamic `chosenAvatarId`. Một icon hình lớn cùng câu hướng dẫn làm rõ mục tiêu; 3 thẻ số có hitbox tối thiểu 64×88 theo scale, touch/keyboard, press pop/squash, đáp án sai wobble/bloop, đáp án đúng highlight nhóm vật tương ứng và sparkle/chime, finite feedback, close/pause/recovery/reduced-motion theo base scene. Kiểm tra manual kích thước hitbox/viewport, nghe tiếng Việt và xác nhận không có vật che đáp án.
+- **Assets:** reuse shape circle/square/rectangle/triangle, number tile, board, characters, FX/audio từ registry. Tạo độc lập 4 sprite có alpha/provenance/prompt: bánh quy vuông, khung tranh vuông, cúc áo tròn, đĩa tròn. Không crop hình đề/mockup. Agent đã kiểm alpha và content frame; visual/style chờ Founder review.
+- **Tệp chính:** Shared `count-life-shapes.ts`, runtime/index/practice; Game `CountLifeShapesScene.ts` và registration/main/manifest; Admin `life-shape-builder.ts`, `life-shape-fields.tsx`, builder, Tạo/Sửa/OCR/preview; OCR worker/manual-review guards; docs 03Q sidecar/screen inventory/flow.
+- **Kiểm tra trong lượt:** typecheck đã phát hiện và đang sửa nhánh Edit dùng nhầm `lifePrompt` làm gameplay payload; tiếp theo chạy lại typecheck và production builds Game/Web, không chạy browser. Founder visual, audio, touch, portrait/landscape, OCR manual-review, publish/assignment và phụ kiện vẫn phải QA trực tiếp. Nếu build/server verified thì cập nhật evidence rõ ràng, không suy ra acceptance từ compile.
+- **Revision/release:** `phase2-pinned-v9-life-shapes`, thay v7 cho runtime có MG-01–05; khi phát hành phải triển khai Web + Game và worker OCR riêng nếu chạy tách, rồi Founder chơi lại preview trên revision mới. Không deploy/commit/push trong lượt này. Cấu hình local/Vercel giữ nguyên; không cần key mới.
+
+### MG-05 visual refinement — theo ảnh Founder
+
+Bỏ sprite hình mục tiêu đặt phía trên bảng; câu hỏi tiếng Việt và giọng đọc đã nêu rõ hình cần đếm. Khi trả lời đúng, chỉ các vật thuộc hình mục tiêu được phóng lên tối đa 1.5× scale nền đã áp dụng cho từng sprite rồi thu về; không gán scale tuyệt đối làm mất scale asset. Thẻ số giữ hiệu ứng nhấn nhẹ riêng. Runtime revision `phase2-pinned-v9-life-shapes`; Founder visual QA vẫn pending, refresh preview để kiểm tra thay đổi này.
+
+## 16. Triển khai MG-06 — Nối nhóm với số / 03R (03/10/2026)
+
+**Mechanic/runtime:** `match_groups`, scene `03R`, revision `phase2-pinned-v10-match-groups`. Mỗi lượt hiển thị các hàng đồ vật và thẻ số đã xáo vị trí; nhóm đang hỏi được đánh dấu active sẵn. Bé có thể chạm thẻ số một lần để nối/trả lời; chạm khay vẫn được hỗ trợ nhưng không bắt buộc chọn riêng. Dây và chốt hiện ra, đúng thì rung/pulse nhẹ, âm thanh thành công và sang nhóm kế tiếp; sai dùng âm thanh retry, dây chưa được giữ. Chạm/keyboard hoạt động qua hit target lớn. Nene đọc câu hỏi tiếng Việt; avatar gameplay lấy động từ `chosenAvatarId` của hồ sơ.
+
+**Founder visual correction 03/10/2026:** mỗi thẻ số nằm trong một cột dọc đã xáo vị trí và ngang hàng với khay trái cây tương ứng. Căn giữa trái cây cả khi khay chỉ có một hàng; không để vật tràn khỏi lòng khay. Dây nối vẽ đậm màu đen/nâu, dày gần bằng chốt và cong nhẹ, thay nét trắng mảnh.
+
+**Founder follow-up 03/10/2026:** dịch cụm khay trái 1% chiều rộng viewport, giữ lề an toàn, đồng thời đặt avatar nhỏ hơn về góc trái để không che trái cây trong khay cuối.
+
+**Founder layout/input correction 03/10/2026:** ảnh tiếp theo cho thấy khay phải dịch thêm vào phải trong bảng gỗ, còn thẻ số cần dịch vào trái. Chọn hàng/thẻ sẽ hiện chốt tròn để làm rõ điểm đang được chọn và điểm nối.
+
+**Founder feedback 03/10/2026:** kích thước khay không được đổi khi chọn hàng hay trả lời; selection chỉ cập nhật chấm tròn tại chỗ, không redraw scene hay scale khay.
+
+**Founder follow-up 03/10/2026:** callback chung sau mỗi câu từng xóa toàn scene rồi dựng lại, khiến khay xuất hiện lần hai. 03R nay giữ nguyên khay/thẻ giữa các câu, chỉ cập nhật prompt/chấm/trạng thái thẻ; chỉ viewport resize mới vẽ lại layout.
+
+**Founder UX correction 03/10/2026:** active sẵn hàng hiện tại bằng chấm tròn bền vững; bé chạm một thẻ số là nối/trả lời, không phải chọn khay trước.
+
+**Dữ liệu và kiểm tra:** `groups[{groupId,assetId,count}]` (2–4 nhóm; count 0–10), `reusePolicy` (`unique_slot` yêu cầu ghép đủ các thẻ riêng, không dùng lại; `reuse_value` cho phép dùng lại số trùng), `layoutSeed` và `practiceRange`. Compiler tự sinh question ID/đáp án; server xác thực từng answer và từ chối hoàn thành khi chính sách thẻ riêng bị vi phạm. Replay sinh count/seed mới trong miền đã cấu hình. OCR giữ nội dung nguồn để admin xác minh thủ công; không tự suy đoán số lượng nhìn không rõ.
+
+**Admin/asset:** Template Nối nhóm với số có trong Tạo/Sửa, và form được dùng trong OCR review; form cho thêm/bớt nhóm, chọn asset, số lượng, luật số trùng, miền replay và seed. Chơi thử gọi Canvas runtime thật. Starter táo 5, cà rốt 3, lê 1; tái sử dụng `tree_apple`, `carrot`, `pear`, `math_rope_segment`, `math_rope_joint`, number tile, nền và mascot canonical. Không tạo asset mới. Asset manifest gắn consumer 03R; animals ở hình đề minh họa chưa nằm trong nhóm asset hỗ trợ và không được giả vờ là asset đã duyệt.
+
+**QA/trạng thái:** Game/Web typecheck cần PASS; production build và preview endpoints cần xác minh. Founder vẫn cần xem bằng mắt, thử thao tác/chạm/âm thanh/responsive, CMS/OCR và publish trên đúng bản preview. Trạng thái `implemented-awaiting-Founder-QA`, chưa deploy/commit/push. MG-07 còn planned. Không phát sinh ENV/key/dependency/migration.
+
+**MG-06 verification update:** Web/Game typecheck and production build PASS; `/games/new` and `/preview.html` return HTTP 200 locally. Browser gameplay/manual art/audio/touch/responsive and CMS publish checks remain Founder-owned. No tests were added or run.
+
+## 17. Triển khai MG-07 — Nối tổng bằng hình / 03S (03/10/2026)
+
+**Mechanic/runtime:** `match_picture_sum`, scene `03S`, runtime `phase2-pinned-v14-picture-sum-layout`. Mỗi câu hiển thị hai cụm cùng loại hình/vật có số lượng `a` và `b`, dấu cộng, và một thẻ tổng; một hàng được đánh dấu active để bé chạm kết quả một lần nối/trả lời. Các hàng và thẻ tạo thành hai cột cân đối; chốt tròn và dây cong dày màu sẫm minh họa kết nối. Giữ bố cục/hình cùng kích thước qua câu hỏi kế tiếp.
+
+**Schema/scoring/replay:** `rows[{rowId,a,b,tokenAssetId}]` (2–4 hàng, mỗi số 0–10), `sumRange`, `reusePolicy` (`unique_slot` hoặc `reuse_value`), `layoutSeed`, `practiceRange`. Số thẻ kết quả sinh đúng bằng số hàng; validator bảo đảm mỗi tổng đều có thẻ bên phải và chặn submit với hướng dẫn sửa nếu không khớp. Shared compiler/question IDs, client LessonSession, API attempt/completion validation, campaign, preview và retry dùng cùng mechanic. Replay sinh hai số mới theo miền cấu hình; payload infeasible giữ an toàn bản gốc. Unique-slot completion từ chối dùng cùng result card nhiều lần.
+
+**Admin/OCR/assets:** Template Nối tổng bằng hình có form Tạo/Sửa và được đưa vào OCR review; người duyệt xác nhận số lượng và loại token. OCR chỉ đề xuất mapping khi hai số hạng, dấu cộng và token canonical đọc rõ; phần không chắc giữ manual review. Canvas preview gọi scene thật. Tái dùng asset trái cây/hình, math plus, number tile, wooden sign, rope segment/joint, actor/effects; registry gắn consumer 03S. Không sinh/crop asset hay thêm ENV/dependency/migration.
+
+**Verification/status:** Game/Web typecheck cần PASS; Founder vẫn cần manual visual/touch/audio/responsive/Admin/OCR/publish QA theo Rule 8. Trạng thái `implemented-awaiting-Founder-QA`; không commit/push/deploy.
+
+
+## 18. Rà soát hoàn tất plan 7 mini-game — 03/10/2026
+
+Mục này là trạng thái hiện hành, bổ sung chứ không xóa các handoff lịch sử ở §10–17. Source MG-01 đến MG-07 đã có mechanic, scene/runtime, lựa chọn và form Tạo/Sửa/OCR review, preview tương tác, chấm/retry/replay theo phạm vi riêng từng mẫu. Chúng đều ở trạng thái **`implemented-awaiting-Founder-QA`**, chưa được nghiệm thu hoặc phát hành. Kiểm tra `pnpm --filter @math-for-kids/game typecheck` và `pnpm --filter @math-for-kids/web typecheck` đều PASS trong lượt rà soát này; không chạy test/build/browser.
+
+**Bản sửa layout MG-07 mới nhất:** khu vực phép tính được hạ thấp thêm và đẩy sang phải trong bảng; cột thẻ kết quả cũng nằm về phía phải để tận dụng phần gỗ trống. Mọi hàng trái và thẻ kết quả vẫn giữ trong vùng bảng, giữ số thẻ bằng số hàng, và tọa độ đầu nối dây bám cùng vị trí hiển thị. Đây là cập nhật theo phản hồi Founder sau runtime `phase2-pinned-v14-picture-sum-layout`; cần kiểm tra trực quan ở preview hiện hành trước khi nghiệm thu.
+
+Không đổi trạng thái acceptance, schema, migration, ENV, dependency, seed, điểm hoặc lịch sử. Chưa commit/push/deploy.

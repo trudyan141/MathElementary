@@ -68,9 +68,11 @@ export class LessonScene extends Phaser.Scene {
     const {width,height}=this.scale,bg=this.add.image(width/2,height/2,'loading_forest_clearing');bg.setScale(Math.max(width/bg.width,height/bg.height));
     this.requirements=levelRequirements(this,this.level.nameVi,this.session.current?.prompt||this.level.questionPromptVi);
     pauseButton(this);this.stage=this.add.container(width/2,0);this.renderQuestion();
-    this.hero=art(this,width*.13,height-90,this.heroId+'_think',285).setOrigin(.5,1);this.nene=art(this,width*.87,height-90,'nene_idle',205).setOrigin(.5,1);
+    const heroLayout=this.gameplayHeroLayout(width,height);
+    this.hero=art(this,heroLayout.x,height-90,this.heroId+'_think',heroLayout.size).setOrigin(.5,1);this.nene=art(this,width*.87,height-90,'nene_idle',205).setOrigin(.5,1);
     const close=this.add.container(Math.round(Math.max(90,Math.min(220,(width-1920)*.15+90))),110);close.add(art(this,0,0,'close_button',76).setDisplaySize(76,76));close.setSize(100,100).setInteractive({useHandCursor:true}).on('pointerup',()=>this.back());
   }
+  protected gameplayHeroLayout(width:number,_height:number){return {x:width*.13,size:285};}
   protected renderQuestion(){throw new Error('Lesson renderer missing');}
   protected choice(value:LessonAnswer,x:number,y:number){
     const option=this.add.container(x,y);option.add(art(this,0,0,'cta_play_plate',110).setDisplaySize(180,110));
@@ -88,7 +90,7 @@ export class LessonScene extends Phaser.Scene {
     this.setNenePose(answer.correct?'nene_wave':'nene_think');
     answer.correct?soundService.playCorrectChime():soundService.playSoftRetry();soundService.speakPrompt(answer.correct?'Đúng rồi!':'Không sao, mình cùng luyện thêm nhé.');
     const foot={x:this.hero.x,y:this.hero.y,parent:this.hero.parentContainer};this.hero.destroy();this.hero=art(this,foot.x,foot.y,this.heroId+(answer.correct?'_celebrate':'_encourage'),285).setOrigin(.5,1);foot.parent?.add(this.hero);
-    this.feedback=new FeedbackSequence(this,()=>{if(answer.finished)this.finish();else {this.tweens.killAll();this.children.removeAll(true);this.options=[];this.busy=false;this.draw();this.resetHint();}},this.reduced);
+    this.feedback=new FeedbackSequence(this,()=>{if(answer.finished)this.finish();else {this.tweens.killAll();this.options=[];this.busy=false;this.renderNextQuestion();this.resetHint();}},this.reduced);
     this.afterAnswer(answer.correct);
   }
   protected setNenePose(key:string){
@@ -99,6 +101,9 @@ export class LessonScene extends Phaser.Scene {
     parentContainer?.add(this.nene);
   }
   protected afterAnswer(_correct:boolean){}
+  protected renderNextQuestion(){this.children.removeAll(true);this.draw();}
+  protected refreshQuestionPrompt(){const prompt=this.requirements?.list[2];if(prompt instanceof Phaser.GameObjects.Text)prompt.setText(this.session.current.prompt);}
+  protected resetActorPoses(){const {width,height}=this.scale,heroLayout=this.gameplayHeroLayout(width,height);this.hero.destroy();this.hero=art(this,heroLayout.x,height-90,this.heroId+'_think',heroLayout.size).setOrigin(.5,1);this.nene.destroy();this.nene=art(this,width*.87,height-90,'nene_idle',205).setOrigin(.5,1);}
   private finish(){
     if(this.settled)return;this.settled=true;
     if(finishPinned(this))return;
@@ -115,7 +120,7 @@ export class LessonScene extends Phaser.Scene {
         stars=0;
         acorns=60;
         gameApi.recordLevelCompletion(this.level.levelId,0,60,this.remediationQuestId);
-      }else if(!['select_extreme','count_composite','count_by_category'].includes(this.level.mechanicType)){
+      }else if(!['select_extreme','count_composite','count_by_category','count_life_shapes','match_groups','match_picture_sum'].includes(this.level.mechanicType)){
         stars=0;
         acorns=5;
         gameApi.recordRetryReward(5);

@@ -2,6 +2,12 @@
 
 import {CategoryFields} from '@/src/components/admin/category-fields';
 import {defaultCategories,validateCategories,categoryPrompt,categoryPayload} from '@/src/lib/category-builder';
+import {LifeShapeFields} from '@/src/components/admin/life-shape-fields';
+import {MatchGroupsFields} from '@/src/components/admin/match-groups-fields';
+import {defaultMatchGroups,validateMatchGroups,matchGroupsPrompt} from '../../../../../../../../packages/shared-types/src/match-groups';
+import {PictureSumsFields} from '@/src/components/admin/picture-sums-fields';
+import {defaultPictureSums,validatePictureSums,pictureSumsPrompt} from '../../../../../../../../packages/shared-types/src/picture-sums';
+import {defaultLife,validateLife,lifePrompt,lifePayload} from '@/src/lib/life-shape-builder';
 import {CompositeFields} from '@/src/components/admin/composite-fields';
 import {defaultComposite,validateComposite,compositePrompt,compositePayload} from '@/src/lib/composite-builder';
 import {ExtremeFields} from '@/src/components/admin/extreme-fields';
@@ -145,7 +151,10 @@ export default function EditGamePage() {
   const [templateId, setTemplateId] = useState("count");
   const [extreme, setExtreme] = useState(defaultExtreme);
   const [composite,setComposite]=useState(defaultComposite);
+  const [lifeShapes,setLifeShapes]=useState(defaultLife);
   const [categories,setCategories]=useState(defaultCategories);
+  const [matchGroups,setMatchGroups]=useState(defaultMatchGroups);
+  const [pictureSums,setPictureSums]=useState(defaultPictureSums);
   const [values, setValues] = useState<BuilderValues>({ ...DEFAULT_BUILDER_VALUES });
   const [region, setRegion] = useState("number_forest");
   const [grade, setGrade] = useState(1);
@@ -195,6 +204,9 @@ export default function EditGamePage() {
     const inferred = inferTemplateId(bp.mechanicType, rawPayload);
     setTemplateId(inferred);
     if(inferred==='categories'){try{setCategories(validateCategories(rawPayload));}catch(e){setCategories({...defaultCategories(),groups:[]});setError((e as Error).message);}}
+    if(inferred==='match-groups'){try{setMatchGroups(validateMatchGroups(rawPayload));}catch(e){setMatchGroups({...defaultMatchGroups(),groups:[]});setError((e as Error).message);}}
+    if(inferred==='picture-sums'){try{setPictureSums(validatePictureSums(rawPayload));}catch(e){setPictureSums(defaultPictureSums());setError((e as Error).message);}}
+    if(inferred==='life-shapes'){try{setLifeShapes(validateLife(rawPayload));}catch(e){setLifeShapes({...defaultLife(),objects:[]});setError((e as Error).message);}}
     if(inferred==='composite'){try{setComposite(validateComposite(rawPayload));}catch(e){setComposite({...defaultComposite(),targetShapes:[]});setError((e as Error).message);}}
     if(isExtremeTemplate(inferred)){try{setExtreme(extractExtreme(rawPayload));}catch(e){
       // Keep invalid authored quantities invalid until the editor explicitly fixes them.
@@ -272,7 +284,7 @@ export default function EditGamePage() {
 
     let payload: Record<string, unknown>;
     try {
-      payload = template.id==='categories'?categoryPayload(categories):template.id==='composite'?compositePayload(composite):isExtremeTemplate(template.id)?extremePayload(extreme):builderPayload(template.id, values);
+      payload = template.id==='categories'?categoryPayload(categories):template.id==='match-groups'?validateMatchGroups(matchGroups):template.id==='picture-sums'?validatePictureSums(pictureSums):template.id==='life-shapes'?lifePayload(lifeShapes):template.id==='composite'?compositePayload(composite):isExtremeTemplate(template.id)?extremePayload(extreme):builderPayload(template.id, values);
     } catch (err) {
       setError((err as Error).message);
       return;
@@ -291,7 +303,7 @@ export default function EditGamePage() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             nameVi: name,
-            questionPromptVi: prompt.trim() || (template.id==='categories'?categoryPrompt(categories):template.id==='composite'?compositePrompt(composite):isExtremeTemplate(template.id)?extremeBuilderPrompt(extreme):prompt),
+            questionPromptVi: prompt.trim() || (template.id==='categories'?categoryPrompt(categories):template.id==='match-groups'?matchGroupsPrompt(matchGroups):template.id==='picture-sums'?pictureSumsPrompt():template.id==='life-shapes'?lifePrompt(lifeShapes):template.id==='composite'?compositePrompt(composite):isExtremeTemplate(template.id)?extremeBuilderPrompt(extreme):prompt),
             cognitiveLevel: level,
             regionId: region,
             gradeLevel: grade,
@@ -546,6 +558,9 @@ export default function EditGamePage() {
             )}
 
             {template.id==='categories'&&<CategoryFields value={categories} onChange={next=>{setCategories(next);change();}}/>}
+            {template.id==='match-groups'&&<MatchGroupsFields value={matchGroups} onChange={next=>{setMatchGroups(next);change();}}/>}
+            {template.id==='picture-sums'&&<PictureSumsFields value={pictureSums} onChange={next=>{setPictureSums(next);change();}}/>}
+            {template.id==='life-shapes'&&<LifeShapeFields value={lifeShapes} onChange={next=>{setLifeShapes(next);change();}}/>}
             {template.id==='composite'&&<CompositeFields value={composite} onChange={next=>{setComposite(next);change();}}/>}
             {isExtremeTemplate(template.id) && <ExtremeFields value={extreme} onChange={next=>{setExtreme(next);change();}}/>}
             {template.id === "count" && (

@@ -8,7 +8,7 @@ export async function extremeCampaign(levelId:string,versionId:unknown){
     SELECT v.*,b.mechanic_type,b.region_id,p.display_order
     FROM ordered_placements p JOIN game_blueprints b ON b.blueprint_id=p.blueprint_id
     JOIN game_blueprint_versions v ON v.version_id=b.active_version_id
-    WHERE b.blueprint_id=$1 AND v.version_id=$2 AND b.mechanic_type IN ('select_extreme','count_composite','count_by_category')
+    WHERE b.blueprint_id=$1 AND v.version_id=$2 AND b.mechanic_type IN ('select_extreme','count_composite','count_by_category','count_life_shapes','match_groups','match_picture_sum')
       AND b.lifecycle_status='published' AND v.grade_level=1
     ORDER BY p.display_order LIMIT 1`,[levelId,versionId]);
   const row=rows.rows[0];if(!row)return;

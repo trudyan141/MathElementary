@@ -16,7 +16,7 @@ export async function POST(request:NextRequest){
  for(const event of body.attempts as LearningAttemptEvent[]){
   if(!event)return NextResponse.json({success:false},{status:400});
   let base:PrebuiltLevelBlueprint|undefined;
-  if(['select_extreme','count_composite','count_by_category'].includes(event.interactionType)){
+  if(['select_extreme','count_composite','count_by_category','count_life_shapes','match_groups','match_picture_sum'].includes(event.interactionType)){
    const key=JSON.stringify([event.levelId,event.contentVersionId]);
    if(!versions.has(key))versions.set(key,(await extremeCampaign(event.levelId,event.contentVersionId))?.level);
    base=versions.get(key);

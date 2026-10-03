@@ -2,6 +2,12 @@
 
 import {CategoryFields} from '@/src/components/admin/category-fields';
 import {defaultCategories,validateCategories,categoryPrompt,categoryPayload} from '@/src/lib/category-builder';
+import {LifeShapeFields} from '@/src/components/admin/life-shape-fields';
+import {MatchGroupsFields} from '@/src/components/admin/match-groups-fields';
+import {PictureSumsFields} from '@/src/components/admin/picture-sums-fields';
+import {defaultMatchGroups,validateMatchGroups,matchGroupsPrompt} from '../../../../../../../packages/shared-types/src/match-groups';
+import {defaultPictureSums,validatePictureSums,pictureSumsPrompt} from '../../../../../../../packages/shared-types/src/picture-sums';
+import {defaultLife,validateLife,lifePrompt,lifePayload} from '@/src/lib/life-shape-builder';
 import {CompositeFields} from '@/src/components/admin/composite-fields';
 import {defaultComposite,validateComposite,compositePrompt,compositePayload} from '@/src/lib/composite-builder';
 import {ExtremeFields} from '@/src/components/admin/extreme-fields';
@@ -118,7 +124,10 @@ export default function NewGamePage() {
   const [templateId, setTemplateId] = useState("count");
   const [extreme, setExtreme] = useState(defaultExtreme);
   const [composite,setComposite]=useState(defaultComposite);
+  const [lifeShapes,setLifeShapes]=useState(defaultLife);
   const [categories,setCategories]=useState(defaultCategories);
+  const [matchGroups,setMatchGroups]=useState(defaultMatchGroups);
+  const [pictureSums,setPictureSums]=useState(defaultPictureSums);
   const [search, setSearch] = useState("");
   const [values, setValues] = useState<BuilderValues>({
     ...DEFAULT_BUILDER_VALUES,
@@ -188,6 +197,8 @@ export default function NewGamePage() {
   }, [curriculum.data]);
 
   const template = GAME_TEMPLATES.find((t) => t.id === templateId)!;
+  const supportedTemplateCount = GAME_TEMPLATES.length;
+  const supportedMechanicCount = new Set(GAME_TEMPLATES.map((item) => item.mechanic)).size;
   const node = curriculum.data?.curriculumNodes.find(
     (n) => n.node_id === nodeId,
   );
@@ -255,7 +266,7 @@ export default function NewGamePage() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             mechanicType: template.mechanic,
-            gameplayData: templateId==='categories'?categoryPayload(categories):templateId==='composite'?compositePayload(composite):isExtremeTemplate(templateId) ? extremePayload(extreme) : builderPayload(templateId, values),
+            gameplayData: templateId==='categories'?categoryPayload(categories):templateId==='match-groups'?validateMatchGroups(matchGroups):templateId==='picture-sums'?validatePictureSums(pictureSums):templateId==='life-shapes'?lifePayload(lifeShapes):templateId==='composite'?compositePayload(composite):isExtremeTemplate(templateId) ? extremePayload(extreme) : builderPayload(templateId, values),
           }),
         },
       });
@@ -284,8 +295,8 @@ export default function NewGamePage() {
             gradeLevel: grade,
             curriculumNodeId: nodeId || undefined,
             questionPromptVi:
-              prompt.trim() || (templateId==='categories'?categoryPrompt(categories):templateId==='composite'?compositePrompt(composite):isExtremeTemplate(templateId) ? extremeBuilderPrompt(extreme) : `Bé hãy cùng Nene chơi ${name.trim()} nhé!`),
-            gameplayData: templateId==='categories'?categoryPayload(categories):templateId==='composite'?compositePayload(composite):isExtremeTemplate(templateId) ? extremePayload(extreme) : builderPayload(templateId, values),
+              prompt.trim() || (templateId==='categories'?categoryPrompt(categories):templateId==='match-groups'?matchGroupsPrompt(matchGroups):templateId==='picture-sums'?pictureSumsPrompt():templateId==='life-shapes'?lifePrompt(lifeShapes):templateId==='composite'?compositePrompt(composite):isExtremeTemplate(templateId) ? extremeBuilderPrompt(extreme) : `Bé hãy cùng Nene chơi ${name.trim()} nhé!`),
+            gameplayData: templateId==='categories'?categoryPayload(categories):templateId==='match-groups'?validateMatchGroups(matchGroups):templateId==='picture-sums'?validatePictureSums(pictureSums):templateId==='life-shapes'?lifePayload(lifeShapes):templateId==='composite'?compositePayload(composite):isExtremeTemplate(templateId) ? extremePayload(extreme) : builderPayload(templateId, values),
             publishImmediately: false,
             orderIndex:
               typeof orderIndex === "number" && orderIndex > 0
@@ -336,7 +347,7 @@ export default function NewGamePage() {
               <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10 text-primary text-xs font-bold">1</span>
               Chọn Cách Chơi (Mini-Game Mechanic)
             </h2>
-            <span className="text-xs text-muted-foreground font-medium">9 mẫu tương tác hỗ trợ</span>
+            <span className="text-xs text-muted-foreground font-medium">{supportedTemplateCount} mẫu tương tác · {supportedMechanicCount} cơ chế hỗ trợ</span>
           </div>
 
           <details ref={picker} className="admin-template-picker">
@@ -380,7 +391,7 @@ export default function NewGamePage() {
                       setTemplateId(t.id);
                       setLevel(t.level);
                       setValues({ ...DEFAULT_BUILDER_VALUES });
-                      setExtreme(extremeForTemplate(t.id));setComposite(defaultComposite());setCategories(defaultCategories());
+                      setExtreme(extremeForTemplate(t.id));setComposite(defaultComposite());setLifeShapes(defaultLife());setCategories(defaultCategories());setMatchGroups(defaultMatchGroups());setPictureSums(defaultPictureSums());
                       change();
                       setSearch("");
                       if (picker.current) picker.current.open = false;
@@ -441,6 +452,9 @@ export default function NewGamePage() {
           {/* Dynamic Builder Fields */}
           <div className="grid gap-4 sm:grid-cols-2 pt-1">
             {templateId==='categories'&&<CategoryFields value={categories} onChange={next=>{setCategories(next);change();}}/>}
+            {templateId==='match-groups'&&<MatchGroupsFields value={matchGroups} onChange={next=>{setMatchGroups(next);change();}}/>}
+            {templateId==='picture-sums'&&<PictureSumsFields value={pictureSums} onChange={next=>{setPictureSums(next);change();}}/>}
+            {templateId==='life-shapes'&&<LifeShapeFields value={lifeShapes} onChange={next=>{setLifeShapes(next);change();}}/>}
             {templateId==='composite'&&<CompositeFields value={composite} onChange={next=>{setComposite(next);change();}}/>}
             {isExtremeTemplate(templateId) && <ExtremeFields value={extreme} onChange={next=>{setExtreme(next);change();}}/>}
             {templateId === "count" && (

@@ -1,8 +1,11 @@
+import {defaultLife,validateLife} from '../../../../packages/shared-types/src/count-life-shapes';
 import {defaultCategories,validateCategories,countOptions,CATEGORY_ASSETS} from '../../../../packages/shared-types/src/count-category';
 import {defaultComposite,validateComposite} from '../../../../packages/shared-types/src/composite-shapes';
 /** Authoring choices map to existing Canvas variants; no future mechanic is silently enabled. */
 import {extremeForTemplate,extremePayload} from './extreme-builder';
 import type {ExtremeData} from '../../../../packages/shared-types/src/select-extreme';
+import {defaultMatchGroups,validateMatchGroups,type MatchGroupsData} from '../../../../packages/shared-types/src/match-groups';
+import {defaultPictureSums,validatePictureSums} from '../../../../packages/shared-types/src/picture-sums';
 export const GAME_TEMPLATES = [
  {id:'count',name:'Chạm để đếm',group:'Số và thứ tự',mechanic:'tap_count',level:1,description:'Bé chạm từng quả táo hoặc quả sồi để đếm.'},
  {id:'largest',name:'Số lớn nhất / Rổ nhiều nhất',group:'So sánh',mechanic:'select_extreme',level:1,description:'Bé chọn số lớn nhất trong dãy hoặc rổ có nhiều đồ vật nhất.'},
@@ -14,6 +17,9 @@ export const GAME_TEMPLATES = [
  {id:'subtraction',name:'Kéo thả — phép trừ',group:'Phép tính',mechanic:'drag_drop',level:2,description:'Bé lấy bớt đồ vật và chọn số còn lại.'},
  {id:'story',name:'Toán qua câu chuyện',group:'Phép tính',mechanic:'compare_balance',level:3,description:'Bé nghe chuyện về Gấu và Nhím rồi tìm tổng số quả lê.'},
  {id:'categories',name:'Kiểm kê giỏ quà',group:'Số và thứ tự',mechanic:'count_by_category',level:1,description:'Đếm riêng 2–3 loại vật, tự đánh dấu từng vật và chọn số cho từng ô.'},
+ {id:'match-groups',name:'Nối nhóm với số',group:'Số và thứ tự',mechanic:'match_groups',level:1,description:'Bé đếm từng nhóm đồ vật rồi chạm nhóm và thẻ số đúng để nối.'},
+ {id:'life-shapes',name:'Tìm hình quanh mình',group:'Hình học',mechanic:'count_life_shapes',level:1,description:'Đếm đồ vật đời sống có hình vuông, tròn hoặc loại hình đã chọn.'},
+ {id:'picture-sums',name:'Nối tổng bằng hình',group:'Phép tính',mechanic:'match_picture_sum',level:1,description:'Tính tổng hai nhóm hình rồi chạm kết quả tương ứng.'},
  {id:'composite',name:'Thám tử hình ghép',group:'Hình học',mechanic:'count_composite',level:2,description:'Đếm tam giác, vuông, chữ nhật và ngũ giác trong sơ đồ, kể cả hình ghép lớn.'},
  {id:'shapes',name:'Ghép hình vào ô',group:'Hình học',mechanic:'puzzle_gate',level:1,description:'Bé kéo hình tròn, vuông, tam giác hoặc chữ nhật vào đúng ô.'},
  {id:'boss',name:'Thử thách ba bước',group:'Tổng hợp',mechanic:'boss_review',level:3,description:'Một lượt gồm đếm nấm, phép cộng và so sánh hai số.'},
@@ -25,6 +31,9 @@ export function builderPayload(id:string,v:BuilderValues,extreme?:ExtremeData):R
  const sign=v.left>v.right?'>':v.left<v.right?'<':'=';
  switch(id){
  case 'categories':return validateCategories(defaultCategories()) as unknown as Record<string,unknown>;
+ case 'match-groups':return validateMatchGroups(defaultMatchGroups()) as unknown as Record<string,unknown>;
+ case 'picture-sums':return validatePictureSums(defaultPictureSums()) as unknown as Record<string,unknown>;
+ case 'life-shapes':return validateLife(defaultLife()) as unknown as Record<string,unknown>;
  case 'composite':return validateComposite(defaultComposite()) as unknown as Record<string,unknown>;
  case 'largest':case 'smallest':return extremePayload({... (extreme||extremeForTemplate(id)),target:id==='smallest'?'min':'max'});
  case 'count':{
@@ -64,6 +73,9 @@ export function builderPayload(id:string,v:BuilderValues,extreme?:ExtremeData):R
 export function inferTemplateId(mechanicType: string, payload: Record<string, unknown>): string {
   const m = (mechanicType || '').toLowerCase().trim();
   if(m==='count_by_category')return 'categories';
+  if(m==='match_groups')return 'match-groups';
+  if(m==='match_picture_sum')return 'picture-sums';
+  if(m==='count_life_shapes')return 'life-shapes';
   if(m==='count_composite')return 'composite';
   if(m==='select_extreme')return payload.target==='min'?'smallest':'largest';
   if (m === 'tap_count' || m === 'count') return 'count';
@@ -141,6 +153,9 @@ export function isCategoryQuestion(raw:string){
  const names=['táo','cà rốt','dâu','lê','nấm','bánh','thìa'];
  return /(?:từng loại|mỗi loại|kiểm kê|đếm riêng)/.test(text)||names.filter(n=>text.includes(n)).length>=2&&/(?:có|đếm|bao nhiêu|số lượng)/.test(text);
 }
+export function isLifeShapeQuestion(raw:string){
+ const text=raw.toLowerCase();return /(?:đếm|bao nhiêu|số lượng)/.test(text)&&/(?:đồ vật|các vật|vật dụng|đồ dùng)/.test(text)&&/(?:hình vuông|hình tròn|hình chữ nhật|hình tam giác)/.test(text)&&!/(?:hình ghép|trong sơ đồ|đếm các hình)/.test(text);
+}
 export function parseMathQuestionHeuristic(rawText: string): HeuristicParseResult | null {
   if (!rawText || typeof rawText !== 'string') return null;
   const text = rawText.toLowerCase();
@@ -170,6 +185,8 @@ export function parseMathQuestionHeuristic(rawText: string): HeuristicParseResul
   }
 
   if(/(?:tam giác|ngũ giác|hình vuông|hình chữ nhật)/.test(text)&&/(?:đếm|bao nhiêu|trong (?:hình|sơ đồ)|hình ghép)/.test(text))return null;
+  if(isLifeShapeQuestion(text))return null;
+  if(/(?:hình vuông|hình tròn|hình chữ nhật|hình tam giác)/.test(text)&&/(?:đếm|bao nhiêu|đồ vật|vật hình)/.test(text))return null;
 
   // 1. Phép cộng: "4 + 5" hoặc "phép tính 4 + 5"
   const addMatch = text.match(/(?:phép tính\s*)?(\d+)\s*\+\s*(\d+)/);

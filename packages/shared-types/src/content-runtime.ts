@@ -1,9 +1,12 @@
+import {validateLife,lifeQuestions,lifePrompt,LIFE_SCREEN_ID} from './count-life-shapes';
+import {validateMatchGroups,matchQuestions,matchGroupsPrompt,matchAnswersAreUnique,MATCH_GROUPS_SCREEN_ID} from './match-groups';
 import {validateCategories,categoryQuestions,categoryPrompt,CATEGORY_SCREEN_ID} from './count-category';
 import type { PrebuiltLevelBlueprint } from './index';
 import seed from '../../../docs/seed-levels-phase1.json';
 import {validateExtremeData,extremeAnswers,extremePrompt,EXTREME_SCREEN_ID} from './select-extreme';
 import {validateComposite,compositeQuestions,compositePrompt,COMPOSITE_SCREEN_ID} from './composite-shapes';
-export const CONTENT_RUNTIME_REVISION='phase2-pinned-v7-category-pile';
+import {validatePictureSums,pictureSumQuestions,pictureSumsPrompt,pictureSumAnswersAreUnique,PICTURE_SUM_SCREEN_ID} from './picture-sums';
+export const CONTENT_RUNTIME_REVISION='phase2-pinned-v14-picture-sum-layout';
 export type RuntimeQuestion={id:string; expected:string|number; options:(string|number)[]; acceptedAnswers?:(string|number)[]};
 export function questionAccepts(question:RuntimeQuestion,value:unknown){return question.options.includes(value as string|number)&&(question.acceptedAnswers||[question.expected]).includes(value as string|number);}
 export type CompiledContent={blueprint:PrebuiltLevelBlueprint;screenId:string;questions:RuntimeQuestion[]};
@@ -24,6 +27,20 @@ export function compileContent(id:string,mechanic:string,payload:unknown,prompt=
   validation={expectedAnswer:accepted[0],acceptedAnswers:accepted,isValid:true};
   screenId=EXTREME_SCREEN_ID;q(accepted[0],data.options.map(x=>x.optionId));questions[0].acceptedAnswers=accepted;
   prompt=prompt||extremePrompt(data);break;
+ }
+ case 'count_life_shapes':{
+  const data=validateLife(d);for(const key of Object.keys(d))delete d[key];Object.assign(d,data);
+  questions=lifeQuestions(id,data).map(({id,expected,options})=>({id,expected,options}));validation={answers:Object.fromEntries(questions.map(q=>[q.id,q.expected])),isValid:true};screenId=LIFE_SCREEN_ID;prompt=prompt||lifePrompt(data);break;
+ }
+ case 'match_groups':{
+  const data=validateMatchGroups(d);for(const key of Object.keys(d))delete d[key];Object.assign(d,data);
+  questions=matchQuestions(id,data).map(({id,expected,acceptedAnswers,options})=>({id,expected,acceptedAnswers,options}));
+  validation={answers:Object.fromEntries(questions.map(q=>[q.id,q.expected])),isValid:true};screenId=MATCH_GROUPS_SCREEN_ID;prompt=prompt||matchGroupsPrompt(data);break;
+ }
+ case 'match_picture_sum':{
+  const data=validatePictureSums(d);for(const key of Object.keys(d))delete d[key];Object.assign(d,data);
+  questions=pictureSumQuestions(id,data).map(({id,expected,acceptedAnswers,options})=>({id,expected,acceptedAnswers,options}));
+  validation={answers:Object.fromEntries(questions.map(q=>[q.id,q.expected])),isValid:true};screenId=PICTURE_SUM_SCREEN_ID;prompt=prompt||pictureSumsPrompt();break;
  }
  case 'count_by_category':{
   const data=validateCategories(d);for(const key of Object.keys(d))delete d[key];Object.assign(d,data);
@@ -98,4 +115,4 @@ export function compileContent(id:string,mechanic:string,payload:unknown,prompt=
  }
  return {screenId,questions,blueprint:{levelId:id,worldId:'number_forest',order:1,nameVi:name,cognitiveLevel:1,cognitiveLabelVi:'Chiếc lá',symbol:'leaf',mechanicType:mechanic as PrebuiltLevelBlueprint['mechanicType'],topic:'',topicNumber:1,targetSkillId:'',questionPromptVi:prompt,gameplayData:d,deterministicValidation:validation,starThresholds:{threeStarTimeSec:60,maxMistakesForThreeStars:0}}};
 }
-export function scoreContent(compiled:CompiledContent,answers:unknown){const a=object(answers);if(Object.keys(a).length!==compiled.questions.length||compiled.questions.some(q=>!Object.hasOwn(a,q.id)||!q.options.includes(a[q.id])))fail('Incomplete or invalid response');return compiled.questions.every(q=>questionAccepts(q,a[q.id]));}
+export function scoreContent(compiled:CompiledContent,answers:unknown){const a=object(answers);if(Object.keys(a).length!==compiled.questions.length||compiled.questions.some(q=>!Object.hasOwn(a,q.id)||!q.options.includes(a[q.id])))fail('Incomplete or invalid response');if(compiled.blueprint.mechanicType==='match_groups'&&!matchAnswersAreUnique(validateMatchGroups(compiled.blueprint.gameplayData),a,compiled.blueprint.levelId))fail('A number card cannot match two groups when slot reuse is disabled');if(compiled.blueprint.mechanicType==='match_picture_sum'&&!pictureSumAnswersAreUnique(validatePictureSums(compiled.blueprint.gameplayData),a,compiled.blueprint.levelId))fail('A result card cannot match two equations when slot reuse is disabled');return compiled.questions.every(q=>questionAccepts(q,a[q.id]));}

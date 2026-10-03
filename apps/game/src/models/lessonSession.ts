@@ -1,16 +1,22 @@
+import {lifeQuestions,validateLife} from '../../../../packages/shared-types/src/count-life-shapes';
 import {categoryQuestions,validateCategories} from '../../../../packages/shared-types/src/count-category';
 import {compositeQuestions,validateComposite} from '../../../../packages/shared-types/src/composite-shapes';
 import type {PracticeDescriptor} from '../../../../packages/shared-types/src/practice';
 import type { PrebuiltLevelBlueprint } from '@math-for-kids/shared-types';
 import { blueprintForLevel } from './regionPath';
 import {compileContent} from '../../../../packages/shared-types/src/content-runtime';
+import {matchQuestions,validateMatchGroups} from '../../../../packages/shared-types/src/match-groups';
+import {pictureSumQuestions,validatePictureSums} from '../../../../packages/shared-types/src/picture-sums';
 export type LessonAnswer = number | string;
 export type LessonQuestion = { id: string; kind: string; expected: LessonAnswer; acceptedAnswers?:LessonAnswer[]; options: LessonAnswer[]; prompt: string; data: Record<string, unknown>; moves: number };
 export function lessonQuestions(levelId: string,practice?:PracticeDescriptor): LessonQuestion[] {
   const mapped=blueprintForLevel(levelId,practice); if(!mapped) throw new Error('Unknown lesson');
   const level=mapped.blueprint as PrebuiltLevelBlueprint, d=level.gameplayData, v=level.deterministicValidation;
+  if(level.mechanicType==='count_life_shapes')return lifeQuestions(levelId,validateLife(d)).map(q=>({...q,kind:'count-life-shapes',data:{...d,targetShape:q.shape},moves:0}));
   if(level.mechanicType==='count_by_category')return categoryQuestions(levelId,validateCategories(d)).map(q=>({...q,kind:'count-category',data:{...d,groupId:q.groupId},moves:0}));
   if(level.mechanicType==='count_composite'){return compositeQuestions(levelId,validateComposite(d)).map(q=>({...q,kind:'count-composite',data:{...d,targetShape:q.shape},moves:0}));}
+  if(level.mechanicType==='match_groups')return matchQuestions(levelId,validateMatchGroups(d)).map(q=>({...q,kind:'match-group',data:{...d,groupId:q.groupId,assetId:q.assetId},moves:0}));
+  if(level.mechanicType==='match_picture_sum')return pictureSumQuestions(levelId,validatePictureSums(d)).map(q=>({...q,kind:'match-picture-sum',data:{...d,rowId:q.rowId,a:q.a,b:q.b,tokenAssetId:q.tokenAssetId},moves:0}));
   if(level.mechanicType==='select_extreme'){
     const compiled=compileContent(levelId,level.mechanicType,d,level.questionPromptVi,level.nameVi);
     return compiled.questions.map(q=>({...q,kind:'select-extreme',prompt:compiled.blueprint.questionPromptVi,data:compiled.blueprint.gameplayData,moves:0}));

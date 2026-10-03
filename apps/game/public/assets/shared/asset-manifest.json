@@ -239,7 +239,8 @@
             "05A",
             "03N",
             "03O",
-            "03P"
+            "03P",
+            "03S"
           ]
         },
         "cta_play_plate": {
@@ -689,7 +690,8 @@
         "03",
         "04",
         "03N",
-        "03P"
+        "03P",
+        "03R"
       ],
       "phases": [
         1,
@@ -714,7 +716,9 @@
             "03",
             "03A",
             "03N",
-            "03P"
+            "03P",
+            "03R",
+            "03S"
           ]
         },
         "apple_counted": {
@@ -2259,7 +2263,8 @@
       "consumers": [
         "03F",
         "04B",
-        "03O"
+        "03O",
+        "03Q"
       ],
       "phases": [
         1,
@@ -2285,7 +2290,9 @@
           "promptSidecar": "assets/shared/props/puzzle/shape-circle-v1.prompt.md",
           "consumers": [
             "03F",
-            "04B"
+            "04B",
+            "03Q",
+            "03S"
           ],
           "version": "1.0.0",
           "anchor": {
@@ -2313,7 +2320,9 @@
           "consumers": [
             "03F",
             "04B",
-            "03O"
+            "03O",
+            "03Q",
+            "03S"
           ],
           "version": "1.0.0",
           "anchor": {
@@ -2340,7 +2349,9 @@
           "promptSidecar": "assets/shared/props/puzzle/shape-triangle-v1.prompt.md",
           "consumers": [
             "03F",
-            "03O"
+            "03O",
+            "03Q",
+            "03S"
           ],
           "version": "1.0.0",
           "anchor": {
@@ -2367,7 +2378,9 @@
           "promptSidecar": "assets/shared/props/puzzle/shape-rectangle-v1.prompt.md",
           "consumers": [
             "03F",
-            "03O"
+            "03O",
+            "03Q",
+            "03S"
           ],
           "version": "1.0.0",
           "anchor": {
@@ -2522,7 +2535,8 @@
         "05",
         "03N",
         "03O",
-        "03P"
+        "03P",
+        "03R"
       ],
       "phases": [
         1,
@@ -2666,7 +2680,8 @@
             "03G",
             "03N",
             "03O",
-            "03P"
+            "03P",
+            "03S"
           ],
           "phases": [
             1,
@@ -2698,7 +2713,9 @@
           "consumers": [
             "03C",
             "03N",
-            "03P"
+            "03P",
+            "03R",
+            "03S"
           ],
           "phases": [
             1,
@@ -2731,7 +2748,9 @@
             "03C",
             "03A",
             "03N",
-            "03P"
+            "03P",
+            "03R",
+            "03S"
           ],
           "phases": [
             1,
@@ -2870,7 +2889,9 @@
           "consumers": [
             "03E",
             "03N",
-            "03P"
+            "03P",
+            "03R",
+            "03S"
           ],
           "phases": [
             1,
@@ -2903,7 +2924,8 @@
             "03E",
             "03N",
             "03O",
-            "03P"
+            "03P",
+            "03S"
           ],
           "phases": [
             1,
@@ -3001,7 +3023,9 @@
           "consumers": [
             "03G",
             "03N",
-            "03P"
+            "03P",
+            "03R",
+            "03S"
           ],
           "phases": [
             1,
@@ -5012,7 +5036,8 @@
       "familyId": "geometry_diagram",
       "description": "Canonical straight segment/joint plus pentagon prompt token for audited composite-shape diagrams",
       "consumers": [
-        "03O"
+        "03O",
+        "03R"
       ],
       "assets": {
         "shape_pentagon": {
@@ -5036,7 +5061,8 @@
             }
           },
           "consumers": [
-            "03O"
+            "03O",
+            "03S"
           ],
           "prompt": "props/geometry/shape-pentagon-v1.prompt.md",
           "provenance": {
@@ -5066,7 +5092,9 @@
             }
           },
           "consumers": [
-            "03O"
+            "03O",
+            "03R",
+            "03S"
           ],
           "prompt": "props/geometry/geometry-stick-v1.prompt.md",
           "provenance": {
@@ -5096,13 +5124,147 @@
             }
           },
           "consumers": [
-            "03O"
+            "03O",
+            "03R",
+            "03S"
           ],
           "prompt": "props/geometry/geometry-joint-v1.prompt.md",
           "provenance": {
             "generator": "built-in image_gen",
             "source": "Independent transparent sprite; not a mockup crop",
             "review": "Raw alpha preserved. Content frame surrounds alpha>32 silhouette with 3px safety to omit isolated low-alpha noise outside sprite."
+          }
+        }
+      }
+    },
+    "life_shape_objects": {
+      "familyId": "life_shape_objects",
+      "description": "Four independent countable daily-life objects with canonical square or circle silhouettes for MG-05",
+      "consumers": [
+        "03Q"
+      ],
+      "phases": [
+        2
+      ],
+      "assets": {
+        "life_square_cookie": {
+          "assetId": "life_square_cookie",
+          "path": "assets/shared/props/life-shapes/life_square_cookie-v1.png",
+          "revision": 1,
+          "status": "art-approved",
+          "approvalAuthority": "Agent alpha/silhouette review 03/10/2026; Founder visual QA pending",
+          "dimensions": "894x859",
+          "alpha": true,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 0,
+              "width": 894,
+              "height": 859
+            }
+          },
+          "consumers": [
+            "03Q"
+          ],
+          "prompt": "props/life-shapes/life_square_cookie-v1.prompt.md",
+          "provenance": {
+            "generator": "built-in image_gen",
+            "source": "Independent transparent sprite; not from worksheet/mockup",
+            "review": "RGBA alpha preserved; content frame tightly follows alpha>32 silhouette plus3px safety margin."
+          }
+        },
+        "life_square_frame": {
+          "assetId": "life_square_frame",
+          "path": "assets/shared/props/life-shapes/life_square_frame-v1.png",
+          "revision": 1,
+          "status": "art-approved",
+          "approvalAuthority": "Agent alpha/silhouette review 03/10/2026; Founder visual QA pending",
+          "dimensions": "1050x1017",
+          "alpha": true,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 0,
+              "width": 1050,
+              "height": 1017
+            }
+          },
+          "consumers": [
+            "03Q"
+          ],
+          "prompt": "props/life-shapes/life_square_frame-v1.prompt.md",
+          "provenance": {
+            "generator": "built-in image_gen",
+            "source": "Independent transparent sprite; not from worksheet/mockup",
+            "review": "RGBA alpha preserved; content frame tightly follows alpha>32 silhouette plus3px safety margin."
+          }
+        },
+        "life_round_button": {
+          "assetId": "life_round_button",
+          "path": "assets/shared/props/life-shapes/life_round_button-v1.png",
+          "revision": 1,
+          "status": "art-approved",
+          "approvalAuthority": "Agent alpha/silhouette review 03/10/2026; Founder visual QA pending",
+          "dimensions": "968x968",
+          "alpha": true,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 0,
+              "width": 968,
+              "height": 968
+            }
+          },
+          "consumers": [
+            "03Q"
+          ],
+          "prompt": "props/life-shapes/life_round_button-v1.prompt.md",
+          "provenance": {
+            "generator": "built-in image_gen",
+            "source": "Independent transparent sprite; not from worksheet/mockup",
+            "review": "RGBA alpha preserved; content frame tightly follows alpha>32 silhouette plus3px safety margin."
+          }
+        },
+        "life_round_plate": {
+          "assetId": "life_round_plate",
+          "path": "assets/shared/props/life-shapes/life_round_plate-v1.png",
+          "revision": 1,
+          "status": "art-approved",
+          "approvalAuthority": "Agent alpha/silhouette review 03/10/2026; Founder visual QA pending",
+          "dimensions": "1181x1175",
+          "alpha": true,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 0,
+              "width": 1181,
+              "height": 1175
+            }
+          },
+          "consumers": [
+            "03Q"
+          ],
+          "prompt": "props/life-shapes/life_round_plate-v1.prompt.md",
+          "provenance": {
+            "generator": "built-in image_gen",
+            "source": "Independent transparent sprite; not from worksheet/mockup",
+            "review": "RGBA alpha preserved; content frame tightly follows alpha>32 silhouette plus3px safety margin."
           }
         }
       }

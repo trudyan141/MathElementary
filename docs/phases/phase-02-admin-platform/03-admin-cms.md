@@ -55,7 +55,7 @@ README phase ghi từng subgate, actual scripts/migrations/routes/results và co
 
 ### Form tạo game dễ hiểu — 02/10/2026
 
-- Picker tìm theo tên/nhóm, cuộn tối đa 320px: 9 mẫu biên soạn (đếm, tìm số, so sánh nhóm, chọn dấu, cộng, trừ, kể chuyện, ghép hình, thử thách ba bước). Đây là các biến thể của 6 mechanic runtime, không phải 9 engine mới. Sắp xếp 03D vẫn practice-only, hiện rõ chưa hỗ trợ Admin; Phase 3 không tự mở.
+- Picker tìm theo tên/nhóm, cuộn tối đa 320px: hiện 17 mẫu biên soạn thuộc 13 mechanic runtime. Con số trên giao diện được tính trực tiếp từ `GAME_TEMPLATES` (tổng mẫu) và số mechanic duy nhất trong registry; không hardcode. Phase 3 không tự mở.
 - Form hiển thị tham số đúng mẫu; compiler server tính đáp án. “Kiểm tra luật và đáp án” kiểm phạm vi, phép tính, lựa chọn và đáp án; không kiểm SGK, không thay chơi thử. Có tooltip và giải thích ba mức tư duy bằng ví dụ; mức này không phải điểm/xếp hạng bé.
 - Không bắt nhập mã skill/số chủ đề. Chọn mục tiêu bằng tên từ curriculum lớp 1 của vùng; server lấy mã/chủ đề canonical. Không chọn vẫn lưu nháp/chơi thử được (`unmapped`, topic 0), không gán mặc định giả “đã đối chiếu SGK”. Publish giữ gate mục tiêu verified và preview đúng revision.
 - Sau lưu chuyển thẳng sang chơi thử. Tại preview có thể bổ sung/đổi mục tiêu bằng tên: PATCH tạo revision mới, đưa về draft, giữ nguyên revision/proof/exam snapshot cũ; phải chơi thử và xác nhận revision mới. Xung đột active version trả 409, node sai vùng trả 400; ghi API vẫn author + MFA.

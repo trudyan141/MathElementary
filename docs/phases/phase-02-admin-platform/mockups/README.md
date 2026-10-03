@@ -40,3 +40,7 @@
    - Nét vẽ tay viền nâu sô-cô-la `#5C3D2E`, zero-text UI cho bé, hitbox $\ge 64\text{px} \times 88\text{px}$, hiệu ứng Squash & Stretch.
    - Nhân vật xuất hiện bắt buộc là đúng nhân vật Chibi bé đã chọn (`chosenAvatarId`: Bé Bo, Bé Miu, Bé Dino).
    - Nút đóng an toàn chuẩn toàn cầu: `safeX = Math.round(Math.max(90, Math.min(220, (width - 1920) * 0.15 + 90)))`, `safeY = 110`.
+
+| **03Q** | **MG-05 — Tìm hình quanh mình** | Admin 16E/16C/15C + Canvas 16B | [03Q-count-life-shapes.prompt.md](03Q-count-life-shapes.prompt.md) | Implemented-awaiting-Founder-QA; đếm vật đời sống theo hình và preview cùng runtime |
+| **03R** | **MG-06 — Nối nhóm với số** | Admin 16E/16C/15C + Canvas 16B | [03R-match-groups.prompt.md](03R-match-groups.prompt.md) | Implemented-awaiting-Founder-QA; chạm nhóm rồi thẻ số để nối, cùng payload/runtime |
+| **03S** | **MG-07 — Nối tổng bằng hình** | Admin 16E/16C/15C + Canvas 16B | [03S-picture-sums.prompt.md](03S-picture-sums.prompt.md) | Implemented-awaiting-Founder-QA; đếm hai cụm, chạm thẻ tổng để nối |

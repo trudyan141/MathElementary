@@ -4,7 +4,7 @@
 
 ## Handoff hiện tại — 02/10/2026
 
-**7 mini-game bổ sung — Founder đã duyệt 02/10/2026:** [Plan tiếng Việt](seven-new-mini-games-plan.md) giữ đủ 7 mẫu/6 họ và MG-03 tam giác/vuông/chữ nhật/ngũ giác + Admin form/preview cho từng mẫu. MG-01 đã code engine `select_extreme` / `03N`, form Tạo/Sửa/OCR review và preview thật, chấm/replay client-server, campaign sync/chốt màn theo active published version/placement/prerequisite và ledger một lần, reuse canonical assets; `implemented-awaiting-Founder-QA`. [Contract 03N](mockups/03N-select-extreme.prompt.md). Typecheck/build Game+Web, MG-01 behavior/SQL/bridge, practice/lesson/exam-security PASS; fixture sorting được sửa đúng loại blueprint. Regression Phase2 MFA và Admin style còn đỏ như mục 10 plan. Chưa nghiệm thu phụ kiện trên pose gameplay (rig hiện chỉ closet_turn), trải nghiệm audio/viewport hoặc publish/đề thi thật. Web đang chạy [Tạo game](http://localhost:3000/games/new); chọn mẫu “Số lớn nhất / Rổ nhiều nhất”, lưu nháp → Chơi thử. Founder đã yêu cầu tiếp tục: MG-02 “Số bé nhất / Rổ ít nhất” cũng có Tạo/Sửa/OCR review/preview, labels/target min, số 0/rổ rỗng và checks riêng SQL/scene PASS; cả MG-01/MG-02 chờ manual QA. Theo yêu cầu tiếp tục, MG-03 cũng đã code đủ bốn loại, form Tạo/Sửa/OCR manual review và preview03O; geometry/SQL/scene checks PASS, [contract03O](mockups/03O-count-composite.prompt.md). MG-01–04 chờ manual QA, MG-05–07 planned. Runtime hiện phase2-pinned-v4-categories, cần redeploy Web/Game đồng bộ; ba sprite mới có alpha/prompt/provenance, Founder visual QA pending. Không thêm ENV/dependency/migration; redeploy cả Web/Game cùng revision khi phát hành. Giữ Phase 1 DONE, Phase 3 đang tạm dừng và 10 seed.
+> **Handoff đã cập nhật 03/10/2026:** trạng thái MG-01–07 trong các ghi chú lịch sử bên dưới được thay bằng mục mới nhất [báo cáo hoàn tất plan](seven-new-mini-games-plan.md#18-rà-soát-hoàn-tất-plan-7-mini-game-03102026). Cả bảy mẫu đã có triển khai source và đang `implemented-awaiting-Founder-QA`; typecheck không thay thế nghiệm thu.
 
 **Audio — quyết định hiện hành 02/10/2026:** Founder giữ default browser/Web Speech tùy thiết bị để ưu tiên phản hồi ngay; tiếng Việt natural đồng thời phản hồi tức thì chưa giải được. [AUDIO-001 OPEN](open-issues.md#audio-001), không chặn UI. Trang `/settings/voice` đã dựng tạm, nằm trong scope làm đẹp; không tự đổi/publish policy DB. Quyết định này thay policy ưu tiên VieNeu/Edge trước đây; source default browser ON/Edge OFF, deployment chưa xác minh.
 
@@ -51,7 +51,7 @@ Tên schema/API và `ADM-18`/`ADM-19`/`05A`; worker Node + Postgres queue; broad
 
 **Fix chuyển view 01/10/2026:** Theo phản hồi PROD, bổ sung Canvas frame handoff qua preload và map reveal không fade qua nền clear. Xem [evidence/giới hạn](performance-implementation-report.md#regression-fix-chuyển-sceneview--01102026). Giữ Phase1 acceptance; chỉ regression fix, Founder manual QA production pending.
 
-Form tạo game cập nhật 02/10: 9 mẫu, picker tìm kiếm có cuộn, mục tiêu bằng tên tùy chọn ở nháp; bổ sung mục tiêu tại preview bằng revision mới. Chi tiết và kiểm chứng ở [runtime report](runtime-integration-report.md#form-tạo-game-dễ-hiểu--02102026).
+Form tạo game cập nhật 03/10: picker tìm kiếm có cuộn; hiện 17 mẫu biên soạn trên 13 mechanic runtime, hai số lấy động từ `GAME_TEMPLATES` để luôn theo registry; mục tiêu bằng tên tùy chọn ở nháp và preview. Chi tiết và kiểm chứng ở [runtime report](runtime-integration-report.md#form-tạo-game-dễ-hiểu--02102026).
 
 **Theme 02/10/2026 mới:** Founder thay warm bằng slate/indigo + Inter + light/dark. Đã cài skill upstream/shadcn components và RHF/Zod; [report](runtime-integration-report.md#theme-shadcn-và-form-validation--02102026). Manual visual QA pending, không đảo trạng thái nghiệm thu chức năng.
 
@@ -96,3 +96,38 @@ Không thêm/sửa/xóa ENV/key, dependency hoặc migration: giữ key/cấu h�
 
 
 **MG-04 review03/10/2026 — tỷ lệ theo ảnh2:** Founder bác tỷ lệ giỏ420/fruit64; sửa sang giỏ190/fruit84 ở bài mẫu đúng mức DragDropScene, không scale nhỏ cả hai. Trộn vị trí có jitter/xoay, cho phép che nhẹ và nhô qua miệng rổ, sort theo y để vẽ sau–trước; vẫn thấy đủ và giữ vị trí qua câu. Bản này thay ràng buộc ellipse/no-overlap ở review trước. Current revision `phase2-pinned-v7-category-pile`, redeploy Web+Game/worker riêng khi phát hành và refresh preview. Không ENV/key/dependency/migration mới; giữ cấu hìnhlocal/Vercel, không cần lấy key mới. Founder visual/audio QA pending; không commit/push/deploy.
+
+**Tiếp tục MG-05 / 03Q (03/10/2026):** đã triển khai “Tìm hình quanh mình” (`count_life_shapes`) theo [plan §15](seven-new-mini-games-plan.md#15-tiếp-tục-mg-05--tìm-hình-quanh-mình--03q-03102026) và [contract 03Q](mockups/03Q-count-life-shapes.prompt.md). Tạo/Sửa/OCR manual review/preview dùng payload đã validate; Canvas hỏi đếm hình vuông/tròn/chữ nhật/tam giác trên một bảng chứa đồ vật và chọn số trực tiếp. 4 sprites độc lập có alpha/provenance, reuse shape/UI assets. Revision `phase2-pinned-v9-life-shapes`, không thêm ENV/key/dependency/migration; giữ local/Vercel, không cần key mới. MG-01–05 `implemented-awaiting-Founder-QA`; MG-06/07 vẫn planned. Chờ Founder xem preview, manual QA visual/audio/input/responsive/Admin/OCR/publish/assignment/phụ kiện; chưa deploy/commit/push. `/games/new` → Tìm hình quanh mình → Lưu nháp → Chơi thử.
+
+**MG-05 chỉnh theo Founder:** bỏ icon hình mục tiêu phía trên; hiệu ứng đúng scale từng vật theo 1.5× scale gốc hiện hành và hoàn nguyên. Revision `phase2-pinned-v9-life-shapes`; cập nhật preview cần Founder manual QA, không thay đổi trạng thái nghiệm thu MG-01–05.
+
+**Tiếp tục MG-06 / 03R (03/10/2026):** đã triển khai “Nối nhóm với số” (`match_groups`) theo plan §16 và [contract 03R](mockups/03R-match-groups.prompt.md). Nhóm đang hỏi được đánh dấu sẵn; bé có thể chạm thẻ số một lần để nối/trả lời. Chạm khay vẫn được hỗ trợ. Dây nối và phản hồi thành công/thử lại. Tạo/Sửa/OCR review/preview dùng cùng payload và luật xử lý số trùng; replay random theo miền. Reuse trái cây, dây/chốt và UI canonical; không tạo asset mới. Revision `phase2-pinned-v10-match-groups`; Game/Web typecheck PASS. Build/endpoint cần kiểm trong lượt; Founder manual QA hình ảnh, thao tác, âm thanh, responsive, CMS/OCR và publish pending. MG-01–07 implemented-awaiting-Founder-QA. Không thêm ENV/key/dependency/migration, không commit/push/deploy.
+
+**03R visual correction 03/10/2026:** Founder yêu cầu số xếp thành một cột dọc xáo trộn ngang hàng với các khay, trái cây căn giữa và nằm gọn trong khay; dây nối cong, đậm màu đen/nâu và dày gần bằng chốt. Đã cập nhật scene và contract; vẫn cần Founder manual QA hình ảnh.
+
+**03R follow-up visual correction 03/10/2026:** Founder chỉ ra avatar đang che trái dâu ở khay cuối và yêu cầu dịch khay sang trái. Đã dịch cụm khay 1% viewport, giữ lề an toàn; giảm/kéo avatar về góc trái để không che nội dung. Typecheck và manual QA cần xác nhận trên preview.
+
+**03R layout/input correction 03/10/2026:** ảnh mới cho thấy khay vẫn nằm quá trái và cột số quá phải trong bảng. Đã chuyển khay phải, thẻ số trái; thêm chốt tròn báo hàng được chọn và thẻ số đang nối. Game typecheck PASS; Founder visual/touch QA pending.
+
+**03R stable tray feedback 03/10/2026:** bỏ redraw toàn scene khi chọn hàng và bỏ scale khay ở phản hồi đúng; chỉ chấm tròn được pulse nên kích thước khay giữ nguyên trong thao tác.
+
+**03R persistent-tray fix 03/10/2026:** nguyên nhân redraw còn lại là callback sau mỗi câu trong `LessonScene` xóa toàn bộ child rồi gọi `draw()`. Đã thêm hook chuyển câu và override 03R để giữ nguyên khay/thẻ, chỉ cập nhật prompt, chấm và trạng thái tương tác tại chỗ; resize viewport vẫn dựng lại theo kích thước mới. Game typecheck PASS; cần Founder xác nhận preview.
+
+**03R one-tap answer 03/10/2026:** hàng trong câu hỏi active sẵn và giữ chấm tròn; chạm thẻ số một lần sẽ nối/trả lời, không còn chặn thao tác nếu chưa chạm khay trước. Game typecheck PASS; Founder manual UX QA pending.
+
+**MG-06 build/preview verification:** final Game and Web typecheck/build PASS; `http://localhost:3000/games/new` and `http://localhost:5174/preview.html` return HTTP 200. Founder must reload and manually inspect the game preview; these HTTP/build checks do not replace visual, audio, touch or publishing QA.
+
+
+**Tiếp tục MG-07 / 03S (03/10/2026):** đã triển khai “Nối tổng bằng hình” (`match_picture_sum`) theo plan §17 và [contract 03S](mockups/03S-picture-sums.prompt.md). Phaser scene giữ hàng/phương trình ổn định qua câu; hàng active hiện chốt và chạm thẻ tổng một lần để nối/trả lời. Schema/compiler/scoring/replay, Tạo/Sửa/OCR review/Canvas preview và server attempt/completion được tích hợp; OCR để manual review khi số/token không rõ. Reuse canonical fruit/shape/plus/result card/rope/actor assets, registry cập nhật consumer 03S. Runtime `phase2-pinned-v14-picture-sum-layout`; không ENV/key/dependency/migration mới. MG-01–07 `implemented-awaiting-Founder-QA`; Founder manual QA visual/touch/audio/responsive/Admin/OCR/publish pending. Không commit/push/deploy.
+
+
+**Picker count correction (03/10/2026):** nhãn cũ ghi cứng 9 dù registry đã có thêm mẫu. `/games/new` hiện hiển thị động số template và số mechanic runtime duy nhất từ `GAME_TEMPLATES`; registry hiện chứa 17 template/13 mechanic. Khi thêm/bỏ template, hai số tự cập nhật. Web typecheck PASS; Founder visual QA pending.
+
+
+**03S correction theo ảnh Founder (03/10/2026):** nguyên nhân là số nhiễu làm thẻ bên phải nhiều hơn hàng phép tính, khiến cột thẻ tràn xuống ngoài viewport. Đã bỏ distractors; sinh chính xác 1 thẻ tổng/hàng, xáo vị trí trong cột. `validatePictureSums` kiểm giới hạn tổng và khả năng ghép trước khi lưu/compile, trả lỗi tiếng Việt yêu cầu sửa phép tính hoặc miền tổng. Runtime revision `phase2-pinned-v14-picture-sum-layout`; Game/Web typecheck PASS; Founder manual visual/touch QA pending.
+
+
+**03S visual correction theo ảnh Founder (03/10/2026):** dịch toàn bộ cột khay phép tính sang phải để không lấn khỏi mép trong bảng gỗ; cột số cũng dịch phải nhẹ. Điểm đầu/cuối dây nối dùng cùng vị trí mới. Runtime `phase2-pinned-v14-picture-sum-layout`; Game typecheck PASS; Founder cần refresh và kiểm tra thủ công trên preview.
+
+
+**03S vị trí theo ảnh Founder tiếp (03/10/2026):** hạ hàng đầu xuống thêm và dịch cả khay phép tính lẫn cột kết quả sang phải trong lòng bảng; điểm dây được tính theo vị trí mới. Runtime `phase2-pinned-v14-picture-sum-layout`; Game typecheck PASS, Founder cần refresh preview và xác nhận bằng mắt.

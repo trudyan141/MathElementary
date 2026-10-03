@@ -1,3 +1,6 @@
+import {CountLifeShapesScene} from './scenes/CountLifeShapesScene';
+import {MatchGroupsScene} from './scenes/MatchGroupsScene';
+import {MatchPictureSumScene} from './scenes/MatchPictureSumScene';
 import {CountCategoryScene} from './scenes/CountCategoryScene';
 import {CountCompositeScene} from './scenes/CountCompositeScene';
 import { isPreviewWindow } from './services/pinnedRuntime';
@@ -82,7 +85,7 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
       scene.events.on('pause', () => soundService.stopVoice());
     }
   } },
-  scene: [LoadingBootstrapScene, InitialLoadingScene, HomeLandingScene, FamilyAuthScene, CharacterSelectScene, WorldMapScene, TapCountScene, PuzzleGateScene, CompareBalanceScene, SelectExtremeScene, CountCompositeScene, CountCategoryScene, DragDropScene, NumberLineScene, MissingNumberScene, FriendlyBossScene, SortingEggsScene, RemediationQuestScene, ExamLevelPathScene, ClosetScene, AdventureJournalScene, FamilySettingsScene, PauseControlsScene, ConnectionStatusScene, SessionRecoveryScene, SummaryRetryScene, VictoryScene]
+  scene: [LoadingBootstrapScene, InitialLoadingScene, HomeLandingScene, FamilyAuthScene, CharacterSelectScene, WorldMapScene, TapCountScene, PuzzleGateScene, CompareBalanceScene, SelectExtremeScene, CountCompositeScene, CountCategoryScene, CountLifeShapesScene, MatchGroupsScene, MatchPictureSumScene, DragDropScene, NumberLineScene, MissingNumberScene, FriendlyBossScene, SortingEggsScene, RemediationQuestScene, ExamLevelPathScene, ClosetScene, AdventureJournalScene, FamilySettingsScene, PauseControlsScene, ConnectionStatusScene, SessionRecoveryScene, SummaryRetryScene, VictoryScene]
 };
 
 export function setupResponsiveScale(game: Phaser.Game) {

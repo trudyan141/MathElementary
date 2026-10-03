@@ -1,6 +1,12 @@
 "use client";
 import {CategoryFields} from '@/src/components/admin/category-fields';
 import {defaultCategories,validateCategories,categoryPrompt,categoryPayload} from '@/src/lib/category-builder';
+import {LifeShapeFields} from '@/src/components/admin/life-shape-fields';
+import {MatchGroupsFields} from '@/src/components/admin/match-groups-fields';
+import {defaultMatchGroups,validateMatchGroups,matchGroupsPrompt} from '../../../../../../../../packages/shared-types/src/match-groups';
+import {PictureSumsFields} from '@/src/components/admin/picture-sums-fields';
+import {defaultPictureSums,validatePictureSums,pictureSumsPrompt} from '../../../../../../../../packages/shared-types/src/picture-sums';
+import {defaultLife,validateLife,lifePrompt,lifePayload} from '@/src/lib/life-shape-builder';
 import {CompositeFields} from '@/src/components/admin/composite-fields';
 import {defaultComposite,validateComposite,compositePrompt,compositePayload} from '@/src/lib/composite-builder';
 import {ExtremeFields} from '@/src/components/admin/extreme-fields';
@@ -26,7 +32,7 @@ import {
   inferTemplateId,
   extractBuilderValues,
   builderPayload,
-  parseMathQuestionHeuristic,isCategoryQuestion,
+  parseMathQuestionHeuristic,isCategoryQuestion,isLifeShapeQuestion,
 } from "@/src/lib/game-builder";
 import { Sliders, Code2, MapPin, CheckCircle2 } from "lucide-react";
 
@@ -89,6 +95,7 @@ export default function DocumentReviewPage() {
   // Form edit current question
   const [extreme,setExtreme]=useState(defaultExtreme);
   const [composite,setComposite]=useState(defaultComposite);
+  const [lifeShapes,setLifeShapes]=useState(defaultLife);
   const [categories,setCategories]=useState(defaultCategories);
   const [templateId, setTemplateId] = useState<string>("addition");
   const [builderValues, setBuilderValues] = useState<BuilderValues>(DEFAULT_BUILDER_VALUES);
@@ -97,6 +104,8 @@ export default function DocumentReviewPage() {
   const [selectedNodeId, setSelectedNodeId] = useState<string>("");
 
   const [editJson, setEditJson] = useState("{}");
+  const [matchGroups,setMatchGroups]=useState(defaultMatchGroups);
+  const [pictureSums,setPictureSums]=useState(defaultPictureSums);
   const [editSkill, setEditSkill] = useState("");
   const [editTopic, setEditTopic] = useState(1);
   const [editPrompt, setEditPrompt] = useState("");
@@ -192,6 +201,8 @@ export default function DocumentReviewPage() {
       activeValues = { ...DEFAULT_BUILDER_VALUES, ...heuristic.values };
       if (!initialSkill) initialSkill = heuristic.targetSkillId;
       if (!item.extracted_payload?.topicNumber) initialTopic = heuristic.topicNumber;
+    } else if (isLifeShapeQuestion(rawText)) {
+      activeTid='life-shapes';
     } else if (isCategoryQuestion(rawText)) {
       activeTid='categories';
     } else if (/(?:lớn|nhiều|bé|nhỏ|ít) nhất/i.test(rawText)) {
@@ -211,6 +222,15 @@ export default function DocumentReviewPage() {
     let nextCategories=defaultCategories();
     if(activeTid==='categories'){try{nextCategories=validateCategories(existingPayload||heuristic?.gameplayData||{});}catch(e){invalidExtreme=true;setShowRawJson(true);setActionError((e as Error).message);}}
     setCategories(nextCategories);
+    let nextMatchGroups=defaultMatchGroups();
+    if(activeTid==='match-groups'){try{nextMatchGroups=validateMatchGroups(existingPayload||heuristic?.gameplayData||{});}catch(e){invalidExtreme=true;setShowRawJson(true);setActionError((e as Error).message);}}
+    setMatchGroups(nextMatchGroups);
+    let nextPictureSums=defaultPictureSums();
+    if(activeTid==='picture-sums'){try{nextPictureSums=validatePictureSums(existingPayload||heuristic?.gameplayData||{});}catch(e){invalidExtreme=true;setShowRawJson(true);setActionError((e as Error).message);}}
+    setPictureSums(nextPictureSums);
+    let nextLife=defaultLife();
+    if(activeTid==='life-shapes'){try{nextLife=validateLife(existingPayload||heuristic?.gameplayData||{});}catch(e){invalidExtreme=true;setShowRawJson(true);setActionError((e as Error).message);}}
+    setLifeShapes(nextLife);
     let nextComposite=defaultComposite();
     if(activeTid==='composite'){try{nextComposite=validateComposite(existingPayload||{});}catch(e){invalidExtreme=true;setShowRawJson(true);setActionError((e as Error).message);}}
     setComposite(nextComposite);
@@ -226,7 +246,7 @@ export default function DocumentReviewPage() {
 
     let compiledPayload: Record<string, unknown> = {};
     try {
-      compiledPayload = invalidExtreme?(existingPayload||{}):activeTid==='categories'?categoryPayload(nextCategories):activeTid==='composite'?compositePayload(nextComposite):builderPayload(activeTid, activeValues,nextExtreme);
+      compiledPayload = invalidExtreme?(existingPayload||{}):activeTid==='categories'?categoryPayload(nextCategories):activeTid==='match-groups'?validateMatchGroups(nextMatchGroups):activeTid==='picture-sums'?validatePictureSums(nextPictureSums):activeTid==='life-shapes'?lifePayload(nextLife):activeTid==='composite'?compositePayload(nextComposite):builderPayload(activeTid, activeValues,nextExtreme);
     } catch {
       compiledPayload = existingPayload || {};
     }
@@ -266,7 +286,7 @@ export default function DocumentReviewPage() {
     try {
       const nextExtreme={...extreme,target:extremeForTemplate(newTid).target};
       if(isExtremeTemplate(newTid))setExtreme(nextExtreme);
-      const nextPayload = newTid==='categories'?categoryPayload(categories):newTid==='composite'?compositePayload(composite):builderPayload(newTid, builderValues,nextExtreme);
+      const nextPayload = newTid==='categories'?categoryPayload(categories):newTid==='life-shapes'?lifePayload(lifeShapes):newTid==='composite'?compositePayload(composite):builderPayload(newTid, builderValues,nextExtreme);
       setEditJson(JSON.stringify(nextPayload, null, 2));
     } catch {}
   }
@@ -300,8 +320,8 @@ export default function DocumentReviewPage() {
         regionId: editRegion,
         extractedPayload: {
           ...currentQ.extracted_payload,
-          nenePromptVi: editPrompt,
-          gameplayData: templateId==='categories'&&!showRawJson?categoryPayload(categories):templateId==='composite'&&!showRawJson?compositePayload(composite):isExtremeTemplate(templateId)&&!showRawJson?extremePayload(extreme):JSON.parse(editJson),
+          nenePromptVi: editPrompt.trim() || (templateId==='match-groups'?matchGroupsPrompt(matchGroups):templateId==='picture-sums'?pictureSumsPrompt():editPrompt),
+          gameplayData: templateId==='match-groups'&&!showRawJson?validateMatchGroups(matchGroups):templateId==='picture-sums'&&!showRawJson?validatePictureSums(pictureSums):templateId==='life-shapes'&&!showRawJson?lifePayload(lifeShapes):templateId==='categories'&&!showRawJson?categoryPayload(categories):templateId==='composite'&&!showRawJson?compositePayload(composite):isExtremeTemplate(templateId)&&!showRawJson?extremePayload(extreme):JSON.parse(editJson),
           targetSkillId: editSkill,
           topicNumber: editTopic,
           regionId: editRegion,
@@ -1066,6 +1086,9 @@ export default function DocumentReviewPage() {
 
                 {/* 3. Count Form */}
                 {templateId==='categories'&&!showRawJson&&<CategoryFields value={categories} onChange={next=>{setCategories(next);setDirty(true);setEditJson(JSON.stringify(next,null,2));}}/>}
+                {templateId==='match-groups'&&!showRawJson&&<MatchGroupsFields value={matchGroups} onChange={next=>{setMatchGroups(next);setDirty(true);setEditJson(JSON.stringify(next,null,2));}}/>}
+                {templateId==='picture-sums'&&!showRawJson&&<PictureSumsFields value={pictureSums} onChange={next=>{setPictureSums(next);setDirty(true);setEditJson(JSON.stringify(next,null,2));}}/>}
+                {templateId==='life-shapes'&&!showRawJson&&<LifeShapeFields value={lifeShapes} onChange={next=>{setLifeShapes(next);setDirty(true);setEditJson(JSON.stringify(next,null,2));}}/>}
                 {templateId==='composite'&&!showRawJson&&<CompositeFields value={composite} onChange={next=>{setComposite(next);setDirty(true);setEditJson(JSON.stringify(next,null,2));}}/>}
                 {isExtremeTemplate(templateId)&&!showRawJson&&<ExtremeFields value={extreme} onChange={next=>{setExtreme(next);setDirty(true);setEditJson(JSON.stringify(next,null,2));}}/>}
                 {templateId === "count" && (

@@ -456,7 +456,7 @@ Notice/StatusBadge dùng đầy đủ class literal và safelist: Tailwind khôn
 
 ### Form tạo game dễ hiểu — 02/10/2026
 
-- Picker tìm theo tên/nhóm, cuộn tối đa 320px: 9 mẫu biên soạn (đếm, tìm số, so sánh nhóm, chọn dấu, cộng, trừ, kể chuyện, ghép hình, thử thách ba bước). Đây là các biến thể của 6 mechanic runtime, không phải 9 engine mới. Sắp xếp 03D vẫn practice-only, hiện rõ chưa hỗ trợ Admin; Phase 3 không tự mở.
+- Picker tìm theo tên/nhóm, cuộn tối đa 320px: hiện 17 mẫu biên soạn thuộc 13 mechanic runtime. Con số trên giao diện được tính trực tiếp từ `GAME_TEMPLATES` (tổng mẫu) và số mechanic duy nhất trong registry; không hardcode. Phase 3 không tự mở.
 - Form hiển thị tham số đúng mẫu; compiler server tính đáp án. “Kiểm tra luật và đáp án” kiểm phạm vi, phép tính, lựa chọn và đáp án; không kiểm SGK, không thay chơi thử. Có tooltip và giải thích ba mức tư duy bằng ví dụ; mức này không phải điểm/xếp hạng bé.
 - Không bắt nhập mã skill/số chủ đề. Chọn mục tiêu bằng tên từ curriculum lớp 1 của vùng; server lấy mã/chủ đề canonical. Không chọn vẫn lưu nháp/chơi thử được (`unmapped`, topic 0), không gán mặc định giả “đã đối chiếu SGK”. Publish giữ gate mục tiêu verified và preview đúng revision.
 - Sau lưu chuyển thẳng sang chơi thử. Tại preview có thể bổ sung/đổi mục tiêu bằng tên: PATCH tạo revision mới, đưa về draft, giữ nguyên revision/proof/exam snapshot cũ; phải chơi thử và xác nhận revision mới. Xung đột active version trả 409, node sai vùng trả 400; ghi API vẫn author + MFA.
@@ -549,3 +549,24 @@ Không thêm/sửa/xóa ENV/key, dependency hoặc migration: giữ key/cấu h�
 
 
 **MG-04 review03/10/2026 — tỷ lệ theo ảnh2:** Founder bác tỷ lệ giỏ420/fruit64; sửa sang giỏ190/fruit84 ở bài mẫu đúng mức DragDropScene, không scale nhỏ cả hai. Trộn vị trí có jitter/xoay, cho phép che nhẹ và nhô qua miệng rổ, sort theo y để vẽ sau–trước; vẫn thấy đủ và giữ vị trí qua câu. Bản này thay ràng buộc ellipse/no-overlap ở review trước. Current revision `phase2-pinned-v7-category-pile`, redeploy Web+Game/worker riêng khi phát hành và refresh preview. Không ENV/key/dependency/migration mới; giữ cấu hìnhlocal/Vercel, không cần lấy key mới. Founder visual/audio QA pending; không commit/push/deploy.
+
+**MG-05 / 03Q — Tìm hình quanh mình:** bổ sung `count_life_shapes` cho Shared + Phaser scene + Admin Tạo/Sửa/OCR review/preview. Không phát sinh biến ENV hoặc secret mới; dùng nguyên cấu hình local/Vercel hiện có. Khi phát hành, redeploy Web, Game và OCR worker tách biệt (nếu đang dùng worker riêng) cùng revision `phase2-pinned-v9-life-shapes`; preview cũ cần refresh/chơi lại để nhận runtime mới. Đây là hướng dẫn triển khai khi được duyệt, không có deployment nào được thực hiện trong lượt này.
+
+**MG-05 tinh chỉnh:** runtime mới `phase2-pinned-v9-life-shapes` bỏ icon hình minh họa và giới hạn pulse vật đúng ở 1.5× scale gốc. Khi phát hành, đồng bộ revision mới cho Web, Game và OCR worker tách riêng; preview cũ cần refresh. Không thêm ENV/key.
+
+### MG-06 match-groups runtime
+The `match_groups` mechanic (`03R`) is enabled in Admin authoring, Canvas preview, and the Game client under runtime revision `phase2-pinned-v10-match-groups`. It reuses the existing shared fruit and connector assets and needs no new environment variables, credentials, dependencies, or database migration. Build and deploy the Web and Game applications with the same runtime revision; local setup remains the existing `pnpm` workspace setup.
+
+
+## Phase 2 mini-game update (03/10/2026)
+
+MG-01–07 implementations are documented in [the seven mini-game plan](docs/phases/phase-02-admin-platform/seven-new-mini-games-plan.md). MG-07 (`match_picture_sum`, screen 03S) reuses existing assets and services. No new environment variables, keys, dependencies, or database migrations are required; keep the existing local/Vercel configuration. Founder manual QA remains pending before release.
+
+
+**03S picture-sum correction (03/10/2026):** result cards are generated one per equation row, with no extra distractor cards. Authoring submission validates the total range and one-to-one matchability; revise invalid rows before saving. Runtime revision: `phase2-pinned-v12-picture-sum-parity`. No new environment variables, dependencies, or migrations. Founder manual visual/touch QA remains pending.
+
+
+**03S layout correction (03/10/2026):** the equation and result columns now sit farther inside the wooden board, and connector endpoints use the same updated coordinates. Runtime revision `phase2-pinned-v14-picture-sum-layout`. No environment configuration changes, new dependencies, or migrations. Refresh preview before Founder visual QA.
+
+
+**03S layout follow-up (03/10/2026):** both content columns move down and farther right inside the board; connector endpoints follow the same responsive coordinates. Refresh the preview for revision `phase2-pinned-v14-picture-sum-layout`. No new environment variables, dependencies, or migrations. Founder manual visual QA remains pending.
