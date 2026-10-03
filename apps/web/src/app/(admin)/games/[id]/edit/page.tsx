@@ -13,10 +13,11 @@ import {defaultComposite,validateComposite,compositePrompt,compositePayload} fro
 import {ExtremeFields} from '@/src/components/admin/extreme-fields';
 import {isExtremeTemplate,extremeForTemplate,defaultExtreme,extractExtreme,extremePayload,extremeBuilderPrompt} from '@/src/lib/extreme-builder';
 import { Button } from "@/src/components/ui/button";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { gameMetadataSchema } from "@/src/lib/admin-form-schemas";
+import { DraftGamePreview } from "@/src/components/admin/draft-game-preview";
 import { Input } from "@/src/components/ui/input";
 import { Field, FieldLabel, FieldError } from "@/src/components/ui/field";
 import {
@@ -228,6 +229,27 @@ export default function EditGamePage() {
   }, [gameQuery.data, curriculum.data, loadedInitial, metadata]);
 
   const template = GAME_TEMPLATES.find((t) => t.id === templateId) || GAME_TEMPLATES[0];
+  const draftPreview = useMemo(() => {
+    try {
+      const gameplayData = templateId === 'categories' ? categoryPayload(categories)
+        : templateId === 'match-groups' ? validateMatchGroups(matchGroups)
+        : templateId === 'picture-sums' ? validatePictureSums(pictureSums)
+        : templateId === 'life-shapes' ? lifePayload(lifeShapes)
+        : templateId === 'composite' ? compositePayload(composite)
+        : isExtremeTemplate(templateId) ? extremePayload(extreme)
+        : builderPayload(templateId, values);
+      const questionPromptVi = prompt.trim() || (templateId === 'categories' ? categoryPrompt(categories)
+        : templateId === 'match-groups' ? matchGroupsPrompt(matchGroups)
+        : templateId === 'picture-sums' ? pictureSumsPrompt()
+        : templateId === 'life-shapes' ? lifePrompt(lifeShapes)
+        : templateId === 'composite' ? compositePrompt(composite)
+        : isExtremeTemplate(templateId) ? extremeBuilderPrompt(extreme)
+        : prompt);
+      return { blueprint: { levelId: `admin-${templateId}`, mechanicType: template.mechanic, gameplayData, questionPromptVi, nameVi: name.trim() || template.name }, invalid: false };
+    } catch {
+      return { blueprint: null, invalid: true };
+    }
+  }, [template, templateId, categories, matchGroups, pictureSums, lifeShapes, composite, extreme, values, prompt, name]);
   const nodes =
     curriculum.data?.curriculumNodes.filter(
       (n) => n.region_id === region && n.grade_level === grade
@@ -284,7 +306,8 @@ export default function EditGamePage() {
 
     let payload: Record<string, unknown>;
     try {
-      payload = template.id==='categories'?categoryPayload(categories):template.id==='match-groups'?validateMatchGroups(matchGroups):template.id==='picture-sums'?validatePictureSums(pictureSums):template.id==='life-shapes'?lifePayload(lifeShapes):template.id==='composite'?compositePayload(composite):isExtremeTemplate(template.id)?extremePayload(extreme):builderPayload(template.id, values);
+      if (!draftPreview.blueprint) throw new Error('Thông số chưa hợp lệ. Hãy sửa dữ liệu để cập nhật preview trước khi lưu.');
+      payload = draftPreview.blueprint.gameplayData;
     } catch (err) {
       setError((err as Error).message);
       return;
@@ -365,9 +388,9 @@ export default function EditGamePage() {
         </Notice>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(380px,0.92fr)] lg:items-start">
         {/* Cột trái: Thông tin cơ bản */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="min-w-0 space-y-6">
           <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-5">
             <div className="flex items-center gap-2 border-b border-border/60 pb-3">
               <Sparkles size={16} className="text-primary" />
@@ -705,9 +728,10 @@ export default function EditGamePage() {
           </div>
         </div>
 
-        {/* Cột phải: Thao tác & Tóm tắt */}
-        <div className="space-y-6">
-          <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4 sticky top-6">
+        {/* Cột phải: Canvas xem trước và thao tác */}
+        <aside className="min-w-0 space-y-6 lg:sticky lg:top-6">
+          <DraftGamePreview blueprint={draftPreview.blueprint} invalid={draftPreview.invalid} />
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
             <h3 className="font-semibold text-sm text-foreground border-b border-border/60 pb-3 flex items-center gap-2">
               <Save size={16} className="text-primary" />
               Thao tác xuất bản
@@ -747,7 +771,7 @@ export default function EditGamePage() {
               </p>
             </div>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );

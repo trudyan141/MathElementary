@@ -64,6 +64,7 @@ export async function GET(
         gameplay_payload AS "gameplayData",
         deterministic_validation AS "deterministicValidation",
         star_thresholds AS "starThresholds",
+        campaign_config AS "campaignConfig",
         created_at AS "createdAt"
        FROM game_blueprint_versions
        WHERE blueprint_id = $1
@@ -166,8 +167,8 @@ export async function PATCH(request:NextRequest,{params}:{params:{id:string}}){
   if(!node){await client.query('ROLLBACK');return NextResponse.json({error:'Mục tiêu không thuộc vùng của game.'},{status:400});}
   const old=await loadVersion(client,body.versionId),versionId=`${params.id}_${randomUUID()}`;
   const next=(await client.query('SELECT COALESCE(MAX(version_number),0)+1 AS n FROM game_blueprint_versions WHERE blueprint_id=$1',[params.id])).rows[0].n;
-  await client.query(`INSERT INTO game_blueprint_versions(version_id,blueprint_id,version_number,cognitive_level,cognitive_label_vi,symbol,target_skill_id,topic,topic_number,name_vi,question_prompt_vi,gameplay_payload,deterministic_validation,star_thresholds)
-   VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,[versionId,params.id,next,old.cognitive_level,old.cognitive_label_vi,old.symbol,node.target_skill_id,node.topic_name_vi,node.topic_number,old.name_vi,old.question_prompt_vi,JSON.stringify(old.gameplay_payload),JSON.stringify(old.deterministic_validation),JSON.stringify(old.star_thresholds)]);
+  await client.query(`INSERT INTO game_blueprint_versions(version_id,blueprint_id,version_number,cognitive_level,cognitive_label_vi,symbol,target_skill_id,topic,topic_number,name_vi,question_prompt_vi,gameplay_payload,deterministic_validation,star_thresholds,campaign_config)
+   VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,[versionId,params.id,next,old.cognitive_level,old.cognitive_label_vi,old.symbol,node.target_skill_id,node.topic_name_vi,node.topic_number,old.name_vi,old.question_prompt_vi,JSON.stringify(old.gameplay_payload),JSON.stringify(old.deterministic_validation),JSON.stringify(old.star_thresholds),JSON.stringify(old.campaign_config||{})]);
   await client.query('UPDATE game_blueprint_versions SET grade_level=$2 WHERE version_id=$1',[versionId,node.grade_level]);
   await client.query("UPDATE game_blueprints SET active_version_id=$2,lifecycle_status='draft',updated_at=now() WHERE blueprint_id=$1",[params.id,versionId]);
   await client.query('COMMIT');
@@ -293,8 +294,8 @@ export async function PUT(
         `INSERT INTO game_blueprint_versions(
           version_id, blueprint_id, version_number, cognitive_level, cognitive_label_vi, symbol,
           target_skill_id, topic, topic_number, name_vi, question_prompt_vi,
-          gameplay_payload, deterministic_validation, star_thresholds
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
+          gameplay_payload, deterministic_validation, star_thresholds, campaign_config
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
         [
           newVersionId,
           blueprintId,
@@ -309,7 +310,8 @@ export async function PUT(
           questionPromptVi,
           JSON.stringify(compiled.blueprint.gameplayData),
           JSON.stringify(compiled.blueprint.deterministicValidation),
-          JSON.stringify(compiled.blueprint.starThresholds || { threeStarTimeSec: 45, maxMistakesForThreeStars: 0 })
+          JSON.stringify(compiled.blueprint.starThresholds || { threeStarTimeSec: 45, maxMistakesForThreeStars: 0 }),
+          JSON.stringify(body.campaignConfig || (await loadVersion(client,blueprint.active_version_id)).campaign_config || {})
         ]
       );
 

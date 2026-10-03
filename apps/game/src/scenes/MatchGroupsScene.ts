@@ -10,6 +10,11 @@ export class MatchGroupsScene extends LessonScene {
  private connectionViews=new Map<string,Phaser.GameObjects.GameObject[]>();
  private links=new Map<string,string>();private activeGroup?:string;private chosen?:string;private focused=0;private focusMarks:Phaser.GameObjects.Image[]=[];private rows:{groupId:string;assetId:string;count:number}[]=[];
  constructor(){super('03R','mg_match_groups',['number_tile','wooden_sign','icon_star','math_rope_segment','math_rope_joint']);}
+ init(data:Parameters<LessonScene['init']>[0]={}){
+  super.init(data);
+  this.cards=[];this.cardViews.clear();this.cardSelectionDots.clear();this.groupViews.clear();this.groupBackplates.clear();this.groupSelectionDots.clear();
+  this.connectionViews.clear();this.links.clear();this.activeGroup=undefined;this.chosen=undefined;this.focused=0;this.focusMarks=[];this.rows=[];
+ }
  protected extraArt(){const d=validateMatchGroups(this.level.gameplayData);return [...d.groups.map(g=>g.assetId)];}
  protected gameplayHeroLayout(width:number){return {x:width*.065,size:225};}
  protected renderQuestion(){

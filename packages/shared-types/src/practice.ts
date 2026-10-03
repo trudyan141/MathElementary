@@ -90,7 +90,11 @@ export function practiceBlueprint(levelId:string,p:PracticeDescriptor,baseBluepr
   d.options=Array.from(optSet).sort((x,y)=>x-y);v.fullSequence=full;v.missingNumber=answer;
   level.questionPromptVi=`Con điền số còn thiếu: ${(d.sequence as (number|null)[]).map(n=>n===null?'?':n).join(', ')}.`;
  }else if(level.mechanicType==='sort'){
-  if(Array.isArray(d.items)){
+  if(Array.isArray(d.sequence)||Array.isArray(v.fullSequence)){
+   const source=Array.isArray(d.sequence)?d.sequence:v.fullSequence as unknown[],len=source.length;if(!Number.isInteger(len)||len<2||len>10)return level;
+   const values=Array.from({length:11},(_,index)=>index);for(let i=values.length-1;i>0;i--){const j=int(0,i);[values[i],values[j]]=[values[j],values[i]];}
+   const next=values.slice(0,len).sort((a,b)=>a-b);d.sequence=next;v.fullSequence=[...next];v.order='asc';
+  }else if(Array.isArray(d.items)){
    const len=d.items.length;const nums=Array.from({length:10},(_,i)=>i+1);
    for(let i=nums.length-1;i>0;i--){const j=int(0,i);[nums[i],nums[j]]=[nums[j],nums[i]];}d.items=nums.slice(0,len);
   }
@@ -119,6 +123,7 @@ export function practiceExpected(p:PracticeDescriptor,questionId:string,baseBlue
  if(l.mechanicType==='tap_count')return questionId===p.levelId+':count'?Number(v.expectedAnswer):undefined;
  if(l.mechanicType==='puzzle_gate')return (v.slotsMapping as Record<string,string>)[questionId]?.replace('shape_','');
  if(l.mechanicType==='boss_review')return (v.steps as {step:number;answer:string|number}[]).find(s=>questionId===p.levelId+':step:'+s.step)?.answer;
+ if(l.mechanicType==='sort'){const match=/:sequence:(\d+)$/.exec(questionId),seq=(l.gameplayData.sequence??l.gameplayData.items??v.fullSequence) as unknown[]|undefined;return match&&seq?seq[Number(match[1])] as number|undefined:undefined;}
  if(questionId!==p.levelId+':answer')return;
  return (v.expectedAnswer??v.correctSide??v.expectedSign??v.missingNumber) as string|number|undefined;
 }

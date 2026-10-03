@@ -61,6 +61,13 @@ README phase ghi từng subgate, actual scripts/migrations/routes/results và co
 - Sau lưu chuyển thẳng sang chơi thử. Tại preview có thể bổ sung/đổi mục tiêu bằng tên: PATCH tạo revision mới, đưa về draft, giữ nguyên revision/proof/exam snapshot cũ; phải chơi thử và xác nhận revision mới. Xung đột active version trả 409, node sai vùng trả 400; ghi API vẫn author + MFA.
 - Không thêm ENV hay migration. Giọng đọc browser mặc định, AUDIO-001 natural tiếng Việt + phản hồi tức thì vẫn OPEN. Không tự mở browser; Founder manual kiểm bố cục/chạm/Canvas.
 
+### Preview Canvas động khi biên soạn — 03/10/2026
+
+- `/games/new` và `/games/[id]/edit` dùng layout form trái, preview Phaser phải trên desktop; breakpoint nhỏ xếp dọc. Preview và lưu lấy cùng dữ liệu form, đi qua cùng compiler server để hiển thị mechanic, prompt và gameplayData.
+- Draft gửi qua `PREVIEW_START` theo session nonce/origin đã xác thực; session bootstrap đọc GAME_ORIGIN từ server. Static preview khóa thao tác game và không chấp nhận proof, không lưu local/cloud data. Lỗi compile giữ thông báo và config hợp lệ cuối cùng.
+- Lỗi create trả code hữu ích cho schema thiếu, catalog/seed lệch và placement conflict; không gửi SQL detail hoặc secret về trình duyệt. `ADMIN_SCHEMA_OUT_OF_DATE` yêu cầu `pnpm --filter @math-for-kids/web db:migrate`; catalog drift cần migration rồi `pnpm --filter @math-for-kids/web db:seed:phase2` trên môi trường Founder chọn.
+- Không thêm ENV, migration hay dependency cho preview. GAME_ORIGIN, migration gameplay và seed hiện có được tái sử dụng. Source check không thay thế Founder manual UI/Canvas QA.
+
 
 ### Theme shadcn và form validation — 02/10/2026
 

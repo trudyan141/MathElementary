@@ -15,7 +15,7 @@ export function expectedFor(levelId: string, questionId: string): string | numbe
   return (validation.expectedAnswer ?? validation.correctSide ?? validation.expectedSign ?? validation.missingNumber) as string | number | undefined;
 }
 export function questionIds(levelId: string,base?:PrebuiltLevelBlueprint): string[] {
-  if(base?.levelId===levelId&&['select_extreme','count_composite','count_by_category','count_life_shapes','match_groups','match_picture_sum'].includes(base.mechanicType))return compileContent(levelId,base.mechanicType,base.gameplayData).questions.map(q=>q.id);
+  if(base?.levelId===levelId){try{return compileContent(levelId,base.mechanicType,base.gameplayData,base.questionPromptVi,base.nameVi).questions.map(q=>q.id);}catch{return [];}}
   const level=seed.levels.find(row=>row.levelId===levelId); if(!level) return [];
   if(level.mechanicType==='tap_count') return [levelId+':count'];
   if(level.mechanicType==='puzzle_gate') return Object.keys(level.deterministicValidation.slotsMapping || {});
@@ -23,10 +23,17 @@ export function questionIds(levelId: string,base?:PrebuiltLevelBlueprint): strin
   return [levelId+':answer'];
 }
 export function validAttempt(event: LearningAttemptEvent, childId: string,base?:PrebuiltLevelBlueprint) {
-  if(base?.levelId===event.levelId&&['select_extreme','count_composite','count_by_category','count_life_shapes','match_groups','match_picture_sum'].includes(base.mechanicType)){
+  if(base?.levelId===event.levelId){
     try{
-      if(!base.contentVersionId||event.contentVersionId!==base.contentVersionId||event.practice&&!isPractice(event.practice,event.levelId))return false;
+      if(base.contentVersionId&&event.contentVersionId!==base.contentVersionId||event.practice&&!isPractice(event.practice,event.levelId))return false;
       const level=event.practice?practiceBlueprint(event.levelId,event.practice,base):base;
+      if(level.mechanicType==='sort'){
+        const seq=(level.gameplayData.sequence??level.gameplayData.items??level.deterministicValidation.fullSequence) as unknown;
+        const match=/:sequence:(\d+)$/.exec(event.questionId);
+        if(!Array.isArray(seq)||!match||new Set(seq).size!==seq.length||seq.some(value=>typeof value!=='number'||!Number.isInteger(value)))return false;
+        const index=Number(match[1]),expected=seq[index];
+        return Number.isInteger(index)&&index>=0&&index<seq.length&&seq.includes(event.answer)&&event.childId===childId&&event.questionId===event.levelId+':sequence:'+index&&event.isCorrect===(event.answer===expected)&&typeof event.eventId==='string'&&event.eventId.length>0&&event.eventId.length<=180&&(event.runId===undefined||typeof event.runId==='string'&&event.runId.length>0&&event.runId.length<=150)&&event.interactionType==='sort'&&event.skillId===level.targetSkillId&&event.cognitiveLevel===level.cognitiveLevel&&Number.isInteger(event.attemptNumber)&&event.attemptNumber>0&&Number.isFinite(event.timestamp)&&Number.isInteger(event.timeSpentMs)&&event.timeSpentMs>=0&&Number.isInteger(event.hintsUsed)&&event.hintsUsed>=0;
+      }
       const q=compileContent(level.levelId,level.mechanicType,level.gameplayData).questions.find(q=>q.id===event.questionId);
       return Boolean(q&&q.options.includes(event.answer as string|number)&&event.childId===childId&&typeof event.eventId==='string'&&event.eventId.length>0&&event.eventId.length<=180&&
         (event.runId===undefined||typeof event.runId==='string'&&event.runId.length>0&&event.runId.length<=150)&&event.interactionType===level.mechanicType&&
@@ -43,11 +50,11 @@ export function validAttempt(event: LearningAttemptEvent, childId: string,base?:
     Number.isInteger(event.timeSpentMs) && event.timeSpentMs>=0 && Number.isInteger(event.hintsUsed) && event.hintsUsed>=0 &&
     ((event.answer===undefined&&!event.practice) || (typeof event.answer==='string'||typeof event.answer==='number'&&Number.isFinite(event.answer)) && event.isCorrect===(event.answer===expected)));
 }
-export function validCompletion(events: LearningAttemptEvent[], levelId: string, runId: string,base?:PrebuiltLevelBlueprint) {
-  if(events.some(e=>e.practice&&e.levelId===levelId&&e.runId===runId))return false;
-  const relevant=events.filter(event=>!event.practice&&event.levelId===levelId&&event.answer!==undefined&&(!base||event.contentVersionId===base.contentVersionId)), run=relevant.filter(event=>(event.runId||event.eventId)===runId);
-  const latest=new Map<string,LearningAttemptEvent>(); relevant.forEach(event=>{const old=latest.get(event.questionId);if(!old||event.timestamp>old.timestamp||event.timestamp===old.timestamp&&event.attemptNumber>old.attemptNumber)latest.set(event.questionId,event);});
-  const complete=run.length>0 && run.every(event=>event.isCorrect) && questionIds(levelId,base).every(id=>latest.get(id)?.isCorrect);
+export function validCompletion(events: LearningAttemptEvent[], levelId: string, runId: string,base?:PrebuiltLevelBlueprint,allowPractice=false) {
+  if(!allowPractice&&events.some(e=>e.practice&&e.levelId===levelId&&e.runId===runId))return false;
+  const relevant=events.filter(event=>(allowPractice||!event.practice)&&event.levelId===levelId&&event.answer!==undefined&&(!base||event.contentVersionId===base.contentVersionId)), run=relevant.filter(event=>(event.runId||event.eventId)===runId);
+  const latest=new Map<string,LearningAttemptEvent>(); run.forEach(event=>{const old=latest.get(event.questionId);if(!old||event.timestamp>old.timestamp||event.timestamp===old.timestamp&&event.attemptNumber>old.attemptNumber)latest.set(event.questionId,event);});
+  const complete=run.length>0 && questionIds(levelId,base).every(id=>latest.get(id)?.isCorrect);
   if(!complete)return false;
   if(base?.mechanicType==='match_groups'){
     const correctAnswers=questionIds(levelId,base).map(id=>latest.get(id)?.answer);
@@ -61,9 +68,12 @@ export function validCompletion(events: LearningAttemptEvent[], levelId: string,
 }
 export function validRemediation(events:LearningAttemptEvent[],levelId:string,runId:string,questId:string,base?:PrebuiltLevelBlueprint){
  const run=events.filter(e=>!e.practice&&e.levelId===levelId&&e.runId===runId&&e.answer!==undefined);
- if(!run.length||run.some(e=>!e.isCorrect)||!validCompletion(events,levelId,runId,base))return false;
+ if(!run.length)return false;
  const firstTime=Math.min(...run.map(e=>e.timestamp));
  const previous=events.filter(e=>e.answer!==undefined&&e.runId!==runId&&e.timestamp<=firstTime);
  const quest=remediationGroups(previous).find(q=>q.levelId===levelId&&q.questId===questId);
- return Boolean(quest&&quest.questionIds.every(id=>run.some(e=>e.questionId===id)));
+ const latest=new Map<string,LearningAttemptEvent>();for(const event of run){const old=latest.get(event.questionId);if(!old||event.timestamp>old.timestamp||event.timestamp===old.timestamp&&event.attemptNumber>old.attemptNumber)latest.set(event.questionId,event);}
+ // A mailbox retry intentionally contains only the failed questions from its source run.
+ // Validate those questions, while rejecting extra questions or events from a different quest.
+ return Boolean(quest&&quest.questionIds.length>0&&run.every(event=>event.remediationQuestId===questId&&quest.questionIds.includes(event.questionId))&&quest.questionIds.every(id=>latest.get(id)?.isCorrect));
 }

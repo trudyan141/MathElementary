@@ -17,6 +17,7 @@ export class TapCountRound {
 }
 export interface LevelResult {
   practice?: import('../../../../packages/shared-types/src/practice').PracticeDescriptor;
+  campaignReplay?: boolean;
   runId: string;
   levelId: string;
   screenId: string;
@@ -29,7 +30,10 @@ export interface LevelResult {
   acorns: number;
   firstCompletion: boolean;
   incorrectQuestionIds?: string[];
+  remediationQuestId?:string;
+  playsDone?: number;
+  playsRequired?: number;
 }
-// Inventory 04 defines +30 acorns for first clear; retry questions award 5 acorns to encourage diligence.
-export const PERFECT_CLEAR_REWARD = { stars: 3, acorns: 30 } as const;
-export const RETRY_REWARD = { stars: 0, acorns: 5 } as const;
+// Ordinary forest stations grant three acorns after a three-play cycle; the boss has its own policy.
+export const PERFECT_CLEAR_REWARD = { stars: 0, acorns: 3 } as const;
+export const RETRY_REWARD = { stars: 0, acorns: 1 } as const;

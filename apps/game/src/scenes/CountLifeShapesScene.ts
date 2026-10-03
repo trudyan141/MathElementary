@@ -18,7 +18,9 @@ export class CountLifeShapesScene extends LessonScene {
   let state=data.layoutSeed>>>0;const rand=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
   const positions=data.objects.map((_,i)=>({x:cx+(i%cols-(Math.min(cols,data.objects.length-Math.floor(i/cols)*cols)-1)/2)*cellX+(rand()-.5)*28,y:cy+(Math.floor(i/cols)-(rows-1)/2)*cellY+(rand()-.5)*24,angle:(rand()-.5)*12}));
   data.objects.map((o,i)=>({o,p:positions[i]})).sort((a,b)=>a.p.y-b.p.y).forEach(({o,p})=>this.objectViews.set(o.objectId,art(this,p.x,p.y,o.assetId,112).setAngle(p.angle)));
-  question.options.forEach((answer,index)=>{
+  // Use the session's shuffled options. Rebuilding lifeQuestions here restored
+  // the canonical [lower, correct, higher] order and pinned the answer center.
+  this.session.current.options.forEach((answer,index)=>{
    const value=answer as number,view=this.add.container(cx+(index-1)*410,860);view.add(art(this,0,0,'number_tile',200));view.add(numberDisplay(this,0,0,value,87));
    const mark=art(this,0,-130,'icon_star',36).setVisible(false);view.add(mark);this.focusMarks.push(mark);view.setSize(Math.max(340,64/(this.scale.displaySize.width/this.scale.width)),Math.max(230,88/(this.scale.displaySize.width/this.scale.width))).setInteractive({useHandCursor:true});
    let down:{id:number;x:number;y:number}|undefined;view.on('pointerdown',(p:Phaser.Input.Pointer)=>{if(this.answerPending)return;down={id:p.id,x:p.x,y:p.y};soundService.unlock();soundService.playPop();this.resetHint();if(!this.reduced)this.tweens.add({targets:view,scaleX:1.1,scaleY:.9,duration:120,yoyo:true,ease:'Back.easeOut'});});view.on('pointerout',()=>{down=undefined;this.tweens.killTweensOf(view);view.setScale(1);});view.on('pointerup',(p:Phaser.Input.Pointer)=>{const tap=down?.id===p.id&&Math.hypot(p.x-down.x,p.y-down.y)*this.scale.displaySize.width/this.scale.width<12;down=undefined;if(tap)this.select(value);});

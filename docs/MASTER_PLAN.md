@@ -1,5 +1,7 @@
 # MATH FOR KIDS — MASTER PLAN v2.4
 
+> **Gameplay scope update 03/10/2026 (authoritative for Forest):** Following Founder approval after the original Phase 1 baseline, the Forest map now contains 17 placements (9 ordinary original seeds, 7 new stations, and the original boss at the end). The initial ordinary cycle has three completed plays and pays 3 acorns after play three; each later replay cycle also has three completed plays and pays 1 acorn after play three. The first two plays in each cycle auto-advance to a new variant. Wrong answers repeat the same question and enter the mailbox once per question/play; after five misses the child taps a hint icon to reveal the answer. The boss runs ten distinct randomized Forest levels sorted by difficulty; first clear pays 30 acorns/3 stars/badge, replay 10 acorns/1 star. No visible numeric progress bar/counter. See [implementation plan/status](phases/phase-01-mvp-client/gameplay-refactor-plan-review.md).
+
 > **Trạng thái hiện hành — Founder xác nhận 01/10/2026:** Phase 1 **DONE**, map/kho đồ đã fix, không còn bug được báo; source baseline `266df0a`. Phase 2 dùng [plan từ source](phases/phase-02-admin-platform/implementation-plan.md) và [inventory](phases/phase-02-admin-platform/screen-inventory.md); draft cần native artifact/mockup review, chưa code. Pending/ready-to-start ở mốc cũ là lịch sử và không chặn Phase 2. Xác nhận DONE không được diễn giải thành log service integration do agent chạy trong task docs.
 
 ## Founder review runtime update — 01/10/2026

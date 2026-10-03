@@ -18,6 +18,8 @@ import { journalSnapshot } from '../models/journal';
 
 import { ChildProfile, LearningAttemptEvent, SessionSummaryReport, safeUUID } from '@math-for-kids/shared-types';
 import { EventStore } from './eventStore';
+import {normalizeGameplayPolicy,type GameplayPolicy} from '../../../../packages/shared-types/src/gameplay-policy';
+import type {BossChildRun} from '../models/bossRun';
 
 
 const STORAGE_KEY_PROFILE = 'math_kids_active_child_profile';
@@ -38,7 +40,8 @@ export class GameApiService {
   private acknowledgedIds=new Set<string>();
   private cosmetics:{action:'buy'|'equip'|'unequip';itemId:string;childId:string}[]=[];
   private flushing?:Promise<SessionSummaryReport|null>;
-  private completions: {levelId:string;runId:string;childId:string;questId?:string}[]=[];
+  private completions: {levelId:string;runId:string;runIds?:string[];bossRuns?:BossChildRun[];bossContentVersionId?:string;campaignReplay?:boolean;childId:string;questId?:string}[]=[];
+  private campaignRuns: Record<string,string[]> = {};
   syncStatus:'local'|'offline'|'syncing'|'synced'|'expired'|'error'='local';
 
   private inboxCache = new ReadCache<any[]>(30_000);
@@ -52,7 +55,7 @@ export class GameApiService {
     this.activeProfile = this.roster?.active() || this.getDefaultProfile();
     try{this.cosmetics=JSON.parse(localStorage.getItem('math_kids_cosmetics')||'[]');}catch{}
     this.loadPendingAttempts();
-    try { this.history=JSON.parse(localStorage.getItem('math_kids_history')||'[]');this.completions=JSON.parse(localStorage.getItem('math_kids_completions')||'[]'); } catch {}
+    try { this.history=JSON.parse(localStorage.getItem('math_kids_history')||'[]');this.completions=JSON.parse(localStorage.getItem('math_kids_completions')||'[]');this.campaignRuns=JSON.parse(localStorage.getItem('math_kids_campaign_runs')||'{}'); } catch {}
     this.ready=Promise.all([this.events.all(),this.events.pending()]).then(([events,pending])=>{const byId=new Map([...events,...this.history].map(e=>[e.eventId,e]));this.history=[...byId.values()].filter(e=>!this.roster?.deleted.includes(e.childId));this.pendingAttempts=[...new Map([...pending,...this.pendingAttempts].filter(e=>!this.acknowledgedIds.has(e.eventId)&&!this.roster?.deleted.includes(e.childId)).map(e=>[e.eventId,e])).values()];this.savePendingAttempts();});
 
     if (typeof window !== 'undefined') {
@@ -174,7 +177,7 @@ export class GameApiService {
   }
   private purgeDeletedData(){
     const deleted=new Set(this.roster?.deleted||[]);this.history=this.history.filter(e=>!deleted.has(e.childId));this.pendingAttempts=this.pendingAttempts.filter(e=>!deleted.has(e.childId));this.completions=this.completions.filter(e=>!deleted.has(e.childId));this.cosmetics=this.cosmetics.filter(e=>!deleted.has(e.childId));
-    deleted.forEach(id=>void this.events.removeChild(id));this.savePendingAttempts();this.saveCompletions();this.saveCosmetics();try{localStorage.setItem('math_kids_history',JSON.stringify(this.history));}catch{}
+    deleted.forEach(id=>{void this.events.removeChild(id);const prefix='math_kids_boss_run_'+id;for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key===prefix||key?.startsWith(prefix+'_'))localStorage.removeItem(key);}for(const key of Object.keys(this.campaignRuns))if(key.startsWith(id+':'))delete this.campaignRuns[key];});this.savePendingAttempts();this.saveCompletions();this.saveCosmetics();try{localStorage.setItem('math_kids_history',JSON.stringify(this.history));localStorage.setItem('math_kids_campaign_runs',JSON.stringify(this.campaignRuns));}catch{}
   }
   getImportCandidates(){return this.roster?.parentId===GUEST_PARENT_ID?[]:this.roster?.profiles.filter(p=>p.parentId===GUEST_PARENT_ID)||[];}
   async importGuest(childId:string){
@@ -189,7 +192,7 @@ export class GameApiService {
     if(parentId!==GUEST_PARENT_ID){const response=await fetch(apiUrl('/api/child-profiles'),{method:'DELETE',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({childId})});if(!response.ok)throw new Error('Chưa xóa được. Cần kết nối tài khoản để xóa tiến trình.');}
     if(generation!==this.profileGeneration||parentId!==this.roster.parentId)return;
     this.roster.remove(childId);this.advanceProfileGeneration();try{const backup=JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE+'_backup')||'null');if(backup?.childId===childId)localStorage.removeItem(STORAGE_KEY_PROFILE+'_backup');}catch{}this.history=this.history.filter(e=>e.childId!==childId);this.pendingAttempts=this.pendingAttempts.filter(e=>e.childId!==childId);this.completions=this.completions.filter(e=>e.childId!==childId);this.cosmetics=this.cosmetics.filter(e=>e.childId!==childId);
-    await this.events.removeChild(childId);this.savePendingAttempts();this.saveCompletions();this.saveCosmetics();localStorage.setItem('math_kids_history',JSON.stringify(this.history));localStorage.removeItem('math_kids_path_focus_'+childId);for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key?.startsWith('math_kids_practice_'+childId+'_'))localStorage.removeItem(key);}if(this.activeProfile.childId===childId){this.activeProfile={...this.getDefaultProfile(),parentId,childId:'pending'};localStorage.removeItem(STORAGE_KEY_PROFILE);}
+    await this.events.removeChild(childId);this.savePendingAttempts();this.saveCompletions();this.saveCosmetics();localStorage.setItem('math_kids_history',JSON.stringify(this.history));localStorage.removeItem('math_kids_path_focus_'+childId);const bossPrefix='math_kids_boss_run_'+childId;for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key===bossPrefix||key?.startsWith(bossPrefix+'_'))localStorage.removeItem(key);}for(const key of Object.keys(this.campaignRuns))if(key.startsWith(childId+':'))delete this.campaignRuns[key];localStorage.setItem('math_kids_campaign_runs',JSON.stringify(this.campaignRuns));for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key?.startsWith('math_kids_practice_'+childId+'_'))localStorage.removeItem(key);}if(this.activeProfile.childId===childId){this.activeProfile={...this.getDefaultProfile(),parentId,childId:'pending'};localStorage.removeItem(STORAGE_KEY_PROFILE);}
   }
   adoptProfile(profile:ChildProfile){
     if(this.roster){if(this.roster.parentId!==profile.parentId)this.roster.scope(profile.parentId);if(!this.roster.put(profile))return;this.roster.select(profile.childId);}
@@ -224,15 +227,40 @@ export class GameApiService {
     }catch{this.syncStatus='offline';return false;}
   }
 
-  recordLevelCompletion(levelId: string, starsGained: number, acornsGained: number, questId?:string): ChildProfile {
+  recordLevelCompletion(levelId: string, starsGained: number, acornsGained: number, questId?:string,policyValue?:GameplayPolicy,campaignReplay=false): ChildProfile {
     if(pinned()||isPreviewWindow())return this.activeProfile;
     if (!Number.isInteger(starsGained) || starsGained < 0 || starsGained > 3 || !Number.isInteger(acornsGained) || acornsGained < 0) {
       throw new Error('Invalid completion reward');
     }
     const last=[...this.getHistory()].reverse().find(event=>event.levelId===levelId&&event.isCorrect);
-    if(last?.practice)return this.activeProfile;
-    if(last&&!this.completions.some(c=>c.levelId===levelId&&c.runId===(last.runId||last.eventId)&&c.childId===this.activeProfile.childId)){
-      this.completions.push({levelId,runId:last.runId||last.eventId,childId:this.activeProfile.childId,...(questId?{questId}:{})});this.saveCompletions();void this.flushPendingAttempts();
+    if(last?.practice&&!campaignReplay)return this.activeProfile;
+    const runId=last?.runId||last?.eventId;
+    if(last&&runId&&this.completions.some(c=>c.levelId===levelId&&c.runId===runId&&c.childId===this.activeProfile.childId))return this.activeProfile;
+    if(questId&&last&&runId){
+      this.completions.push({levelId,runId,runIds:[runId],childId:this.activeProfile.childId,questId});this.saveCompletions();
+      if(!this.activeProfile.completedQuestIds?.includes(questId)){this.activeProfile.totalAcorns+=this.activeProfile.completedLevels.includes(levelId)?60:30;this.activeProfile.completedQuestIds=[...(this.activeProfile.completedQuestIds||[]),questId];this.activeProfile.updatedAt=new Date().toISOString();this.saveLocalProfile(this.activeProfile);}
+      void this.flushPendingAttempts();return this.activeProfile;
+    }
+    if(last&&runId&&!this.completions.some(c=>c.levelId===levelId&&c.runId===runId&&c.childId===this.activeProfile.childId)){
+      const isBoss=levelId==='nf_010'||Boolean(policyValue?.boss),policy=normalizeGameplayPolicy(policyValue,isBoss);
+      const key=this.activeProfile.childId+':'+levelId+':v'+policy.version,played=this.campaignRuns[key]||[];
+      if(played.includes(runId))return this.activeProfile;
+      const runs=played.includes(runId)?played:[...played,runId];this.campaignRuns[key]=runs;
+      try{localStorage.setItem('math_kids_campaign_runs',JSON.stringify(this.campaignRuns));}catch{}
+      const required=policy.playsRequired,cycleComplete=runs.length>=required;
+      const replayed=isBoss?this.activeProfile.completedLevels.includes(levelId):runs.length>required;
+      const firstCycleComplete=runs.length===required;
+      const replayCycleComplete=!isBoss&&runs.length>required&&(runs.length-required)%required===0;
+      const rewardStars=isBoss?(replayed?policy.boss?.replayStars??policy.replay.stars:policy.reward.stars):firstCycleComplete?policy.reward.stars:replayCycleComplete?policy.replay.stars:0;
+      const rewardAcorns=isBoss?(replayed?policy.boss?.replayAcorns??policy.replay.acorns:policy.reward.acorns):firstCycleComplete?policy.reward.acorns:replayCycleComplete?policy.replay.acorns:0;
+      this.completions.push({levelId,runId,runIds:runs.slice(-required),childId:this.activeProfile.childId,...(questId?{questId}:{}),...(campaignReplay?{campaignReplay:true}:{})});this.saveCompletions();void this.flushPendingAttempts();
+      if(cycleComplete||isBoss){
+        if(!this.activeProfile.completedLevels.includes(levelId))this.activeProfile.completedLevels.push(levelId);
+        this.activeProfile.totalStars+=rewardStars;this.activeProfile.totalAcorns+=rewardAcorns;
+        if(isBoss&&!this.activeProfile.inventory.includes('forest_badge'))this.activeProfile.inventory.push('forest_badge');
+        this.activeProfile.currentLevel=levelId;this.activeProfile.updatedAt=new Date().toISOString();this.saveLocalProfile(this.activeProfile);
+      }else if(rewardAcorns){this.activeProfile.totalAcorns+=rewardAcorns;this.activeProfile.updatedAt=new Date().toISOString();this.saveLocalProfile(this.activeProfile);}
+      return this.activeProfile;
     }
     if(questId&&last){const previous=this.getHistory().filter(e=>e.runId!==last.runId),quest=journalSnapshot(previous).retry.find(q=>q.levelId===levelId&&q.questId===questId);
       const run=this.getHistory().filter(e=>e.runId===last.runId);if(quest&&quest.questionIds.every(id=>run.some(e=>e.questionId===id&&e.isCorrect))&&run.every(e=>e.isCorrect)&&!this.activeProfile.completedQuestIds?.includes(questId)){
@@ -247,6 +275,19 @@ export class GameApiService {
     this.activeProfile.updatedAt = new Date().toISOString();
     this.saveLocalProfile(this.activeProfile);
     return this.activeProfile;
+  }
+
+  getCampaignPlayCount(levelId:string,policyValue?:GameplayPolicy){const isBoss=levelId==='nf_010'||Boolean(policyValue?.boss),policy=normalizeGameplayPolicy(policyValue,isBoss);return (this.campaignRuns[this.activeProfile.childId+':'+levelId+':v'+policy.version]||[]).length;}
+  getCampaignPlaysRequired(levelId:string,policy?:GameplayPolicy){return normalizeGameplayPolicy(policy,levelId==='nf_010'||Boolean(policy?.boss)).playsRequired;}
+
+  recordBossCompletion(levelId:string,runId:string,bossRuns:BossChildRun[],policyValue?:GameplayPolicy,bossContentVersionId?:string){
+    const policy=normalizeGameplayPolicy(policyValue,true);
+    if(pinned()||isPreviewWindow()||bossRuns.length!==(policy.boss?.rounds||10)||policy.boss?.selectDistinctLevels!==false&&new Set(bossRuns.map(run=>run.levelId)).size!==bossRuns.length)return this.activeProfile;
+    if(this.completions.some(item=>item.levelId===levelId&&item.runId===runId&&item.childId===this.activeProfile.childId))return this.activeProfile;
+    this.completions.push({levelId,runId,runIds:[runId],bossRuns,...(bossContentVersionId?{bossContentVersionId}:{}),childId:this.activeProfile.childId});this.saveCompletions();
+    const replay=this.activeProfile.completedLevels.includes(levelId);this.activeProfile.totalAcorns+=replay?(policy.boss?.replayAcorns??policy.replay.acorns):policy.reward.acorns;this.activeProfile.totalStars+=replay?(policy.boss?.replayStars??policy.replay.stars):policy.reward.stars;
+    if(!replay){this.activeProfile.completedLevels.push(levelId);if(levelId==='nf_010'&&!this.activeProfile.inventory.includes('forest_badge'))this.activeProfile.inventory.push('forest_badge');}
+    this.activeProfile.currentLevel=levelId;this.activeProfile.updatedAt=new Date().toISOString();this.saveLocalProfile(this.activeProfile);void this.flushPendingAttempts();return this.activeProfile;
   }
 
   recordRetryReward(acornsGained: number = 5): ChildProfile {

@@ -58,6 +58,7 @@ export interface ChildProfile {
 export interface LearningAttemptEvent {
   contentVersionId?: string; // Admin campaign version used when the answer was played.
   practice?: import('./practice').PracticeDescriptor;
+  remediationQuestId?: string;
   runId?: string;
   answer?: string | number;
   eventId: string;           // UUIDv4 (Idempotency Key chống trùng lặp khi retry offline)
@@ -95,10 +96,12 @@ export interface SessionSummaryReport {
 
 // 5. Cấu trúc Blueprint 10 Màn Chơi Tạo Sẵn Rừng Số Học (Phase 1 MVP)
 export interface PrebuiltLevelBlueprint {
+  campaignConfig?: import('./gameplay-policy').GameplayPolicy;
   contentVersionId?: string;
+  difficultyRank?: number;
   levelId: string;
   worldId: 'number_forest';
-  order: number;             // 1 đến 10
+  order: number;             // Ordered position on the region path.
   nameVi: string;            // Tên tiếng Việt thuần túy
   cognitiveLevel: CognitiveLevel; // 1, 2, hoặc 3
   cognitiveLabelVi: string;  // "Nhận Biết Nhanh Nhạy" | "Tính Toán Vững Vàng" | "Thử Thách Thông Minh"

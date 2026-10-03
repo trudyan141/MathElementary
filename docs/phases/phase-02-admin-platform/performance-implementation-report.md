@@ -104,3 +104,17 @@ Founder báo production hiện toàn nền trống khi chuyển view. Source xá
 Regression fixture được nối vào `pnpm check:performance`: cold delay, warm same-tick readiness, resize, failed-asset retry, redirect, input restore, overlays/destroy cleanup, map reveal/reduced-motion. Founder manual QA production còn pending; chưa commit/push/deploy.
 
 Verification trong lượt fix: Game typecheck PASS; `pnpm check:performance` PASS (gồm handoff/map regression); `pnpm check:phase1` PASS; `pnpm build:game` PASS; `git diff --check` PASS. Vite vẫn có warning vendor chunk >500 kB. Không có browser visual evidence hoặc đo giảm network latency. Các file ngoài scope đang được sửa đồng thời (auth/landing/avatar/loading/assets/package/rules) được giữ nguyên; không tính là deliverable của fix này.
+
+## Scene handoff: static Canvas overlay snapshot — 03/10/2026
+
+Founder xác nhận nền xám vẫn xuất hiện sau bản giữ pixel buffer. Đọc luồng renderer cho thấy `clearBeforeRender` chỉ kiểm soát clear toàn Canvas; mỗi camera của scene cũng có thể tô riêng `camera.backgroundColor`. Ngoài ra, khôi phục snapshot vào `prerender` sau resize có thể vẽ khung cũ chồng lên scene đích. Vì vậy, chỉ tắt clear hoặc restore pixel không phải là cơ chế handoff vững chắc.
+
+Handoff hiện copy Canvas đúng một lần vào Canvas snapshot gắn cố định trên vùng hiển thị game (`position: fixed`, `pointer-events: none`) trong lúc scene đích preload. Phaser được để render bình thường phía dưới; overlay DOM giữ cảnh cũ độc lập với camera/background clear. Sau `create`, listener chờ `postrender` đầu tiên rồi gỡ overlay, giải phóng buffer và mở lại pointer/keyboard theo trạng thái ban đầu. Resize, orientation và fullscreen chỉ cập nhật bounding box của overlay; không vẽ snapshot lại. Redirect ở `create` chuyển cùng overlay sang scene đích cuối. Không thêm assets, dependency, ENV hoặc migration.
+
+Regression harness được cập nhật theo cơ chế overlay nhưng không chạy trong lượt này; `pnpm typecheck` và `git diff --check` là các kiểm tra thực hiện. Không mở browser, không đo FPS/network thiết bị và chưa xác nhận bằng manual preview rằng nền xám đã hết; Founder cần kiểm tra đổi view map, map path → gameplay, gameplay → result/replay, resize/fullscreen.
+
+## Unique answer choices across mini-games — 03/10/2026
+
+Ảnh 03S cho thấy generator practice độc lập chọn addend từng hàng, nên nhiều tổng có thể trùng (ví dụ ba thẻ cùng `6`). `randomPictureSums` nay lấy tổng từ tập khả thi không lặp, compiler từ chối tổng trùng và miền chơi lại không đủ số tổng khác nhau. `match_groups` (03R) yêu cầu số lượng mỗi nhóm khác nhau và randomizer chọn không hoàn lại; `select_extreme` (03N) yêu cầu giá trị mọi lựa chọn khác nhau, kể cả distractor, và randomizer lấy mẫu duy nhất. Payload cũ có policy `reuse_value` hoặc tie `any` nhưng các đáp án thực tế đã phân biệt được chuẩn hóa về policy duy nhất; giá trị trùng bị từ chối. Admin UI và OCR instructions không còn cung cấp lựa chọn cho phép đáp án trùng. Runtime revision: `phase2-pinned-v15-unique-answer-options`.
+
+Compiler áp dụng cùng validators cho authored, practice, Admin preview, OCR review và server scoring. Các mechanic khác đã tạo options không lặp trong từng câu (số thẳng, chuỗi, dấu so sánh, hình khớp, count distractors). Chạy Game/Web typecheck; không chạy test suite theo chỉ dẫn hiện hành. Cần cập nhật/kiểm tra dữ liệu catalog đã publish qua Admin/seed rollout như quy trình hiện có; không tự chạy migration, seed DB hoặc deploy.

@@ -6,7 +6,7 @@ import seed from '../../../docs/seed-levels-phase1.json';
 import {validateExtremeData,extremeAnswers,extremePrompt,EXTREME_SCREEN_ID} from './select-extreme';
 import {validateComposite,compositeQuestions,compositePrompt,COMPOSITE_SCREEN_ID} from './composite-shapes';
 import {validatePictureSums,pictureSumQuestions,pictureSumsPrompt,pictureSumAnswersAreUnique,PICTURE_SUM_SCREEN_ID} from './picture-sums';
-export const CONTENT_RUNTIME_REVISION='phase2-pinned-v14-picture-sum-layout';
+export const CONTENT_RUNTIME_REVISION='phase2-pinned-v15-unique-answer-options';
 export type RuntimeQuestion={id:string; expected:string|number; options:(string|number)[]; acceptedAnswers?:(string|number)[]};
 export function questionAccepts(question:RuntimeQuestion,value:unknown){return question.options.includes(value as string|number)&&(question.acceptedAnswers||[question.expected]).includes(value as string|number);}
 export type CompiledContent={blueprint:PrebuiltLevelBlueprint;screenId:string;questions:RuntimeQuestion[]};
@@ -95,7 +95,8 @@ export function compileContent(id:string,mechanic:string,payload:unknown,prompt=
  case 'boss_review':{
   let steps=d.steps;
   // Retain the archived Phase 1 boss semantics only for the exact archived payload.
-  if(!steps&&canonical(d)===canonical(seed.levels[9].gameplayData))steps=seed.levels[9].deterministicValidation.steps;
+  const archivedBoss=seed.levels.find(level=>level.levelId==='nf_010');
+  if(!steps&&archivedBoss&&canonical(d)===canonical(archivedBoss.gameplayData))steps=archivedBoss.deterministicValidation.steps;
   if(!Array.isArray(steps)||!steps.length||steps.length>3)fail('Boss requires explicit steps');
   const compiled=steps.map((s:any,i:number)=>{let answer:string|number;if(s.task==='count_mushrooms'){const count=s.count??s.answer;if(!integer(count)||count<1)fail('Invalid boss count');answer=count;}else{const match=/^\s*(\d+)\s*([+\-<>=])\s*(\d+)(?:\s*=\s*\d+)?\s*$/.exec(s.formula??s.statement??'');if(!match)fail('Invalid boss formula');const a=Number(match[1]),b=Number(match[3]);if(!integer(a)||!integer(b))fail('Invalid boss operands');if(s.task==='addition_puzzle'&&match[2]!=='+'||s.task==='compare_final'&&!['<','>','='].includes(match[2]))fail('Boss task/operator mismatch');answer=['+','-'].includes(match[2])?(match[2]==='+'?a+b:a-b):(a>b?'>':a<b?'<':'=');if(typeof answer==='number'&&!integer(answer))fail('Boss result exceeds range');}
    const task=s.task;if(!['count_mushrooms','addition_puzzle','compare_final'].includes(task))fail('Unsupported boss task');q(answer,typeof answer==='number'?choices(answer):signs,'step:'+(i+1));return {...s,...(task==='addition_puzzle'?{formula:s.formula??s.statement}:task==='compare_final'?{statement:s.statement??s.formula}:{}),step:i+1,answer};});
@@ -108,7 +109,7 @@ export function compileContent(id:string,mechanic:string,payload:unknown,prompt=
   d.sequence=sorted;
   validation={fullSequence:sorted,order:'asc',isValid:true};
   screenId='03D';
-  q(sorted.join(','),[sorted.join(',')], 'sequence');
+  sorted.forEach((value:number,index:number)=>q(value,sorted,'sequence:'+index));
   break;
  }
  default:fail('Unsupported mechanic');

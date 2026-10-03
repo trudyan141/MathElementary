@@ -2,11 +2,17 @@
 
 ## Current status — Founder acceptance 01/10/2026
 
-**Phase 1 DONE.** Founder xác nhận map/kho đồ đã fix, không còn bug được báo; source baseline `266df0a` (`update source phase 1 done`). 23 client IDs, 10 seeds + 03D supplemental practice, three child slots/heroes, generated practice, remediation, journal/settings/offline và closet đã giao. Phase2 preparation/implementation không phải chờ một bug track Phase1.
+**Baseline Phase 1 accepted 01/10/2026. Gameplay expansion authorized 03/10/2026:** sau nghiệm thu baseline, Founder duyệt refactor gameplay Rừng Số Học. Seed hiện có 17 placements (`nf_001–nf_009`, `nf_011–nf_017`, `nf_010` boss cuối); các seed thường và 7 trạm mới dùng chu kỳ 3 lượt/3 sồi/0 sao. Xem [implementation plan and status](gameplay-refactor-plan-review.md). Không mở lại các phần map/tủ đồ đã accepted.
 
 Closet contract: 4 SKUs/giá/slots/explicit ON-OFF và ordered retry, 48 hero/angle/item fits, canonical cat_headband v2, same-identity Miu headgear OFF restore. Check closet-loop và learning-ledger chạy lại PASS trong lượt rà 01/10; no browser opened. [Phase2 closet impact](../phase-02-admin-platform/implementation-plan.md#35-kho-đồ-impact-audit-từ-source-done) bảo vệ cùng wallet/inventory/equipment khi grant exam.
 
 **Evidence rule:** DONE là xác nhận sản phẩm từ Founder; không biến thành log OAuth/Neon/TTS/service/device tests chưa chạy ở task docs. Nhật ký tiến trình/pending dưới đây giữ để truy vết và đã được mốc DONE này thay thế; không dùng chúng làm gate hiện hành. Next phase: [Phase2 plan](../phase-02-admin-platform/README.md), draft artifact/contracts review 2.1.
+
+**Gameplay refactor status 03/10/2026:** Seven story-led mini-games are integrated into the ordered forest seed. The initial cycle has three plays and grants 3 acorns after play three; each later replay cycle has three plays and grants 1 acorn after play three. Plays one and two automatically open the next variant without an intermediate result/chest screen. Wrong answers stay on the same question, attempts feed one mailbox entry per question/run, and the answer hint is tappable after the configured fifth miss. A new boss run picks ten distinct forest levels and orders them by difficulty. Admin blueprint revisions carry editable `campaignConfig`; migration is pending. Code typecheck passed; Founder manual gameplay/UI QA and database migration are pending.
+
+**Boss presentation update:** Boss entry now introduces the configured island boss and shows the number of required rounds as themed objects (10 forest logs for the Forest Spirit). The matching boss and remaining logs stay visible in each round. The first forest-boss badge flies from the reward chest into the selected child avatar. Founder manual visual/gameplay QA is pending.
+
+**Transition + answer uniqueness follow-up (03/10/2026):** the first snapshot-buffer fix did not prevent the renderer's per-camera background fill. Scene handoff now uses a static Canvas snapshot overlay above the game canvas until the destination's first rendered frame; resize/fullscreen only repositions the overlay. Number-bearing options are unique for 03N/03R/03S, including regenerated practice rounds. See [Phase 2 current implementation notes](../phase-02-admin-platform/README.md).
 
 
 **Review Founder 01/10/2026:** [Plan và tiến độ 12 phản hồi](phase-01-founder-review-fixes-plan.md#12-implementation-và-điểm-review--01102026) đã triển khai để manual review: branding, vương quốc landing, tối đa 3 hồ sơ độc lập, tủ đồ/cài đặt, sửa layout/summary/cờ/sao/mây, khung yêu cầu ON, auto hints OFF và Chơi mới deterministic cho 10 trạm. Ba model MVP/9 khóa giữ nguyên. Client/API/schema đã sửa; OAuth/Neon thật và visual acceptance còn chờ. Không tự mở browser.
@@ -14,7 +20,7 @@ Closet contract: 4 SKUs/giá/slots/explicit ON-OFF và ordered retry, 48 hero/an
 
 > **Scope nhân vật Phase 1 — Founder xác nhận 01/10/2026:** Chỉ `chibi_bo_superman`, `chibi_miu_cat`, `chibi_dino` được chọn. Hoàn thiện asset/action mà các màn thực sự cần cho cả 3; 9 ID còn lại trong catalog 12 nhân vật hiển thị khóa/Sắp ra mắt và chưa generate/unlock ở Phase 1. Catalog identity 12 nhân vật được giữ cho giai đoạn sau. Mọi checklist “đủ 12” dưới đây phải được hiểu theo scope này, không phải điều kiện hoàn tất MVP.
 
-**Goal:** deliver the complete **23 client screen/state IDs**, including new `00C` initial loading, with 10 prebuilt Grade 1 content entries, reviewed reusable art and real interaction/animation on phones, tablets and desktop. IDs are not a count of separate Phaser scenes; `02` has two sequential views.
+**Accepted baseline:** complete **23 client screen/state IDs**, including `00C`, with 10 prebuilt Grade 1 entries. The approved post-acceptance gameplay expansion adds seven map stations and boss orchestration without redesigning unrelated screens. IDs are not a count of separate Phaser scenes; `02` has two sequential views.
 
 ## Design gate, then screen-by-screen delivery
 
@@ -28,7 +34,7 @@ Follow [shared-asset-screen-workflow.md](../shared-asset-screen-workflow.md). Pl
 
 - Client IDs: `00A`, `00B`, **`00C`**, `01`, `02`, `03`, `03A–03G`, `04`, `04B`, `05`, `06`, `07`, `08`, `18`, `20B`, `20C`, `20D`. `19` is shared feedback, not a separate screen.
 - Initial entry: bootstrap pack → `00C/initial-loading` → `00A`; auth/profile routing remains at landing. Loading uses real progress, separate track/fill/actors, Nene-only until profile/selected avatar assets are ready, and safe error/retry. Phase 3 reuses the loader/components.
-- `02/world-overview`: six Grade 1 regions, only Forest active; enter → separate scrollable `02/region-level-path`. Runtime uses ordered level data, repeatable trail/node components and explicit `isBoss` flag, without a fixed node-count/endpoint. Phase 1 has 10 Forest entries; Phase 3 reuses the template for each region.
+- `02/world-overview`: six Grade 1 regions, only Forest active; enter → separate scrollable `02/region-level-path`. Runtime uses ordered level data, repeatable trail/node components and explicit `isBoss` flag, without a fixed node-count/endpoint. Post-refactor Forest has 17 placements; Phase 3 reuses the template for each region.
 - Preserve child/parent read-only content, three reporting levels, Phase 2-only CMS/upload/OCR and existing API/auth architecture. Map all 10 seeds to the reusable mechanics.
 - Landscape phone, tablet and desktop are acceptance targets; portrait shows the orientation guard per the newer Founder decision. No hover-only interaction. Generate variants only where existing family art cannot safely reframe.
 - Mockups, including the character sheet, communicate style/layout; canonical identity specs and approved models/families govern runtime. Reuse avatar frames, controls, actors/actions, rewards/tokens/props and same-context backgrounds by shared IDs/files across Phase 1/3. Backgrounds may be generated anew for actual composition/animation needs.
@@ -174,3 +180,5 @@ Founder tinh chỉnh rectangle fit 01/10/2026: khối chữ nhật khi ghép dù
 Validation completion/basket/scale correction: `pnpm typecheck`, `pnpm check:phase1`, `pnpm build:game`, whitespace check PASS; thêm regression neutral/wrong tilt, finite callback + hold trước navigation, thả ở mép rổ, không subtotal, resize/reduced-motion/shutdown. Sau static reduced-motion gate adjustment, targeted puzzle checks PASS. Server HTTP 200 tại localhost:5174. Visual pending Founder; không browser automation.
 
 **Regression 03B — 02/10/2026:** Sửa mất Nene khi nhảy trên dãy dài: đổi pose giữ parent/tọa độ trong stream container, cả khi hint/answer. Game typecheck và lesson-loop (12 phiến đá cuộn) PASS; Founder manual visual QA pending, không đổi nghiệm thu Phase 1.
+
+**Game analytics (03/10/2026):** the Phaser client sends one GA4 `game_visit` event on app launch when `VITE_GA_MEASUREMENT_ID` is configured. It sends no screen/gameplay events, profile/name, answers, level IDs, or query strings. Google Signals/ad personalization stay off. Preview sandboxes do not send analytics. Disclose GA and standard browser/device signals in the public privacy notice before production use; local/Vercel setup is documented in the root setup guide.

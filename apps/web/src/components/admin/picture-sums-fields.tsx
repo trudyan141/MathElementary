@@ -18,9 +18,9 @@ export function PictureSumsFields({value,onChange}:{value:PictureSumsData;onChan
    </div>
    <Button type="button" variant="outline" disabled={value.rows.length<=2} onClick={()=>onChange({...value,rows:value.rows.filter((_,i)=>i!==index)})}>Xóa phép cộng</Button>
   </FieldGroup>)}
-  <Button type="button" variant="outline" disabled={value.rows.length>=4} onClick={()=>{let n=1;while(value.rows.some(row=>row.rowId==='sum_extra_'+n))n++;onChange({...value,rows:[...value.rows,{rowId:'sum_extra_'+n,a:2,b:2,tokenAssetId:'tree_apple'}]});}}>Thêm phép cộng</Button>
+  <Button type="button" variant="outline" disabled={value.rows.length>=4} onClick={()=>{let n=1;while(value.rows.some(row=>row.rowId==='sum_extra_'+n))n++;const used=new Set(value.rows.map(row=>row.a+row.b));let pair:{a:number;b:number}|undefined;for(let a=value.practiceRange.min;a<=value.practiceRange.max&&!pair;a++)for(let b=value.practiceRange.min;b<=value.practiceRange.max;b++){const sum=a+b;if(sum>=value.sumRange.min&&sum<=value.sumRange.max&&!used.has(sum)){pair={a,b};break;}}if(pair)onChange({...value,rows:[...value.rows,{rowId:'sum_extra_'+n,...pair,tokenAssetId:'tree_apple'}]});}}>Thêm phép cộng</Button>
   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-   <Field><FieldLabel htmlFor={id+'policy'}>Khi hai hàng có cùng tổng</FieldLabel><select id={id+'policy'} className={selectClass} value={value.reusePolicy} onChange={e=>onChange({...value,reusePolicy:e.target.value as PictureSumsData['reusePolicy']})}><option value="unique_slot">Thẻ riêng cho từng hàng</option><option value="reuse_value">Dùng chung thẻ có cùng số</option></select><FieldDescription>Thẻ kết quả được xáo vị trí theo seed.</FieldDescription></Field>
+   <Field><FieldLabel>Đáp án từng hàng</FieldLabel><FieldDescription>Mỗi phép tính phải có tổng riêng; thẻ kết quả không bao giờ lặp số.</FieldDescription></Field>
    <Field><FieldDescription>Số thẻ tổng luôn bằng số phép tính; mỗi hàng bên trái có thẻ tương ứng ở bên phải.</FieldDescription></Field>
   </div>
   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

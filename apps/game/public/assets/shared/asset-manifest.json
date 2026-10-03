@@ -2245,7 +2245,8 @@
           "consumers": [
             "03G",
             "04",
-            "07"
+            "07",
+            "VictoryScene"
           ],
           "phases": [
             1,
@@ -2991,7 +2992,9 @@
             }
           },
           "consumers": [
-            "03G"
+            "03G",
+            "GameplayBossRunScene",
+            "BossRoundMarker"
           ],
           "phases": [
             1,
@@ -3286,7 +3289,9 @@
             }
           },
           "consumers": [
-            "03G"
+            "03G",
+            "GameplayBossRunScene",
+            "BossRoundMarker"
           ],
           "phases": [
             1,

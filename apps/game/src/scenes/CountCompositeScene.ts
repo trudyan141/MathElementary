@@ -37,9 +37,17 @@ export class CountCompositeScene extends LessonScene {
   });
  }
  private segment(a:Point,b:Point,highlight=false){
-  const sprite=art(this,(a.x+b.x)/2,(a.y+b.y)/2,'math_rope_segment',highlight?15:11).setDisplaySize(Math.hypot(b.x-a.x,b.y-a.y),highlight?15:11).setAngle(Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI);
-  if(highlight)sprite.setTint(0xffd56e);return sprite;
+  const sprite=art(this,(a.x+b.x)/2,(a.y+b.y)/2,'math_rope_segment',highlight?18:11).setDisplaySize(Math.hypot(b.x-a.x,b.y-a.y),highlight?18:11).setAngle(Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI);
+  if(highlight)sprite.setTint(0x087984).setDepth(2);return sprite;
  }
+ private highlightPolygon(polygon:ReturnType<typeof polygonsFor>[number]):Phaser.GameObjects.GameObject[]{
+  const fill=this.add.graphics().setDepth(1).setAlpha(.72).fillStyle(0x42d4d8,1).beginPath();
+  polygon.vertices.forEach((vertex,index)=>{const point=this.diagramPoints[vertex];if(index===0)fill.moveTo(point.x,point.y);else fill.lineTo(point.x,point.y);});
+  fill.closePath().fillPath();
+  const outline=polygon.vertices.map((vertex,index)=>this.segment(this.diagramPoints[vertex],this.diagramPoints[polygon.vertices[(index+1)%polygon.vertices.length]],true));
+  return [fill,...outline];
+ }
+ private clearHighlight(objects:Phaser.GameObjects.GameObject[]){objects.forEach(object=>object.destroy());}
  private setFocus(index:number){this.focused=index;this.focusMarks.forEach((m,i)=>m.setVisible(index===i));}
  private select(value:number){if(this.session.finished||this.settled||this.answerPending)return;const view=this.choiceViews.get(value);if(!view)return;this.tweens.killTweensOf(view);view.setScale(1);this.selected=value;this.answerPending=true;this.answer(value);}
  protected interactionKey(e:KeyboardEvent){
@@ -56,12 +64,13 @@ export class CountCompositeScene extends LessonScene {
   const sparkle=art(this,view.x,view.y-150,'chibi_star_sparkle',96);
   if(!this.reduced)this.feedback!.tween({targets:sparkle,y:sparkle.y-40,alpha:0,duration:600,onComplete:()=>sparkle.destroy()});
   const polygons=polygonsFor(this.questionData,this.shape);
-  // Count only the asked shape, small to composite. One chord from LessonScene; no stacked sounds.
+  // Keep each counted shape clearly colored and visible long enough for a young child to inspect it.
   polygons.forEach((polygon,index)=>{
-   const show=()=>{const lines=polygon.vertices.map((a,i)=>this.segment(this.diagramPoints[a],this.diagramPoints[polygon.vertices[(i+1)%polygon.vertices.length]],true));
-    if(!this.reduced)this.feedback!.tween({targets:lines,alpha:0,duration:240,onComplete:()=>lines.forEach(line=>line.destroy())});
-   };
-   if(this.reduced)show();else this.feedback!.delay(index*290,show);
+   this.feedback!.delay(index*1450,()=>{
+    const highlight=this.highlightPolygon(polygon),fill=highlight[0];
+    if(this.reduced)this.feedback!.delay(1300,()=>this.clearHighlight(highlight));
+    else this.feedback!.tween({targets:fill,alpha:.34,duration:420,yoyo:true,hold:300,onComplete:()=>this.feedback!.tween({targets:highlight,alpha:0,duration:180,onComplete:()=>this.clearHighlight(highlight)})});
+   });
   });
  }
  protected hintPoint(){return {x:this.scale.width/2,y:245};}

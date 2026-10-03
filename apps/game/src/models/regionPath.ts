@@ -61,7 +61,11 @@ export function hopPoint(start: { x: number; y: number }, end: { x: number; y: n
   return { x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t - 4 * arc * t * (1 - t) };
 }
 const dynamicBlueprints = new Map<string, any>();
+const bossBlueprintSnapshots = new Map<string, any>();
 let dynamicCatalog: PathCatalogEntry[] | undefined;
+
+export function setBossBlueprintSnapshots(levels:readonly any[]){for(const level of levels)if(level?.levelId)bossBlueprintSnapshots.set(level.levelId,level);}
+export function clearBossBlueprintSnapshots(levels:readonly any[]){for(const level of levels)if(level?.levelId)bossBlueprintSnapshots.delete(level.levelId);}
 
 export function setDynamicCatalog(catalog: PathCatalogEntry[], fullLevels?: any[]) {
   dynamicCatalog = catalog;
@@ -83,7 +87,9 @@ export function setDynamicCatalog(catalog: PathCatalogEntry[], fullLevels?: any[
         questionPromptVi: lvl.questionPromptVi || '',
         gameplayData: lvl.gameplayData || {},
         deterministicValidation: lvl.deterministicValidation || {},
-        starThresholds: lvl.starThresholds || { threeStarTimeSec: 45, maxMistakesForThreeStars: 0 }
+        starThresholds: lvl.starThresholds || { threeStarTimeSec: 45, maxMistakesForThreeStars: 0 },
+        campaignConfig:lvl.campaignConfig,
+        difficultyRank:lvl.difficultyRank||lvl.order
       });
     }
   }
@@ -95,9 +101,10 @@ export function getActiveCatalog(): PathCatalogEntry[] {
 
 export function blueprintForLevel(levelId: string, practice?:PracticeDescriptor) {
   const runtime=pinnedBlueprint();if(runtime)return runtime;
-  const blueprint = dynamicBlueprints.get(levelId) || seed.levels.find(level => level.levelId === levelId);
+  const blueprint = bossBlueprintSnapshots.get(levelId) || dynamicBlueprints.get(levelId) || seed.levels.find(level => level.levelId === levelId);
   if (!blueprint) return undefined;
   const screens: Record<string, string> = { tap_count: '03', drag_drop: '03A', number_line: '03B', compare_balance: '03C', sort: '03D', puzzle_gate: '03F', boss_review: '03G',select_extreme:EXTREME_SCREEN_ID,count_composite:COMPOSITE_SCREEN_ID,count_by_category:CATEGORY_SCREEN_ID,count_life_shapes:LIFE_SCREEN_ID,match_groups:'03R',match_picture_sum:'03S' };
   if(levelId!=='nf_009'&&!screens[blueprint.mechanicType])return undefined;
-  return { blueprint: practice ? practiceBlueprint(levelId,practice,blueprint) : blueprint, screenId: levelId === 'nf_009' ? '03E' : (screens[blueprint.mechanicType] || '03') };
+  const isBoss=levelId==='nf_010'||getActiveCatalog().some(entry=>entry.levelId===levelId&&entry.isBoss);
+  return { blueprint: practice ? practiceBlueprint(levelId,practice,blueprint) : blueprint, screenId: isBoss?'BossRun':levelId === 'nf_009' ? '03E' :(screens[blueprint.mechanicType] || '03') };
 }

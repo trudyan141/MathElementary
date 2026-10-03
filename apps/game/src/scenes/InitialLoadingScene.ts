@@ -188,7 +188,7 @@ export class InitialLoadingScene extends Phaser.Scene {
           if(import.meta.env.DEV&&target==='03A'){this.scene.start('Gameplay03AScene',{levelId:params.get('level')||'nf_005'});return;}
           if(import.meta.env.DEV&&target==='03B'){this.scene.start('Gameplay03BScene',{levelId:params.get('level')||'nf_008'});return;}
           if(import.meta.env.DEV&&target==='03E'){this.scene.start('Gameplay03EScene',{levelId:params.get('level')||'nf_009'});return;}
-          if(import.meta.env.DEV&&target==='03G'){this.scene.start('Gameplay03GScene',{levelId:params.get('level')||'nf_010'});return;}
+          if(import.meta.env.DEV&&target==='03G'){this.scene.start('GameplayBossRunScene');return;}
           if(import.meta.env.DEV&&target==='08'){this.scene.start('FamilySettingsScene');return;}
           if(import.meta.env.DEV&&target==='07'){this.scene.start('AdventureJournalScene');return;}
           if(import.meta.env.DEV&&target==='06'){this.scene.start('ClosetScene');return;}

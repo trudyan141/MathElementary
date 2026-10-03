@@ -10,7 +10,7 @@ if (!process.env.DATABASE_URL) {
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 const CANONICAL_REGIONS = [
-  { id: 'number_forest', nameVi: 'Rừng Số Học', totalLevels: 10, isActive: true, order: 1 },
+  { id: 'number_forest', nameVi: 'Rừng Số Học', totalLevels: 17, isActive: true, order: 1 },
   { id: 'addition_village', nameVi: 'Làng Phép Cộng', totalLevels: 12, isActive: false, order: 2 },
   { id: 'subtraction_river', nameVi: 'Dòng Sông Phép Trừ', totalLevels: 12, isActive: false, order: 3 },
   { id: 'shape_city', nameVi: 'Thành Phố Hình Khối', totalLevels: 10, isActive: false, order: 4 },
@@ -40,6 +40,16 @@ async function seedPhase2() {
     const rawSeed = await readFile(new URL('../../../docs/seed-levels-phase1.json', import.meta.url), 'utf8');
     const seedData = JSON.parse(rawSeed);
 
+    // Temporarily move every Forest placement out of the unique order range.
+    // Canonical entries are then rewritten at 1..17; Admin entries retain their prior relative order after them.
+    const canonicalPlacementIds = seedData.levels.map(lvl => `pl_${lvl.levelId}`);
+    const canonicalLastOrder = Math.max(...seedData.levels.map(lvl => lvl.order));
+    await client.query(`WITH ranked AS (
+      SELECT placement_id, ROW_NUMBER() OVER (ORDER BY order_index, placement_id)::int AS ordinal
+      FROM game_level_placements WHERE region_id='number_forest'
+    ) UPDATE game_level_placements p SET order_index=-(1000000+ranked.ordinal)
+      FROM ranked WHERE p.placement_id=ranked.placement_id`);
+
     for (const lvl of seedData.levels) {
       const versionId = `${lvl.levelId}_v1`;
       const placementId = `pl_${lvl.levelId}`;
@@ -65,8 +75,8 @@ async function seedPhase2() {
         `INSERT INTO game_blueprint_versions (
            version_id, blueprint_id, version_number, cognitive_level, cognitive_label_vi,
            symbol, target_skill_id, topic, topic_number, name_vi, question_prompt_vi,
-           gameplay_payload, deterministic_validation, star_thresholds
-         ) VALUES ($1, $2, 1, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+           gameplay_payload, deterministic_validation, star_thresholds, campaign_config
+         ) VALUES ($1, $2, 1, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
          ON CONFLICT (blueprint_id, version_number) DO UPDATE SET
            cognitive_level = EXCLUDED.cognitive_level,
            cognitive_label_vi = EXCLUDED.cognitive_label_vi,
@@ -78,12 +88,13 @@ async function seedPhase2() {
            question_prompt_vi = EXCLUDED.question_prompt_vi,
            gameplay_payload = EXCLUDED.gameplay_payload,
            deterministic_validation = EXCLUDED.deterministic_validation,
-           star_thresholds = EXCLUDED.star_thresholds;`,
+           star_thresholds = EXCLUDED.star_thresholds,
+           campaign_config = EXCLUDED.campaign_config;`,
         [
           versionId, lvl.levelId, lvl.cognitiveLevel, lvl.cognitiveLabelVi,
           lvl.symbol, lvl.targetSkillId, lvl.topic, lvl.topicNumber, lvl.nameVi,
           lvl.questionPromptVi, JSON.stringify(lvl.gameplayData),
-          JSON.stringify(lvl.deterministicValidation), JSON.stringify(lvl.starThresholds)
+          JSON.stringify(lvl.deterministicValidation), JSON.stringify(lvl.starThresholds), JSON.stringify(lvl.campaignConfig || {})
         ]
       );
 
@@ -92,13 +103,25 @@ async function seedPhase2() {
         `INSERT INTO game_level_placements (
            placement_id, region_id, order_index, blueprint_id, is_boss, prerequisite_placement_id
          ) VALUES ($1, $2, $3, $4, $5, $6)
-         ON CONFLICT (region_id, order_index) DO UPDATE SET
+         ON CONFLICT (placement_id) DO UPDATE SET
+           order_index = EXCLUDED.order_index,
+           region_id = EXCLUDED.region_id,
            blueprint_id = EXCLUDED.blueprint_id,
            is_boss = EXCLUDED.is_boss,
            prerequisite_placement_id = EXCLUDED.prerequisite_placement_id;`,
         [placementId, lvl.worldId, lvl.order, lvl.levelId, isBoss, prereqPlacementId]
       );
     }
+
+    await client.query(`WITH ranked_admin AS (
+      SELECT placement_id, ROW_NUMBER() OVER (ORDER BY order_index DESC, placement_id)::int AS ordinal
+      FROM game_level_placements
+      WHERE region_id='number_forest' AND placement_id <> ALL($1::text[])
+    ) UPDATE game_level_placements p SET order_index=$2+ranked_admin.ordinal
+      FROM ranked_admin WHERE p.placement_id=ranked_admin.placement_id`, [canonicalPlacementIds, canonicalLastOrder]);
+    await client.query(`UPDATE game_region_catalogs SET total_core_levels=(
+      SELECT count(*)::int FROM game_level_placements WHERE region_id='number_forest'
+    ) WHERE region_id='number_forest'`);
 
     console.log('🌱 Seeding SGK Grade 1 Curriculum Skill Nodes...');
     const CURRICULUM_NODES = [

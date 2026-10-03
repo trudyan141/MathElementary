@@ -11,6 +11,10 @@
 
 Phần này hướng dẫn bạn cài đặt, tạo database và chạy cả 2 phân hệ Game và Web trên máy tính của bạn.
 
+**Đọc hướng dẫn trong game:** Mỗi câu hỏi đọc lời hướng dẫn tiếng Việt ngay khi xuất hiện để bé Lớp 1 chưa biết chữ vẫn chơi được. Âm thanh dùng cấu hình giọng đọc hiện có trên thiết bị; không cần thêm biến môi trường, API key hay thiết lập Vercel.
+
+Ở bài đếm hình 03Q, vị trí ba lựa chọn số được xáo lại theo từng câu. Game thường chuyển đáp án đúng sang vị trí khác câu trước; đôi lúc đáp án có thể ở lại cùng vị trí hai câu liên tiếp. Cơ chế này không cần cấu hình thêm.
+
 ---
 
 ### Bước A1: Cài Đặt Dependencies (Monorepo)
@@ -387,6 +391,14 @@ Vercel sẽ tự động bắt sự kiện và cập nhật cả 2 trang web tro
 
 Chạy `pnpm --filter @math-for-kids/game typecheck`, `pnpm check:performance`, `pnpm check:phase1` và `pnpm build:game`. Bản sửa giữ khung hình Canvas khi scene kế tiếp preload, và giữ nền map cũ tới khi view mới hiện đầy đủ; không cần key hoặc cấu hình ENV mới ở local/Vercel. Sau khi Founder duyệt và phát hành bằng quy trình hiện có, manual test production/preview: landing → đăng nhập/guest → chọn bé → map overview ↔ forest path → tủ đồ/sổ nhật ký/gameplay → quay lại; thử cold/warm cache, mạng chậm, lỗi ảnh/retry, resize và reduced-motion. Khung hình cũ có thể đứng yên trong lúc tải thật nhưng không hiện màu clear của Canvas; màn retry vẫn phải thao tác được. Service worker cập nhật theo lifecycle hiện có, không force activate.
 
+### Sửa nền xám khi chuyển scene — 03/10/2026
+
+Canvas renderer có thể tô nền camera riêng trong mỗi render, nên tắt `clearBeforeRender` không giữ được khung hình cũ ở mọi scene. Handoff nay chụp frame hiện tại một lần vào Canvas DOM tĩnh, phủ đúng vùng game trong lúc destination preload và frame đầu được vẽ; sau đó gỡ snapshot và trả input. Resize/fullscreen chỉ cập nhật vị trí/kích thước CSS snapshot, không vẽ lại ảnh. Không thêm ENV hay migration. `pnpm typecheck` PASS; Founder cần kiểm tra cold/warm transition, map path → mini-game và resize trên game preview.
+
+### Đáp án số duy nhất trong mini-game — 03/10/2026
+
+Compiler/runtime từ revision `phase2-pinned-v15-unique-answer-options` từ chối tổng trùng 03S, số nhóm trùng 03R và giá trị thẻ/rổ trùng 03N; các lượt practice sinh bộ giá trị không lặp. Dữ liệu policy cũ `reuse_value`/`any` được chuẩn hóa thành policy duy nhất khi các giá trị thực tế đã khác nhau; payload có đáp án lặp bị từ chối trước publish/play. Admin/OCR không cho chọn policy cho phép trùng. Không có ENV/schema/migration mới. Game/Web typecheck PASS; manual QA preview/Admin còn pending.
+
 ### Cập nhật Mobile Fullscreen Ẩn URL Bar — 01/10/2026
 
 - **Mobile Client:** Tích hợp `mobileFullscreen.ts` tự động yêu cầu Fullscreen API (kèm thuộc tính `navigationUI: 'hide'`) và xử lý cuộn thu gọn thanh URL trên điện thoại / máy tính bảng (iOS Safari, Android Chrome...) ngay từ cử chỉ chạm đầu tiên (`touchstart`, `pointerdown`).
@@ -558,9 +570,21 @@ Không thêm/sửa/xóa ENV/key, dependency hoặc migration: giữ key/cấu h�
 The `match_groups` mechanic (`03R`) is enabled in Admin authoring, Canvas preview, and the Game client under runtime revision `phase2-pinned-v10-match-groups`. It reuses the existing shared fruit and connector assets and needs no new environment variables, credentials, dependencies, or database migration. Build and deploy the Web and Game applications with the same runtime revision; local setup remains the existing `pnpm` workspace setup.
 
 
+**MG-03 visual feedback update (03/10/2026):** correct answers now fill each counted polygon in bright teal with a dark outline, showing one shape for about 1.3 seconds before advancing. Reduced-motion mode keeps the clear sequential color display without pulsing. No assets, environment variables, dependencies, or migrations were added. Deploy the Game from the current revision; Founder visual QA remains pending.
+
 ## Phase 2 mini-game update (03/10/2026)
 
 MG-01–07 implementations are documented in [the seven mini-game plan](docs/phases/phase-02-admin-platform/seven-new-mini-games-plan.md). MG-07 (`match_picture_sum`, screen 03S) reuses existing assets and services. No new environment variables, keys, dependencies, or database migrations are required; keep the existing local/Vercel configuration. Founder manual QA remains pending before release.
+
+## Gameplay refactor — Rừng Số Học (03/10/2026)
+
+The approved plan is implemented in source. The forest map has 17 placements: `nf_001`–`nf_009` ordinary seed games, seven new stations `nf_011`–`nf_017` in rising difficulty, and `nf_010` as the final boss. All 16 ordinary games (the nine original ordinary seeds plus the seven new stations) grant no partial reward; the initial cycle has three plays and automatically starts the next generated variant after plays one and two. Its third play opens the chest and grants 3 acorns. After that, each replay cycle also has three automatically chained plays; only play three grants 1 acorn for the whole replay cycle. Previously completed seed history and map unlocks remain; the new three-play reward cycle starts with new runs. A wrong answer repeats the same question; the first wrong answer for that question/run is retained for the mailbox. After five wrong attempts on a question, the child can tap the hint icon to reveal the answer. No numeric progress bar/counter is shown.
+
+The boss selects ten distinct, playable, published ordinary games from the current forest map, including Admin-published games, then sorts them by map difficulty. First clear grants 30 acorns, 3 stars, and the forest badge; a completed replay grants 10 acorns and 1 star, with no additional badge. Boss selection and its active practice blueprint are persisted locally so returning to the boss continues the same selection. The boss introduction wraps its title inside the sign and shows the configured boss portrait plus the required number of themed objects (ten logs in the Forest). In each mini-game, the boss and remaining objects stay in the upper-right area while Nene remains visible in her lower companion position without overlap. The first-clear forest badge flies from the chest to the selected child avatar.
+
+Admin game creation now stores a versioned `campaign_config` with each blueprint revision. The form defaults to three plays per ordinary cycle, 3 acorns/0 stars for the initial cycle, 1 acorn after each three-play replay cycle, immediate retry, one mailbox retry, and the five-error tapped hint; boss games use the boss preset. Admin can edit the policy and set the boss portrait asset ID, themed counter asset ID, and Vietnamese item name for each island before saving. These IDs must refer to assets registered in the shared manifest. The runtime catalog and server completion endpoint read that saved revision.
+
+**Database rollout:** this change adds `game_level_run_completions` with its `policy_version` counter scope, `game_campaign_cycle_rewards`, `game_campaign_replay_cycles`, and `game_blueprint_versions.campaign_config` in `apps/web/src/lib/schema.sql`. Ordinary forest games enforce at least three completed plays regardless of stale Admin config; policy version 2 starts a fresh three-play cycle so runs from the previous reward policy cannot open the chest early. Admin may configure ordinary games for 3–10 plays; the boss remains separate. Before deploying Web, back up the configured database and run `pnpm db:migrate` using the project’s existing database setup. Then run `pnpm db:seed:phase2` to publish the 17 canonical forest placements into the database-backed catalog. The seed moves Forest placements to temporary unique orders inside its transaction, inserts the canonical path, and places prior Admin-authored entries after it while preserving their order and prerequisite links. Deploy Web and Game from the same source revision. No new environment variables or keys are introduced, so `.env.example` is unchanged. Database migration/seed and production deployment were not run in this task; complete them through the normal Founder release process. Typecheck passed; visual and gameplay QA still requires Founder manual review. See [the detailed plan and implementation record](docs/phases/phase-01-mvp-client/gameplay-refactor-plan-review.md).
 
 
 **03S picture-sum correction (03/10/2026):** result cards are generated one per equation row, with no extra distractor cards. Authoring submission validates the total range and one-to-one matchability; revise invalid rows before saving. Runtime revision: `phase2-pinned-v12-picture-sum-parity`. No new environment variables, dependencies, or migrations. Founder manual visual/touch QA remains pending.
@@ -570,3 +594,22 @@ MG-01–07 implementations are documented in [the seven mini-game plan](docs/pha
 
 
 **03S layout follow-up (03/10/2026):** both content columns move down and farther right inside the board; connector endpoints follow the same responsive coordinates. Refresh the preview for revision `phase2-pinned-v14-picture-sum-layout`. No new environment variables, dependencies, or migrations. Founder manual visual QA remains pending.
+
+## Admin builder: live Canvas preview and create errors (03/10/2026)
+
+The manual game builder now shows the Phaser preview next to the form on `/games/new` and `/games/[id]/edit`. Draft changes update the in-memory preview without saving. It uses the existing server-side `GAME_ORIGIN` value and Admin session; no additional local or Vercel environment variable or key is required. Keep the configured Game origin available from the Web Admin host, then restart local services or redeploy Web/Game together when shipping source changes.
+
+If create returns `ADMIN_SCHEMA_OUT_OF_DATE`, apply the existing Phase 2 migration with `pnpm --filter @math-for-kids/web db:migrate` using the database already configured for that environment. If it returns `ADMIN_CATALOG_OUT_OF_SYNC`, apply the migration and then `pnpm --filter @math-for-kids/web db:seed:phase2`. For local setup, use the existing Neon connection configuration from the project's setup steps; for Vercel, run rollout against the intended database from the authorized deployment environment. These steps were not run against a live database as part of this source change.
+
+## Google Analytics for the Phaser Game client
+
+1. In Google Analytics open **Admin → Data streams → Web stream details** and copy the **Measurement ID** (`G-...`). It is a public client identifier, not a secret.
+2. For local Game builds, add `VITE_GA_MEASUREMENT_ID=G-...` to the Game's Vite environment configuration (for example, `apps/game/.env.local`). Restart Vite after changing it. The repository's `.env.example` contains the variable name without a real ID.
+3. In Vercel, add `VITE_GA_MEASUREMENT_ID` to the **Game frontend project** for the desired environments, then redeploy that project so Vite embeds it in the static build. Do not add it to the Web/server project.
+4. The Game sends one `game_visit` event automatically when the app launches. No screen/gameplay events are sent.
+
+The Game sends only `game_visit` on app launch. It does not send screen IDs, child names, profile IDs, answers, level IDs, or URL query strings; Google Signals and ad personalization are disabled. Google Analytics may still collect its standard browser/device technical signals, so disclose both the visit counter and technical data in the public privacy notice before production use. Preview sandboxes do not send analytics.
+
+### Cập nhật dữ liệu gameplay sau sửa lỗi 03S
+
+Các sửa giao diện/đọc lời nhắc 03N, 03Q, 03R và 03S không cần ENV mới. Để cập nhật dữ liệu màn 15 “Bếp Bánh Của Thỏ Trắng” trên catalog database đã seed trước đó, chạy `pnpm --filter @math-for-kids/web db:seed:phase2` với kết nối database của môi trường cần cập nhật, rồi deploy lại Game/Web cùng revision.

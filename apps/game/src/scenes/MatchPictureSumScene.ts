@@ -20,6 +20,12 @@ export class MatchPictureSumScene extends LessonScene {
   private focused = 0;
 
   constructor() { super('03S', 'mg_picture_sums', ['number_tile','wooden_sign','icon_star','math_rope_segment','math_rope_joint']); }
+  init(data: Parameters<LessonScene['init']>[0] = {}) {
+    super.init(data);
+    this.rows = []; this.cards = []; this.activeRow = ''; this.answeredRow = ''; this.chosen = undefined;
+    this.links.clear(); this.rowMarkers.clear(); this.cardMarkers.clear(); this.cardViews.clear(); this.linkViews.clear();
+    this.focusMarks = []; this.focused = 0;
+  }
   protected extraArt() { return [...new Set(validatePictureSums(this.level.gameplayData).rows.map(row => row.tokenAssetId))]; }
 
   protected renderQuestion() {

@@ -32,7 +32,7 @@ export async function deleteProfile(parentId:string,childId:string){
  const owned=await client.query('SELECT child_id FROM game_child_profiles WHERE parent_id=$1 AND child_id=$2 FOR UPDATE',[parentId,childId]);
  if(!owned.rowCount){await client.query('ROLLBACK');return false;}
  await client.query('INSERT INTO game_deleted_profiles(child_id,parent_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[childId,parentId]);
- for(const table of ['game_attempts','game_rewards','game_quest_rewards'])await client.query(`DELETE FROM ${table} WHERE child_id=$1`,[childId]);
+ for(const table of ['game_attempts','game_rewards','game_level_run_completions','game_campaign_cycle_rewards','game_campaign_replay_cycles','game_quest_rewards'])await client.query(`DELETE FROM ${table} WHERE child_id=$1`,[childId]);
  await client.query(`DELETE FROM game_exam_responses WHERE child_id=$1 OR run_id IN (
    SELECT run_id FROM game_exam_runs WHERE child_id=$1 OR assignment_id IN (
      SELECT assignment_id FROM game_exam_assignments WHERE child_id=$1))`,[childId]);
@@ -59,18 +59,39 @@ export async function readEvents(childId: string): Promise<LearningAttemptEvent[
   if (!pool) throw new Error('Database unavailable');
   return (await pool.query('SELECT event FROM game_attempts WHERE child_id=$1 ORDER BY happened_at,event_id', [childId])).rows.map(row=>row.event);
 }
-export async function awardCompletion(parentId: string, levelId: string, runId: string, questId?:string,childId?:string) {
+export async function campaignRunCount(childId:string,levelId:string,policyVersion:number){
+ if(!pool)throw new Error('Database unavailable');
+ return Number((await pool.query('SELECT count(*)::int AS count FROM game_level_run_completions WHERE child_id=$1 AND level_id=$2 AND policy_version=$3',[childId,levelId,policyVersion])).rows[0]?.count||0);
+}
+export async function awardCompletion(parentId: string, levelId: string, runId: string, questId?:string,childId?:string,runIds:string[]=[runId],policy?:{version?:number;playsRequired:number;reward:{acorns:number;stars:number};replay:{acorns:number;stars:number};boss?:{replayAcorns:number;replayStars:number;replayBadge:boolean}},bossLevel=levelId==='nf_010') {
   if (!pool) throw new Error('Database unavailable'); const client = await pool.connect();
   try {
     await client.query('BEGIN');
     const profile = (await client.query('SELECT profile FROM game_child_profiles WHERE parent_id=$1 AND child_id=$2 FOR UPDATE',[parentId,childId])).rows[0]?.profile as ChildProfile;
     if (!profile) throw new Error('Profile unavailable');
-    const inserted = await client.query('INSERT INTO game_rewards(child_id,level_id,run_id) VALUES($1,$2,$3) ON CONFLICT(child_id,level_id) DO NOTHING RETURNING child_id',[profile.childId,levelId,runId]);
-    let changed=Boolean(inserted.rowCount);
+    const insertedRuns=[] as string[];
+    const policyVersion=policy?.version||2;
+    if(!questId)for(const completedRun of runIds){const stored=await client.query('INSERT INTO game_level_run_completions(child_id,level_id,policy_version,run_id) VALUES($1,$2,$3,$4) ON CONFLICT(child_id,level_id,run_id) DO NOTHING RETURNING run_id',[profile.childId,levelId,policyVersion,completedRun]);if(stored.rowCount)insertedRuns.push(completedRun);}
+    const runCount=Number((await client.query('SELECT count(*)::int AS count FROM game_level_run_completions WHERE child_id=$1 AND level_id=$2 AND policy_version=$3',[profile.childId,levelId,policyVersion])).rows[0].count);
+    const alreadyComplete=profile.completedLevels.includes(levelId),isBoss=bossLevel;
+    const policyReward=policy?.reward||{acorns:isBoss?30:3,stars:isBoss?3:0};
+    let firstReward=false;
+    if(!questId&&!isBoss&&runCount>=(policy?.playsRequired||3)){
+      const grant=await client.query('INSERT INTO game_campaign_cycle_rewards(child_id,level_id,policy_version,run_id) VALUES($1,$2,$3,$4) ON CONFLICT(child_id,level_id,policy_version) DO NOTHING RETURNING child_id',[profile.childId,levelId,policyVersion,runId]);firstReward=Boolean(grant.rowCount);
+    }else if(!questId&&isBoss&&!alreadyComplete){const grant=await client.query('INSERT INTO game_rewards(child_id,level_id,run_id) VALUES($1,$2,$3) ON CONFLICT(child_id,level_id) DO NOTHING RETURNING child_id',[profile.childId,levelId,runId]);firstReward=Boolean(grant.rowCount);}
+    const required=policy?.playsRequired||3;
+    const replayCycleNumber=runCount>required?Math.floor((runCount-required)/required):0;
+    const replayCycleComplete=!questId&&!isBoss&&runCount>=required*2&&(runCount-required)%required===0&&insertedRuns.includes(runId);
+    const replayGrant=replayCycleComplete?await client.query('INSERT INTO game_campaign_replay_cycles(child_id,level_id,policy_version,cycle_number,run_id) VALUES($1,$2,$3,$4,$5) ON CONFLICT(child_id,level_id,policy_version,cycle_number) DO NOTHING RETURNING child_id',[profile.childId,levelId,policyVersion,replayCycleNumber,runId]):{rowCount:0};
+    const replayReward=!questId&&(isBoss?alreadyComplete&&insertedRuns.includes(runId):Boolean(replayGrant.rowCount));
+    const initial={rowCount:firstReward?1:0};
+    let changed=Boolean(initial.rowCount);
     if(questId){const quest=await client.query('INSERT INTO game_quest_rewards(child_id,quest_id,run_id) VALUES($1,$2,$3) ON CONFLICT(child_id,quest_id) DO NOTHING RETURNING child_id',[profile.childId,questId,runId]);
-      if(quest.rowCount){profile.totalAcorns+=inserted.rowCount?30:60;profile.completedQuestIds=[...(profile.completedQuestIds||[]),questId];changed=true;}}
-    if(inserted.rowCount){profile.completedLevels=[...new Set([...profile.completedLevels,levelId])];profile.totalStars+=3;profile.totalAcorns+=30;profile.currentLevel=levelId;
+      if(quest.rowCount){profile.totalAcorns+=alreadyComplete?60:30;profile.completedQuestIds=[...(profile.completedQuestIds||[]),questId];changed=true;}}
+    if(initial.rowCount){profile.completedLevels=[...new Set([...profile.completedLevels,levelId])];profile.totalStars+=policyReward.stars;profile.totalAcorns+=policyReward.acorns;profile.currentLevel=levelId;
       if(levelId==='nf_010'&&!profile.inventory.includes('forest_badge'))profile.inventory.push('forest_badge');}
+    else if(replayReward){profile.totalStars+=isBoss?(policy?.boss?.replayStars??policy?.replay?.stars??1):policy?.replay?.stars??0;profile.totalAcorns+=isBoss?(policy?.boss?.replayAcorns??policy?.replay?.acorns??10):policy?.replay?.acorns??1;
+      if(levelId==='nf_010'&&isBoss&&policy?.boss?.replayBadge&&!profile.inventory.includes('forest_badge'))profile.inventory.push('forest_badge');changed=true;}
     if(changed){profile.updatedAt=new Date().toISOString();await client.query('UPDATE game_child_profiles SET profile=$1,updated_at=now() WHERE child_id=$2',[profile,profile.childId]);}
     await client.query('COMMIT'); return profile;
   } catch(error) { await client.query('ROLLBACK'); throw error; } finally {client.release();}

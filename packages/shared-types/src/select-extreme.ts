@@ -19,16 +19,20 @@ export function validateExtremeData(payload:unknown):ExtremeData {
   const max=d!.presentation==='groups'?10:99;
   const integer=(v:unknown)=>typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<=max;
   if(!d!.range||!integer(d!.range.min)||!integer(d!.range.max)||d!.range.min>=d!.range.max)fail(`Phạm vi phải gồm ít nhất hai giá trị nguyên từ 0 đến ${max}.`);
-  if(!['unique','any'].includes(d!.tiePolicy||''))fail('Chọn quy tắc đáp án đồng hạng.');
+  if(!['unique','any'].includes(d!.tiePolicy||''))fail('Quy tắc đáp án chưa hợp lệ.');
   if(!Array.isArray(d!.options)||d!.options.length<3||d!.options.length>(d!.presentation==='groups'?4:6))fail(d!.presentation==='groups'?'Chọn từ 3 đến 4 rổ.':'Chọn từ 3 đến 6 thẻ số.');
   const ids=new Set<string>();
+  const values=new Set<number>();
   for(const option of d!.options!){
     if(!option||typeof option.optionId!=='string'||!/^option_[a-zA-Z0-9_-]{1,40}$/.test(option.optionId)||ids.has(option.optionId))fail('Mỗi thẻ hoặc rổ phải có mã riêng hợp lệ.');
     ids.add(option.optionId);
     if(!integer(option.value)||option.value<d!.range!.min||option.value>d!.range!.max)fail(`Giá trị mỗi thẻ/rổ phải thuộc phạm vi ${d!.range!.min}–${d!.range!.max}.`);
+    if(values.has(option.value))fail('Mỗi thẻ hoặc rổ phải có giá trị khác nhau; không được lặp số đáp án.');
+    values.add(option.value);
   }
+  if(d!.range!.max-d!.range!.min+1<d!.options!.length)fail('Phạm vi cần đủ số khác nhau cho mọi lựa chọn.');
   if(d!.presentation==='groups'&&!EXTREME_OBJECTS.some(x=>x.assetId===d!.objectAssetId))fail('Chọn loại đồ vật có asset đã hỗ trợ.');
-  const data:ExtremeData={target:d!.target!,presentation:d!.presentation!,options:d!.options!.map(x=>({optionId:x.optionId,value:x.value})),tiePolicy:d!.tiePolicy!,range:{...d!.range!}};
+  const data:ExtremeData={target:d!.target!,presentation:d!.presentation!,options:d!.options!.map(x=>({optionId:x.optionId,value:x.value})),tiePolicy:'unique',range:{...d!.range!}};
   if(data.presentation==='groups')data.objectAssetId=d!.objectAssetId;
   if(data.tiePolicy==='unique'&&extremeAnswers(data).length!==1)fail('Cần một đáp án lớn nhất/bé nhất duy nhất; đổi số hoặc cho phép đồng hạng.');
   return data;
@@ -45,13 +49,9 @@ export function extremePrompt(data:ExtremeData):string {
 /** Bounded generation with a unique extremum and no extra texture variants. */
 export function randomExtreme(data:ExtremeData,int:(min:number,max:number)=>number):ExtremeData {
   const next={...data,range:{...data.range},options:data.options.map(x=>({...x}))};
-  const best=data.target==='max'?int(data.range.min+1,data.range.max):int(data.range.min,data.range.max-1);
-  const winner=int(0,next.options.length-1);
-  next.options.forEach((option,index)=>{option.value=index===winner?best:data.target==='max'?int(data.range.min,best-1):int(best+1,data.range.max);});
-  // Deterministically avoid an unchanged question even in a tiny number domain.
-  if(next.options.every((x,i)=>x.value===data.options[i].value)){
-    const other=(winner+1)%next.options.length;
-    [next.options[winner].value,next.options[other].value]=[next.options[other].value,next.options[winner].value];
-  }
+  const values=Array.from({length:data.range.max-data.range.min+1},(_,i)=>data.range.min+i);
+  for(let i=values.length-1;i>0;i--){const j=int(0,i);[values[i],values[j]]=[values[j],values[i]];}
+  const sampled=values.slice(0,next.options.length);
+  next.options.forEach((option,index)=>{option.value=sampled[index];});
   return next;
 }

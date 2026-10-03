@@ -43,7 +43,9 @@ export async function GET(request: NextRequest) {
           v.question_prompt_vi AS "questionPromptVi",
           v.gameplay_payload AS "gameplayData",
           v.deterministic_validation AS "deterministicValidation",
-          v.star_thresholds AS "starThresholds"
+          v.star_thresholds AS "starThresholds",
+          v.campaign_config AS "campaignConfig",
+          p.display_order AS "difficultyRank"
         FROM ordered_placements p
         JOIN game_blueprints b ON p.blueprint_id = b.blueprint_id
         JOIN game_blueprint_versions v ON b.active_version_id = v.version_id
@@ -107,7 +109,9 @@ export async function GET(request: NextRequest) {
           questionPromptVi: lvl.questionPromptVi,
           gameplayData: lvl.gameplayData,
           deterministicValidation: lvl.deterministicValidation,
-          starThresholds: lvl.starThresholds
+          starThresholds: lvl.starThresholds,
+          campaignConfig: lvl.campaignConfig,
+          difficultyRank:lvl.order
         }))
       });
     }

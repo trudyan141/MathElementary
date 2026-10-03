@@ -33,7 +33,7 @@ export function validatePictureSums(value:unknown):PictureSumsData{
  const fail=(message:string):never=>{throw new Error(message);};
  if(!d||typeof d!=='object'||Array.isArray(d))fail('Cấu hình nối tổng chưa hợp lệ.');
  if(!Array.isArray(d!.rows)||d!.rows.length<2||d!.rows.length>4)fail('Chọn từ hai đến bốn phép cộng hình.');
- if(!['unique_slot','reuse_value'].includes(d!.reusePolicy||''))fail('Chọn cách xử lý khi hai phép tính có cùng tổng.');
+ if(!['unique_slot','reuse_value'].includes(d!.reusePolicy||''))fail('Cấu hình thẻ kết quả chưa hợp lệ.');
  if(!isInt(d!.layoutSeed,0,0xffffffff))fail('Seed xáo thẻ không hợp lệ.');
  for(const range of [d!.sumRange,d!.practiceRange])if(!range||!isInt(range.min)||!isInt(range.max)||range.min>range.max)fail('Miền tổng và miền luyện tập phải nằm trong 0–10.');
  const ids=new Set<string>();
@@ -44,10 +44,16 @@ export function validatePictureSums(value:unknown):PictureSumsData{
   const total=row.a+row.b;if(total<d!.sumRange!.min||total>d!.sumRange!.max)fail(`Không thể nối phép tính ${row.a} + ${row.b}: tổng ${total} nằm ngoài miền tổng đã chọn. Hãy sửa số lượng hoặc miền tổng.`);
   return {...row};
  });
+ if(new Set(rows.map(row=>row.a+row.b)).size!==rows.length)fail('Mỗi hàng phải có tổng khác nhau để mỗi thẻ kết quả chỉ xuất hiện một lần.');
+ const possibleTotals=new Set<number>();
+ for(let a=d!.practiceRange!.min;a<=d!.practiceRange!.max;a++)for(let b=d!.practiceRange!.min;b<=d!.practiceRange!.max;b++){
+  const total=a+b;if(total>=d!.sumRange!.min&&total<=d!.sumRange!.max)possibleTotals.add(total);
+ }
+ if(possibleTotals.size<rows.length)fail('Miền chơi lại không có đủ tổng khác nhau cho từng hàng. Hãy mở rộng miền số hoặc giảm số hàng.');
  // Results are generated from the same validated rows, making one-to-one matching possible.
  const resultCards=makeResultCards(rows);
  if(resultCards.length!==rows.length||rows.some(row=>!resultCards.some(card=>card.value===row.a+row.b)))fail('Không thể nối đủ hai bên: mỗi hàng bên trái phải có đúng một thẻ tổng bên phải. Hãy sửa các phép tính rồi lưu lại.');
- return {rows,reusePolicy:d!.reusePolicy!,layoutSeed:d!.layoutSeed!,sumRange:{...d!.sumRange!},practiceRange:{...d!.practiceRange!}};
+ return {rows,reusePolicy:'unique_slot',layoutSeed:d!.layoutSeed!,sumRange:{...d!.sumRange!},practiceRange:{...d!.practiceRange!}};
 }
 
 export function pictureSumCards(value:PictureSumsData):PictureSumCard[]{
@@ -60,15 +66,26 @@ export function pictureSumQuestions(levelId:string,value:PictureSumsData){
 }
 export function pictureSumsPrompt(){return 'Con đếm hai nhóm hình, tính tổng rồi nối với kết quả nhé.';}
 export function pictureSumAnswersAreUnique(value:PictureSumsData,answers:Record<string,unknown>,levelId:string){
- if(validatePictureSums(value).reusePolicy==='reuse_value')return true;
+ validatePictureSums(value);
  const questions=pictureSumQuestions(levelId,value),picked=questions.map(question=>answers[question.id]);
  return picked.length===questions.length&&picked.every(answer=>typeof answer==='string')&&new Set(picked as string[]).size===picked.length;
 }
 export function randomPictureSums(value:PictureSumsData,int:(min:number,max:number)=>number):PictureSumsData{
- const d=validatePictureSums(value),rows=d.rows.map(row=>{
-  for(let tries=0;tries<40;tries++){const a=int(d.practiceRange.min,d.practiceRange.max),b=int(d.practiceRange.min,d.practiceRange.max),sum=a+b;if(sum>=d.sumRange.min&&sum<=d.sumRange.max&&(a!==row.a||b!==row.b))return {...row,a,b};}
-  return {...row};
- });
- if(rows.every((row,index)=>row.a===d.rows[index].a&&row.b===d.rows[index].b))return d;
- return validatePictureSums({...d,rows,layoutSeed:int(0,0xffffffff)});
+ const d=validatePictureSums(value),pairsByTotal=new Map<number,{a:number;b:number}[]>();
+ for(let a=d.practiceRange.min;a<=d.practiceRange.max;a++)for(let b=d.practiceRange.min;b<=d.practiceRange.max;b++){
+  const total=a+b;if(total<d.sumRange.min||total>d.sumRange.max)continue;
+  const pairs=pairsByTotal.get(total)||[];pairs.push({a,b});pairsByTotal.set(total,pairs);
+ }
+ const totals=[...pairsByTotal.keys()];
+ for(let attempt=0;attempt<24;attempt++){
+  const shuffledTotals=[...totals];
+  for(let i=shuffledTotals.length-1;i>0;i--){const j=int(0,i);[shuffledTotals[i],shuffledTotals[j]]=[shuffledTotals[j],shuffledTotals[i]];}
+  const rows=d.rows.map((row,index)=>{
+   const total=shuffledTotals[index],pairs=[...(pairsByTotal.get(total)||[])];
+   if(total===row.a+row.b&&pairs.length>1){const alternative=pairs.filter(pair=>pair.a!==row.a||pair.b!==row.b);if(alternative.length)pairs.splice(0,pairs.length,...alternative);}
+   return {...row,...pairs[int(0,pairs.length-1)]};
+  });
+  if(rows.some((row,index)=>row.a!==d.rows[index].a||row.b!==d.rows[index].b))return validatePictureSums({...d,rows,layoutSeed:int(0,0xffffffff)});
+ }
+ return validatePictureSums({...d,layoutSeed:int(0,0xffffffff)});
 }

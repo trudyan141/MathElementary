@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSession, adminDenied, recordAdminAudit } from '../../../../lib/admin-auth';
 import { pool } from '../../../../lib/pool';
 import { validOrigin } from '../../../../lib/access';
+import {normalizeGameplayPolicy} from '../../../../../../../packages/shared-types/src/gameplay-policy';
 
 export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
@@ -126,6 +127,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
+    const campaignConfig=normalizeGameplayPolicy(body.campaignConfig,Boolean(body.isBoss));
     let {
       curriculumNodeId,
       regionId,
@@ -198,15 +200,15 @@ export async function POST(request: NextRequest) {
         `INSERT INTO game_blueprint_versions (
            version_id, blueprint_id, version_number, cognitive_level, cognitive_label_vi,
            symbol, target_skill_id, topic, topic_number, name_vi, question_prompt_vi,
-           gameplay_payload, deterministic_validation, star_thresholds
-         ) VALUES ($1, $2, 1, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+           gameplay_payload, deterministic_validation, star_thresholds, campaign_config
+         ) VALUES ($1, $2, 1, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
         [
           versionId, blueprintId, levelNum, cognitiveLabelVi, symbol,
           targetSkillId, topic || '',
           topicNumber ?? 0, nameVi, questionPromptVi || '',
           JSON.stringify(compiled.blueprint.gameplayData),
           JSON.stringify(compiled.blueprint.deterministicValidation),
-          JSON.stringify(starThresholds || { threeStarTimeSec: 45, maxMistakesForThreeStars: 0 })
+          JSON.stringify(starThresholds || { threeStarTimeSec: 45, maxMistakesForThreeStars: 0 }), JSON.stringify(campaignConfig)
         ]
       );
 
@@ -275,7 +277,31 @@ export async function POST(request: NextRequest) {
       client.release();
     }
   } catch (error) {
-    console.error('[AdminGamesAPI] Create game failed:', error);
-    return NextResponse.json({ error: 'Failed to create game' }, { status: 500 });
+    const dbError = error as { code?: string; constraint?: string };
+    // Keep database internals out of the response while making incomplete
+    // gameplay migrations/catalog seeds diagnosable from the Admin form.
+    if (dbError.code === '42703' || dbError.code === '42P01') {
+      console.error('[AdminGamesAPI] Create game failed: schema migration required', { code: dbError.code });
+      return NextResponse.json({
+        error: 'Cơ sở dữ liệu Admin chưa được cập nhật theo gameplay hiện tại. Cần chạy migration Phase 2 trước khi tạo game.',
+        code: 'ADMIN_SCHEMA_OUT_OF_DATE',
+      }, { status: 503 });
+    }
+    if (dbError.code === '23503') {
+      console.error('[AdminGamesAPI] Create game failed: catalog reference missing', { code: dbError.code, constraint: dbError.constraint });
+      return NextResponse.json({
+        error: 'Danh mục vùng/lớp chưa đồng bộ với dữ liệu gameplay. Hãy chạy migration và seed Phase 2 rồi thử lại.',
+        code: 'ADMIN_CATALOG_OUT_OF_SYNC',
+      }, { status: 409 });
+    }
+    if (dbError.code === '23505') {
+      console.error('[AdminGamesAPI] Create game failed: placement conflict', { code: dbError.code, constraint: dbError.constraint });
+      return NextResponse.json({
+        error: 'Thứ tự trạm vừa được thay đổi ở nơi khác. Tải lại kho game để lấy thứ tự mới rồi thử lại.',
+        code: 'GAME_PLACEMENT_CONFLICT',
+      }, { status: 409 });
+    }
+    console.error('[AdminGamesAPI] Create game failed', { code: dbError.code || 'UNKNOWN' });
+    return NextResponse.json({ error: 'Không thể tạo game lúc này. Mã lỗi: GAME_CREATE_FAILED', code: 'GAME_CREATE_FAILED' }, { status: 500 });
   }
 }

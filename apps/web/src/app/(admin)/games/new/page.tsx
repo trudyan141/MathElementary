@@ -13,10 +13,12 @@ import {defaultComposite,validateComposite,compositePrompt,compositePayload} fro
 import {ExtremeFields} from '@/src/components/admin/extreme-fields';
 import {isExtremeTemplate,extremeForTemplate,defaultExtreme,extremePayload,extremeBuilderPrompt} from '@/src/lib/extreme-builder';
 import { Button } from "@/src/components/ui/button";
-import { useRef, useState, useEffect } from "react";
+import {DEFAULT_FOREST_BOSS_POLICY,DEFAULT_FOREST_GAMEPLAY_POLICY,type GameplayPolicy} from "../../../../../../../packages/shared-types/src/gameplay-policy";
+import { useRef, useState, useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { gameMetadataSchema } from "@/src/lib/admin-form-schemas";
+import { DraftGamePreview } from "@/src/components/admin/draft-game-preview";
 import { Input } from "@/src/components/ui/input";
 import { Field, FieldLabel, FieldError } from "@/src/components/ui/field";
 import {
@@ -137,6 +139,7 @@ export default function NewGamePage() {
   const [nodeId, setNodeId] = useState("");
   const [orderIndex, setOrderIndex] = useState<number | "">("");
   const [isBoss, setIsBoss] = useState(false);
+  const [campaignConfig,setCampaignConfig]=useState<GameplayPolicy>({...DEFAULT_FOREST_GAMEPLAY_POLICY});
   const [currentMaxOrder, setCurrentMaxOrder] = useState<number>(0);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -197,6 +200,27 @@ export default function NewGamePage() {
   }, [curriculum.data]);
 
   const template = GAME_TEMPLATES.find((t) => t.id === templateId)!;
+  const draftPreview = useMemo(() => {
+    try {
+      const gameplayData = templateId === 'categories' ? categoryPayload(categories)
+        : templateId === 'match-groups' ? validateMatchGroups(matchGroups)
+        : templateId === 'picture-sums' ? validatePictureSums(pictureSums)
+        : templateId === 'life-shapes' ? lifePayload(lifeShapes)
+        : templateId === 'composite' ? compositePayload(composite)
+        : isExtremeTemplate(templateId) ? extremePayload(extreme)
+        : builderPayload(templateId, values);
+      const questionPromptVi = prompt.trim() || (templateId === 'categories' ? categoryPrompt(categories)
+        : templateId === 'match-groups' ? matchGroupsPrompt(matchGroups)
+        : templateId === 'picture-sums' ? pictureSumsPrompt()
+        : templateId === 'life-shapes' ? lifePrompt(lifeShapes)
+        : templateId === 'composite' ? compositePrompt(composite)
+        : isExtremeTemplate(templateId) ? extremeBuilderPrompt(extreme)
+        : `Bé hãy cùng Nene chơi ${name.trim()} nhé!`);
+      return { blueprint: { levelId: `admin-${templateId}`, mechanicType: template.mechanic, gameplayData, questionPromptVi, nameVi: name.trim() || template.name }, invalid: false };
+    } catch {
+      return { blueprint: null, invalid: true };
+    }
+  }, [template, templateId, categories, matchGroups, pictureSums, lifeShapes, composite, extreme, values, prompt, name]);
   const supportedTemplateCount = GAME_TEMPLATES.length;
   const supportedMechanicCount = new Set(GAME_TEMPLATES.map((item) => item.mechanic)).size;
   const node = curriculum.data?.curriculumNodes.find(
@@ -250,7 +274,7 @@ export default function NewGamePage() {
   function failure(e: unknown) {
     setError(
       e instanceof Error
-        ? builderError(e.message)
+        ? builderError(e instanceof AdminHttpError && e.code ? e.code : e.message)
         : "Không thực hiện được thao tác.",
     );
     setErrorCode(e instanceof AdminHttpError ? e.code || "" : "");
@@ -258,6 +282,7 @@ export default function NewGamePage() {
 
   async function validate() {
     setError("");
+    if (!draftPreview.blueprint) { setError("Thông số hiện chưa hợp lệ; hãy sửa dữ liệu để tạo preview trước khi kiểm tra."); return; }
     try {
       const r = await write.mutateAsync({
         url: "/api/admin/games/validate",
@@ -266,7 +291,10 @@ export default function NewGamePage() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             mechanicType: template.mechanic,
-            gameplayData: templateId==='categories'?categoryPayload(categories):templateId==='match-groups'?validateMatchGroups(matchGroups):templateId==='picture-sums'?validatePictureSums(pictureSums):templateId==='life-shapes'?lifePayload(lifeShapes):templateId==='composite'?compositePayload(composite):isExtremeTemplate(templateId) ? extremePayload(extreme) : builderPayload(templateId, values),
+            levelId: draftPreview.blueprint.levelId,
+            questionPromptVi: draftPreview.blueprint.questionPromptVi,
+            nameVi: draftPreview.blueprint.nameVi,
+            gameplayData: draftPreview.blueprint?.gameplayData,
           }),
         },
       });
@@ -278,6 +306,7 @@ export default function NewGamePage() {
 
   async function save() {
     if (!(await metadata.trigger(undefined, { shouldFocus: true }))) return;
+    if (!draftPreview.blueprint) { setError("Thông số hiện chưa hợp lệ; hãy sửa dữ liệu để lưu game."); return; }
     if (!grade || !region) {setError("Chọn lớp rồi chọn vùng đất trước khi lưu.");return;}
     setSaving(true);
     setError("");
@@ -294,15 +323,15 @@ export default function NewGamePage() {
             cognitiveLevel: level,
             gradeLevel: grade,
             curriculumNodeId: nodeId || undefined,
-            questionPromptVi:
-              prompt.trim() || (templateId==='categories'?categoryPrompt(categories):templateId==='match-groups'?matchGroupsPrompt(matchGroups):templateId==='picture-sums'?pictureSumsPrompt():templateId==='life-shapes'?lifePrompt(lifeShapes):templateId==='composite'?compositePrompt(composite):isExtremeTemplate(templateId) ? extremeBuilderPrompt(extreme) : `Bé hãy cùng Nene chơi ${name.trim()} nhé!`),
-            gameplayData: templateId==='categories'?categoryPayload(categories):templateId==='match-groups'?validateMatchGroups(matchGroups):templateId==='picture-sums'?validatePictureSums(pictureSums):templateId==='life-shapes'?lifePayload(lifeShapes):templateId==='composite'?compositePayload(composite):isExtremeTemplate(templateId) ? extremePayload(extreme) : builderPayload(templateId, values),
+            questionPromptVi: draftPreview.blueprint?.questionPromptVi,
+            gameplayData: draftPreview.blueprint?.gameplayData,
             publishImmediately: false,
             orderIndex:
               typeof orderIndex === "number" && orderIndex > 0
                 ? orderIndex
                 : undefined,
             isBoss: Boolean(isBoss),
+            campaignConfig,
           }),
         },
       });
@@ -316,10 +345,10 @@ export default function NewGamePage() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 max-w-[1800px] mx-auto pb-16">
       <PageHeader
         title="Tạo Màn Game Cho Bé"
-        description="Chọn cách chơi, thiết lập số liệu bài toán và lưu bản nháp để chơi thử trực tiếp trên Canvas."
+        description="Chỉnh thông số ở bên trái và xem cấu hình Canvas cập nhật trực tiếp ở bên phải."
         icon={Plus}
         actions={
           <Link
@@ -332,8 +361,9 @@ export default function NewGamePage() {
         }
       />
 
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.12fr)_minmax(420px,0.88fr)] xl:items-start">
       <form
-        className="space-y-6"
+        className="min-w-0 space-y-6"
         onSubmit={(e) => {
           e.preventDefault();
           void save();
@@ -678,7 +708,7 @@ export default function NewGamePage() {
                 <input
                   type="checkbox"
                   checked={isBoss}
-                  onChange={(e) => setIsBoss(e.target.checked)}
+                  onChange={(e) => {const checked=e.target.checked;setIsBoss(checked);setCampaignConfig(checked?{...DEFAULT_FOREST_BOSS_POLICY}:{...DEFAULT_FOREST_GAMEPLAY_POLICY});change();}}
                   className="h-4 w-4 rounded accent-primary"
                 />
                 <div>
@@ -691,6 +721,27 @@ export default function NewGamePage() {
                 </div>
               </label>
             </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3 p-4 rounded-xl border border-border/70 bg-muted/20">
+            <div className="space-y-1.5"><label className="text-xs font-semibold">Số lượt cần hoàn thành</label><input type="number" min={isBoss?1:3} max={10} value={campaignConfig.playsRequired} onChange={e=>{setCampaignConfig({...campaignConfig,playsRequired:Number(e.target.value)});change();}} className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm" /></div>
+            <div className="space-y-1.5"><label className="text-xs font-semibold">Sồi thưởng lần đầu</label><input type="number" min={0} max={999} value={campaignConfig.reward.acorns} onChange={e=>{setCampaignConfig({...campaignConfig,reward:{...campaignConfig.reward,acorns:Number(e.target.value)}});change();}} className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm" /></div>
+            <div className="space-y-1.5"><label className="text-xs font-semibold">Sao thưởng lần đầu</label><input type="number" min={0} max={3} value={campaignConfig.reward.stars} onChange={e=>{setCampaignConfig({...campaignConfig,reward:{...campaignConfig.reward,stars:Number(e.target.value)}});change();}} className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm" /></div>
+            <div className="space-y-1.5"><label className="text-xs font-semibold">Sồi khi chơi lại hoàn tất</label><input type="number" min={0} max={999} value={isBoss?(campaignConfig.boss?.replayAcorns??campaignConfig.replay.acorns):campaignConfig.replay.acorns} onChange={e=>{const acorns=Number(e.target.value);setCampaignConfig({...campaignConfig,replay:{...campaignConfig.replay,acorns},...(isBoss?{boss:{...(campaignConfig.boss||DEFAULT_FOREST_BOSS_POLICY.boss!),replayAcorns:acorns}}:{})});change();}} className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm" /></div>
+            <div className="space-y-1.5"><label className="text-xs font-semibold">Sao khi chơi lại hoàn tất</label><input type="number" min={0} max={3} value={isBoss?(campaignConfig.boss?.replayStars??campaignConfig.replay.stars):campaignConfig.replay.stars} onChange={e=>{const stars=Number(e.target.value);setCampaignConfig({...campaignConfig,replay:{...campaignConfig.replay,stars},...(isBoss?{boss:{...(campaignConfig.boss||DEFAULT_FOREST_BOSS_POLICY.boss!),replayStars:stars}}:{})});change();}} className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm" /></div>
+            <div className="space-y-1.5"><label className="text-xs font-semibold">Sai cùng câu để mở gợi ý</label><input type="number" min={1} max={20} value={campaignConfig.answerHint.wrongAttemptsToShowIcon} onChange={e=>{setCampaignConfig({...campaignConfig,answerHint:{...campaignConfig.answerHint,wrongAttemptsToShowIcon:Number(e.target.value)}});change();}} className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm" /></div>
+            <div className="space-y-1.5"><label className="text-xs font-semibold">Số lần làm lại trong Hộp thư</label><input type="number" min={0} max={5} value={campaignConfig.retry.mailboxRetryLimit} onChange={e=>{setCampaignConfig({...campaignConfig,retry:{...campaignConfig.retry,mailboxRetryLimit:Number(e.target.value)}});change();}} className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm" /></div>
+            {isBoss&&<>
+              <div className="space-y-1.5"><label className="text-xs font-semibold">Số mini-game trong boss</label><input type="number" min={1} max={10} value={campaignConfig.boss?.rounds||10} onChange={e=>{setCampaignConfig({...campaignConfig,boss:{...(campaignConfig.boss||DEFAULT_FOREST_BOSS_POLICY.boss!),rounds:Number(e.target.value)}});change();}} className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm" /></div>
+              <div className="space-y-1.5"><label className="text-xs font-semibold">Asset nhân vật boss (ID dùng chung)</label><input value={campaignConfig.boss?.actorAssetId||''} onChange={e=>{setCampaignConfig({...campaignConfig,boss:{...(campaignConfig.boss||DEFAULT_FOREST_BOSS_POLICY.boss!),actorAssetId:e.target.value}});change();}} className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm" /></div>
+              <div className="space-y-1.5"><label className="text-xs font-semibold">Asset vật phẩm đếm thử thách</label><input value={campaignConfig.boss?.progressItemAssetId||''} onChange={e=>{setCampaignConfig({...campaignConfig,boss:{...(campaignConfig.boss||DEFAULT_FOREST_BOSS_POLICY.boss!),progressItemAssetId:e.target.value}});change();}} className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm" /></div>
+              <div className="space-y-1.5"><label className="text-xs font-semibold">Tên vật phẩm cần thu thập</label><input value={campaignConfig.boss?.progressItemNameVi||''} onChange={e=>{setCampaignConfig({...campaignConfig,boss:{...(campaignConfig.boss||DEFAULT_FOREST_BOSS_POLICY.boss!),progressItemNameVi:e.target.value}});change();}} className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm" /></div>
+              <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={campaignConfig.boss?.selectDistinctLevels!==false} onChange={e=>{setCampaignConfig({...campaignConfig,boss:{...(campaignConfig.boss||DEFAULT_FOREST_BOSS_POLICY.boss!),selectDistinctLevels:e.target.checked}});change();}} /> Không lặp trạm trong boss</label>
+              <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={campaignConfig.boss?.sortByDifficultyAscending!==false} onChange={e=>{setCampaignConfig({...campaignConfig,boss:{...(campaignConfig.boss||DEFAULT_FOREST_BOSS_POLICY.boss!),sortByDifficultyAscending:e.target.checked}});change();}} /> Sắp độ khó tăng dần</label>
+              <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={campaignConfig.boss?.replayBadge===true} onChange={e=>{setCampaignConfig({...campaignConfig,boss:{...(campaignConfig.boss||DEFAULT_FOREST_BOSS_POLICY.boss!),replayBadge:e.target.checked}});change();}} /> Tặng lại huy hiệu khi chơi boss lại</label>
+            </>}
+            <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={campaignConfig.retry.immediatelyRepeatWrongQuestion} onChange={e=>{setCampaignConfig({...campaignConfig,retry:{...campaignConfig.retry,immediatelyRepeatWrongQuestion:e.target.checked}});change();}} /> Làm lại câu sai ngay</label>
+            <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={campaignConfig.answerHint.revealOnlyWhenTapped} onChange={e=>{setCampaignConfig({...campaignConfig,answerHint:{...campaignConfig.answerHint,revealOnlyWhenTapped:e.target.checked}});change();}} /> Chỉ hiện đáp án khi bé chạm biểu tượng</label>
           </div>
 
 
@@ -762,6 +813,7 @@ export default function NewGamePage() {
           {error && (
             <Notice tone="error">
               {error}
+              {errorCode ? <span className="mt-1 block text-xs opacity-75">Mã lỗi: {errorCode}</span> : null}
             </Notice>
           )}
 
@@ -783,6 +835,10 @@ export default function NewGamePage() {
           </div>
         </section>
       </form>
+      <aside className="min-w-0 xl:sticky xl:top-6">
+        <DraftGamePreview blueprint={draftPreview.blueprint} invalid={draftPreview.invalid} />
+      </aside>
+      </div>
     </div>
   );
 }

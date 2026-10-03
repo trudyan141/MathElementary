@@ -16,6 +16,16 @@
   + **Gói 2.4 (Client Exam Quest, Dynamic Map Placements & Level Path Integration):** Nâng cấp Hòm Thư (`RemediationQuestScene.ts` - Màn 05) với Tab Thư Đề Thi, và xây dựng **Trang Exam Level Path chuyên biệt (`ExamLevelPathScene.ts` - Màn 05A)** trên Canvas 2D Phaser 4.2.1. Đã triển khai cơ chế **Định vị Trạm Chơi Động & Cờ Boss trên Bản Đồ Game** (màn xuất bản tự động nối tiếp thành Trạm 11, 12...), kết hợp **Virtual Background Panel Recycling & Viewport Frustum Culling** (chống dãn méo ảnh, bộ nhớ VRAM cố định $O(1)$, duy trì 60 FPS tuyệt đối).
   + **Kiểm thử chất lượng:** Toàn bộ monorepo (`packages/shared-types`, `apps/game`, `apps/web`) đạt **typecheck PASS 100% (0 errors)**. Ready để Founder manual test!
 
+**Cập nhật gameplay sau duyệt plan — 03/10/2026:** Rừng Số Học có 17 trạm: 9 seed thường cũ, 7 mini-game mới theo độ khó, rồi boss. Mỗi chu kỳ map thường có 3 lượt; sau lượt đầu và lượt hai, game tự chuyển sang biến thể tiếp theo, không chen màn chúc mừng/rương trung gian. Chu kỳ đầu nhận tổng 3 sồi ở lượt thứ ba. Mỗi chu kỳ chơi lại cũng gồm 3 lượt tự chuyển đề; hoàn tất lượt thứ ba mới trao tổng 1 sồi, không thưởng lẻ từng lượt. Hồ sơ đã hoàn thành seed cũ giữ nguyên để mở map, nhưng cần chu kỳ đầu ba lượt mới để nhận rương 3 sồi. Mỗi câu sai được làm lại ngay, lưu Hộp thư tối đa một lần/câu/lượt; sau 5 lỗi cùng câu, bé chạm biểu tượng gợi ý mới thấy đáp án. Boss chạy 10 mini-game khác nhau được xáo chọn rồi xếp tăng dần độ khó, thưởng lần đầu 30 sồi/3 sao/huy hiệu và replay 10 sồi/1 sao. Màn boss mở đầu có tiêu đề xuống dòng vừa trong khung; boss và số thử thách dùng vật phẩm theo chủ đề (Rừng Số dùng 10 khúc gỗ). Trong các mini-game, boss ở góc phải phía trên, Nene vẫn đồng hành ở góc dưới quen thuộc và không bị che. Huy hiệu Rừng lần đầu bay vào avatar của bé khi thắng. Map thường không hiển thị thanh hay số đếm tiến độ lượt. Admin có thể cấu hình ảnh boss và vật phẩm đếm theo đảo bằng asset ID đã đăng ký trong manifest. Xem [plan review và trạng thái triển khai](docs/phases/phase-01-mvp-client/gameplay-refactor-plan-review.md) và [chi tiết vận hành](SETUP_AND_DEPLOYMENT.md#gameplay-refactor--rừng-số-học-03102026). Chưa manual QA hoặc triển khai production; `pnpm db:migrate` cần chạy trước deploy Web để thêm policy/run ledger schema. Không có ENV mới.
+
+**Admin game builder — 03/10/2026:** `/games/new` và `/games/[id]/edit` dùng bố cục form + Phaser Canvas preview động; chỉnh config thấy ngay mà chưa cần lưu. Draft preview dùng GAME_ORIGIN và session bridge hiện có, khóa thao tác, không ghi đáp án/tiến trình. Lỗi tạo game phân biệt migration thiếu, catalog/seed lệch và xung đột thứ tự. Gameplay rollout vẫn cần migration/seed như hướng dẫn hiện tại; không có biến ENV mới.
+
+**Sửa hiệu năng chuyển scene — 03/10/2026:** Phaser có thể tô lại nền camera ngay cả khi tắt clear toàn Canvas, nên cách giữ pixel buffer trước đó không đảm bảo giữ cảnh cũ. Handoff nay chụp Canvas một lần vào snapshot Canvas DOM tĩnh phủ đúng vùng game; Phaser render scene đích bình thường bên dưới. Snapshot được định vị lại khi resize/fullscreen và gỡ sau frame đầu của scene đích; không vẽ snapshot lặp bằng JavaScript. Xem [ghi chú triển khai](docs/phases/phase-02-admin-platform/performance-implementation-report.md#scene-handoff-overlay-snapshot-03102026). Founder manual QA pending; không thay ENV.
+
+**Đáp án mini-game không trùng — 03/10/2026:** Bộ sinh lượt chơi lại và compiler kiểm tra đáp án số duy nhất cho thẻ tổng 03S, thẻ số 03R và lựa chọn số/rổ 03N. Mẫu có tổng, số lượng hoặc giá trị lựa chọn trùng bị từ chối trước khi chơi; lượt practice sinh các giá trị khác nhau. Runtime revision `phase2-pinned-v15-unique-answer-options`; Game/Web typecheck PASS, visual/gameplay QA pending.
+
+Khi chạy `pnpm db:seed:phase2`, seed sắp lại 17 trạm Forest canonical trước các placement Admin đã có, giữ nguyên thứ tự tương đối và quan hệ prerequisite của các placement đó.
+
 
 
 
@@ -46,7 +56,8 @@ Miu có pose cùng nhân vật với đỉnh đầu trống chỉ khi thử/mặ
    - Phản hồi xúc giác sống động (**Game Juice**): Squash & Stretch nảy co dãn đàn hồi khi chạm, nam châm hút khi kéo-thả đúng ($< 50\text{px}$), rung nhẹ jiggle và âm thanh _bloop_ dịu êm khi chưa đúng.
 2. **Thiết Kế Thân Thiện Tâm Lý Trẻ (Zero-Text UI & Voice First):**
    - Vùng cảm ứng lớn (Hitbox $\ge 64\text{px} \times 88\text{px}$), phù hợp ngón tay nhỏ của trẻ trên màn hình cảm ứng.
-   - Không áp lực chữ viết: Giọng đọc mặc định browser/Web Speech (tùy thiết bị) tự động hỗ trợ sau 3 giây bé dừng tay.
+   - Không áp lực chữ viết: hướng dẫn của từng câu được đọc thành tiếng ngay khi hiện câu hỏi; cơ chế gợi ý sau 3 giây vẫn hoạt động độc lập. Giọng đọc mặc định browser/Web Speech (tùy thiết bị), tôn trọng cài đặt tắt tiếng/giọng đọc.
+   - Bài đếm hình 03Q xáo vị trí đáp án đúng ở từng câu; thường đổi vị trí so với câu trước, đôi lúc mới giữ nguyên vị trí hai câu liên tiếp.
 3. **Đánh Giá Năng Lực 3 Mức Độ Dịu Êm & Nút "Làm Lại Câu Sai":**
    - Áp dụng thang 3 mức độ nhận thức của Bộ GD&ĐT nhưng chuyển hóa thành biểu tượng thiên nhiên ấm áp:
      - 🍃 **Mức 1: Chiếc lá** _(Nhận biết nhanh nhạy)_
@@ -631,6 +642,12 @@ Không thêm/sửa/xóa ENV/key, dependency hoặc migration: giữ key/cấu h�
 MG-06 (`match_groups`, screen `03R`) adds an authored mini-game where the child taps an object group and then its matching number card. Admin Create/Edit/OCR review and Canvas preview use the same validated payload; the starter uses canonical apple, carrot, and pear sprites plus the existing connector art. Runtime revision: `phase2-pinned-v10-match-groups`. No new environment key or dependency is required; see [Phase 2 status](docs/phases/phase-02-admin-platform/README.md).
 
 
+## Rà soát số lượt mở rương trên toàn bản đồ (03/10/2026)
+
+Đã kiểm tra 17 trạm Rừng Số Học: 16 mini-game thường có cấu hình 3 lượt; boss là luồng riêng. Runtime và API nay chặn cấu hình mini-game thường dưới 3 lượt (Admin có thể đặt từ 3 trở lên). Bộ đếm được tách theo policy version để các lượt đã lưu từ chính sách cũ không rút ngắn chu kỳ mới. Cột `policy_version` được thêm vào ledger lượt hoàn thành; cần chạy `pnpm db:migrate`, rồi redeploy Web và Game cùng revision. Không thêm ENV/key. Game/Web typecheck PASS; chưa chạy migration trên database thật hoặc kiểm tra trình duyệt.
+
+**MG-03 Thám tử hình ghép — highlight dễ nhìn (03/10/2026):** sau đáp án đúng, từng hình được tô xanh ngọc `#42D4D8` với viền teal đậm `#087984`; giữ khoảng1.3 giây mỗi hình và chuyển tuần tự cách nhau1.45 giây. Reduced motion vẫn lần lượt hiển thị màu nhưng không pulse. Không thêm asset, ENV, dependency hay migration; Game typecheck PASS, Founder manual visual QA pending.
+
 ## Phase 2 — bảy mini-game toán
 
 MG-01–07 có implementation trong Admin CMS, Phaser runtime và luồng nội dung tương ứng; xem [plan bảy mini-game](docs/phases/phase-02-admin-platform/seven-new-mini-games-plan.md). MG-07 dùng mechanic `match_picture_sum` / screen 03S. Các màn còn chờ Founder manual QA trước khi phát hành. Thay đổi không thêm biến môi trường, dependency hoặc migration.
@@ -643,3 +660,14 @@ MG-01–07 có implementation trong Admin CMS, Phaser runtime và luồng nội 
 
 
 **03S layout follow-up (03/10/2026):** moved equation rows and result cards slightly down, shifted both columns farther right, and kept connector endpoints in sync. Revision `phase2-pinned-v14-picture-sum-layout`; Game typecheck PASS. Founder visual QA pending. No new environment variables, dependencies, or migrations.
+
+### Google Analytics for the Game client
+
+The Phaser client supports GA4 with `VITE_GA_MEASUREMENT_ID` (measurement IDs look like `G-XXXXXXXXXX`). It sends one `game_visit` event when the Game app launches; it does not send screen names, child/profile IDs, answers, level IDs, or query strings. Google Analytics can still collect standard browser/device technical signals; Google Signals and ad personalization are disabled. Get the ID in Google Analytics → Admin → Data streams → Web stream details → Measurement ID; set it in local Game environment configuration and in the Game deployment's Vercel project, then rebuild/redeploy Game. Do not put it in Web or server-only configuration. Disclose GA and the collected data in the site's privacy notice before production use.
+
+## Gameplay fixes from Founder screenshots (03/10/2026)
+
+- In 03N, counted fruit/objects now sit inside each basket instead of floating above it.
+- 03Q now renders the randomized answer order stored in its `LessonSession`; it no longer rebuilds the authored fixed-order options at render time.
+- 03R and 03S speak each new active group/row prompt when the prompt changes.
+- Fixed the canonical `nf_016` bakery seed: its three sums are now distinct, so `validatePictureSums` accepts the level. Existing databases need the normal `pnpm db:seed:phase2` upsert before this corrected seed is served from the catalog.

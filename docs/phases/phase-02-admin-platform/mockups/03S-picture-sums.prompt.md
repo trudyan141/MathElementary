@@ -8,7 +8,7 @@
 - The current question row is marked with a visible round joint. The child taps a result card once to connect and answer; tapping the row remains available.
 - Result cards form a vertical shuffled column aligned with the equation rows. The curved, thick dark connector and round joints make the match visible.
 - The row and card stay at a stable size between questions. Correct/wrong feedback uses the shared lesson flow; it must not scale the fruit tray or rebuild it after each answer.
-- Retain the selected avatar, shared close/pause controls, spoken Vietnamese prompt, keyboard support, and reduced-motion behavior from `LessonScene`.
+- Retain the selected avatar, shared close/pause controls, spoken Vietnamese prompt, keyboard support, and reduced-motion behavior from `LessonScene`. Speak the updated active-row prompt each time the game advances to a new equation.
 
 ## Content contract
 

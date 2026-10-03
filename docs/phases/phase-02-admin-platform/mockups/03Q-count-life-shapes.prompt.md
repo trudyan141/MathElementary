@@ -12,6 +12,8 @@ Tập hình: vuông, tròn, chữ nhật, tam giác. Vuông/tròn dùng vật ph
 
 `count_life_shapes` / scene `03Q` nhận `objects[{objectId,assetId,shapeClass,rotation}]`, `targetShapes`, `layoutSeed`, `practiceRange`. Compiler tính đáp án từ `shapeClass` đã kiểm tra và sinh câu ổn định theo từng hình. Admin Tạo/Sửa chỉnh danh sách vật, target, góc xoay, seed và miền replay; preview Canvas chạy scene thật. Chọn template không tự chứng minh ảnh đề gốc: OCR nhận dạng ý đếm hình nhưng nếu asset/count/phân loại không rõ thì giữ raw/manual review.
 
+**Runtime answer placement:** 03Q xáo trộn thứ tự ba lựa chọn ở phía client, giữ lựa chọn đúng ở một vị trí ngẫu nhiên. Qua các câu liên tiếp, thường chọn vị trí khác câu trước; có xác suất nhỏ (15%) lặp lại vị trí để tránh một quy luật dễ đoán. Nội dung, đáp án chuẩn và dữ liệu compiler không đổi; không cần ENV hay seed mới.
+
 Replay tạo biến thể an toàn trong tập asset/hình đã chọn, ít nhất một đáp án mục tiêu thay đổi; retry chỉ làm lại câu sai và giữ câu đúng. Exam/campaign giữ version và proof gốc, practice không tạo thưởng. Invalid data fallback theo content runtime an toàn.
 
 ## Assets

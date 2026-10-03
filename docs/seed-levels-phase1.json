@@ -7,7 +7,7 @@
   },
   "worldId": "number_forest",
   "worldNameVi": "Rừng Số Học",
-  "totalLevels": 10,
+  "totalLevels": 17,
   "levels": [
     {
       "levelId": "nf_001",
@@ -26,10 +26,22 @@
         "targetCount": 4,
         "objectType": "apple_red",
         "spawnPositions": [
-          { "x": 420, "y": 480 },
-          { "x": 600, "y": 380 },
-          { "x": 820, "y": 450 },
-          { "x": 1020, "y": 400 }
+          {
+            "x": 420,
+            "y": 480
+          },
+          {
+            "x": 600,
+            "y": 380
+          },
+          {
+            "x": 820,
+            "y": 450
+          },
+          {
+            "x": 1020,
+            "y": 400
+          }
         ]
       },
       "deterministicValidation": {
@@ -40,6 +52,23 @@
       "starThresholds": {
         "threeStarTimeSec": 45,
         "maxMistakesForThreeStars": 0
+      },
+      "campaignConfig": {
+        "version": 2,
+        "playsRequired": 3,
+        "reward": {
+          "acorns": 3,
+          "stars": 0
+        },
+        "retry": {
+          "immediatelyRepeatWrongQuestion": true,
+          "mailboxRetryLimit": 1,
+          "deduplicateMailboxQuestionPerPlay": true
+        },
+        "answerHint": {
+          "wrongAttemptsToShowIcon": 5,
+          "revealOnlyWhenTapped": true
+        }
       }
     },
     {
@@ -68,6 +97,23 @@
       "starThresholds": {
         "threeStarTimeSec": 60,
         "maxMistakesForThreeStars": 0
+      },
+      "campaignConfig": {
+        "version": 2,
+        "playsRequired": 3,
+        "reward": {
+          "acorns": 3,
+          "stars": 0
+        },
+        "retry": {
+          "immediatelyRepeatWrongQuestion": true,
+          "mailboxRetryLimit": 1,
+          "deduplicateMailboxQuestionPerPlay": true
+        },
+        "answerHint": {
+          "wrongAttemptsToShowIcon": 5,
+          "revealOnlyWhenTapped": true
+        }
       }
     },
     {
@@ -84,8 +130,16 @@
       "targetSkillId": "identify_flat_shapes",
       "questionPromptVi": "Con hãy giúp bạn Nene đặt đúng chiếc bánh hình tròn và hình vuông vào đĩa gỗ tương ứng nhé!",
       "gameplayData": {
-        "availableShapes": ["circle", "square", "triangle", "rectangle"],
-        "targetSlots": ["slot_circle", "slot_square"]
+        "availableShapes": [
+          "circle",
+          "square",
+          "triangle",
+          "rectangle"
+        ],
+        "targetSlots": [
+          "slot_circle",
+          "slot_square"
+        ]
       },
       "deterministicValidation": {
         "slotsMapping": {
@@ -97,6 +151,23 @@
       "starThresholds": {
         "threeStarTimeSec": 60,
         "maxMistakesForThreeStars": 0
+      },
+      "campaignConfig": {
+        "version": 2,
+        "playsRequired": 3,
+        "reward": {
+          "acorns": 3,
+          "stars": 0
+        },
+        "retry": {
+          "immediatelyRepeatWrongQuestion": true,
+          "mailboxRetryLimit": 1,
+          "deduplicateMailboxQuestionPerPlay": true
+        },
+        "answerHint": {
+          "wrongAttemptsToShowIcon": 5,
+          "revealOnlyWhenTapped": true
+        }
       }
     },
     {
@@ -128,6 +199,23 @@
       "starThresholds": {
         "threeStarTimeSec": 45,
         "maxMistakesForThreeStars": 0
+      },
+      "campaignConfig": {
+        "version": 2,
+        "playsRequired": 3,
+        "reward": {
+          "acorns": 3,
+          "stars": 0
+        },
+        "retry": {
+          "immediatelyRepeatWrongQuestion": true,
+          "mailboxRetryLimit": 1,
+          "deduplicateMailboxQuestionPerPlay": true
+        },
+        "answerHint": {
+          "wrongAttemptsToShowIcon": 5,
+          "revealOnlyWhenTapped": true
+        }
       }
     },
     {
@@ -157,6 +245,23 @@
       "starThresholds": {
         "threeStarTimeSec": 60,
         "maxMistakesForThreeStars": 0
+      },
+      "campaignConfig": {
+        "version": 2,
+        "playsRequired": 3,
+        "reward": {
+          "acorns": 3,
+          "stars": 0
+        },
+        "retry": {
+          "immediatelyRepeatWrongQuestion": true,
+          "mailboxRetryLimit": 1,
+          "deduplicateMailboxQuestionPerPlay": true
+        },
+        "answerHint": {
+          "wrongAttemptsToShowIcon": 5,
+          "revealOnlyWhenTapped": true
+        }
       }
     },
     {
@@ -186,6 +291,23 @@
       "starThresholds": {
         "threeStarTimeSec": 60,
         "maxMistakesForThreeStars": 0
+      },
+      "campaignConfig": {
+        "version": 2,
+        "playsRequired": 3,
+        "reward": {
+          "acorns": 3,
+          "stars": 0
+        },
+        "retry": {
+          "immediatelyRepeatWrongQuestion": true,
+          "mailboxRetryLimit": 1,
+          "deduplicateMailboxQuestionPerPlay": true
+        },
+        "answerHint": {
+          "wrongAttemptsToShowIcon": 5,
+          "revealOnlyWhenTapped": true
+        }
       }
     },
     {
@@ -204,7 +326,11 @@
       "gameplayData": {
         "leftValue": 6,
         "rightValue": 8,
-        "availableSigns": [">", "<", "="]
+        "availableSigns": [
+          ">",
+          "<",
+          "="
+        ]
       },
       "deterministicValidation": {
         "leftValue": 6,
@@ -216,6 +342,23 @@
       "starThresholds": {
         "threeStarTimeSec": 45,
         "maxMistakesForThreeStars": 0
+      },
+      "campaignConfig": {
+        "version": 2,
+        "playsRequired": 3,
+        "reward": {
+          "acorns": 3,
+          "stars": 0
+        },
+        "retry": {
+          "immediatelyRepeatWrongQuestion": true,
+          "mailboxRetryLimit": 1,
+          "deduplicateMailboxQuestionPerPlay": true
+        },
+        "answerHint": {
+          "wrongAttemptsToShowIcon": 5,
+          "revealOnlyWhenTapped": true
+        }
       }
     },
     {
@@ -232,17 +375,48 @@
       "targetSkillId": "number_sequence_missing",
       "questionPromptVi": "Dòng suối có các phiến đá ghi số: 4, 5, [?], 7. Con hãy đặt phiến đá mang số đúng vào chỗ trống để Nene nhảy qua suối!",
       "gameplayData": {
-        "sequence": [4, 5, null, 7],
-        "options": [3, 6, 8]
+        "sequence": [
+          4,
+          5,
+          null,
+          7
+        ],
+        "options": [
+          3,
+          6,
+          8
+        ]
       },
       "deterministicValidation": {
         "missingNumber": 6,
-        "fullSequence": [4, 5, 6, 7],
+        "fullSequence": [
+          4,
+          5,
+          6,
+          7
+        ],
         "isValid": true
       },
       "starThresholds": {
         "threeStarTimeSec": 60,
         "maxMistakesForThreeStars": 0
+      },
+      "campaignConfig": {
+        "version": 2,
+        "playsRequired": 3,
+        "reward": {
+          "acorns": 3,
+          "stars": 0
+        },
+        "retry": {
+          "immediatelyRepeatWrongQuestion": true,
+          "mailboxRetryLimit": 1,
+          "deduplicateMailboxQuestionPerPlay": true
+        },
+        "answerHint": {
+          "wrongAttemptsToShowIcon": 5,
+          "revealOnlyWhenTapped": true
+        }
       }
     },
     {
@@ -271,12 +445,531 @@
       "starThresholds": {
         "threeStarTimeSec": 90,
         "maxMistakesForThreeStars": 0
+      },
+      "campaignConfig": {
+        "version": 2,
+        "playsRequired": 3,
+        "reward": {
+          "acorns": 3,
+          "stars": 0
+        },
+        "retry": {
+          "immediatelyRepeatWrongQuestion": true,
+          "mailboxRetryLimit": 1,
+          "deduplicateMailboxQuestionPerPlay": true
+        },
+        "answerHint": {
+          "wrongAttemptsToShowIcon": 5,
+          "revealOnlyWhenTapped": true
+        }
+      }
+    },
+    {
+      "levelId": "nf_011",
+      "worldId": "number_forest",
+      "order": 10,
+      "nameVi": "Giỏ Picnic Của Sóc Nâu",
+      "cognitiveLevel": 1,
+      "cognitiveLabelVi": "Nhận Biết Nhanh Nhạy",
+      "symbol": "leaf",
+      "mechanicType": "count_by_category",
+      "topic": "Chủ đề 1: Các số từ 0 đến 10",
+      "topicNumber": 1,
+      "targetSkillId": "count_and_group_objects",
+      "questionPromptVi": "Giúp chuẩn bị giỏ picnic nhé. Con đếm riêng từng loại quả rồi chọn số đúng nào!",
+      "gameplayData": {
+        "groups": [
+          {
+            "groupId": "group_apple",
+            "assetId": "tree_apple",
+            "count": 3,
+            "options": [
+              2,
+              3,
+              4
+            ],
+            "range": {
+              "min": 1,
+              "max": 5
+            }
+          },
+          {
+            "groupId": "group_carrot",
+            "assetId": "carrot",
+            "count": 2,
+            "options": [
+              1,
+              2,
+              3
+            ],
+            "range": {
+              "min": 1,
+              "max": 5
+            }
+          }
+        ],
+        "layout": "mixed",
+        "layoutSeed": 11
+      },
+      "deterministicValidation": {
+        "answers": {
+          "nf_011:group:group_apple": 3,
+          "nf_011:group:group_carrot": 2
+        },
+        "isValid": true
+      },
+      "starThresholds": {
+        "threeStarTimeSec": 45,
+        "maxMistakesForThreeStars": 0
+      },
+      "mapDifficulty": 1,
+      "campaignConfig": {
+        "version": 2,
+        "playsRequired": 3,
+        "reward": {
+          "acorns": 3,
+          "stars": 0
+        },
+        "retry": {
+          "immediatelyRepeatWrongQuestion": true,
+          "mailboxRetryLimit": 1,
+          "deduplicateMailboxQuestionPerPlay": true
+        },
+        "answerHint": {
+          "wrongAttemptsToShowIcon": 5,
+          "revealOnlyWhenTapped": true
+        }
+      }
+    },
+    {
+      "levelId": "nf_012",
+      "worldId": "number_forest",
+      "order": 11,
+      "nameVi": "Ngôi Nhà Hình Dạng",
+      "cognitiveLevel": 1,
+      "cognitiveLabelVi": "Nhận Biết Nhanh Nhạy",
+      "symbol": "leaf",
+      "mechanicType": "count_life_shapes",
+      "topic": "Chủ đề 2: Làm quen với một số hình phẳng",
+      "topicNumber": 2,
+      "targetSkillId": "identify_shapes_in_objects",
+      "questionPromptVi": "Trong căn nhà có những đồ vật mang hình vuông và hình tròn. Con tìm rồi đếm từng loại nhé!",
+      "gameplayData": {
+        "objects": [
+          {
+            "objectId": "object_1",
+            "assetId": "life_square_cookie",
+            "shapeClass": "square",
+            "rotation": 0
+          },
+          {
+            "objectId": "object_2",
+            "assetId": "life_square_frame",
+            "shapeClass": "square",
+            "rotation": 10
+          },
+          {
+            "objectId": "object_3",
+            "assetId": "life_round_button",
+            "shapeClass": "circle",
+            "rotation": 0
+          },
+          {
+            "objectId": "object_4",
+            "assetId": "life_round_plate",
+            "shapeClass": "circle",
+            "rotation": 0
+          },
+          {
+            "objectId": "object_5",
+            "assetId": "shape_rectangle",
+            "shapeClass": "rectangle",
+            "rotation": 0
+          },
+          {
+            "objectId": "object_6",
+            "assetId": "shape_triangle",
+            "shapeClass": "triangle",
+            "rotation": 0
+          }
+        ],
+        "targetShapes": [
+          "square",
+          "circle"
+        ],
+        "layoutSeed": 12,
+        "practiceRange": {
+          "min": 4,
+          "max": 10
+        }
+      },
+      "deterministicValidation": {
+        "answers": {
+          "nf_012:shape:square": 2,
+          "nf_012:shape:circle": 2
+        },
+        "isValid": true
+      },
+      "starThresholds": {
+        "threeStarTimeSec": 50,
+        "maxMistakesForThreeStars": 0
+      },
+      "mapDifficulty": 1,
+      "campaignConfig": {
+        "version": 2,
+        "playsRequired": 3,
+        "reward": {
+          "acorns": 3,
+          "stars": 0
+        },
+        "retry": {
+          "immediatelyRepeatWrongQuestion": true,
+          "mailboxRetryLimit": 1,
+          "deduplicateMailboxQuestionPerPlay": true
+        },
+        "answerHint": {
+          "wrongAttemptsToShowIcon": 5,
+          "revealOnlyWhenTapped": true
+        }
+      }
+    },
+    {
+      "levelId": "nf_013",
+      "worldId": "number_forest",
+      "order": 12,
+      "nameVi": "Thu Hoạch Vườn Táo",
+      "cognitiveLevel": 1,
+      "cognitiveLabelVi": "Nhận Biết Nhanh Nhạy",
+      "symbol": "leaf",
+      "mechanicType": "select_extreme",
+      "topic": "Chủ đề 1: Các số từ 0 đến 10",
+      "topicNumber": 1,
+      "targetSkillId": "compare_quantities",
+      "questionPromptVi": "Bác Gấu nhờ con tìm giỏ có nhiều quả táo nhất để mang về nhà nhé!",
+      "gameplayData": {
+        "target": "max",
+        "presentation": "groups",
+        "options": [
+          {
+            "optionId": "option_a",
+            "value": 2
+          },
+          {
+            "optionId": "option_b",
+            "value": 5
+          },
+          {
+            "optionId": "option_c",
+            "value": 3
+          }
+        ],
+        "objectAssetId": "tree_apple",
+        "tiePolicy": "unique",
+        "range": {
+          "min": 0,
+          "max": 10
+        }
+      },
+      "deterministicValidation": {
+        "expectedAnswer": "option_b",
+        "acceptedAnswers": [
+          "option_b"
+        ],
+        "isValid": true
+      },
+      "starThresholds": {
+        "threeStarTimeSec": 50,
+        "maxMistakesForThreeStars": 0
+      },
+      "mapDifficulty": 1,
+      "campaignConfig": {
+        "version": 2,
+        "playsRequired": 3,
+        "reward": {
+          "acorns": 3,
+          "stars": 0
+        },
+        "retry": {
+          "immediatelyRepeatWrongQuestion": true,
+          "mailboxRetryLimit": 1,
+          "deduplicateMailboxQuestionPerPlay": true
+        },
+        "answerHint": {
+          "wrongAttemptsToShowIcon": 5,
+          "revealOnlyWhenTapped": true
+        }
+      }
+    },
+    {
+      "levelId": "nf_014",
+      "worldId": "number_forest",
+      "order": 13,
+      "nameVi": "Giải Cứu Dòng Suối",
+      "cognitiveLevel": 1,
+      "cognitiveLabelVi": "Nhận Biết Nhanh Nhạy",
+      "symbol": "leaf",
+      "mechanicType": "select_extreme",
+      "topic": "Chủ đề 1: Các số từ 0 đến 10",
+      "topicNumber": 1,
+      "targetSkillId": "compare_quantities",
+      "questionPromptVi": "Con tìm giỏ có ít quả lê nhất để chiếc bè qua suối được nhẹ nhàng nhé!",
+      "gameplayData": {
+        "target": "min",
+        "presentation": "groups",
+        "options": [
+          {
+            "optionId": "option_a",
+            "value": 4
+          },
+          {
+            "optionId": "option_b",
+            "value": 1
+          },
+          {
+            "optionId": "option_c",
+            "value": 3
+          }
+        ],
+        "objectAssetId": "pear",
+        "tiePolicy": "unique",
+        "range": {
+          "min": 0,
+          "max": 10
+        }
+      },
+      "deterministicValidation": {
+        "expectedAnswer": "option_b",
+        "acceptedAnswers": [
+          "option_b"
+        ],
+        "isValid": true
+      },
+      "starThresholds": {
+        "threeStarTimeSec": 55,
+        "maxMistakesForThreeStars": 0
+      },
+      "mapDifficulty": 1,
+      "campaignConfig": {
+        "version": 2,
+        "playsRequired": 3,
+        "reward": {
+          "acorns": 3,
+          "stars": 0
+        },
+        "retry": {
+          "immediatelyRepeatWrongQuestion": true,
+          "mailboxRetryLimit": 1,
+          "deduplicateMailboxQuestionPerPlay": true
+        },
+        "answerHint": {
+          "wrongAttemptsToShowIcon": 5,
+          "revealOnlyWhenTapped": true
+        }
+      }
+    },
+    {
+      "levelId": "nf_015",
+      "worldId": "number_forest",
+      "order": 14,
+      "nameVi": "Chuyến Thư Của Chim Sẻ",
+      "cognitiveLevel": 2,
+      "cognitiveLabelVi": "Tính Toán Vững Vàng",
+      "symbol": "branch",
+      "mechanicType": "match_groups",
+      "topic": "Chủ đề 1: Các số từ 0 đến 10",
+      "topicNumber": 1,
+      "targetSkillId": "match_quantities_to_numbers",
+      "questionPromptVi": "Chim Sẻ cần giao thư đúng giỏ. Con đếm từng nhóm rồi nối với thẻ số nhé!",
+      "gameplayData": {
+        "groups": [
+          {
+            "groupId": "group_apple",
+            "assetId": "tree_apple",
+            "count": 5
+          },
+          {
+            "groupId": "group_carrot",
+            "assetId": "carrot",
+            "count": 3
+          },
+          {
+            "groupId": "group_pear",
+            "assetId": "pear",
+            "count": 1
+          }
+        ],
+        "reusePolicy": "unique_slot",
+        "layoutSeed": 15,
+        "practiceRange": {
+          "min": 1,
+          "max": 10
+        }
+      },
+      "deterministicValidation": {
+        "answers": {
+          "nf_015:group:group_apple": "card_apple",
+          "nf_015:group:group_carrot": "card_carrot",
+          "nf_015:group:group_pear": "card_pear"
+        },
+        "isValid": true
+      },
+      "starThresholds": {
+        "threeStarTimeSec": 65,
+        "maxMistakesForThreeStars": 0
+      },
+      "mapDifficulty": 2,
+      "campaignConfig": {
+        "version": 2,
+        "playsRequired": 3,
+        "reward": {
+          "acorns": 3,
+          "stars": 0
+        },
+        "retry": {
+          "immediatelyRepeatWrongQuestion": true,
+          "mailboxRetryLimit": 1,
+          "deduplicateMailboxQuestionPerPlay": true
+        },
+        "answerHint": {
+          "wrongAttemptsToShowIcon": 5,
+          "revealOnlyWhenTapped": true
+        }
+      }
+    },
+    {
+      "levelId": "nf_016",
+      "worldId": "number_forest",
+      "order": 15,
+      "nameVi": "Bếp Bánh Của Thỏ Trắng",
+      "cognitiveLevel": 2,
+      "cognitiveLabelVi": "Tính Toán Vững Vàng",
+      "symbol": "branch",
+      "mechanicType": "match_picture_sum",
+      "topic": "Chủ đề 3: Phép cộng trong phạm vi 10",
+      "topicNumber": 3,
+      "targetSkillId": "add_two_visual_groups",
+      "questionPromptVi": "Thỏ Trắng đang chuẩn bị bánh. Con tính số bánh ở hai khay rồi nối mỗi phép tính với tổng nhé!",
+      "gameplayData": {
+        "rows": [
+          {
+            "rowId": "sum_apple_1",
+            "a": 2,
+            "b": 3,
+            "tokenAssetId": "tree_apple"
+          },
+          {
+            "rowId": "sum_apple_2",
+            "a": 1,
+            "b": 2,
+            "tokenAssetId": "tree_apple"
+          },
+          {
+            "rowId": "sum_apple_3",
+            "a": 2,
+            "b": 2,
+            "tokenAssetId": "tree_apple"
+          }
+        ],
+        "reusePolicy": "unique_slot",
+        "layoutSeed": 16,
+        "sumRange": {
+          "min": 0,
+          "max": 10
+        },
+        "practiceRange": {
+          "min": 1,
+          "max": 5
+        }
+      },
+      "deterministicValidation": {
+        "answers": {
+          "nf_016:row:sum_apple_1": "card_sum_apple_1",
+          "nf_016:row:sum_apple_2": "card_sum_apple_2",
+          "nf_016:row:sum_apple_3": "card_sum_apple_3"
+        },
+        "isValid": true
+      },
+      "starThresholds": {
+        "threeStarTimeSec": 70,
+        "maxMistakesForThreeStars": 0
+      },
+      "mapDifficulty": 2,
+      "campaignConfig": {
+        "version": 2,
+        "playsRequired": 3,
+        "reward": {
+          "acorns": 3,
+          "stars": 0
+        },
+        "retry": {
+          "immediatelyRepeatWrongQuestion": true,
+          "mailboxRetryLimit": 1,
+          "deduplicateMailboxQuestionPerPlay": true
+        },
+        "answerHint": {
+          "wrongAttemptsToShowIcon": 5,
+          "revealOnlyWhenTapped": true
+        }
+      }
+    },
+    {
+      "levelId": "nf_017",
+      "worldId": "number_forest",
+      "order": 16,
+      "nameVi": "Cổng Bí Mật Trong Rừng",
+      "cognitiveLevel": 3,
+      "cognitiveLabelVi": "Thử Thách Thông Minh",
+      "symbol": "star",
+      "mechanicType": "count_composite",
+      "topic": "Chủ đề 2: Làm quen với một số hình phẳng",
+      "topicNumber": 2,
+      "targetSkillId": "count_composite_shapes",
+      "questionPromptVi": "Cổng chỉ mở khi con tìm được cả những hình nhỏ và hình lớn ẩn trong sơ đồ. Con cùng Nene quan sát thật kỹ nhé!",
+      "gameplayData": {
+        "family": "triangle-fan",
+        "parts": 3,
+        "rows": 2,
+        "columns": 2,
+        "targetShapes": [
+          "triangle"
+        ],
+        "includeSquares": false,
+        "rotation": 0,
+        "optionOrder": 0
+      },
+      "deterministicValidation": {
+        "answers": {
+          "nf_017:shape:triangle": 6
+        },
+        "isValid": true
+      },
+      "starThresholds": {
+        "threeStarTimeSec": 80,
+        "maxMistakesForThreeStars": 0
+      },
+      "mapDifficulty": 3,
+      "campaignConfig": {
+        "version": 2,
+        "playsRequired": 3,
+        "reward": {
+          "acorns": 3,
+          "stars": 0
+        },
+        "retry": {
+          "immediatelyRepeatWrongQuestion": true,
+          "mailboxRetryLimit": 1,
+          "deduplicateMailboxQuestionPerPlay": true
+        },
+        "answerHint": {
+          "wrongAttemptsToShowIcon": 5,
+          "revealOnlyWhenTapped": true
+        }
       }
     },
     {
       "levelId": "nf_010",
       "worldId": "number_forest",
-      "order": 10,
+      "order": 17,
       "nameVi": "Thử Thách Boss Thần Rừng Cổ Thụ",
       "cognitiveLevel": 3,
       "cognitiveLabelVi": "Thử Thách Thông Minh",
@@ -285,16 +978,30 @@
       "topic": "Chủ đề 6: Ôn tập tổng hợp Rừng Số Học",
       "topicNumber": 6,
       "targetSkillId": "forest_boss_mastery",
-      "questionPromptVi": "Thần Rừng thử thách con giải câu đố chuỗi 3 bước: đếm số nấm, tính phép tính gộp và chọn dấu so sánh để dọn cây đổ mở đường sang Làng Phép Cộng!",
+      "questionPromptVi": "Thần Rừng mời con vượt qua mười thử thách trong rừng. Mỗi thử thách sẽ giúp thêm một người bạn và dọn đường về nhà!",
       "gameplayData": {
         "bossName": "Thần Rừng Cổ Thụ",
-        "roundsCount": 3
+        "roundsCount": 10
       },
       "deterministicValidation": {
         "steps": [
-          { "step": 1, "task": "count_mushrooms", "answer": 8 },
-          { "step": 2, "task": "addition_puzzle", "formula": "5 + 3 = 8", "answer": 8 },
-          { "step": 3, "task": "compare_final", "statement": "8 = 8", "answer": "=" }
+          {
+            "step": 1,
+            "task": "count_mushrooms",
+            "answer": 8
+          },
+          {
+            "step": 2,
+            "task": "addition_puzzle",
+            "formula": "5 + 3 = 8",
+            "answer": 8
+          },
+          {
+            "step": 3,
+            "task": "compare_final",
+            "statement": "8 = 8",
+            "answer": "="
+          }
         ],
         "allStepsVerified": true,
         "isValid": true
@@ -302,6 +1009,32 @@
       "starThresholds": {
         "threeStarTimeSec": 120,
         "maxMistakesForThreeStars": 0
+      },
+      "mapDifficulty": 3,
+      "campaignConfig": {
+        "version": 2,
+        "playsRequired": 1,
+        "reward": {
+          "acorns": 30,
+          "stars": 3
+        },
+        "retry": {
+          "immediatelyRepeatWrongQuestion": true,
+          "mailboxRetryLimit": 1,
+          "deduplicateMailboxQuestionPerPlay": true
+        },
+        "answerHint": {
+          "wrongAttemptsToShowIcon": 5,
+          "revealOnlyWhenTapped": true
+        },
+        "boss": {
+          "rounds": 10,
+          "selectDistinctLevels": true,
+          "sortByDifficultyAscending": true,
+          "replayAcorns": 10,
+          "replayStars": 1,
+          "replayBadge": false
+        }
       }
     }
   ]

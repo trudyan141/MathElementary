@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { parentFor, validOrigin } from '@/src/lib/access';
 import { readProfile, saveEvents } from '@/src/lib/game-store';
 import { validAttempt } from '@/src/lib/learning-validation';
-import {extremeCampaign} from '@/src/lib/extreme-campaign';
+import {publishedMapLevel} from '@/src/lib/extreme-campaign';
 import type {PrebuiltLevelBlueprint} from '@math-for-kids/shared-types';
 import type { LearningAttemptEvent } from '@math-for-kids/shared-types';
 export async function POST(request:NextRequest){
@@ -16,9 +16,9 @@ export async function POST(request:NextRequest){
  for(const event of body.attempts as LearningAttemptEvent[]){
   if(!event)return NextResponse.json({success:false},{status:400});
   let base:PrebuiltLevelBlueprint|undefined;
-  if(['select_extreme','count_composite','count_by_category','count_life_shapes','match_groups','match_picture_sum'].includes(event.interactionType)){
+  if(event.contentVersionId){
    const key=JSON.stringify([event.levelId,event.contentVersionId]);
-   if(!versions.has(key))versions.set(key,(await extremeCampaign(event.levelId,event.contentVersionId))?.level);
+   if(!versions.has(key))versions.set(key,(await publishedMapLevel(event.levelId,event.contentVersionId))?.level);
    base=versions.get(key);
   }
   if(!validAttempt(event,profile.childId,base))return NextResponse.json({success:false},{status:400});

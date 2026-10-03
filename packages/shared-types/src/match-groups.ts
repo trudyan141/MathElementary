@@ -14,8 +14,9 @@ export function validateMatchGroups(value:unknown):MatchGroupsData{
  const d=value as MatchGroupsData;
  if(!d||typeof d!=='object'||Array.isArray(d)||!int(d.layoutSeed,0,0xffffffff))throw Error('Seed vị trí thẻ số không hợp lệ.');
  if(!Array.isArray(d.groups)||d.groups.length<2||d.groups.length>4)throw Error('Chọn từ hai đến bốn nhóm đồ vật.');
- if(!['unique_slot','reuse_value'].includes(d.reusePolicy))throw Error('Chọn rõ cách sử dụng thẻ số khi số lượng trùng.');
+ if(!['unique_slot','reuse_value'].includes(d.reusePolicy))throw Error('Cấu hình thẻ số chưa hợp lệ.');
  if(!d.practiceRange||!int(d.practiceRange.min)||!int(d.practiceRange.max)||d.practiceRange.min>=d.practiceRange.max)throw Error('Miền chơi lại cần có ít nhất hai số từ 0 đến 10.');
+ if(d.practiceRange.max-d.practiceRange.min+1<d.groups.length)throw Error('Miền chơi lại cần đủ số khác nhau cho từng nhóm.');
  const ids=new Set<string>(),assets=new Set<string>();
  const groups=d.groups.map(g=>{
   if(!g||typeof g.groupId!=='string'||!/^group_[a-zA-Z0-9_-]{1,40}$/.test(g.groupId)||ids.has(g.groupId))throw Error('Mỗi nhóm cần mã riêng hợp lệ.');ids.add(g.groupId);
@@ -23,7 +24,8 @@ export function validateMatchGroups(value:unknown):MatchGroupsData{
   if(!int(g.count))throw Error('Số lượng mỗi nhóm phải từ 0 đến 10.');
   return {groupId:g.groupId,assetId:g.assetId,count:g.count};
  });
- return {groups,reusePolicy:d.reusePolicy,layoutSeed:d.layoutSeed,practiceRange:{...d.practiceRange}};
+ if(new Set(groups.map(group=>group.count)).size!==groups.length)throw Error('Mỗi nhóm cần số lượng khác nhau để không có thẻ đáp án trùng.');
+ return {groups,reusePolicy:'unique_slot',layoutSeed:d.layoutSeed,practiceRange:{...d.practiceRange}};
 }
 export function matchCards(data:MatchGroupsData):MatchCard[]{
  const d=validateMatchGroups(data);
@@ -43,14 +45,13 @@ export function matchQuestions(levelId:string,data:MatchGroupsData){
 }
 export function matchGroupsPrompt(data:MatchGroupsData){return matchPrompt(data);}
 export function randomMatchGroups(data:MatchGroupsData,int:(min:number,max:number)=>number):MatchGroupsData{
- const d=validateMatchGroups(data),groups=d.groups.map(g=>({...g,count:int(d.practiceRange.min,d.practiceRange.max)}));
- if(groups.every((g,i)=>g.count===d.groups[i].count)){
-  const g=groups[0];g.count=g.count===d.practiceRange.max?d.practiceRange.min:g.count+1;
- }
+ const d=validateMatchGroups(data),values=Array.from({length:d.practiceRange.max-d.practiceRange.min+1},(_,i)=>d.practiceRange.min+i);
+ for(let i=values.length-1;i>0;i--){const j=int(0,i);[values[i],values[j]]=[values[j],values[i]];}
+ const groups=d.groups.map((group,index)=>({...group,count:values[index]}));
  return {...d,groups,layoutSeed:int(0,0xffffffff)};
 }
 export function matchAnswersAreUnique(data:MatchGroupsData,answers:Record<string,unknown>,levelId:string){
- if(data.reusePolicy==='reuse_value')return true;
- const questions=matchQuestions(levelId,data),picked=questions.map(q=>answers[q.id]);
+  validateMatchGroups(data);
+  const questions=matchQuestions(levelId,data),picked=questions.map(q=>answers[q.id]);
  return picked.length===matchCards(data).length&&picked.every(id=>typeof id==='string')&&new Set(picked as string[]).size===picked.length;
 }

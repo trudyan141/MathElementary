@@ -129,6 +129,10 @@ export function extractBuilderValues(templateId: string, payload: Record<string,
 }
 
 export function builderError(message:string){const errors:Record<string,string>={
+ 'ADMIN_SCHEMA_OUT_OF_DATE':'Cơ sở dữ liệu Admin chưa chạy migration gameplay mới. Founder cần chạy `pnpm --filter @math-for-kids/web db:migrate` trên môi trường đang dùng, sau đó thử tạo game lại.',
+ 'ADMIN_CATALOG_OUT_OF_SYNC':'Danh mục vùng/lớp chưa được seed theo gameplay hiện tại. Founder cần chạy migration và `pnpm --filter @math-for-kids/web db:seed:phase2` trên môi trường đang dùng.',
+ 'GAME_PLACEMENT_CONFLICT':'Thứ tự trạm vừa thay đổi. Tải lại kho game rồi thử tạo lại.',
+ 'GAME_CREATE_FAILED':'Server không tạo được game. Mã lỗi: GAME_CREATE_FAILED. Gửi mã này kèm thời điểm lỗi để đối chiếu log an toàn.',
  'Result must be 0–10':'Kết quả phải từ 0 đến 10. Kiểm tra số thêm vào hoặc số lấy bớt.',
  'Story sum exceeds 10':'Tổng số quả lê phải từ 0 đến 10.',
  'Sequence must advance by one':'Dãy số phải tăng từng đơn vị và nằm trong phạm vi 0–10.',
@@ -180,7 +184,7 @@ export function parseMathQuestionHeuristic(rawText: string): HeuristicParseResul
     const list=/(?:các số|dãy số|số sau)\s*[:：]?\s*((?:\d{1,2}\s*[,;]\s*){2,5}\d{1,2})(?!\d)/.exec(text);
     if(!list||/^\s*[,;]\s*\d/.test(text.slice(list.index+list[0].length)))return null;
     const values=list[1].split(/[,;]/).map(x=>Number(x.trim()));
-    const data:ExtremeData={target:minimum?'min':'max',presentation:'numbers',options:values.map((value,i)=>({optionId:'option_'+(i+1),value})),tiePolicy:'any',range:{min:0,max:99}};
+    const data:ExtremeData={target:minimum?'min':'max',presentation:'numbers',options:values.map((value,i)=>({optionId:'option_'+(i+1),value})),tiePolicy:'unique',range:{min:0,max:99}};
     return {templateId:minimum?'smallest':'largest',values:{},targetSkillId:'',topicNumber:0,gameplayData:extremePayload(data)};
   }
 

@@ -7,12 +7,29 @@ import { blueprintForLevel } from './regionPath';
 import {compileContent} from '../../../../packages/shared-types/src/content-runtime';
 import {matchQuestions,validateMatchGroups} from '../../../../packages/shared-types/src/match-groups';
 import {pictureSumQuestions,validatePictureSums} from '../../../../packages/shared-types/src/picture-sums';
+let lastLifeCorrectOptionIndex=-1;
+function randomizeLifeOptions(options:number[],expected:number){
+  if(options.length<2||!options.includes(expected))return options;
+  const previous=lastLifeCorrectOptionIndex;
+  let answerIndex=Math.floor(Math.random()*options.length);
+  // Usually move the answer to a different slot; allow an occasional repeat
+  // so the child cannot rely on a rigid left-right pattern either.
+  if(previous>=0&&Math.random()>=0.15){
+    const alternatives=Array.from({length:options.length},(_,index)=>index).filter(index=>index!==previous);
+    answerIndex=alternatives[Math.floor(Math.random()*alternatives.length)];
+  }
+  const distractors=options.filter(option=>option!==expected);
+  for(let i=distractors.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[distractors[i],distractors[j]]=[distractors[j],distractors[i]];}
+  distractors.splice(answerIndex,0,expected);
+  lastLifeCorrectOptionIndex=answerIndex;
+  return distractors;
+}
 export type LessonAnswer = number | string;
 export type LessonQuestion = { id: string; kind: string; expected: LessonAnswer; acceptedAnswers?:LessonAnswer[]; options: LessonAnswer[]; prompt: string; data: Record<string, unknown>; moves: number };
 export function lessonQuestions(levelId: string,practice?:PracticeDescriptor): LessonQuestion[] {
   const mapped=blueprintForLevel(levelId,practice); if(!mapped) throw new Error('Unknown lesson');
   const level=mapped.blueprint as PrebuiltLevelBlueprint, d=level.gameplayData, v=level.deterministicValidation;
-  if(level.mechanicType==='count_life_shapes')return lifeQuestions(levelId,validateLife(d)).map(q=>({...q,kind:'count-life-shapes',data:{...d,targetShape:q.shape},moves:0}));
+  if(level.mechanicType==='count_life_shapes')return lifeQuestions(levelId,validateLife(d)).map(q=>({...q,options:randomizeLifeOptions(q.options,q.expected),kind:'count-life-shapes',data:{...d,targetShape:q.shape},moves:0}));
   if(level.mechanicType==='count_by_category')return categoryQuestions(levelId,validateCategories(d)).map(q=>({...q,kind:'count-category',data:{...d,groupId:q.groupId},moves:0}));
   if(level.mechanicType==='count_composite'){return compositeQuestions(levelId,validateComposite(d)).map(q=>({...q,kind:'count-composite',data:{...d,targetShape:q.shape},moves:0}));}
   if(level.mechanicType==='match_groups')return matchQuestions(levelId,validateMatchGroups(d)).map(q=>({...q,kind:'match-group',data:{...d,groupId:q.groupId,assetId:q.assetId},moves:0}));
@@ -42,7 +59,7 @@ export class LessonSession {
   readonly outcomes=new Map<string,boolean>();
   readonly moved=new Set<number>();
   index=0;
-  constructor(readonly levelId:string,retryIds?:string[],practice?:PracticeDescriptor) {
+  constructor(readonly levelId:string,retryIds?:string[],practice?:PracticeDescriptor,readonly immediatelyRepeatWrongQuestion=true) {
     this.questions=lessonQuestions(levelId,practice);
     if(!this.questions.length) throw new Error('Unsupported lesson');
     if(retryIds&&(!retryIds.length||new Set(retryIds).size!==retryIds.length||retryIds.some(id=>!this.questions.some(q=>q.id===id)))) throw new Error('Invalid retry queue');
@@ -53,6 +70,10 @@ export class LessonSession {
   move(id:number){if(this.finished||!Number.isInteger(id)||id<0||id>=Number(this.current.kind==='remove'?this.current.data.initialCount:this.current.moves)||this.moved.size>=this.current.moves||this.moved.has(id))return false;this.moved.add(id);return true;}
   answer(value:LessonAnswer){
     if(this.finished||this.moved.size<this.current.moves||!this.current.options.includes(value))return {accepted:false,correct:false,finished:this.finished};
-    const correct=(this.current.acceptedAnswers||[this.current.expected]).includes(value);this.outcomes.set(this.current.id,correct);this.index++;this.moved.clear();return {accepted:true,correct,finished:this.finished};
+    const correct=(this.current.acceptedAnswers||[this.current.expected]).includes(value);
+    // A wrong answer is an attempt on the current question, not permission to advance.
+    if(correct){this.outcomes.set(this.current.id,true);this.index++;}
+    else{this.outcomes.set(this.current.id,false);if(!this.immediatelyRepeatWrongQuestion)this.index++;}
+    this.moved.clear();return {accepted:true,correct,finished:this.finished};
   }
 }

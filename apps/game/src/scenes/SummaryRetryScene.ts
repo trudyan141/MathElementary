@@ -97,7 +97,7 @@ export class SummaryRetryScene extends Phaser.Scene {
   }
   private retry() {
     if (this.leaving || !this.result) return;
-    this.leaving = true; this.scene.start('Gameplay'+this.result.screenId+'Scene', { practice:this.result.practice, levelId: this.result.levelId, retryQuestionIds: [...this.result.incorrectQuestionIds!] });
+    this.leaving = true; this.scene.start('Gameplay'+this.result.screenId+'Scene', { practice:this.result.practice, levelId: this.result.levelId, retryQuestionIds: [...this.result.incorrectQuestionIds!],remediationQuestId:this.result.remediationQuestId });
   }
   private back() { if (this.leaving) return; this.leaving = true; this.scene.start('WorldMapScene', { view: 'region-level-path' }); }
   private resize() { this.tweens.killAll(); this.children.removeAll(true); this.draw(); }

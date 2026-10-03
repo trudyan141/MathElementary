@@ -12,6 +12,23 @@ CREATE TABLE IF NOT EXISTS game_rewards (
  child_id text NOT NULL REFERENCES game_child_profiles(child_id), level_id text NOT NULL,
  run_id text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(child_id, level_id)
 );
+CREATE TABLE IF NOT EXISTS game_level_run_completions (
+ child_id text NOT NULL REFERENCES game_child_profiles(child_id), level_id text NOT NULL,
+ policy_version int NOT NULL DEFAULT 1, run_id text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(child_id,level_id,run_id)
+);
+ALTER TABLE game_level_run_completions ADD COLUMN IF NOT EXISTS policy_version int NOT NULL DEFAULT 1;
+CREATE TABLE IF NOT EXISTS game_campaign_cycle_rewards (
+ child_id text NOT NULL REFERENCES game_child_profiles(child_id), level_id text NOT NULL,
+ policy_version int NOT NULL, run_id text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(child_id,level_id,policy_version)
+);
+CREATE TABLE IF NOT EXISTS game_campaign_replay_cycles (
+ child_id text NOT NULL REFERENCES game_child_profiles(child_id), level_id text NOT NULL,
+ policy_version int NOT NULL, cycle_number int NOT NULL CHECK(cycle_number > 0),
+ run_id text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(child_id,level_id,policy_version,cycle_number)
+);
 
 CREATE TABLE IF NOT EXISTS game_quest_rewards (
  child_id text NOT NULL REFERENCES game_child_profiles(child_id), quest_id text NOT NULL,
@@ -74,6 +91,7 @@ CREATE TABLE IF NOT EXISTS game_blueprint_versions (
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (blueprint_id, version_number)
 );
+ALTER TABLE game_blueprint_versions ADD COLUMN IF NOT EXISTS campaign_config jsonb NOT NULL DEFAULT '{}'::jsonb;
 
 -- 4. Vị trí trên Level Path của từng vùng (Placements)
 CREATE TABLE IF NOT EXISTS game_level_placements (

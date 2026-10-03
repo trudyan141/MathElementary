@@ -35,9 +35,10 @@ export function ExtremeFields({value,onChange}:{value:ExtremeData;onChange:(valu
     </FieldGroup>
     <Button type="button" variant="outline" disabled={value.options.length>=(groups?4:6)} onClick={()=>{
       let n=1;while(value.options.some(x=>x.optionId==='option_'+n))n++;
-      update({options:[...value.options,{optionId:'option_'+n,value:value.range.min}]});
+      const candidate=Array.from({length:value.range.max-value.range.min+1},(_,i)=>value.range.min+i).find(candidate=>!value.options.some(option=>option.value===candidate));
+      if(candidate!==undefined)update({options:[...value.options,{optionId:'option_'+n,value:candidate}]});
     }}>Thêm {groups?'rổ':'thẻ số'}</Button>
-    <Field><FieldLabel htmlFor={id+'tie'}>Khi có nhiều đáp án {minimum?'bé nhất':'lớn nhất'} bằng nhau</FieldLabel><select id={id+'tie'} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" value={value.tiePolicy} onChange={e=>update({tiePolicy:e.target.value as ExtremeData['tiePolicy']})}><option value="unique">Yêu cầu chỉ một đáp án {minimum?'bé nhất':'lớn nhất'}</option><option value="any">Bé chọn một trong các đáp án đồng hạng</option></select></Field>
+    <Field><FieldLabel>Đáp án</FieldLabel><FieldDescription>Mỗi thẻ hoặc rổ có giá trị khác nhau để chỉ có một đáp án {minimum?'bé nhất':'lớn nhất'}.</FieldDescription></Field>
     <Field data-invalid={Boolean(error)}><FieldDescription>{error?'Kiểm tra thông số trước khi lưu hoặc chơi thử.':`Đáp án compiler tính: ${correctValues.join(' hoặc ')}. ${groups?'Không in số lượng lên rổ khi bé chưa trả lời.':''}`}</FieldDescription><FieldError errors={error?[{message:error}]:[]}/></Field>
   </FieldGroup>;
 }

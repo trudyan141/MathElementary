@@ -21,7 +21,7 @@ Rig phụ kiện trong registry hiện phục vụ `closet_turn`, chưa có pose
 ## Layout và responsive
 
 - Logical height 1080, width lấy responsive engine (1920–2560). Bé/Nene ở hai góc dưới như LessonScene. Khu yêu cầu/close/pause nằm trên; vùng hit đáp án bắt đầu dưới y165.
-- Rổ: 3–4 lựa chọn, spacing430, tâm y545 một hàng; ở scale <0.36 xếp hai cột, tâm y390/820. Rổ height175, tâm local(0,60); tokens height78, grid5 cột spacing63, hai hàng y−75/−170. Không che nhau hoặc dùng chiều cao/size rổ mã hóa đáp án. Rổ 0 trống thật.
+- Rổ: 3–4 lựa chọn, spacing430, tâm y545 một hàng; ở scale <0.36 xếp hai cột, tâm y390/820. Rổ height210, tâm local(0,60); vật đếm nằm gọn bên trong lòng rổ thành tối đa 5 cột, hàng cách38px, cỡ64px. Không để vật lơ lửng trên miệng rổ, không che nhau hoặc dùng chiều cao/size rổ mã hóa đáp án. Rổ 0 trống thật.
 - Dãy số: 3–6 thẻ, tối đa3 cột spacing420; thẻheight250, glyph100. Một hàng y545 hoặc hai hàng y365 rồi +max(350,hitHeight+20); hàng thiếu thẻ căn giữa.
 - Hit width ≥max(360 nhóm/320 số,64/scale); height ≥max(420 nhóm/300 số,88/scale). Kiểm headless widths480/640/960/1920 và phone landscape; hit areas không chồng. Portrait giữ rotate-state do engine quản lý. Text yêu cầu chỉ hiện theo setting đã duyệt, thao tác không phụ thuộc đọc chữ.
 

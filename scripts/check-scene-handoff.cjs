@@ -10,14 +10,18 @@ const source = ts.transpileModule(fs.readFileSync('apps/game/src/services/sceneH
 let copies = 0, paints = 0;
 const buffers = [];
 const context = { save() {}, restore() {}, setTransform() {}, drawImage() { paints++; } };
-const document = { createElement() {
-  const buffer = { width: 0, height: 0, getContext: () => ({ drawImage() { copies++; } }) };
+const body = { appendChild(node) { node.parentNode = this; }, removeChild(node) { node.parentNode = undefined; } };
+const document = { addEventListener() {}, removeEventListener() {}, createElement() {
+  const buffer = { width: 0, height: 0, style: {}, setAttribute() {}, remove() { this.parentNode = undefined; }, getContext: () => ({ drawImage() { copies++; } }) };
   buffers.push(buffer); return buffer;
 } };
-vm.runInNewContext(source, { module: moduleStub, exports: moduleStub.exports, document, performance });
+const window = { addEventListener() {}, removeEventListener() {} };
+vm.runInNewContext(source, { module: moduleStub, exports: moduleStub.exports, document, window, performance });
 const queue = [];
 const game = {
-  canvas: { width: 1920, height: 1080, getContext: () => context },
+  canvas: { width: 1920, height: 1080, getContext: () => context, getBoundingClientRect: () => ({left:0,top:0,width:1920,height:1080}) },
+  renderer: { config: { clearBeforeRender: true } },
+  scale: new EventEmitter(),
   input: { enabled: true, keyboard: { enabled: false } },
   events: new EventEmitter(),
   scene: { scenes: [], getScene(key) { return this.scenes.find(s => s.key === key); } },
@@ -39,13 +43,16 @@ const data = { chosenAvatarId: 'chosen-child', view: 'region-level-path' };
 assert.equal(map.scene.start('closet', data), map.scene);
 assert.equal(queue[0].data, data);
 assert.equal(copies, 1);
+assert.equal(buffers[0].parentNode, body, 'Show the captured frame above the game canvas during preload');
+assert.equal(buffers[0].style.pointerEvents, 'none');
 assert.equal(game.input.enabled, false);
 map.events.emit('shutdown');
 for (let frame = 0; frame < 30; frame++) game.events.emit('postrender');
-assert.equal(paints, 30, 'Network/decode delay retains art on every rendered frame');
+assert.equal(paints, 0, 'Snapshot is not repainted into the game canvas while waiting');
 assert.equal(copies, 1, 'No per-frame snapshot copies');
 game.canvas.width = 2560;
-game.events.emit('postrender');
+game.scale.emit('resize'); game.events.emit('prerender');
+assert.equal(paints, 0, 'Resize only repositions the static snapshot layer');
 // Loader complete must not release before create has constructed UI.
 closet.events.emit('loadcomplete');
 assert.equal(game.input.enabled, false);
@@ -54,6 +61,7 @@ assert.equal(game.input.enabled, false, 'Input waits for first rendered destinat
 game.events.emit('prerender'); game.events.emit('postrender');
 assert.equal(game.input.enabled, true);
 assert.equal(game.input.keyboard.enabled, false, 'Restore prior keyboard setting');
+assert.equal(buffers[0].parentNode, undefined, 'Remove the snapshot layer after the destination first render');
 assert.equal(buffers[0].width, 0, 'Release backing storage after handoff');
 const before = paints; game.events.emit('postrender'); assert.equal(paints, before);
 // Cached start completes in the same tick without an added loading delay.

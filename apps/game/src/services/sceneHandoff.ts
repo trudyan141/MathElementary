@@ -1,13 +1,11 @@
 import type Phaser from 'phaser';
 
-/** Keep the last Canvas frame visible while start/restart loads the next scene.
- * Installed per game, leaving launch/pause/resume overlays and loader errors intact.
- * Copy once per handoff, never read back pixels or copy on every gameplay frame.
- */
+/** Keep the outgoing game frame above Phaser while the next scene preloads. */
 export function installSceneHandoff(game: Phaser.Game): void {
   const canvas = game.canvas;
   const context = canvas.getContext('2d');
-  if (!context) return;
+  if (!context || typeof document === 'undefined') return;
+
   let held: HTMLCanvasElement | undefined;
   let target: Phaser.Scene | undefined;
   let pointerEnabled = true;
@@ -16,60 +14,78 @@ export function installSceneHandoff(game: Phaser.Game): void {
   let firstRender: (() => void) | undefined;
   let keyboardEnabled: boolean | undefined;
 
+  const positionSnapshot = () => {
+    if (!held) return;
+    const rect = canvas.getBoundingClientRect();
+    held.style.left = `${rect.left}px`;
+    held.style.top = `${rect.top}px`;
+    held.style.width = `${rect.width}px`;
+    held.style.height = `${rect.height}px`;
+  };
+
   const release = () => {
     const locked = !!held || !!firstRender;
     if (ready) target?.events.off('create', ready);
     target?.events.off('destroy', release);
-    game.events.off('prerender', beforeRender);
     if (firstRender) game.events.off('postrender', firstRender);
-    firstRender = undefined; ready = undefined; target = undefined;
     if (!locked) return;
+    held?.remove();
     if (held) held.width = held.height = 0;
-    held = undefined;
+    held = undefined; firstRender = undefined; ready = undefined; target = undefined;
     game.input.enabled = pointerEnabled;
-    if (game.input.keyboard && keyboardEnabled !== undefined) {
-      game.input.keyboard.enabled = keyboardEnabled;
-    }
+    if (game.input.keyboard && keyboardEnabled !== undefined) game.input.keyboard.enabled = keyboardEnabled;
   };
 
-  const beforeRender = () => {
-    if (!held) return;
-    held.width = held.height = 0; held = undefined;
-    const currentEpoch = epoch, key = target?.sys?.settings.key;
-    firstRender = () => {
-      if (epoch !== currentEpoch) return;
-      game.input.enabled = pointerEnabled;
-      if (game.input.keyboard && keyboardEnabled !== undefined) game.input.keyboard.enabled = keyboardEnabled;
-      target?.events.off('destroy', release); target = undefined; firstRender = undefined;
-      game.events.emit('scenehandoffready', { key, durationMs: performance.now() - started });
-    };
-    game.events.once('postrender', firstRender);
-  };
+  const onResize = () => positionSnapshot();
+  game.scale.on('resize', onResize);
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+  document.addEventListener('fullscreenchange', onResize);
+  document.addEventListener('webkitfullscreenchange', onResize);
 
   const hold = (destination: Phaser.Scene) => {
-    epoch++; game.events.off('prerender', beforeRender);
-    if (firstRender) { game.events.off('postrender', firstRender); firstRender = undefined;
-      game.input.enabled = pointerEnabled; if (game.input.keyboard && keyboardEnabled !== undefined) game.input.keyboard.enabled = keyboardEnabled; }
-    started = performance.now(); game.events.emit('scenehandoff', { key: destination.sys?.settings.key, started });
-    // A create() may redirect to another scene: retain the same frame and transfer
-    // readiness to that destination instead of releasing it for the redirector.
+    epoch++;
+    if (firstRender) game.events.off('postrender', firstRender);
+    firstRender = undefined;
+    started = performance.now();
+    game.events.emit('scenehandoff', { key: destination.sys?.settings.key, started });
+    // A create() may redirect to another scene: transfer the same snapshot and readiness.
     if (ready) target?.events.off('create', ready);
     target?.events.off('destroy', release);
     if (!held) {
       held = document.createElement('canvas');
-      held.width = canvas.width;
-      held.height = canvas.height;
+      held.width = canvas.width; held.height = canvas.height;
       const copy = held.getContext('2d');
       if (!copy) { held = undefined; return; }
       copy.drawImage(canvas, 0, 0);
+      held.setAttribute('aria-hidden', 'true');
+      Object.assign(held.style, {
+        position: 'fixed', zIndex: '1000', pointerEvents: 'none',
+        margin: '0', padding: '0', border: '0', borderRadius: '0',
+        objectFit: 'fill',
+      });
+      document.body.appendChild(held);
+      positionSnapshot();
       pointerEnabled = game.input.enabled;
       keyboardEnabled = game.input.keyboard?.enabled;
-      game.input.enabled = false;
-      if (game.input.keyboard) game.input.keyboard.enabled = false;
     }
+    game.input.enabled = false;
+    if (game.input.keyboard) game.input.keyboard.enabled = false;
     target = destination;
-    // CREATE follows synchronous UI construction, including missing-art retry UI.
-    ready = () => { game.events.once('prerender', beforeRender); };
+    ready = () => {
+      const currentEpoch = epoch, key = target?.sys?.settings.key;
+      firstRender = () => {
+        if (epoch !== currentEpoch) return;
+        held?.remove();
+        if (held) held.width = held.height = 0;
+        held = undefined;
+        game.input.enabled = pointerEnabled;
+        if (game.input.keyboard && keyboardEnabled !== undefined) game.input.keyboard.enabled = keyboardEnabled;
+        target?.events.off('destroy', release); target = undefined; firstRender = undefined;
+        game.events.emit('scenehandoffready', { key, durationMs: performance.now() - started });
+      };
+      game.events.once('postrender', firstRender);
+    };
     destination.events.once('create', ready);
     destination.events.once('destroy', release);
   };
@@ -91,19 +107,11 @@ export function installSceneHandoff(game: Phaser.Game): void {
     restoreMethods.push(() => { plugin.start = start; plugin.restart = restart; });
   }
 
-  const render = () => {
-    if (!held) return;
-    context.save();
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.globalAlpha = 1;
-    context.globalCompositeOperation = 'source-over';
-    context.drawImage(held, 0, 0, canvas.width, canvas.height);
-    context.restore();
-  };
-  game.events.on('postrender', render);
   game.events.once('destroy', () => {
-    release();
-    game.events.off('postrender', render);
+    release(); game.scale.off('resize', onResize); window.removeEventListener('resize', onResize);
+    window.removeEventListener('orientationchange', onResize);
+    document.removeEventListener('fullscreenchange', onResize);
+    document.removeEventListener('webkitfullscreenchange', onResize);
     restoreMethods.forEach(restore => restore());
   });
 }

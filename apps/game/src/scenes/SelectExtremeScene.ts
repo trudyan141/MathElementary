@@ -21,13 +21,20 @@ export class SelectExtremeScene extends LessonScene {
   protected renderQuestion(){
     this.choiceViews.clear();this.focusMarks=[];this.selectedId='';this.focused=-1;
     const q=this.session.current,d=validateExtremeData(q.data),groups=d.presentation==='groups';
-    const layout=extremeLayout(this.scale.width,this.scale.displaySize.width,d.options.length,groups);
+      const layout=extremeLayout(this.scale.width,this.scale.displaySize.width,d.options.length,groups);
     d.options.forEach((option,index)=>{
       const pos=layout[index],view=this.add.container(pos.x,pos.y);
       if(groups){
-        view.add(art(this,0,60,'wicker_basket',175));
-        // Equal token size and fixed grid; no hidden fruit or printed totals.
-        for(let i=0;i<option.value;i++)view.add(art(this,(i%5-2)*63,-75-Math.floor(i/5)*95,d.objectAssetId!,78));
+        const basketY=60;
+        view.add(art(this,0,basketY,'wicker_basket',210));
+        // Place every countable object inside the basket's open top, not above it.
+        const columns=Math.min(5,Math.max(1,option.value));
+        for(let i=0;i<option.value;i++){
+          const row=Math.floor(i/columns),rowCount=Math.min(columns,option.value-row*columns);
+          const x=(i%columns-(rowCount-1)/2)*48;
+          const y=8+row*38;
+          view.add(art(this,x,y,d.objectAssetId!,64));
+        }
       }else{
         view.add(art(this,0,0,'number_tile',250));
         view.add(numberDisplay(this,0,0,option.value,100));
