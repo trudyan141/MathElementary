@@ -22,6 +22,8 @@
 
 **Sửa hiệu năng chuyển scene — 03/10/2026:** Phaser có thể tô lại nền camera ngay cả khi tắt clear toàn Canvas, nên cách giữ pixel buffer trước đó không đảm bảo giữ cảnh cũ. Handoff nay chụp Canvas một lần vào snapshot Canvas DOM tĩnh phủ đúng vùng game; Phaser render scene đích bình thường bên dưới. Snapshot được định vị lại khi resize/fullscreen và gỡ sau frame đầu của scene đích; không vẽ snapshot lặp bằng JavaScript. Xem [ghi chú triển khai](docs/phases/phase-02-admin-platform/performance-implementation-report.md#scene-handoff-overlay-snapshot-03102026). Founder manual QA pending; không thay ENV.
 
+**Boss Rừng — sửa chớp nền khi vào/chuyển lượt:** Nếu đã có boss context, scene điều phối bỏ qua lần gọi catalog bất đồng bộ và chuyển thẳng đến màn giới thiệu hoặc lượt kế tiếp. Chỉ lượt vào boss mới tải catalog; trong lúc chờ, nền rừng và thông báo chuẩn bị được vẽ ngay để không lộ nền nâu. Số lượt còn lại được căn giữa bảng gỗ; bảng nhấc lên và các khúc gỗ được đặt thấp hơn để có khoảng cách. Không thêm biến môi trường. Cần Founder manual QA vì không tự mở trình duyệt.
+
 **Đáp án mini-game không trùng — 03/10/2026:** Bộ sinh lượt chơi lại và compiler kiểm tra đáp án số duy nhất cho thẻ tổng 03S, thẻ số 03R và lựa chọn số/rổ 03N. Mẫu có tổng, số lượng hoặc giá trị lựa chọn trùng bị từ chối trước khi chơi; lượt practice sinh các giá trị khác nhau. Runtime revision `phase2-pinned-v15-unique-answer-options`; Game/Web typecheck PASS, visual/gameplay QA pending.
 
 Khi chạy `pnpm db:seed:phase2`, seed sắp lại 17 trạm Forest canonical trước các placement Admin đã có, giữ nguyên thứ tự tương đối và quan hệ prerequisite của các placement đó.

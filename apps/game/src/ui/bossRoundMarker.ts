@@ -33,12 +33,13 @@ export function drawBossRoundMarker(scene: Phaser.Scene, context?: BossRunContex
   const centerX = width * .855;
   const total = Math.min(rounds, 10);
   const remaining = Math.max(0, total - context.completed.length);
-  art(scene, centerX, height * .29, 'wooden_sign', 80).setDisplaySize(Math.min(260, width * .2), 84);
-  numberDisplay(scene, centerX, height * .275, remaining, 31);
+  const markerY = height * .27;
+  art(scene, centerX, markerY, 'wooden_sign', 80).setDisplaySize(Math.min(260, width * .2), 84);
+  numberDisplay(scene, centerX, markerY, remaining, 31);
   for (let index = 0; index < total; index++) {
     const col = index % 5, row = Math.floor(index / 5);
     const x = centerX + (col - 2) * Math.min(38, width * .03);
-    const y = height * (.34 + row * .045);
+    const y = height * (.355 + row * .045);
     art(scene, x, y, progressItemAssetId, 35).setAlpha(index < context.completed.length ? .28 : 1);
   }
   const actorAsset=Object.values(manifest.families).map(family=>family.assets as Record<string,{frames?:Record<string,unknown>}>).find(assets=>assets[actorAssetId])?.[actorAssetId];

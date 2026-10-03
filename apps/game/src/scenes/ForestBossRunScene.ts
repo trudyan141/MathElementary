@@ -17,11 +17,26 @@ export class ForestBossRunScene extends Phaser.Scene {
   constructor(){super('GameplayBossRunScene');}
   init(data:{context?:BossRunContext;levelId?:string}={}){this.unavailable=false;this.context=undefined;const childId=gameApi.getProfile().childId;this.bossLevelId=data.context?.bossLevelId||data.levelId||'nf_010';this.context=data.context||readBossRun(childId,this.bossLevelId);}
   preload(){const boss=this.context?.bossBlueprint||blueprintForLevel(this.bossLevelId)?.blueprint,policy=bossPresentation(this.context||{bossRunId:'',bossLevelId:this.bossLevelId,childId:'',levelIds:[],blueprints:[],bossBlueprint:boss,completed:[]});loadShared(this,['loading_forest_clearing','wooden_sign','cta_play_plate','number_glyphs','nene_idle',gameApi.getChosenAvatarId(),...(policy.actorAssetId?[policy.actorAssetId]:[]),...(policy.progressItemAssetId?[policy.progressItemAssetId]:[])]);}
-  create(){void this.prepareRun();}
-  private async prepareRun(){
+  create(){
+    if(this.context){
+      setBossBlueprintSnapshots([...this.context.blueprints,...(this.context.bossBlueprint?[this.context.bossBlueprint]:[])]);
+      if(!this.context.introSeen)this.showChallenge();else this.runCurrentRound();
+      return;
+    }
+    this.showPreparing();
+    void this.prepareFreshRun();
+  }
+  private showPreparing(){
+    const {width,height}=this.scale,bg=this.add.image(width/2,height/2,'loading_forest_clearing');bg.setScale(Math.max(width/bg.width,height/bg.height));
+    art(this,width/2,height*.34,'wooden_sign',150).setDisplaySize(Math.min(850,width*.66),150);
+    this.add.text(width/2,height*.34,'Các bạn trong rừng đang chuẩn bị thử thách nhé!',{fontFamily:"'Baloo 2', Nunito, sans-serif",fontSize:'34px',fontStyle:'bold',color:'#5C3D2E',align:'center',wordWrap:{width:width*.58}}).setOrigin(.5);
+    art(this,width/2,height*.83,'nene_idle',Math.min(240,height*.28)).setOrigin(.5,1);
+  }
+  private async prepareFreshRun(){
     const levels=await gameApi.getLearningCatalog('number_forest');
     if(levels.length){setDynamicCatalog(levels.map((level:any)=>({levelId:level.levelId,order:level.order,nameVi:level.nameVi,isBoss:Boolean(level.isBoss)})),levels);}
     if(!this.sys.isActive())return;
+    this.children.removeAll(true);
     if(!this.context){
       try{this.context=createBossRun(gameApi.getProfile().childId,blueprintForLevel(this.bossLevelId)?.blueprint.campaignConfig,undefined,this.bossLevelId);}catch{this.unavailable=true;}
     }

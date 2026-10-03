@@ -11,6 +11,8 @@
 
 Phần này hướng dẫn bạn cài đặt, tạo database và chạy cả 2 phân hệ Game và Web trên máy tính của bạn.
 
+**Chuyển lượt Boss Rừng:** Scene điều phối dùng catalog đã lưu trong boss context khi chuyển giữa các vòng; lượt vào boss mới hiện nền rừng kèm thông báo chuẩn bị trong lúc catalog được tải. Bộ chỉnh vị trí số lượt và bảng gỗ nằm trong Game Client. Không cần thêm ENV hay cấu hình triển khai. Founder kiểm tra giao diện thủ công sau khi chạy game local.
+
 **Đọc hướng dẫn trong game:** Mỗi câu hỏi đọc lời hướng dẫn tiếng Việt ngay khi xuất hiện để bé Lớp 1 chưa biết chữ vẫn chơi được. Âm thanh dùng cấu hình giọng đọc hiện có trên thiết bị; không cần thêm biến môi trường, API key hay thiết lập Vercel.
 
 Ở bài đếm hình 03Q, vị trí ba lựa chọn số được xáo lại theo từng câu. Game thường chuyển đáp án đúng sang vị trí khác câu trước; đôi lúc đáp án có thể ở lại cùng vị trí hai câu liên tiếp. Cơ chế này không cần cấu hình thêm.
