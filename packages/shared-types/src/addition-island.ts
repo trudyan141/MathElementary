@@ -54,3 +54,11 @@ export function selectAdditionBossLevels<T extends {gameplayData:Record<string,a
  while(remaining.length){const last=ordered.at(-1),previous=last&&additionActivityFamily(last.gameplayData);const counts=new Map<string,number>();for(const level of remaining){const family=additionActivityFamily(level.gameplayData);counts.set(family,(counts.get(family)||0)+1);}let index=-1,best=-1;remaining.forEach((level,i)=>{const family=additionActivityFamily(level.gameplayData),count=counts.get(family)!;if(family!==previous&&count>best){index=i;best=count;}});ordered.push(remaining.splice(index<0?0:index,1)[0]);}
  return ordered;
 }
+
+/** Shared completion contract for the current festival; historical policies remain unchanged. */
+export function validAdditionBossSelection(levels:readonly {levelId:string;contentVersionId?:string;gameplayData:Record<string,any>}[],published:readonly {levelId:string;contentVersionId?:string;isBoss?:boolean}[]=ADDITION_LEVELS):boolean {
+ if(levels.length!==10||new Set(levels.map(level=>level.levelId)).size!==10)return false;
+ if(levels.some(level=>!published.some(current=>current.levelId===level.levelId&&!current.isBoss&&current.contentVersionId===level.contentVersionId)))return false;
+ const families=levels.map(level=>additionActivityFamily(level.gameplayData));
+ return new Set(families).size===7&&families.every((family,index)=>index===0||family!==families[index-1]);
+}

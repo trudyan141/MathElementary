@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSession, adminDenied } from '@/src/lib/admin-auth';
 import { pool } from '@/src/lib/pool';
 import { validOrigin } from '@/src/lib/access';
+import { ensureAdditionRegionOpen } from '@/src/lib/addition-admin-catalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,6 +21,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    await ensureAdditionRegionOpen(pool);
     // 1. Lấy danh sách 6 vùng canonical
     const regionsRes = await pool.query(
       `SELECT region_id, name_vi, grade_level, total_core_levels, is_active, order_index

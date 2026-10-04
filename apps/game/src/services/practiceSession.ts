@@ -10,12 +10,12 @@ export function savePractice(practice:PracticeDescriptor,retryQuestionIds?:strin
  if(!isPractice(practice,practice.levelId))throw new Error('Invalid practice');
  localStorage.setItem(key(practice.levelId),JSON.stringify({practice,...(retryQuestionIds?.length?{retryQuestionIds}:{})}));
 }
-export function newPractice(levelId:string):PracticeDescriptor {
+export function newPractice(levelId:string,base?:{contentVersionId?:string}):PracticeDescriptor {
  const previous=savedPractice(levelId)?.practice.seed;
   let seed = (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function')
     ? crypto.getRandomValues(new Uint32Array(1))[0]
     : Math.floor(Math.random() * 0xffffffff);
   if (seed === previous) seed = (seed + 1) >>> 0;
- const contentVersionId=blueprintForLevel(levelId)?.blueprint.contentVersionId;
- const practice:PracticeDescriptor={version:2,seed,levelId,...(contentVersionId?{contentVersionId}:{})};savePractice(practice);return practice;
+ const contentVersionId=(base||blueprintForLevel(levelId)?.blueprint)?.contentVersionId;
+ const practice:PracticeDescriptor={version:base&&!contentVersionId?1:2,seed,levelId,...(contentVersionId?{contentVersionId}:{})};savePractice(practice);return practice;
 }

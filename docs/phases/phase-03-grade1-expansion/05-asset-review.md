@@ -1,5 +1,9 @@
 # Phase 3.5 — Per-Screen Asset Review and Final Coverage
 
+> 05/10/2026 — Action mới đã tích hợp nhưng chưa nghiệm thu: thân xe v2/bánh rời/thỏ bưng khay; canonical cánh cổng/nơ reuse. Nene/mèo/cún repair mới307/515 pixel màu không tốt hơn bản runtime271/500 nên loại. Thân xe v2/bánh/pose thỏ còn372/426/543 pixel màu alpha tối đa10/8/3 (không vượt16); gap alpha100% mở, không sửa bằng Sharp. Xem raw PNG, prompt/provenance, registry và checklist trong bàn giao.
+
+> **Cập nhật runtime Cộng12 trạm04/10/2026:** đã nối source theo yêu cầu làm toàn gói. Xem [bàn giao hiện hành](addition-village-runtime-handoff-2026-10-04.md), shared registry và prompt sidecar cạnh từng PNG; các draft/rejected bên dưới giữ lịch sử. Founder Canvas/art QA và gallery mới pending, không art-approved.
+
 ## Tiếp tục generator-only —04/10/2026
 
 Founder không cho phép Sharp cleanup/căn khung, chỉ dùng image generator. Khay mười ô và bàn picnic đã sinh, copy nguyên file và thêm shared/phase manifest cùng sidecar; chưa tích hợp, Founder QA pending. Sprite thỏ đơn nhận giỏ và generator edit giữ identity tốt hơn sheet nhưng còn viền đỏ/vàng ở chân/khe chân; giữ draft, không đăng ký runtime. Không sửa pixel bằng Sharp. Kiểm compiler/replay/attempt/boss và typecheck được thực hiện độc lập; chưa nối renderer hoặc chụp gallery. Handoff hiện hành ở README thay thế các câu trạng thái cũ phía dưới.

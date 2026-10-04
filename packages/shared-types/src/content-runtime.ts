@@ -8,11 +8,13 @@ import { ADDITION_LEVELS } from './addition-island';
 import {validateExtremeData,extremeAnswers,extremePrompt,EXTREME_SCREEN_ID} from './select-extreme';
 import {validateComposite,compositeQuestions,compositePrompt,COMPOSITE_SCREEN_ID} from './composite-shapes';
 import {validatePictureSums,pictureSumQuestions,pictureSumsPrompt,pictureSumAnswersAreUnique,PICTURE_SUM_SCREEN_ID} from './picture-sums';
-export const CONTENT_RUNTIME_REVISION='phase3-v20-chibi-manipulatives';
+export const CONTENT_RUNTIME_REVISION='phase3-v23-consecutive-sorting';
 export type RuntimeQuestion={id:string; expected:string|number; options:(string|number)[]; acceptedAnswers?:(string|number)[]};
 export function questionAccepts(question:RuntimeQuestion,value:unknown){return question.options.includes(value as string|number)&&(question.acceptedAnswers||[question.expected]).includes(value as string|number);}
 export type CompiledContent={blueprint:PrebuiltLevelBlueprint;screenId:string;questions:RuntimeQuestion[]};
 const integer=(v:unknown,max=10)=>typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<=max;
+/** Three distinct stone choices, including at the 0/99 boundaries. */
+export function numberLineOptions(answer:number):number[]{return answer===0?[0,1,2]:answer===99?[97,98,99]:[answer-1,answer,answer+1];}
 const signs=['>','<','='];
 function fail(message:string):never{throw new Error(message);}
 function object(v:unknown):Record<string,any>{if(!v||typeof v!=='object'||Array.isArray(v))fail('Gameplay payload must be an object');return v as Record<string,any>;}
@@ -85,9 +87,11 @@ export function compileContent(id:string,mechanic:string,payload:unknown,prompt=
   validation={expectedAnswer:n,operation:add!==undefined?'addition':'subtraction',isValid:true};screenId='03A';q(n,choices(n));break;
  }
  case 'number_line':{
-  if(!Array.isArray(d.sequence)||d.sequence.length<2||d.sequence.length>20||d.sequence.filter((v:any)=>v===null).length!==1||!Array.isArray(d.options)||new Set(d.options).size!==d.options.length||d.options.some((v:any)=>typeof v!=='number'||!Number.isInteger(v)||v<0||v>99))fail('Invalid number sequence');
+  if(!Array.isArray(d.sequence)||d.sequence.length<2||d.sequence.length>20||d.sequence.filter((v:any)=>v===null).length<1||d.sequence.every((v:any)=>v===null)||!Array.isArray(d.options)||new Set(d.options).size!==d.options.length||d.options.some((v:any)=>typeof v!=='number'||!Number.isInteger(v)||v<0||v>99))fail('Invalid number sequence');
   const anchor=d.sequence.findIndex((v:any)=>v!==null);if(typeof d.sequence[anchor]!=='number'||!Number.isInteger(d.sequence[anchor]))fail('Invalid anchor');const start=d.sequence[anchor]-anchor;const full=d.sequence.map((v:any,i:number)=>{const expected=start+i;if(typeof expected!=='number'||!Number.isInteger(expected)||expected<0||expected>99||v!==null&&v!==expected)fail('Sequence must advance by one');return expected;});
-  const n=full[d.sequence.indexOf(null)];validation={missingNumber:n,fullSequence:full,isValid:true};screenId='03B';q(n,d.options);break;
+  const indices=d.sequence.map((v:any,i:number)=>v===null?i:-1).filter((i:number)=>i>=0);
+  const n=full[indices[0]];validation={missingNumber:n,fullSequence:full,missingIndices:indices,isValid:true};screenId='03B';
+  indices.forEach((index:number)=>{const answer=full[index];const options=indices.length===1?d.options:numberLineOptions(answer);q(answer,options,indices.length===1?'answer':'stone:'+index);});break;
  }
  case 'puzzle_gate':{
   const shapes=['circle','square','triangle','rectangle'];if(!Array.isArray(d.availableShapes)||new Set(d.availableShapes).size!==d.availableShapes.length||d.availableShapes.some((v:any)=>!shapes.includes(v))||!Array.isArray(d.targetSlots)||!d.targetSlots.length||d.targetSlots.length>4||new Set(d.targetSlots).size!==d.targetSlots.length)fail('Invalid shape puzzle');
@@ -109,6 +113,7 @@ export function compileContent(id:string,mechanic:string,payload:unknown,prompt=
   if(!Array.isArray(seq)||seq.length<2||seq.length>10||new Set(seq).size!==seq.length||seq.some((v:any)=>typeof v!=='number'||!Number.isInteger(v)||v<0||v>99))fail('Invalid sort sequence');
   if(d.sortVersion===2&&!['asc','desc'].includes(d.order))fail('Invalid sort order');const order=d.sortVersion===2&&d.order==='desc'?'desc':'asc';
   const sorted=[...seq].sort((a:number,b:number)=>order==='desc'?b-a:a-b);
+  if(sorted.some((value:number,index:number)=>index>0&&Math.abs(value-sorted[index-1])!==1))fail('Sort sequence must be consecutive');
   d.sequence=sorted;
   validation={fullSequence:sorted,order,isValid:true};
   screenId='03D';

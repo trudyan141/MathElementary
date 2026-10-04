@@ -388,3 +388,36 @@ Không thêm ENV/key/service/dependency/migration. Local và Vercel dùng cấu 
 | `G02` | Phân loại hình vào khay | Checkbox loại hình cần phân loại |
 | `G07` | Ghép tranh rồi đếm hình | Các hình trong khay và từng mảnh tranh có thứ tự |
 | `B10` | Boss đúng 10 câu | Nhân vật, 10 nhóm câu chọn dạng bài + form riêng; chọn câu con nếu dạng bài sinh nhiều câu |
+
+### File thay đổi trong lượt form/preview này
+
+- `apps/web/src/components/admin/teacher-controls.tsx`
+- `apps/web/src/components/admin/legacy-teacher-fields.tsx`
+- `apps/web/src/components/admin/phase3-fields.tsx`
+- `apps/web/src/components/admin/category-fields.tsx`
+- `apps/web/src/components/admin/composite-fields.tsx`
+- `apps/web/src/components/admin/extreme-fields.tsx`
+- `apps/web/src/components/admin/life-shape-fields.tsx`
+- `apps/web/src/components/admin/match-groups-fields.tsx`
+- `apps/web/src/components/admin/picture-sums-fields.tsx`
+- `apps/web/src/components/admin/game-template-picker.tsx`
+- `apps/web/src/app/(admin)/games/new/page.tsx`
+- `apps/web/src/app/(admin)/games/[id]/edit/page.tsx`
+- `apps/game/src/ui/arithmeticAdventure.ts`
+- `apps/game/src/ui/arithmeticJourney.ts`
+- `apps/game/src/models/lessonSession.ts`
+- `apps/game/src/preview-entry.ts`
+- `packages/shared-types/src/arithmetic-adventure.ts`
+- `scripts/check-teacher-forms.cjs`
+- `package.json`
+- `README.md`
+- `SETUP_AND_DEPLOYMENT.md`
+- `.env.example`
+- `docs/phases/phase-03-grade1-expansion/README.md`
+- `docs/phases/phase-02-admin-platform/03-admin-cms.md`
+- `docs/phases/phase-03-grade1-expansion/admin-game-gallery.md`
+- `docs/phases/phase-03-grade1-expansion/reports/phase-3b-manual-handoff-2026-10-04.md`
+
+Kiểm tra bổ sung `pnpm check:admin-style` chưa pass: assertion cũ đòi background `#fff1f2`, CSS hiện dùng semantic token `hsl(var(--error-subtle))`. Lượt này không sửa stylesheet hoặc assertion đó; lỗi đối chiếu màu này không nằm trong kiểm tra 49 form/gameplay. Không tuyên bố toàn bộ suite pass. `.env.example` chỉ được append ghi chú, không mở/đọc nội dung ENV. Không commit/push/deploy hoặc sửa dữ liệu thật.
+
+HTTP local: `/games/new` trên port 3000 và `/preview.html` trên port 5174 trả 200. Đây là kiểm endpoint, không phải kiểm Canvas bằng trình duyệt. H2 hiển thị mặc định hai que thừa đúng runtime; không ghi lại seed hoặc default catalog.

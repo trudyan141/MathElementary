@@ -1,3 +1,4 @@
+import {numberLineOptions} from '../../../../packages/shared-types/src/content-runtime';
 import {PHASE3_PROFILES,phase3Default} from '../../../../packages/shared-types/src/phase3-games';
 import {defaultLife,validateLife} from '../../../../packages/shared-types/src/count-life-shapes';
 import {defaultCategories,validateCategories,countOptions,CATEGORY_ASSETS} from '../../../../packages/shared-types/src/count-category';
@@ -24,10 +25,10 @@ export const GAME_TEMPLATES = [
  {id:'composite',name:'Thám tử hình ghép',group:'Hình học',mechanic:'count_composite',level:2,description:'Đếm tam giác, vuông, chữ nhật và ngũ giác trong sơ đồ, kể cả hình ghép lớn.'},
  {id:'shapes',name:'Ghép hình vào ô',group:'Hình học',mechanic:'puzzle_gate',level:1,description:'Bé kéo hình tròn, vuông, tam giác hoặc chữ nhật vào đúng ô.'},
  {id:'boss',name:'Thử thách ba bước',group:'Tổng hợp',mechanic:'boss_review',level:3,description:'Một lượt gồm đếm nấm, phép cộng và so sánh hai số.'},
- {id:'sorting',name:'Sắp xếp số',group:'Số và thứ tự',mechanic:'sort',level:2,description:'Bé kéo các quả trứng vào tổ theo thứ tự từ bé đến lớn.'},
+ {id:'sorting',name:'Sắp xếp số',group:'Số và thứ tự',mechanic:'sort',level:2,description:'Bé kéo các quả trứng vào tổ theo thứ tự tăng dần hoặc giảm dần.'},
 ...PHASE3_PROFILES.map(([id,name,mechanic])=>({id,name,mechanic,group:'Phase 3 — '+id[0],level:id==='B10'?3:2,description:'Game Phase 3 có cấu hình manual, preview và chơi lại.'})),
 ] as const;
-export type BuilderValues={count:number;objectType:string;left:number;right:number;a:number;b:number;start:number;length:number;missing:number;shapes:string[];sortOrder:"asc"|"desc";sequenceText:string;answerAfterCounting:boolean;sideTarget:"max"|"min"};
+export type BuilderValues={count:number;objectType:string;left:number;right:number;a:number;b:number;start:number;length:number;missing:number;missingPositions?:number[];shapes:string[];sortOrder:"asc"|"desc";sequenceText:string;answerAfterCounting:boolean;sideTarget:"max"|"min"};
 export const DEFAULT_BUILDER_VALUES:BuilderValues={count:5,objectType:'apple_red',left:6,right:4,a:3,b:2,start:2,length:5,missing:3,shapes:['circle','square'],sortOrder:'asc',sequenceText:'',answerAfterCounting:false,sideTarget:'max'};
 const numberOr=(value:unknown,fallback:number)=>value!==undefined&&value!==null&&value!==''&&Number.isFinite(Number(value))?Number(value):fallback;
 export function builderPayload(id:string,v:BuilderValues,extreme?:ExtremeData):Record<string,unknown>{
@@ -55,9 +56,9 @@ export function builderPayload(id:string,v:BuilderValues,extreme?:ExtremeData):R
   const seqLen=Math.min(20,Math.max(2,Number(v.length)||4));
   const start=Math.max(0,Number(v.start)||0);
   const missingIdx=Math.min(seqLen-1,Math.max(0,(Number(v.missing)||1)-1));
-  const sequence=Array.from({length:seqLen},(_,i)=>i===missingIdx?null:start+i);
-  const answer=start+missingIdx;
-  return {sequence,options:[answer-1,answer,answer+1].filter(n=>n>=0&&n<=99)};
+  const positions=v.missingPositions??[missingIdx+1];
+  const sequence=Array.from({length:seqLen},(_,i)=>positions.includes(i+1)?null:start+i);
+  return {sequence,options:numberLineOptions(start+Math.min(...positions)-1)};
  }
  case 'sorting':{
   const seqLen=Math.min(6,Math.max(2,Number(v.length)||4));
@@ -145,8 +146,9 @@ export function extractBuilderValues(templateId: string, payload: Record<string,
     }
     const missingIdx = payload.sequence.indexOf(null);
     v.missing = missingIdx !== -1 ? missingIdx + 1 : 1;
+    v.missingPositions=payload.sequence.flatMap((n:unknown,i:number)=>n===null?[i+1]:[]);
   }
-  if(templateId==='sorting'){v.sortOrder=payload.sortVersion===2&&payload.order==='desc'?'desc':'asc';if(Array.isArray(payload.sequence))v.sequenceText=payload.sequence.join(',');}
+  if(templateId==='sorting'){if(Array.isArray(payload.sequence))v.start=Math.min(...payload.sequence as number[]);v.sortOrder=payload.sortVersion===2&&payload.order==='desc'?'desc':'asc';if(Array.isArray(payload.sequence))v.sequenceText=payload.sequence.join(',');}
   if (Array.isArray(payload.availableShapes)) {
     v.shapes = [...(payload.availableShapes as string[])];
   }
@@ -156,7 +158,7 @@ export function extractBuilderValues(templateId: string, payload: Record<string,
 /** Editing metadata must not regenerate an authored puzzle or erase unsupported fields. */
 export function preserveBuilderPayload(templateId:string,values:BuilderValues,original:Record<string,unknown>,generated:Record<string,unknown>):Record<string,unknown>{
   const old=extractBuilderValues(templateId,original);
-  const fields:Record<string,(keyof BuilderValues)[]>={count:['count','objectType','answerAfterCounting'],'compare-side':['left','right','sideTarget'],'compare-sign':['left','right'],addition:['a','b'],subtraction:['a','b'],story:['a','b'],'number-line':['start','length','missing'],sorting:['start','length','sortOrder','sequenceText'],shapes:['shapes'],boss:['count','a','b','left','right']};
+  const fields:Record<string,(keyof BuilderValues)[]>={count:['count','objectType','answerAfterCounting'],'compare-side':['left','right','sideTarget'],'compare-sign':['left','right'],addition:['a','b'],subtraction:['a','b'],story:['a','b'],'number-line':['start','length','missing','missingPositions'],sorting:['start','length','sortOrder','sequenceText'],shapes:['shapes'],boss:['count','a','b','left','right']};
   const owned=fields[templateId];
   if(!owned){
     const next={...original,...generated};
@@ -194,8 +196,9 @@ export function builderError(message:string){const errors:Record<string,string>=
  'Result must be 0–10':'Kết quả phải từ 0 đến 10. Kiểm tra số thêm vào hoặc số lấy bớt.',
  'Story sum exceeds 10':'Tổng số quả lê phải từ 0 đến 10.',
  'Sequence must advance by one':'Dãy số phải tăng từng đơn vị và nằm trong phạm vi 0–99.',
- 'Invalid number sequence':'Chọn đúng một ô trống trong dãy số.',
+ 'Invalid number sequence':'Chọn ít nhất một ô trống và giữ ít nhất một đá có số; dãy gồm 2–20 số liên tiếp trong khoảng 0–99.',
  'Invalid shape puzzle':'Chọn ít nhất một hình để bé ghép vào ô.',
+ 'Sort sequence must be consecutive':'Các số trên trứng phải liên tiếp từng đơn vị, ví dụ 2, 3, 4 hoặc 4, 3, 2. Hãy chọn lại số nhỏ nhất và số lượng trứng.',
  'Invalid sort sequence':'Dãy số cần sắp xếp phải từ 2 đến 6 số nguyên và không trùng lặp.',
  'Count/object unsupported':'Số đồ vật cần đếm phải từ 1 đến 10.',
  'Visual side comparison cannot have equal counts':'Hai nhóm đồ vật cần khác số lượng để bé chọn nhóm nhiều hơn.',

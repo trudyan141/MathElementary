@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {ADDITION_DRAFT_V3_LEVELS,LEGACY_ADDITION_LEVELS,ILLUSTRATED_V2_ADDITION_LEVELS,additionBlueprintForVersion,additionActivityFamily,selectAdditionBossLevels} from '../packages/shared-types/src/addition-island';
+import {ADDITION_DRAFT_V3_LEVELS,ADDITION_CATALOG,LEGACY_ADDITION_LEVELS,ILLUSTRATED_V2_ADDITION_LEVELS,additionBlueprintForVersion,additionActivityFamily,selectAdditionBossLevels,validAdditionBossSelection} from '../packages/shared-types/src/addition-island';
 import {validAttempt} from '../apps/web/src/lib/learning-validation';
 import {compileContent} from '../packages/shared-types/src/content-runtime';
 import {compileArithmeticAdventure,randomArithmeticAdventure} from '../packages/shared-types/src/arithmetic-adventure';
@@ -26,6 +26,8 @@ const pool=ADDITION_DRAFT_V3_LEVELS.filter(l=>!l.isBoss),families=new Set(pool.m
 assert.equal(families.size,7);
 for(let seed=0;seed<500;seed++){
  const selected=selectAdditionBossLevels(pool,10,rng(seed));
+ assert(validAdditionBossSelection(selected));
+ assert(!validAdditionBossSelection([...selected.slice(1),selected[1]]));
  assert.equal(selected.length,10);assert.equal(new Set(selected.map(l=>l.levelId)).size,10);
  assert.deepEqual(new Set(selected.map(l=>additionActivityFamily(l.gameplayData))),families);
  for(let i=1;i<selected.length;i++)assert.notEqual(additionActivityFamily(selected[i].gameplayData),additionActivityFamily(selected[i-1].gameplayData));
@@ -39,3 +41,337 @@ for(const levels of [LEGACY_ADDITION_LEVELS,ILLUSTRATED_V2_ADDITION_LEVELS,ADDIT
  if(level.contentVersionId)assert(!validAttempt({...event,contentVersionId:'other'} as any,'test-child',level));
 }
 console.log('Attempt validation: all legacy, illustrated v2, staged v3 revisions passed.');
+
+// Exercise actual lesson/remediation models without loading Phaser, network or ENV.
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import {createRequire} from 'node:module';
+import {practiceBlueprint} from '../packages/shared-types/src/practice';
+import {remediationGroups} from '../packages/shared-types/src/remediation';
+const root=process.cwd().endsWith('/apps/web')?path.resolve('../..'):process.cwd();
+const gameRequire=createRequire(path.join(root,'apps/game/package.json')),ts=gameRequire('typescript');
+const resolver=(id:string,_practice?:unknown,revision?:string|null)=>{const level=revision===undefined?ADDITION_DRAFT_V3_LEVELS.find(level=>level.levelId===id):additionBlueprintForVersion(id,revision??undefined);return level?{blueprint:level,screenId:'03EPlus'}:undefined;};
+function model(relative:string,extra:Record<string,unknown>={}){
+ const filename=path.join(root,relative),module={exports:{}},localRequire=createRequire(filename);
+ const code=ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
+ vm.runInNewContext(code,{module,exports:module.exports,require:(id:string)=>extra[id]||(id==='./regionPath'?{blueprintForLevel:resolver,getActiveCatalog:()=>ADDITION_CATALOG}:localRequire(id)),console},{filename});return module.exports as any;
+}
+const {LessonSession}=model('apps/game/src/models/lessonSession.ts');
+for(const id of ['av_015','av_016','av_018']){
+ const level=ADDITION_DRAFT_V3_LEVELS.find(level=>level.levelId===id)!,session=new LessonSession(id,undefined,undefined,true,17,level),first=session.current;
+ assert(session.answer(first.options.find((value:unknown)=>value!==first.expected)).accepted);
+ assert.equal(session.index,0);assert.equal(session.current,first);
+ assert(session.answer(first.expected).correct);assert.equal(session.current.data.a,first.expected);
+ const second=session.current;session.answer(second.options.find((value:unknown)=>value!==second.expected));assert.equal(session.index,1);assert.equal(session.current.data.a,first.expected);
+ assert(session.answer(second.expected).finished);
+}
+const delivery=ADDITION_DRAFT_V3_LEVELS.find(level=>level.levelId==='av_010')!,session=new LessonSession(delivery.levelId,undefined,undefined,true,77,delivery);
+assert.equal(JSON.stringify(session.active[0].options),JSON.stringify(session.active[1].options),'Both delivery orders retain one stable basket layout');
+[session.active[0],session.active[1]]=[session.active[1],session.active[0]];
+assert.equal(session.current.data.orderIndex,1);assert(session.answer(session.current.expected).correct);assert.equal(session.current.data.orderIndex,0);assert(session.answer(session.current.expected).finished);
+const old=LEGACY_ADDITION_LEVELS.find(level=>level.levelId==='av_003')!,oldSession=new LessonSession(old.levelId,undefined,undefined,true,0,old);
+assert(oldSession.questions.length>0);assert.equal(new LessonSession(old.levelId,[oldSession.current.id],undefined,true,0,old).active.length,1);
+for(const level of ADDITION_DRAFT_V3_LEVELS)for(let seed=0;seed<20;seed++){
+ const descriptor={version:2 as const,seed,levelId:level.levelId,contentVersionId:level.contentVersionId},variant=practiceBlueprint(level.levelId,descriptor),run=new LessonSession(level.levelId,undefined,descriptor,true,0,variant);
+ assert.equal(JSON.stringify(run.questions),JSON.stringify(new LessonSession(level.levelId,undefined,descriptor,true,0,variant).questions));
+}
+const v2=ILLUSTRATED_V2_ADDITION_LEVELS.find(level=>level.levelId==='av_015')!,v3=ADDITION_DRAFT_V3_LEVELS.find(level=>level.levelId==='av_015')!;
+const events=[v2,v3,old].map((level,index)=>({eventId:'wrong-'+index,runId:'old-run-'+index,childId:'test-child',levelId:level.levelId,contentVersionId:level.contentVersionId,questionId:compileContent(level.levelId,level.mechanicType,level.gameplayData).questions[0].id,answer:0,isCorrect:false,interactionType:level.mechanicType,skillId:level.targetSkillId,cognitiveLevel:level.cognitiveLevel,attemptNumber:1,timestamp:index+1,timeSpentMs:1,hintsUsed:0}));
+assert.equal(remediationGroups(events as any).length,3);
+const {journalSnapshot}=model('apps/game/src/models/journal.ts');assert.equal(journalSnapshot(events,10).retry.length,3);
+// A renderer must allow stone answers after placing the destination; the old
+// button-jump prerequisite must remain confined to boards without adventure art.
+class BaseScene {session:any;accepted=0;constructor(..._args:unknown[]){}answer(value:unknown){this.accepted++;this.session.answer(value);}}
+const {EnhancedTasksScene}=model('apps/game/src/scenes/Phase3GamesScene.ts',{'phaser':{},'./LessonScene':{LessonScene:BaseScene},'../ui/arithmeticAdventure':{},'../ui/gameplayArt':{},'../services/audio':{},'../ui/islandBoss':{}});
+const scene=new EnhancedTasksScene(),stone=ADDITION_DRAFT_V3_LEVELS[0];scene.session=new LessonSession(stone.levelId,undefined,undefined,true,0,stone);scene.activeWork={jumps:0};scene.workingId=scene.session.current.id;scene.arithmeticBoard={canAnswer:()=>true};scene.board={list:[]};scene.answer(scene.session.current.expected);assert.equal(scene.accepted,1);assert(scene.session.finished);
+console.log('Models: wrong-answer retention, carried quantities, delivery either order, historical retries, deterministic shuffle and stone scene gate passed.');
+const manifest=JSON.parse(fs.readFileSync(path.join(root,'apps/game/public/assets/shared/asset-manifest.json'),'utf8')),assets=Object.assign({},...Object.values(manifest.families).map((family:any)=>family.assets));
+const required=['white_rabbit_carry_tray','orchard_cart_body','orchard_cart_wheel','orchard_supply_tray','orchard_ten_frame','orchard_picnic_table','white_rabbit_receive','orchard_party_arch','orchard_cookie_box','wooden_lock_pieces','addition_house_door','addition_delivery_wave','nene_carry_basket','arithmetic_market_bg','arithmetic_festival_bg'];
+for(const id of required){const asset=assets[id];assert(asset,'Missing registry '+id);const bytes=fs.readFileSync(path.join(root,'apps/game/public',asset.path)),width=bytes.readUInt32BE(16),height=bytes.readUInt32BE(20);assert.equal(asset.dimensions,`${width}x${height}`);for(const frame of Object.values(asset.frames) as any[])assert(frame.x>=0&&frame.y>=0&&frame.x+frame.width<=width&&frame.y+frame.height<=height,'Invalid atlas bounds '+id);}
+console.log('Runtime assets: original PNG files and atlas bounds passed (visual/touch QA remains manual).');
+// Draw-key audit of the real adventure renderer using a small scene adapter.
+// This catches cold-cache omissions; it does not emulate Canvas pixels or touch.
+class Node {
+ x:number;y:number;width=100;height=100;scaleX=1;scaleY=1;active=true;visible=true;list:any[]=[];parentContainer?:Node;data:Record<string,any>={};handlers:Record<string,Function[]>={};
+ constructor(x=0,y=0){this.x=x;this.y=y;}
+ get displayWidth(){return this.width*this.scaleX;}
+ add(items:any){for(const item of Array.isArray(items)?items:[items]){item.parentContainer=this;this.list.push(item);}return this;}
+ addAt(item:any,index:number){item.parentContainer=this;this.list.splice(index,0,item);return this;}
+ remove(item:any){this.list=this.list.filter(child=>child!==item);item.parentContainer=undefined;return this;}
+ setScale(x:number,y=x){this.scaleX=x;this.scaleY=y;return this;}
+ setDisplaySize(w:number,h:number){this.scaleX=w/this.width;this.scaleY=h/this.height;return this;}
+ setSize(w:number,h:number){this.width=w;this.height=h;return this;}
+ setOrigin(){return this;}setFlipX(){return this;}setAlpha(){return this;}setVisible(value:boolean){this.visible=value;return this;}setTint(){return this;}setInteractive(){return this;}disableInteractive(){return this;}setAngle(){return this;}
+ setPosition(x:number,y:number){this.x=x;this.y=y;return this;}setY(y:number){this.y=y;return this;}
+ setData(key:string,value:any){this.data[key]=value;return this;}getData(key:string){return this.data[key];}
+ on(key:string,fn:Function){(this.handlers[key]??=[]).push(fn);return this;}
+ bringToTop(){return this;}sendToBack(){return this;}
+ setTexture(key:string,frame:string){assert(assets[key]?.frames[frame]);return this;}
+ getWorldTransformMatrix(){let tx=this.x,ty=this.y,sx=this.scaleX,sy=this.scaleY;for(let parent=this.parentContainer;parent;parent=parent.parentContainer){tx=parent.x+tx*parent.scaleX;ty=parent.y+ty*parent.scaleY;sx*=parent.scaleX;sy*=parent.scaleY;}return {tx,ty,transformPoint:(x:number,y:number)=>({x:tx+x*sx,y:ty+y*sy}),applyInverse:(x:number,y:number)=>({x:(x-tx)/sx,y:(y-ty)/sy})};}
+ destroy(){this.active=false;this.parentContainer?.remove(this);}
+}
+class ImageNode extends Node{}
+const PhaserAdapter={GameObjects:{Container:Node,Image:ImageNode},Math:{Linear:(a:number,b:number,t:number)=>a+(b-a)*t}};
+let allowed=new Set<string>();
+const draw=(x:number,y:number,key:string,height:number,frame?:string)=>{assert(allowed.has(key),'Cold-cache texture omitted: '+key);assert(assets[key],'Unknown asset '+key);const bounds=assets[key].frames?.[frame||'content'];if(frame)assert(bounds,'Missing frame '+key+':'+frame);const image=new ImageNode(x,y).setData('assetKey',key);if(bounds){image.width=bounds.width;image.height=bounds.height;}return image.setScale(height/image.height);};
+const helpers={art:(_scene:any,x:number,y:number,key:string,h:number)=>draw(x,y,key,h),framedArt:(_scene:any,x:number,y:number,key:string,f:string,h:number)=>draw(x,y,key,h,f),numberDisplay:(_scene:any,x:number,y:number,value:number)=>new Node(x,y).setData('numberValue',value),mathSign:(_scene:any,x:number,y:number,value:string)=>new ImageNode(x,y).setData('signValue',value)};
+const {ArithmeticAdventureBoard,arithmeticArtForData}=model('apps/game/src/ui/arithmeticAdventure.ts',{'phaser':PhaserAdapter,'./gameplayArt':helpers,'../services/audio':{soundService:{playPop(){},playMaterial(){},speakPrompt(){},playAdditionChime(){}}}});
+for(const levels of [ADDITION_DRAFT_V3_LEVELS,ILLUSTRATED_V2_ADDITION_LEVELS])for(const level of levels.filter(level=>!level.isBoss))for(const question of compileArithmeticAdventure(level.levelId,level.gameplayData)){
+ allowed=new Set(arithmeticArtForData(question.data));['number_socket','number_glyphs','math_signs','cta_play_plate'].forEach(key=>allowed.add(key));
+ const work={moves:new Set<number>(),extra:new Set<number>(),delivered:new Set<number>()},board=new Node(),scene={scale:{width:1920,height:1080},game:{canvas:{clientWidth:960}},sys:{isActive:()=>true},input:{setDraggable(){}},add:{container:(x:number,y:number)=>new Node(x,y),text:(x:number,y:number,text:string)=>new Node(x,y).setData('text',text)},tweens:{add(config:any){for(const target of Array.isArray(config.targets)?config.targets:[config.targets])for(const key of ['x','y','t','angle'])if(typeof config[key]==='number')target[key]=config[key];config.onUpdate?.();config.onComplete?.();return {};},killTweensOf(){}}};
+ const cards:any[]=[];
+ const adventure=new ArithmeticAdventureBoard({scene,board,data:question.data,work,choices:question.options,expected:question.expected,reduced:true,locked:()=>false,answer(){},redraw(){},manipulated(){},register(c:any){cards.push(c);}});
+ adventure.render();
+ if(['missing','balance'].includes(question.data.activity)&&question.data.op1!=='-'&&question.data.answerSlot!=='result'&&question.data.mode!=='two_ops'){
+  assert((work as any).missingIllustrated,'Missing-number illustration finishes and unlocks answers');
+  assert.equal((adventure as any).main.getData('illustratedCount'),question.data.result);
+  assert(!(adventure as any).goal,'Before/after uses one basket, not a second result basket');
+  assert(!allowed.has('orchard_ten_frame')&&!allowed.has('balance_beam'),'Basket illustration omits ten frames and scales');
+  const fruit=(adventure as any).main.list.find((node:any)=>node instanceof Node&&node.list.length);
+  assert.equal(fruit.list.length,question.data.result,'All fruit remains countable, including totals over ten');
+  if(levels===ADDITION_DRAFT_V3_LEVELS){
+   const queue:any[]=[],normalWork:any={moves:new Set(),extra:new Set(),delivered:new Set()},normalBoard=new Node();
+   const normalScene={...scene,tweens:{...scene.tweens,add(config:any){queue.push(config);return {};}}};
+   const normal=new ArithmeticAdventureBoard({scene:normalScene,board:normalBoard,data:question.data,work:normalWork,choices:question.options,expected:question.expected,reduced:false,locked:()=>false,answer(){},redraw(){},manipulated(){},register(){}});
+   normal.render();const basket=(normal as any).main,initial=question.data.answerSlot==='a'?question.data.b:question.data.a;
+   assert.equal(basket.getData('illustratedCount'),initial,'Show initial quantity before animation');
+   assert(!normal.canAnswer(question.expected),'Do not accept an answer mid-illustration');
+   let limit=30;while(queue.length&&limit--){const tween=queue.shift();for(const key of ['x','y'])if(typeof tween[key]==='number')tween.targets[key]=tween[key];tween.onComplete?.();}
+   assert(limit>0);assert.equal(basket.getData('illustratedCount'),question.data.result);assert(normal.canAnswer(question.expected));
+   const resumed=new ArithmeticAdventureBoard({scene:normalScene,board:new Node(),data:question.data,work:normalWork,choices:question.options,expected:question.expected,reduced:false,locked:()=>false,answer(){},redraw(){},manipulated(){},register(){}});
+   resumed.render();assert.equal(queue.length,0,'Wrong answer or resize keeps final scene without repeating intro');
+   basket.handlers.pointerup.forEach((fn:Function)=>fn());assert.equal(basket.getData('illustratedCount'),initial,'Touch basket replays from initial count');
+  }
+
+  assert(adventure.canAnswer(question.expected),'Correct missing number is playable after illustration');
+  assert(adventure.canAnswer(question.options.find((value:any)=>value!==question.expected)),'Wrong choice reaches normal scoring rather than silently blocking');
+ }
+ if(question.data.journeyVersion===3){
+  assert(!allowed.has('number_stone'),'Two-stop markers do not load river stones');
+  const marker=board.list.find((node:any)=>node.y===410);
+  assert.equal(marker.list.filter((node:any)=>node.getData('assetKey')==='number_tile').length,2,'Two stops reuse canonical wood number plates');
+ }
+ if(level.levelId==='av_015'&&levels===ILLUSTRATED_V2_ADDITION_LEVELS){
+  for(const [op1,op2] of [['+','+'],['-','-'],['+','-'],['-','+']]){
+   const data={...question.data,a:5,b:2,c:1,op1,op2,journeyVersion:2,result:op2==='+'?(op1==='+'?7:3)+1:(op1==='+'?7:3)-1};
+   const compiled=compileArithmeticAdventure('two-op-test',data);assert.equal(compiled.length,1);assert.equal(compiled[0].expected,data.result);
+   for(const profile of ['A06','S05']){const admin=compileContent('admin-two-op','task_variant',{...data,profile});assert.equal(admin.questions.length,1);assert.equal(admin.questions[0].expected,data.result,'Admin profile accepts both operator selections');}
+   allowed=new Set(arithmeticArtForData(data));['number_socket','number_glyphs','math_signs','cta_play_plate'].forEach(key=>allowed.add(key));
+   const work={moves:new Set<number>(),extra:new Set<number>(),delivered:new Set<number>()};let game:any,load:any;
+   const render=()=>{const root=new Node();game=new ArithmeticAdventureBoard({scene,board:root,data,work,choices:compiled[0].options,expected:compiled[0].expected,reduced:false,locked:()=>false,answer(){},redraw(){},manipulated(){},register(){}});game.render();load=game.main;assert(!root.list.some((node:any)=>node.list.some((image:any)=>image.getData('assetKey')==='wicker_basket')),'Two-operation cart has no right basket');return root;};
+   for(let step=0;step<3;step++){
+    const root=render();assert(!game.canAnswer(compiled[0].expected));
+    const token=root.list.flatMap((node:any)=>node.list).find((node:any)=>node.getData('destinations'));
+    assert(token,'Each addition/subtraction exposes a playable fruit');
+    const destination=token.getData('destinations')[0].target,world=destination.getWorldTransformMatrix().transformPoint(0,0),local=token.parentContainer.getWorldTransformMatrix().applyInverse(world.x,world.y);
+    token.handlers.dragstart[0]();token.handlers.drag[0]({},local.x,local.y);token.handlers.dragend[0]();
+    assert.equal(work.moves.size,step+1,'Child coordinates support drag across both operations');
+   }
+   render();assert(game.canAnswer(compiled[0].expected));
+   const fruit=load.list.filter((node:any)=>node.getData('journeyFruit'));assert.equal(fruit.length,data.result,'Final fruit quantity agrees with two-operation result');
+   const before=fruit.map((node:any)=>node.getWorldTransformMatrix().tx),start=load.x;
+   game.feedback(true,{delay(){},tween(config:any){scene.tweens.add(config);}} as any,new ImageNode(),new ImageNode());
+   assert(load.x>start,'Cart departs after correct final result');
+   fruit.forEach((node:any,i:number)=>assert.equal(node.getWorldTransformMatrix().tx-before[i],load.x-start,'Every apple travels with its parent cart'));
+   assert(game.slot.list.some((node:any)=>node.getData('numberValue')===data.result),'Full expression displays accepted result');
+  }
+  allowed=new Set(arithmeticArtForData(question.data));['number_socket','number_glyphs','math_signs','cta_play_plate'].forEach(key=>allowed.add(key));
+ }
+ if(levels===ADDITION_DRAFT_V3_LEVELS&&['picnic','festival'].includes(question.data.activity)){
+  const data=question.data,source=board.list.find((node:any)=>node.getData('sourceBasket'));
+  assert(source,'Picnic/festival exposes a large draggable basket');
+  assert.equal(source.list.filter((node:any)=>node.list.length>0).length,data.b,'Source basket shows exactly the added quantity');
+  assert(!source.list.some((node:any)=>['orchard_ten_frame','nene_carry_basket','white_rabbit_receive'].includes(node.getData('assetKey'))),'Source has no extra trays or carrying NPC');
+  const animatedRoot=new Node(),animatedWork={moves:new Set<number>(),extra:new Set<number>(),delivered:new Set<number>()};
+  const animated=new ArithmeticAdventureBoard({scene,board:animatedRoot,data,work:animatedWork,choices:question.options,expected:question.expected,reduced:false,locked:()=>false,answer(){},redraw(){},manipulated(){},register(){}});
+  animated.render();const moving=animatedRoot.list.find((node:any)=>node.getData('sourceBasket')),received=(animated as any).main;
+  const landing=received.getWorldTransformMatrix().transformPoint(0,0);
+  moving.handlers.dragstart[0]();moving.handlers.drag[0]({},landing.x,landing.y);moving.handlers.dragend[0]();
+  assert.equal(animatedWork.moves.size,data.b);assert.equal(moving.list.filter((node:any)=>node.list.length>0).length,0,'Animated pour removes apples from basket');assert.equal(moving.x,-435);assert.equal(moving.y,605,'Empty basket animates home');
+  const transferred=received.list.filter((node:any)=>node.list.length>0);assert.equal(transferred.length,data.b,'Every poured apple belongs to the table');
+  for(const [i,apple] of transferred.entries()){const cell=(animated as any).cartFruitPoint(i,data.b,1);assert.equal(apple.x,cell.x);assert.equal(apple.y,cell.y);}
+  const target=(adventure as any).main,point=target.getWorldTransformMatrix().transformPoint(0,0);
+  source.handlers.dragstart[0]();source.handlers.drag[0]({},point.x,point.y);source.handlers.dragend[0]();
+  assert.equal(work.moves.size,data.b,'Dragging basket transfers the whole group');
+  const finishedRoot=new Node(),finished=new ArithmeticAdventureBoard({scene,board:finishedRoot,data,work,choices:question.options,expected:question.expected,reduced:true,locked:()=>false,answer(){},redraw(){},manipulated(){},register(){}});
+  finished.render();const empty=finishedRoot.list.find((node:any)=>node.getData('sourceBasket'));
+  assert(empty&&empty.list.length===1,'Empty wicker basket stays visible after transfer');
+  const trays=(finished as any).main;
+  assert.deepEqual([...trays.getData('operandCounts')],[data.a,data.b],'Table preserves operands rather than regrouping into 10 plus remainder');
+  for(const group of [0,1])assert.equal(trays.list.filter((node:any)=>node.getData('operandGroup')===group).length,group===0?data.a:data.b);
+ }
+ if(question.data.activity==='stones')for(const card of cards){
+  assert(card.list.some((node:any)=>node.getData('assetKey')==='number_stone'),'Stone answer keeps canonical stone artwork');
+  assert(!card.list.some((node:any)=>node.getData('assetKey')==='number_tile'),'Stone answer never becomes a wooden tile');
+ }
+ if(!['delivery','stones'].includes(question.data.activity))for(const card of cards){
+  const tile=card.list.find((node:any)=>node.getData('assetKey')==='number_tile');
+  assert(tile,'Dragged answer uses canonical wooden tile');
+  assert(Math.abs(tile.width*tile.scaleX-tile.height*tile.scaleY)<.01,'Dragged answer tile remains square');
+ }
+ if(levels===ADDITION_DRAFT_V3_LEVELS&&question.data.activity==='stones'){
+  assert(!allowed.has('wicker_basket'),'Stone gameplay no longer loads or draws the decorative basket');
+  const stones=(adventure as any).stonesList;assert((adventure as any).stoneEndpoint);
+  assert(!((adventure as any).stoneEndpoint.list as any[]).some(node=>node.getData('numberValue')===question.expected),'Final stone does not reveal the answer early');
+  assert(((adventure as any).stoneEndpoint.list as any[]).some(node=>node.getData('text')==='?'),'Unfilled destination displays a question mark');
+  adventure.feedback(false,undefined,new ImageNode(),new ImageNode());assert(cards.every(card=>card.visible),'Wrong answer keeps all choices');
+  assert(board.list.some((node:any)=>node.y===230),'Stone equation occupies its own upper row');
+  assert(Math.min(...stones.map((stone:any)=>stone.point.y))-60-200>=230+32+24,'Jumping avatar keeps clear of equation');
+  for(const height of [480,540,720,1080]){
+   const resized=new Node();new ArithmeticAdventureBoard({scene:{...scene,scale:{width:1920,height}},board:resized,data:question.data,work,choices:question.options,expected:question.expected,reduced:true,locked:()=>false,answer(){},redraw(){},manipulated(){},register(){}});
+   assert(resized.y+174*resized.scaleY>=190-.01,'Equation socket clears header after resize');
+   assert(resized.y+958*resized.scaleY<=height-20,'Stone choices remain within short canvas');
+  }
+ }
+ if(question.data.activity==='recipe'){adventure.feedback(false,undefined,new ImageNode(),new ImageNode());assert(!((adventure as any).slot.list as any[]).some(node=>node.y===-30),'Wrong drop does not fill recipe socket');}
+ const gates=(adventure as any).partyGates.map((gate:any)=>gate.scaleX);adventure.feedback(true,undefined,new ImageNode(),new ImageNode());
+ if(['missing','balance'].includes(question.data.activity)&&question.data.op1!=='-'&&question.data.answerSlot!=='result'&&question.data.mode!=='two_ops')assert((adventure as any).main.visible,'Correct answer preserves one-basket final illustration');
+ if(question.data.activity==='compare'){
+  assert((adventure as any).slot.list.some((node:any)=>node.getData('signValue')===question.expected),'Accepted comparison sign remains in answer socket');
+  (adventure as any).pans.forEach((pan:any,index:number)=>{const groups=pan.list.filter((node:any)=>node instanceof Node&&!(node instanceof ImageNode));assert.equal(groups.length,2);const expected=index===0?[question.data.a,question.data.b]:[question.data.secondA,question.data.secondB];groups.forEach((group:any,side:number)=>{assert.equal(group.list.length,expected[side]);group.list.forEach((fruit:any)=>{assert(group.y+fruit.y>145,'Fruit belongs on lower pan surface, not beam');assert(Math.abs(group.x+fruit.x)+18<118,'Two groups stay inside enlarged pan');});});});
+ }
+ if(question.data.activity==='stones'){
+  assert(((adventure as any).stoneEndpoint.list as any[]).some(node=>node.getData('numberValue')===question.expected),'Correct answer remains on final stone during feedback');
+  assert(!((adventure as any).stoneEndpoint.list as any[]).some(node=>node.getData('text')==='?'),'Correct answer replaces the question mark');
+  cards.forEach(card=>{const value=card.list.find((node:any)=>node.getData('numberValue')!==undefined)?.getData('numberValue');assert.equal(card.visible,value!==question.expected,'Only the accepted stone disappears from the tray');});
+ }
+ if(question.data.activity==='delivery')for(const reduced of [true,false]){
+  const deliveryWork:any={moves:new Set(),extra:new Set(),delivered:new Set()},deliveryBoard=new Node(),queue:any[]=[];
+  const delivering=new ArithmeticAdventureBoard({scene,board:deliveryBoard,data:question.data,work:deliveryWork,choices:question.options,expected:question.expected,reduced,locked:()=>false,answer(){},redraw(){},manipulated(){},register(){}});delivering.render();
+  const index=question.data.orderIndex,result=(delivering as any).deliveryResults.get(index),target=(delivering as any).deliveryTargets.get(index),total=question.data.orders[index].total;
+  assert(result.list.some((node:any)=>node.getData('text')==='?'),'Delivery order starts with equals/question mark');
+  const basket=deliveryBoard.list.find((node:any)=>node.getData('deliveryValue')===total);(delivering as any).orderIndex=index;
+  delivering.feedback(false,undefined,new ImageNode(),new ImageNode());assert(!deliveryWork.delivered.has(index));
+  delivering.feedback(true,{delay(_ms:number,fn:Function){fn();},tween(config:any){queue.push(config);}} as any,new ImageNode(),new ImageNode());
+  let limit=40;while(queue.length&&limit--){const tween=queue.shift();for(const key of ['x','y','scale','alpha'])if(typeof tween[key]==='number'){if(key==='scale')tween.targets.setScale(tween[key]);else tween.targets[key]=tween[key];}tween.onComplete?.();}
+  assert(limit>0);assert(!basket.active,'Delivered basket disappears after fade');
+  assert(result.list.some((node:any)=>node.getData('numberValue')===total));assert(!result.list.some((node:any)=>node.getData('text')==='?'));
+  const fruit=target.list.filter((node:any)=>node instanceof Node&&!(node instanceof ImageNode));assert.equal(fruit.length,total,'All delivered apples remain on tray');assert(fruit.every((node:any)=>node.y>=-40&&node.y<=60),'Apples settle onto tray surface');
+  const restored=new ArithmeticAdventureBoard({scene,board:new Node(),data:question.data,work:deliveryWork,choices:question.options,expected:question.expected,reduced,locked:()=>false,answer(){},redraw(){},manipulated(){},register(){}});restored.render();
+  assert((restored as any).deliveryResults.get(index).list.some((node:any)=>node.getData('numberValue')===total),'Completed equation survives redraw');
+  const restoredTray=(restored as any).deliveryTargets.get(index);assert.equal(restoredTray.list.filter((node:any)=>node.getData('assetKey')===question.data.tokenAsset).length,total,'Redraw retains apples directly on tray');
+ }
+ if(levels===ADDITION_DRAFT_V3_LEVELS&&level.levelId==='av_002')for(const reduced of [true,false]){
+  const sourceWork={moves:new Set<number>(),extra:new Set<number>(),delivered:new Set<number>()},sourceBoard=new Node();
+  const harvest=new ArithmeticAdventureBoard({scene,board:sourceBoard,data:question.data,work:sourceWork,choices:question.options,expected:question.expected,reduced,locked:()=>false,answer(){},redraw(){},manipulated(){},register(){}});harvest.render();
+  const fruit=sourceBoard.list.filter((node:any)=>node.getData('destinations')&&node.x<0&&node.y<700);assert.equal(fruit.length,question.data.b,'Every source fruit supports drag');
+  fruit[0].handlers.dragstart[0]();fruit[0].handlers.drag[0]({},-850,540);fruit[0].handlers.dragend[0]();assert.equal(sourceWork.moves.size,0,'Outside drop changes no quantity');
+  for(const node of [...fruit].reverse()){node.handlers.dragstart[0]();node.handlers.drag[0]({},245,610);node.handlers.dragend[0]();}
+  assert.equal(sourceWork.moves.size,question.data.b,'Rightmost-first drag moves all fruit');assert(harvest.canAnswer(question.expected),'Harvest accepts answer after all drops');
+ }
+ if(levels===ADDITION_DRAFT_V3_LEVELS&&question.data.activity==='festival'){
+  assert.equal(gates.length,2);(adventure as any).partyGates.forEach((gate:any,index:number)=>assert(Math.abs(gate.scaleX-gates[index]*(question.data.stage===1?.1:1))<.0001,'Only final festival stop opens gate'));
+ }
+ if(question.data.activity==='recipe'){
+  const slot=(adventure as any).slot,socket=slot.list.find((node:any)=>node.getData('assetKey')==='number_socket');
+  assert.equal(socket.height*socket.scaleY,220,'Only cookie recipe receives the compact socket');
+  assert((adventure as any).slot.y+110<=410,'Recipe socket leaves the cookie-box lid visible');
+  for(const card of cards){const tile=card.list.find((node:any)=>node.getData('assetKey')==='number_tile');assert.equal(tile.height*tile.scaleY,typeof question.expected==='string'?200:145,'Recipe choices use compact square tiles');}
+  if(typeof question.expected==='string'){
+   assert(slot.list.some((node:any)=>node.y===-30&&node.list.length===3),'Correct expression stays in recipe socket');
+   assert(slot.list.some((node:any)=>node.y===36&&node.getData('numberValue')===question.data.result),'Recipe socket also shows numeric result');
+  }
+ }else if((adventure as any).slot){
+  const socket=(adventure as any).slot.list.find((node:any)=>node.getData('assetKey')==='number_socket');
+  assert.equal(socket.height*socket.scaleY,112,'Other screens keep their original socket size');
+ }
+ if(levels===ADDITION_DRAFT_V3_LEVELS&&question.data.activity==='recipe'){
+  const intro:any[]=[];const add=scene.tweens.add;scene.tweens.add=(config:any)=>{intro.push(config);return add(config);};
+  const recipeWork={moves:new Set<number>(),extra:new Set<number>(),delivered:new Set<number>(),recipePresented:false};
+  const options={scene,board:new Node(),data:question.data,work:recipeWork,choices:question.options,expected:question.expected,reduced:false,locked:()=>false,answer(){},redraw(){},manipulated(){},register(){}};
+  const recipe=new ArithmeticAdventureBoard(options);recipe.render();assert(recipeWork.recipePresented);assert(recipe.canAnswer(question.expected),'Tray intro releases input');assert(intro.some(config=>config.duration===900),'Second cookie tray is carried separately');
+  const count=intro.length;new ArithmeticAdventureBoard({...options,board:new Node()}).render();assert.equal(intro.length,count,'Wrong/resize redraw does not restart presented trays');
+ }
+ if(levels===ADDITION_DRAFT_V3_LEVELS&&(question.data.journeyVersion===3||question.data.mode!=='two_ops')&&(question.data.prop==='cart'||question.data.activity==='cart')){
+  const dragWork={moves:new Set<number>(),extra:new Set<number>(),delivered:new Set<number>()},dragBoard=new Node(),snaps:any[]=[];
+  const dragScene={...scene,tweens:{...scene.tweens,add(config:any){snaps.push(config);return scene.tweens.add(config);}}};
+  const dragCart=new ArithmeticAdventureBoard({scene:dragScene,board:dragBoard,data:question.data,work:dragWork,choices:question.options,expected:question.expected,reduced:false,locked:()=>false,answer(){},redraw(){},manipulated(){},register(){}});dragCart.render();
+  const initialCart=(dragCart as any).main;
+  const fruit=dragBoard.list.filter((node:any)=>node.getData('destinations')&&node.x<0&&node.y<700);
+  for(const token of [...fruit].reverse()){token.handlers.dragstart[0]();token.handlers.drag[0]({},initialCart.x-165,initialCart.y-60);token.handlers.dragend[0]();}
+  assert.equal(dragWork.moves.size,question.data.b,'Drop on first cart tray accepts every added fruit');
+  assert(snaps.filter(config=>config.duration===210).every(config=>config.x>initialCart.x),'All added fruit snaps onto second tray');
+  const restored=new ArithmeticAdventureBoard({scene,board:new Node(),data:question.data,work:dragWork,choices:question.options,expected:question.expected,reduced:true,locked:()=>false,answer(){},redraw(){},manipulated(){},register(){}});restored.render();
+  const cart=(restored as any).main;
+  assert.deepEqual([...cart.getData('operandCounts')],[question.data.a,question.data.b],'Cart preserves operand groups rather than filling first tray to ten');
+  for(const group of [0,1])assert.equal(cart.list.filter((node:any)=>node.getData('operandGroup')===group).length,group===0?question.data.a:question.data.b);
+  // Regression: a later round's 11–18 initial apples must retain the same
+  // cell centres and physical size as added apples; never squeeze a third row.
+  for(const initial of [11,14,18]){
+   const overflow=new ArithmeticAdventureBoard({scene,board:new Node(),data:{...question.data,a:initial,b:2,result:initial+2},work:{moves:new Set([0,1]),extra:new Set(),delivered:new Set()},choices:[],expected:initial+2,reduced:true,locked:()=>false,answer(){},redraw(){},manipulated(){},register(){}});overflow.render();
+   const load=(overflow as any).main,fruits=load.list.filter((node:any)=>node.getData('operandGroup')!==undefined),trays=load.list.filter((node:any)=>node.getData('operandTray')!==undefined);
+   assert.equal(trays.filter((node:any)=>node.getData('operandTray')===0).length,2,'Initial quantity over ten receives a second ten-cell tray within its operand group');
+   assert.equal(fruits.filter((node:any)=>node.getData('operandGroup')===0).length,initial);
+   for(const group of [0,1])for(const [i,fruit] of fruits.filter((node:any)=>node.getData('operandGroup')===group).entries()){
+    const tray=trays.find((node:any)=>node.getData('operandTray')===group&&node.getData('trayIndex')===Math.floor(i/10));
+    assert.equal(fruit.y-tray.y,-20+Math.floor(i%10/5)*40,'Apple centre matches its tray row');
+    assert.equal(fruit.x-tray.x,(i%5-2)*52,'Apple centre matches its tray column');
+    assert(Math.abs(fruit.height*fruit.scaleY-35)<.001,'Both operand groups use identical apple size');
+   }
+  }
+
+
+  const animation:any[]=[];
+  const normal=new ArithmeticAdventureBoard({scene,board:new Node(),data:question.data,work:{moves:new Set(),extra:new Set(),delivered:new Set()},choices:question.options,expected:question.expected,reduced:false,locked:()=>false,answer(){},redraw(){},manipulated(){},register(){}});
+  normal.render();normal.feedback(true,{delay(_ms:number,fn:Function){fn();},tween(config:any){animation.push(config);}} as any,new ImageNode(),new ImageNode());
+  const rotate=animation.find(config=>config.angle===360);assert(rotate&&rotate.targets.length===2,'Both cart wheels rotate after each stop');
+  assert(animation.some(config=>config.duration===750&&config.alpha===0&&config.x!==undefined),'Cart departs after each stop');
+  const still:any[]=[];adventure.feedback(true,{delay(_ms:number,fn:Function){fn();},tween(config:any){still.push(config);}} as any,new ImageNode(),new ImageNode());assert(!still.some(config=>config.angle===360),'Reduced motion omits wheel rotation');
+ }
+}
+console.log('Cold-cache draw-key coverage: current 11 scenes/14 questions and historical illustrated boards; stone equation clearance/answer persistence, arbitrary-order fruit drag/outside drop, cart wheel/departure, cookie-tray intro persistence, final-only gate and reduced-motion guards passed.');
+
+import forestSeed from '../docs/seed-levels-phase1.json';
+for(const source of forestSeed.levels)for(let seed=0;seed<32;seed++){
+ const variant=practiceBlueprint(source.levelId,{version:1,levelId:source.levelId,seed},source as any);
+ assert.equal(variant.levelId,source.levelId);assert.equal(variant.targetSkillId,source.targetSkillId);
+ assert(compileContent(variant.levelId,variant.mechanicType,variant.gameplayData,variant.questionPromptVi,variant.nameVi).questions.length>0);
+}
+const future={...forestSeed.levels[0],levelId:'future-test',mechanicType:'future-mechanic',gameplayData:{untouched:true},deterministicValidation:{expectedAnswer:1}};
+assert.equal(JSON.stringify(practiceBlueprint(future.levelId,{version:2,levelId:future.levelId,seed:19},future as any)),JSON.stringify(future));
+console.log('Forest: all 18 blueprints compile across 576 replay cases; unknown future mechanic falls back safely.');
+let reduce=false;
+const {additionReveal}=model('apps/game/src/ui/additionReveal.ts',{'phaser':PhaserAdapter,'./gameplayArt':helpers,'../services/audio':{soundService:{stopVoice(){},playMaterial(){},playAdditionChime(){},speakPrompt(){}}},'../services/preferences':{prefersReducedMotion:()=>reduce}});
+allowed=new Set(['wooden_lock_pieces','addition_house_door','chibi_soft_glow']);
+function revealFixture(reduced=false){let acknowledgements=0;const listeners=new Map<string,Set<Function>>(),timers:any[]=[];const revealScene={add:{image:()=>new ImageNode()},events:{on(key:string,fn:Function){if(!listeners.has(key))listeners.set(key,new Set());listeners.get(key)!.add(fn);},once(key:string,fn:Function){this.on(key,fn);},off(key:string,fn:Function){listeners.get(key)?.delete(fn);}},time:{delayedCall(ms:number,fn:Function){const timer={ms,fn,removed:false,remove(){this.removed=true;}};timers.push(timer);return timer;}},tweens:{add(){return {stop(){}};}}};
+ const finish=additionReveal(revealScene,new Node(),new ImageNode(),380,320,reduced,()=>acknowledgements++);
+ return {finish,listeners,timers,get acknowledgements(){return acknowledgements;}};
+}
+const opening=revealFixture();assert.equal(opening.acknowledgements,0);opening.finish();assert.equal(opening.acknowledgements,1);opening.finish();assert.equal(opening.acknowledgements,1);
+const interrupted=revealFixture();interrupted.listeners.get('shutdown')!.forEach(fn=>fn());assert.equal(interrupted.acknowledgements,0);
+const normal=revealFixture();assert.equal(normal.acknowledgements,0);normal.timers.find(timer=>timer.ms===3000).fn();assert.equal(normal.acknowledgements,1);
+assert.equal(revealFixture(true).acknowledgements,1);
+const changing=revealFixture();reduce=true;changing.listeners.get('update')!.forEach(fn=>fn());assert.equal(changing.acknowledgements,1);
+console.log('Reveal lifecycle: completion/explicit skip/reduced motion acknowledge once; shutdown does not acknowledge.');
+
+const {createBossRun}=model('apps/game/src/models/bossRun.ts');
+const context=createBossRun('test-child',ADDITION_DRAFT_V3_LEVELS.at(-1)!.campaignConfig,ADDITION_CATALOG,'av_019');assert(validAdditionBossSelection(context.blueprints));assert.equal(context.bossBlueprint.contentVersionId,'addition-illustrated-v3:av_019');
+assert(!validAdditionBossSelection(context.blueprints.map((level:any,index:number)=>index===0?{...level,contentVersionId:'addition-illustrated-v2:'+level.levelId}:level)));
+const repeated=context.blueprints.find((level:any,index:number)=>context.blueprints.some((other:any,j:number)=>j!==index&&additionActivityFamily(other.gameplayData)===additionActivityFamily(level.gameplayData)))!,same=context.blueprints.find((level:any)=>level.levelId!==repeated.levelId&&additionActivityFamily(level.gameplayData)===additionActivityFamily(repeated.gameplayData))!;
+assert(!validAdditionBossSelection([repeated,same,...context.blueprints.filter((level:any)=>level!==repeated&&level!==same)]));
+console.log('Actual boss model and shared server contract agree; reject mixed revisions and adjacent repeats.');
+
+import {additionMapLayout} from '../apps/game/src/models/additionMapLayout';
+for(const ratio of [.15,.195,.25,.44,.5,.75,1]){const layout=additionMapLayout(ratio);assert(layout.fontSize*ratio>=14);assert(layout.labelContentWidth>0);if(layout.compact){assert(layout.spacing>layout.discSize+layout.labelWidth);assert(layout.labelX-layout.labelWidth/2>layout.discSize/2);assert(layout.tail>layout.labelX+layout.labelWidth/2);}}
+console.log('Addition map reflow: physical type size and nonoverlapping horizontal label/node geometry passed.');
+
+// Exercise shared Phase 3 socket feedback on the real scene handler.
+const {EnhancedTasksScene:SocketFeedbackScene}=model('apps/game/src/scenes/Phase3GamesScene.ts',{
+ 'phaser':PhaserAdapter,'./LessonScene':{LessonScene:class{}},
+ '../ui/arithmeticAdventure':{ArithmeticAdventureBoard,arithmeticArtForData},'../ui/gameplayArt':helpers,
+ '../services/audio':{soundService:{}},'../ui/islandBoss':{},
+ '../../../../packages/shared-types/src/phase3-games':{WEEK_NAMES:['Thứ hai'],SHAPE_NAMES:{},SOLID_ASSETS:{}},
+ '../../../../packages/shared-types/src/island-cast':{BUS_PASSENGER_ASSETS:[],CLOCK_FOOD_ASSETS:[]}
+});
+allowed=new Set(['number_socket','icon_star']);
+for(const expected of [7,'<','+']){
+ const scene=new SocketFeedbackScene(),holds:number[]=[];
+ Object.assign(scene,{board:new Node(),currentData:{mode:'missing_operand'},activeWork:{},level:{mechanicType:'missing_operand'},reduced:true,session:{active:[{expected}],index:1},feedback:{delay(ms:number){holds.push(ms);}}});
+ const socket=scene.token('number_socket',230,425,95);
+ scene.afterAnswer(false);assert(!scene.board.list.some((node:any)=>node.getData('numberValue')===expected||node.getData('signValue')===expected));
+ scene.afterAnswer(true);
+ assert(scene.board.list.some((node:any)=>node.x===socket.x&&node.y===socket.y&&(node.getData('numberValue')===expected||node.getData('signValue')===expected)),'Shared socket retains accepted number/operator/comparison sign');
+ assert(holds.includes(1100),'Shared socket keeps result visible before advancing');
+}
+console.log('Accepted socket number/sign and observation hold checks passed.');

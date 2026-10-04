@@ -1,0 +1,5 @@
+# Addition Village contextual background
+
+Image generator output copied unchanged. No mockup pixel source. Agent inspected; Founder Canvas QA pending.
+
+Generate a NEW opaque wide 16:9 handpainted CHIBI STORYBOOK background for a children's arithmetic game, matching the existing orchard environment reference palette and perspective. Scene: a small friendly orchard village MARKET clearing, warm morning sun, honey-brown empty stalls with mint and cream awnings far back at the upper left and upper right, a low picket fence, apple trees framing outer edges, tiny pastel cottages and distant blue hills above. Foreground is a very broad completely EMPTY softly sandy-grassy clearing for separate draggable baskets and a balance scale: central 75% of width and all middle/lower 70% remain visually quiet and unobstructed. NO tables, scale, carts, baskets, fruit piles, characters, numbers, text, signs or UI in foreground. Architecture/art outline chocolate brown #5C3D2E, cheerful gentle paint texture, eye-level/slightly elevated camera, no dramatic lighting. Full-bleed opaque image, no transparency. Standalone new art, do not crop or resize reference.

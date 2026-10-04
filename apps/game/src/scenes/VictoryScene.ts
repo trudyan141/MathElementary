@@ -3,10 +3,10 @@ import { prefersReducedMotion } from '../services/preferences';
 import Phaser from 'phaser';
 import manifest from '../../public/assets/shared/asset-manifest.json';
 import { type LevelResult } from '../models/tapCount';
-import { getActiveCatalog, blueprintForLevel, layoutPath, levelAccess } from '../models/regionPath';
+import { getActiveCatalog, ADDITION_PATH_CATALOG, blueprintForLevel, layoutPath, levelAccess } from '../models/regionPath';
 import { gameApi } from '../services/api';
 import { soundService } from '../services/audio';
-import { HERO_IDS, loadShared, art, gameButton, numberDisplay } from '../ui/gameplayArt';
+import { HERO_IDS, loadShared, art, framedArt, gameButton, numberDisplay } from '../ui/gameplayArt';
 const CHEST = manifest.families.reward_chest.assets.reward_chest_opening;
 /** 04: actual result -> sequential stars -> chest -> reward -> replay or map. */
 export class VictoryScene extends Phaser.Scene {
@@ -22,6 +22,7 @@ export class VictoryScene extends Phaser.Scene {
   constructor() { super('VictoryScene'); }
   init(data: { result?: LevelResult } = {}) {
     this.result = data.result || this.registry.get('last-level-result');
+    if(this.result&&/^av_\d{3}$/.test(this.result.levelId)&&!this.result.practice&&this.result.contentVersionId===undefined){const event=gameApi.getHistory().find(event=>event.levelId===this.result!.levelId&&(event.runId||event.eventId)===this.result!.runId);this.result={...this.result,contentVersionId:event?.contentVersionId??null};}
     this.leaving = false; this.sequenceFinished = false; this.stars = []; this.actors = []; this.badge=undefined;
     this.reduced = prefersReducedMotion();
     if (!this.result || this.result.childId !== gameApi.getProfile().childId || this.result.chosenAvatarId !== gameApi.getChosenAvatarId() || !HERO_IDS.includes(this.result.chosenAvatarId as typeof HERO_IDS[number]) ||
@@ -32,6 +33,7 @@ export class VictoryScene extends Phaser.Scene {
     loadShared(this, ['loading_forest_clearing', 'wooden_sign', 'icon_star', 'icon_acorn', 'number_glyphs',
       'cta_play_plate', 'close_button', 'chibi_star_sparkle', 'leaf_particle', 'reward_chest_opening', 'nene_idle', 'nene_wave',
       ...(this.result?.levelId==='nf_010'&&this.result.firstCompletion?['forest_badge']:[]),
+      ...(this.result?.levelId==='av_019'?['arithmetic_festival_bg','boss_addition_lion','addition_delivery_wave']:[]),
       ...(this.result ? [this.result.chosenAvatarId, this.result.chosenAvatarId + '_celebrate'] : [])]);
     if(this.result?.levelId==='av_019'&&this.result.firstCompletion&&!this.textures.exists('addition_badge'))this.load.image('addition_badge','assets/phase-03/addition-badge-v1.png');
     if(this.result&&blueprintForLevel(this.result.levelId,this.result.practice,this.result.contentVersionId)?.blueprint.worldId==='addition_village'&&!this.textures.exists('phase3_addition_village_bg'))this.load.image('phase3_addition_village_bg','assets/phase-03/addition-village-path-tile.png');
@@ -41,7 +43,7 @@ export class VictoryScene extends Phaser.Scene {
     const required = ['reward_chest_opening','loading_forest_clearing','wooden_sign','icon_star','icon_acorn','number_glyphs',
       'cta_play_plate','close_button','chibi_star_sparkle','leaf_particle','nene_idle','nene_wave',this.result.chosenAvatarId,this.result.chosenAvatarId+'_celebrate'];
     if(this.result.levelId==='nf_010'&&this.result.firstCompletion)required.push('forest_badge');
-    if(this.result.levelId==='av_019'&&this.result.firstCompletion)required.push('addition_badge');
+    if(this.result.levelId==='av_019'){required.push('arithmetic_festival_bg','boss_addition_lion','addition_delivery_wave');if(this.result.firstCompletion)required.push('addition_badge');}
     if(blueprintForLevel(this.result.levelId,this.result.practice,this.result.contentVersionId)?.blueprint.worldId==='addition_village')required.push('phase3_addition_village_bg');
     if (required.some(key => !this.textures.exists(key))) {
       this.add.text(this.scale.width / 2, this.scale.height / 2, 'Chưa tải đủ quà. Chạm để thử lại nhé.', { fontFamily: 'Nunito', fontSize: '36px', color: '#5C3D2E' }).setOrigin(.5);
@@ -56,7 +58,7 @@ export class VictoryScene extends Phaser.Scene {
   private draw() {
     const { width, height } = this.scale;
     const isAddition=blueprintForLevel(this.result!.levelId,this.result!.practice,this.result!.contentVersionId)?.blueprint.worldId==='addition_village';
-    const background = this.add.image(width / 2, height / 2, isAddition?'phase3_addition_village_bg':'loading_forest_clearing');
+    const background = this.add.image(width / 2, height / 2, this.result!.levelId==='av_019'?'arithmetic_festival_bg':isAddition?'phase3_addition_village_bg':'loading_forest_clearing');
     background.setScale(Math.max(width / background.width, height / background.height));
     art(this, width / 2, 160, 'wooden_sign', 220).setDisplaySize(710, 220);
     this.add.text(width / 2, 155, 'HOAN HÔ CON!', { fontFamily: "'Baloo 2', Nunito, sans-serif", fontSize: '60px', fontStyle: 'bold', color: '#FFF8EE', stroke: '#5C3D2E', strokeThickness: 5, padding: { top: 10, bottom: 10 } }).setOrigin(.5);
@@ -76,6 +78,7 @@ export class VictoryScene extends Phaser.Scene {
     if (!this.anims.exists('reward-chest-open-v1')) this.anims.create({ key: 'reward-chest-open-v1', frames: ['0','1','2','3'].map(frame=>({key:'reward_chest_opening',frame})), frameRate: 7, repeat: 0 });
     this.actors = [art(this, width * .20, height * .78, this.result!.chosenAvatarId + '_celebrate', 315).setOrigin(.5, 1),
       art(this, width * .80, height * .78, 'nene_wave', 210).setOrigin(.5, 1)];
+    if(this.result!.levelId==='av_019'){framedArt(this,width*.66,height*.69,'boss_addition_lion','celebrate',230).setOrigin(.5,1);framedArt(this,width*.35,height*.95,'addition_delivery_wave','cat',150).setOrigin(.5,1);framedArt(this,width*.65,height*.95,'addition_delivery_wave','puppy',150).setOrigin(.5,1);}
     art(this, width / 2 - 76, height * .83, 'icon_acorn', 48);
     if(this.result!.levelId==='nf_010'&&this.result!.firstCompletion&&!this.sequenceFinished)this.badge=art(this,width/2,height*.60,'forest_badge',115).setVisible(false);
     if(this.result!.levelId==='av_019'&&this.result!.firstCompletion&&!this.sequenceFinished)this.badge=art(this,width/2,height*.60,'addition_badge',130).setVisible(false);
@@ -143,7 +146,7 @@ export class VictoryScene extends Phaser.Scene {
   }
   private continueToMap() {
     if (this.leaving) return; this.leaving = true;
-    const levels = layoutPath(getActiveCatalog(), this.scale.height), profile = gameApi.getProfile();
+    const levels = layoutPath(blueprintForLevel(this.result!.levelId,this.result!.practice,this.result!.contentVersionId)?.blueprint.worldId==='addition_village'?ADDITION_PATH_CATALOG:getActiveCatalog(), this.scale.height), profile = gameApi.getProfile();
     const next = levels.find(level => levelAccess(levels, level.levelId, profile.completedLevels, profile.isFastTrackEnabled) === 'available')
       || levels.find(level => level.levelId === this.result?.levelId) || levels[0];
     const regionId=blueprintForLevel(this.result!.levelId,this.result!.practice,this.result!.contentVersionId)?.blueprint.worldId||'number_forest';
@@ -156,7 +159,9 @@ export class VictoryScene extends Phaser.Scene {
     if (this.scene.manager.keys[target]) {
       try {
         if(this.result.screenId==='BossRun'){this.leaving=true;this.scene.start(target,{levelId:this.result.levelId});return;}
-        const practice=newPractice(this.result.levelId);
+        const source=blueprintForLevel(this.result.levelId,this.result.practice,this.result.contentVersionId);
+        const removed=/^av_\d{3}$/.test(this.result.levelId)&&!ADDITION_PATH_CATALOG.some(level=>level.levelId===this.result!.levelId);
+        const practice=newPractice(this.result.levelId,removed?source?.blueprint:undefined);
         this.leaving = true; this.scene.start(target, { practice, levelId: this.result.levelId,campaignReplay:true });
       } catch {
         this.add.text(this.scale.width/2,this.scale.height-210,'Chưa lưu được bài luyện. Cha mẹ kiểm tra bộ nhớ nhé.',{fontFamily:'Nunito',fontSize:'24px',color:'#5C3D2E'}).setOrigin(.5);

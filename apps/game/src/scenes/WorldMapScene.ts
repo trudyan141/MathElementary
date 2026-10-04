@@ -1,3 +1,5 @@
+import {additionMapLayout} from '../models/additionMapLayout';
+import {additionReveal,ADDITION_REVEAL_ART} from '../ui/additionReveal';
 import { GAME_TITLE } from '../../../../packages/shared-types/src/branding';
 import { prefetchMapView } from '../services/mapPrefetch';
 import { loadShared,art,framedArt,gameButton,HERO_IDS } from '../ui/gameplayArt';
@@ -22,8 +24,7 @@ import Phaser from 'phaser';
 import { gameApi } from '../services/api';
 import { soundService } from '../services/audio';
 import seed from '../../../../docs/seed-levels-phase1.json';
-import { ADDITION_LEVELS } from '../../../../packages/shared-types/src/addition-island';
-import { FOREST_CATALOG, ADDITION_PATH_CATALOG, getActiveCatalog, setDynamicCatalog, layoutPath, levelAccess, resolveFocus, pathWidth, scrollForNode, hopPoint, blueprintForLevel, type LevelStepData, type LevelAccess } from '../models/regionPath';
+import { FOREST_CATALOG, getActiveCatalog, setDynamicCatalog, layoutPath, levelAccess, resumeRegion, resolveFocus, pathWidth, scrollForNode, hopPoint, blueprintForLevel, type LevelStepData, type LevelAccess } from '../models/regionPath';
 
 interface RegionData {
   id: string;
@@ -57,6 +58,9 @@ export class WorldMapScene extends Phaser.Scene {
   private totalAcorns: number = 0;
   private currentLevelId: string = 'nf_001';
   private selectedRegionId = 'number_forest';
+  private resumeFromProfile = false;
+  private additionPathRatio=0;private additionPathHeight=0;
+  private finishAdditionReveal?:()=>void;
   private completedLevels: string[] = [];
 
   // Containers
@@ -101,6 +105,10 @@ export class WorldMapScene extends Phaser.Scene {
   private fastTrack = false;
   private reducedMotion = false;
   private viewTransitioning = false;
+  private pendingCatalogApply?: () => void;
+  private finishViewTransition?: () => void;
+  private viewFade?: Phaser.Tweens.Tween;
+  private islandHopping = false;
   private builtViews = new Set<string>();
   private pathBuiltForRegion = '';
   private viewEpoch = 0;
@@ -111,6 +119,7 @@ export class WorldMapScene extends Phaser.Scene {
   private motionEpoch = 0;
   private leavingLevel = false;
   private pathNotice!: Phaser.GameObjects.Text;
+  private catalogLoading = true;
 
   // 6 Hòn Đảo Vùng Đất Đại lục Lớp 1 (Kích thước chuẩn không bị cắt clip)
   private readonly worldRegions: RegionData[] = [
@@ -189,11 +198,13 @@ export class WorldMapScene extends Phaser.Scene {
     const required: string[] = ['quest_mailbox','cta_play_plate','wardrobe_navigation','pause_gear'];
     const image = (key: string, url: string) => { required.push(key); if (!this.textures.exists(key)) this.load.image(key, url); };
     loadShared(this,['quest_mailbox','cta_play_plate','wardrobe_navigation','pause_gear']);const chosen=gameApi.getChosenAvatarId();if(view==='region-level-path'&&HERO_IDS.includes(chosen as typeof HERO_IDS[number])){loadShared(this,[chosen+'_closet_turn',chosen+'_jump_land']);required.push(chosen+'_closet_turn',chosen+'_jump_land');}
+    const orchardKeys=view==='world-overview'?ADDITION_REVEAL_ART:[];
+    loadShared(this,orchardKeys);required.push(...orchardKeys);
     // 1. Tải nền biển nước pastel và con đường rừng cuộn ngang
     if (view === 'world-overview') image('02_world_overview_bg', 'assets/phase1/backgrounds/02/world-overview.png');
     if (view === 'region-level-path') {
       if (this.selectedRegionId === 'addition_village') image('02_addition_village_path_bg', 'assets/phase-03/addition-village-path-tile.png');
-      else image('02_forest_path_panoramic_bg', 'assets/phase1/backgrounds/02/forest-path-panoramic.png');
+      else image('02_forest_path_panoramic_bg', 'assets/phase1/backgrounds/02/forest-path-panoramic.webp');
     }
 
     // 2. Tải 6 hòn đảo Chibi
@@ -231,10 +242,10 @@ export class WorldMapScene extends Phaser.Scene {
     return required;
   }
 
-  init(data: { view?: 'world-overview' | 'region-level-path'; regionId?: string } = {}) {
+  init(data: { view?: 'world-overview' | 'region-level-path'; regionId?: string; resume?: boolean } = {}) {
     this.currentView = data.view || 'world-overview';
-    this.selectedRegionId = data.regionId || this.registry.get('world-map-region') || 'number_forest';
-    this.selectedRegionId = this.registry.get('world-map-region') || 'number_forest';
+    this.resumeFromProfile = Boolean(data.resume);
+    this.selectedRegionId = data.regionId || resumeRegion(gameApi.getProfile());
     const params = new URLSearchParams(window.location.search);
     if (params.get('view') === 'path' || params.get('scene') === '02_path') this.currentView = 'region-level-path';
     this.builtViews.clear(); this.viewEpoch++;
@@ -245,15 +256,21 @@ export class WorldMapScene extends Phaser.Scene {
 
   create(data: { view?: 'world-overview' | 'region-level-path' } = {}): void {
     this.leavingLevel = false;
+    this.catalogLoading = true;
     const { width } = this.scale;
     this.viewTransitioning = false;
+    this.pendingCatalogApply = undefined;
+    this.input.enabled = true;
+    this.islandHopping = false;
     this.isMovingHero = false;
     this.gesture = undefined;
     this.gameTexts = [];
     this.regionGroups = [];
     this.levelNodes.clear();
     this.reducedMotion = prefersReducedMotion();
-    this.forestLevels = layoutPath(this.selectedRegionId === 'addition_village' ? ADDITION_PATH_CATALOG : FOREST_CATALOG, this.scale.height);
+    const cached=gameApi.getCachedLearningCatalog(this.selectedRegionId);
+    setDynamicCatalog(cached.length?cached.map(level=>({levelId:level.levelId,order:level.order,nameVi:level.nameVi,isBoss:Boolean(level.isBoss)})):this.selectedRegionId==='addition_village'?[]:FOREST_CATALOG,cached.length?cached:this.selectedRegionId==='addition_village'?[]:seed.levels);
+    this.forestLevels = layoutPath(getActiveCatalog(),this.scale.height);
 
     // 1. Đồng bộ thông tin nhân vật từ hồ sơ bé (Character Continuity Guarantee)
     const profile = gameApi.getProfile();
@@ -282,6 +299,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.buildView(this.currentView);
     this.createTopHUD();
     void this.refreshCatalogAndPath();
+    if(this.currentView==='world-overview'&&this.selectedRegionId!=='addition_village')void gameApi.getLearningCatalog('addition_village');
 
     // 4. Thiết lập hiển thị View ban đầu
     if (this.currentView === 'world-overview') {
@@ -322,11 +340,13 @@ export class WorldMapScene extends Phaser.Scene {
     if (this.builtViews.has(view)) return;
     if (view === 'world-overview') this.createWorldOverviewView(); else this.createForestPathView();
     this.builtViews.add(view);
+    if (view === 'region-level-path' && this.currentView === view) this.savePathFocus();
   }
   private ensureView(view: 'world-overview' | 'region-level-path', done: () => void) {
     if (view === 'region-level-path' && this.builtViews.has(view) && this.pathBuiltForRegion !== this.selectedRegionId) {
       this.tweens.killTweensOf(this.pathContainer.list);
       this.pathContainer.removeAll(true);
+      this.gameTexts = this.gameTexts.filter(text => text.active);
       this.levelNodes.clear();
       this.builtViews.delete(view);
     }
@@ -352,30 +372,43 @@ export class WorldMapScene extends Phaser.Scene {
   private async refreshCatalogAndPath(): Promise<void> {
     try {
       const regionId = this.selectedRegionId;
-      const levels = await gameApi.getLearningCatalog(regionId);
-      if (regionId !== this.selectedRegionId) return;
-      const source = levels?.length ? levels : regionId === 'addition_village' ? ADDITION_LEVELS : seed.levels.filter(level => level.worldId === 'number_forest');
-      if (source.length > 0) {
-        const catalog = source.map((lvl: any) => ({
-          levelId: lvl.levelId,
-          order: lvl.order,
-          nameVi: lvl.nameVi,
-          isBoss: Boolean(lvl.isBoss),
-        }));
-        setDynamicCatalog(catalog, levels);
-        this.forestLevels = layoutPath(getActiveCatalog(), this.scale.height);
-        if (this.currentView === 'region-level-path' && this.builtViews.has('region-level-path')) {
-          this.pathContainer.removeAll(true);
-          this.levelNodes.clear();
-          this.createForestPathView();
+      this.catalogLoading = true;
+      const epoch=this.viewEpoch;
+      const apply=(levels:any[])=>{
+        if (regionId !== this.selectedRegionId || epoch!==this.viewEpoch || !this.sys.isActive()) return;
+        // Catalog rebuilds destroy path tweens; wait until the view fade releases input.
+        if (this.viewTransitioning) {
+          this.pendingCatalogApply = () => apply(levels);
+          return;
         }
-      }
+        this.catalogLoading = false;
+        const source = levels?.length ? levels : regionId === 'addition_village' ? [] : seed.levels.filter(level => level.worldId === 'number_forest');
+        if (source.length > 0 || regionId==='addition_village') {
+          const catalog = source.map((lvl: any) => ({
+            levelId: lvl.levelId,
+            order: lvl.order,
+            nameVi: lvl.nameVi,
+            isBoss: Boolean(lvl.isBoss),
+          }));
+          setDynamicCatalog(catalog, levels);
+          this.forestLevels = layoutPath(getActiveCatalog(), this.scale.height);
+          if (this.currentView === 'region-level-path' && this.builtViews.has('region-level-path')) {
+            this.cancelPathMotion();
+            this.tweens.killTweensOf(this.pathContainer.list);
+            this.pathContainer.removeAll(true);
+            this.gameTexts = this.gameTexts.filter(text => text.active);
+            this.levelNodes.clear();
+            this.createForestPathView();
+          }
+        }
+        };
+      const levels=await gameApi.getLearningCatalog(regionId,apply);apply(levels);
     } catch {
-      // Fallback giữ nguyên
+      this.catalogLoading=false;
     }
   }
   private isAdditionIslandUnlocked(): boolean {
-    return this.fastTrack || FOREST_CATALOG.every(level => this.completedLevels.includes(level.levelId));
+    return this.fastTrack || this.completedLevels.some(id=>/^av_\d{3}$/.test(id)) || FOREST_CATALOG.every(level => this.completedLevels.includes(level.levelId));
   }
   private pauseView(container: Phaser.GameObjects.Container, paused: boolean) {
     const objects: Phaser.GameObjects.GameObject[] = [];
@@ -445,13 +478,16 @@ export class WorldMapScene extends Phaser.Scene {
     const islandGroup = this.add.container(posX, posY).setDepth(10);
     this.regionGroups.push({ group: islandGroup, region });
 
-    // 1. Hào quang vàng nắng dịu êm phía sau đảo (Soft Golden Aura)
+    const focusRegionId = this.isAdditionIslandUnlocked() ? resumeRegion(gameApi.getProfile()) : 'number_forest';
+    const isCurrentIsland = region.id === focusRegionId;
+
+    // Hào quang và sao chỉ đánh dấu đảo có nhân vật của bé.
     const softGlow = this.add.image(0, 10, 'chibi_soft_glow')
       .setDisplaySize(500, 500)
       .setTint(0xFFE082)
-      .setAlpha(0.75);
+      .setAlpha(isCurrentIsland ? 0.75 : 0);
 
-    this.tweens.add({
+    if (isCurrentIsland) this.tweens.add({
       targets: softGlow,
       scale: 1.08,
       alpha: 0.9,
@@ -476,7 +512,7 @@ export class WorldMapScene extends Phaser.Scene {
 
     const activeStars: Phaser.GameObjects.Image[] = [];
 
-    starConfigs.forEach(cfg => {
+    (isCurrentIsland ? starConfigs : []).forEach(cfg => {
       const star = this.add.image(cfg.x, cfg.y, 'chibi_star_sparkle')
         .setDisplaySize(cfg.size, cfg.size)
         .setDepth(14);
@@ -500,11 +536,10 @@ export class WorldMapScene extends Phaser.Scene {
     // 4. Nhân vật của bé đứng trên thảm cỏ lối vào vẫy tay chào
     // Keep one selected child/Nene pair on the active destination. Rendering
     // one pair per available island duplicated both characters on the map.
-    const focusRegionId=this.isAdditionIslandUnlocked()?'addition_village':'number_forest';
-    const islandHero=region.id===focusRegionId?this.add.image(0,50,this.chosenAvatarKey)
-      .setDisplaySize(105,140).setOrigin(0.5,0.9).setDepth(12):undefined;
-    const islandNene=region.id===focusRegionId?this.add.image(65,25,'nene_wave')
-      .setDisplaySize(70,70).setOrigin(0.5,0.9).setDepth(12):undefined;
+    const islandHero=region.id===focusRegionId?this.addFootAnchoredActor(this.chosenAvatarKey,140)
+      .setPosition(0,50).setDepth(12):undefined;
+    const islandNene=region.id===focusRegionId?art(this,65,25,'nene_wave',70)
+      .setOrigin(0.5,1).setDepth(12):undefined;
     if(islandHero)this.overviewHero=islandHero;
     if(islandNene)this.overviewNene=islandNene;
 
@@ -532,86 +567,81 @@ export class WorldMapScene extends Phaser.Scene {
     ]);
     this.overviewContainer.add(islandGroup);
 
-    // 7. Toàn bộ hòn đảo bồng bềnh êm ái trên mặt biển (Floating Sway)
-    this.tweens.add({
-      targets: islandGroup,
-      y: posY - 7,
-      duration: 2500,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut'
-    });
-
-    // Nhún nhảy nhẹ nhàng mời gọi
-    if(islandHero&&islandNene)this.tweens.add({targets:[islandHero,islandNene],y:'-=10',duration:1000,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
-
     // Tương tác hover
     islandImg.on('pointerover', () => {
+      if (this.islandHopping || this.viewTransitioning) return;
       this.tweens.add({ targets: islandGroup, scale: 1.05, duration: 180, ease: 'Back.easeOut' });
     });
     islandImg.on('pointerout', () => {
+      if (this.islandHopping || this.viewTransitioning) return;
       this.tweens.add({ targets: islandGroup, scale: 1.0, duration: 180, ease: 'Sine.easeOut' });
     });
 
-    // Bấm vào Rừng Số Học: Nhảy ăn mừng rồi chuyển cảnh vào đường đi 10 trạm chơi!
-    islandImg.on('pointerdown', () => {
-      soundService.playPop();
-
-      this.tweens.add({
-        targets: islandHero||islandGroup,
-        scaleY: 0.8,
-        scaleX: 1.2,
-        duration: 90,
-        yoyo: true,
-        ease: 'Sine.easeIn',
-        onComplete: () => {
-          this.tweens.add({
-            targets: islandHero||islandGroup,
-            y: 10,
-            scaleY: 1.15,
-            scaleX: 0.9,
-            duration: 220,
-            yoyo: true,
-            ease: 'Back.easeOut',
-            onComplete: () => {
-              this.transitionToRegionPath(region.id);
-            }
-          });
-        }
-      });
-
-      this.tweens.add({
-        targets: islandNene||islandGroup,
-        angle: 360,
-        y: -10,
-        duration: 350,
-        ease: 'Cubic.easeOut'
-      });
-    });
-    const revealKey = 'math_kids_addition_reveal_seen_v2_' + gameApi.getProfile().childId;
-    const pendingKey = 'math_kids_addition_reveal_pending_' + gameApi.getProfile().childId;
-    let pendingReveal = Boolean(this.registry.get('addition-island-reveal-pending:' + gameApi.getProfile().childId));
-    try { pendingReveal = pendingReveal || localStorage.getItem(pendingKey) === 'true'; } catch { /* Ephemeral session fallback. */ }
-    let revealSeen = Boolean(this.registry.get('addition-island-reveal-seen-v2:' + gameApi.getProfile().childId));
-    try { revealSeen = revealSeen || localStorage.getItem(revealKey) === 'true'; } catch { /* Ephemeral session fallback. */ }
-    if (newlyUnlocked && (pendingReveal || !revealSeen)) {
-      this.registry.set('addition-island-reveal-seen-v2:' + gameApi.getProfile().childId, true);
-      this.registry.set('addition-island-reveal-pending:' + gameApi.getProfile().childId, false);
-      try { localStorage.setItem(revealKey, 'true'); } catch { /* Reveal stays one-shot for this scene. */ }
-      try { localStorage.removeItem(pendingKey); } catch { /* Registry consumed the pending reveal. */ }
-      soundService.stopVoice();
-      soundService.playAdditionChime();
-      const finalScaleX = region.width / islandImg.width;
-      const finalScaleY = region.height / islandImg.height;
-      this.reducedMotion ? islandImg.setAlpha(1) : islandImg.setAlpha(0).setScale(finalScaleX * .82, finalScaleY * .82);
-      const reveal = this.add.image(posX, posY - 12, 'chibi_star_sparkle').setDepth(16).setDisplaySize(130, 130).setAlpha(.85);
-      this.overviewContainer.add(reveal);
-      if (!this.reducedMotion) {
-        this.tweens.add({ targets: islandImg, alpha: 1, scaleX: finalScaleX, scaleY: finalScaleY, duration: 620, ease: 'Back.easeOut' });
-        this.tweens.add({ targets: reveal, angle: 180, scale: .2, alpha: 0, duration: 780, ease: 'Sine.easeOut', onComplete: () => reveal.destroy() });
-      } else reveal.destroy();
-      soundService.speakPrompt('Bé đã hoàn thành Rừng Số Học! Làng Phép Cộng mở cửa rồi, mình cùng khám phá nhé!');
+    islandImg.on('pointerdown', () => this.hopToIsland(region, islandGroup));
+    if(newlyUnlocked){
+      const childId=gameApi.getProfile().childId,key='math_kids_addition_reveal_seen_v3_'+childId,registryKey='addition-island-reveal-seen-v3:'+childId;
+      let seen=Boolean(this.registry.get(registryKey));try{seen ||= localStorage.getItem(key)==='true';}catch{}
+      if(!seen){
+        const acknowledge=()=>{this.finishAdditionReveal=undefined;this.registry.set(registryKey,true);this.registry.set('addition-island-reveal-pending:'+childId,false);try{localStorage.setItem(key,'true');localStorage.removeItem('math_kids_addition_reveal_pending_'+childId);}catch{}};
+        const finish=additionReveal(this,islandGroup,islandImg,region.width,region.height,this.reducedMotion,acknowledge);
+        if(!this.reducedMotion)this.finishAdditionReveal=finish;
+      }
     }
+  }
+
+  /** Move the selected child and Nene, never the island landmark. */
+  private hopToIsland(region: RegionData, destination: Phaser.GameObjects.Container): void {
+    if (this.islandHopping || this.viewTransitioning || this.currentView !== 'world-overview') return;
+    const hero = this.overviewHero, nene = this.overviewNene;
+    if (!hero?.active || !nene?.active) return;
+    this.islandHopping = true;
+    this.finishAdditionReveal?.();
+    const epoch = this.viewEpoch;
+    // Normalize hover scale before moving sprites into the shared overview layer.
+    this.regionGroups.forEach(({group}) => { this.tweens.killTweensOf(group); group.setScale(1); });
+    const actors = [hero, nene], feet = [{x:0,y:50},{x:65,y:25}];
+    const scales = actors.map(actor => ({x:actor.scaleX,y:actor.scaleY}));
+    const localPoint = (group: Phaser.GameObjects.Container, x: number, y: number) => {
+      const world = group.getWorldTransformMatrix().transformPoint(x,y);
+      return this.overviewContainer.getWorldTransformMatrix().applyInverse(world.x,world.y);
+    };
+    const starts = actors.map(actor => localPoint(actor.parentContainer,actor.x,actor.y));
+    actors.forEach((actor,index) => {
+      this.tweens.killTweensOf(actor);
+      actor.parentContainer.remove(actor);
+      this.overviewContainer.add(actor);
+      actor.setPosition(starts[index].x,starts[index].y);
+    });
+    const alive = () => epoch === this.viewEpoch && hero.active && nene.active;
+    const arrive = () => {
+      if (!alive()) return;
+      actors.forEach((actor,index) => {
+        this.overviewContainer.remove(actor); destination.add(actor);
+        actor.setPosition(feet[index].x,feet[index].y).setScale(scales[index].x,scales[index].y);
+      });
+      this.islandHopping = false;
+      this.transitionToRegionPath(region.id);
+    };
+    if (this.reducedMotion) { arrive(); return; }
+    soundService.playPop();
+    actors.forEach((actor,index) => actor.setScale(scales[index].x*1.08,scales[index].y*.92));
+    const flight = {t:0};
+    this.tweens.add({targets:flight,t:1,delay:90,duration:650,ease:'Sine.easeInOut',
+      onUpdate:()=>{
+        if (!alive()) return;
+        actors.forEach((actor,index) => {
+          const end = localPoint(destination,feet[index].x,feet[index].y);
+          const point = hopPoint(starts[index],end,flight.t,100);
+          actor.setPosition(point.x,point.y).setScale(scales[index].x,scales[index].y);
+        });
+      },
+      onComplete:()=>{
+        if (!alive()) return;
+        actors.forEach((actor,index) => actor.setScale(scales[index].x*1.08,scales[index].y*.92));
+        soundService.playPop();
+        this.time.delayedCall(120,arrive);
+      }
+    });
   }
 
   /**
@@ -735,8 +765,9 @@ export class WorldMapScene extends Phaser.Scene {
   // ===========================================================================
   private createForestPathView(): void {
     this.pathBuiltForRegion = this.selectedRegionId;
+    this.pathNotice?.destroy();
     const { width, height } = this.scale;
-    this.pathWidth = pathWidth(this.forestLevels);
+    if(this.selectedRegionId==='addition_village'){const layout=additionMapLayout(this.game.canvas.clientWidth/width);this.additionPathRatio=layout.ratio;this.additionPathHeight=height;this.forestLevels=this.forestLevels.map((step,index)=>({...step,x:layout.firstX+index*layout.spacing}));this.pathWidth=Math.max(width,...this.forestLevels.map(step=>step.x))+layout.tail;}else this.pathWidth = pathWidth(this.forestLevels);
     const backgroundKey = this.selectedRegionId === 'addition_village' ? '02_addition_village_path_bg' : '02_forest_path_panoramic_bg';
     const background = this.textures.get(backgroundKey).getSourceImage();
     // Keep the source ratio; recycle a fixed 2–3 panel pool as the child pans.
@@ -751,14 +782,23 @@ export class WorldMapScene extends Phaser.Scene {
       this.bgPanels.push(p);
       this.pathContainer.add(p);
     }
-    const trail = this.add.graphics().lineStyle(8, 0xE0A96D, .7);
+    const trail = this.add.graphics();
+    // Inner chocolate-brown stroke matching the game's #9A5B3A style
+    trail.lineStyle(7, 0x9A5B3A, .7);
     this.forestLevels.slice(1).forEach((level, index) => {
       const previous = this.forestLevels[index];
       trail.strokeLineShape(new Phaser.Geom.Line(previous.x, previous.y, level.x, level.y));
     });
     this.pathContainer.add(trail);
     const saved = this.registry.get('region-path-focus:'+this.selectedRegionId+':'+gameApi.getProfile().childId) as { levelId: string; scrollX: number } | undefined;
-    const step = resolveFocus(this.forestLevels, saved?.levelId || this.currentLevelId, this.completedLevels, this.fastTrack)!;
+    const step = resolveFocus(this.forestLevels, (this.resumeFromProfile ? this.currentLevelId : saved?.levelId) || this.currentLevelId, this.completedLevels, this.fastTrack);
+    if(!step){
+      this.pathActors=this.heroBody=this.neneBody=undefined as never;
+      const text=this.add.text(width/2,height*.43,this.catalogLoading?'Đang nạp các trạm chơi…':'Chưa tải được trạm đã xuất bản. Con thử lại nhé.',{fontFamily:"'Baloo 2', Nunito, sans-serif",fontSize:'34px',color:'#5C3D2E',stroke:'#FFF8EE',strokeThickness:5,align:'center',wordWrap:{width:width*.7}}).setOrigin(.5);
+      this.pathContainer.add(text);this.gameTexts.push(text);
+      if(!this.catalogLoading)this.pathContainer.add(gameButton(this,width/2,height*.6,'Thử lại',()=>void this.refreshCatalogAndPath(),this.reducedMotion));
+      this.minScrollX=this.maxScrollX=this.pathScrollX=0;this.pathContainer.setX(0);return;
+    }
     this.currentLevelId = step.levelId;
     this.forestLevels.forEach(level => this.createLevelNode(level));
 
@@ -774,9 +814,9 @@ export class WorldMapScene extends Phaser.Scene {
     this.heroBody.add(this.pathHero); this.neneBody.add(this.pathNene);
     this.pathActors.add([shadow, this.heroBody, this.neneBody]);
     this.pathContainer.add(this.pathActors);
-    if (this.selectedRegionId === 'addition_village') this.addOrchardMapAnimation();
+    if (this.selectedRegionId === 'addition_village') this.addOrchardSparkles();
     this.startPathIdle();
-    this.setupPathScroll(width, this.pathWidth, step.x, saved?.scrollX);
+    this.setupPathScroll(width, this.pathWidth, step.x, !this.resumeFromProfile && saved?.levelId === step.levelId ? saved.scrollX : undefined);
     this.pathNotice = this.add.text(width / 2, height - 46, '', {
       fontFamily: "'Baloo 2', 'Fredoka', sans-serif", fontSize: '25px', color: '#FFF8EE',
       stroke: '#5C3D2E', strokeThickness: 5, padding: { top: 8, bottom: 8 }, align: 'center'
@@ -784,7 +824,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.hudContainer.add(this.pathNotice);
   }
 
-  private addOrchardMapAnimation(): void {
+  private addOrchardSparkles(): void {
     if (this.reducedMotion) return;
     for (let i = 0; i < 8; i++) {
       const x = 520 + i * 590;
@@ -810,10 +850,12 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   private lookTimer?:Phaser.Time.TimerEvent;private lookReset?:Phaser.Time.TimerEvent;
-  private pathPose(key:string,frame?:string){this.pathHero?.destroy();this.pathHero=frame?framedArt(this,0,0,key,frame,130).setOrigin(.5,1):this.addFootAnchoredActor(key,130);this.heroBody.add(this.pathHero);}
+  private pathPose(key:string,frame?:string){if(!this.heroBody?.active)return;this.pathHero?.destroy();this.pathHero=frame?framedArt(this,0,0,key,frame,130).setOrigin(.5,1):this.addFootAnchoredActor(key,130);this.heroBody.add(this.pathHero);}
   private stopLooking(){this.lookTimer?.remove();this.lookReset?.remove();}
   private startPathIdle(): void {
-    this.stopLooking();this.pathPose(this.chosenAvatarKey);
+    this.stopLooking();
+    if(!this.pathActors?.active||!this.heroBody?.active||!this.neneBody?.active)return;
+    this.pathPose(this.chosenAvatarKey);
     this.tweens.killTweensOf([this.heroBody, this.neneBody]);
     this.heroBody.setScale(1); this.neneBody.setScale(1);
     if (this.reducedMotion || this.currentView !== 'region-level-path') return;
@@ -824,6 +866,7 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   private createLevelNode(level: LevelStepData): void {
+    const addition=this.selectedRegionId==='addition_village',layout=additionMapLayout(this.game.canvas.clientWidth/this.scale.width);
     const container = this.add.container(level.x, level.y);
     const glow = this.add.image(0, 0, 'chibi_soft_glow').setDisplaySize(148, 148).setAlpha(.22);
     const disc = this.add.image(0, 0, 'path_step_node').setDisplaySize(115, 115);
@@ -832,16 +875,19 @@ export class WorldMapScene extends Phaser.Scene {
       color: '#FFFFFF', stroke: '#5C3D2E', strokeThickness: 4,
       padding: { top: 3, bottom: 3 }
     }).setOrigin(.5);
-    const plate = this.add.image(0, 80, 'wooden_sign').setDisplaySize(188, 46);
-    const label = this.add.text(0, 80, level.nameVi, {
-      fontFamily: "'Baloo 2', 'Fredoka', sans-serif", fontSize: '17px', color: '#FFF8EE',
-      stroke: '#5C3D2E', strokeThickness: 3, align: 'center', wordWrap: { width: 174 },
+    const plate = (addition?art(this,layout.labelX,layout.labelY,'wooden_sign',130):this.add.image(0,80,'wooden_sign')).setDisplaySize(addition?layout.labelWidth:188, addition?130:46);
+    const label = this.add.text(addition?layout.labelX:0, addition?layout.labelY:80, level.nameVi, {
+      fontFamily: "'Baloo 2', 'Fredoka', sans-serif", fontSize: addition?layout.fontSize+'px':'17px', color: '#FFF8EE',
+      stroke: '#5C3D2E', strokeThickness: 3, align: 'center', wordWrap: { width: addition?layout.labelContentWidth:174 },
       padding: { top: 4, bottom: 4 }
     }).setOrigin(.5);
+    if(addition)plate.setDisplaySize(layout.labelWidth,Math.max(130,label.height+40));
     const badge = this.add.image(40, -35, 'icon_star').setDisplaySize(28, 28);
     const lock = this.add.image(30, 5, 'wooden_lock_small').setDisplaySize(40, 40);
-    const hit = this.add.zone(0, 14, 170, 170).setData('pathLevelId', level.levelId);
+    const displayRatio=Math.max(.15,this.game.canvas.clientWidth/this.scale.width);
+    const hit = this.add.zone(0, 14, addition?Math.max(170,64/displayRatio):170, addition?Math.max(170,88/displayRatio):170).setData('pathLevelId', level.levelId);
     container.add([glow, disc, numberText, plate, label, badge, lock, hit]);
+
     if (level.isBoss) container.add(this.add.image(22, 0, 'boss_flag_marker').setOrigin(.86, .97).setDisplaySize(58, 75));
     this.gameTexts.push(numberText, label);
     this.levelNodes.set(level.levelId, { container, stepDisc: disc, numberText, glow, badge, lock, hit,
@@ -879,6 +925,12 @@ export class WorldMapScene extends Phaser.Scene {
     this.pathScrollX = savedScroll === undefined ? scrollForNode(focusX, screenWidth, contentWidth)
       : Phaser.Math.Clamp(savedScroll, this.minScrollX, this.maxScrollX);
     this.pathContainer.setX(this.pathScrollX);
+    // Catalog refresh and responsive rebuild reuse the same scene input manager.
+    this.input.off('pointerdown', this.onPathPointerDown, this);
+    this.input.off('pointermove', this.onPathPointerMove, this);
+    this.input.off('pointerup', this.onPathPointerUp, this);
+    this.input.off('pointerupoutside', this.onPathPointerOutside, this);
+    window.removeEventListener('blur', this.onPathBlur);
     this.input.on('pointerdown', this.onPathPointerDown, this);
     this.input.on('pointermove', this.onPathPointerMove, this);
     this.input.on('pointerup', this.onPathPointerUp, this);
@@ -894,7 +946,7 @@ export class WorldMapScene extends Phaser.Scene {
     if (this.currentView !== 'region-level-path' || this.isMovingHero || this.gesture || pointer.y < 185) return;
     this.tweens.killTweensOf(this.pathContainer);
     this.gesture = { id: pointer.id, x: pointer.x, y: pointer.y, scroll: this.pathContainer.x, dragged: false,
-      levelId: objects.find(object => object.getData('pathLevelId'))?.getData('pathLevelId') };
+      levelId: objects.filter(object=>object.getData('pathLevelId')).sort((a,b)=>{const ca=(a as Phaser.GameObjects.Zone).getWorldTransformMatrix(),cb=(b as Phaser.GameObjects.Zone).getWorldTransformMatrix();return Math.hypot(pointer.x-ca.tx,pointer.y-ca.ty)-Math.hypot(pointer.x-cb.tx,pointer.y-cb.ty);})[0]?.getData('pathLevelId') };
   }
   private onPathPointerMove(pointer: Phaser.Input.Pointer): void {
     if (!this.gesture || pointer.id !== this.gesture.id || !pointer.isDown) return;
@@ -1008,13 +1060,19 @@ export class WorldMapScene extends Phaser.Scene {
   private savePathFocus(): void {
     if (!this.builtViews.has('region-level-path')) return;
     this.registry.set('region-path-focus:'+this.selectedRegionId+':'+gameApi.getProfile().childId, { levelId: this.currentLevelId, scrollX: this.pathContainer.x });
+    if (this.currentView === 'region-level-path') {
+      const profile = gameApi.getProfile();
+      if (profile.currentWorld !== this.selectedRegionId || profile.currentLevel !== this.currentLevelId) {
+        gameApi.updateProfile({ currentWorld: this.selectedRegionId, currentLevel: this.currentLevelId });
+      }
+    }
   }
   private cancelPathMotion(): void {
     this.stopLooking();
     const wasMoving = this.isMovingHero;
     ++this.motionEpoch;
     this.pathHopTween?.stop(); this.pathHopTween = undefined;
-    this.tweens.killTweensOf([this.pathContainer, this.pathActors, this.heroBody, this.neneBody].filter(Boolean));
+    this.tweens.killTweensOf([...(this.viewTransitioning?[]:[this.pathContainer]), this.pathActors, this.heroBody, this.neneBody].filter(Boolean));
     this.gesture = undefined; this.isDraggingPath = false; this.isMovingHero = false;
     const step = this.forestLevels.find(level => level.levelId === this.currentLevelId);
     if (step && this.pathActors) {
@@ -1033,16 +1091,18 @@ export class WorldMapScene extends Phaser.Scene {
   // ===========================================================================
   private transitionToRegionPath(regionId: string): void {
     if (this.viewTransitioning) return;
+    this.resumeFromProfile = false;
     this.selectedRegionId = regionId;
     this.registry.set('world-map-region', regionId);
     this.completedLevels = gameApi.getProfile().completedLevels || [];
     if (regionId === 'addition_village' && !this.isAdditionIslandUnlocked()) return;
-    if (regionId === 'addition_village') setDynamicCatalog(ADDITION_PATH_CATALOG, ADDITION_LEVELS);
-    else setDynamicCatalog(FOREST_CATALOG, seed.levels.filter(level => level.worldId === 'number_forest'));
+    const cached=gameApi.getCachedLearningCatalog(regionId);
+    setDynamicCatalog(cached.length?cached.map(level=>({levelId:level.levelId,order:level.order,nameVi:level.nameVi,isBoss:Boolean(level.isBoss)})):regionId==='addition_village'?[]:FOREST_CATALOG,cached.length?cached:regionId==='addition_village'?[]:seed.levels);
+    void this.refreshCatalogAndPath();
     this.forestLevels = layoutPath(getActiveCatalog(), this.scale.height);
     soundService.stopVoice();
     this.ensureView('region-level-path', () => {
-      this.currentView = 'region-level-path'; this.startPathIdle();
+      this.currentView = 'region-level-path'; this.savePathFocus(); this.startPathIdle();
       this.pauseView(this.pathContainer, false);
       this.revealMapView(this.overviewContainer, this.pathContainer, () => {
         this.pauseView(this.overviewContainer, true);
@@ -1075,18 +1135,33 @@ export class WorldMapScene extends Phaser.Scene {
   private revealMapView(outgoing: Phaser.GameObjects.Container, incoming: Phaser.GameObjects.Container, done?: () => void): void {
     this.viewTransitioning = true;
     const inputEnabled = this.input.enabled;
+    const epoch = this.viewEpoch;
+    let finished = false;
+    let deadline: Phaser.Time.TimerEvent | undefined;
     this.input.enabled = false;
     outgoing.setDepth(1).setVisible(true).setAlpha(1);
     incoming.setDepth(2).setVisible(true).setAlpha(this.reducedMotion ? 1 : 0);
     const finish = () => {
+      if (finished || epoch !== this.viewEpoch) return;
+      finished = true;
+      deadline?.remove();
+      this.viewFade?.remove();
+      this.viewFade = undefined;
+      this.finishViewTransition = undefined;
       outgoing.setVisible(false).setAlpha(0);
       incoming.setAlpha(1);
       this.viewTransitioning = false;
       this.input.enabled = inputEnabled;
       done?.();
+      const apply = this.pendingCatalogApply;
+      this.pendingCatalogApply = undefined;
+      apply?.();
     };
+    this.finishViewTransition = finish;
     if (this.reducedMotion) { finish(); return; }
-    this.tweens.add({ targets: incoming, alpha: 1, duration: 350, ease: 'Sine.easeOut', onComplete: finish });
+    this.viewFade = this.tweens.add({ targets: incoming, alpha: 1, duration: 350, ease: 'Sine.easeOut', onComplete: finish, onStop: finish });
+    // killTweensOf destroys without onStop; recover if another lifecycle path cancels it.
+    deadline = this.time.delayedCall(750, finish);
   }
 
   // ===========================================================================
@@ -1244,6 +1319,8 @@ export class WorldMapScene extends Phaser.Scene {
   // 📐 RESPONSIVE RESIZE
   // ===========================================================================
   private handleResize(): void {
+    // Settle the fade before resize rebuilds and cancels path tweens.
+    this.finishViewTransition?.();
     const { width, height } = this.scale;
 
     // Căn giữa background biển nước
@@ -1280,6 +1357,20 @@ export class WorldMapScene extends Phaser.Scene {
     // Cập nhật vị trí các hòn đảo theo tỉ lệ màn hình
     this.regionGroups.forEach(({ group, region }) => group.setPosition(width * region.relX, height * region.relY));
 
+    if(this.selectedRegionId==='addition_village'&&this.builtViews.has('region-level-path')){
+      const ratio=additionMapLayout(this.game.canvas.clientWidth/width).ratio;
+      if(Math.abs(ratio-this.additionPathRatio)>.01||height!==this.additionPathHeight){
+        this.cancelPathMotion();this.stopLooking();
+        const objects:Phaser.GameObjects.GameObject[]=[];const visit=(object:Phaser.GameObjects.GameObject)=>{objects.push(object);if(object instanceof Phaser.GameObjects.Container)object.list.forEach(visit);};visit(this.pathContainer);this.tweens.getTweensOf(objects).forEach(tween=>tween.stop());
+        this.input.off('pointerdown',this.onPathPointerDown,this);this.input.off('pointermove',this.onPathPointerMove,this);this.input.off('pointerup',this.onPathPointerUp,this);this.input.off('pointerupoutside',this.onPathPointerOutside,this);window.removeEventListener('blur',this.onPathBlur);
+        this.registry.set('region-path-focus:'+this.selectedRegionId+':'+gameApi.getProfile().childId,{levelId:this.currentLevelId});
+        this.pathContainer.removeAll(true);
+        this.gameTexts = this.gameTexts.filter(text => text.active);
+        this.levelNodes.clear();
+        this.forestLevels=layoutPath(getActiveCatalog(),height);
+        this.createForestPathView();
+      }
+    }
     // Cập nhật scroll bounds cho Path
     if (this.builtViews.has('region-level-path')) {
       this.maxScrollX = 0;
@@ -1318,7 +1409,7 @@ export class WorldMapScene extends Phaser.Scene {
     }
 
     // 2. Viewport Culling cho Level Nodes (Chỉ render node trong tầm nhìn, Draw Call = 0 cho node khuất)
-    const buffer = 400;
+    const buffer = this.selectedRegionId==='addition_village'?Math.max(400,additionMapLayout(this.game.canvas.clientWidth/this.scale.width).tail):400;
     const cullLeft = -scrollX - buffer;
     const cullRight = -scrollX + screenW + buffer;
 
@@ -1345,6 +1436,10 @@ export class WorldMapScene extends Phaser.Scene {
 
   shutdown(): void {
     this.viewEpoch++; soundService.stopVoice();
+    this.pendingCatalogApply = undefined;
+    this.finishViewTransition = undefined;
+    this.viewFade?.remove(); this.viewFade = undefined;
+    this.finishAdditionReveal=undefined;
     this.stopLooking();
     this.scale.off('resize', this.handleResize, this);
     this.cancelPathMotion();

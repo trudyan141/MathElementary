@@ -451,17 +451,33 @@ export class GameApiService {
     return false;
   }
 
-  async getLearningCatalog(regionId: string = 'number_forest'): Promise<any[]> {
+  private catalogs = new ReadCache<any[]>(30_000, 6);
+  getCachedLearningCatalog(regionId: string): any[] {
+    const memory=this.catalogs.peek(regionId);if(memory!==undefined)return memory;
+    try{const saved=JSON.parse(localStorage.getItem(regionId==='addition_village'?'math_published_addition_catalog':'math_published_catalog_'+regionId)||'[]');return Array.isArray(saved)?saved.filter(level=>level.status==='published'&&(regionId!=='addition_village'||typeof level.contentVersionId==='string')):[];}catch{return [];}
+  }
+  async getLearningCatalog(regionId: string = 'number_forest', onFresh?: (levels:any[])=>void): Promise<any[]> {
+    const cached=this.getCachedLearningCatalog(regionId);
+    if(cached.length)this.catalogs.seed(regionId,cached);
     try {
-      const res = await fetch(apiUrl(`/api/learning/catalog?regionId=${encodeURIComponent(regionId)}`), { cache: 'no-store' });
-      if (!res.ok) throw new Error('Catalog fetch failed');
-      const body = await res.json();
-      return Array.isArray(body.levels) ? body.levels : [];
+      return await this.catalogs.read(regionId,async()=>{
+        const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+        try{
+          const res=await fetch(apiUrl(`/api/learning/catalog?regionId=${encodeURIComponent(regionId)}`),{cache:'no-store',signal:controller.signal});
+          if(!res.ok)throw new Error('Catalog fetch failed');
+          const body=await res.json();
+          if(regionId==='addition_village'&&body.source!=='database')throw new Error('Published Admin catalog required');
+          const levels=Array.isArray(body.levels)?body.levels:[];
+          if(body.source==='database'){try{localStorage.setItem(regionId==='addition_village'?'math_published_addition_catalog':'math_published_catalog_'+regionId,JSON.stringify(levels));}catch{}}
+          return levels;
+        }finally{clearTimeout(timer);}
+      },onFresh);
     } catch (err) {
-      console.warn('[GameApi] Không nạp được danh mục trạm chơi động, dùng fallback:', err);
-      return regionId === 'addition_village' ? ADDITION_LEVELS : [];
+      console.warn('[GameApi] Catalog unavailable; using previously published snapshot:',err);
+      return this.getCachedLearningCatalog(regionId);
     }
   }
+
 }
 
 export const gameApi = new GameApiService();

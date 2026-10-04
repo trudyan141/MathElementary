@@ -1,3 +1,4 @@
+import { resumeRegion } from '../models/regionPath';
 import { SELECTABLE_AVATAR_IDS,LOCKED_AVATARS,isSelectableAvatar } from '../../../../packages/shared-types/src/avatars';
 import { prefersReducedMotion } from '../services/preferences';
 import { loadShared,framedArt,gameButton } from '../ui/gameplayArt';
@@ -32,6 +33,11 @@ interface HeroOption {
 }
 
 export class CharacterSelectScene extends Phaser.Scene {
+  private continueProfile(childId: string): void {
+    if (this.rosterBusy) return;
+    const profile = gameApi.selectProfile(childId);
+    this.scene.start('WorldMapScene', { view: 'region-level-path', regionId: resumeRegion(profile), resume: true });
+  }
   private selectedHeroId: string = 'chibi_bo_superman';
   private currentNickname: string = 'Bé Bo';
   private isTyping: boolean = false;
@@ -811,7 +817,7 @@ export class CharacterSelectScene extends Phaser.Scene {
       this.add.text(x,575,p.nickname,{fontFamily:'Nunito',fontSize:'32px',fontStyle:'bold',color:'#5C3D2E',align:'center',wordWrap:{width:280}}).setOrigin(.5);
       this.add.text(x,670,`${p.completedLevels.length} màn đã chơi · ${p.totalStars} sao
 ${p.totalAcorns} hạt sồi`,{fontFamily:'Nunito',fontSize:'25px',color:'#5C3D2E',align:'center'}).setOrigin(.5);
-      gameButton(this,x,825,'Chơi tiếp',()=>{if(this.rosterBusy)return;gameApi.selectProfile(p.childId);this.scene.start('WorldMapScene',{view:'region-level-path'});},this.reduced,320);
+      gameButton(this,x,825,'Chơi tiếp',()=>this.continueProfile(p.childId),this.reduced,320);
       gameButton(this,x,950,'Xóa bạn này',()=>this.confirmDelete(p.childId,p.nickname),this.reduced,280);
     });
     const guests=gameApi.getImportCandidates();if(guests.length)gameButton(this,290,110,'Bạn trên máy',()=>this.chooseImport(),this.reduced,320);

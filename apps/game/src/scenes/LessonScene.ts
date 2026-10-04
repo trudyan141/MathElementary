@@ -11,7 +11,7 @@ import { prefersReducedMotion } from '../services/preferences';
 import Phaser from 'phaser';
 import { PrebuiltLevelBlueprint, safeUUID } from '@math-for-kids/shared-types';
 import { LessonSession, type LessonAnswer } from '../models/lessonSession';
-import { blueprintForLevel, isLevelUnlocked } from '../models/regionPath';
+import { blueprintForLevel, isLevelUnlocked,clearBossBlueprintSnapshots } from '../models/regionPath';
 import type { LevelResult } from '../models/tapCount';
 import { HERO_IDS, art, gameButton, loadShared, numberDisplay, mathSign } from '../ui/gameplayArt';
 import { gameApi } from '../services/api';
@@ -29,7 +29,7 @@ export class LessonScene extends Phaser.Scene {
   protected reduced=false;
   protected elapsed=0;
   protected settled=false;
-  private busy=false;private remediationQuestId?:string;
+  protected busy=false;private remediationQuestId?:string;
   protected stage!:Phaser.GameObjects.Container;
   protected hero!:Phaser.GameObjects.Image;
   protected nene!:Phaser.GameObjects.Image;
@@ -61,7 +61,7 @@ export class LessonScene extends Phaser.Scene {
     if(!mapped||mapped.screenId!==this.screenId||!HERO_IDS.includes(this.heroId as typeof HERO_IDS[number])){this.error='Con quay lại chọn hành trình nhé.';return;}
     if(!this.bossContext&&!isLevelUnlocked(mapped.blueprint.levelId,1080)){this.error='Con hoàn thành trạm trước nhé.';return;}
     if(data.remediationQuestId&&this.practice){this.error='Bài luyện không dùng thư nhiệm vụ.';return;}
-    if(data.remediationQuestId){const quest=journalSnapshot(gameApi.getHistory()).retry.find(q=>q.questId===data.remediationQuestId&&q.levelId===mapped.blueprint.levelId);if(!quest||!data.retryQuestionIds||quest.questionIds.length!==data.retryQuestionIds.length||quest.questionIds.some(id=>!data.retryQuestionIds!.includes(id))){this.error='Thư này đã được luyện rồi.';return;}this.remediationQuestId=quest.questId;}
+    if(data.remediationQuestId){const quest=journalSnapshot(gameApi.getHistory()).retry.find(q=>q.questId===data.remediationQuestId&&q.levelId===mapped.blueprint.levelId);if(!quest||/^av_\d{3}$/.test(quest.levelId)&&(quest.contentVersionId??null)!==(mapped.blueprint.contentVersionId??null)||!data.retryQuestionIds||quest.questionIds.length!==data.retryQuestionIds.length||quest.questionIds.some(id=>!data.retryQuestionIds!.includes(id))){this.error='Thư này đã được luyện rồi.';return;}this.remediationQuestId=quest.questId;}
     this.level=mapped.blueprint as PrebuiltLevelBlueprint;try{this.session=new LessonSession(this.level.levelId,data.retryQuestionIds,this.practice,this.level.campaignConfig?.retry?.immediatelyRepeatWrongQuestion!==false,[...this.runId].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261),this.level);}catch{this.error='Hành trình chưa sẵn sàng.';}
   }
   protected extraArt():string[]{return [];}
@@ -161,5 +161,5 @@ export class LessonScene extends Phaser.Scene {
   protected resize(){if(this.busy||this.session.finished)return;this.tweens.killAll();this.children.removeAll(true);this.options=[];this.draw();this.resetHint();}
   protected interactionKey(_e:KeyboardEvent){return false;}
   private keyboard(e:KeyboardEvent){if(e.key==='Escape'){this.back();return;}if(this.interactionKey(e))return;const index=Number(e.key)-1;if(index>=0&&index<this.session.current?.options.length)this.answer(this.session.current.options[index]);}
-  protected back(){if(leavePinned(this))return;soundService.stopVoice();soundService.playPop();this.scene.start('WorldMapScene',{view:'region-level-path'});}
+  protected back(){if(leavePinned(this))return;soundService.stopVoice();soundService.playPop();if(this.bossContext)clearBossBlueprintSnapshots([...this.bossContext.blueprints,...(this.bossContext.bossBlueprint?[this.bossContext.bossBlueprint]:[])]);this.scene.start('WorldMapScene',{view:'region-level-path',regionId:this.level?.worldId||'number_forest'});}
 }

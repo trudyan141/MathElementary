@@ -25,8 +25,16 @@ for(const template of builder.GAME_TEMPLATES){
 assert.equal(builder.GAME_TEMPLATES.length,49);
 function nodes(node){if(!node||typeof node!=='object')return [];const result=[node];for(const child of React.Children.toArray(node.props?.children))result.push(...nodes(child));return result;}
 function edit(profile,data,type,label,action){let next;const tree=p3.Phase3TeacherEditor({profile,data,onChange:d=>next=d});const control=nodes(tree).find(n=>n.type===controls[type]&&(!label||n.props.label===label));assert(control,profile+' missing '+label);action(control.props);assert(next);return next;}
-let d=phase.phase3Default('A06');d.retainedExtension='keep';d=edit('A06',d,'TeacherEquation','Phép tính bé nhìn thấy',p=>p.onChange('a',4));assert.equal(d.a,4);assert.equal(d.retainedExtension,'keep');assert.equal(phase.compilePhase3('test','task_variant',d).questions[0].expected,9);
+let d=phase.phase3Default('A06');d.retainedExtension='keep';d=edit('A06',d,'TeacherEquation','Phép tính bé nhìn thấy',p=>p.onChange('a',4));assert.equal(d.a,4);assert.equal(d.retainedExtension,'keep');const staged=phase.compilePhase3('test','task_variant',d).questions;assert.equal(staged.length,2);assert.equal(staged[0].expected,7);assert.equal(staged[1].expected,11);
 d=edit('A06',d,'TeacherSelect','Hình đồ vật dùng để đếm',p=>p.onChange('berry'));assert.equal(d.tokenAsset,'berry');
+d=edit('A06',d,'TeacherSelect','Cách chơi hai bước',p=>p.onChange('expression'));assert.equal(d.journeyVersion,2);assert.equal(d.retainedExtension,'keep');
+for(const [op1,op2] of [['+','+'],['-','-'],['+','-'],['-','+']]){
+ let full={...d,a:9,b:2,c:3};full=edit('A06',full,'TeacherEquation','Phép tính bé nhìn thấy',p=>p.onOperatorChange('op1',op1));full=edit('A06',full,'TeacherEquation','Phép tính bé nhìn thấy',p=>p.onOperatorChange('op2',op2));
+ const questions=phase.compilePhase3('test','task_variant',full).questions;assert.equal(questions.length,1);const first=op1==='+'?11:7;assert.equal(questions[0].expected,op2==='+'?first+3:first-3);
+ const saved=p3.phase3Payload('A06',{A06:JSON.stringify(full)});assert.equal(saved.op1,op1);assert.equal(saved.op2,op2);assert.equal(saved.journeyVersion,2);
+}
+d=edit('A06',{...d,op1:'-',op2:'-'},'TeacherSelect','Cách chơi hai bước',p=>p.onChange('staged'));assert.equal(d.journeyVersion,3);assert.equal(d.op1,'+');assert.equal(d.op2,'+');assert.equal(d.answerSlot,'result');assert.equal(d.retainedExtension,'keep');
+
 d=phase.phase3Default('K2');d=edit('K2',d,'TeacherNumber','Tuần thứ mấy trong tháng?',p=>p.onChange(4));assert.equal(d.weekIndex,3);
 d=phase.phase3Default('M3');d=edit('M3',d,'TeacherNumber','Số bạn xuống xe',p=>p.onChange(1));assert.equal(d.stops[0].off,1);assert.equal(phase.compilePhase3('test','bus_trip',d).questions.length,2);
 d=phase.phase3Default('B10');let next;const tree=p3.Phase3TeacherEditor({profile:'B10',data:d,onChange:x=>next=x});const child=nodes(tree).find(n=>n.type===p3.Phase3TeacherEditor);child.props.onChange({...child.props.data,a:4});assert.equal(next.questions[0].a,4);assert.equal(next.questions[1].a,d.questions[1].a);assert.equal(phase.compilePhase3('test','review_manifest',next).questions.length,10);

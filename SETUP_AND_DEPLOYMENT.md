@@ -1,4 +1,33 @@
+## 03D — ăn mừng và dãy liên tiếp, Founder 05/10/2026
+
+Mỗi lượt xếp hết trứng: đúng avatar `chosenAvatarId` đổi sang pose celebrate, Nene sang wave; cả hai nhảy hai nhịp trước khi gate cho chuyển lượt/kết quả hoặc hoàn thành preview. Animation được quản lý bởi `FeedbackSequence`; resize không hủy gate, reduced motion giữ pose vui và không nhảy, đổi reduced motion giữa feedback không treo completion. Reuse canonical actor assets hiện có.
+
+Admin Tạo/Sửa/OCR dùng số nhỏ nhất (0–99), số lượng2–6 và hướng tăng/giảm; dãy tự sinh liên tiếp từng đơn vị. Ví dụ số nhỏ nhất2,5trứng: `2,3,4,5,6` hoặc `6,5,4,3,2`. Server compiler cũng chặn gap/trùng/sai miền; chỉnh metadata không lách validator. Dãy cũ bị nhảy số phải sửa số nhỏ nhất/số lượng rồi lưu, form báo rõ. Lượt chơi mới v2 chọn ngẫu nhiên điểm bắt đầu trong miền bài, giữ số lượng/hướng và tạo dãy liên tiếp; descriptor v1 lịch sử không đổi generator. Không sửa bài đã lưu/DB tự động.
+
+Runtime `phase3-v23-consecutive-sorting` kế thừa sửa multi-stone v22. Local: Web/Game cùng source, reload Admin và mở lại preview; Vercel: Founder phát hành đồng bộ hai project theo quy trình có sẵn. Không ENV/key/service/dependency/migration mới, không cần lấy hoặc gán thêm key; giữ cấu hình local/Vercel. Đã cập nhật `.env.example` bằng comment, không đọc ENV. Kiểm `node scripts/check-sorting.cjs` bao phủ9.216 replay, validator/server boundary, actual Admin range controls, ba avatar, Nene, gate/resize/reduced motion; Game/Web typecheck và `pnpm check:template-gallery`. Canvas/audio/touch và WebP thực tế pending Founder QA; chưa browser, commit/push/deploy.
+
+Ảnh `sorting` cần tạo lại sau đổi visual/runtime; fingerprint toàn Game invalidate gallery revision chung. Giữ batch/resume/repair/retention hiện hành. Founder dùng Thử lại ảnh cho mẫu này hoặc Tạo lại toàn bộ ảnh; chưa capture/upload ảnh mới do chưa có quyền browser, không claim đã duyệt ảnh/R2.
+
+## Sửa game Sắp xếp số — 05/10/2026
+
+03D lấy `levelId` từ blueprint đã resolve (bao gồm Admin preview), gửi đủ `sequence:<index>` theo đúng ID của game; bỏ bản ghi hoàn thành giả cho ô đầu và chặn đặt lại tổ đã đầy. Lỗi `Incomplete or invalid response` trước đây do preview không truyền levelId, model giữ `nf_008` và gửi ID sai. Giữ đáp án lần đầu khi chấm; xếp sai rồi sửa vẫn được hoàn thành tương tác và được đánh giá theo lần đầu.
+
+Đã bỏ số thứ tự dưới tổ chim, giữ số trên trứng. Tạo/Sửa và OCR review dùng chung cấu hình **Thứ tự bé cần xếp**: Từ bé đến lớn / Từ lớn đến bé; descending dùng `sortVersion:2`, bài legacy giữ ascending. Replay giữ hướng đã chọn. Reuse toàn bộ asset canonical hiện có.
+
+Runtime hiện hành `phase3-v21-sorting-response`; local chạy Web và Game cùng source, reload Admin/khởi động lại chơi thử sau cập nhật. Khi Founder phát hành Vercel, build/deploy cả Web và Game từ cùng source bằng quy trình hiện có. Không thêm ENV/key/service/dependency/migration; không cần lấy hoặc gán key mới ở local/Vercel. PASS: `node scripts/check-sorting.cjs`, Game/Web typecheck, `pnpm check:template-gallery`. `pnpm check:teacher-forms` đã render49 form rồi FAIL assertion A06 ở dòng28 (actual7/expected9), ngoài phạm vi sorting; không sửa test A06 ở lượt này. Canvas/touch/audio và ảnh WebP thực tế chưa kiểm; Founder manual QA pending.
+
+Scene/runtime đổi làm fingerprint gallery hiện hành đổi; giữ batch/resume/retention và ảnh cũ trong storage theo contract. Chưa capture/upload ảnh thật vì chưa có quyền browser; mẫu ảnh `sorting` cần tạo lại bằng **Thử lại ảnh**, hoặc **Tạo lại toàn bộ ảnh** cho toàn revision. Mở modal không tự capture.
+
 # 🛠️ Hướng Dẫn Cấu Hình: Chạy Cục Bộ (Local) & Triển Khai Vercel
+
+## Gallery — thử lại từng card, 05/10/2026
+
+Kiểm lại lần ba: khôi phục handler/spinner picker đã quay về source cũ; HTTP kiểm bundle Admin cổng3000 xác nhận đang phục vụ `retry(t.id)` và worker sửa riêng. Test JSX/gallery và Web typecheck PASS; chưa browser/Canvas/R2 thật, không đổi ENV.
+
+Sửa theo test lần hai: handler card đã truyền ID cụ thể; spinner/aria-busy giữ đến server confirm, footer hiển thị mã mẫu. Bấm card tạm dừng full batch đang resume và giữ tiến độ; muốn resume phần còn lại dùng nút Tiếp tục ảnh thiếu. Kiểm handler JSX thật trong Node và trạng thái worker; Canvas/R2/browser thực tế còn Founder QA pending. Không đổi cấu hình môi trường.
+
+**Thử lại ảnh** chỉ chụp và lưu mẫu mặc định của card đó, cập nhật pointer/URL WebP mới trong kho hiện tại; không tạo full batch hoặc chụp các mẫu khác. Nút có cả trên card đã có ảnh. **Tiếp tục ảnh thiếu** resume UUID batch cũ theo pending từ server, giữ ảnh đã lưu; **Tạo lại toàn bộ ảnh** chủ động tạo generation mới cho toàn catalog. Mở/scroll/card lỗi vẫn không tự capture. Server kiểm file ảnh sửa trước khi cập nhật index; retention bảo vệ ảnh sửa/current/backup. [Contract](docs/phases/phase-03-grade1-expansion/admin-game-gallery.md). Không thêm ENV/key/service/dependency/migration; local và Vercel reuse R2 sẵn có, dev fallback disk như trước. Fingerprint toàn Game vẫn có thể invalidate các mẫu khác khi source đổi. Kiểm gallery mock/temp storage và typecheck; Canvas/R2 thực tế và Founder manual QA pending.
+
 
 ## Admin — đối chiếu mã mini game, 04/10/2026
 
@@ -734,3 +763,148 @@ A06/S05 hai phép tính dùng ba vùng ngang riêng: khay lấy thêm bên trái
 Kiểm tra: `pnpm check:teacher-forms` render cả 49 form trong Node, compile default, kiểm lesson sessions/đáp án, chỉnh biểu thức/token/tuần/trạm/boss và metadata; kiểm 6.094 cấu hình hai phép tính cùng các bước chuyển vật. `pnpm check:template-gallery` và Web/Game typecheck PASS. Không browser/ENV/DB/R2 thật trong kiểm tra. Fingerprint source Game/shared-types tự làm hết hiệu lực bộ ảnh gallery cũ; batch hiện có cần chụp lại đủ canonical catalog. **Ảnh WebP thực tế, Canvas/mobile/touch/voice và Founder manual QA pending.**
 
 Không thêm ENV/key/service/dependency/migration. Local và Vercel dùng cấu hình hiện có; phát hành đồng bộ Web/Game khi được Founder cho phép.
+
+
+## Làng Phép Cộng12 trạm — runtime v3,04/10/2026
+
+Đã kích hoạt12 trạm gồm11 gameplay tương tác và Boss10 vòng/7 kiểu. Hai chuyến có hai lần điền tổng, giữ vật thể; có ba bối cảnh vườn–chợ–tiệc, map với node số theo Rừng (bỏ icon/landmark theo phản hồi05/10), reveal3giây mây/khóa/cửa, retry theo legacy/v2/v3 và kiểm boss phía server. Các ghi chú compiler/revision dự thảo trước đó là lịch sử. [Bàn giao + checklist Founder](docs/phases/phase-03-grade1-expansion/addition-village-runtime-handoff-2026-10-04.md).
+
+Kiểm `pnpm check:addition-village`, Game/Web typecheck và `pnpm check:template-gallery`. Game local `http://localhost:5174`; Admin `http://localhost:3000/games/new`. Gallery49 ảnh tự mất hiệu lực theo fingerprint; Founder dùng **Tạo lại toàn bộ ảnh**, đợi server xác nhận đầy đủ rồi kiểm hình. Chưa tự chụp ảnh/browser test; Canvas/mobile/audio/alpha/perspective/path seam còn manual QA. Không đổi18 blueprint Rừng, không đọc ENV hoặc commit/push/deploy.
+
+Không ENV/key/dependency/migration mới, không phải lấy hoặc gán key mới ở local/Vercel; giữ hướng dẫn cấu hình hiện có. Khi được yêu cầu phát hành, deploy Game cùng shared PNG/manifest và Web/shared compiler cùng revision. Asset PNG giữ nguyên đầu ra image generator; metadata frame không sửa pixel.
+
+Làng Cộng 05/10/2026: av_008/av_015 ghép thân xe và bánh rời theo shared registry để quay bánh sau mỗi chuyến; giữ cart legacy. Bàn bánh có action thỏ bưng/đặt hai khay; nơ và cánh cổng reuse canonical, reduced motion bỏ chuyển động. Không ENV/dependency/migration mới; alpha và Canvas/manual gallery QA vẫn pending, xem bàn giao runtime12 trạm.
+
+Sửa theo ảnh Founder05/10/2026: map Cộng bỏ rổ/xe/cổng trang trí và icon hoạt động trên node; màn đá dành vùng riêng cho phép tính, ghi đáp án trên bệ cuối; màn thu hoạch cho kéo từng quả bất kỳ. Không ENV/dependency/migration mới. Gallery visual revision đổi,49 ảnh cần batch chụp lại; Founder Canvas/manual QA sau fix pending.
+
+Overview theo Founder 05/10/2026: Rừng và Làng Cộng đứng yên; sao xoay/lấp lánh và hào quang động chỉ ở đảo có bé. Bỏ cửa nhỏ overlay khi mở Cộng và sau reveal. Không thêm ENV/key/dependency/migration; local/Vercel dùng cấu hình hiện có. Gallery fingerprint đổi theo source; ảnh mới và Canvas Founder manual QA pending.
+
+## Chơi tiếp đúng vị trí — Founder 05/10/2026
+
+Nút Chơi tiếp tại hồ sơ chọn đúng `childId`, truyền region của hồ sơ và đánh dấu resume cho WorldMap. Resume ưu tiên `currentLevel` đã lưu hơn cache node/scroll; không lấy `world-map-region` chung của phiên hay vị trí hồ sơ khác. Với profile cũ lệch world/level, ID `av_*` xác định Làng Cộng, `nf_*` xác định Rừng. Vị trí đảo/node được lưu vào roster local và đồng bộ profile khi vào/rời đường đi hoặc chọn node; node bị xóa/khóa vẫn fallback an toàn theo catalog. Overview đặt bé/sao ở đảo vừa dừng, không mặc định đảo cao nhất đã mở.
+
+Bỏ rổ trang trí cạnh đá cuối của av_001/A02; không tạo hay sửa ảnh. `node scripts/check-campaign-resume.cjs` kiểm handler Chơi tiếp, hai hồ sơ, cache sai, persist và cold reload bằng adapter đã PASS; Game typecheck, Addition và gallery contract PASS. Canvas và ảnh gameplay/gallery mới chờ Founder manual QA. Không ENV/key/service/dependency/migration mới; local/Vercel giữ cấu hình hiện có.
+
+
+## 03B — Đá sỏi nhiều ô trống (05/10/2026)
+
+Admin chọn nhiều vị trí “?” trong mẫu `number-line`: ít nhất 1, tối đa tổng số đá trừ 1 (dãy 2–20 số liên tiếp, 0–99). Bé ghép từ trái sang phải; mỗi ô có bộ 3 đáp án, đúng thì giữ số đã ghép và nhân vật nhảy tới trước ô tiếp theo, đủ ô mới kết thúc. Dãy ngắn căn giữa màn; dãy dài giữ kéo/cuộn và tự đưa ô đang làm vào vùng nhìn. Chơi lại version2 giữ số ô trống và thay số/vị trí theo seed; retry giữ ID của từng ô. Mẫu một ô cũ giữ ID `:answer` và đáp án đã cấu hình. Reuse `number_stone`, `forest_stream`, glyph và action của `chosenAvatarId`; không thêm asset hoặc ENV.
+
+Runtime `phase3-v22-multi-stone`; source fingerprint làm mất hiệu lực ảnh gallery cũ, mẫu trực tiếp bị ảnh hưởng `number-line`. Giữ batch/resume/repair/retention. Chưa mở browser/capture/upload ảnh thật: Founder manual QA và WebP mới pending; dùng **Thử lại ảnh** trên card hoặc **Tạo lại toàn bộ ảnh** trong Admin.
+
+Triển khai đồng bộ Web/Game/worker để runtime kiểm tra và preview khớp revision; không cần key mới, không cần đổi biến local/Vercel hay migration. Local Game đang có server ở http://localhost:5174; mở Admin → mẫu Tìm số còn thiếu → chọn nhiều ô → preview để kiểm drag/tap, resize, ít/nhiều đá và reduced motion.
+
+## Chuyển đảo bằng bé và Nene — Founder 05/10/2026
+
+Trên overview, chạm đảo đã mở: bé đúng avatar đã chọn và Nene rời đảo đang đứng, cùng nhảy theo cung sang chân đảo đích, đáp nhẹ rồi mới mở đường đi. Chọn lại đảo hiện tại nhảy tại chỗ. Landmark giữ nguyên vị trí, không dùng cả đảo làm đối tượng nhảy/xoay khi đảo đích chưa có nhân vật. Hai actor tạm chuyển vào layer overview để bay giữa hai group; giữ kích thước và identity, gắn về group đích sau khi đáp. Bấm liên tiếp bị chặn trong chuyến nhảy; resize cập nhật điểm đáp, callback cũ sau shutdown không chuyển cảnh. Reduced motion đặt hai nhân vật sang đích và vào đường đi ngay. Reuse sprite canonical hiện có, không cần asset mới.
+
+`node scripts/check-campaign-resume.cjs` kiểm handler thật qua adapter: hai actor cùng nhảy, landmark đứng yên, tap lặp, resize, nhảy tại chỗ, reduced motion và shutdown. Typecheck PASS; Canvas/âm thanh và ảnh gallery thật vẫn chờ Founder manual QA. Source đổi làm visual fingerprint gallery đổi; giữ workflow Thử lại ảnh/Tạo lại toàn bộ ảnh hiện hành. Không ENV/key/service/dependency/migration mới; local/Vercel dùng cấu hình sẵn có.
+
+## Thẻ đáp án kéo thả hình vuông — Founder 05/10/2026
+
+Theo hai ảnh Founder, thẻ số kéo vào ô đáp án dùng canonical `number_tile` giống Màn 03E, không dùng nút CTA dài. ArithmeticAdventureBoard áp dụng cho thu hoạch, thiếu số, cân bằng, bánh, hai chuyến, picnic/festival và các biến thể/historical board dùng chung; thẻ đáp án màn nhảy đá giữ hình viên đá (Founder đính chính 05/10/2026). Thẻ số/dấu cao và rộng 145px, chữ nằm giữa; thẻ biểu thức dài dùng ô vuông 235px để đủ nội dung. Không thay đổi đáp án/gesture/chấm điểm. NumberLineScene/03B giữ viên đá ở cả khay đáp án và trên suối (đã khôi phục sau khi áp dụng ô gỗ quá rộng). CompareBalanceScene/03C đổi thẻ dấu thành ô vuông và ô nhận thành `number_socket`. MissingNumberScene/03E đã đúng asset vuông như hình 1. Rà các gesture còn lại: quả/giỏ, trứng, hành khách, hình khối và thẻ lịch là vật thể/nội dung thao tác riêng; không chuyển chúng thành thẻ số. Thẻ nối dây và nút chỉ chạm không thuộc thay đổi kéo số vào ô.
+
+Reuse asset thật trong shared registry, không sinh ảnh mới. Game typecheck và `pnpm check:addition-village` PASS, gồm cold-cache preload và kiểm thẻ đáp án vuông trên các board Arithmetic hiện hành/lịch sử. `pnpm check:template-gallery` FAIL tại `scripts/check-template-gallery.cjs:171`: assertion tìm nút `Thử lại ảnh one` trong picker, ngoài các scene sửa ở lượt này. Chưa sửa picker trong gói này. Visual fingerprint đổi; các mẫu Arithmetic A02–A06/board boss dùng chung và 03B/03C cần ảnh gameplay mới theo gallery contract; ảnh đã invalidate nhưng capture/Founder manual Canvas QA vẫn pending. Không ENV/key/service/dependency/migration mới; local/Vercel giữ cấu hình hiện có.
+
+
+### Đồng bộ đá ghép Qua suối tới vườn — Founder 05/10/2026
+
+`arithmeticAdventure.ts` (av_001, các preset A02/S02 và blueprint dùng activity `stones`): đá đích chưa ghép hiện “?” với cùng viền nâu/cỡ hiển thị theo số trên đá. Khi đáp án đúng được chấp nhận, ẩn và khóa đúng thẻ/đá đáp án đã dùng khỏi khay trước animation nhảy; thay “?” bằng số đúng trên đá đích. Hai đáp án còn lại giữ nguyên; sai hoặc thả ngoài không mất đáp án. Luồng feedback chung áp dụng cả drag, chạm chọn–chạm đích, bàn phím và reduced motion. Reuse asset hiện có, không tạo art hoặc thêm ENV.
+
+`pnpm check:addition-village` và `pnpm typecheck` PASS; adapter bổ sung kiểm dấu hỏi trước/sau ghép, đáp án sai giữ khay và chỉ đáp án đúng biến mất. Visual fingerprint tự invalidation ảnh gallery theo source; mẫu A02/S02 bị ảnh hưởng trực tiếp, giữ batch/resume/repair/retention. Chưa có quyền browser nên không capture/upload WebP mới: Founder manual Canvas/mobile và ảnh gallery pending, dùng **Thử lại ảnh** trên card hoặc full batch theo contract.
+
+Build/deploy Game và Web đồng bộ visual revision để gallery nhận source mới; không cần key mới, không đổi cấu hình local/Vercel.
+
+Đính chính theo Founder 05/10/2026: khôi phục đáp án viên đá trong NumberLineScene/03B của Rừng và activity stones/A02 của Làng Cộng, gồm các bản lịch sử dùng chung renderer. Chỉ các màn điền vào ô dùng thẻ gỗ vuông. Reuse number_stone idle, giữ thao tác và các fix phép tính/số trên bệ; không sinh ảnh mới. Game typecheck và check:addition-village PASS, kiểm thêm không có number_tile trong đáp án đá. Gallery contract vẫn FAIL assertion cardRetry tại dòng 171, như trước lượt sửa; ảnh mới và Founder Canvas QA pending. Không ENV/key/dependency/migration mới, local/Vercel giữ cấu hình hiện có.
+
+## Tỉ lệ nhân vật overview — Founder 05/10/2026
+
+Đã bỏ ép sprite bé thành 105×140 và Nene thành 70×70. Overview dùng cùng helper foot-anchor của đường đi cho avatar, scale đều theo chiều cao hiển thị 140px; Nene wave dùng content frame canonical và scale đều theo chiều cao 70px, origin tại chân. Giữ nguyên ảnh gốc, identity, vị trí đứng và cơ chế nhảy giữa đảo; khi đáp scale trở về tỉ lệ gốc. Không sinh/sửa pixel ảnh.
+
+Game typecheck và `node scripts/check-campaign-resume.cjs` PASS; adapter gọi createAvailableIsland thật kiểm scaleX=scaleY cho cả ba avatar và Nene, cùng regression chuyển đảo/resume. Gallery contract vẫn FAIL assertion cardRetry ở dòng171 như trước; visual fingerprint đổi, ảnh gameplay/gallery mới và Founder Canvas QA pending. Không ENV/key/service/dependency/migration mới; local/Vercel dùng cấu hình sẵn có.
+
+## Một rổ trước/sau cho av_005 — Founder 05/10/2026
+
+Trạm Giỏ quà của thỏ / activity missing cộng thiếu số hạng giờ chỉ dùng một rổ: ban đầu có số quả đã biết bên trái, dừng khoảng 1 giây; cùng rổ chuyển sang phải rồi thêm từng quả đến kết quả. Mẫu 3 → 4 → 5, bé điền 2 vào `3 + □ = 5`. Bỏ rổ kết quả thứ hai, khay tiếp liệu và NPC đứng cạnh ở board này; không đổi bài balance hoặc trừ thiếu số. Chạm rổ xem lại; redraw khi sai/resize giữ trạng thái cuối. Đáp án chỉ khóa trong diễn biến, sau đó mọi lựa chọn được chấm bình thường; không còn gate buộc số đã kéo tay trùng lựa chọn. Reduced motion bỏ chuyển động, hiện kết quả và mở đáp án. Thoại compiler mô tả rõ cùng một rổ trước/sau và cách xem lại. Reuse PNG canonical, không tạo asset mới.
+
+Game typecheck và check:addition-village PASS; adapter kiểm số ban đầu/kết quả, đúng một rổ, không nhận đáp án giữa animation, mở cả lựa chọn đúng/sai sau animation, redraw không tự lặp intro và chạm replay. Chưa kiểm Canvas/audio thật. Visual fingerprint đổi cho mẫu thiếu số Arithmetic A03/av_005 và consumer legacy dùng chung; ảnh mới chờ Founder manual QA/capture. Gallery contract đang FAIL cardRetry dòng171 đã ghi ở lượt trước; không thay picker trong gói này. Không ENV/key/service/dependency/migration mới; local/Vercel giữ cấu hình hiện có.
+
+## Ô nhận phép toán bàn bánh — Founder 05/10/2026
+
+Chỉ activity recipe (màn bàn bánh): ô nhận tăng từ 112px lên 280px, vùng hit cũng 280×280 trước responsive hit expansion; thẻ phép toán vuông 235px vừa vùng nội dung trong khung, có padding. Sau đáp án đúng, hiện phép toán đã chọn ở hàng trên và `= kết quả` ở hàng dưới (ví dụ 1+1 / =2); sai giữ ô trống. Các màn khác giữ kích thước ô nhận 112px. Reuse number_socket, glyph và math_signs; không tạo ảnh mới.
+
+Game typecheck và check:addition-village PASS, có kiểm riêng kích thước recipe/không đổi ô màn khác, sai không điền, đúng hiện biểu thức và số kết quả. Canvas mobile/desktop và ảnh gallery mới chờ Founder manual QA; fingerprint tự invalidate mẫu recipe/A04 và consumer dùng chung. Không ENV/key/service/dependency/migration mới; local/Vercel dùng cấu hình hiện có.
+
+## Thu gọn ô bàn bánh — Founder 05/10/2026
+
+Chỉ recipe: thẻ phép toán từ 235 xuống 200px, ô nhận từ 280 xuống 220px và đưa tâm lên y=295. Mép dưới ô nhận ở y=405, trước mép trên hộp mở y=410, giúp thấy nắp hộp giữa bàn. Chữ phép toán giảm từ 48 xuống 40px, dấu từ 40 xuống 34px; bố trí số tại ±48 để có padding. Feedback trong ô vẫn hai hàng: phép toán và kết quả, chữ kết quả 42px. Các màn khác giữ thông số cũ; hitbox vẫn mở rộng theo tỉ lệ canvas, không thu theo ảnh cho nhỏ hơn contract.
+
+Typecheck Game, check:addition-village và check:template-gallery PASS. Adapter kiểm thẻ/ô nhận chỉ recipe thu nhỏ, ô nhận không che nắp hộp và feedback vẫn hiện kết quả. Canvas mobile/desktop và ảnh gallery mới chờ Founder manual QA/capture; visual fingerprint tự đổi. Không asset mới, ENV/key/service/dependency/migration mới; local/Vercel dùng cấu hình hiện có.
+
+## Giao giỏ: phép toán đủ và táo trên khay — Founder 05/10/2026
+
+Chỉ activity delivery/av_010 và consumer cùng board: mỗi đơn hiển thị `a + b = ?` từ đầu. Khi giao đúng, thay dấu hỏi bằng tổng, ví dụ `4 + 3 = 7`. Giỏ đến khay rồi fade/co nhẹ biến mất; tách fruit khỏi giỏ, hạ từng quả và thu về 48px để nằm trên bề mặt khay. Trạng thái cuối và redraw/đơn tiếp theo chỉ có táo trên khay, không dựng lại rổ đã giao. Giữ số lượng, hai thứ tự giao, sai không đổi đơn, NPC vẫy và reduced motion (đặt táo thẳng lên khay, bỏ rổ ngay). Reuse asset/frame, không sinh ảnh mới.
+
+Game typecheck, Addition và gallery contract PASS. Adapter kiểm dấu hỏi trước giao, phép toán sau giao, sai không complete, rổ bị hủy, đủ quả đúng vùng khay và redraw giữ trạng thái với cả normal/reduced motion. Canvas/audio thật và ảnh gallery mới pending Founder manual QA; visual fingerprint invalidate mẫu delivery/A04/av_010. Không ENV/key/service/dependency/migration mới; local/Vercel dùng cấu hình hiện có.
+
+## So tổng trên đĩa cân và giữ đáp án trong ô — Founder 05/10/2026
+
+Activity compare/av_012: tăng pan từ 175 lên 290px theo đúng tỉ lệ asset, treo đĩa tại cán y=505. Hai nhóm ứng với mỗi biểu thức đặt trong lòng đĩa tại x±58, tối đa 3 quả/hàng, token36px; đặt quả gần mặt đĩa thay vì pile tọa độ giỏ khiến táo nằm trên cán. Kéo dấu đúng thì ô nhận hiện dấu >/< / =; toàn pan group mang cả hai nhóm khi nghiêng. Cân được nới chân để phù hợp đĩa, giữ data/scoring.
+
+Rà các ô nhận: Arithmetic giữ số/biểu thức và nay bổ sung dấu/operator; shared Phase3 token number_socket đánh dấu để phản hồi số/dấu tại đúng tọa độ sau đáp án đúng (grid, ô thiếu toán, so biểu thức), weekday hiện tên ngày trong ô; spatial-position đặt táo tại ô đúng, shape-sort giữ hình trong ô. MissingNumber/03E và CompareBalance/03C vốn điền tại gesture đã được thêm hold; FriendlyBoss ô so sánh cũng hiện dấu. Các ô nhận này giữ feedback ít nhất1100ms qua FeedbackSequence trước next question, kể cả reduced motion; vòng animation còn đang chạy vẫn tham gia gate hữu hạn. Sai không tự điền đáp án đúng. Không đổi backdrop/tokens vật lý khác, không sinh ảnh mới.
+
+Game typecheck, Addition và gallery contract PASS. Adapter kiểm hai nhóm/tổng số quả trong pan, bounds không nằm trên cán, dấu hiện trong ô; handler shared Phase3 kiểm số/operator/dấu và hold trước chuyển lượt. Canvas mobile/desktop, âm thanh và ảnh gallery mới chờ Founder manual QA. Visual fingerprint invalidate các mẫu Arithmetic compare/A05, shared ô toán/grid, 03C/03E/boss và spatial/calendar liên quan; chưa capture ảnh mới. Không ENV/key/service/dependency/migration mới; local/Vercel giữ cấu hình hiện có.
+
+## Hai nhóm trên xe và giỏ trước/sau vượt 10 — Founder 05/10/2026
+
+- `av_008` và xe hai chuyến `av_015`: khay 1 giữ số hạng đầu, khay 2 chứa toàn bộ quả kéo thêm. Thả lên khay 1 vẫn snap vào khay 2; không lấp khay 1 theo tổng. Resize/sai giữ hai nhóm, xe vẫn chạy và bánh xe quay sau đúng.
+- `av_014`: cùng một giỏ lúc đầu → sau khi thêm, như `av_005`; tổng 11–20, không cân/khay mười/giỏ thứ hai. Chạm xem lại; đáp án đúng hiện trong ô trước lượt mới. Quả xếp hàng trực tiếp, không tạo asset mới.
+- Admin `phase3-fields.tsx` đổi tên lựa chọn/mô tả minh họa. Compiler chung đổi lời hướng dẫn. Giữ activity/ID/schema/đề và cách chấm, không migration hoặc biến ENV mới; preview Tạo/Sửa dùng cùng runtime.
+- Visual fingerprint tự đổi theo Game/shared source: ảnh cũ trong thư viện mất hiệu lực (fingerprint toàn catalog). Mẫu trực tiếp ảnh hưởng A03 với `missing`/`balance`/xe và A06 xe; Founder dùng Thử lại ảnh hoặc Tạo lại toàn bộ ảnh để lưu ảnh Canvas mới. Chưa chụp Canvas/kiểm ảnh thật trong phiên AI vì không được tự mở browser.
+- Verification: Game/Web typecheck, `check:addition-village` (6.000 replay, 500 boss, drop nhầm khay, giữ hai nhóm, giỏ trước/sau vượt 10, reduced-motion và cold-cache), `check:template-gallery` PASS. Canvas/touch/audio/ảnh gallery mới còn pending Founder manual QA.
+
+## Căn ô táo trên xe ở lượt tiếp theo — Founder 05/10/2026
+
+Sửa `cartFruitPoint`/`cartPile`: táo luôn cao 35px, cùng tâm hàng/cột như khay bên phải. Nhóm ban đầu vượt 10 có khay mười bổ sung phía trên cùng nhóm: 11 = 10 ở khay chính + 1 ở khay bổ sung; nhóm kéo thêm vẫn riêng bên phải. Không thu nhỏ táo hoặc nhét ba hàng vào khay hai hàng. Vùng thả nhận cả khay bổ sung. Admin cập nhật mô tả; cấu hình/đáp án/schema giữ nguyên, không thêm ENV hoặc asset. Regression kiểm 11/14/18 quả, tâm ô, kích thước, số lượng và drop nhầm khay. Visual fingerprint tự invalid ảnh cũ; mẫu xe A03/A06 và ảnh mới trong gallery còn pending Founder manual Canvas QA, chưa tự browser capture.
+
+## Hai cách chơi hai bước trong Admin — review Founder 05/10/2026
+
+Giữ `av_015`/A06 mặc định hai lượt cộng làm quen, hai đáp án (`journeyVersion:3`); không đổi node sang biểu thức đầy đủ hoặc đổi revision đã chơi. Thẻ đánh dấu lượt 1/2 reuse `number_tile` gỗ 64px, thay `number_stone`; không sinh art mới. Admin A06 — Biểu thức hai phép tính và S05 — Trừ qua hai bước có trường Cách chơi hai bước: làm quen hai lượt cộng hoặc biểu thức đầy đủ (`journeyVersion:2`). Chế độ đầy đủ cho sửa độc lập cả hai dấu ++/--/+-/-+, kiểm lượng trung gian/kết quả 0–20; chỉ trả lời kết quả cuối. Preview/Tạo/Sửa/OCR dùng cùng form/runtime.
+
+Xe biểu thức đầy đủ chỉ có khay trái và xe, không có rổ phải; phép trừ đưa quả về khay trái. Fruit là con của container đồ đựng, chuyển hệ tọa độ khi snap, nên táo nằm trên xe và chạy cùng xe trong feedback. Không đổi layout picnic/tiệc nhận quà. Compiler lời hướng dẫn tương ứng; gallery mô tả A06/S05 đồng bộ. Tests chạy kéo thật qua input adapter cả bốn dấu, kiểm số quả cuối, parenting/chuyển động xe, kết quả trong ô và marker gỗ. Không biến ENV, asset mới, migration hoặc Git writes. Visual fingerprint toàn Game invalid ảnh cũ; actual Canvas/ảnh A06/S05 mới và touch/audio vẫn pending Founder manual QA, không tự browser capture.
+
+**Verification lượt review mới:** Game/Web typecheck, `check:addition-village`, `check:template-gallery`, `check:teacher-forms` PASS. Form regression kiểm đổi chế độ, sửa hai dấu, lưu payload và giữ metadata; 6.094 hành trình hai phép tính qua model. Canvas/thumbnail thực tế chưa nghiệm thu.
+
+## Đồng bộ 12 trạm Làng Cộng vào Kho game Admin — Founder 05/10/2026
+
+**Chỉ đạo mới thay phương án chỉ nhập nháp:** 12 trạm đang test được chuyển thành revision CMS xuất bản, giữ đúng ID/thứ tự/payload/prompt/đáp án/star thresholds/campaign/boss. Catalog client lấy `GET /api/learning/catalog?regionId=addition_village` từ DB; chuyển đảo/resize/boss dùng catalog này. DB trống/lỗi không trả catalog source Cộng; offline chỉ dùng snapshot Admin đã xuất bản từng tải về. Revision lịch sử legacy/v2/v3 vẫn dùng để chấm/retry các lượt cũ; các revision CMS đã tải được giữ trong cache phiên và local storage.
+
+Bootstrap transaction/advisory lock nhập game thiếu, chỉ promote draft do importer tạo nếu payload/tên/prompt/campaign nguyên vẹn; không ghi đè author edits, hidden/deleted hoặc revision đã xuất bản, không phục hồi placement bị Admin xóa. Tạo placement cho các game mới/promote. Curriculum supplement vẫn unverified, không tuyên bố đối chiếu SGK. Endpoint Kho game sau author guard hoặc lần tải catalog Cộng đầu tiên chạy migration đã được Founder yêu cầu. Sau đó Admin sửa/tạo revision/preview/publish theo flow hiện có, API nạp active published revision; bản draft không lên map.
+
+**Evidence local 05/10:** request HTTP thật đến API trên localhost:3000 trả `source:database`, 12 level `published`, revision `av_<ID>_cms_import_v3`. Đối chiếu cả 12 payload, tên/prompt, thứ tự, đáp án, star thresholds và campaign PASS. Mock migration kiểm promotion draft nguyên vẹn, giữ edited/hidden/deleted/published, không trùng revision/placement và rollback. Không đọc ENV hoặc mở browser. Lệnh regression: `pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-addition-admin-catalog.ts` (đối chiếu response lưu `/tmp/math-addition-catalog.json` từ API thật).
+
+**UI A06 / av_016, av_018 (và lượt boss dùng cảnh này):** bỏ thú bưng giỏ và hai khay trên nguồn bên trái; chỉ rổ lớn chứa đúng lô quả. Kéo nguyên rổ lên bàn, nghiêng/đổ từng quả rồi rổ rỗng trở lại bên trái. Hai nhóm trên bàn giữ đúng toán hạng: 9+3 → khay trái9, khay phải3; quá10 dùng khay phụ cùng phía cho đúng nhóm, không gom tổng thành10+2. Preview Admin và client dùng cùng renderer. Visual fingerprint invalid ảnh cũ; ảnh mới A06 và Canvas/touch/audio thực tế còn pending Founder manual QA.
+
+Local/Vercel reuse DB/auth/storage hiện có, không ENV/key/dependency/schema mới. Deploy/restart Web và Game cùng source, tải lại trang; Kho game lọc Lớp1/Làng Phép Cộng/Đã xuất bản để sửa từng mã `av_...`. Rule mới trong AGENTS§20/router/navigator: mọi lần tạo/sửa game phải kiểm và đồng bộ Admin trước, preview/runtime/gallery cùng lượt. Typecheck và regression không thay nghiệm thu mỹ thuật.
+
+## Sửa kẹt chuyển đảo và tải catalog — Founder 05/10/2026
+
+Nguyên nhân kẹt: path chưa có catalog/actor nhưng `startPathIdle` gọi `heroBody.add/setScale` trước reveal, khiến chuyển đảo dừng tại overview. Guard actor/pathPose giữ đường chuyển view hoạt động cả lúc dữ liệu trống; màn chờ/thử lại không tạo node từ source Cộng.
+
+Client đọc snapshot Admin đã publish (memory/local storage) ngay khi dựng đường đi; cache memory30s, stale snapshot được revalidate nền và callback cập nhật map khi revision mới về. Prefetch catalog Cộng tại overview, dedupe request theo region và timeout8s. Rừng trước đây dựng seed ngay rồi tải API nên có vẻ nhanh hơn; cache publish giúp Cộng tránh phải chờ lại mỗi lần vào. API rỗng thật cập nhật cache rỗng, không phục hồi trạm hidden/deleted từ source. Không ENV/key/schema/dependency mới. Deploy Game cùng Web hiện có, tải lại trang.
+
+Evidence: HTTP API Cộng local200 khoảng0,47s; không phải đo tải PNG/browser. `check-campaign-resume.cjs` kiểm idle lúc chưa có actor, cached-first, single-flight, fresh revision callback và timeout (timer8s rút ngắn trong mock). Typecheck PASS. Founder manual click island/cold cache/ảnh/Canvas pending; gallery visual fingerprint tự invalidation, không tự browser capture.
+
+Kiểm rộng `check:performance` còn lỗi harness scene-handoff cũ thiếu `document.body` (không phải browser/runtime evidence); không tuyên bố toàn suite performance PASS. Không đổi runtime/harness counting không liên quan. Regression riêng catalog/chuyển đảo và gallery PASS.
+
+## Luồng tải đảo và chọn vùng Admin — Founder 05/10/2026
+
+Rừng có game đã xuất bản trong Admin; đường khởi tạo seed MVP trong client là cơ chế dựng nhanh kế thừa, không có nghĩa nội dung Rừng không thuộc Admin. Làng Cộng hiện prefetch catalog tại overview và dựng ngay từ snapshot Admin đã tải (memory/local storage), revalidate nền30s, single-flight theo vùng, timeout8s. Lần đầu không có snapshot cần API một lần; hiển thị chờ/thử lại, không truy cập actor chưa tạo. Đảo mới tuân thủ cùng flow Admin-publish → snapshot → render nhanh → đồng bộ nền theo AGENTS§21, không tạo catalog client độc lập. API trả rỗng phải bỏ trạm, hidden/deleted không phục hồi từ source; giữ revision cũ riêng cho retry.
+
+Lỗi form manual ghi Làng Phép Cộng “chưa mở”: vùng seed còn `is_active=false`; importer trước đây DO NOTHING với vùng có sẵn và early-return khi đủ12 game nên không sửa cờ. Helper sửa cờ vùng Cộng khi có placement xuất bản; migration upsert và API curriculum dùng cùng helper. Không đổi payload/revision hoặc mở các đảo còn lại, không bỏ unlock của bé. Admin refresh form để nạp curriculum mới, chọn Lớp1/Làng Phép Cộng.
+
+Không ENV/key/schema mới, dùng DB hiện có; deploy Web và Game cùng source. HTTP catalog thật sau sửa trả200/12 published; regression metadata hoạt động chỉ khi có published placement, preserve games/revisions PASS. Tạo/Sửa/OCR và ảnh Canvas thật còn Founder manual QA; không mở browser hoặc đọc ENV.
+
+## Hotfix fade bản đồ — 05/10/2026
+
+Cập nhật Game cùng source hiện hành; local reload Game để bỏ scene đang kẹt từ code cũ. Catalog đồng bộ đợi fade xong mới rebuild trạm; resize chốt fade, deadline750ms phục hồi input nếu tween bị destroy. Không thay dữ liệu Admin/revision hay thêm ENV/key/schema; local/Vercel giữ cấu hình hiện có, không cần lấy/gán key mới. Kiểm `node scripts/check-campaign-resume.cjs` và `pnpm typecheck`; Founder manual kiểm chuyển đảo qua đường đi, quay lại và resize.

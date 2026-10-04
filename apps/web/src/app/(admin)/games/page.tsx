@@ -210,7 +210,7 @@ export default function GameBank() {
                   <th className="py-3.5 px-4 w-16">Thứ tự</th>
                   <th className="py-3.5 px-4">Tên Màn & Chủ Đề</th>
                   <th className="py-3.5 px-4">Lớp & Kỹ năng</th>
-                  <th className="py-3.5 px-4">Cơ chế Gameplay</th>
+                  <th className="py-3.5 px-4">Vùng đất</th>
                   <th className="py-3.5 px-4">Trạng thái</th>
                   <th className="py-3.5 px-4 text-right">Thao tác</th>
                 </tr>
@@ -250,8 +250,8 @@ export default function GameBank() {
                     </td>
                     <td className="py-3.5 px-4"><div className="font-medium">Lớp {game.gradeLevel}</div><div className="text-xs text-muted-foreground">{game.skillNameVi || "Chưa gắn kỹ năng"}</div></td>
                     <td className="py-3.5 px-4">
-                      <span className="inline-block px-2.5 py-1 rounded-lg bg-muted/80 text-xs font-mono font-medium text-foreground">
-                        {game.mechanicType}
+                      <span className="inline-block px-2.5 py-1 rounded-lg bg-muted/80 text-sm font-medium text-foreground">
+                        {game.regionNameVi || "Chưa gắn vùng đất"}
                       </span>
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap"><StatusBadge status={game.status} /></td>

@@ -4,7 +4,7 @@ import {compileVersion} from './content';
 import {ORDERED_PLACEMENTS_CTE} from './game-placement';
 /** Resolve a published, placed Grade 1 revision and its map rank; unknown/unpublished content fails closed. */
 export async function publishedMapLevel(levelId:string,versionId:unknown){
-  if(/^av_\d{3}$/.test(levelId)){
+  if(/^av_\d{3}$/.test(levelId)&&(versionId===null||typeof versionId==='string'&&/^addition-illustrated-v[23]:/.test(versionId))){
     if(versionId!==undefined&&versionId!==null&&typeof versionId!=='string')return;
     const level=versionId===null?additionBlueprintForVersion(levelId):versionId?additionBlueprintForVersion(levelId,String(versionId)):ADDITION_LEVELS.find(l=>l.levelId===levelId);
     if(!level)return;
@@ -16,13 +16,13 @@ export async function publishedMapLevel(levelId:string,versionId:unknown){
     SELECT v.*,b.mechanic_type,b.region_id,p.display_order,p.is_boss
     FROM ordered_placements p JOIN game_blueprints b ON b.blueprint_id=p.blueprint_id
     JOIN game_blueprint_versions v ON v.blueprint_id=b.blueprint_id AND v.version_id=COALESCE($2::text,b.active_version_id)
-    WHERE b.blueprint_id=$1 AND p.region_id='number_forest'
+    WHERE b.blueprint_id=$1 AND p.region_id IN ('number_forest','addition_village')
       AND b.lifecycle_status='published' AND v.grade_level=1
     ORDER BY p.display_order LIMIT 1`,[levelId,versionId??null]);
   const row=rows.rows[0];if(!row)return;
   let level;
   try{level=compileVersion(row).blueprint;}catch{return;}
-  level.contentVersionId=row.version_id;
+  Object.assign(level,{levelId:row.blueprint_id,worldId:row.region_id,order:row.display_order,contentVersionId:row.version_id,starThresholds:row.star_thresholds,isBoss:Boolean(row.is_boss)});
   level.difficultyRank=row.display_order;
   const before=await pool.query(`WITH ${ORDERED_PLACEMENTS_CTE}
     SELECT p.blueprint_id FROM ordered_placements p JOIN game_blueprints b ON b.blueprint_id=p.blueprint_id

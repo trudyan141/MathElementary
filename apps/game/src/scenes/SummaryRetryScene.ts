@@ -19,6 +19,7 @@ export class SummaryRetryScene extends Phaser.Scene {
   constructor() { super('SummaryRetryScene'); }
   init(data: { result?: LevelResult } = {}) {
     this.leaving = false; this.reduced = prefersReducedMotion();
+    if(data.result&&/^av_\d{3}$/.test(data.result.levelId)&&!data.result.practice&&data.result.contentVersionId===undefined){const event=gameApi.getHistory().find(event=>event.levelId===data.result!.levelId&&(event.runId||event.eventId)===data.result!.runId);data={...data,result:{...data.result,contentVersionId:event?.contentVersionId??null}};}
     const result = data.result, mapped = result && blueprintForLevel(result.levelId,result.practice,result.contentVersionId), profile = gameApi.getProfile();
     this.result = undefined;this.answerPage=0;
     if (!result || !mapped || result.screenId !== mapped.screenId || result.childId !== profile.childId || result.chosenAvatarId !== profile.chosenAvatarId ||
@@ -99,6 +100,6 @@ export class SummaryRetryScene extends Phaser.Scene {
     if (this.leaving || !this.result) return;
     this.leaving = true; this.scene.start('Gameplay'+this.result.screenId+'Scene', { contentVersionId:this.result.contentVersionId,practice:this.result.practice, levelId: this.result.levelId, retryQuestionIds: [...this.result.incorrectQuestionIds!],remediationQuestId:this.result.remediationQuestId });
   }
-  private back() { if (this.leaving) return; this.leaving = true; this.scene.start('WorldMapScene', { view: 'region-level-path' }); }
+  private back() { if (this.leaving) return; this.leaving = true; this.scene.start('WorldMapScene', { view: 'region-level-path',regionId:this.result?blueprintForLevel(this.result.levelId,this.result.practice,this.result.contentVersionId)?.blueprint.worldId:'number_forest' }); }
   private resize() { this.tweens.killAll(); this.children.removeAll(true); this.draw(); }
 }

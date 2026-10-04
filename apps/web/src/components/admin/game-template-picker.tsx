@@ -101,6 +101,7 @@ function Gallery({selectedId,onSelect,onClose}:{selectedId:string;onSelect:(temp
    </FieldGroup>
    <div className="flex shrink-0 items-center justify-between gap-3">
     <p className="text-sm text-muted-foreground">{filtered.length} mẫu <span className="hidden sm:inline">· {loaded} ảnh có sẵn</span></p>
+    <Button type="button" variant="ghost" size="sm" onClick={()=>client.current?.continueBatch()}>Tiếp tục ảnh thiếu</Button>
     <Button type="button" variant="ghost" size="sm" onClick={()=>client.current?.retry()}><RotateCcw data-icon="inline-start"/>Tạo lại toàn bộ ảnh</Button>
    </div>
    {storageInfo&&<details className="shrink-0 text-xs text-muted-foreground"><summary className="cursor-pointer">Kho WebP: {storageInfo.mode==='r2'?'Cloudflare R2':storageInfo.mode==='local'?'Ổ đĩa local':'Chưa cấu hình'} · {storageInfo.available}/{storageInfo.total} ảnh đúng phiên bản</summary><p className="mt-2 break-all">{storageInfo.location}</p><p className="mt-1">Ảnh được lưu theo phiên bản Game và cấu hình mẫu. Sửa Game có thể làm bộ ảnh trước đó hết hiệu lực.</p></details>}
@@ -110,12 +111,13 @@ function Gallery({selectedId,onSelect,onClose}:{selectedId:string;onSelect:(temp
      {rowLayout.items.slice(start,end).map(({row,key,templates,top})=>{
       return <MeasuredGalleryRow key={key} rowKey={key} top={top} columns={windowSize.columns} onMeasure={measureRow}>
        {templates.map((t,index)=>{
-        const selected=selectedId===t.id,unavailable=!images[t.id]&&(failed[t.id]||tone==='error'),references=templateReferences(t);
+        const selected=selectedId===t.id,busy=activeId===t.id,unavailable=!busy&&!images[t.id]&&(failed[t.id]||tone==='error'),references=templateReferences(t);
         const forest=references.filter(level=>level.region==='Rừng Số Học'),addition=references.filter(level=>level.region==='Làng Phép Cộng');
         return <Card key={t.id} role="listitem" aria-setsize={filtered.length} aria-posinset={row*windowSize.columns+index+1} className={cn('flex min-w-0 flex-col overflow-hidden transition-shadow hover:shadow-md',selected&&'ring-2 ring-primary')}>
          <button type="button" aria-label={'Chọn mẫu '+t.id+' — '+t.name} aria-pressed={selected} className="flex w-full flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" onClick={()=>onSelect(t)}>
-          <CardContent className="w-full shrink-0 p-0"><div className="relative flex h-[150px] items-center justify-center border-b bg-muted/30" aria-busy={!images[t.id]&&!unavailable}>
+          <CardContent className="w-full shrink-0 p-0"><div className="relative flex h-[150px] items-center justify-center border-b bg-muted/30" aria-busy={busy||(!images[t.id]&&!unavailable)}>
            {images[t.id]?<CachedGameImage source={images[t.id]} name={t.name} id={t.id} onError={()=>{setImages(v=>{const next={...v};delete next[t.id];return next;});client.current?.imageFailed(t.id);}}/>:unavailable?<div className="flex flex-col items-center gap-2 px-4 text-center text-xs text-muted-foreground"><ImageIcon aria-hidden className="size-6"/><span>Chưa có ảnh mẫu</span><span>Vẫn có thể chọn và chơi thử</span></div>:<ThumbnailSkeleton active={activeId===t.id}/>}
+           {busy&&images[t.id]&&<div role="status" className="absolute inset-0 flex items-center justify-center gap-2 bg-background/90 px-4 text-sm"><Loader2 aria-hidden className="size-4 shrink-0 animate-spin"/>Đang chụp lại ảnh {t.id}…</div>}
           </div></CardContent>
           <CardHeader className="min-w-0 gap-2 p-3">
            <div className="flex flex-wrap gap-2"><Badge variant="secondary">Mã mẫu: {t.id}</Badge><Badge variant="outline" className="w-fit max-w-full">{templateCategory(t)}</Badge></div>
@@ -126,7 +128,7 @@ function Gallery({selectedId,onSelect,onClose}:{selectedId:string;onSelect:(temp
           </CardHeader>
          </button>
          <CardFooter className="shrink-0 justify-between gap-2 border-t px-3 py-2">
-          {unavailable?<Button type="button" size="sm" variant="ghost" onClick={()=>client.current?.retry()}><RotateCcw data-icon="inline-start"/>Thử lại ảnh</Button>:<span className="text-xs text-muted-foreground">{selected?'Mẫu đang chọn':'Cấu hình mẫu'}</span>}
+          <Button type="button" size="sm" variant="ghost" disabled={busy} aria-busy={busy} aria-label={busy?'Đang chụp lại ảnh '+t.id:'Thử lại ảnh '+t.id} onClick={()=>client.current?.retry(t.id)}>{busy?<Loader2 aria-hidden data-icon="inline-start" className="animate-spin"/>:<RotateCcw aria-hidden data-icon="inline-start"/>}{busy?'Đang chụp…':'Thử lại ảnh'}</Button>
           <Button type="button" size="sm" variant={selected?'default':'secondary'} onClick={()=>onSelect(t)}>{selected&&<CheckCircle2 data-icon="inline-start"/>}Chọn mẫu</Button>
          </CardFooter>
         </Card>;
@@ -135,7 +137,7 @@ function Gallery({selectedId,onSelect,onClose}:{selectedId:string;onSelect:(temp
      })}
     </div>}
    </div>
-   <p aria-live="polite" className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">{tone==='loading'&&<Loader2 aria-hidden className="size-3 animate-spin"/>}{tone==='error'?'Bấm Tạo lại toàn bộ ảnh để thử kết nối lại.':status}</p>
+   <p aria-live="polite" className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">{(tone==='loading'||activeId)&&<Loader2 aria-hidden className="size-3 animate-spin"/>}{status}</p>
    <div ref={host} aria-hidden="true"/>
   </div>
  </Modal>;
@@ -144,7 +146,7 @@ export function GameTemplatePicker({selectedId,open,onOpenChange,onSelect}:{sele
  const selected=GAME_TEMPLATES.find(t=>t.id===selectedId)!;
  return <>
   <Button type="button" variant="outline" aria-haspopup="dialog" aria-expanded={open} className="h-auto w-full justify-between gap-4 p-4" onClick={()=>onOpenChange(true)}>
-   <span className="flex min-w-0 items-center gap-3"><Gamepad2 aria-hidden/><span className="flex min-w-0 flex-col items-start gap-1"><span className="text-wrap text-left text-xs text-muted-foreground">Mã mẫu: {selected.id} · {templateCategory(selected)}</span><span className="text-wrap text-left font-semibold">{selected.name}</span></span></span><span className="flex items-center gap-2 text-sm">Xem thư viện<ChevronDown aria-hidden/></span>
+   <span className="flex min-w-0 items-center gap-3"><Gamepad2 aria-hidden/><span className="flex min-w-0 flex-col items-start gap-1"><span className="text-wrap text-left text-xs text-muted-foreground">{templateCategory(selected)}</span><span className="text-wrap text-left font-semibold">{selected.name}</span></span></span><span className="flex items-center gap-2 text-sm">Xem thư viện<ChevronDown aria-hidden/></span>
   </Button>
   {open&&typeof document!=='undefined'?createPortal(<Gallery selectedId={selectedId} onClose={()=>onOpenChange(false)} onSelect={t=>{onSelect(t);onOpenChange(false);}}/>,document.body):null}
  </>;

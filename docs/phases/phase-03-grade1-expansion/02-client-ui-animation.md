@@ -1,5 +1,9 @@
 # Phase 3.2 — Client UI, Interaction, and Animation Contract
 
+> 05/10/2026 — Runtime av_008/av_015 quay hai bánh sprite rời trong mỗi lượt xe đi; av_009 thỏ carry-tray mang hai khay lần lượt trước tương tác, không lặp intro sau sai/resize; av_014/av_016 đặt nơ canonical; av_018 mở hai cánh sau tổng cuối. Motion hữu hạn, reduced motion vào trạng thái tĩnh. Model/typecheck đã kiểm; Canvas/mobile/audio pending. Chi tiết và asset family ở bàn giao hiện hành.
+
+> **Cập nhật runtime Cộng12 trạm04/10/2026:** đã nối source theo yêu cầu làm toàn gói. Xem [bàn giao hiện hành](addition-village-runtime-handoff-2026-10-04.md), shared registry và prompt sidecar cạnh từng PNG; các draft/rejected bên dưới giữ lịch sử. Founder Canvas/art QA và gallery mới pending, không art-approved.
+
 ## Asset/action hiện tại av_005 — 04/10/2026
 
 Founder xác nhận theo mô tả12 trạm mới. Mẫu đầu Giỏ quà của thỏ: reuse nền/giỏ/táo/UI/selected avatar/Nene; chuẩn bị `orchard_supply_tray` và `white_rabbit_orchard_actions` trước code. Thỏ có pose idle nhìn giỏ, blink, đưa tay nhận, vui ôm quanh giỏ runtime rời. Idle/blink không chặn input; đúng chuyển receive→happy hữu hạn, reduced motion giữ pose cuối; sai giữ vật thể và trả thẻ, không lộ số cần thêm. Frame/baseline đo từ output, không giả định sheet đạt đều. Chưa nối runtime/QA. Bài hai chuyến av_015/016/018 theo bản12 trạm: điền tổng sau từng chuyến và giữ đồ vật xuyên bước; compiler dang dở không thay contract này.

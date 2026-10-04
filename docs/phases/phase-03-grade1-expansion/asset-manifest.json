@@ -1,7 +1,7 @@
 {
   "version": 1,
   "phase": "phase-03-grade1-expansion",
-  "updatedAt": "2026-10-04",
+  "updatedAt": "2026-10-05",
   "assets": {
     "addition_village_path_tile_v1": {
       "path": "assets/phase-03/addition-village-path-tile.png",
@@ -54,8 +54,19 @@
         "03EPlus/av_005"
       ],
       "reuse": "new supply prop; original basket unchanged",
-      "status": "generated-agent-inspected-awaiting-Founder-QA",
-      "runtimeStatus": "not-integrated"
+      "status": "agent-inspected-awaiting-Founder-QA",
+      "runtimeStatus": "integrated-illustrated-v3",
+      "dimensions": "1536x1024",
+      "frames": {
+        "content": {
+          "x": 15,
+          "y": 254,
+          "width": 1505,
+          "height": 519
+        }
+      },
+      "promptSidecar": "assets/shared/props/game/orchard-supply-tray-v1.prompt.md",
+      "provenance": "built-in image generator; original PNG copied unchanged"
     },
     "white_rabbit_orchard_actions_draft": {
       "plannedCanonicalAssetId": "white_rabbit_orchard_actions",
@@ -78,10 +89,21 @@
         "width": 1501,
         "height": 630
       },
-      "promptSidecar": "apps/game/public/assets/shared/props/game/orchard-ten-frame-v1.prompt.md",
-      "status": "generated-agent-inspected-awaiting-Founder-QA",
-      "runtimeStatus": "not-integrated",
-      "provenance": "built-in image_gen; PNG copied unchanged"
+      "promptSidecar": "assets/shared/props/game/orchard-ten-frame-v1.prompt.md",
+      "status": "agent-inspected-awaiting-Founder-QA",
+      "runtimeStatus": "integrated-illustrated-v3",
+      "provenance": "built-in image generator; original PNG copied unchanged",
+      "frames": {
+        "content": {
+          "x": 18,
+          "y": 176,
+          "width": 1501,
+          "height": 630
+        }
+      },
+      "consumers": [
+        "03EPlus/addition_village"
+      ]
     },
     "orchard_picnic_table": {
       "canonicalAssetId": "orchard_picnic_table",
@@ -93,10 +115,21 @@
         "width": 1535,
         "height": 682
       },
-      "promptSidecar": "apps/game/public/assets/shared/props/game/orchard-picnic-table-v1.prompt.md",
-      "status": "generated-agent-inspected-awaiting-Founder-QA",
-      "runtimeStatus": "not-integrated",
-      "provenance": "built-in image_gen; PNG copied unchanged"
+      "promptSidecar": "assets/shared/props/game/orchard-picnic-table-v1.prompt.md",
+      "status": "agent-inspected-awaiting-Founder-QA",
+      "runtimeStatus": "integrated-illustrated-v3",
+      "provenance": "built-in image generator; original PNG copied unchanged",
+      "frames": {
+        "content": {
+          "x": 1,
+          "y": 196,
+          "width": 1535,
+          "height": 682
+        }
+      },
+      "consumers": [
+        "03EPlus/addition_village"
+      ]
     },
     "white_rabbit_receive_draft": {
       "path": "assets/phase-03/drafts/white-rabbit-receive-draft-v1.png",
@@ -104,6 +137,462 @@
       "status": "generated-draft-rejected-for-runtime",
       "runtimeStatus": "not-integrated",
       "blocker": "red/yellow fringe remains after generator-only edit, particularly feet and gap between legs"
+    },
+    "white_rabbit_receive": {
+      "canonicalAssetId": "white_rabbit_receive",
+      "path": "assets/shared/characters/npc/white-rabbit-receive-v1.png",
+      "dimensions": "1199x1312",
+      "frames": {
+        "content": {
+          "x": 174,
+          "y": 8,
+          "width": 950,
+          "height": 1291
+        }
+      },
+      "promptSidecar": "assets/shared/characters/npc/white-rabbit-receive-v1.prompt.md",
+      "provenance": "built-in image generator; original PNG copied unchanged",
+      "status": "agent-inspected-awaiting-Founder-QA",
+      "runtimeStatus": "integrated-illustrated-v3",
+      "consumers": [
+        "03EPlus/addition_village"
+      ],
+      "edgeValidation": {
+        "red": 0,
+        "yellow": 0,
+        "method": "boundary neighbours alpha<=16; RGB checks; unchanged generator pixels"
+      }
+    },
+    "orchard_party_arch": {
+      "canonicalAssetId": "orchard_party_arch",
+      "path": "assets/shared/props/game/orchard-party-arch-v1.png",
+      "dimensions": "1536x1024",
+      "frames": {
+        "content": {
+          "x": 53,
+          "y": 21,
+          "width": 1438,
+          "height": 965
+        }
+      },
+      "promptSidecar": "assets/shared/props/game/orchard-party-arch-v1.prompt.md",
+      "provenance": "built-in image generator; original PNG copied unchanged",
+      "status": "agent-inspected-awaiting-Founder-QA",
+      "runtimeStatus": "integrated-illustrated-v3",
+      "consumers": [
+        "03EPlus/addition_village"
+      ]
+    },
+    "orchard_cookie_box": {
+      "canonicalAssetId": "orchard_cookie_box",
+      "path": "assets/shared/props/game/orchard-cookie-box-v1.png",
+      "dimensions": "1774x887",
+      "frames": {
+        "content": {
+          "x": 64,
+          "y": 80,
+          "width": 1662,
+          "height": 687
+        },
+        "open": {
+          "x": 64,
+          "y": 80,
+          "width": 788,
+          "height": 687
+        },
+        "closed": {
+          "x": 955,
+          "y": 293,
+          "width": 771,
+          "height": 474
+        }
+      },
+      "promptSidecar": "assets/shared/props/game/orchard-cookie-box-v1.prompt.md",
+      "provenance": "built-in image generator; original PNG copied unchanged",
+      "status": "agent-inspected-awaiting-Founder-QA",
+      "runtimeStatus": "integrated-illustrated-v3",
+      "consumers": [
+        "03EPlus/addition_village"
+      ]
+    },
+    "wooden_lock_pieces": {
+      "canonicalAssetId": "wooden_lock_pieces",
+      "path": "assets/shared/props/ui/wooden-lock-pieces-v1.png",
+      "dimensions": "1774x887",
+      "frames": {
+        "content": {
+          "x": 245,
+          "y": 28,
+          "width": 1259,
+          "height": 816
+        },
+        "left": {
+          "x": 245,
+          "y": 34,
+          "width": 543,
+          "height": 808
+        },
+        "right": {
+          "x": 1005,
+          "y": 28,
+          "width": 499,
+          "height": 816
+        }
+      },
+      "promptSidecar": "assets/shared/props/ui/wooden-lock-pieces-v1.prompt.md",
+      "provenance": "built-in image generator; original PNG copied unchanged",
+      "status": "agent-inspected-awaiting-Founder-QA",
+      "runtimeStatus": "integrated-illustrated-v3",
+      "consumers": [
+        "02/world-overview/addition-reveal"
+      ]
+    },
+    "addition_house_door": {
+      "canonicalAssetId": "addition_house_door",
+      "path": "assets/shared/props/ui/addition-house-door-v1.png",
+      "dimensions": "1774x887",
+      "frames": {
+        "content": {
+          "x": 229,
+          "y": 89,
+          "width": 1320,
+          "height": 719
+        },
+        "closed": {
+          "x": 229,
+          "y": 89,
+          "width": 511,
+          "height": 718
+        },
+        "open": {
+          "x": 1039,
+          "y": 91,
+          "width": 510,
+          "height": 717
+        }
+      },
+      "promptSidecar": "apps/game/public/assets/shared/props/ui/addition-house-door-v1.prompt.md",
+      "provenance": "built-in image generator; original PNG copied unchanged",
+      "status": "agent-inspected-awaiting-Founder-QA",
+      "runtimeStatus": "integrated-illustrated-v3",
+      "consumers": [
+        "02/world-overview/addition-reveal"
+      ]
+    },
+    "nene_carry_basket": {
+      "canonicalAssetId": "nene_carry_basket",
+      "path": "assets/shared/characters/nene/nene-carry-basket-v1.png",
+      "dimensions": "1254x1254",
+      "frames": {
+        "content": {
+          "x": 180,
+          "y": 71,
+          "width": 1008,
+          "height": 1113
+        }
+      },
+      "promptSidecar": "assets/shared/characters/nene/nene-carry-basket-v1.prompt.md",
+      "provenance": "built-in image generator; original PNG copied unchanged",
+      "status": "agent-inspected-awaiting-Founder-QA",
+      "runtimeStatus": "integrated-illustrated-v3",
+      "consumers": [
+        "03EPlus/addition_village",
+        "av_002",
+        "av_016",
+        "av_018"
+      ],
+      "edgeValidation": {
+        "threshold": 16,
+        "visibleColoredBoundary": 0,
+        "lowAlphaColoredBoundary": 271,
+        "maxColoredAlpha": 2,
+        "review": "PNG unchanged; low-alpha residue is not declared 100% clean; Founder visual QA pending"
+      }
+    },
+    "addition_delivery_wave": {
+      "canonicalAssetId": "addition_delivery_wave",
+      "path": "assets/shared/characters/island-npcs/addition-delivery-wave-v1.png",
+      "dimensions": "1774x887",
+      "frames": {
+        "content": {
+          "x": 266,
+          "y": 11,
+          "width": 1309,
+          "height": 860
+        },
+        "cat": {
+          "x": 266,
+          "y": 11,
+          "width": 621,
+          "height": 859
+        },
+        "puppy": {
+          "x": 887,
+          "y": 21,
+          "width": 688,
+          "height": 850
+        }
+      },
+      "promptSidecar": "assets/shared/characters/island-npcs/addition-delivery-wave-v1.prompt.md",
+      "provenance": "built-in image generator; original PNG copied unchanged",
+      "status": "agent-inspected-awaiting-Founder-QA",
+      "runtimeStatus": "integrated-illustrated-v3",
+      "consumers": [
+        "03EPlus/addition_village",
+        "av_010",
+        "04/addition-boss"
+      ],
+      "edgeValidation": {
+        "threshold": 16,
+        "visibleColoredBoundary": 0,
+        "lowAlphaColoredBoundary": 500,
+        "maxColoredAlpha": 5,
+        "review": "PNG unchanged; low-alpha residue is not declared 100% clean; Founder visual QA pending"
+      }
+    },
+    "arithmetic_market_bg": {
+      "canonicalAssetId": "arithmetic_market_bg",
+      "path": "assets/shared/backgrounds/arithmetic-market-v1.png",
+      "dimensions": "1672x941",
+      "frames": {
+        "content": {
+          "x": 0,
+          "y": 0,
+          "width": 1672,
+          "height": 941
+        }
+      },
+      "promptSidecar": "assets/shared/backgrounds/arithmetic-market-v1.prompt.md",
+      "provenance": "built-in image generator; original PNG copied unchanged",
+      "status": "agent-inspected-awaiting-Founder-QA",
+      "runtimeStatus": "integrated-illustrated-v3",
+      "consumers": [
+        "03EPlus/addition_village"
+      ]
+    },
+    "arithmetic_festival_bg": {
+      "canonicalAssetId": "arithmetic_festival_bg",
+      "path": "assets/shared/backgrounds/arithmetic-festival-v1.png",
+      "dimensions": "1672x941",
+      "frames": {
+        "content": {
+          "x": 0,
+          "y": 0,
+          "width": 1672,
+          "height": 941
+        }
+      },
+      "promptSidecar": "assets/shared/backgrounds/arithmetic-festival-v1.prompt.md",
+      "provenance": "built-in image generator; original PNG copied unchanged",
+      "status": "agent-inspected-awaiting-Founder-QA",
+      "runtimeStatus": "integrated-illustrated-v3",
+      "consumers": [
+        "03EPlus/addition_village"
+      ]
+    },
+    "orchard_cart_body": {
+      "assetId": "orchard_cart_body",
+      "path": "assets/shared/props/game/orchard-cart-body-v2.png",
+      "dimensions": "1655x950",
+      "alpha": true,
+      "frames": {
+        "content": {
+          "x": 109,
+          "y": 177,
+          "width": 1546,
+          "height": 572
+        }
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "version": "2.0.0",
+      "revision": 2,
+      "phases": [
+        3
+      ],
+      "consumers": [
+        "03EPlus/addition_village",
+        "av_008",
+        "av_015"
+      ],
+      "generator": "built-in image_gen",
+      "source": "/Users/trunglk/.codex/generated_images/01a1066b-df40-71d2-9a28-a9a992f1651e/exec-13c56fc1-95cb-47de-8b7b-406dac91dba4.png",
+      "promptSidecar": "assets/shared/props/game/orchard-cart-body-v2.prompt.md",
+      "status": "agent-inspected-awaiting-Founder-QA",
+      "canonicalPropId": "orchard_cart",
+      "edgeValidation": {
+        "threshold": 16,
+        "visibleColoredBoundary": 0,
+        "lowAlphaColoredBoundary": 372,
+        "maxColoredAlpha": 10,
+        "review": "PNG unchanged; alpha is not declared 100% clean; Founder visual QA pending"
+      },
+      "assembly": {
+        "sourceBoxCenter": {
+          "x": 680,
+          "y": 463
+        },
+        "wheelCenters": [
+          {
+            "x": 342,
+            "y": 709
+          },
+          {
+            "x": 1020,
+            "y": 709
+          }
+        ],
+        "bodyHeight": 250,
+        "wheelHeight": 130,
+        "bodyY": 15,
+        "assemblyHeight": 295
+      },
+      "runtimeIntegrated": true
+    },
+    "orchard_cart_wheel": {
+      "assetId": "orchard_cart_wheel",
+      "path": "assets/shared/props/game/orchard-wheel-v1.png",
+      "dimensions": "1254x1254",
+      "alpha": true,
+      "frames": {
+        "content": {
+          "x": 80,
+          "y": 71,
+          "width": 1090,
+          "height": 1100
+        }
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "version": "1.0.0",
+      "revision": 1,
+      "phases": [
+        3
+      ],
+      "consumers": [
+        "03EPlus/addition_village",
+        "av_008",
+        "av_015"
+      ],
+      "generator": "built-in image_gen",
+      "source": "/Users/trunglk/.codex/generated_images/01a1066b-df40-71d2-9a28-a9a992f1651e/exec-e96631f2-fb98-4474-b044-9fe38002beae.png",
+      "promptSidecar": "assets/shared/props/game/orchard-wheel-v1.prompt.md",
+      "status": "agent-inspected-awaiting-Founder-QA",
+      "canonicalPropId": "orchard_cart",
+      "edgeValidation": {
+        "threshold": 16,
+        "visibleColoredBoundary": 0,
+        "lowAlphaColoredBoundary": 426,
+        "maxColoredAlpha": 8,
+        "review": "PNG unchanged; alpha is not declared 100% clean; Founder visual QA pending"
+      },
+      "runtimeIntegrated": true
+    },
+    "puzzle_gate_leaf": {
+      "assetId": "puzzle_gate_leaf",
+      "path": "assets/shared/props/puzzle/puzzle-gate-leaf-v1.png",
+      "dimensions": "1024x1536",
+      "alpha": true,
+      "status": "agent-art-reviewed-awaiting-Founder-QA",
+      "frames": {
+        "content": {
+          "x": 164,
+          "y": 35,
+          "width": 616,
+          "height": 1397
+        }
+      },
+      "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-75cd43f3-22af-4457-8f36-82462e43855e.png",
+      "generator": "built-in image_gen",
+      "promptSidecar": "assets/shared/props/puzzle/puzzle-gate-leaf-v1.prompt.md",
+      "consumers": [
+        "03F",
+        "av_018"
+      ],
+      "version": "1.0.0",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "phases": [
+        1,
+        3
+      ],
+      "runtimeIntegrated": true
+    },
+    "white_rabbit_carry_tray": {
+      "assetId": "white_rabbit_carry_tray",
+      "path": "assets/shared/characters/npc/white-rabbit-carry-tray-v1.png",
+      "dimensions": "1199x1312",
+      "alpha": true,
+      "frames": {
+        "content": {
+          "x": 191,
+          "y": 10,
+          "width": 956,
+          "height": 1273
+        }
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "version": "1.0.0",
+      "revision": 1,
+      "phases": [
+        3
+      ],
+      "consumers": [
+        "03EPlus/addition_village",
+        "av_009",
+        "A04"
+      ],
+      "generator": "built-in image_gen",
+      "source": "/Users/trunglk/.codex/generated_images/01a1066b-df40-71d2-9a28-a9a992f1651e/exec-ee41c955-8240-4d4e-9efe-2690118cc1b1.png",
+      "promptSidecar": "assets/shared/characters/npc/white-rabbit-carry-tray-v1.prompt.md",
+      "status": "agent-inspected-awaiting-Founder-QA",
+      "canonicalActorId": "white_rabbit_npc",
+      "action": "carry-place-tray",
+      "edgeValidation": {
+        "threshold": 16,
+        "visibleColoredBoundary": 0,
+        "lowAlphaColoredBoundary": 543,
+        "maxColoredAlpha": 3,
+        "review": "PNG unchanged; alpha is not declared 100% clean; Founder visual QA pending"
+      },
+      "runtimeIntegrated": true
+    },
+    "phase3_bundle_tie": {
+      "assetId": "phase3_bundle_tie",
+      "path": "assets/shared/props/phase3/bundle-tie-v1.png",
+      "version": "1.0.0",
+      "dimensions": "2172x724",
+      "alpha": true,
+      "frames": {
+        "content": {
+          "x": 80,
+          "y": 84,
+          "width": 2012,
+          "height": 584
+        }
+      },
+      "consumers": [
+        "03H",
+        "03GPlus",
+        "av_014/av_016"
+      ],
+      "phases": [
+        3
+      ],
+      "status": "agent-inspected-awaiting-Founder-QA",
+      "generator": "built-in image_gen",
+      "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-558903fc-e006-4c01-bcdf-3c17a7a01692.png",
+      "promptSidecar": "assets/shared/props/phase3/bundle-tie-v1.prompt.md",
+      "runtimeIntegrated": true
     }
   }
 }

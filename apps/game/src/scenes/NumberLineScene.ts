@@ -38,6 +38,8 @@ export class NumberLineScene extends LessonScene {
     const count = sequence.length;
     this.contentWidth = Math.max(this.scale.width, (count - 1) * stoneSpacing + sidePadding * 2);
 
+    const firstStoneX = this.contentWidth <= this.scale.width ? (this.scale.width - (count - 1) * stoneSpacing) / 2 : sidePadding;
+
     // Tính toán biên cuộn
     if (this.contentWidth <= this.scale.width) {
       const offset = (this.scale.width - this.contentWidth) / 2;
@@ -74,12 +76,13 @@ export class NumberLineScene extends LessonScene {
       startContainerX = this.streamContainer.x;
     });
 
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+    const moveStream = (p: Phaser.Input.Pointer) => {
       if (!isDragging || this.contentWidth <= this.scale.width) return;
       const dx = p.x - dragStartX;
       this.streamContainer.x = Phaser.Math.Clamp(startContainerX + dx, this.minScrollX - 60, this.maxScrollX + 60);
       this.updateIndicators();
-    });
+    };
+    this.input.on('pointermove', moveStream);
 
     const finishDrag = () => {
       if (!isDragging) return;
@@ -91,14 +94,22 @@ export class NumberLineScene extends LessonScene {
       this.updateIndicators();
     };
     this.input.on('pointerup', finishDrag);
+    this.stage.addAt(dragZone, 0);
+    this.streamContainer.once('destroy', () => {
+      this.input.off('pointermove', moveStream);
+      this.input.off('pointerup', finishDrag);
+    });
 
     // Dựng các hòn đá trên dòng suối
     sequence.forEach((value, index) => {
-      const stoneX = sidePadding + index * stoneSpacing;
+      const stoneX = firstStoneX + index * stoneSpacing;
       const stone = this.add.container(stoneX, 650);
       stone.add(framedArt(this, 0, 0, 'number_stone', 'idle', 155));
-      if (value !== null) {
-        stone.add(numberDisplay(this, 0, -12, value, 65));
+      const solved = this.session.questions.find(question => question.data.stoneIndex === index && (this.session.outcomes.get(question.id) === true || !this.session.active.some(active => active.id === question.id)));
+      if (value !== null || solved) {
+        stone.add(numberDisplay(this, 0, -12, value ?? Number(solved!.expected), 65));
+      } else {
+        stone.add(this.add.text(0, -12, '?', {fontFamily:'Nunito',fontSize:'65px',fontStyle:'bold',color:'#FFF0B5',stroke:'#5C3D2E',strokeThickness:6}).setOrigin(.5));
       }
       this.streamContainer.add(stone);
       this.stones.push(stone);
@@ -108,7 +119,7 @@ export class NumberLineScene extends LessonScene {
     this.setupFloatingIndicators();
 
     // Hòn đá thiếu mục tiêu
-    const primaryTargetIndex = this.missingIndices[0] ?? 0;
+    const primaryTargetIndex = Number(this.session.current.data.stoneIndex ?? this.missingIndices[0] ?? 0);
     const target = this.stones[primaryTargetIndex];
 
     // Khay 3 đáp án cố định ở đáy màn hình
@@ -121,6 +132,7 @@ export class NumberLineScene extends LessonScene {
         tile,
         target,
         () => {
+          if (this.busy || this.settled) return false;
           this.answer(value);
           return value === q.expected;
         },
@@ -143,7 +155,7 @@ export class NumberLineScene extends LessonScene {
     if (this.stones.length > 0 && this.streamContainer) {
       this.streamContainer.add(this.hero);
       this.streamContainer.add(this.nene);
-      this.hero.x = this.stones[0].x;
+      this.hero.x = this.stones[this.session.index === 0 ? 0 : Math.max(0, Number(this.session.current.data.stoneIndex) - 1)].x;
       this.hero.y = 595;
       this.nene.x = this.hero.x - 150;
       this.nene.y = 560;
@@ -214,7 +226,7 @@ export class NumberLineScene extends LessonScene {
 
       c.setSize(72, 72).setInteractive({ useHandCursor: true });
       c.on('pointerup', () => {
-        const primaryTargetIndex = this.missingIndices[0] ?? 0;
+        const primaryTargetIndex = Number(this.session.current.data.stoneIndex ?? this.missingIndices[0] ?? 0);
         this.focusStone(primaryTargetIndex, 400);
       });
 
@@ -242,7 +254,7 @@ export class NumberLineScene extends LessonScene {
       return;
     }
 
-    const primaryTargetIndex = this.missingIndices[0];
+    const primaryTargetIndex = Number(this.session.current?.data.stoneIndex ?? this.missingIndices[0]);
     const targetStone = this.stones[primaryTargetIndex];
     if (!targetStone) return;
 
@@ -273,8 +285,9 @@ export class NumberLineScene extends LessonScene {
   protected afterAnswer(correct: boolean) {
     if (!correct) return;
     const currentQ = this.session.active[this.session.index - 1];
-    const missing = (currentQ.data.sequence as unknown[]).indexOf(null);
+    const missing = Number(currentQ.data.stoneIndex);
     if (missing !== -1 && this.stones[missing]) {
+      this.stones[missing].list[1]?.destroy();
       this.stones[missing].add(numberDisplay(this, 0, -12, Number(currentQ.expected), 65));
     }
 
@@ -282,23 +295,25 @@ export class NumberLineScene extends LessonScene {
     this.leftIndicator?.setVisible(false);
     this.rightIndicator?.setVisible(false);
 
+    const endIndex = this.session.finished ? this.stones.length - 1 : Math.max(missing, Number(this.session.current.data.stoneIndex) - 1);
+
     if (this.reduced) {
-      this.hero.x = this.stones.at(-1)!.x;
+      this.hero.x = this.stones[endIndex].x;
       this.nene.x = this.hero.x - 150;
-      this.focusStone(this.stones.length - 1, 0);
+      this.focusStone(endIndex, 0);
       return;
     }
 
     const jump = (index: number) => {
       if (this.reduced) {
-        this.hero.x = this.stones.at(-1)!.x;
+        this.hero.x = this.stones[endIndex].x;
         this.hero.y = 595;
         this.nene.x = this.hero.x - 150;
         this.nene.y = 555;
-        this.focusStone(this.stones.length - 1, 0);
+        this.focusStone(endIndex, 0);
         return;
       }
-      if (index >= this.stones.length) return;
+      if (index > endIndex) return;
 
       const start = this.hero.x;
       const end = this.stones[index].x;
@@ -362,6 +377,6 @@ export class NumberLineScene extends LessonScene {
       });
     };
 
-    jump(1);
+    jump(Math.max(1, this.stones.findIndex(stone => stone.x === this.hero.x) + 1));
   }
 }

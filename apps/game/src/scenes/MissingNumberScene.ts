@@ -14,5 +14,6 @@ export class MissingNumberScene extends LessonScene {
   const target=this.add.container(cx+370,260);target.add(art(this,0,0,'number_socket',155));
   q.options.forEach((value,index)=>{const tile=this.add.container(cx+(index-1)*240,900);tile.add([art(this,0,0,'number_tile',145),numberDisplay(this,0,0,Number(value),78)]);this.options.push(tile);placeGesture(this,tile,target,()=>{if(this.session.current!==q)return false;this.answer(value);if(value===q.expected)target.add(numberDisplay(this,0,0,Number(value),78));return value===q.expected;},this.reduced);});
  }
- protected afterAnswer(correct:boolean){if(!correct)return;this.bear.destroy();this.bear=framedArt(this,this.scale.width/2-420,610,'bear_npc','wave',305).setOrigin(.5,1);if(!this.reduced){const glow=art(this,this.scale.width/2+370,260,'chibi_star_sparkle',75);this.feedback!.tween({targets:glow,x:this.scale.width/2-420,y:500,alpha:0,duration:600,onComplete:()=>glow.destroy()});}}
+ protected afterAnswer(correct:boolean){if(!correct)return;this.feedback?.delay(1100,()=>{});this.bear.destroy();this.bear=framedArt(this,this.scale.width/2-420,610,'bear_npc','wave',305).setOrigin(.5,1);if(!this.reduced){const glow=art(this,this.scale.width/2+370,260,'chibi_star_sparkle',75);this.feedback!.tween({targets:glow,x:this.scale.width/2-420,y:500,alpha:0,duration:600,onComplete:()=>glow.destroy()});}}
+
 }

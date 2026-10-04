@@ -49,3 +49,16 @@ Founder authorized completing all remaining gameplay before per-screen manual ac
 ## Admin gallery maintenance — Founder 04/10/2026
 
 When adding/updating any game scene/art/font/default or working on the picker, read [the current gallery contract](../../../docs/phases/phase-03-grade1-expansion/admin-game-gallery.md). Cards only consume persisted WebP files. Missing/stale/index/image errors must never start a renderer. Only explicit/resumable backend full batches use hidden runtime capture and automatic persistence; reload the index after server confirmation and show the storage location/count. Keep the full-catalog fresh rebuild endpoint, durable/resumable batch and app-level notification confirmed by server file counts. Do not introduce manual export/import as the required thumbnail workflow. Run `pnpm check:template-gallery`; report actual image/server/manual QA separately from mocked checks. No autonomous browser test or ENV reading.
+
+
+## Gallery — Founder 05/10/2026: sửa riêng một card
+
+Yêu cầu mới cho phép **Thử lại ảnh** chủ động trên card dựng Canvas/chụp đúng mẫu đó và tự lưu URL mới vào thư viện hiện hành; không tạo full batch hoặc đổi ảnh card khác. Mở modal/cuộn/mount/lỗi ảnh vẫn không tự capture. **Tiếp tục ảnh thiếu** resume batch cũ từ server pending, giữ các ảnh đã lưu; **Tạo lại toàn bộ ảnh** vẫn fresh toàn catalog. Yêu cầu này thay giới hạn cũ chỉ full batch được capture. Giữ validation revision/runtime/default, server confirm/counter và retention bảo vệ pointer ảnh sửa. Xem contract gallery hiện hành; không browser tự test hoặc đọc ENV.
+
+## Nguồn Admin trước client — Founder 05/10/2026
+
+Game mới phải tạo blueprint/revision trong Admin trước; client lấy revision đã xuất bản và placement từ API. Chỉ đạo mới thay phương án nhập nháp 12 trạm Cộng: chuyển đúng nội dung đang test thành bản CMS xuất bản, không fallback source client. Mọi sửa game/UI/animation/payload phải kiểm mã màn Admin, form/preview/revision/placement và gallery trong cùng lượt; không ghi đè author edits/hidden/deleted, giữ lịch sử. Xem [AGENTS.md §20](../../../AGENTS.md#20-admin-là-nguồn-chuẩn-cho-game-mới--founder-05102026).
+
+## Tải đảo mới — Founder 05/10/2026
+
+Áp dụng AGENTS§21: snapshot Admin đã publish hiện ngay → prefetch/SWR nền, TTL/dedupe/timeout, cold-cache chờ/thử lại không đơ. Đồng bộ cờ vùng active cho Admin Tạo/Sửa/OCR khi Founder mở đảo; không đổi unlock của bé. Không dùng catalog source riêng cho đảo mới.

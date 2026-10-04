@@ -5,7 +5,7 @@ import { placeGesture } from '../ui/placeGesture';
 export class CompareBalanceScene extends LessonScene {
   private tiltAngle=0;
   private beam!:Phaser.GameObjects.Container;
-  constructor(){super('03C','nf_004',['balance_base','balance_beam','balance_pan','berry','carrot']);}
+  constructor(){super('03C','nf_004',['number_tile','number_socket','balance_base','balance_beam','balance_pan','berry','carrot']);}
   protected renderQuestion(){
     const q=this.session.current,d=q.data,left=Number(d.leftItemsCount??d.leftValue),right=Number(d.rightItemsCount??d.rightValue);
     this.stage.add(art(this,0,630,'balance_base',410).setOrigin(.5,1));
@@ -20,8 +20,8 @@ export class CompareBalanceScene extends LessonScene {
     this.tiltAngle=Math.max(-12,Math.min(12,(right-left)*3));
     this.beam.setAngle(0);
     if(q.kind==='compare-sign'){
-      const target=this.add.container(this.scale.width/2,730);target.add(art(this,0,0,'cta_play_plate',100).setDisplaySize(150,100));
-      q.options.forEach((value,index)=>{const tile=this.add.container(this.scale.width/2+(index-1)*230,925);tile.add([art(this,0,0,'cta_play_plate',110).setDisplaySize(180,110),mathSign(this,0,0,String(value),65)]);this.options.push(tile);placeGesture(this,tile,target,()=>{if(this.session.current!==q)return false;this.answer(value);if(value===q.expected)target.add(mathSign(this,0,0,String(value),65));return value===q.expected;},this.reduced);});
+      const target=this.add.container(this.scale.width/2,730);target.add(art(this,0,0,'number_socket',125));
+      q.options.forEach((value,index)=>{const tile=this.add.container(this.scale.width/2+(index-1)*230,925);tile.add([art(this,0,0,'number_tile',145).setDisplaySize(145,145),mathSign(this,0,0,String(value),65)]);this.options.push(tile);placeGesture(this,tile,target,()=>{if(this.session.current!==q)return false;this.answer(value);if(value===q.expected)target.add(mathSign(this,0,0,String(value),65));return value===q.expected;},this.reduced);});
     }
     else {[-1,1].forEach(side=>{const cue=art(this,side*320,850,'cta_play_plate',80).setDisplaySize(180,80);this.stage.add(cue);this.stage.add(numberDisplay(this,side*320,850,side<0?left:right,55));});}
   }
@@ -34,6 +34,7 @@ export class CompareBalanceScene extends LessonScene {
   }
   protected afterAnswer(correct:boolean){
     if(!correct)return;
+    this.feedback?.delay(1100,()=>{});
     const rotate=()=>this.beam.list.slice(1).forEach(pan=>(pan as Phaser.GameObjects.Container).angle=-this.beam.angle);
     if(this.reduced){this.beam.setAngle(this.tiltAngle);rotate();}
     else this.feedback!.tween({targets:this.beam,angle:this.tiltAngle,duration:900,ease:'Sine.easeInOut',onUpdate:rotate});

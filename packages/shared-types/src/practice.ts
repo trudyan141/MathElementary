@@ -150,8 +150,10 @@ function practiceBlueprintV2(levelId:string,p:PracticeDescriptor,baseBlueprint?:
    if(!Array.isArray(d.sequence)||d.sequence.length<2||d.sequence.length>20)return source as PrebuiltLevelBlueprint;
    const original=compileContent(levelId,level.mechanicType,d).blueprint.deterministicValidation.fullSequence as number[];
    const max=Math.min(99,Math.max(10,...original)),start=int(0,max-d.sequence.length+1),missing=int(0,d.sequence.length-1);
-   const full=Array.from({length:d.sequence.length},(_,i)=>start+i),answer=full[missing];
-   d.sequence=full.map((n,i)=>i===missing?null:n);
+   const count=d.sequence.filter(n=>n===null).length;
+   const indices=new Set(shuffle(Array.from({length:d.sequence.length},(_,i)=>i)).slice(0,count));
+   const full=Array.from({length:d.sequence.length},(_,i)=>start+i),answer=full[Math.min(...indices)];
+   d.sequence=full.map((n,i)=>indices.has(i)?null:n);
    const options=new Set<number>([answer]);
    if(answer>0)options.add(answer-1);if(answer<max)options.add(answer+1);
    // The candidate pool is finite; no retry loop can stall the Canvas.
@@ -161,7 +163,9 @@ function practiceBlueprintV2(levelId:string,p:PracticeDescriptor,baseBlueprint?:
   }else if(level.mechanicType==='sort'){
    const original=compileContent(levelId,level.mechanicType,d).blueprint.gameplayData.sequence as number[];
    const max=Math.min(99,Math.max(10,...original));
-   d.sequence=shuffle(Array.from({length:max+1},(_,i)=>i)).slice(0,original.length).sort((a,b)=>d.sortVersion===2&&d.order==='desc'?b-a:a-b);
+   const start=int(0,max-original.length+1);
+   const sequence=Array.from({length:original.length},(_,i)=>start+i);
+   d.sequence=d.sortVersion===2&&d.order==='desc'?sequence.reverse():sequence;
    delete d.items;
   }else if(level.mechanicType==='boss_review'){
    if(!Array.isArray(d.steps))return source as PrebuiltLevelBlueprint;

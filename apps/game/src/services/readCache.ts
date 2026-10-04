@@ -5,6 +5,12 @@ export class ReadCache<T> {
   constructor(private ttl = 60_000, private limit = 8, private now = () => Date.now()) {}
   clear() { this.epoch++; this.entries.clear(); }
   peek(key: string) { return this.entries.get(key)?.data; }
+  /** Previously published durable snapshot: show now, revalidate on first read. */
+  seed(key: string, data: T) {
+    if (this.entries.has(key)) return;
+    if (this.entries.size >= this.limit) this.entries.delete(this.entries.keys().next().value!);
+    this.entries.set(key, { data, expires: 0 });
+  }
   async read(key: string, load: () => Promise<T>, onFresh?: (data: T) => void, onFailure?: () => void): Promise<T> {
     let entry = this.entries.get(key);
     if (entry?.data !== undefined && entry.expires > this.now()) return entry.data;

@@ -202,3 +202,14 @@ Theo [plan đã duyệt và bàn giao](../mobile-fullscreen-review-2026-10-04.md
 **Feedback đọc chữ 04/10/2026:** About dịch cột chữ từ +16% về +13% chiều rộng bảng, giữ cỡ chữ. Hướng dẫn bỏ scale giảm chữ theo độ dài, giữ body 38px landscape/44px portrait giữa các state; mở vùng giấy lên 82%, chỉnh header/icon/footer và rút gọn hướng dẫn Safari giữ đủ ý. Founder manual QA pending.
 
 **Mobile fullscreen — sửa 04/10/2026:** Trang trợ giúp giữ nút TOÀN MÀN HÌNH khi chưa fullscreen/standalone, kể cả Safari thiếu API. Máy hỗ trợ gọi API trực tiếp trong pointerup; iPhone không hỗ trợ chuyển sang hướng dẫn Thêm vào Màn hình chính và nói rõ giới hạn. Đã fullscreen/standalone vẫn có Sao chép link. Không đổi ENV, key hay cấu hình local/Vercel; Founder kiểm Safari iPhone thật pending.
+
+
+## 03B — Đá sỏi nhiều ô trống (05/10/2026)
+
+Admin chọn nhiều vị trí “?” trong mẫu `number-line`: ít nhất 1, tối đa tổng số đá trừ 1 (dãy 2–20 số liên tiếp, 0–99). Bé ghép từ trái sang phải; mỗi ô có bộ 3 đáp án, đúng thì giữ số đã ghép và nhân vật nhảy tới trước ô tiếp theo, đủ ô mới kết thúc. Dãy ngắn căn giữa màn; dãy dài giữ kéo/cuộn và tự đưa ô đang làm vào vùng nhìn. Chơi lại version2 giữ số ô trống và thay số/vị trí theo seed; retry giữ ID của từng ô. Mẫu một ô cũ giữ ID `:answer` và đáp án đã cấu hình. Reuse `number_stone`, `forest_stream`, glyph và action của `chosenAvatarId`; không thêm asset hoặc ENV.
+
+Runtime `phase3-v22-multi-stone`; source fingerprint làm mất hiệu lực ảnh gallery cũ, mẫu trực tiếp bị ảnh hưởng `number-line`. Giữ batch/resume/repair/retention. Chưa mở browser/capture/upload ảnh thật: Founder manual QA và WebP mới pending; dùng **Thử lại ảnh** trên card hoặc **Tạo lại toàn bộ ảnh** trong Admin.
+
+Kiểm tra lượt 05/10: `pnpm typecheck`, `pnpm build:game`, `pnpm check:template-gallery` và `pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-number-line.ts` PASS. Kiểm tra mới bao phủ 1/2/3/19 ô thiếu, save/edit roundtrip, trả lời sai giữ ô hiện tại, retry từng ID, 40 seed mỗi cấu hình, biên 0/99 và legacy `nf_008:answer`. `check-practice.cjs` bị chặn tại VM harness thiếu `structuredClone`; `check:teacher-forms` dừng ở assertion A06 (7 != 9), ngoài number-line. Không sửa các phần đó trong task này.
+
+File gameplay/model: `apps/game/src/scenes/NumberLineScene.ts`, `apps/game/src/scenes/LessonScene.ts` (cho subclass truy cập busy guard), `apps/game/src/models/lessonSession.ts`. Shared: `packages/shared-types/src/content-runtime.ts`, `practice.ts`. Admin: `apps/web/src/lib/game-builder.ts`, `apps/web/src/components/admin/legacy-teacher-fields.tsx`. Regression: `scripts/check-number-line.ts`. Docs đồng bộ: root `README.md`, `SETUP_AND_DEPLOYMENT.md`, `.env.example` (chỉ append comment không đọc ENV), README Phase1, `03-client-ui-animation.md`, sidecar03B và contract gallery. Founder QA Canvas/mobile/drag/tap/reduced motion/WebP mới pending.

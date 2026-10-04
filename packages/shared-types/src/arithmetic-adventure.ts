@@ -1,4 +1,4 @@
-/** Opt-in illustrated arithmetic. Each expression has one answer, including two operations. */
+/** Opt-in illustrated arithmetic, with versioned one-expression or two-stop journeys. */
 export const ARITHMETIC_ACTIVITIES=['stones','harvest','missing','recipe','delivery','compare','balance','cart','picnic','festival'] as const;
 export type ArithmeticActivity=typeof ARITHMETIC_ACTIVITIES[number];
 export type ArithmeticQuestion={id:string;expected:string|number;options:(string|number)[];prompt:string;data:Record<string,any>};
@@ -34,6 +34,7 @@ export function compileArithmeticAdventure(id:string,raw:Record<string,any>):Ari
   return [question('1',formula,[formula,`${a}${op1==='+'?'-':'+'}${b}`,`${a}${op1}${b===20?b-1:b+1}`],`Có ${a} chiếc bánh, ${word(op1)} ${b} chiếc. Con gắn phép tính đúng lên bàn nhé.`)];
  }
  if(double&&d.journeyVersion===3){
+  if(op1!=='+'||op2!=='+')throw Error('Hành trình hai chuyến mới chỉ dùng hai lần thêm quả');
   // One authored round, two independently scored stops; the second keeps the first load.
   return [
    question('stop-1',first,options(first),`Có ${a} quả, ${word(op1)} ${b} quả. Sau chuyến đầu có mấy quả?`,{...base,stage:0,a,b,op1,result:first,answerSlot:'result',journeyStart:a,firstLoad:first}),
@@ -42,8 +43,10 @@ export function compileArithmeticAdventure(id:string,raw:Record<string,any>):Ari
  }
  const expected=answerSlot==='result'?result:base[answerSlot];
  const itemName=({tree_apple:'quả táo',berry:'quả dâu',carrot:'củ cà rốt',life_square_cookie:'chiếc bánh'} as Record<string,string>)[d.tokenAsset||'tree_apple']||'đồ vật';
- const prompt=double?`${['picnic','festival'].includes(activity)?'Bàn giữa':'Xe'} có ${a} ${itemName}. ${op1==='+'?`Lấy thêm ${b} từ khay trái`:`Tặng ${b} vào giỏ phải`}, rồi ${op2==='+'?`lấy thêm ${c} từ khay trái`:`tặng ${c} vào giỏ phải`}. Con chuyển từng vật, rồi điền ${answerSlot==='result'?'kết quả':'số còn thiếu'} nhé.`:
+ const prompt=double?`${['picnic','festival'].includes(activity)?'Bàn giữa':'Xe'} có ${a} ${itemName}. ${op1==='+'?`Lấy thêm ${b} từ khay trái`:`${['picnic','festival'].includes(activity)?'Tặng':'Chuyển'} ${b} ${['picnic','festival'].includes(activity)?'vào giỏ phải':'từ xe vào khay trái'}`}, rồi ${op2==='+'?`lấy thêm ${c} từ khay trái`:`${['picnic','festival'].includes(activity)?'tặng':'chuyển'} ${c} ${['picnic','festival'].includes(activity)?'vào giỏ phải':'từ xe vào khay trái'}`}. Con chuyển từng vật, rồi điền ${answerSlot==='result'?'kết quả':'số còn thiếu'} nhé.`:
  activity==='stones'?`Từ đá số ${a}, con ${op1==='+'?'tiến':'lùi'} ${b} bước. Đặt đá để qua suối nhé.`:
+ ['missing','balance'].includes(activity)&&op1==='+'&&answerSlot!=='result'&&!double?`Cùng một giỏ: lúc đầu có ${answerSlot==='a'?b:a} ${itemName}, sau đó có ${result}. Con xem giỏ thay đổi rồi điền số vừa thêm nhé. Chạm giỏ để xem lại.`:
+ d.prop==='cart'&&op1==='+'?`Khay một có ${a} ${itemName}. Con kéo thêm ${b} vào xe; quả sẽ nằm ở khay hai. Con đếm cả hai khay rồi điền tổng nhé.`:
  activity==='balance'||answerSlot!=='result'?`Giỏ có ${a} quả và cần đủ ${result}. Con tìm phần còn thiếu nhé.`:
  `Giỏ có ${a} quả, ${word(op1)} ${b} quả. Con giúp đếm và điền số nhé.`;
  return [question('1',expected,options(expected),prompt)];

@@ -33,7 +33,7 @@ export function lessonQuestions(levelId: string,practice?:PracticeDescriptor,dis
   const level=mapped.blueprint as PrebuiltLevelBlueprint, d=level.gameplayData, v=level.deterministicValidation;
   if(level.mechanicType==='tap_count'&&d.countVersion===2&&d.countMode==='choose')return compileContent(levelId,level.mechanicType,d).questions.map(q=>({...q,kind:'task_variant',prompt:level.questionPromptVi,data:{...d,mode:'count_objects'},moves:0}));
   if(PHASE3_SCREENS[level.mechanicType])return compilePhase3(levelId,level.mechanicType,d).questions.map((q,index)=>{
-    const options=[...q.options];if(q.data.adventureVersion===2){let state=(practice?.seed??displaySeed)^((index+1)*2654435761);for(let i=options.length-1;i>0;i--){state=(Math.imul(state,1664525)+1013904223)>>>0;const j=Math.floor(state/4294967296*(i+1));[options[i],options[j]]=[options[j],options[i]];}}
+    const options=[...q.options];if(q.data.adventureVersion===2){const seedIndex=q.data.activity==='delivery'?0:index;let state=(practice?.seed??displaySeed)^((seedIndex+1)*2654435761);for(let i=options.length-1;i>0;i--){state=(Math.imul(state,1664525)+1013904223)>>>0;const j=Math.floor(state/4294967296*(i+1));[options[i],options[j]]=[options[j],options[i]];}}
     return {...q,options,kind:level.mechanicType,data:q.data,moves:0};
   });
   if(level.mechanicType==='count_life_shapes')return lifeQuestions(levelId,validateLife(d)).map(q=>({...q,options:randomizeLifeOptions(q.options,q.expected),kind:'count-life-shapes',data:{...d,targetShape:q.shape},moves:0}));
@@ -52,7 +52,11 @@ export function lessonQuestions(levelId: string,practice?:PracticeDescriptor,dis
     return [make('compare-sign',String(v.expectedSign),['>','<','='])];
   }
   if(mapped.screenId==='03A') return [make(v.operation==='addition'?'combine':'remove',Number(v.expectedAnswer),options(Number(v.expectedAnswer)),Number(d.addCount??d.removeCount??0))];
-  if(mapped.screenId==='03B') return [make('number-line',Number(v.missingNumber),d.options as number[])];
+  if(mapped.screenId==='03B') {
+    const compiled=compileContent(levelId,'number_line',d);
+    const indices=compiled.blueprint.deterministicValidation.missingIndices as number[];
+    return compiled.questions.map((q,i)=>({...q,kind:'number-line',prompt:level.questionPromptVi,data:{...d,stoneIndex:indices[i]},moves:0}));
+  }
   if(mapped.screenId==='03E') return [make('story',Number(v.expectedAnswer),options(Number(v.expectedAnswer)))];
   if(mapped.screenId==='03G') return (v.steps as {step:number;task:string;answer:LessonAnswer;formula?:string;statement?:string}[]).map(step=>({
     id:levelId+':step:'+step.step,kind:step.task==='count_mushrooms'?'boss-count':step.task==='addition_puzzle'?'boss-add':'boss-compare',expected:step.answer,

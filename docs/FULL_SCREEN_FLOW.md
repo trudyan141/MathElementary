@@ -1,4 +1,6 @@
 # FULL_SCREEN_FLOW — Bản Đồ Đầy Đủ Các Màn Hình Math for Kids
+
+> **Làng Phép Cộng — runtime hiện hành 04/10/2026:** Tuyến `addition-illustrated-v3` có **12 trạm (11 thường + boss 10 vòng)** theo plan Founder đã chốt. Gameplay tương tác, ba bối cảnh, bài hai chuyến với hai đáp án, map/reveal, replay/retry theo revision và validator đã nối. Catalog 19 trạm/v2 bên dưới là lịch sử; allocation tổng Phase 3 chưa được tái chốt sau gộp trạm. Kiểm source đã qua; Canvas/art/touch/audio, ảnh gallery mới và seamless PNG native còn pending Founder QA. Xem [bàn giao runtime](phases/phase-03-grade1-expansion/addition-village-runtime-handoff-2026-10-04.md); không đánh dấu toàn Phase 3 hoàn tất.
 > **Cập nhật gameplay 04/10/2026 (hiệu lực cao hơn các đoạn Phase 1 lịch sử bên dưới):** Forest map hiện có 18 placements: chín trạm seed thường `nf_001–nf_009`, bảy trạm `nf_011–nf_017`, game xe buýt `nf_018` ngay trước boss, và boss `nf_010` ở cuối. 17 game thường nằm trong pool boss: mỗi phiên chọn ngẫu nhiên 10 level khác nhau, có thể gồm xe buýt, rồi sắp theo độ khó. Chu kỳ map thường đầu tiên gồm ba lượt; chỉ lượt thứ ba trả 3 sồi, 0 sao. Mỗi chu kỳ replay cũng gồm ba lượt; chỉ lượt thứ ba trả tổng cộng 1 sồi/chu kỳ. Hai lượt đầu của từng chu kỳ tự chuyển sang câu/đề tiếp theo, không hiện màn rương trung gian. Sai thì làm lại chính câu đó; Hộp thư lưu một lần/câu/lượt; sau năm lỗi mới hiện icon để bấm xem đáp án. Không có thanh/con số tiến độ. Boss điều phối 10 mini-game rừng khác nhau, tăng dần độ khó; lần đầu 30 sồi/3 sao/huy hiệu, replay 10 sồi/1 sao. [Kế hoạch và tình trạng implementation](phases/phase-01-mvp-client/gameplay-refactor-plan-review.md).
 > **Trạng thái 01/10/2026:** Founder xác nhận Phase1 **DONE**, map/closet đã fix. Phase2 plan từ baseline `266df0a` là draft review; catalog/Admin/OCR/exam chưa code. ID mới ADM-18/ADM-19/05A là đề xuất review 2.1, tránh client 18/19. [Plan](phases/phase-02-admin-platform/implementation-plan.md), [inventory](phases/phase-02-admin-platform/screen-inventory.md).
 
@@ -511,3 +513,11 @@ Bước Chọn cách chơi → **Xem thư viện** → modal49card có snapshot 
 ## Mobile display help — 04/10/2026
 
 Theo [plan mobile đã duyệt](phases/mobile-fullscreen-review-2026-10-04.md), 00A thêm control MỞ RỘNG MÀN HÌNH; 08 và18 reuse cùng helper `MobileDisplayHelpScene`. Đây là state trợ giúp phụ huynh, không phải mini game hay đảo mới. Chỉ mở theo yêu cầu; pause đúng owner, close chuẩn góc trái và resume cùng state. Hai trang mở rộng màn hình/lưu game; không popup cài trước chơi. Android yêu cầu fullscreen ngay trong pointerup Chơi; iPhone hướng dẫn menu Safari Ẩn thanh công cụ. Portrait tiếp tục rotate-state, trừ trợ giúp đang mở được layout dọc. Không thay auth/progression/character/replay. Implemented-awaiting-Founder-QA.
+
+## Màn 01 → 02: Chơi tiếp đúng đảo/node — Founder 05/10/2026
+
+Chọn hồ sơ đã lưu → Chơi tiếp → map đường đi của đúng bé theo `currentWorld/currentLevel`. Truyền region cụ thể và resume; ID `av_*`/`nf_*` sửa lệch world của profile cũ. Resume không lấy region chung phiên hay cache node/scroll cũ. Lưu đảo/node khi vào hoặc rời đường đi, chuyển node; overview đặt bé/sao trên đảo vừa dừng. Node đã bị xóa/khóa fallback theo catalog, không làm đơ Canvas. Kiểm bằng adapter PASS; Founder Canvas manual QA pending.
+
+### Màn 02 overview — chuyển đảo, Founder 05/10/2026
+
+Chạm landmark đã mở → chỉ bé/Nene nhảy cùng nhau từ đảo hiện tại sang đảo đích → đáp → region-level-path. Landmark không nhảy/xoay thay actor. Chọn đảo hiện tại nhảy tại chỗ; chặn tap lặp, resize giữ điểm đáp, callback sau shutdown bỏ qua; reduced motion vào thẳng sau khi đặt hai actor đúng đích. Sprite canonical reuse; Founder manual Canvas QA pending.

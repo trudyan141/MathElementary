@@ -151,9 +151,9 @@
         },
         "forest_path_panoramic_bg": {
           "assetId": "02_forest_path_panoramic_bg",
-          "path": "assets/phase1/backgrounds/02/forest-path-panoramic.png",
+          "path": "assets/phase1/backgrounds/02/forest-path-panoramic.webp",
           "status": "art-approved",
-          "dimensions": "2880x1080"
+          "dimensions": "2079x756"
         },
         "island_number_forest": {
           "assetId": "island_number_forest",

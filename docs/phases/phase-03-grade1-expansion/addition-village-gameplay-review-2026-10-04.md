@@ -1,5 +1,10 @@
 # Làng Phép Cộng — đề xuất làm lại gameplay để Founder duyệt
 
+## Runtime 12 trạm đã nối — 04/10/2026
+
+Theo yêu cầu Founder “làm hết plan, không cần ngừng”, source hiện kích hoạt **addition-illustrated-v3: 11 trạm thường + boss10 vòng**, đã nối các board tương tác, ba bối cảnh, hai đáp án cho mỗi bài hai chuyến, map với node số chung kiểu Rừng (Founder sửa05/10: bỏ icon/landmark rổ/xe), reveal3giây, versioned retry và validator client/server. Bản draft/v2/19 trạm bên dưới là lịch sử trước lượt tiếp tục này. [Bàn giao runtime, thay đổi và checklist Founder](addition-village-runtime-handoff-2026-10-04.md) là trạng thái hiện hành. Asset chỉ tạo/sửa bằng image generator; không sửa pixel bằng Sharp. Kiểm toán học/model/typecheck/gallery contract đã chạy; **Canvas/art/touch/audio/thumbnail mới và seam native của path chưa nghiệm thu**. Chưa đóng toàn Phase3.
+
+
 Ngày 04/10/2026. **Cập nhật Founder trong lượt tiếp tục: xác nhận12 trạm mới là đúng và yêu cầu làm theo mô tả chi tiết này; tiếp tục từ kiểm kê/generate asset.** Bắt đầu mẫu `av_005` theo mục11, bàn giao asset để review trước code tiếp. Các đoạn “đề nghị/chờ duyệt/chưa sửa” phía dưới giữ làm lịch sử đề xuất; source đã có catalog12 trạm/compiler và board dang dở, chưa có bản gameplay mới hoàn chỉnh. Xem [audit và handoff hiện tại](README.md). Không đánh dấu art/runtime accepted từ xác nhận phạm vi.
 
 Môi trường Codex hiện không có công cụ Antigravity Interactive Artifact Plan native. Đây là tài liệu review tiếng Việt mở trong editor, không giả lập artifact hay gắn cờ đã được duyệt.
@@ -67,9 +72,9 @@ Tuyến đề xuất 12 trạm chia ba khu cảnh nối nhau:
 | Chợ vườn | 5–8 | Bàn giao giỏ, cân chợ và quầy táo. Đạo cụ giúp phân biệt các trạm, không chỉ thay tên trên cùng đĩa gỗ trống. |
 | Đường tới tiệc | 9–12 | Xe chở quả, hai điểm nhận thêm, bàn picnic và cổng tiệc Sư Tử Vàng. Kết thúc có cảnh dân làng cùng vui. |
 
-Giữ nền đường đi seamless theo chiều ngang và đúng tỉ lệ. Dùng 2–3 panel được tái sử dụng; landmark/đạo cụ khu vực là lớp riêng chỉ hiện gần viewport. Không kéo dài một ảnh cho cả đường đi, không tạo 12 nền riêng. Gameplay dùng ba bối cảnh gần tương ứng: bờ suối/vườn, quầy chợ, sân tiệc. Nếu nền hiện có không đủ khoảng trống hoặc sai góc nhìn, tạo variant đúng bối cảnh.
+Giữ nền đường đi seamless theo chiều ngang và đúng tỉ lệ. Dùng 2–3 panel được tái sử dụng. Theo phản hồi Founder05/10, đường đi không thêm landmark/đạo cụ rổ, xe hay cổng tiệc lên nền map. Không kéo dài một ảnh cho cả đường đi, không tạo 12 nền riêng. Gameplay dùng ba bối cảnh gần tương ứng: bờ suối/vườn, quầy chợ, sân tiệc. Nếu nền hiện có không đủ khoảng trống hoặc sai góc nhìn, tạo variant đúng bối cảnh.
 
-Mỗi node có hình đại diện nhỏ của hoạt động thật: đá, giỏ, bàn bánh, cân, xe hoặc cổng tiệc. Chỉ một cặp avatar đã chọn + Nene di chuyển tới node; không đặt thêm một cặp trên mọi trạm. Giữ nút đóng góc trên trái theo tọa độ chuẩn, không bị cảnh hoặc HUD đẩy ra ngoài màn.
+Theo phản hồi Founder05/10, node dùng đĩa gỗ và số cùng kiểu Rừng Số Học, giữ lock/star/boss marker chuẩn; bỏ toàn bộ hình đại diện hoạt động gắn thêm. Chỉ một cặp avatar đã chọn + Nene di chuyển tới node; không đặt thêm một cặp trên mọi trạm. Giữ nút đóng góc trên trái theo tọa độ chuẩn, không bị cảnh hoặc HUD đẩy ra ngoài màn.
 
 ## 4. Đối chiếu đủ 19 trạm cũ
 
@@ -106,8 +111,8 @@ Các ví dụ số bên dưới là mẫu minh họa chính xác về toán, kh�
 ### Trạm 1 — Qua suối tới vườn (`av_001`)
 
 - **Mini game:** mẫu **A02 — Nhảy tiến trên tia số** làm lại theo cảm giác của **nf_008 — Bước Nhảy Trên Phiến Đá Sỏi** ở Rừng (mẫu **number-line — Tìm số còn thiếu**). Giữ cơ chế cộng bước tiến của A02, không đổi game Rừng.
-- **Câu chuyện và thao tác:** bé đang ở đá số 2, cần tiến 3 bước để tới giỏ ở bờ kia. Ba phiến đá đáp án 4/5/6 nằm ở bờ, vị trí được xáo. Bé kéo phiến đá mình chọn vào chỗ đá cuối đang thiếu. Có phương án chạm chọn rồi chạm đích cho bé khó kéo.
-- **Flow:** nhìn suối và điểm xuất phát → nghe “Từ số 2, tiến 3 bước nhé” → đặt đá → đúng thì bé và Nene nhảy theo ba cung lên đá 3, 4, 5 rồi tới giỏ; phép tính ngắn hoàn tất sau hành động. Không cho nhân vật nhảy sẵn đến kết quả rồi mới hỏi.
+- **Câu chuyện và thao tác:** bé đang ở đá số 2, cần tiến 3 bước để tới bờ kia. Theo phản hồi Founder 05/10/2026, bỏ chiếc rổ trang trí cạnh bệ cuối. Ba phiến đá đáp án 4/5/6 nằm ở bờ, vị trí được xáo. Bé kéo phiến đá mình chọn vào chỗ đá cuối đang thiếu. Có phương án chạm chọn rồi chạm đích cho bé khó kéo.
+- **Flow:** nhìn suối và điểm xuất phát → nghe “Từ số 2, tiến 3 bước nhé” → đặt đá → đúng thì bé và Nene nhảy theo ba cung lên đá 3, 4, 5 để tới bờ kia; phép tính ngắn hoàn tất sau hành động. Không cho nhân vật nhảy sẵn đến kết quả rồi mới hỏi.
 - **Assets:** reuse `number_stone` các trạng thái idle/land/settled, chữ số rời, avatar/Nene. Suối/đất vườn phải cùng góc nhìn; dùng `forest_stream` chỉ nếu ghép vào cảnh hợp lý, nếu không tạo đoạn suối vườn riêng.
 - **Animation/âm:** chuẩn bị bật chân → bay → đáp, đá nén nhẹ, gợn nước riêng ở chân đá, tiếng bước đá mềm. Sai thì đá về khay, nhân vật vẫn ở điểm an toàn. Mức đầu tổng ≤10; biến thể đến 20 chỉ thuộc mức luyện nâng cao rõ ràng.
 
@@ -121,11 +126,11 @@ Các ví dụ số bên dưới là mẫu minh họa chính xác về toán, kh�
 
 ### Trạm 3 — Giỏ quà của thỏ (`av_005`, gộp `av_006`)
 
-- **Mini game:** A03 thiếu số hạng, bổ sung thao tác thêm đồ vật vào mục tiêu thay cho ô trống chỉ bấm.
-- **Câu chuyện và thao tác:** giỏ thỏ đang có 3 táo; tranh đơn hàng cần 5. Bé tự chọn số quả cần thêm từ khay đủ lựa chọn, được lấy ra sửa trước khi xác nhận. Sau đó kéo thẻ số 2 vào ô “phần thêm” của `3 + □ = 5`.
-- **Flow:** quan sát lượng có và đơn hàng → thêm bớt thử bằng tay → điền số đã thêm → thỏ nhận giỏ. Đề và đồ vật cùng chỉ một thao tác toán, không bắt đoán hai câu không liên quan.
+- **Mini game:** A03 thiếu số hạng. Founder 05/10/2026 đổi minh họa sang cùng một rổ trước/sau, rồi bé kéo thẻ số vào ô thiếu.
+- **Câu chuyện và thao tác:** cùng một rổ ban đầu có 3 táo bên trái; sau khoảng dừng để quan sát, rổ chuyển sang bên phải và thêm từng táo thành 4 rồi 5. Không hiện rổ kết quả thứ hai hoặc khay quả gây nhầm. Bé đếm số quả vừa tăng và kéo thẻ số 2 vào ô “phần thêm” của `3 + □ = 5`. Chạm rổ để xem lại.
+- **Flow:** quan sát lượng ban đầu → cùng rổ thay đổi số lượng → điền số đã thêm. Sai giữ trạng thái cuối để đếm, không bắt kéo thêm quả mới mở đáp án; có thể xem lại diễn biến.
 - **Assets:** `tree_apple` (asset này là một quả táo), `wicker_basket`, `white_rabbit_npc`, thẻ số/ô nhận canonical; đơn hàng hình giỏ không bake sẵn số vào PNG.
-- **Animation/âm:** thỏ chớp mắt/nhìn giỏ; nhận đủ thì ôm giỏ và vui; sai số thì giữ cảnh để đếm lại, thẻ trả về khay. Mẫu 3+2=5 rồi 5+4=9; tổng ≤10.
+- **Animation/âm:** giữ rổ ban đầu khoảng 1 giây, di chuyển 600ms, thêm từng táo 350ms kèm tiếng pop; dùng cùng sprite rổ xuyên suốt. Reduced motion hiện trạng thái cuối và cho trả lời ngay. Mẫu 3+2=5 rồi 5+4=9; tổng ≤10.
 
 ### Trạm 4 — Bàn bánh của thỏ (`av_009`)
 
@@ -139,7 +144,7 @@ Các ví dụ số bên dưới là mẫu minh họa chính xác về toán, kh�
 
 - **Mini game:** ghép nhóm theo tinh thần `match_groups` ở `nf_015`, bổ sung cặp nhóm cộng cho đơn hàng; đây là biến thể cần code/validator, không giả định renderer cũ đã hỗ trợ ngay.
 - **Câu chuyện và thao tác:** hai bạn chờ hai đơn hàng bằng hình: một đơn 2+4 quả, một đơn 3+4 quả. Hai giỏ thành phẩm chứa 6 và 7 quả. Bé kéo từng giỏ đến đúng tấm khăn nhận hàng.
-- **Flow:** xem hai nhóm trên từng đơn → quan sát giỏ thật → giao từng giỏ → người nhận vui khi cả hai đúng. Giỏ và người nhận đổi vị trí giữa lượt; không luôn ghép thẳng hàng.
+- **Flow:** xem từng đơn đầy đủ `a + b = ?` → quan sát giỏ thật → giao từng giỏ → phép toán hiện `a + b = tổng`; rổ mờ dần biến mất, táo hạ xuống mặt khay và giữ tại đó → người nhận vui khi cả hai đúng. Founder bổ sung 05/10/2026. Giỏ và người nhận đổi vị trí giữa lượt; không luôn ghép thẳng hàng.
 - **Assets:** giỏ/fruit token/nhân vật canonical đã phù hợp cảnh, khăn nhận hàng, bảng đơn hàng hình. Giữ 2 đơn ở điện thoại; chỉ tăng lên 3 khi bố cục vẫn đếm được.
 - **Animation/âm:** giỏ nâng có bóng, khăn nhún khi nhận, bạn nhận gật đầu/vẫy; sai thì giỏ quay về, đơn đã đúng còn nguyên. Mức tổng ≤10. Không gắn sẵn số tổng trên giỏ nếu nhiệm vụ cần bé tính/đếm.
 
@@ -153,41 +158,42 @@ Các ví dụ số bên dưới là mẫu minh họa chính xác về toán, kh�
 
 ### Trạm 7 — Chuyến táo về chợ (`av_008`)
 
-- **Mini game:** kéo gộp quả mức đến 20; dùng nhóm mười để số lượng nhiều vẫn rõ.
-- **Câu chuyện và thao tác:** xe hàng có 8 quả, bé mang thêm 5. Bé kéo 5 quả từ khăn vào khay trên xe. Hai quả đầu giúp lấp khay mười; ba quả còn lại nằm ở khay bên cạnh. Bé kéo thẻ 13 vào biển giao hàng.
-- **Flow:** thấy 8 → thêm 5 → đếm theo khay 10 và phần lẻ → điền tổng → xe đi một đoạn ngắn tới sạp. Không bắt kéo cả 13 quả từ đầu.
-- **Assets:** táo canonical, khay mười ô đủ rộng nhìn rõ từng quả, xe/giỏ chở hàng đúng góc nhìn. Khay mười và xe là asset gap dự kiến, cần kiểm kho trước generation.
-- **Animation/âm:** quả snap từng ô, khay đầy phát viền ấm một nhịp không tự hiện đáp án, bánh xe quay sau câu đúng. Sai số vẫn giữ quả đã thêm để bé đếm lại. Tổng 11–20; tối đa 5 vật thể phải kéo trong một lượt.
+- **Mini game:** kéo gộp quả mức đến 20; hai khay trên xe minh họa riêng hai số hạng.
+- **Câu chuyện và thao tác:** xe có 8 quả ở khay 1, bé mang thêm 5. Bé kéo 5 quả từ khay trái vào xe; cả 5 tự đặt vào khay 2. Ví dụ 6+5 phải thấy khay 1 có 6 và khay 2 có 5, không chia thành 10+1.
+- **Flow:** thấy nhóm ban đầu → thêm nhóm mới → đếm cả hai khay → điền tổng → xe đi một đoạn ngắn tới sạp. Thả lên khay 1 cũng tự snap sang đúng vị trí ở khay 2. Không bắt kéo lại quả đã có.
+- **Assets:** táo, khay mười ô, khay đan và xe canonical hiện có. Khi biến thể có một nhóm hơn 10, giữ 10 quả đúng 10 ô của khay chính và đặt quả dư vào khay mười bổ sung ngay phía trên cùng nhóm. Táo ở cả hai bên giữ cùng kích thước; không chia 3 hàng hoặc thu nhỏ để nhét 11 quả vào 10 ô.
+- **Animation/âm:** quả bay về vị trí thuộc nhóm mới, bánh xe quay sau câu đúng. Sai số/resize giữ nguyên hai nhóm đã chuyển. Tổng 11–20; tối đa 5 vật thể phải kéo trong một lượt.
 
 ### Trạm 8 — Giúp hai giỏ bằng nhau (`av_014`)
 
-- **Mini game:** thiếu số hạng bằng thao tác cân bằng; kết hợp cơ chế thêm quả và kiểm quan hệ của A03/A05 trong biến thể riêng.
-- **Câu chuyện và thao tác:** một đơn cần đủ 12 táo, giỏ của Nene mới có 9. Bé thêm 3 quả, rồi kéo thẻ số phần thêm vào bảng giỏ.
-- **Flow:** xem giỏ mẫu và giỏ đang thiếu → tự thêm và có thể lấy lại → xác nhận phần thêm → cân/giá nhận hàng mới cho biết hai lượng bằng nhau. Không nghiêng cân liên tục để bé dò đáp án bằng chuyển động.
-- **Assets:** cùng bộ cân/khay mười/táo đã dùng; không tạo một bộ cân mới. Lượng >10 trải trên hai khay, không giấu quả sau thành giỏ.
-- **Animation/âm:** thêm quả có snap; đúng thì hai giỏ nhận nơ và Nene đẩy tới quầy. Sai nhẹ nhàng giữ thao tác để sửa. Tổng mục tiêu 11–20, phần thiếu 1–5; phân biệt rõ với trạm 6 vốn chọn quan hệ.
+- **Mini game:** thiếu số hạng, dùng cùng minh họa một giỏ trước/sau như Giỏ quà của thỏ; nâng tổng lên 11–20. Tên/ID trạm giữ để tương thích dữ liệu đã chơi.
+- **Câu chuyện và thao tác:** cùng một giỏ lúc đầu có 9 táo, sau đó có 12. Bé quan sát số quả tăng rồi kéo thẻ 3 vào ô của biểu thức 9+□=12.
+- **Flow:** giỏ bên trái giữ lượng ban đầu một nhịp → chuyển sang bên phải → thêm từng quả vào chính giỏ đó → bé điền số vừa thêm. Chạm giỏ để xem lại. Thẻ đúng hiện trong ô ít nhất 1,1 giây trước lượt mới; sai vẫn cho bé chọn lại và giữ hình cuối.
+- **Assets:** một giỏ đan và táo canonical; quả xếp hàng đếm được, không có cân, giỏ mẫu thứ hai, khay mười hoặc nguồn quả phụ.
+- **Animation/âm:** từng quả rơi vào vị trí trong giỏ, pop nhẹ; giảm chuyển động hiện thẳng hình cuối và cho trả lời. Tổng mục tiêu 11–20, phần thiếu 1–5; khác trạm 6 chọn dấu so sánh. Không thêm hoạt động kéo quả hoặc giao giỏ sau khi trả lời.
 
 ### Trạm 9 — Xe quả nhận hai chuyến (`av_015`)
 
 - **Mini game:** A06 cộng hai lần, hai hành động liên tiếp trên cùng xe.
 - **Câu chuyện và thao tác:** xe có 2 quả, ở vườn thứ nhất nhận thêm 3, ở vườn thứ hai nhận thêm 4. Bé kéo từng lô đến xe và điền tổng ở mỗi trạm.
 - **Flow:** 2 quả có sẵn → kéo 3 quả, điền 5 → xe tới điểm thứ hai nhưng giữ nguyên 5 quả → kéo thêm 4, điền 9 → xe về cổng tiệc.
-- **Assets:** xe của trạm 7, quả, bảng số gắn xe và hai landmark vườn. Không thay cảnh bằng một phương trình mới khiến đồ vật biến mất.
+- **Assets:** xe của trạm 7, quả, thẻ số gỗ canonical `number_tile` đánh dấu lượt 1/2 (thay đá), bảng số gắn xe và hai landmark vườn. Không thay cảnh bằng một phương trình mới khiến đồ vật biến mất.
 - **Animation/âm:** bánh xe quay khi đi giữa trạm, nhận lô có rung giỏ nhỏ, chim/lá nền thưa. Sai bước hai giữ kết quả và đồ vật bước một. Mẫu 2+3+4=9, tổng ≤10 để học trình tự trước.
+- **Admin — Founder 05/10:** mã **A06 — Biểu thức hai phép tính**. Lựa chọn **Cách chơi hai bước**: làm quen `journeyVersion:3` có hai câu cộng; biểu thức đầy đủ `journeyVersion:2` có một câu với `++`, `--`, `+-`, `-+` và hai dấu sửa độc lập. S05 cũng có lựa chọn này. Giữ node `av_015` ở hai lượt làm quen. Biến thể xe đầy đủ chỉ có khay bên trái và xe: khi trừ chuyển quả từ xe về khay trái, không có giỏ bên phải. Quả thuộc container xe nên đi cùng xe. Giữ kiểm lượng trung gian/kết quả 0–20.
 
 ### Trạm 10 — Trải khăn picnic (`av_016`)
 
 - **Mini game:** A06 hai lần thêm bằng kéo giỏ nhỏ đổ quả lên khay; khác trạm xe ở thao tác mang cả nhóm và sắp bàn.
-- **Câu chuyện và thao tác:** bàn có 5 quả, thỏ mang 4, Nene mang 3. Bé kéo giỏ thỏ rồi giỏ Nene tới khay tiệc; từng quả rơi chậm vừa đủ đếm, sau mỗi chuyến bé điền tổng.
-- **Flow:** 5+4=9 → giữ 9 quả → thêm 3 → nhìn khay mười và hai quả lẻ → điền 12. Lô quả luôn thấy rõ số lượng trước khi kéo, không dùng giỏ che kín nội dung.
-- **Assets:** khăn picnic, giỏ canonical, khay mười, thỏ và Nene với pose đem/đặt đồ. Kiểm family action còn thiếu trước khi tạo frame.
-- **Animation/âm:** giỏ nghiêng vừa đủ đổ, quả rơi theo từng vị trí đã định và settle, thỏ/Nene đặt nơ sau đúng. Sai thẻ số trở về khay; số quả không bị reset. Tổng 11–15.
+- **Câu chuyện và thao tác:** bàn có 5 quả, rổ lớn bên trái có 4 rồi lượt sau có 3. Không có thú bưng rổ hoặc khay phụ bên nguồn; bé kéo nguyên rổ tới bàn; từng quả rơi chậm vừa đủ đếm, sau mỗi chuyến bé điền tổng.
+- **Flow:** 5+4=9 → giữ 9 quả → thêm 3 → hai khay riêng9 và3 → điền12. Sau đổ, rổ rỗng trở lại bên trái và vẫn hiện. Lô quả luôn thấy rõ số lượng trước khi kéo, không dùng giỏ che kín nội dung.
+- **Assets:** khăn picnic, rổ canonical và khay mười trên bàn; avatar/Nene đứng đúng vai trò, không có pose bưng rổ. Reuse asset hiện có.
+- **Animation/âm:** giỏ nghiêng vừa đủ đổ, quả rơi theo từng vị trí đã định và settle, rổ rỗng trở về bên trái sau đổ, avatar/Nene mừng sau đúng. Sai thẻ số trở về khay; số quả không bị reset. Tổng 11–15.
 
 ### Trạm 11 — Quà cho Sư Tử Vàng (`av_018`)
 
 - **Mini game:** A06 mức cao hơn, ghép hai giỏ quà vào bàn tiệc và chọn tổng cuối.
-- **Câu chuyện và thao tác:** bàn đã có 8 quả; bé nhận thêm 5 từ vườn, rồi 4 từ chợ. Bé kéo hai giỏ quà theo thứ tự nhân vật mang tới, điền số cho mỗi lần nhận.
-- **Flow:** 8+5=13 → giữ khay mười và 3 lẻ → thêm 4 → 17 → kéo thẻ 17 lên biển tiệc → cổng tiệc mở. Số lượng của từng lô và tổng đều trong 20.
+- **Câu chuyện và thao tác:** bàn đã có 8 quả; bé nhận thêm 5 từ vườn, rồi 4 từ chợ. Rổ lớn bên trái hiển thị đúng5 rồi4 quả; bé kéo rổ lên bàn theo từng lượt, điền số sau mỗi lần nhận. Không có thú bưng rổ/khay phụ trên nguồn; rổ rỗng trở lại bên trái.
+- **Flow:** 8+5=13 → khay trái8/khay phải5 → lượt sau13+4 → khay trái13 (khay phụ cùng phía)/khay phải4 →17 → kéo thẻ 17 lên biển tiệc → cổng tiệc mở. Số lượng của từng lô và tổng đều trong 20.
 - **Assets:** reuse toàn bộ bộ tiệc/giỏ/khay và Sư Tử Vàng canonical; cổng/đèn dây là lớp rời, không bake actor vào nền.
 - **Animation/âm:** Sư Tử Vàng chào, nhận quà, gật đầu; đèn bật lần lượt sau đúng, Nene/avartar mừng. Tổng biến thể 16–20; không dùng seed replay chung làm tụt về cộng trong 9.
 

@@ -60,6 +60,43 @@ export async function writeGalleryBatch(revision:string,batch:GalleryBatch){
  await storage().send(new PutObjectCommand({Bucket:process.env.R2_BUCKET_NAME!,Key:key,Body:bytes,ContentType:'application/json',CacheControl:'no-store'}));
 }
 
+// A separate pointer per blueprint avoids lost updates when two cards are repaired concurrently.
+export type GalleryRepair={generation:string;baseGeneration:string;previousGeneration?:string};
+export async function galleryRepairs(revision:string):Promise<Record<string,GalleryRepair>>{
+ paths(revision,'0'.repeat(64)+'.webp');
+ const mode=galleryStorageMode(),prefix=`template-gallery/v1/${revision}/repairs/`;
+ let names:string[]=[];
+ if(mode==='local'){try{names=await readdir(join(local(),revision,'repairs'));}catch(error:any){if(error.code==='ENOENT')return {};throw error;}}
+ else if(mode==='r2'){
+  let token:string|undefined;
+  do{const response=await storage().send(new ListObjectsV2Command({Bucket:process.env.R2_BUCKET_NAME!,Prefix:prefix,ContinuationToken:token}));for(const item of response.Contents||[])if(item.Key)names.push(item.Key.slice(prefix.length));token=response.IsTruncated?response.NextContinuationToken:undefined;}while(token);
+ }else throw Error('GALLERY_STORAGE_UNAVAILABLE');
+ const entries=await Promise.all(names.filter(n=>/^[a-f0-9]{64}\.webp\.json$/.test(n)).map(async name=>{
+  let bytes:Buffer;
+  if(mode==='local')bytes=await readFile(join(local(),revision,'repairs',name));
+  else {const response=await storage().send(new GetObjectCommand({Bucket:process.env.R2_BUCKET_NAME!,Key:prefix+name}));if(!response.Body||!response.ContentLength||response.ContentLength>1024)throw Error('INVALID_REPAIR');bytes=Buffer.from(await response.Body.transformToByteArray());}
+  const pointer=JSON.parse(bytes.toString()) as GalleryRepair;
+  if(!validGalleryGeneration(pointer.generation)||pointer.generation==='auto'||!validGalleryGeneration(pointer.baseGeneration)||(pointer.previousGeneration&&!validGalleryGeneration(pointer.previousGeneration)))throw Error('INVALID_REPAIR');
+  return [name.slice(0,-5),pointer] as const;
+ }));
+ return Object.fromEntries(entries);
+}
+export async function writeGalleryRepair(revision:string,key:string,pointer:GalleryRepair){
+ paths(revision,key,pointer.generation);
+ const bytes=Buffer.from(JSON.stringify(pointer)),mode=galleryStorageMode();
+ if(mode==='local'){const dir=join(local(),revision,'repairs');await mkdir(dir,{recursive:true});const file=join(dir,key+'.json'),temp=file+'.'+randomUUID()+'.tmp';await writeFile(temp,bytes);await rename(temp,file);return;}
+ if(mode!=='r2')throw Error('GALLERY_STORAGE_UNAVAILABLE');
+ await storage().send(new PutObjectCommand({Bucket:process.env.R2_BUCKET_NAME!,Key:`template-gallery/v1/${revision}/repairs/${key}.json`,Body:bytes,ContentType:'application/json',CacheControl:'no-store'}));
+}
+/** Repairs belong to the current batch (or auto library); a fresh full rebuild supersedes them. */
+export async function galleryRepairFiles(revision:string,baseGeneration:string){
+ const pointers=await galleryRepairs(revision),files=new Map<string,string>();
+ await Promise.all(Object.entries(pointers).map(async([key,pointer])=>{
+  if(pointer.baseGeneration===baseGeneration&&(await galleryFiles(revision,pointer.generation)).has(key))files.set(key,pointer.generation);
+ }));
+ return files;
+}
+
 /** Only accept the actual 480×270 WebP format emitted by the Canvas capture. */
 export function decodeGalleryImage(image:unknown){
  if(typeof image!=='string'||image.length>1_000_000||!/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(image))throw Error('INVALID_GALLERY_IMAGE');

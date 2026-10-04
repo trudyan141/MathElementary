@@ -244,32 +244,6 @@ export default function NewGamePage() {
 
   useUnsavedChanges(dirty && !saving);
 
-  function numberField(
-    key: keyof BuilderValues,
-    label: string,
-    min = 0,
-    max = 10,
-  ) {
-    return (
-      <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-foreground block">
-          {label}
-        </label>
-        <input
-          type="number"
-          min={min}
-          max={max}
-          required
-          value={values[key] as number}
-          onChange={(e) =>
-            setValues({ ...values, [key]: Number(e.target.value) })
-          }
-          className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
-        />
-      </div>
-    );
-  }
-
   function failure(e: unknown) {
     setError(
       e instanceof Error
@@ -374,7 +348,7 @@ export default function NewGamePage() {
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-foreground flex items-center gap-2">
               <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10 text-primary text-xs font-bold">1</span>
-              Chọn Cách Chơi (Mini-Game Mechanic)
+              Chọn cách chơi
             </h2>
             <span className="text-xs text-muted-foreground font-medium">{supportedTemplateCount} mẫu tương tác · {supportedMechanicCount} cơ chế hỗ trợ</span>
           </div>

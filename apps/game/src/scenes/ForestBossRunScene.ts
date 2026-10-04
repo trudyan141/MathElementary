@@ -36,7 +36,7 @@ export class ForestBossRunScene extends Phaser.Scene {
   }
   private async prepareFreshRun(){
     const regionId=this.regionId(),levels=await gameApi.getLearningCatalog(regionId);
-    if(levels.length){setDynamicCatalog(levels.map((level:any)=>({levelId:level.levelId,order:level.order,nameVi:level.nameVi,isBoss:Boolean(level.isBoss)})),levels);}
+    if(levels.length||regionId==='addition_village'){setDynamicCatalog(levels.map((level:any)=>({levelId:level.levelId,order:level.order,nameVi:level.nameVi,isBoss:Boolean(level.isBoss)})),levels);}
     if(!this.sys.isActive())return;
     this.children.removeAll(true);
     if(!this.context){
@@ -80,7 +80,7 @@ export class ForestBossRunScene extends Phaser.Scene {
     const first=!before.completedLevels.includes(bossLevelId),bossPolicy=blueprintForLevel(bossLevelId)?.blueprint.campaignConfig;
     clearBossRun(this.context!.childId,bossLevelId);clearBossBlueprintSnapshots([...this.context!.blueprints,...(this.context!.bossBlueprint?[this.context!.bossBlueprint]:[])]);
     gameApi.recordBossCompletion(bossLevelId,this.context!.bossRunId,this.context!.completed,bossPolicy,this.context!.bossBlueprint?.contentVersionId);
-    const profile=gameApi.getProfile(),result:LevelResult={runId:this.context!.bossRunId,levelId:bossLevelId,screenId:'BossRun',childId:profile.childId,
+    const profile=gameApi.getProfile(),result:LevelResult={contentVersionId:this.context!.bossBlueprint?.contentVersionId??null,runId:this.context!.bossRunId,levelId:bossLevelId,screenId:'BossRun',childId:profile.childId,
       chosenAvatarId:gameApi.getChosenAvatarId(),timeSpentMs:0,correctCount:this.context!.completed.length,totalQuestions:this.context!.completed.length,stars:profile.totalStars-oldStars,
       acorns:profile.totalAcorns-oldAcorns,firstCompletion:first,playsDone:1,playsRequired:1};
     this.registry.set('last-level-result',result);this.scene.start('VictoryScene',{result});

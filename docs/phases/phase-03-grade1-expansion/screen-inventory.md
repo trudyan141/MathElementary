@@ -1,5 +1,10 @@
 # Phase 3 — Screen/state inventory để review
 
+## Runtime 12 trạm đã nối — 04/10/2026
+
+Theo yêu cầu Founder “làm hết plan, không cần ngừng”, source hiện kích hoạt **addition-illustrated-v3: 11 trạm thường + boss10 vòng**, đã nối các board tương tác, ba bối cảnh, hai đáp án cho mỗi bài hai chuyến, map/icon/landmark, reveal3giây, versioned retry và validator client/server. Bản draft/v2/19 trạm bên dưới là lịch sử trước lượt tiếp tục này. [Bàn giao runtime, thay đổi và checklist Founder](addition-village-runtime-handoff-2026-10-04.md) là trạng thái hiện hành. Asset chỉ tạo/sửa bằng image generator; không sửa pixel bằng Sharp. Kiểm toán học/model/typecheck/gallery contract đã chạy; **Canvas/art/touch/audio/thumbnail mới và seam native của path chưa nghiệm thu**. Chưa đóng toàn Phase3.
+
+
 > **Cập nhật Founder04/10/2026 — Làng Cộng12 trạm:** Founder xác nhận theo [mô tả12 trạm mới](addition-village-gameplay-review-2026-10-04.md). Source catalog12 đã có nhưng renderer/compiler đang dang dở; gate hiện tại inventory/generate asset mẫu av_005, Founder review trước code tiếp. Mốc19 Cộng/111 toàn phase phía dưới là snapshot trước thay đổi này, không dùng để tạo thêm7 trạm. Các đảo khác tiếp tục chốt mapping khi tới gói của đảo đó.
 
 > **Handoff sequencing 04/10/2026:** gameplay renderer `03H–03M` đã có trong source nhưng Founder QA còn pending. Chỉ đạo hiện hành là làm từng đảo trọn gói, không đợi QA toàn catalog: **Làng Phép Cộng trước**, rồi Trừ → Hình khối → Đo lường → Thời gian. Với mỗi đảo, chốt mapping riêng, overview/landmark và path, storyboard animation mở/đi vào đảo cùng animation liên quan, mockup/asset review và implementation trước khi mở đảo kế. Thứ tự sản xuất không tự định nghĩa quy tắc unlock. Chưa Founder xem thì status vẫn pending.

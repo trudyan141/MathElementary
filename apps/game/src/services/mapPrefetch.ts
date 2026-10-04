@@ -4,7 +4,7 @@ export function prefetchMapView(scene: Phaser.Scene, current: 'world-overview' |
   const network = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   if (!navigator.onLine || network?.saveData || /(^|-)2g$/.test(network?.effectiveType || '')) return;
   const urls = current === 'world-overview'
-    ? ['assets/phase1/backgrounds/02/forest-path-panoramic.png', 'assets/shared/props/ui/path-step-node.png']
+    ? ['assets/phase1/backgrounds/02/forest-path-panoramic.webp', 'assets/shared/props/ui/path-step-node.png']
     : ['assets/phase1/backgrounds/02/world-overview.png', regionId === 'addition_village' ? 'assets/phase-03/addition-village-path-tile.png' : 'assets/phase1/props/nature/island-number-forest.png'];
   const controller = new AbortController();
   const timer = scene.time.delayedCall(1200, () => {

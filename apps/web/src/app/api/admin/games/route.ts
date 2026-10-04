@@ -1,3 +1,4 @@
+import { ensureAdditionAdminCatalog } from '@/src/lib/addition-admin-catalog';
 import { ORDERED_PLACEMENTS_CTE } from '@/src/lib/game-placement';
 import { compileContent } from '@/src/lib/content';
 import { readPage, pageResult, type Page } from '@/src/lib/admin-pagination';
@@ -32,6 +33,9 @@ export async function GET(request: NextRequest) {
   catch { return NextResponse.json({ error: 'Invalid pagination' }, { status: 400 }); }
 
   try {
+    // Bootstrap missing tested island games into the author's bank; never overwrite edits.
+    const syncCreated=!(await adminDenied(session,'author'))?await ensureAdditionAdminCatalog(pool):[];
+    if(syncCreated.length)await recordAdminAudit(session.userId,'sync_addition_catalog','region','addition_village',{created:syncCreated,source:'addition-illustrated-v3',status:'published'});
     const summary = searchParams.get('summary') === '1';
     let query = `
       WITH ${ORDERED_PLACEMENTS_CTE}
@@ -101,7 +105,7 @@ export async function GET(request: NextRequest) {
     values.push(page.enabled ? page.limit + 1 : 100);
     const res = await pool.query(query, values);
     const result = pageResult(res.rows, page, row => ({ at: row.__cursorAt, id: row.blueprintId, rank: row.pathOrder ?? 999 }));
-    return NextResponse.json({ games: result.rows, pagination: result.pagination });
+    return NextResponse.json({ games: result.rows, pagination: result.pagination, additionSync:{created:syncCreated} });
   } catch (error) {
     console.error('[AdminGamesAPI] Error fetching games:', error);
     return NextResponse.json({ error: 'Failed to fetch games' }, { status: 500 });

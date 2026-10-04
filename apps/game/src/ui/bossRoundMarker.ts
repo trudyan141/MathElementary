@@ -40,7 +40,7 @@ export function drawBossRoundMarker(scene: Phaser.Scene, context?: BossRunContex
     const col = index % 5, row = Math.floor(index / 5);
     const x = centerX + (col - 2) * Math.min(38, width * .03);
     const y = height * (.355 + row * .045);
-    art(scene, x, y, progressItemAssetId, 35).setAlpha(index < context.completed.length ? .28 : 1);
+    art(scene, x, y, progressItemAssetId, 35).setAlpha(context.bossLevelId==='av_019'?(index<context.completed.length?1:.28):(index<context.completed.length ? .28 : 1));
   }
   const actorAsset=Object.values(manifest.families).map(family=>family.assets as Record<string,{frames?:Record<string,unknown>}>).find(assets=>assets[actorAssetId])?.[actorAssetId];
   if (actorAsset?.frames?.idle) framedArt(scene, centerX, height * .64, actorAssetId, 'idle', Math.min(225,height*.29)).setOrigin(.5, 1);

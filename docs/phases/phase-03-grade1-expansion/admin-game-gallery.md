@@ -1,4 +1,28 @@
+## Invalidation 03D — dãy liên tiếp/ăn mừng, 05/10/2026
+
+03D nay đổi actor pose và nhảy khi hoàn thành; replay v2 và validator dùng số liên tiếp từng đơn vị. Runtime `phase3-v23-consecutive-sorting` giữ cải tiến multi-stone v22. Mẫu trực tiếp `sorting`, fingerprint/runtime toàn Game invalidate revision chung. Không tự capture khi mount/lỗi ảnh; giữ current/backup/pointer, repair/full batch/resume và retention. `pnpm check:template-gallery` chỉ source/mock/temp; actual capture/upload/WebP/R2 và Founder manual QA pending, chưa có quyền browser.
+
+## Invalidation 03D Sắp xếp số — 05/10/2026
+
+Bỏ nhãn số dưới tổ; sửa pinned answer identity theo blueprint, runtime `phase3-v21-sorting-response`. Mẫu bị đổi hình trực tiếp: `sorting`; fingerprint toàn Game/runtime có thể invalidate toàn catalog. Giữ current/backup/repair pointers và batch/resume/retention. Check source/mock storage không chứng minh ảnh R2 thật. Chưa có quyền browser nên chưa capture/upload WebP; Founder manual QA và ảnh mới pending. Chủ động Thử lại ảnh cho `sorting`, hoặc Tạo lại toàn bộ ảnh theo contract hiện hành.
+
 # Bộ chọn mini game có ảnh — Founder 04/10/2026
+
+## Thử lại riêng một ảnh — Founder 05/10/2026
+
+**Kiểm lại sau phản hồi lần ba 05/10:** File picker tại thời điểm bắt đầu đã quay về `retry()` không ID trong khi test JSX của lượt trước vẫn còn; chưa xác định tác nhân ghi lại. Đã khôi phục handler card/spinner/nút tiếp tục và kiểm lại source sau typecheck. Tiến trình Next cổng3000 chạy đúng `apps/web` của workspace. HTTP kiểm các chunk `/games/new/page.js` và Admin layout đang phục vụ xác nhận handler `retry(t.id)`, loading label, repair stage, active ID qua upload và ưu tiên card trước batch đều có trong bundle hiện hành. Kiểm gallery/JSX và Web typecheck PASS. Đây là kiểm source/bundle qua HTTP, không browser/manual Canvas hoặc R2 thật; Founder QA pending. Không đổi ENV/khởi động lại server/commit/push.
+
+**Sửa theo phản hồi test lần hai 05/10:** Picker vẫn nối nút card vào `retry()` không ID; đây là lỗi wiring bị kiểm tra logic bỏ sót, không phải evidence đã hoạt động đúng. Đã nối `retry(t.id)`, thêm nút tiếp tục phần thiếu, giữ active ID từ metadata/font/capture qua upload đến server confirm/error. Card có spinner/nút “Đang chụp…”, ảnh thiếu/lỗi chuyển skeleton và ảnh đã có hiện loading overlay; footer nói `Mẫu <id>` thay `Batch 0/49` khi sửa riêng. Card click ưu tiên hơn batch tự resume; callback/timer batch cũ bị loại theo epoch, không phục hồi batch trong khi sửa card. Kiểm tự động chạy handler JSX thật trong Node, kiểm spinner/aria-busy, client dispatch, repair stage/upload và preemption; không browser/DOM/Canvas thật. Founder manual QA còn pending.
+
+Founder yêu cầu nút **Thử lại ảnh** trên mỗi card chỉ dựng Canvas của mẫu mặc định đó, chụp WebP mới và cập nhật vào thư viện đang có. Yêu cầu này thay giới hạn cũ “chỉ full batch được capture” đối với thao tác chủ động trên card; mở modal/cuộn/mount/lỗi tải ảnh vẫn không tự capture.
+
+- Mọi card có nút Thử lại ảnh, kể cả ảnh đang có để cập nhật sau sửa game. Worker cấp ứng dụng chỉ nhận một template ID, luôn fresh, upload `repair:true` cùng runtime/source/default evidence và generation gốc. Không gọi endpoint rebuild, không đổi active batch hoặc chụp card khác. Bấm card khi full batch đang chạy sẽ tạm dừng worker batch, giữ UUID/file đã lưu rồi ưu tiên đúng card; không tự tiếp tục batch sau sửa card. Đang sửa một card thì đợi nó xong trước khi sửa card khác. Một tab vẫn chỉ có một renderer.
+- Backend tạo generation UUID riêng, lưu và đọc lại WebP để xác nhận trước khi cập nhật pointer riêng cho blueprint ở `template-gallery/v1/<revision>/repairs/<key>.json`. URL mới tránh cache immutable của ảnh cũ. Pointer độc lập nên sửa card khác không làm mất cập nhật; lỗi capture/upload hoặc batch đổi giữ pointer/ảnh cũ. Modal đọc lại index/counter sau server confirm và không tự resume phần còn lại ngay sau sửa một card.
+- Batch dở dang giữ nguyên UUID và các ảnh đã lưu. **Tiếp tục ảnh thiếu** đọc status backend rồi chỉ render danh sách pending; ảnh sửa riêng của batch hiện hành được tính đã hoàn thành. **Tạo lại toàn bộ ảnh** vẫn tạo generation mới và chụp toàn canonical catalog, thay thế pointer của batch trước khi lựa chọn ảnh hiện hành.
+- Cleanup giữ generation của các pointer đang dùng và bản ảnh sửa trước, cùng current/backup, active/fallback và grace24h. Không xóa metadata/tài liệu/asset gốc; không thông báo thành công nếu server chưa lưu/xác nhận.
+- Visual fingerprint vẫn là toàn Game. Sửa source chung có thể invalidate cả bộ ảnh; nút card chỉ cập nhật đúng một mẫu ở revision hiện tại, không tự coi ảnh revision cũ của các mẫu khác là hợp lệ. Không thêm ENV/key/service/migration. Local/Vercel dùng cấu hình R2 sẵn có; dev chưa có R2 vẫn lưu disk.
+
+Kiểm `pnpm check:template-gallery`: pointer/URL riêng, bảo toàn card khác/batch, sửa ảnh nhiều lần, server pending/count, resume chỉ phần thiếu, full rebuild và retention. Kiểm mock/temp storage không chứng minh R2/Canvas thật; Founder manual QA pending. Kiểm thủ công: batch lỗi sau một số ảnh → Thử lại card lỗi → chỉ card đó đổi; bấm Tiếp tục ảnh thiếu → giữ số đã lưu; thử lại card đã có → URL/ảnh mới; đóng/mở modal và kiểm counter kho.
 
 ## Mã mẫu và mã màn để đối chiếu plan — 04/10/2026
 
@@ -12,14 +36,14 @@ Trang tạo game thay danh sách chữ bằng nút mở modal lớn. Modal có �
 
 ## Contract triển khai hiện hành — tự chụp, tự lưu, batch và thông báo server
 
-**Founder 04/10/2026:** Không yêu cầu mở trang xuất ảnh, tải gói/import thủ công hoặc AI mở browser riêng. Canvas ẩn chỉ chạy trong batch tạo lại/tiếp tục phần chưa xong; các card chỉ tải WebP đã lưu, không tự chụp khi thiếu ảnh hoặc lỗi index. Nút **Tạo lại toàn bộ ảnh** phải tạo batch phía backend cho toàn bộ catalog, bỏ qua cache cũ; server xác nhận đủ file rồi Web thông báo hoàn tất. Hợp đồng này thay cơ chế chỉ cache local/tạo ảnh theo viewport trong các mục lịch sử bên dưới.
+**Founder 04/10/2026:** Không yêu cầu mở trang xuất ảnh, tải gói/import thủ công hoặc AI mở browser riêng. Canvas ẩn chỉ chạy khi chủ động Thử lại ảnh trên card hoặc batch tạo lại/tiếp tục phần chưa xong; các card chỉ tải WebP đã lưu, không tự chụp khi thiếu ảnh hoặc lỗi index. Nút **Tạo lại toàn bộ ảnh** phải tạo batch phía backend cho toàn bộ catalog, bỏ qua cache cũ; server xác nhận đủ file rồi Web thông báo hoàn tất. Hợp đồng này thay cơ chế chỉ cache local/tạo ảnh theo viewport trong các mục lịch sử bên dưới.
 
 ### Luồng mở modal thông thường — chỉ tải file ảnh
 
 1. Đọc `GET /api/admin/games/template-images` trước khi tạo iframe. Backend trả index ảnh đúng source revision, runtime revision và default blueprint hiện tại. Nếu đã đủ ảnh thì không dựng Canvas/iframe và không handshake Game.
 2. Ảnh được phục vụ bằng URL versioned WebP 480×270 qua API có Admin auth, HTTP cache **private/immutable**. Grid vẫn virtual và giữ decoded image tối đa80 ảnh khi cuộn.
 3. Nếu thiếu ảnh/ảnh lỗi thời/index lỗi: hiển thị rõ thiếu hoặc lỗi và vẫn cho chọn game, **không tạo iframe/Canvas, không fallback IndexedDB rồi capture từng card**. Cuộn, mount card và lỗi tải một WebP cũng không enqueue job render.
-4. Chỉ nút **Tạo lại toàn bộ ảnh** hoặc resume một backend batch chưa xong mới dựng Canvas worker. Worker batch tự `POST /api/admin/games/template-images` với template ID, visual/runtime revision, default blueprint serialized, WebP và batchId; backend validate/lưu. Không tạo/publish game hay ghi tiến độ bé.
+4. Nút **Thử lại ảnh** dựng worker chỉ cho mẫu đó; nút **Tạo lại toàn bộ ảnh** hoặc resume backend batch dựng worker cho danh sách batch. Worker batch tự `POST /api/admin/games/template-images` với template ID, visual/runtime revision, default blueprint serialized, WebP và batchId; backend validate/lưu. Không tạo/publish game hay ghi tiến độ bé.
 5. Modal hiển thị **Kho WebP: Cloudflare R2 / Ổ đĩa local / Chưa cấu hình · X/Y ảnh đúng phiên bản**. Mở mục này để xem location/prefix backend trả, không chứa key/secret. Đây là số ảnh đọc được từ kho ở revision hiện tại, không chỉ đếm thumbnail callback/cache trình duyệt.
 6. Batch hoàn tất được server xác nhận thì modal đọc lại index để dùng URL WebP đã lưu. Các batch/file thuộc revision cũ vẫn nằm trong kho, nhưng không dùng làm ảnh hiện hành khi source/default đã đổi. Backend lưu theo revision toàn Game hiện tại nên các thay đổi source/asset/shared cũng có thể làm bộ ảnh49mẫu trước đó hết hiệu lực; không âm thầm chụp lại.
 
@@ -43,7 +67,7 @@ Trang tạo game thay danh sách chữ bằng nút mở modal lớn. Modal có �
 
 1. Thêm mẫu: cập nhật canonical `GAME_TEMPLATES`/default payload, tên/mô tả/mã tham chiếu như flow hiện có. Không hardcode49 vào batch/notification; lấy số lượng và IDs từ catalog.
 2. Sửa scene/mechanic/UI/art/frame/font hoặc default: bảo đảm source nằm trong visual fingerprint hoặc blueprint key. Không dùng mockup/crop/AI mockup làm thumbnail, không giữ ảnh cũ làm đại diện sau revision đổi.
-3. Giữ luồng **card chỉ tải index/file WebP; thiếu/lỗi báo rõ, không tạo Canvas** và nút **backend full batch fresh → server status → notification**. Không quay lại bắt Founder export/import hoặc mở trang/browser riêng để tạo ảnh.
+3. Giữ luồng **card chỉ tải index/file WebP; thiếu/lỗi báo rõ, chỉ thao tác Thử lại ảnh chủ động mới tạo Canvas riêng** và nút **backend full batch fresh → server status → notification**. Không quay lại bắt Founder export/import hoặc mở trang/browser riêng để tạo ảnh.
 4. Kiểm `pnpm check:template-gallery`, Web/Game typecheck; đồng bộ contract này, phase README, README, SETUP và `.env.example` khi thay kiến trúc/scripts/config. Nếu thêm storage khác phải tài liệu hóa đầy đủ; không tự đọc ENV.
 5. Ghi report mẫu/source ảnh hưởng và trạng thái actual image QA. Founder mở modal hoặc bấm tạo lại batch trong ứng dụng để ảnh mới được lưu. Chưa nhìn ảnh/canvas thật hoặc chưa được server xác nhận thì ghi pending; source/mock tests không chứng minh đã capture49ảnh thật.
 
@@ -135,3 +159,17 @@ Loại bỏ hoàn toàn generator/fallback khỏi `TemplateGalleryClient`; chỉ
 ### Invalidation sau sửa form/game hai phép tính và preview — 04/10/2026
 
 Form 49 mẫu chỉ sửa cách ra đề, không đổi default catalog. Renderer `arithmeticAdventure.ts`, helper `arithmeticJourney.ts`, lời đọc `arithmetic-adventure.ts`, `lessonSession.ts` và `preview-entry.ts` đã đổi: fingerprint source hiện có làm hết hiệu lực bộ ảnh cũ (fingerprint toàn Game, không chỉ A06/S05). Giữ nguyên backend full batch/resume/retention; card không tự tạo ảnh. Chưa chạy Canvas browser hay lưu/chụp WebP thật; Founder manual QA pending, cần dùng nút Tạo lại toàn bộ ảnh để backend xác nhận bộ ảnh mới. `pnpm check:template-gallery` kiểm bằng mock/local temp, không chứng minh R2 hoặc ảnh thực tế.
+
+
+## 03B — Đá sỏi nhiều ô trống (05/10/2026)
+
+Admin chọn nhiều vị trí “?” trong mẫu `number-line`: ít nhất 1, tối đa tổng số đá trừ 1 (dãy 2–20 số liên tiếp, 0–99). Bé ghép từ trái sang phải; mỗi ô có bộ 3 đáp án, đúng thì giữ số đã ghép và nhân vật nhảy tới trước ô tiếp theo, đủ ô mới kết thúc. Dãy ngắn căn giữa màn; dãy dài giữ kéo/cuộn và tự đưa ô đang làm vào vùng nhìn. Chơi lại version2 giữ số ô trống và thay số/vị trí theo seed; retry giữ ID của từng ô. Mẫu một ô cũ giữ ID `:answer` và đáp án đã cấu hình. Reuse `number_stone`, `forest_stream`, glyph và action của `chosenAvatarId`; không thêm asset hoặc ENV.
+
+Runtime `phase3-v22-multi-stone`; source fingerprint làm mất hiệu lực ảnh gallery cũ, mẫu trực tiếp bị ảnh hưởng `number-line`. Giữ batch/resume/repair/retention. Chưa mở browser/capture/upload ảnh thật: Founder manual QA và WebP mới pending; dùng **Thử lại ảnh** trên card hoặc **Tạo lại toàn bộ ảnh** trong Admin.
+
+
+### Đồng bộ đá ghép Qua suối tới vườn — Founder 05/10/2026
+
+`arithmeticAdventure.ts` (av_001, các preset A02/S02 và blueprint dùng activity `stones`): đá đích chưa ghép hiện “?” với cùng viền nâu/cỡ hiển thị theo số trên đá. Khi đáp án đúng được chấp nhận, ẩn và khóa đúng thẻ/đá đáp án đã dùng khỏi khay trước animation nhảy; thay “?” bằng số đúng trên đá đích. Hai đáp án còn lại giữ nguyên; sai hoặc thả ngoài không mất đáp án. Luồng feedback chung áp dụng cả drag, chạm chọn–chạm đích, bàn phím và reduced motion. Reuse asset hiện có, không tạo art hoặc thêm ENV.
+
+`pnpm check:addition-village` và `pnpm typecheck` PASS; adapter bổ sung kiểm dấu hỏi trước/sau ghép, đáp án sai giữ khay và chỉ đáp án đúng biến mất. Visual fingerprint tự invalidation ảnh gallery theo source; mẫu A02/S02 bị ảnh hưởng trực tiếp, giữ batch/resume/repair/retention. Chưa có quyền browser nên không capture/upload WebP mới: Founder manual Canvas/mobile và ảnh gallery pending, dùng **Thử lại ảnh** trên card hoặc full batch theo contract.

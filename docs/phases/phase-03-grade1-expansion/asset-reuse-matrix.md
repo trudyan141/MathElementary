@@ -1,5 +1,7 @@
 # Phase 3 — Canonical asset reuse matrix và gap plan
 
+> **Cập nhật runtime Cộng12 trạm04/10/2026:** đã nối source theo yêu cầu làm toàn gói. Xem [bàn giao hiện hành](addition-village-runtime-handoff-2026-10-04.md), shared registry và prompt sidecar cạnh từng PNG; các draft/rejected bên dưới giữ lịch sử. Founder Canvas/art QA và gallery mới pending, không art-approved.
+
 ## Inventory Làng Cộng12 trạm — 04/10/2026
 
 Founder xác nhận theo bản mô tả12 trạm; bảng này kiểm consumers toàn đảo để reuse canonical, không mở generation toàn đảo. Gate hiện tại là asset mẫu av_005. Giữ source/frame legacy và mọi asset Rừng. Các gap planned là nhu cầu từ câu chuyện, phải kiểm góc nhìn/file/action cụ thể trước generation màn đó.

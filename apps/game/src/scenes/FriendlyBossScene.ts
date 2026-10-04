@@ -31,6 +31,8 @@ export class FriendlyBossScene extends LessonScene {
  private showChoices(){if(this.options.length)return;this.session.current.options.forEach((value,index)=>this.choice(value,this.scale.width/2+(index-1)*230,900));}
  protected afterAnswer(correct:boolean){
   this.blink?.remove();if(!correct)return;this.replaceBoss(this.session.finished?'offer':'smile');
+  const accepted=this.session.active[this.session.index-1];
+  if(accepted.kind!=='boss-count'&&accepted.kind!=='boss-add'){this.stage.add(mathSign(this,0,470,String(accepted.expected),64));this.feedback?.delay(1100,()=>{});}
   const step=Number(this.session.active[this.session.index-1].data.step),log=this.logs.get(step);
   if(log){if(this.reduced)log.destroy();else this.feedback!.tween({targets:log,x:log.x+220,y:log.y-130,alpha:0,duration:650,onComplete:()=>log.destroy()});}
   if(this.session.finished&&!this.practice&&[...this.session.outcomes.values()].every(Boolean)){const badge=art(this,this.scale.width/2-570,430,'forest_badge',115);if(!this.reduced)this.feedback!.tween({targets:badge,x:this.scale.width*.13,y:790,duration:700,ease:'Sine.easeInOut'});}

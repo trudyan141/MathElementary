@@ -1,5 +1,10 @@
 # Bàn giao source — Làng Phép Cộng
 
+## Runtime 12 trạm đã nối — 04/10/2026
+
+Theo yêu cầu Founder “làm hết plan, không cần ngừng”, source hiện kích hoạt **addition-illustrated-v3: 11 trạm thường + boss10 vòng**, đã nối các board tương tác, ba bối cảnh, hai đáp án cho mỗi bài hai chuyến, map/icon/landmark, reveal3giây, versioned retry và validator client/server. Bản draft/v2/19 trạm bên dưới là lịch sử trước lượt tiếp tục này. [Bàn giao runtime, thay đổi và checklist Founder](addition-village-runtime-handoff-2026-10-04.md) là trạng thái hiện hành. Asset chỉ tạo/sửa bằng image generator; không sửa pixel bằng Sharp. Kiểm toán học/model/typecheck/gallery contract đã chạy; **Canvas/art/touch/audio/thumbnail mới và seam native của path chưa nghiệm thu**. Chưa đóng toàn Phase3.
+
+
 **Trạng thái:** source island đã được triển khai để Founder review một lượt; chưa có browser/manual Canvas review, chưa nghiệm thu art, touch hoặc âm thanh. Không có mockup được dùng làm runtime asset. Bản đồ có 19 placement và BossRun ở node cuối.
 
 **Phản hồi Founder 04/10 — cần làm lại gameplay:** các màn Cộng thiếu thao tác/minh họa theo chuẩn Rừng; ô trống cần kéo thả, đáp án phải xáo vị trí, có thể gộp bớt trạm lặp. [Đề xuất review mới](addition-village-gameplay-review-2026-10-04.md) ghi đủ mapping cũ → mới, 12 trạm đề nghị, flow/art/animation và reveal mây tản–khóa vỡ. Chưa duyệt hoặc triển khai đề xuất; nội dung bên dưới được giữ làm bằng chứng source hiện hành, không phải nghiệm thu trải nghiệm. Toàn bộ game Rừng phải giữ.

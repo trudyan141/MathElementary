@@ -1,9 +1,9 @@
+import { ensureAdditionAdminCatalog } from '@/src/lib/addition-admin-catalog';
 import { ORDERED_PLACEMENTS_CTE } from '@/src/lib/game-placement';
 import { NextRequest, NextResponse } from 'next/server';
 import { pool } from '../../../../lib/pool';
 import { validOrigin } from '../../../../lib/access';
 import { readFile } from 'node:fs/promises';
-import { ADDITION_LEVELS } from '../../../../../../../packages/shared-types/src/addition-island';
 
 /**
  * GET /api/learning/catalog?regionId=number_forest
@@ -22,6 +22,7 @@ export async function GET(request: NextRequest) {
   // 1. Nếu có kết nối PostgreSQL, truy vấn trực tiếp từ bảng game_blueprints & placements
   if (pool) {
     try {
+      if(regionId==='addition_village')await ensureAdditionAdminCatalog(pool);
       const query = `
         WITH ${ORDERED_PLACEMENTS_CTE}
         SELECT 
@@ -56,7 +57,7 @@ export async function GET(request: NextRequest) {
 
       const result = await pool.query(query, [regionId]);
 
-      if (result.rows.length > 0) {
+      if (result.rows.length > 0 || regionId==='addition_village') {
         return NextResponse.json({
           regionId,
           totalLevels: result.rows.length,
@@ -71,20 +72,7 @@ export async function GET(request: NextRequest) {
 
   // 2. Fallback nếu DB trống hoặc chưa migrate: Đọc từ docs/seed-levels-phase1.json cho vùng number_forest
   try {
-    if (regionId === 'addition_village') {
-      return NextResponse.json({
-        regionId, totalLevels: ADDITION_LEVELS.length, source: 'addition_seed_fallback',
-        levels: ADDITION_LEVELS.map((lvl, index) => ({
-          order: lvl.order, isBoss: lvl.isBoss === true, levelId: lvl.levelId, worldId: lvl.worldId,
-          mechanicType: lvl.mechanicType, status: 'published', version: 1, nameVi: lvl.nameVi,
-          cognitiveLevel: lvl.cognitiveLevel, cognitiveLabelVi: lvl.cognitiveLabelVi, symbol: lvl.symbol,
-          topic: lvl.topic, topicNumber: lvl.topicNumber, targetSkillId: lvl.targetSkillId,
-          questionPromptVi: lvl.questionPromptVi, gameplayData: lvl.gameplayData,
-          deterministicValidation: lvl.deterministicValidation, starThresholds: lvl.starThresholds,
-          campaignConfig: lvl.campaignConfig, difficultyRank: lvl.order,
-        }))
-      });
-    }
+    if(regionId==='addition_village')return NextResponse.json({error:'Published Addition catalog unavailable'},{status:503});
     if (regionId === 'number_forest') {
       const { join } = await import('node:path');
       let seedData: { levels: any[] } = { levels: [] };

@@ -1,4 +1,5 @@
 "use client";
+import {LegacyTeacherFields} from "@/src/components/admin/legacy-teacher-fields";
 import {CategoryFields} from '@/src/components/admin/category-fields';
 import {defaultCategories,validateCategories,categoryPrompt,categoryPayload} from '@/src/lib/category-builder';
 import {LifeShapeFields} from '@/src/components/admin/life-shape-fields';
@@ -1167,43 +1168,9 @@ export default function DocumentReviewPage() {
                   </div>
                 )}
 
-                {/* 4B. Sorting Eggs Form */}
+                {/* Sorting shares the create/edit direction and authored egg controls. */}
                 {templateId === "sorting" && (
-                  <div className="space-y-2.5 text-xs">
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <div className="flex justify-between mb-1">
-                          <label className="text-muted-foreground font-medium">Bắt đầu dãy</label>
-                          <strong className="text-foreground font-mono">{builderValues.start}</strong>
-                        </div>
-                        <input
-                          type="range"
-                          min="0"
-                          max="10"
-                          value={builderValues.start}
-                          onChange={(e) => updateBuilderValue("start", Number(e.target.value))}
-                          className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer"
-                        />
-                      </div>
-                      <div>
-                        <div className="flex justify-between mb-1">
-                          <label className="text-muted-foreground font-medium">Số lượng trứng (2–6)</label>
-                          <strong className="text-foreground font-mono">{builderValues.length}</strong>
-                        </div>
-                        <input
-                          type="range"
-                          min="2"
-                          max="6"
-                          value={builderValues.length}
-                          onChange={(e) => updateBuilderValue("length", Number(e.target.value))}
-                          className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer"
-                        />
-                      </div>
-                    </div>
-                    <div className="p-2 bg-muted rounded-lg font-mono text-[11px] text-center">
-                      Dãy trứng cần xếp: [ {Array.from({ length: Math.min(6, Math.max(2, builderValues.length)) }, (_, i) => builderValues.start + i).join(", ")} ]
-                    </div>
-                  </div>
+                  <LegacyTeacherFields templateId={templateId} value={builderValues} onChange={setBuilderValues} />
                 )}
 
                 {/* 5. Compare Form */}

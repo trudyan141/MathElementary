@@ -1,5 +1,9 @@
 # Phase 3.4 — Production Asset Prompt Book (Shared Families, Per Screen)
 
+> 05/10/2026 — Bổ sung action: `orchard_cart_body` v2 + `orchard_cart_wheel` cho av_008/av_015; `white_rabbit_carry_tray` cho av_009. Prompt chính xác ở sidecar shared cùng tên. PNG copy nguyên từ generator. Reuse `puzzle_gate_leaf` cho cổng tiệc và `phase3_bundle_tie` cho nơ, không generate trùng canonical. Hai draft body edit còn halo đã loại; alpha residue của bản chọn ghi edgeValidation, chưa art-approved.
+
+> **Cập nhật runtime Cộng12 trạm04/10/2026:** đã nối source theo yêu cầu làm toàn gói. Xem [bàn giao hiện hành](addition-village-runtime-handoff-2026-10-04.md), shared registry và prompt sidecar cạnh từng PNG; các draft/rejected bên dưới giữ lịch sử. Founder Canvas/art QA và gallery mới pending, không art-approved.
+
 ## Làng Cộng12 trạm — asset gap mẫu av_005, Founder xác nhận04/10/2026
 
 Theo [mô tả12 trạm](addition-village-gameplay-review-2026-10-04.md), Founder xác nhận tiếp tục phương án này. Generate phần thiếu của mẫu Giỏ quà của thỏ trước khi code tiếp. Reuse `arithmetic_orchard_bg`, `wicker_basket`, `tree_apple`, number glyph/socket, selected avatar/Nene. Đã xem PNG canonical nền/giỏ/thỏ. Không thay ảnh cũ hoặc dùng mockup pixels. Hai asset mới dưới đây còn chờ visual QA; chỉ đăng ký file được kiểm thực tế.

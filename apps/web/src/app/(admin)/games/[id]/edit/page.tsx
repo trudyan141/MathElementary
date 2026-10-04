@@ -273,44 +273,6 @@ export default function EditGamePage() {
 
   useUnsavedChanges(dirty && !saving);
 
-  function numberField(
-    label: string,
-    key: keyof BuilderValues,
-    help: string,
-    min: number,
-    max: number
-  ) {
-    const v = Number(values[key]) || min;
-    return (
-      <div className="rounded-xl border border-border/70 bg-card p-4 shadow-sm space-y-2">
-        <div className="flex items-center justify-between">
-          <label className="text-sm font-medium text-foreground flex items-center">
-            {label}
-            <Help text={help} />
-          </label>
-          <span className="text-sm font-semibold font-mono text-primary bg-primary/10 px-2 py-0.5 rounded-md">
-            {v}
-          </span>
-        </div>
-        <input
-          type="range"
-          min={min}
-          max={max}
-          value={v}
-          onChange={(e) => {
-            setValues((cur) => ({ ...cur, [key]: Number(e.target.value) }));
-            change();
-          }}
-          className="w-full accent-primary cursor-pointer"
-        />
-        <div className="flex justify-between text-[11px] text-muted-foreground font-mono">
-          <span>{min}</span>
-          <span>{max}</span>
-        </div>
-      </div>
-    );
-  }
-
   async function saveGame(previewAfter: boolean = false) {
     if(originalTemplateId==='unsupported'){
       setError('Game này chưa có form sửa tương thích. Giữ nguyên dữ liệu; hãy dùng một game mới cho mẫu khác.');
@@ -534,12 +496,9 @@ export default function EditGamePage() {
               <div className="flex items-center gap-2">
                 <Gamepad2 size={16} className="text-primary" />
                 <h3 className="font-semibold text-sm text-foreground">
-                  2. Tham số cơ chế: {template.name} ({template.mechanic})
+                  2. Đề bài: {template.name}
                 </h3>
               </div>
-              <span className="text-xs font-mono text-muted-foreground bg-muted px-2 py-0.5 rounded">
-                Template: {template.id}
-              </span>
             </div>
 
 
