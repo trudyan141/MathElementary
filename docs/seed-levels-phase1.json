@@ -7,7 +7,7 @@
   },
   "worldId": "number_forest",
   "worldNameVi": "Rừng Số Học",
-  "totalLevels": 17,
+  "totalLevels": 18,
   "levels": [
     {
       "levelId": "nf_001",
@@ -967,9 +967,69 @@
       }
     },
     {
-      "levelId": "nf_010",
+      "levelId": "nf_018",
       "worldId": "number_forest",
       "order": 17,
+      "nameVi": "Chuyến Xe Buýt Qua Rừng",
+      "cognitiveLevel": 3,
+      "cognitiveLabelVi": "Thử Thách Thông Minh",
+      "symbol": "star",
+      "mechanicType": "bus_trip",
+      "topic": "Chủ đề 5: Giải toán có lời văn cơ bản",
+      "topicNumber": 5,
+      "targetSkillId": "stepwise_addition_subtraction",
+      "questionPromptVi": "Xe buýt đón thêm hai bạn ở trạm đầu rồi trả một bạn ở trạm sau. Con giúp Nene tính xem xe còn chở bao nhiêu bạn nhé!",
+      "gameplayData": {
+        "schemaVersion": 1,
+        "profile": "M3",
+        "mode": "route",
+        "initial": 4,
+        "stops": [
+          {
+            "off": 0,
+            "on": 2
+          },
+          {
+            "off": 1,
+            "on": 0
+          }
+        ],
+        "maxPassengers": 20
+      },
+      "deterministicValidation": {
+        "expectedAnswers": [
+          6,
+          5
+        ],
+        "isValid": true
+      },
+      "starThresholds": {
+        "threeStarTimeSec": 80,
+        "maxMistakesForThreeStars": 0
+      },
+      "mapDifficulty": 3,
+      "campaignConfig": {
+        "version": 2,
+        "playsRequired": 3,
+        "reward": {
+          "acorns": 3,
+          "stars": 0
+        },
+        "retry": {
+          "immediatelyRepeatWrongQuestion": true,
+          "mailboxRetryLimit": 1,
+          "deduplicateMailboxQuestionPerPlay": true
+        },
+        "answerHint": {
+          "wrongAttemptsToShowIcon": 5,
+          "revealOnlyWhenTapped": true
+        }
+      }
+    },
+    {
+      "levelId": "nf_010",
+      "worldId": "number_forest",
+      "order": 18,
       "nameVi": "Thử Thách Boss Thần Rừng Cổ Thụ",
       "cognitiveLevel": 3,
       "cognitiveLabelVi": "Thử Thách Thông Minh",

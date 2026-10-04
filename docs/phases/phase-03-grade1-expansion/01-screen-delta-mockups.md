@@ -63,7 +63,7 @@ Create `screen-inventory.md` with every reused, changed, and new screen/state. A
 
 Do not assume 64 unique page layouts. A level is a content instance, not automatically a new screen. Conversely, do not assume all Phase 3 work is only data: each region needs its own art direction, environment assets, map appearance, level-node treatment, interactions and animation; new mechanic layouts require screen IDs/mockups. If a genuinely separate region hub is needed after comparing it with the `02` level-path state, assign a new ID and document the reason rather than hiding it as an unspecified overlay.
 
-`03H–03L` are proposed design IDs that address known interaction gaps, not silent implementation commitments. Phase 3.1 tests each against the adopted edition and concrete learning tasks, then records `reuse`, `change`, or `new` with evidence. If retained as new layouts, add their final IDs to Full Screen Flow and the Phase 3 mockup inventory before asset generation. If any is not in the actual curriculum, remove that candidate from the approved implementation inventory rather than creating content for it.
+The paragraph above reflects the original design proposal. After the 04/10/2026 catalog audit and implementation, source now contains renderers `03H–03M`; do not treat those IDs as still awaiting a yes/no implementation decision. This package now owns the per-island screen/map delta, learning tasks actually placed in that island, and any needed changes to the existing renderer contract. New or materially changed screens still require their own flow/animation contract and mockup before new asset/code work.
 
 ## C. Define the player and Admin flows
 

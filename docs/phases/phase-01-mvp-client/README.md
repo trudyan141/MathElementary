@@ -14,6 +14,8 @@ Closet contract: 4 SKUs/giá/slots/explicit ON-OFF và ordered retry, 48 hero/an
 
 **Boss presentation update:** Boss entry now introduces the configured island boss and shows the number of required rounds as themed objects (10 forest logs for the Forest Spirit). The matching boss and remaining logs stay visible in each round. The first forest-boss badge flies from the reward chest into the selected child avatar. Founder manual visual/gameplay QA is pending.
 
+**Forest bus addition — 04/10/2026:** Founder requested adding the implemented `03M` multi-stop bus as `nf_018`, after `nf_017` and immediately before `nf_010`. Forest now has 18 placements (17 ordinary games + boss); the boss's existing random ten-level selection can include the bus. The seed includes an M3 route example, which uses the existing bus renderer, generated practice, campaign reward and BossRun path. DB catalog refresh is pending; no new screen, asset, environment variable or schema is required. See the dated amendment in [gameplay-refactor-plan-review.md](gameplay-refactor-plan-review.md).
+
 **Transition + answer uniqueness follow-up (03/10/2026):** the first snapshot-buffer fix did not prevent the renderer's per-camera background fill. Scene handoff now uses a static Canvas snapshot overlay above the game canvas until the destination's first rendered frame; resize/fullscreen only repositions the overlay. Number-bearing options are unique for 03N/03R/03S, including regenerated practice rounds. See [Phase 2 current implementation notes](../phase-02-admin-platform/README.md).
 
 
@@ -36,7 +38,7 @@ Follow [shared-asset-screen-workflow.md](../shared-asset-screen-workflow.md). Pl
 
 - Client IDs: `00A`, `00B`, **`00C`**, `01`, `02`, `03`, `03A–03G`, `04`, `04B`, `05`, `06`, `07`, `08`, `18`, `20B`, `20C`, `20D`. `19` is shared feedback, not a separate screen.
 - Initial entry: bootstrap pack → `00C/initial-loading` → `00A`; auth/profile routing remains at landing. Loading uses real progress, separate track/fill/actors, Nene-only until profile/selected avatar assets are ready, and safe error/retry. Phase 3 reuses the loader/components.
-- `02/world-overview`: six Grade 1 regions, only Forest active; enter → separate scrollable `02/region-level-path`. Runtime uses ordered level data, repeatable trail/node components and explicit `isBoss` flag, without a fixed node-count/endpoint. Post-refactor Forest has 17 placements; Phase 3 reuses the template for each region.
+- `02/world-overview`: six Grade 1 regions, only Forest active; enter → separate scrollable `02/region-level-path`. Runtime uses ordered level data, repeatable trail/node components and explicit `isBoss` flag, without a fixed node-count/endpoint. Forest now has 18 placements; Phase 3 reuses the template for each region.
 - Preserve child/parent read-only content, three reporting levels, Phase 2-only CMS/upload/OCR and existing API/auth architecture. Map all 10 seeds to the reusable mechanics.
 - Landscape phone, tablet and desktop are acceptance targets; portrait shows the orientation guard per the newer Founder decision. No hover-only interaction. Generate variants only where existing family art cannot safely reframe.
 - Mockups, including the character sheet, communicate style/layout; canonical identity specs and approved models/families govern runtime. Reuse avatar frames, controls, actors/actions, rewards/tokens/props and same-context backgrounds by shared IDs/files across Phase 1/3. Backgrounds may be generated anew for actual composition/animation needs.

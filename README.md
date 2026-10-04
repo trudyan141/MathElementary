@@ -2,11 +2,11 @@
 
 ## Phase 3.B — toàn kho game để Founder manual QA, 04/10/2026
 
-Admin có49 lựa chọn:17 preset cũ,18 profile H1–M3,13 bài tăng cường vàboss10 câu B10. Có cấu hình mẫu/manual tại `/games/new` và `/games/[id]/edit`; bật **Chơi thử bản nháp ngay trong form** để thao tác trước khi lưu, hoặc saved preview để thử bài gốc/Chơi mới. Các mode mới opt-in;17 blueprint seed Rừng giữ nguyên. Tạo nhanh profile bằng `/games/new?template=M3` (thay mã bằng H1/I2/J2/K2/L3/B10…).
+Admin có49 lựa chọn:17 preset cũ,18 profile H1–M3,13 bài tăng cường vàboss10 câu B10. Có cấu hình mẫu/manual tại `/games/new` và `/games/[id]/edit`; bật **Chơi thử bản nháp ngay trong form** để thao tác trước khi lưu, hoặc saved preview để thử bài gốc/Chơi mới. Các mode mới opt-in;17 preset Admin cũ giữ nguyên; seed Rừng hiện có thêm bus `nf_018`. Tạo nhanh profile bằng `/games/new?template=M3` (thay mã bằng H1/I2/J2/K2/L3/B10…).
 
 Runtime **`phase3-v19-template-gallery`**: Web và Game cần cùng code revision, refresh Canvas preview sau cập nhật; triển khai production đồng bộ hai project theo hướng dẫn hiện có. Không ENV/key/service/dependency/migration mới; không chạy lại seed Phase2 để upgrade. Asset bus/clock/cube/cuboid nằm trong shared registry, prompt sidecar bên cạnh, generate bằng built-in image_gen. Chưa deploy/commit/push. Typecheck Web/Game PASS; chưa browser/runtime/cloud QA hoặc mở năm đảo.
 
-[Report để thử từng game, cấu hình và33 công thức](docs/phases/phase-03-grade1-expansion/reports/phase-3b-manual-handoff-2026-10-04.md). Hiện process Admin3000/Game5174 lắng nghe, chưa xác nhận page render. Nếu server đã tắt, dùng lệnh dev hiện có; không thay giá trị cấu hình môi trường. Sau manual QA mới sửa/chốt catalog rồi mapping110 và dựng từng đảo.
+[Report để thử từng game, cấu hình và33 công thức](docs/phases/phase-03-grade1-expansion/reports/phase-3b-manual-handoff-2026-10-04.md). Hiện process Admin3000/Game5174 lắng nghe, chưa xác nhận page render. Nếu server đã tắt, dùng lệnh dev hiện có; không thay giá trị cấu hình môi trường. Sau manual QA mới sửa/chốt catalog rồi mapping111 và dựng từng đảo.
 
 ### Chặng nền tương thích trước bản bàn giao toàn kho — lịch sử
 
@@ -25,7 +25,9 @@ Founder manual: mở `/games/[id]/edit` để kiểm sửa tên không đổi d�
 
 > ⚡ **HƯỚNG DẪN CẤU HÌNH, THIẾT LẬP DB & DEPLOY NHANH:** Xem ngay tài liệu tinh gọn tại 👉 [**SETUP_AND_DEPLOYMENT.md**](SETUP_AND_DEPLOYMENT.md) (Hướng dẫn ENV, kết nối Neon Postgres, chạy local dev và deploy Vercel 2 projects).
 
-**Trạng thái hiện hành — 02/10/2026:**
+**Trạng thái hiện hành — 04/10/2026:**
+- **Rừng Số Học:** 18 placements gồm 17 game thường và boss cuối; `nf_018` là game xe buýt 03M ngay trước boss. Pool boss chọn ngẫu nhiên 10 game thường khác nhau, nên có thể chọn xe buýt. Source đã cập nhật; database catalog cần lần seeding kế tiếp để nhận level mới.
+- **Phase 3:** scope được cập nhật lên 111 nodes (18 placement Rừng +93 node năm đảo mới).
 - **Phase 1:** **DONE 100%**, toàn bộ map/tủ đồ đã fix hoàn tất trên baseline `266df0a`, không còn bug tồn đọng.
 - **Phase 2 (Admin Platform, School Ingestion & Client Exam Quest):** **ĐÃ CÓ UI/BACKEND, CHƯA HOÀN TẤT INTEGRATION**. [Audit và issues còn mở](docs/phases/phase-02-admin-platform/open-issues.md).
   + **Gói 2.1 (Screen Delta, Contracts & Mockups):** Đã chốt Screen Inventory (`screen-inventory.md`) và trọn bộ 5 Design Manifest & Prompt Sidecars trong `docs/phases/phase-02-admin-platform/mockups/`.

@@ -1,5 +1,7 @@
 # Phase 3 — Screen/state inventory để review
 
+> **Handoff sequencing 04/10/2026:** gameplay renderer `03H–03M` đã có trong source nhưng Founder QA còn pending. Chỉ đạo hiện hành là làm từng đảo trọn gói, không đợi QA toàn catalog: **Làng Phép Cộng trước**, rồi Trừ → Hình khối → Đo lường → Thời gian. Với mỗi đảo, chốt mapping riêng, overview/landmark và path, storyboard animation mở/đi vào đảo cùng animation liên quan, mockup/asset review và implementation trước khi mở đảo kế. Thứ tự sản xuất không tự định nghĩa quy tắc unlock. Chưa Founder xem thì status vẫn pending.
+
 > Draft 02/10/2026; không runtime/art approval. Inventory có thật trong repo để đóng 03.1 sau source/flow/decisions review. Không 64 layout; baseline Phase 1 23 IDs vẫn accepted.
 
 ## 1. Delta của 23 ID Phase 1
@@ -45,7 +47,7 @@
 
 | View/component | Data và navigation | Input/feedback/recovery | Responsive/audio |
 |---|---|---|---|
-| 02/world-overview | six landmarks; locked/available/current/completed; no level nodes; region release+prerequisites | enter available region; locked không mở path; reveal one-shot theo child/event; pause/back/skip cleanup | landscape phone/tablet/desktop; selected hero; canonical close; reduced-motion; audio không block |
+| 02/world-overview | six landmarks; locked/available/current/completed; no level nodes; region release+prerequisites | enter available region; locked không mở path; reveal one-shot theo child/event, có storyboard riêng cho từng đảo (Làng Phép Cộng làm trước); pause/back/skip cleanup | landscape phone/tablet/desktop; selected hero; canonical close; reduced-motion; audio không block |
 | 02/region-level-path | selected regionId, ordered placement records, explicit isBoss; route extends; saved focus/scroll | node touch → chosen hero hop → compiled scene; drag/pan không tap xuyên; return overview | safe area/hitboxes thực; pack demand loading/error/cache; không hardcap 10/12 UI |
 | 04/region-complete | verified boss proof, first award vs already-awarded badge | finite celebration/hold rồi actions; no duplicate sync reward | hero/cosmetics và badge dynamic, không baked text |
 | 04B/retry | snapshot đúng blueprint/version/question IDs và errors only | correct questions không hỏi lại; invalid/missing snapshot blocked; no-errors không retry giả | requirements setting, muted usable |

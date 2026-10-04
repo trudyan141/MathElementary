@@ -1,12 +1,16 @@
 # 🛠️ Hướng Dẫn Cấu Hình: Chạy Cục Bộ (Local) & Triển Khai Vercel
 
+## Rừng Số Học — thêm game xe buýt, 04/10/2026
+
+Seed nguồn nay có 18 placements: 17 game thường (trong đó `nf_018` dùng renderer 03M) và boss `nf_010`. Boss chọn 10 game thường ngẫu nhiên, không lặp level; xe buýt có thể lọt vào danh sách. Để DB đang có catalog 17 level nhìn thấy trò mới, chạy lại lệnh seed hiện có `pnpm --filter @math-for-kids/web db:seed:phase2` trên môi trường đã cấu hình và được phép cập nhật. Lệnh này đồng bộ các seed canonical Forest lên vị trí 1–18 và cập nhật tổng số level; không có ENV hay key mới. Bản seed fallback đã nhận level mới ngay từ source.
+
 ## Phase 3.B — toàn kho game để Founder manual QA, 04/10/2026
 
-Admin có49 lựa chọn:17 preset cũ,18 profile H1–M3,13 bài tăng cường vàboss10 câu B10. Có cấu hình mẫu/manual tại `/games/new` và `/games/[id]/edit`; bật **Chơi thử bản nháp ngay trong form** để thao tác trước khi lưu, hoặc saved preview để thử bài gốc/Chơi mới. Các mode mới opt-in;17 blueprint seed Rừng giữ nguyên. Tạo nhanh profile bằng `/games/new?template=M3` (thay mã bằng H1/I2/J2/K2/L3/B10…).
+Admin có49 lựa chọn:17 preset cũ,18 profile H1–M3,13 bài tăng cường vàboss10 câu B10. Có cấu hình mẫu/manual tại `/games/new` và `/games/[id]/edit`; bật **Chơi thử bản nháp ngay trong form** để thao tác trước khi lưu, hoặc saved preview để thử bài gốc/Chơi mới. Các mode mới opt-in;17 preset Admin giữ nguyên. Seed nguồn Rừng có thêm `nf_018` xe buýt. Tạo nhanh profile bằng `/games/new?template=M3` (thay mã bằng H1/I2/J2/K2/L3/B10…).
 
 Runtime **`phase3-v19-template-gallery`**: Web và Game cần cùng code revision, refresh Canvas preview sau cập nhật; triển khai production đồng bộ hai project theo hướng dẫn hiện có. Không ENV/key/service/dependency/migration mới; không chạy lại seed Phase2 để upgrade. Asset bus/clock/cube/cuboid nằm trong shared registry, prompt sidecar bên cạnh, generate bằng built-in image_gen. Chưa deploy/commit/push. Typecheck Web/Game PASS; chưa browser/runtime/cloud QA hoặc mở năm đảo.
 
-[Report để thử từng game, cấu hình và33 công thức](docs/phases/phase-03-grade1-expansion/reports/phase-3b-manual-handoff-2026-10-04.md). Hiện process Admin3000/Game5174 lắng nghe, chưa xác nhận page render. Nếu server đã tắt, dùng lệnh dev hiện có; không thay giá trị cấu hình môi trường. Sau manual QA mới sửa/chốt catalog rồi mapping110 và dựng từng đảo.
+[Report để thử từng game, cấu hình và33 công thức](docs/phases/phase-03-grade1-expansion/reports/phase-3b-manual-handoff-2026-10-04.md). Hiện process Admin3000/Game5174 lắng nghe, chưa xác nhận page render. Nếu server đã tắt, dùng lệnh dev hiện có; không thay giá trị cấu hình môi trường. Sau manual QA mới sửa/chốt catalog rồi mapping111 và dựng từng đảo.
 
 ### Chặng nền tương thích trước bản bàn giao toàn kho — lịch sử
 

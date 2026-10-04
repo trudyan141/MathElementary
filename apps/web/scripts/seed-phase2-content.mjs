@@ -10,7 +10,7 @@ if (!process.env.DATABASE_URL) {
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 const CANONICAL_REGIONS = [
-  { id: 'number_forest', nameVi: 'Rừng Số Học', totalLevels: 17, isActive: true, order: 1 },
+  { id: 'number_forest', nameVi: 'Rừng Số Học', totalLevels: 18, isActive: true, order: 1 },
   { id: 'addition_village', nameVi: 'Làng Phép Cộng', totalLevels: 12, isActive: false, order: 2 },
   { id: 'subtraction_river', nameVi: 'Dòng Sông Phép Trừ', totalLevels: 12, isActive: false, order: 3 },
   { id: 'shape_city', nameVi: 'Thành Phố Hình Khối', totalLevels: 10, isActive: false, order: 4 },
@@ -41,7 +41,7 @@ async function seedPhase2() {
     const seedData = JSON.parse(rawSeed);
 
     // Temporarily move every Forest placement out of the unique order range.
-    // Canonical entries are then rewritten at 1..17; Admin entries retain their prior relative order after them.
+    // Canonical entries are then rewritten at 1..18; Admin entries retain their prior relative order after them.
     const canonicalPlacementIds = seedData.levels.map(lvl => `pl_${lvl.levelId}`);
     const canonicalLastOrder = Math.max(...seedData.levels.map(lvl => lvl.order));
     await client.query(`WITH ranked AS (

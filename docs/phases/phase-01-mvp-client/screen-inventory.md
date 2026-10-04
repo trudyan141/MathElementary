@@ -4,6 +4,8 @@
 
 > **Gameplay update 03/10/2026:** Kế hoạch mở rộng được Founder duyệt sau baseline. Forest path nay có 17 placements: `nf_001`–`nf_009`, 7 mini-game IDs `nf_011`–`nf_017`, và boss `nf_010` cuối cùng. Thưởng/thử lại chi tiết ở [gameplay-refactor-plan-review.md](gameplay-refactor-plan-review.md); không có thanh/số tiến độ lượt hiển thị.
 
+> **Bổ sung xe buýt 04/10/2026:** Seed hiện hành có 18 placements: chín game gốc, bảy game mở rộng `nf_011–nf_017`, `nf_018` Chuyến Xe Buýt Qua Rừng, và boss `nf_010` cuối. 17 game thường thuộc pool ngẫu nhiên 10 lượt của boss; lựa chọn được chụp lại cho phiên chơi.
+
 **Review implementation 01/10/2026:** 01 có roster tối đa 3 saved progresses và catalog Tạo mới; 02 có icon tủ đồ/cài đặt, cloud split tween, chạm node vào gameplay trực tiếp; 03–03G reuse khung requirements không nút; Chơi lại chỉ ở kết quả hoàn thành; 08/Pause có autoHints OFF/requirements ON; 07 nameplate và practice tally; 04B labels/prompt/answer pagination; 00A thêm distant kingdom. Trạng thái accepted-by-Founder 01/10/2026, [chi tiết](phase-01-founder-review-fixes-plan.md#12-implementation-và-điểm-review--01102026).
 
 
@@ -14,7 +16,7 @@
 > - [01-screen-mockups.md](01-screen-mockups.md) — Quy chuẩn gói công việc Phase 1.1.
 > - `docs/FULL_SCREEN_FLOW.md` (Bảng 1) — Nguồn chuẩn danh mục 23 màn hình/trạng thái client.
 > - `docs/MASTER_PLAN.md` — Quyết định kiến trúc Phase 1 MVP, Phụ lục K (12 hình mẫu Chibi).
-> - `docs/seed-levels-phase1.json` — 17 placements của Rừng Số Học theo refactor 03/10/2026; 10 IDs seed cũ được giữ, cùng 7 ID trạm mới.
+> - `docs/seed-levels-phase1.json` — 18 placements hiện hành của Rừng Số Học; 10 IDs seed cũ được giữ, 7 trạm mở rộng và một game xe buýt mới.
 > - `docs/ui-mockups/` — Thư mục chứa 25 ảnh màn tham chiếu cho 23 ID (02 có thêm hai composition path) và 1 character sheet.
 
 ---
