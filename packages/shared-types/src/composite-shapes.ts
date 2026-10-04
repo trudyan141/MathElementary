@@ -3,7 +3,7 @@ export const COMPOSITE_SCREEN_ID='03O';
 export const COMPOSITE_SHAPES=['triangle','square','rectangle','pentagon'] as const;
 export type CompositeShape=typeof COMPOSITE_SHAPES[number];
 export const SHAPE_NAMES:Record<CompositeShape,string>={triangle:'tam giác',square:'hình vuông',rectangle:'hình chữ nhật',pentagon:'ngũ giác'};
-export type CompositeData={family:'triangle-fan'|'square-grid'|'rectangle-grid'|'pentagon-house';parts:number;rows:number;columns:number;targetShapes:CompositeShape[];includeSquares:boolean;rotation:0|90|180|270;optionOrder:number};
+export type CompositeData={family:'triangle-fan'|'square-grid'|'rectangle-grid'|'pentagon-house';parts:number;rows:number;columns:number;targetShapes:CompositeShape[];includeSquares:boolean;rotation:0|90|180|270;optionOrder:number;markingMode?:'trace'};
 export type Point={x:number;y:number};
 export type Diagram={vertices:Point[];segments:[number,number][]};
 export type CountedPolygon={vertices:number[];corners:number[];shape:CompositeShape;area:number};
@@ -15,7 +15,8 @@ export function validateComposite(payload:unknown):CompositeData{
  if(!int(d.parts,1,3)||!int(d.rows,1,2)||!int(d.columns,1,3)||!int(d.optionOrder,0,5)||![0,90,180,270].includes(d.rotation))throw Error('Thông số sơ đồ hoặc thứ tự đáp án chưa hợp lệ.');
  if(!Array.isArray(d.targetShapes)||!d.targetShapes.length||d.targetShapes.length>4||new Set(d.targetShapes).size!==d.targetShapes.length||d.targetShapes.some(s=>!COMPOSITE_SHAPES.includes(s)))throw Error('Chọn từ một đến bốn loại hình cần đếm.');
  if(typeof d.includeSquares!=='boolean')throw Error('Cần chọn rõ có tính hình vuông vào hình chữ nhật hay không.');
- return {family:d.family,parts:d.parts,rows:d.rows,columns:d.columns,targetShapes:[...d.targetShapes],includeSquares:d.includeSquares,rotation:d.rotation,optionOrder:d.optionOrder};
+ if(d.markingMode!==undefined&&d.markingMode!=='trace')throw Error('Chế độ đánh dấu hình chưa hỗ trợ.');
+ return {family:d.family,parts:d.parts,rows:d.rows,columns:d.columns,targetShapes:[...d.targetShapes],includeSquares:d.includeSquares,rotation:d.rotation,optionOrder:d.optionOrder,...(d.markingMode?{markingMode:d.markingMode}:{})};
 }
 export function compositeDiagram(data:CompositeData):Diagram{
  const d=validateComposite(data),vertices:Point[]=[],segments:[number,number][]=[];
@@ -74,7 +75,7 @@ export function compositePolygons(diagram:Diagram):CountedPolygon[]{
  return result.sort((a,b)=>a.area-b.area||a.vertices.join(',').localeCompare(b.vertices.join(',')));
 }
 export function polygonsFor(data:CompositeData,shape:CompositeShape){return compositePolygons(compositeDiagram(data)).filter(p=>p.shape===shape||(shape==='rectangle'&&data.includeSquares&&p.shape==='square'));}
-export function compositePrompt(data:CompositeData,shape?:CompositeShape){const shapes=shape?[shape]:data.targetShapes;return `Con đếm ${shapes.map(s=>SHAPE_NAMES[s]).join(' và ')} trong sơ đồ, kể cả hình ghép lớn, rồi chọn số nhé.${shapes.includes('rectangle')?(data.includeSquares?' Tính cả hình vuông vào hình chữ nhật.':' Không tính hình vuông vào hình chữ nhật.'):''}`;}
+export function compositePrompt(data:CompositeData,shape?:CompositeShape){const shapes=shape?[shape]:data.targetShapes;return `Con đếm ${shapes.map(s=>SHAPE_NAMES[s]).join(' và ')} trong sơ đồ, kể cả hình ghép lớn, rồi chọn số nhé.${shapes.includes('rectangle')?(data.includeSquares?' Tính cả hình vuông vào hình chữ nhật.':' Không tính hình vuông vào hình chữ nhật.'):''}${data.markingMode==='trace'?' Con có thể chạm các đỉnh quanh một hình, rồi chạm lại đỉnh đầu để đánh dấu hình đã đếm.':''}`;}
 export function compositeQuestions(id:string,data:CompositeData){
  return data.targetShapes.map(shape=>{const expected=polygonsFor(data,shape).length;
   const options=expected===0?[0,1,2]:[expected-1,expected,expected+1];

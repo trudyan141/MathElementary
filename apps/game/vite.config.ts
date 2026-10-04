@@ -1,10 +1,11 @@
 import { defineConfig } from 'vite';
+import { visualRevisionPlugin } from './visual-revision-plugin.mjs';
 import { offlineCachePlugin } from './offline-cache-plugin.mjs';
 import { assetOptimizationPlugin } from './asset-optimization-plugin.mjs';
 const optimizedAssets = assetOptimizationPlugin();
 
 export default defineConfig({
-  plugins:[optimizedAssets.plugin, offlineCachePlugin(optimizedAssets.resolveUrl)],
+  plugins:[visualRevisionPlugin(),optimizedAssets.plugin, offlineCachePlugin(optimizedAssets.resolveUrl)],
   build: { rollupOptions: { input: {game:'index.html',preview:'preview.html'}, output: { manualChunks: { 'phaser-engine': ['phaser'] } } } },
   server: {
     port: 5174,

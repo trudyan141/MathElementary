@@ -4,7 +4,7 @@ import { compileContent, CONTENT_RUNTIME_REVISION } from '../../../../packages/s
 export const isPreviewWindow=()=>typeof location!=='undefined'&&location.pathname.endsWith('/preview.html');
 export interface PinnedContext {
  mode:'preview'|'first'|'retry'|'practice'; blueprint:PrebuiltLevelBlueprint; versionId:string;
- heroId:string; sessionId?:string; exam?:any; runId?:string; itemId?:string; itemIndex?:number;
+ heroId:string; thumbnail?:boolean; sessionId?:string; exam?:any; runId?:string; itemId?:string; itemIndex?:number;
  answers:Record<string,string|number>; startedAt:number; finish:(answers:Record<string,string|number>)=>Promise<void>;
 }
 let current:PinnedContext|undefined;

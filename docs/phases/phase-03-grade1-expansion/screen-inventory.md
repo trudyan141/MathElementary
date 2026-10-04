@@ -88,3 +88,34 @@ Giữ `05/exam-inbox`, `05A`/dedicated Exam Path và exam result/adapters đã c
 ## 7. Gate 03.1
 
 Curriculum 64 rows + objective coverage/source, final reuse/change/new decisions, prerequisite graph, exact flow và IDs phải Founder review. File inventory được tạo không đóng gate. Mỗi màn chỉ code sau asset review của nó; next screen sau Founder accept; toàn-phase coverage ở cuối.
+
+## Runtime entry 3.B — 03O/G04, 04/10/2026
+
+| ID/mode | Input và feedback | Canonical asset / generation | Implementation / QA |
+|---|---|---|---|
+| 03O / markingMode trace | Chạm đỉnh khép vòng đúng có màu riêng và hình nhỏ trong khay; chạm khay bật/tắt tập trung, vuốt/wheel cuộn; retap vòng bỏ màu/viền và hình nhỏ; không số đếm, điểm chỉ theo đáp án. Touch 64×88 px thực, keyboard M/arrows/Enter/Backspace; pause/resize giữ dữ liệu marks, câu mới xóa. | math_rope_segment/math_rope_joint/icon_star và layout/actor/UI của 03O hiện có; không PNG mới, không crop mockup. | Validator/compiler/generator, Canvas scene, shared Admin Tạo/Sửa và saved preview đã code. Typecheck PASS; Founder manual visual/runtime/cloud QA pending. |
+
+Scope 110 hiện hành theo README; register 64-row cũ ở các mục trên giữ lịch sử. [Handoff](README.md#game-nâng-cấp-đầu-tiên--03o--g04-chờ-founder-qa), [contract](../phase-02-admin-platform/mockups/03O-count-composite.prompt.md). Chưa tính entry này là đã hoàn tất cả catalog hoặc nghiệm thu art/UX mới.
+
+## Handoff runtime 3.B — 04/10/2026
+
+| Screen/adapter | Consumers | Evidence | Status |
+|---|---|---|---|
+|03H|H1/H2/H3|phase3-games.ts +Phase3GamesScene +Admin presets/form|implemented-awaiting-Founder-QA|
+|03I|I1/I2/I3, gồm5 task I2|same contract; rope/joint/tiles reused|implemented-awaiting-Founder-QA|
+|03J|J1/J2/J3|clock face generated; dynamic digits/hands; J3 rack +four food assets, no green plate|implemented-awaiting-Founder-QA|
+|03K|K1/K2/K3|fixed week/month, compact calendar week paging|implemented-awaiting-Founder-QA|
+|03L|L1/L2/L3|cube/cuboid generated; fixed viewpoint/3×3 model|implemented-awaiting-Founder-QA|
+|03M|M1/M2/M3|bus v3 eight alpha windows +two-zone stop; arbitrary passenger alighting, empty-seat boarding, paged seats/queue, per-stop scoring; stop left/bus right,10newNPC, road/dust/engine|implemented-awaiting-Founder-QA|
+|03EPlus|13 enhancement presets +count version2|adapter board, no mutation of legacy rendering|implemented-awaiting-Founder-QA|
+|03GPlus|B10|exact10 compiled questions, supports snapshot child profile question; select5boss /4pose frames each|implemented-awaiting-Founder-QA|
+
+Typecheck Web/Game PASS; static20 asset keys exist,17 Forest seed blueprints unchanged. No browser/runtime/cloud QA. [Manual report](reports/phase-3b-manual-handoff-2026-10-04.md). Founder requested implementation across remaining3.B without waiting for each screen acceptance. Core catalog35, real Admin49 choices,22 gameplay scene keys; map110 untouched.
+
+## Admin — chọn mini game bằng ảnh, 04/10/2026
+
+`/games/new` mở modal49card từ default scene thật, search/filter, desktop3–4cột/mobile1–2cột; virtual hàng + một renderer tuần tự + local image cache. Chọn card trở về form; preview form tạm dừng khi mở modal. Ảnh phải được chụp lại khi art/layout/scene/font/default đổi, theo [contract](admin-game-gallery.md). Status: implemented-awaiting-Founder-QA; chưa actual49image review/device performance.
+
+## Correction hiện hành 04/10/2026
+
+03H đĩa gốm/que lớn;03I que đo mới;03K lịch giấy thật;03L toy solids gồm trụ/nón optional Admin L1;03EPlus/03GPlus và các bài không ăn uống dùng bãi cỏ không bàn. J3 đồ ăn giữ bàn,03M đường xe giữ riêng. Không tăng preset/layout vì thêm loại khối. Runtime v20, Founder art/Canvas QA pending. [Chi tiết§11](reports/phase-3b-manual-handoff-2026-10-04.md#11-sửa-mỹ-thuật-hikl-và-nền-bài-học--04102026).

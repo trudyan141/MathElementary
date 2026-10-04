@@ -1,0 +1,44 @@
+import {GAME_TEMPLATES,builderPayload,DEFAULT_BUILDER_VALUES} from './game-builder';
+export type GameTemplate=(typeof GAME_TEMPLATES)[number];
+export const PHASE3_DESCRIPTIONS:Record<string,string>={
+ H1:'Bé kéo bó chục và que đơn vị vào hai khay để dựng số, rồi xác nhận.',
+ H2:'Gom đúng mười que rồi buộc thành bó, hoặc mở một bó để thấy mười que rời.',
+ H3:'Nhìn bảng số theo hàng và cột, chọn số điền vào ô còn thiếu.',
+ I1:'Kéo đầu que về vạch 0 của thước, đọc vạch cuối rồi chọn độ dài.',
+ I2:'Chọn que dài/ngắn nhất; có thể cấu hình xếp thứ tự hoặc tìm que đúng độ dài.',
+ I3:'Đoán độ dài trước; sau đó căn que vào thước để kiểm tra ước lượng.',
+ J1:'Nhìn kim giờ trên một đồng hồ rồi chọn số giờ đúng.',
+ J2:'Xoay kim ngắn tới giờ được yêu cầu; kim phút luôn đứng ở số 12.',
+ J3:'Nghe giờ của hoạt động, xem đồ ăn trên bàn rồi chọn một trong ba đồng hồ treo.',
+ K1:'Kéo hoặc chọn thẻ thứ còn thiếu; cũng có bài sắp đủ bảy ngày trong tuần.',
+ K2:'Tìm một ngày hoặc một thứ trên lịch tháng; có thể hỏi ngày theo thứ và tuần.',
+ K3:'Dựa vào hôm nay, tìm thứ hoặc ngày của hôm qua/ngày mai.',
+ L1:'Chọn khối lập phương hoặc hộp chữ nhật; Admin có thể thêm khối trụ/nón và ghép theo mẫu.',
+ L2:'Kéo quả táo đến bên trái/phải, trên/dưới hoặc trước/sau chiếc hộp.',
+ L3:'Nhìn mô hình bên trái, đặt các khối vào lưới để dựng giống mẫu.',
+ M1:'Đưa từng bạn chờ ở trạm lên cửa trống, đếm số bạn trên xe rồi chọn đáp án.',
+ M2:'Kéo đủ số bạn trên xe xuống trạm, đếm khách còn lại rồi cho xe đi tiếp.',
+ M3:'Qua nhiều trạm: khách xuống trước, khách chờ lên sau; bé tính số còn lại từng trạm.',
+ A02:'Cho nhân vật nhảy tới từng ô trên tia số, rồi chọn kết quả phép cộng.',
+ A03:'Chọn số còn thiếu trong phép cộng; ô trống có thể ở số hạng hoặc kết quả.',
+ A04:'Xem hai nhóm táo trước/sau khi thêm, chọn phép cộng đúng với tranh.',
+ A05:'Tính và so sánh hai phép cộng, chọn dấu lớn hơn, bé hơn hoặc bằng.',
+ A06:'Tính phép cộng đầu tiên, giữ kết quả rồi cộng thêm ở bước tiếp theo.',
+ S02:'Cho nhân vật nhảy lùi từng ô trên tia số, rồi chọn kết quả phép trừ.',
+ S03:'Chọn số còn thiếu trong phép trừ; có thể tìm số bị bớt hoặc kết quả.',
+ S04:'Xem số táo trước/sau khi bớt, chọn phép trừ đúng với tranh.',
+ S05:'Bớt một lần, giữ kết quả rồi tiếp tục bớt ở bước thứ hai.',
+ S06:'Nhìn hai số và kết quả, chọn dấu cộng hoặc trừ để phép tính đúng.',
+ G01:'Nghe tên hình rồi chọn hình tròn, vuông, tam giác hoặc chữ nhật.',
+ G02:'Đưa từng hình vào khay cùng loại, lần lượt hoàn thành các nhóm.',
+ G07:'Kéo/chọn các mảnh giống tranh mẫu, ghép xong rồi đếm số mảnh hình.',
+ B10:'Thử thách đúng mười câu; trộn game phù hợp và chọn một trong năm boss dễ thương.',
+};
+export function templateDescription(t:GameTemplate){return PHASE3_DESCRIPTIONS[t.id]||t.description;}
+export function templateCategory(t:GameTemplate){
+ if(/^H/.test(t.id))return 'Số và thứ tự';if(/^I/.test(t.id))return 'Đo lường';
+ if(/^[JK]/.test(t.id))return 'Thời gian';if(/^[LG]/.test(t.id))return 'Hình học';
+ if(/^[ASM]/.test(t.id))return t.id==='A05'?'So sánh':'Cộng và trừ';
+ if(t.id==='B10')return 'Tổng hợp';return t.group==='Phép tính'?'Cộng và trừ':t.group;
+}
+export function templateBlueprint(t:GameTemplate){return {levelId:'template-'+t.id,mechanicType:t.mechanic,gameplayData:builderPayload(t.id,{...DEFAULT_BUILDER_VALUES}),questionPromptVi:'',nameVi:t.name};}

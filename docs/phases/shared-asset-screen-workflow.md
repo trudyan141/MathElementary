@@ -2,6 +2,16 @@
 
 Đây là hợp đồng dùng chung cho art và client Phase 1/3, áp dụng cùng Art Bible, Full Screen Flow và package của phase. Các số package là tài liệu chuyên môn; sau gate thiết kế, lặp các package asset → review → implementation **cho từng màn/view**, không tạo xong asset của cả phase rồi mới code.
 
+## Quy tắc Founder 04/10/2026 — Bối cảnh hợp lý và mỹ thuật trước tái sử dụng
+
+Khi dựng hoặc sửa mini game và bối cảnh màn chơi, ưu tiên game **đẹp, dễ thương, rõ thao tác và thu hút bé**. Asset cũ chỉ được reuse khi phù hợp vai trò đồ vật, bối cảnh, góc nhìn, tỷ lệ, cách che lớp, hướng chuyển động và chất lượng thị giác. Có cùng màu/style hoặc đang sẵn trong kho chưa đủ để dùng.
+
+- Không tận dụng asset khiến giảm logic hay thẩm mỹ: xe không được chạy xuyên/tông trạm; hành khách phải ở trong cửa xe; bó que phải có dây buộc đúng nghĩa; thước và lịch phải nhận ra được là thước/lịch.
+- Nếu kho không có asset phù hợp, **generate asset độc lập mới bằng AI**, theo Chibi Storybook và shared registry. Không lấy asset tạm rồi coi là hoàn thiện. Có thể giữ UI/nhân vật chuẩn và thêm prop/nền/FX mới cho đúng bối cảnh; không buộc mọi scene dùng một nền chung.
+- Tách actor/props khỏi nền để chuyển động đúng. Bố cục phải xét toàn bộ đường di chuyển đến khi kết thúc, không chỉ trạng thái đứng yên; mép màn, lớp che, điểm tiếp đất và hướng mũi tên phải thống nhất.
+- Rà cả animation và âm thanh: thêm feedback có ý nghĩa với hành động (xe chạy/bụi bánh, dây buộc, tiếng giấy/kim giờ/khối gỗ) khi thiếu. Hiệu ứng phải nhỏ, hữu hạn, không che bài; mute/reduced motion/pause/thoát hoạt động đúng.
+- Khi audit, ghi theo game: asset nào phù hợp để giữ, asset/âm thanh/animation nào thiếu và đã bổ sung, consumer/preload, đường dẫn/prompt, trạng thái Founder QA. Kiểm tra source không thay nghiệm thu bằng mắt.
+
 ## 1. Hiểu toàn phase trước khi tạo asset đầu tiên
 
 - Kiểm kê tất cả screen/state, navigation, actor, background, UI, token/prop, animation và viewport của phase. Phase 1 có **23 ID client**, gồm `00C` loading mới; `02` có hai view tuần tự, không phải hai ID. Phase 3 bổ sung dựa trên inventory/curriculum đã duyệt, không biến 64 level thành 64 màn riêng.
@@ -70,3 +80,11 @@ Mỗi screen row cần: screen/view, reused/new asset IDs, art review, code stat
 3. **Gate review trước khi dùng/reuse:**
    - Kiểm tra preview ít nhất 3 tile đặt ngang liền nhau ở đúng tỉ lệ, từng layer và bản ghép; không lộ đường nối, đổi cao độ, màu/alpha hay méo cảnh. Prompt ghi “seamless” hoặc file tồn tại chưa đủ để coi là đạt.
    - Sidecar/manifest ghi trục lặp ngang, kích thước tile, anchor/điểm nối, consumers và evidence review. Kiểm tra path dài hơn 2–3 chu kỳ tile cùng trường hợp thêm placement; nền phải tiếp tục lặp mà không đổi file/kéo dãn. Founder manual QA theo quy tắc browser hiện hành.
+
+## Đồng bộ ảnh modal chọn mini game — Founder 04/10/2026
+
+Mỗi thay đổi art, layout, scene/mechanic/UI, frame/animation, font hoặc mẫu cấu hình phải cập nhật ảnh đại diện bị ảnh hưởng trong cùng lượt sửa. Ảnh phải được chụp từ scene thật, đủ nền/props/nhân vật và đúng cấu hình mẫu. Không giữ snapshot cũ khi gameplay đã đổi. Cơ chế hiện tại tự hash source/public asset/font và đối chiếu blueprint, bỏ cache cũ rồi capture mới khi card xuất hiện; nếu dùng ảnh xuất sẵn sau này phải xuất lại, đổi manifest/cache key và ghi evidence. Kiểm ảnh đúng/mới nằm trong checklist manual; chưa Founder review thì trạng thái pending. Không tự mở browser để chụp/test khi chưa có quyền. [Contract và triển khai](phase-03-grade1-expansion/admin-game-gallery.md).
+
+## Bàn và cache gallery theo bối cảnh — Founder 04/10/2026
+
+Không thêm bàn vào game số/phép tính/đo/lịch/hình khối chỉ vì có background bàn. Bàn dùng khi hoạt động có đồ ăn/đồ uống hoặc được Founder duyệt rõ; còn lại chọn/generate nền đúng bối cảnh, giữ đẹp và dễ đọc. Đồ dùng phải nhận ra vật thật: lịch là giấy lịch, khay đếm theo mẫu đĩa đã duyệt, que/bó dễ đếm. Thumbnail hoàn tất phải cache qua scroll/card remount; source/art/default đổi thì invalidate và chụp mới.

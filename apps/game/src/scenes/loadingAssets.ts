@@ -16,6 +16,12 @@ export const LOADING_BOOT_ASSETS: readonly ImageAsset[] = [
 
 export const LANDING_ASSETS: readonly ImageAsset[] = [
   { key: 'math_kingdom', url: 'assets/shared/props/world/math-kingdom-v1.png' },
+  { key: 'author_idle', url: 'assets/shared/characters/author/author-idle-v1.png' },
+  { key: 'author_blink', url: 'assets/shared/characters/author/author-blink-v1.png' },
+  { key: 'author_wave', url: 'assets/shared/characters/author/author-wave-v1.png' },
+  { key: 'author_look_left', url: 'assets/shared/characters/author/author-look-left-v1.png' },
+  { key: 'author_look_right', url: 'assets/shared/characters/author/author-look-right-v1.png' },
+  { key: 'close_button', url: 'assets/shared/props/ui/close-button.png' },
   { key: 'nene_blink', url: 'assets/shared/characters/nene/nene-blink-v1.png' },
   { key: '00A_sky', url: 'assets/phase1/backgrounds/00A/sky.png' },
   { key: '00A_far_hills', url: 'assets/phase1/backgrounds/00A/far-hills.png' },

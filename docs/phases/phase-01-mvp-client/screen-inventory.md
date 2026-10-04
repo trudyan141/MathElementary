@@ -23,7 +23,7 @@
 
 | Mã Màn | Tên Màn Hình / Trạng Thái | Mechanic / Vai Trò | File Mockup Hiện Có (`docs/ui-mockups/`) | Tình Trạng Tham Chiếu | Đề Xuất Mockup |
 |:---:|---|---|---|---|---|
-| **00A** | Cổng vào thế giới game *(Home Landing)* | Cổng chào, phân luồng Bé & Phụ huynh | `00A_home_landing.png` | Đạt chuẩn Chibi Storybook viền nâu `#5C3D2E`, thể hiện cổng rừng, Nene, nút gỗ. | **Giữ nguyên tham chiếu** |
+| **00A** | Cổng vào thế giới game *(Home Landing)* | Cổng chào, phân luồng Bé & Phụ huynh, About tác giả | `00A_home_landing.png` | Đạt chuẩn Chibi Storybook viền nâu `#5C3D2E`, thể hiện cổng rừng, Nene, huy hiệu gỗ. Runtime thêm Tác giả mở modal Canvas với Chibi tác giả có idle/blink/wave/look hướng con trỏ và email liên hệ. | **Giữ nguyên tham chiếu; About là delta runtime riêng** |
 | **00B** | Đăng nhập Google 1-chạm | Xác thực gia đình qua Route Handlers | `00B_google_auth.png` | Đạt chuẩn khung giấy da, nút Google to bản, chìa khóa Nene cổ tích. | **Giữ nguyên tham chiếu** |
 | **00C** | Loading đầu game | Bootstrap → tải tài nguyên bắt buộc → 00A | `00C_loading.png` | **Đã có ảnh Founder bổ sung**; tham khảo rừng/track/actor, không runtime texture. | Thêm scope/animation/responsive và asset mapping; tiến độ thật, actor đúng profile khi sẵn sàng. |
 | **01** | Tạo hồ sơ & Chọn nhân vật | 1 ô input biệt danh + 3 avatar MVP chọn được, 9 thẻ khóa | `01_character_select.png` | Đạt chuẩn bố cục lưới chọn nhân vật Chibi và thẻ tên. | **Giữ nguyên tham chiếu** |

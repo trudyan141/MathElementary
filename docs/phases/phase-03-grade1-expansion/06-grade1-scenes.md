@@ -1,5 +1,8 @@
 # Phase 3.6 — Grade 1 Content, Scenes, and Animation
 
+> **Scope/sequence hiện hành 04/10/2026:** gate 3.A source audit đã xong; đang 3.B gameplay/legacy compatibility, sau đó 3.C Admin manual QA, 3.D mapping 110 node, 3.E từng đảo và 3.F tích hợp. Các số 64/54, 03D practice-only, 03M proposal và map-first bên dưới là baseline lịch sử đã được thay thế tại các điểm này. Giữ đầy đủ yêu cầu per-screen art/asset/Founder QA. Source baseline 17 preset/14 layout/13 mechanic; đích 35 hồ sơ draft, thử đủ 33 công thức, H–M sáu layout mới gồm bus riêng. Xem [audit](catalog-source-audit-2026-10-04.md) và [handoff hiện hành](README.md#gate-3b-đang-triển-khai--chặng-nền-tương-thích-04102026).
+
+
 ## Cập nhật review 02/10/2026 — áp dụng cho package này
 
 **Chốt mục tiêu theo Founder 02/10/2026:** Trò chơi bổ trợ bé học toán và tạo hứng thú; không bắt buộc phủ toàn bộ kiến thức lớp 1. Giữ sáu vùng/64 màn, ưu tiên bài đúng toán, vừa sức, dễ chơi và vui. Không thêm mechanic chỉ để lấp khoảng trống SGK; chỉ xác minh nội dung được dùng và các dẫn nguồn thực sự được nêu. Việc đối chiếu toàn bộ sách không còn là điều kiện triển khai. Các bước duyệt thiết kế, asset và Founder chơi thử vẫn giữ.
@@ -53,3 +56,7 @@ Inherit Phase 1 `00C` initial loading, real progress/failure/cache/profile handl
 - Update Master Plan, Full Screen Flow, screen inventory, content/asset manifests, and README links when approved screens, data fields, or decisions change.
 
 Do not expand Grades 2–5 in this package. Phase 3 completion means the agreed six-region supplementary game is delivered, not certification of full Grade 1 knowledge; required regions, Admin workflows, content rows, bosses, results, responsive views and flows still need acceptance.
+
+## Handoff gameplay after overnight request — 04/10/2026
+
+Founder authorized completing all remaining3.B gameplay before manual review. [Report](reports/phase-3b-manual-handoff-2026-10-04.md) is the current implementation handoff:49 Admin choices,35 core profiles,22 scene keys,18 H–M modes and33 exercise routes available to try. New gameplay/shared schema/Admin source and canonical assets delivered; Web/Game typecheck pass. All screens remain implemented-awaiting-Founder-QA. Current next action is Founder manual config/QA and fixes; do not infer approval to build islands, publish trials or allocate110 nodes from this delivery.

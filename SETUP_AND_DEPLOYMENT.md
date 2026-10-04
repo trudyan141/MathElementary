@@ -1,5 +1,26 @@
 # 🛠️ Hướng Dẫn Cấu Hình: Chạy Cục Bộ (Local) & Triển Khai Vercel
 
+## Phase 3.B — toàn kho game để Founder manual QA, 04/10/2026
+
+Admin có49 lựa chọn:17 preset cũ,18 profile H1–M3,13 bài tăng cường vàboss10 câu B10. Có cấu hình mẫu/manual tại `/games/new` và `/games/[id]/edit`; bật **Chơi thử bản nháp ngay trong form** để thao tác trước khi lưu, hoặc saved preview để thử bài gốc/Chơi mới. Các mode mới opt-in;17 blueprint seed Rừng giữ nguyên. Tạo nhanh profile bằng `/games/new?template=M3` (thay mã bằng H1/I2/J2/K2/L3/B10…).
+
+Runtime **`phase3-v19-template-gallery`**: Web và Game cần cùng code revision, refresh Canvas preview sau cập nhật; triển khai production đồng bộ hai project theo hướng dẫn hiện có. Không ENV/key/service/dependency/migration mới; không chạy lại seed Phase2 để upgrade. Asset bus/clock/cube/cuboid nằm trong shared registry, prompt sidecar bên cạnh, generate bằng built-in image_gen. Chưa deploy/commit/push. Typecheck Web/Game PASS; chưa browser/runtime/cloud QA hoặc mở năm đảo.
+
+[Report để thử từng game, cấu hình và33 công thức](docs/phases/phase-03-grade1-expansion/reports/phase-3b-manual-handoff-2026-10-04.md). Hiện process Admin3000/Game5174 lắng nghe, chưa xác nhận page render. Nếu server đã tắt, dùng lệnh dev hiện có; không thay giá trị cấu hình môi trường. Sau manual QA mới sửa/chốt catalog rồi mapping110 và dựng từng đảo.
+
+### Chặng nền tương thích trước bản bàn giao toàn kho — lịch sử
+
+## Phase 3 — nền tương thích, 04/10/2026
+
+Scope Founder đã chốt: 110 node curated (17 seed Rừng +93 mới), nâng cấp 17 preset và làm 18 hồ sơ mới; thử đủ 33 dạng bài. Đang gate 3.B, chưa hoàn tất catalog hoặc mở năm đảo. Chặng đầu sửa Admin edit giữ số 0/payload cũ, routing story, ID/version ghép hình và fallback validation nhiều câu. Replay mới dùng descriptor v2; các descriptor v1 giữ generator cũ. Saved Admin preview thử biến thể của toàn bộ 17 preset; form inline vẫn static.
+
+Game nâng cấp đầu tiên 03O có mode opt-in khoanh hình đã đếm (`markingMode: trace`), reuse asset dây/chốt hiện có. Trong Admin Tạo/Sửa → Thám tử hình ghép → Cách tự đánh dấu khi đếm, chọn khoanh bằng các đỉnh; lưu nháp rồi mở Chơi thử. Mỗi hình khoanh đúng có màu pastel riêng và hình nhỏ trong khay bên phải. Hình mới nổi rõ một giây rồi giữ màu nhẹ. Chạm hình trong khay để làm nổi hình đó trên bảng, chạm lại xem tất cả; vuốt/wheel cuộn khay. Khoanh lại cùng hình bỏ màu/viền và hình nhỏ tương ứng, giữ màu các hình khác. Không hiện số đếm hoặc hình chưa tìm. Bài cũ không có field này giữ cách chơi cũ. Mode đi qua validator/compiler/replay và có thể tắt trong form sửa. Chưa Founder manual QA; quy trình từng màn yêu cầu review màn này trước màn kế tiếp.
+
+Runtime `phase3-v16-legacy-compatible-practice-v2`: Web và Game phải chạy/phát hành cùng code revision rồi refresh Canvas preview. Không chạy lại seed Phase 2 để upgrade vì có thể overwrite v1/placement. Chặng này không cần ENV, key, service, dependency hoặc migration mới; giữ cấu hình local/Vercel hiện tại. Chưa deploy, chưa browser/runtime/cloud QA. Typecheck Web/Game PASS.
+
+Founder manual: mở `/games/[id]/edit` để kiểm sửa tên không đổi dữ kiện 0/steps/options; `/games/[id]/preview` để chơi bài gốc rồi thử Chơi mới cho story/dãy số/ghép hình/boss ba bước. Game giữ draft khi thử. Các run/history/reward Forest cũ được giữ; chưa chuyển boss Forest sang manifest 10 câu. Xem [handoff 3.B](docs/phases/phase-03-grade1-expansion/README.md#gate-3b-đang-triển-khai--chặng-nền-tương-thích-04102026).
+
+
 > Tài liệu này được chia thành **2 PHẦN ĐỘC LẬP**:
 >
 > - **[PHẦN A]**: Hướng dẫn cấu hình & chạy dưới máy tính của bạn (**LOCAL**).
@@ -615,3 +636,37 @@ The Game sends only `game_visit` on app launch. It does not send screen IDs, chi
 ### Cập nhật dữ liệu gameplay sau sửa lỗi 03S
 
 Các sửa giao diện/đọc lời nhắc 03N, 03Q, 03R và 03S không cần ENV mới. Để cập nhật dữ liệu màn 15 “Bếp Bánh Của Thỏ Trắng” trên catalog database đã seed trước đó, chạy `pnpm --filter @math-for-kids/web db:seed:phase2` với kết nối database của môi trường cần cập nhật, rồi deploy lại Game/Web cùng revision.
+
+## Sửa 03M theo Founder — 04/10/2026
+
+Xe tám cửa alpha, portrait lớn nằm sau vỏ xe; trạm có sàn đào xuống/sàn xanh lên. Kéo khách xuống trước, đưa bạn chờ vào cửa trống sau; hành khách chuyển đi cùng xe. [Contract và checklist manual](docs/phases/phase-03-grade1-expansion/03m-bus-stop-interaction.md). Canonical bus v3 +bus-stop v2 dùng cho M1/M2/M3 và B10. Refresh Canvas tại `/games/new?template=M3` để nhận asset/code mới. Giữ runtime content revision `phase3-v19-template-gallery`, không đổi schema/seed/ENV/key/service/dependency/migration. Deploy asset và client code cùng nhau theo quy trình hiện có; chưa deploy hoặc Founder QA.
+
+## Mỹ thuật/cast 3.B — Founder manual review
+
+Trạm03M bên trái, xe bên phải chạy ra mép phải; nền đường, bụi bánh và engine tổng hợp nhỏ có mute/pause/shutdown.10NPC mới làm hành khách đa dạng, giữ mặt qua trạm;5boss riêng mỗi đảo có4pose và bộ chọn trong B10. J3 bỏ đĩa xanh, bày bánh kem/kem/sô-cô-la trên bàn, treo3đồng hồ; mẫu ăn bánh3giờ, ăn sáng cũ dùng bánh mì-sữa. H2/thước/lịch dùng asset đúng ngữ cảnh; jumper theo chosenAvatarId.
+
+[Report manual và audit từng nhóm](docs/phases/phase-03-grade1-expansion/reports/phase-3b-manual-handoff-2026-10-04.md#9-rà-soát-mỹ-thuậtbối-cảnh-sau-founder-góp-ý), [catalog10NPC/5boss](docs/phases/phase-03-grade1-expansion/npc-island-cast.md). Typecheck/static asset metadata chỉ xác nhận source; chờ Founder art/Canvas/touch QA. Refresh Admin/Game cùng runtime `phase3-v19-template-gallery`; không migration/seed/service/dependency/ENV mới. PNG+prompt trong shared registry đi cùng client deploy theo hướng dẫn hiện có, chưa deploy. Nếu dùng form draft J3 cũ, chọn Nạp lại mẫu để xem mẫu mới; bản lưu không tự đổi dữ liệu.
+
+## Admin chọn mini game có ảnh — 04/10/2026
+
+`/games/new` → **Xem thư viện**: modal49card có ảnh default gameplay thật và mô tả thao tác, search/filter,3–4cột desktop/1–2cột màn nhỏ. Một iframe/Canvas tạo ảnh tuần tự cho vùng đang xem; virtual rows, WebP480×270, IndexedDB/memory80ảnh. Preview form tạm dừng khi modal mở. Source/asset/font/default thay đổi làm mất hiệu lực cache; scene được chụp lại để ảnh theo game hiện tại. [Contract/rule](docs/phases/phase-03-grade1-expansion/admin-game-gallery.md), [manual report§10](docs/phases/phase-03-grade1-expansion/reports/phase-3b-manual-handoff-2026-10-04.md#10-modal-chọn-game-có-ảnh--quy-tắc-cập-nhật-ảnh).
+
+Runtime `phase3-v19-template-gallery`: đồng bộ Web/Game khi triển khai và build lại Game để lấy visual fingerprint mới; refresh hai ứng dụng. Dùng cấu hình preview/auth sẵn có, không thêm ENV/key/service/dependency/migration/seed. Không cần lấy key mới hay gán biến mới ở local/Vercel. Không deploy/commit/push trong lượt này. Typecheck PASS; Founder manual ảnh/Canvas/performance pending.
+
+### Gallery loading/layout fix — 04/10/2026
+
+Bộ tạo ảnh ngoài viewport dùng timer riêng30Hz, tắt autofocus; vẫn một Canvas và capture scene thật. Modal flex theo chiều cao, danh sách cuộn riêng, card/skeleton/footer mới; lỗi bootstrap/handshake/revision hiển thị rõ thay loading vô hạn. Cache visual fingerprint tự đổi theo source Game; runtime vẫn `phase3-v19-template-gallery`. Reload Web/Game cùng code khi manual xem. Không ENV/key/service/dependency/migration mới; không cần gán biến mới local/Vercel. [Chi tiết và checklist](docs/phases/phase-03-grade1-expansion/admin-game-gallery.md). Typecheck PASS; Founder manual ảnh/layout pending, chưa deploy.
+
+### Inline Canvas resume sau modal — 04/10/2026
+
+Iframe form được gỡ khi mở thư viện và mount/handshake mới khi đóng; giữ dữ liệu form, unique request version bỏ phản hồi cũ. Phaser STOP/START chờ destroy thật, preview dùng timer riêng30Hz tĩnh/60Hz chơi thử, không autofocus. Có skeleton/timeout và Mở lại Canvas. Runtime vẫn `phase3-v19-template-gallery`; reload Admin/Game cùng code để manual kiểm. Không cấu hình/key/service/dependency/migration mới; không thêm biến local/Vercel. [Checklist](docs/phases/phase-03-grade1-expansion/admin-game-gallery.md). Typecheck PASS; Founder Canvas/modal QA pending.
+
+## Runtime hiện hành v20 — art H/I/K/L và cache ảnh modal
+
+Web/Game phải cùng `phase3-v20-chibi-manipulatives`. Build lại Game để đóng gói11 canonical PNG/sidecar/manifest và visual fingerprint mới, cập nhật Web cùng code theo quy trình triển khai sẵn có; refresh cả hai khi manual review. Không ENV/key/service/dependency/migration mới, không cần lấy hoặc gán biến mới local/Vercel. Chưa deploy trong lượt này.
+
+Đĩa/que lớn, que đo mới, lịch giấy,4toy solids và nền bãi cỏ không bàn đã gắn gameplay; trụ/nón optional Admin L1, bản cũ giữ2 loại. Gallery giữ DOM image đã decode (tối đa80) qua virtual scroll bên cạnh memory/IndexedDB; thay art/default vẫn chụp mới. [Report và checklist§11](docs/phases/phase-03-grade1-expansion/reports/phase-3b-manual-handoff-2026-10-04.md#11-sửa-mỹ-thuật-hikl-và-nền-bài-học--04102026). Game/Web typecheck PASS; Founder Canvas/touch/art/cache manual pending.
+
+## 00A About tác giả — 04/10/2026
+
+Huy hiệu gỗ tròn không chữ, có nhân vật nằm giữa, đặt cạnh **Gia Đình** trên landing; khi bấm mở modal Canvas có nhân vật Chibi tương tác, lời giới thiệu và chỉ hiện email `trudyan141@gmail.com`. Nhân vật tự vẫy tay chào sau 1 giây khi modal mở và cũng vẫy lại khi được bấm. Tính năng dùng asset/manifest đã đóng gói cùng Game Client; **không cần key hoặc biến ENV mới** ở máy local hay Vercel. Triển khai theo luồng build/deploy game đang dùng. Sau khi cập nhật, Founder kiểm tra thủ công landing, mở/đóng modal, animation blink/wave/nhìn con trỏ, email, thu phóng và reduced-motion. Visual acceptance hiện đang chờ Founder.

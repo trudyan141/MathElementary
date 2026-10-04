@@ -1,3 +1,4 @@
+import {compilePhase3,PHASE3_SCREENS} from './phase3-games';
 import {validateLife,lifeQuestions,lifePrompt,LIFE_SCREEN_ID} from './count-life-shapes';
 import {validateMatchGroups,matchQuestions,matchGroupsPrompt,matchAnswersAreUnique,MATCH_GROUPS_SCREEN_ID} from './match-groups';
 import {validateCategories,categoryQuestions,categoryPrompt,CATEGORY_SCREEN_ID} from './count-category';
@@ -6,7 +7,7 @@ import seed from '../../../docs/seed-levels-phase1.json';
 import {validateExtremeData,extremeAnswers,extremePrompt,EXTREME_SCREEN_ID} from './select-extreme';
 import {validateComposite,compositeQuestions,compositePrompt,COMPOSITE_SCREEN_ID} from './composite-shapes';
 import {validatePictureSums,pictureSumQuestions,pictureSumsPrompt,pictureSumAnswersAreUnique,PICTURE_SUM_SCREEN_ID} from './picture-sums';
-export const CONTENT_RUNTIME_REVISION='phase2-pinned-v15-unique-answer-options';
+export const CONTENT_RUNTIME_REVISION='phase3-v20-chibi-manipulatives';
 export type RuntimeQuestion={id:string; expected:string|number; options:(string|number)[]; acceptedAnswers?:(string|number)[]};
 export function questionAccepts(question:RuntimeQuestion,value:unknown){return question.options.includes(value as string|number)&&(question.acceptedAnswers||[question.expected]).includes(value as string|number);}
 export type CompiledContent={blueprint:PrebuiltLevelBlueprint;screenId:string;questions:RuntimeQuestion[]};
@@ -20,7 +21,7 @@ function choices(n:number){return [n-1,n,n+1].filter(v=>integer(v));}
 export function compileContent(id:string,mechanic:string,payload:unknown,prompt='',name=''):CompiledContent{
  const d={...object(payload)};let screenId='',validation:Record<string,any>={},questions:RuntimeQuestion[]=[];
  const q=(expected:string|number,options:(string|number)[],suffix='answer')=>{if(!options.includes(expected))fail('Answer missing from options');questions.push({id:id+':'+suffix,expected,options});};
- switch(mechanic){
+ if(PHASE3_SCREENS[mechanic]){const result=compilePhase3(id,mechanic,d);screenId=result.screenId;Object.assign(d,result.data);questions=result.questions.map(({id,expected,options})=>({id,expected,options}));validation={answers:Object.fromEntries(questions.map(q=>[q.id,q.expected])),isValid:true};prompt=prompt||result.questions[0].prompt;}else switch(mechanic){
  case 'select_extreme':{
   const data=validateExtremeData(d),accepted=extremeAnswers(data);
   for(const key of Object.keys(d))delete d[key];Object.assign(d,data);
@@ -61,7 +62,7 @@ export function compileContent(id:string,mechanic:string,payload:unknown,prompt=
   d.objectType = objType;
   if(!integer(d.targetCount)||d.targetCount<1||!['apple_red','acorn_gold'].includes(objType))fail('Count/object unsupported');
   if(d.spawnPositions!==undefined&&(!Array.isArray(d.spawnPositions)||d.spawnPositions.length!==d.targetCount||d.spawnPositions.some((p:any)=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<300||p.x>1150||p.y<300||p.y>750)))fail('Invalid spawn positions');
-  validation={expectedAnswer:d.targetCount,isValid:true};screenId='03';q(d.targetCount,[d.targetCount],'count');break;
+  validation={expectedAnswer:d.targetCount,isValid:true};screenId='03';q(d.targetCount,[d.targetCount],'count');if(d.countVersion===2){if(d.countMode!=='choose')fail('Unsupported count mode');screenId='03EPlus';questions[0].options=[d.targetCount-1,d.targetCount,d.targetCount+1].filter(n=>integer(n));prompt=prompt||'Con đánh dấu từng vật rồi chọn số lượng nhé.';}break;
  }
  case 'compare_balance':{
   if(integer(d.bearPears)&&integer(d.hedgehogPears)&&typeof d.narrative==='string'){
@@ -71,7 +72,7 @@ export function compileContent(id:string,mechanic:string,payload:unknown,prompt=
   if(!integer(left)||!integer(right))fail('Comparison values must be integers 0–10');
   const sign=left>right?'>':left<right?'<':'=';
   if(d.expectedAnswer!==undefined&&d.expectedAnswer!==sign)fail('Comparison answer mismatch');
-  if(d.leftItemsCount!==undefined){if(left===right)fail('Visual side comparison cannot have equal counts');validation={correctSide:left>right?'left':'right',leftValue:left,rightValue:right,isValid:true};q(validation.correctSide,['left','right']);}
+  if(d.leftItemsCount!==undefined){if(left===right)fail('Visual side comparison cannot have equal counts');if(d.compareVersion===2&&d.sideTarget!==undefined&&!['min','max'].includes(d.sideTarget))fail('Unsupported side target');validation={correctSide:(d.compareVersion===2&&d.sideTarget==='min'?left<right:left>right)?'left':'right',leftValue:left,rightValue:right,isValid:true};q(validation.correctSide,['left','right']);}
   else{d.availableSigns=signs;validation={expectedSign:sign,leftValue:left,rightValue:right,isValid:true};q(sign,signs);}
   screenId='03C';break;
  }
@@ -105,9 +106,10 @@ export function compileContent(id:string,mechanic:string,payload:unknown,prompt=
  case 'sort':{
   const seq = d.sequence ?? d.items;
   if(!Array.isArray(seq)||seq.length<2||seq.length>10||new Set(seq).size!==seq.length||seq.some((v:any)=>typeof v!=='number'||!Number.isInteger(v)||v<0||v>99))fail('Invalid sort sequence');
-  const sorted=[...seq].sort((a:number,b:number)=>a-b);
+  if(d.sortVersion===2&&!['asc','desc'].includes(d.order))fail('Invalid sort order');const order=d.sortVersion===2&&d.order==='desc'?'desc':'asc';
+  const sorted=[...seq].sort((a:number,b:number)=>order==='desc'?b-a:a-b);
   d.sequence=sorted;
-  validation={fullSequence:sorted,order:'asc',isValid:true};
+  validation={fullSequence:sorted,order,isValid:true};
   screenId='03D';
   sorted.forEach((value:number,index:number)=>q(value,sorted,'sequence:'+index));
   break;

@@ -3,9 +3,16 @@ import {compileContent,questionAccepts} from '../../../../packages/shared-types/
 import type { LearningAttemptEvent,PrebuiltLevelBlueprint } from '@math-for-kids/shared-types';
 import seed from '../../../../docs/seed-levels-phase1.json';
 import { remediationGroups } from '../../../../packages/shared-types/src/remediation';
+const multiQuestionMechanics=new Set(['place_value','measure_length','clock_hour','calendar_day','spatial_blocks','bus_trip','task_variant','review_manifest','select_extreme','count_composite','count_by_category','count_life_shapes','match_groups','match_picture_sum']);
+function canonicalQuestionId(level:PrebuiltLevelBlueprint|undefined,id:string){
+  return level?.mechanicType==='puzzle_gate'&&Object.hasOwn(level.deterministicValidation.slotsMapping||{},id)?level.levelId+':'+id:id;
+}
 export function expectedFor(levelId: string, questionId: string): string | number | undefined {
   const level=seed.levels.find(row=>row.levelId===levelId); if(!level) return;
   const validation=level.deterministicValidation as Record<string, unknown>;
+  if(multiQuestionMechanics.has(level.mechanicType)){
+    try{return compileContent(levelId,level.mechanicType,level.gameplayData).questions.find(q=>q.id===questionId)?.expected;}catch{return;}
+  }
   if(level.mechanicType==='tap_count' && questionId===levelId+':count') return Number(validation.expectedAnswer);
   if(level.mechanicType==='puzzle_gate') return (validation.slotsMapping as Record<string,string>)?.[questionId]?.replace('shape_','');
   if(level.mechanicType==='boss_review') {
@@ -17,6 +24,9 @@ export function expectedFor(levelId: string, questionId: string): string | numbe
 export function questionIds(levelId: string,base?:PrebuiltLevelBlueprint): string[] {
   if(base?.levelId===levelId){try{return compileContent(levelId,base.mechanicType,base.gameplayData,base.questionPromptVi,base.nameVi).questions.map(q=>q.id);}catch{return [];}}
   const level=seed.levels.find(row=>row.levelId===levelId); if(!level) return [];
+  if(multiQuestionMechanics.has(level.mechanicType)){
+    try{return compileContent(levelId,level.mechanicType,level.gameplayData).questions.map(q=>q.id);}catch{return [];}
+  }
   if(level.mechanicType==='tap_count') return [levelId+':count'];
   if(level.mechanicType==='puzzle_gate') return Object.keys(level.deterministicValidation.slotsMapping || {});
   if(level.mechanicType==='boss_review') return (level.deterministicValidation.steps || []).map(step=>levelId+':step:'+step.step);
@@ -34,7 +44,7 @@ export function validAttempt(event: LearningAttemptEvent, childId: string,base?:
         const index=Number(match[1]),expected=seq[index];
         return Number.isInteger(index)&&index>=0&&index<seq.length&&seq.includes(event.answer)&&event.childId===childId&&event.questionId===event.levelId+':sequence:'+index&&event.isCorrect===(event.answer===expected)&&typeof event.eventId==='string'&&event.eventId.length>0&&event.eventId.length<=180&&(event.runId===undefined||typeof event.runId==='string'&&event.runId.length>0&&event.runId.length<=150)&&event.interactionType==='sort'&&event.skillId===level.targetSkillId&&event.cognitiveLevel===level.cognitiveLevel&&Number.isInteger(event.attemptNumber)&&event.attemptNumber>0&&Number.isFinite(event.timestamp)&&Number.isInteger(event.timeSpentMs)&&event.timeSpentMs>=0&&Number.isInteger(event.hintsUsed)&&event.hintsUsed>=0;
       }
-      const q=compileContent(level.levelId,level.mechanicType,level.gameplayData).questions.find(q=>q.id===event.questionId);
+      const q=compileContent(level.levelId,level.mechanicType,level.gameplayData).questions.find(q=>q.id===canonicalQuestionId(level,event.questionId));
       return Boolean(q&&q.options.includes(event.answer as string|number)&&event.childId===childId&&typeof event.eventId==='string'&&event.eventId.length>0&&event.eventId.length<=180&&
         (event.runId===undefined||typeof event.runId==='string'&&event.runId.length>0&&event.runId.length<=150)&&event.interactionType===level.mechanicType&&
         event.skillId===level.targetSkillId&&event.cognitiveLevel===level.cognitiveLevel&&typeof event.isCorrect==='boolean'&&event.isCorrect===questionAccepts(q,event.answer)&&
@@ -53,15 +63,22 @@ export function validAttempt(event: LearningAttemptEvent, childId: string,base?:
 export function validCompletion(events: LearningAttemptEvent[], levelId: string, runId: string,base?:PrebuiltLevelBlueprint,allowPractice=false) {
   if(!allowPractice&&events.some(e=>e.practice&&e.levelId===levelId&&e.runId===runId))return false;
   const relevant=events.filter(event=>(allowPractice||!event.practice)&&event.levelId===levelId&&event.answer!==undefined&&(!base||event.contentVersionId===base.contentVersionId)), run=relevant.filter(event=>(event.runId||event.eventId)===runId);
-  const latest=new Map<string,LearningAttemptEvent>(); run.forEach(event=>{const old=latest.get(event.questionId);if(!old||event.timestamp>old.timestamp||event.timestamp===old.timestamp&&event.attemptNumber>old.attemptNumber)latest.set(event.questionId,event);});
-  const complete=run.length>0 && questionIds(levelId,base).every(id=>latest.get(id)?.isCorrect);
+  let effectiveBase=base;
+  if(allowPractice&&run.some(event=>event.practice)){
+    const descriptor=run[0]?.practice;
+    if(!descriptor||!isPractice(descriptor,levelId)||run.some(event=>!event.practice||event.practice.version!==descriptor.version||event.practice.seed!==descriptor.seed||event.practice.levelId!==levelId))return false;
+    try{effectiveBase=practiceBlueprint(levelId,descriptor,base);}catch{return false;}
+  }
+  const required=questionIds(levelId,effectiveBase);
+  const latest=new Map<string,LearningAttemptEvent>(); run.forEach(event=>{const id=canonicalQuestionId(effectiveBase,event.questionId),old=latest.get(id);if(!old||event.timestamp>old.timestamp||event.timestamp===old.timestamp&&event.attemptNumber>old.attemptNumber)latest.set(id,event);});
+  const complete=run.length>0 && required.length>0 && required.every(id=>latest.get(id)?.isCorrect);
   if(!complete)return false;
   if(base?.mechanicType==='match_groups'){
-    const correctAnswers=questionIds(levelId,base).map(id=>latest.get(id)?.answer);
+    const correctAnswers=required.map(id=>latest.get(id)?.answer);
     if(base.gameplayData.reusePolicy==='unique_slot'&&new Set(correctAnswers).size!==correctAnswers.length)return false;
   }
   if(base?.mechanicType==='match_picture_sum'){
-    const correctAnswers=questionIds(levelId,base).map(id=>latest.get(id)?.answer);
+    const correctAnswers=required.map(id=>latest.get(id)?.answer);
     if(base.gameplayData.reusePolicy==='unique_slot'&&new Set(correctAnswers).size!==correctAnswers.length)return false;
   }
   return true;

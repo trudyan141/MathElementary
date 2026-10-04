@@ -1,5 +1,8 @@
 # Phase 3.1 — Curriculum Inventory, Screen Delta, Flow, and Mockups
 
+> **Scope/contract hiện hành — Founder điều chỉnh 04/10/2026:** đọc [audit source](catalog-source-audit-2026-10-04.md) và [Founder plan](founder-review-plan-2026-10-03.md). Scope 110 curated nodes (17 seed Rừng +93 mới), 17 preset legacy nâng cấp tương thích ngược +18 hồ sơ H1–M3; thử đủ 33 dạng bài; 03M có layout riêng, tổng dự kiến 20 layout. Gameplay/Admin 3.B đã có source nhưng Founder QA còn pending. Không chờ nghiệm thu toàn catalog trước khi dựng đảo: làm từng đảo trọn gói, bắt đầu Làng Phép Cộng; chốt mapping đảo, map/path, storyboard animation mở đảo và animation liên quan, mockup/asset review, implementation và handoff trước khi sang đảo tiếp. Founder QA được theo dõi ở 3.C/checkpoint và chưa xem thì không đánh dấu accepted. Việc làm đảo theo thứ tự này không tự áp đặt unlock/progression cho trẻ. Các bảng 64-row/54 concepts và baseline khác giữ để truy vết, không lấy làm scope mới.
+
+
 ## Cập nhật review 02/10/2026 — áp dụng cho package này
 
 **Chốt mục tiêu theo Founder 02/10/2026:** Trò chơi bổ trợ bé học toán và tạo hứng thú; không bắt buộc phủ toàn bộ kiến thức lớp 1. Giữ sáu vùng/64 màn, ưu tiên bài đúng toán, vừa sức, dễ chơi và vui. Không thêm mechanic chỉ để lấp khoảng trống SGK; chỉ xác minh nội dung được dùng và các dẫn nguồn thực sự được nêu. Việc đối chiếu toàn bộ sách không còn là điều kiện triển khai. Các bước duyệt thiết kế, asset và Founder chơi thử vẫn giữ.

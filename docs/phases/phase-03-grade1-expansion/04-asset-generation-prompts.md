@@ -211,3 +211,46 @@ revision: 1
 Before coding a screen, prove its required asset IDs/files/revisions and storyboard motion frames/components resolve and have passed art/alpha/anchor/identity/responsive review. Missing assets of later screens do not block it. No mockup screenshots/crops/placeholders count as art coverage.
 
 At **phase completion**, audit every approved screen/state/animation, all 64 content rows, six region environments and current selectable MVP avatar actions, justified mobile variants and per-screen Founder QA evidence. Whole-phase asset coverage is not a prerequisite for the first screen code. All generated files retain prompts/provenance and review status; changing a shared family requires checking affected implemented consumers.
+
+## 3.B delivered prop prompts — 04/10/2026
+
+H–M gameplay trial uses existing canonical geometry sticks/joints, glyphs, flat shapes, buttons, actors and forest clearing. The four missing reusable props were generated through built-in image_gen: phase3_bus (empty pastel yellow side-view bus), phase3_clock_face (empty front cream dial/wood rim; runtime owns marks/hands), phase3_cube (mint cube, three equal faces), phase3_cuboid (peach rectangular prism). Independent transparent sprites, no mockup crop. Exact production paths, prompt sidecars, lineage, active v1/v2 content frames and statuses are in shared asset-manifest.json and asset-reuse-matrix.md. Agent image inspection only; Founder art QA pending. Do not generate replacements for these families merely because island mockups use a different drawing.
+
+## Delta 03M sau Founder thử — 04/10/2026
+
+[Trạm hai khu và xe tám cửa](03m-bus-stop-interaction.md) là contract hiện hành cho M1/M2/M3 và câu bus trong B10. Thay thế cách xếp NPC nhỏ trên kính/trả khách ra mép trái của bản 3.B đầu. Các contract khác giữ nguyên. Asset missing của lượt này: xe v3 mở tám cửa alpha và trạm gỗ v1; reuse NPC qua portrait frame, canonical UI/glyph/shape và avatar. Prompt sidecar đầy đủ nằm cạnh PNG trong shared registry. Chờ Founder Canvas/touch QA.
+
+## Founder context/cast generation — 04/10/2026
+
+Reuse correctness is governed by [shared workflow](../shared-asset-screen-workflow.md). All new production art below was independently generated using built-in image_gen, with exact prompts/provenance in PNG sidecars; never derive sprites from UI mockups/screenshots. Registry currently points to the active revisions; previous files retained.
+
+- `phase3_bus_stop` v2: right boarding arrow for stop at left / bus at right. `phase3_bus_road`, `phase3_wheel_dust` for logically correct departure.
+- `phase3_learning_garden`, `phase3_bundle_tie`, `phase3_ruler_body`, `phase3_calendar_board` for classroom manipulatives (H–L/adapters); existing rods/cubes/flat shapes appropriate and reused.
+- `phase3_food_cake`, `phase3_food_icecream`, `phase3_food_chocolate`, `phase3_food_breakfast`, `phase3_clock_rack`: J3 three clocks on rack above a real table meal. Old breakfast payload still valid; new trial default is afternoon cake.
+- [10 NPC +5boss canonical cast and actual pose timing](npc-island-cast.md). Registry `island_npcs` / `island_bosses`, source specs in `packages/shared-types/src/island-cast.ts`. NPC production resizing preserves ratio/alpha; original generated files kept. Boss4poses are runtime texture frames from actual generated character sheets, not mockup crops.
+
+Status: asset/source inspected, code integrated, Founder art/Canvas QA pending. New island story backgrounds, boss arena/progress props and needed story action frames must still follow per-screen gap/design/generation/manual review; this cast delivery does not accept five island screens.
+
+## Founder art correction — 04/10/2026
+
+Thay hai board gỗ H1/H2 bằng dĩa sứ đào/mint có lòng trống lớn; que đếm cùng một mẫu đẹp, bó đúng mười sprite que +dây mint, tăng kích thước đủ đếm. Que đo mới có mép thẳng/đầu tròn/không số. Lịch dùng trang giấy thật và ô giấy, không board/thẻ gỗ. Tạo lại cube/cuboid, bổ sung cylinder/cone theo yêu cầu, optional Admin không tự map curriculum. Nền meadow không bàn cho bài số/phép tính/đo/lịch/khối; giữ bàn cho hoạt động ăn/uống thực sự. Asset độc lập, alpha rõ, zero text; giữ canonical avatar, seed legacy và audit registry.11 jobs:2dĩa +queđếm +queđo +lịch +ôlịch +4khối +meadow; exact prompts ghi sidecar khi delivery. Founder đã yêu cầu replacement; ảnh modal phải invalidate/capture mới.
+
+### Output đã generate/gắn canonical — 04/10/2026
+
+11 output hoàn tất; prompt nguyên văn/provenance trong sidecar cạnh PNG. Không crop mockup, không sửa ảnh bằng Python.
+
+| ID | Runtime file trong shared | Consumer |
+|---|---|---|
+| `phase3_counting_plate_peach` | `props/phase3/counting-plate-peach-v1.png` | 03H, 03GPlus |
+| `phase3_counting_plate_mint` | `props/phase3/counting-plate-mint-v1.png` | 03H, 03GPlus |
+| `phase3_counting_stick` | `props/phase3/counting-stick-v1.png` | 03H, 03GPlus |
+| `phase3_measure_rod` | `props/phase3/measure-rod-v1.png` | 03I, 03GPlus |
+| `phase3_calendar_board` | `props/phase3/calendar-board-v2.png` | 03K, 03GPlus |
+| `phase3_calendar_cell` | `props/phase3/calendar-cell-v1.png` | 03K, 03GPlus |
+| `phase3_cube` | `props/phase3/cube-v2.png` | 03L, 03GPlus |
+| `phase3_cuboid` | `props/phase3/cuboid-v2.png` | 03L, 03GPlus |
+| `phase3_cylinder` | `props/phase3/cylinder-v1.png` | 03L, 03GPlus |
+| `phase3_cone` | `props/phase3/cone-v1.png` | 03L, 03GPlus |
+| `phase3_learning_meadow` | `backgrounds/phase3/learning-meadow-v1.png` | 03H, 03I, 03J, 03K, 03L, 03EPlus, 03GPlus |
+
+Agent inspect/frame/alpha và typecheck PASS; Founder art/Canvas QA pending. Canonical lịch/cube/cuboid v2 giữ v1 cũ.

@@ -71,9 +71,10 @@ export class LessonScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{this.hint?.remove();this.scale.off('resize',this.resize,this);this.input.keyboard?.off('keydown',this.keyboard,this);soundService.stopVoice();});
   }
   update(_time:number,delta:number){if(!this.error&&!this.settled)this.elapsed+=Math.min(delta,250);}
+  protected backgroundArtKey(){return 'loading_forest_clearing';}
   protected draw(){
     soundService.prepareVoice(this.session.current.prompt);
-    const {width,height}=this.scale,bg=this.add.image(width/2,height/2,'loading_forest_clearing');bg.setScale(Math.max(width/bg.width,height/bg.height));
+    const {width,height}=this.scale,bg=this.add.image(width/2,height/2,this.backgroundArtKey());bg.setScale(Math.max(width/bg.width,height/bg.height));
     this.requirements=levelRequirements(this,this.level.nameVi,this.session.current?.prompt||this.level.questionPromptVi);
     pauseButton(this);this.stage=this.add.container(width/2,0);this.renderQuestion();if(this.totalWrongAttempts(this.session.current.id)>=(this.level.campaignConfig?.answerHint?.wrongAttemptsToShowIcon||5)){if(this.level.campaignConfig?.answerHint?.revealOnlyWhenTapped===false)this.revealAnswer();else this.showAnswerHint();}
     const heroLayout=this.gameplayHeroLayout(width,height);
@@ -100,7 +101,7 @@ export class LessonScene extends Phaser.Scene {
     this.setNenePose(answer.correct?'nene_wave':'nene_think');
     answer.correct?soundService.playCorrectChime():soundService.playSoftRetry();soundService.speakPrompt(answer.correct?'Đúng rồi!':'Không sao, mình cùng luyện thêm nhé.');
     if(!answer.correct&&this.totalWrongAttempts(question.id)>=(this.level.campaignConfig?.answerHint?.wrongAttemptsToShowIcon||5)){if(this.level.campaignConfig?.answerHint?.revealOnlyWhenTapped===false)this.revealAnswer();else this.showAnswerHint();}else if(answer.correct){this.answerHint?.destroy();this.answerHint=undefined;this.answerReveal?.destroy();this.answerReveal=undefined;}
-    const foot={x:this.hero.x,y:this.hero.y,parent:this.hero.parentContainer};this.hero.destroy();this.hero=art(this,foot.x,foot.y,this.heroId+(answer.correct?'_celebrate':'_encourage'),285).setOrigin(.5,1);foot.parent?.add(this.hero);
+    const foot={x:this.hero.x,y:this.hero.y,parent:this.hero.parentContainer};this.hero.destroy();this.hero=art(this,foot.x,foot.y,this.heroId+(answer.correct?'_celebrate':'_encourage'),this.gameplayHeroLayout(this.scale.width,this.scale.height).size).setOrigin(.5,1);foot.parent?.add(this.hero);
     this.feedback=new FeedbackSequence(this,()=>{if(answer.finished)this.finish();else {this.tweens.killAll();this.options=[];this.busy=false;this.renderNextQuestion();this.resetHint();}},this.reduced);
     this.afterAnswer(answer.correct);
   }

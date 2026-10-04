@@ -30,13 +30,17 @@ This workspace skill is stored in Antigravity's project skill directory, `.agent
 
 ## Phase 3 invariants
 
-- Phase 3 means six Grade 1 regions and 64 content/level instances in the approved `10/12/12/10/10/10` allocation; the final boss is already counted in each region.
-- Do not make 64 unique UI screens. Build layouts for distinct interactions and data-driven paths for repeated levels.
+- Phase 3 scope approved 04/10/2026 is 110 curated nodes across six Grade 1 regions: 17 canonical Forest seeds +93 new; proposed allocation `17/19/19/19/18/18`, finalized after catalog QA. Each boss counts one node. The 64-row register is historical, not the current scope.
+- Do not make 110 unique UI screens. Build layouts for distinct interactions and data-driven paths for repeated levels.
 - Verify topic numbers, lesson/page mapping, and topic count against the exact adopted 2026–2027 *Kết nối tri thức* edition. Older public copies are not a substitute. Do not retain the Master Plan's 13-topic claim or the current Topic 9/12 assignments as proven until verified against that edition.
-- Current Phase 1 mechanics are `03–03G`. Proposed Phase 3 interaction gaps are `03H` place value/number grid, `03I` length measurement, `03J` clock, `03K` calendar, and `03L` solids/spatial relations. Phase 3.1 must map each to actual lessons and decide `reuse`, `change`, or `new` before mockups/assets.
+- Source audit 3.A confirms 17 Admin presets, 13 compiler mechanics, 14 gameplay layouts `03–03G`, `03N–03S`. Phase 3 builds 18 profiles in six new families `03H` place value, `03I` measurement, `03J` clock, `03K` calendar, `03L` solids/spatial, `03M` bus with its own layout; target 35 draft profiles/20 layouts. Try all 33 formula cases. Preserve legacy version/seed/IDs; implement all gameplay (3.B), then Admin manual QA (3.C), then node mapping (3.D) and each island (3.E). Per-screen design/asset gates remain mandatory.
 - Generate mockups only after the screen inventory and flow are approved. Use reviewed mockups as style/layout references and the prompt book for independent assets. Implement each screen after its own asset review; assets for later screens may remain planned. Complete and manually accept that screen before continuing; audit whole-phase coverage at the end. Reuse Phase 1 `00C` initial loading and shared families.
 - Keep the existing role boundary: Admin authors and publishes content; child/parent plays and reviews, with retry limited to incorrect questions.
 
 ## Finish and hand off
 
 When a task ends, update the owning phase README and canonical docs if scope, status, IDs, or gates changed. Report: what was changed; what was verified; unresolved source/approval blockers; and the next permitted phase package. Never say a phase is ready if its gate is still blocked.
+
+## Current 3.B handoff — 04/10/2026
+
+Founder authorized completing all remaining gameplay before per-screen manual acceptance during the overnight request. Implemented catalog now has49 actual Admin choices (17 legacy +18 new core profiles +13 explicit enhancement choices +B10),22 registered gameplay scene keys,21 compiler mechanics. Core scope35/110 remains unchanged. Read phaseREADME and `reports/phase-3b-manual-handoff-2026-10-04.md`; screens/assets are implemented-awaiting-Founder-QA, not accepted. Next is manual config/QA and fixes, then3.C/3.D; do not open islands or publish trials automatically. Historical foundation handoffs and the20-layout proposal must not override the newer source inventory.

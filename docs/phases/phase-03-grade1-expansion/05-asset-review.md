@@ -49,3 +49,13 @@ Apply [shared workflow](../shared-asset-screen-workflow.md). This review runs pe
 - Full asset coverage and per-screen Founder manual QA records before declaring Phase 3 complete; not before the first 03.6 screen implementation.
 
 Do not implement a screen using missing/unreviewed required assets or substitute mockup crops/placeholders. Assets needed only by later screens do not block the current one. If an asset is absent, revise its prompt in `04-asset-generation-prompts.md` and its animation mapping in `02-client-ui-animation.md`, generate it, and repeat this review gate.
+
+## Cast/context review evidence — 04/10/2026
+
+[Report§9](reports/phase-3b-manual-handoff-2026-10-04.md#9-rà-soát-mỹ-thuậtbối-cảnh-sau-founder-góp-ý) is the current context/art audit.26 canonical IDs added +stop revision2; inspect manifest dimensions/alpha/frame bounds and exact sidecars.10 NPC fullbody/portrait frames,5 boss four-pose sheets, food/rack and bus/manipulative context props integrated. Agent visual inspection is not Founder acceptance. Raw RGB outside an alpha-zero pixel may appear dark/brown in an image viewer; actual PNG transparency must be checked from alpha. No raster alpha stripping or mockup cropping.
+
+Founder first tests J3/M3/B10, thenH2/A02/S02 and full family checklist. Source checks cannot prove scene composition, pause/touch/audio or device smoothness. Review remains implemented-awaiting-Founder-QA.
+
+## Agent review 11 assets chỉnh H/I/K/L — 04/10/2026
+
+Đã inspect11 output generation độc lập, copy nguyên ảnh vào canonical registry, đo content frame từ alpha>16;10 props transparent,1 background opaque. Sidecar lưu prompt/source/dimensions/consumer;3 revision giữ file cũ. [Bảng và checklist§11](reports/phase-3b-manual-handoff-2026-10-04.md#11-sửa-mỹ-thuật-hikl-và-nền-bài-học--04102026). Source/typecheck/static metadata PASS không thay Founder manual: review số que10, độ lớn, đĩa, cỡ/calendar6hàng,4solid/touch, nền không bàn và thumbnail. Status agent-inspected-awaiting-Founder-QA; không accepted.

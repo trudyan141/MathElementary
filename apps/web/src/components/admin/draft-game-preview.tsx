@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Eye, Loader2 } from 'lucide-react';
+import { Eye, Loader2, RotateCcw } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/src/components/ui/card';
 import { Badge } from '@/src/components/ui/badge';
+import { Button } from '@/src/components/ui/button';
+import { Skeleton } from '@/src/components/ui/skeleton';
 import { Notice } from '@/src/components/admin/ui';
 import { CONTENT_RUNTIME_REVISION } from '../../../../../packages/shared-types/src/content-runtime';
 
@@ -24,15 +26,21 @@ type PreviewSession = {
 export function DraftGamePreview({
   blueprint,
   invalid = false,
+  suspended = false,
 }: {
   blueprint: DraftBlueprint | null;
   invalid?: boolean;
+  suspended?: boolean;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const sessionRef = useRef<PreviewSession | null>(null);
   const [session, setSession] = useState<PreviewSession | null>(null);
   const [adminOrigin, setAdminOrigin] = useState('');
+  const [interactive,setInteractive]=useState(false);
   const [ready, setReady] = useState(false);
+  const [previewFailed,setPreviewFailed]=useState(false);
+  const [running,setRunning]=useState(false),[connectionVersion,setConnectionVersion]=useState(0),[frameVersion,setFrameVersion]=useState(0);
+  const requestVersion=useRef(''),requestSerial=useRef(0);
   const [status, setStatus] = useState('Đang kết nối Canvas xem trước…');
   const [bootstrapError, setBootstrapError] = useState('');
   const [compileError, setCompileError] = useState('');
@@ -53,16 +61,16 @@ export function DraftGamePreview({
         message?.sessionId !== sessionRef.current.sessionId
       ) return;
       if (message.runtimeRevision !== CONTENT_RUNTIME_REVISION) {
-        setStatus('Phiên bản Admin và Game không khớp; hãy đồng bộ bản triển khai Web và Game.');
+        setPreviewFailed(true);setStatus('Phiên bản Admin và Game không khớp; hãy đồng bộ bản triển khai Web và Game.');
         return;
       }
       if (message.type === 'PREVIEW_READY') {
-        setReady(true);
+        setReady(true);setConnectionVersion(v=>v+1);
         setStatus('Canvas đã sẵn sàng. Thay đổi ở form sẽ cập nhật tại đây.');
-      } else if (message.type === 'PREVIEW_RUNNING') {
-        setStatus('Đang hiển thị cấu hình hiện tại');
-      } else if (message.type === 'PREVIEW_ERROR') {
-        setStatus(message.error || 'Chưa thể dựng Canvas xem trước.');
+      } else if (message.type === 'PREVIEW_RUNNING'&&message.versionId===requestVersion.current) {
+        setRunning(true);setStatus('Đang hiển thị cấu hình hiện tại');
+      } else if (message.type === 'PREVIEW_ERROR'&&message.versionId===requestVersion.current) {
+        setRunning(false);setPreviewFailed(true);setStatus(message.error || 'Chưa thể dựng Canvas xem trước.');
       }
     };
     window.addEventListener('message', receive);
@@ -87,7 +95,9 @@ export function DraftGamePreview({
   }, []);
 
   useEffect(() => {
-    if (!blueprint || invalid) return;
+    setCompiledBlueprint(null);setCompileError('');setRunning(false);
+    const current=sessionRef.current;if(current)frame.current?.contentWindow?.postMessage({type:'PREVIEW_STOP',sessionId:current.sessionId},current.gameOrigin);
+    if (!blueprint || invalid){setStatus('Thông số chưa hợp lệ; sửa form để dựng lại Canvas.');return;}
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       setStatus('Đang kiểm tra và dựng cấu hình mới…');
@@ -101,6 +111,7 @@ export function DraftGamePreview({
       }).then(async (response) => {
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
+        if(controller.signal.aborted)return;
         if (!result.isValid || !result.blueprint) throw new Error(result.error || 'Thông số chưa hợp lệ.');
         setCompiledBlueprint(result.blueprint as DraftBlueprint);
         setCompileError('');
@@ -112,30 +123,36 @@ export function DraftGamePreview({
     return () => { window.clearTimeout(timer); controller.abort(); };
   }, [blueprintJson, invalid]);
 
+  useEffect(()=>{if(suspended){setReady(false);setRunning(false);requestVersion.current='';setStatus('Preview tạm dừng trong lúc xem thư viện game.');}},[suspended]);
+
   useEffect(() => {
-    if (!session || !ready || !compiledBlueprint || session.runtimeRevision !== CONTENT_RUNTIME_REVISION) return;
+    if (suspended || !session || !ready || !compiledBlueprint || session.runtimeRevision !== CONTENT_RUNTIME_REVISION) return;
     const timer = window.setTimeout(() => {
-      setStatus('Đang cập nhật khung Canvas…');
+      setRunning(false);setPreviewFailed(false);setStatus('Đang cập nhật khung Canvas…');
+      const versionId=`draft-${compiledBlueprint.levelId}-${++requestSerial.current}`;requestVersion.current=versionId;
       frame.current?.contentWindow?.postMessage({
         type: 'PREVIEW_START',
         sessionId: session.sessionId,
         runtimeRevision: CONTENT_RUNTIME_REVISION,
-        versionId: `draft-${compiledBlueprint.levelId}`,
+        versionId,
         heroId,
-        staticPreview: true,
+        staticPreview: !interactive,
         blueprint: compiledBlueprint,
       }, session.gameOrigin);
     }, 120);
     return () => window.clearTimeout(timer);
-  }, [compiledJson, heroId, ready, session]);
+  }, [compiledJson, heroId, ready, session,interactive,suspended,connectionVersion,frameVersion]);
 
   useEffect(() => {
-    if (!session || ready) return;
+    if (suspended || !session || ready) return;
     const ping = window.setInterval(() => {
       frame.current?.contentWindow?.postMessage({ type: 'PREVIEW_PING', sessionId: session.sessionId }, session.gameOrigin);
     }, 1000);
-    return () => window.clearInterval(ping);
-  }, [ready, session]);
+    const timeout=window.setTimeout(()=>{setPreviewFailed(true);setStatus('Chưa kết nối được Canvas. Bấm Mở lại Canvas để thử lại.');},15000);
+    return () => {window.clearInterval(ping);window.clearTimeout(timeout);};
+  }, [ready, session,suspended,frameVersion]);
+
+  useEffect(()=>{if(suspended||!ready||running||previewFailed||!compiledBlueprint)return;const timer=window.setTimeout(()=>{setPreviewFailed(true);setStatus('Canvas chưa dựng xong. Bấm Mở lại Canvas để thử lại.');},25000);return()=>clearTimeout(timer);},[suspended,ready,running,compiledJson,connectionVersion,frameVersion,previewFailed]);
 
   return (
     <Card className="overflow-hidden">
@@ -144,6 +161,7 @@ export function DraftGamePreview({
           <CardTitle className="flex items-center gap-2 text-base"><Eye aria-hidden size={18} /> Xem trước Canvas</CardTitle>
           <Badge variant="secondary">Bản nháp</Badge>
         </div>
+        <label className="text-sm flex gap-2"><input type="checkbox" checked={interactive} onChange={e=>setInteractive(e.target.checked)}/>Chơi thử bản nháp ngay trong form (không ghi thưởng)</label>
         <CardDescription>Khung này dùng cùng Phaser runtime với game. Thay đổi sẽ cập nhật tự động, không cần lưu.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
@@ -158,23 +176,26 @@ export function DraftGamePreview({
         {bootstrapError ? <Notice tone="error">Không mở được preview: {bootstrapError}</Notice> : null}
         {invalid || compileError ? <Notice tone="warning">{compileError || 'Thông số đang nhập chưa hợp lệ.'} Canvas giữ cấu hình hợp lệ gần nhất.</Notice> : null}
         <div className="relative aspect-[16/10] min-h-[260px] overflow-hidden rounded-xl border border-border bg-slate-950">
-          {session && adminOrigin ? (
+          {session && adminOrigin && !suspended ? (
             <iframe
               ref={frame}
+              key={frameVersion}
+              onLoad={()=>{setReady(false);setRunning(false);setPreviewFailed(false);}}
               title="Canvas xem trước cấu hình game"
               src={`${session.gameOrigin.replace(/\/$/, '')}/preview.html#${new URLSearchParams({ origin: adminOrigin, session: session.sessionId })}`}
               className="absolute inset-0 size-full border-0"
               tabIndex={-1}
               aria-label="Preview Canvas tĩnh, không nhận thao tác chơi"
-              style={{ pointerEvents: 'none' }}
+              style={{ pointerEvents: interactive&&!suspended&&!invalid&&!compileError&&compiledBlueprint?'auto':'none' }}
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center gap-2 px-5 text-center text-sm text-slate-200">
-              <Loader2 aria-hidden size={18} className="animate-spin" /> Đang kết nối Canvas…
+              <Loader2 aria-hidden size={18} className="animate-spin" /> {suspended?'Preview tạm dừng khi thư viện mở':'Đang kết nối Canvas…'}
             </div>
           )}
+        {!running&&!suspended&&session&&adminOrigin&&<div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-muted px-6"><Skeleton className="h-24 w-40 rounded-xl"/><Skeleton className="h-3 w-60"/><span className="flex items-center gap-2 text-sm text-muted-foreground">{!previewFailed&&<Loader2 className="size-4 animate-spin" aria-hidden/>}{status}</span></div>}
         </div>
-        <p aria-live="polite" className="text-xs text-muted-foreground">{status}</p>
+        <div className="flex items-center justify-between gap-3"><p aria-live="polite" className="text-xs text-muted-foreground">{status}</p><Button type="button" size="sm" variant="outline" disabled={suspended} onClick={()=>{requestVersion.current='';setReady(false);setRunning(false);setPreviewFailed(false);setFrameVersion(v=>v+1);setStatus('Đang mở lại Canvas…');}}><RotateCcw data-icon="inline-start"/>Mở lại Canvas</Button></div>
         <p className="text-xs text-muted-foreground">Chế độ xem chỉ dựng hình: không lưu tiến trình, không ghi đáp án và không xuất bản game.</p>
       </CardContent>
     </Card>

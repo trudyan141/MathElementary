@@ -1,7 +1,8 @@
+import {PHASE3_PROFILES,phase3Default} from '../../../../packages/shared-types/src/phase3-games';
 import {defaultLife,validateLife} from '../../../../packages/shared-types/src/count-life-shapes';
 import {defaultCategories,validateCategories,countOptions,CATEGORY_ASSETS} from '../../../../packages/shared-types/src/count-category';
 import {defaultComposite,validateComposite} from '../../../../packages/shared-types/src/composite-shapes';
-/** Authoring choices map to existing Canvas variants; no future mechanic is silently enabled. */
+/** Legacy choices retain their IDs; Phase 3 choices explicitly opt in to versioned contracts. */
 import {extremeForTemplate,extremePayload} from './extreme-builder';
 import type {ExtremeData} from '../../../../packages/shared-types/src/select-extreme';
 import {defaultMatchGroups,validateMatchGroups,type MatchGroupsData} from '../../../../packages/shared-types/src/match-groups';
@@ -24,10 +25,13 @@ export const GAME_TEMPLATES = [
  {id:'shapes',name:'Ghép hình vào ô',group:'Hình học',mechanic:'puzzle_gate',level:1,description:'Bé kéo hình tròn, vuông, tam giác hoặc chữ nhật vào đúng ô.'},
  {id:'boss',name:'Thử thách ba bước',group:'Tổng hợp',mechanic:'boss_review',level:3,description:'Một lượt gồm đếm nấm, phép cộng và so sánh hai số.'},
  {id:'sorting',name:'Sắp xếp số',group:'Số và thứ tự',mechanic:'sort',level:2,description:'Bé kéo các quả trứng vào tổ theo thứ tự từ bé đến lớn.'},
+...PHASE3_PROFILES.map(([id,name,mechanic])=>({id,name,mechanic,group:'Phase 3 — '+id[0],level:id==='B10'?3:2,description:'Game Phase 3 có cấu hình manual, preview và chơi lại.'})),
 ] as const;
-export type BuilderValues={count:number;objectType:string;left:number;right:number;a:number;b:number;start:number;length:number;missing:number;shapes:string[]};
-export const DEFAULT_BUILDER_VALUES:BuilderValues={count:5,objectType:'apple_red',left:6,right:4,a:3,b:2,start:2,length:5,missing:3,shapes:['circle','square']};
+export type BuilderValues={count:number;objectType:string;left:number;right:number;a:number;b:number;start:number;length:number;missing:number;shapes:string[];sortOrder:"asc"|"desc";sequenceText:string;answerAfterCounting:boolean;sideTarget:"max"|"min"};
+export const DEFAULT_BUILDER_VALUES:BuilderValues={count:5,objectType:'apple_red',left:6,right:4,a:3,b:2,start:2,length:5,missing:3,shapes:['circle','square'],sortOrder:'asc',sequenceText:'',answerAfterCounting:false,sideTarget:'max'};
+const numberOr=(value:unknown,fallback:number)=>value!==undefined&&value!==null&&value!==''&&Number.isFinite(Number(value))?Number(value):fallback;
 export function builderPayload(id:string,v:BuilderValues,extreme?:ExtremeData):Record<string,unknown>{
+ if(PHASE3_PROFILES.some(p=>p[0]===id))return phase3Default(id);
  const sign=v.left>v.right?'>':v.left<v.right?'<':'=';
  switch(id){
  case 'categories':return validateCategories(defaultCategories()) as unknown as Record<string,unknown>;
@@ -40,9 +44,9 @@ export function builderPayload(id:string,v:BuilderValues,extreme?:ExtremeData):R
   let obj = v.objectType || 'apple_red';
   if (obj === 'apple') obj = 'apple_red';
   if (obj === 'acorn') obj = 'acorn_gold';
-  return {targetCount:Number(v.count)||1,objectType:obj};
+  return {targetCount:Number(v.count)||1,objectType:obj,...(v.answerAfterCounting?{countVersion:2,countMode:'choose'}:{})};
  }
- case 'compare-side':return {leftItemsCount:Number(v.left),rightItemsCount:Number(v.right)};
+ case 'compare-side':return {leftItemsCount:Number(v.left),rightItemsCount:Number(v.right),...(v.sideTarget==='min'?{compareVersion:2,sideTarget:'min'}:{})};
  case 'compare-sign':return {leftValue:Number(v.left),rightValue:Number(v.right)};
  case 'addition':return {initialCount:Number(v.a),addCount:Number(v.b)};
  case 'subtraction':return {initialCount:Number(v.a),removeCount:Number(v.b)};
@@ -57,20 +61,21 @@ export function builderPayload(id:string,v:BuilderValues,extreme?:ExtremeData):R
  }
  case 'sorting':{
   const seqLen=Math.min(6,Math.max(2,Number(v.length)||4));
-  const start=Math.max(0,Number(v.start)||1);
-  const sequence=Array.from({length:seqLen},(_,i)=>start+i);
-  return {sequence,order:'asc'};
+  const start=Math.max(0,numberOr(v.start,1));
+  const sequence=v.sequenceText.trim()?v.sequenceText.split(',').map(x=>Number(x.trim())):Array.from({length:seqLen},(_,i)=>start+i);
+  return {sequence,order:v.sortOrder,...(v.sortOrder==='desc'?{sortVersion:2}:{})};
  }
  case 'shapes':{
   const shapes = Array.isArray(v.shapes) && v.shapes.length > 0 ? v.shapes : ['circle', 'square'];
   return {availableShapes:shapes,targetSlots:shapes.map(s=>'slot_'+s)};
  }
- case 'boss':return {steps:[{task:'count_mushrooms',count:Number(v.count)||3},{task:'addition_puzzle',formula:`${Number(v.a)||2} + ${Number(v.b)||2}`},{task:'compare_final',statement:`${Number(v.left)||5} ${sign} ${Number(v.right)||3}`} ]};
+ case 'boss':return {steps:[{task:'count_mushrooms',count:numberOr(v.count,3)},{task:'addition_puzzle',formula:`${numberOr(v.a,2)} + ${numberOr(v.b,2)}`},{task:'compare_final',statement:`${numberOr(v.left,5)} ${sign} ${numberOr(v.right,3)}`} ]};
  default:throw Error('Dạng này chưa hỗ trợ biên soạn từ Admin.');
  }
 }
 
 export function inferTemplateId(mechanicType: string, payload: Record<string, unknown>): string {
+  if(PHASE3_PROFILES.some(p=>p[0]===payload.profile&&p[2]===mechanicType))return String(payload.profile);
   const m = (mechanicType || '').toLowerCase().trim();
   if(m==='count_by_category')return 'categories';
   if(m==='match_groups')return 'match-groups';
@@ -91,28 +96,47 @@ export function inferTemplateId(mechanicType: string, payload: Record<string, un
   }
   if (m === 'puzzle_gate' || m === 'shapes') return 'shapes';
   if (m === 'boss_review' || m === 'boss') return 'boss';
-  return 'count';
+  return 'unsupported';
 }
 
 export function extractBuilderValues(templateId: string, payload: Record<string, unknown>): BuilderValues {
   const v = { ...DEFAULT_BUILDER_VALUES };
   if (!payload) return v;
-  if (payload.targetCount !== undefined) v.count = Number(payload.targetCount) || 5;
+  v.answerAfterCounting=payload.countVersion===2&&payload.countMode==='choose';v.sideTarget=payload.compareVersion===2&&payload.sideTarget==='min'?'min':'max';
+  if (payload.targetCount !== undefined) v.count = numberOr(payload.targetCount,5);
   if (payload.objectType) {
     let obj = String(payload.objectType);
     if (obj === 'acorn') obj = 'acorn_gold';
     if (obj === 'apple') obj = 'apple_red';
     v.objectType = obj;
   }
-  if (payload.leftItemsCount !== undefined) v.left = Number(payload.leftItemsCount) || 6;
-  if (payload.rightItemsCount !== undefined) v.right = Number(payload.rightItemsCount) || 4;
-  if (payload.leftValue !== undefined) v.left = Number(payload.leftValue) || 6;
-  if (payload.rightValue !== undefined) v.right = Number(payload.rightValue) || 4;
-  if (payload.initialCount !== undefined) v.a = Number(payload.initialCount) || 3;
-  if (payload.addCount !== undefined) v.b = Number(payload.addCount) || 2;
-  if (payload.removeCount !== undefined) v.b = Number(payload.removeCount) || 2;
-  if (payload.bearPears !== undefined) v.a = Number(payload.bearPears) || 3;
-  if (payload.hedgehogPears !== undefined) v.b = Number(payload.hedgehogPears) || 2;
+  if (payload.leftItemsCount !== undefined) v.left = numberOr(payload.leftItemsCount,6);
+  if (payload.rightItemsCount !== undefined) v.right = numberOr(payload.rightItemsCount,4);
+  if (payload.leftValue !== undefined) v.left = numberOr(payload.leftValue,6);
+  if (payload.rightValue !== undefined) v.right = numberOr(payload.rightValue,4);
+  if (payload.initialCount !== undefined) v.a = numberOr(payload.initialCount,3);
+  if (payload.addCount !== undefined) v.b = numberOr(payload.addCount,2);
+  if (payload.removeCount !== undefined) v.b = numberOr(payload.removeCount,2);
+  if (payload.bearPears !== undefined) v.a = numberOr(payload.bearPears,3);
+  if (payload.hedgehogPears !== undefined) v.b = numberOr(payload.hedgehogPears,2);
+  if((templateId==='addition'||templateId==='subtraction')&&typeof payload.formula==='string'){
+    const match=/^(\d+)\s*([+−-])\s*(\d+)/.exec(payload.formula);
+    if(match){v.a=Number(match[1]);v.b=Number(match[3]);}
+  }
+  if(templateId==='boss'&&Array.isArray(payload.steps)){
+    for(const raw of payload.steps){
+      const step=raw as Record<string,unknown>;
+      if(step.task==='count_mushrooms')v.count=numberOr(step.count??step.answer,v.count);
+      if(step.task==='addition_puzzle'){
+        const match=/^(\d+)\s*\+\s*(\d+)/.exec(String(step.formula??''));
+        if(match){v.a=Number(match[1]);v.b=Number(match[2]);}
+      }
+      if(step.task==='compare_final'){
+        const match=/^(\d+)\s*[><=]\s*(\d+)/.exec(String(step.statement??''));
+        if(match){v.left=Number(match[1]);v.right=Number(match[2]);}
+      }
+    }
+  }
   if (Array.isArray(payload.sequence)) {
     v.length = payload.sequence.length;
     const firstNumIdx = payload.sequence.findIndex((x: unknown) => typeof x === 'number');
@@ -122,10 +146,44 @@ export function extractBuilderValues(templateId: string, payload: Record<string,
     const missingIdx = payload.sequence.indexOf(null);
     v.missing = missingIdx !== -1 ? missingIdx + 1 : 1;
   }
+  if(templateId==='sorting'){v.sortOrder=payload.sortVersion===2&&payload.order==='desc'?'desc':'asc';if(Array.isArray(payload.sequence))v.sequenceText=payload.sequence.join(',');}
   if (Array.isArray(payload.availableShapes)) {
     v.shapes = [...(payload.availableShapes as string[])];
   }
   return v;
+}
+
+/** Editing metadata must not regenerate an authored puzzle or erase unsupported fields. */
+export function preserveBuilderPayload(templateId:string,values:BuilderValues,original:Record<string,unknown>,generated:Record<string,unknown>):Record<string,unknown>{
+  const old=extractBuilderValues(templateId,original);
+  const fields:Record<string,(keyof BuilderValues)[]>={count:['count','objectType','answerAfterCounting'],'compare-side':['left','right','sideTarget'],'compare-sign':['left','right'],addition:['a','b'],subtraction:['a','b'],story:['a','b'],'number-line':['start','length','missing'],sorting:['start','length','sortOrder','sequenceText'],shapes:['shapes'],boss:['count','a','b','left','right']};
+  const owned=fields[templateId];
+  if(!owned){
+    const next={...original,...generated};
+    if(templateId==='composite'&&!Object.hasOwn(generated,'markingMode'))delete next.markingMode;
+    return next;
+  }
+  const changed=(key:keyof BuilderValues)=>JSON.stringify(values[key])!==JSON.stringify(old[key]);
+  if(!owned.some(changed))return {...original};
+  if(templateId==='boss'&&Array.isArray(original.steps)){
+    const steps=original.steps.map(raw=>{
+      const step={...(raw as Record<string,unknown>)};
+      if(step.task==='count_mushrooms'&&changed('count')){step.count=values.count;delete step.answer;}
+      if(step.task==='addition_puzzle'&&(changed('a')||changed('b'))){step.formula=`${values.a} + ${values.b}`;delete step.answer;}
+      if(step.task==='compare_final'&&(changed('left')||changed('right'))){step.statement=`${values.left} ${values.left>values.right?'>':values.left<values.right?'<':'='} ${values.right}`;delete step.answer;}
+      return step;
+    });
+    return {...original,steps};
+  }
+  const next={...original,...generated};
+  if(templateId==='count'&&!values.answerAfterCounting){delete next.countMode;delete next.countVersion;}
+  if(templateId==='compare-side'&&values.sideTarget==='max'){delete next.sideTarget;delete next.compareVersion;}
+  if(templateId==='sorting'&&values.sortOrder==='asc')delete next.sortVersion;
+  if(templateId==='count'&&changed('count')){delete next.spawnPositions;next.spawnCount=values.count;}
+  if(templateId==='addition'||templateId==='subtraction'){delete next.formula;delete next.correctNumber;}
+  if(templateId==='compare-side'||templateId==='compare-sign')delete next.expectedAnswer;
+  if(templateId==='compare-side'){delete next.leftValue;delete next.rightValue;}
+  return next;
 }
 
 export function builderError(message:string){const errors:Record<string,string>={
@@ -135,7 +193,7 @@ export function builderError(message:string){const errors:Record<string,string>=
  'GAME_CREATE_FAILED':'Server không tạo được game. Mã lỗi: GAME_CREATE_FAILED. Gửi mã này kèm thời điểm lỗi để đối chiếu log an toàn.',
  'Result must be 0–10':'Kết quả phải từ 0 đến 10. Kiểm tra số thêm vào hoặc số lấy bớt.',
  'Story sum exceeds 10':'Tổng số quả lê phải từ 0 đến 10.',
- 'Sequence must advance by one':'Dãy số phải tăng từng đơn vị và nằm trong phạm vi 0–10.',
+ 'Sequence must advance by one':'Dãy số phải tăng từng đơn vị và nằm trong phạm vi 0–99.',
  'Invalid number sequence':'Chọn đúng một ô trống trong dãy số.',
  'Invalid shape puzzle':'Chọn ít nhất một hình để bé ghép vào ô.',
  'Invalid sort sequence':'Dãy số cần sắp xếp phải từ 2 đến 6 số nguyên và không trùng lặp.',

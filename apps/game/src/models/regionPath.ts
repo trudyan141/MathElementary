@@ -1,3 +1,4 @@
+import {PHASE3_SCREENS} from '../../../../packages/shared-types/src/phase3-games';
 import {LIFE_SCREEN_ID} from '../../../../packages/shared-types/src/count-life-shapes';
 import {CATEGORY_SCREEN_ID} from '../../../../packages/shared-types/src/count-category';
 import {COMPOSITE_SCREEN_ID} from '../../../../packages/shared-types/src/composite-shapes';
@@ -103,8 +104,9 @@ export function blueprintForLevel(levelId: string, practice?:PracticeDescriptor)
   const runtime=pinnedBlueprint();if(runtime)return runtime;
   const blueprint = bossBlueprintSnapshots.get(levelId) || dynamicBlueprints.get(levelId) || seed.levels.find(level => level.levelId === levelId);
   if (!blueprint) return undefined;
-  const screens: Record<string, string> = { tap_count: '03', drag_drop: '03A', number_line: '03B', compare_balance: '03C', sort: '03D', puzzle_gate: '03F', boss_review: '03G',select_extreme:EXTREME_SCREEN_ID,count_composite:COMPOSITE_SCREEN_ID,count_by_category:CATEGORY_SCREEN_ID,count_life_shapes:LIFE_SCREEN_ID,match_groups:'03R',match_picture_sum:'03S' };
-  if(levelId!=='nf_009'&&!screens[blueprint.mechanicType])return undefined;
+  const screens: Record<string, string> = { ...PHASE3_SCREENS,tap_count: '03', drag_drop: '03A', number_line: '03B', compare_balance: '03C', sort: '03D', puzzle_gate: '03F', boss_review: '03G',select_extreme:EXTREME_SCREEN_ID,count_composite:COMPOSITE_SCREEN_ID,count_by_category:CATEGORY_SCREEN_ID,count_life_shapes:LIFE_SCREEN_ID,match_groups:'03R',match_picture_sum:'03S' };
+  const isStory=blueprint.mechanicType==='compare_balance'&&typeof blueprint.gameplayData?.bearPears==='number'&&typeof blueprint.gameplayData?.hedgehogPears==='number'&&typeof blueprint.gameplayData?.narrative==='string';
+  if(!screens[blueprint.mechanicType])return undefined;
   const isBoss=levelId==='nf_010'||getActiveCatalog().some(entry=>entry.levelId===levelId&&entry.isBoss);
-  return { blueprint: practice ? practiceBlueprint(levelId,practice,blueprint) : blueprint, screenId: isBoss?'BossRun':levelId === 'nf_009' ? '03E' :(screens[blueprint.mechanicType] || '03') };
+  return { blueprint: practice ? practiceBlueprint(levelId,practice,blueprint) : blueprint, screenId: isBoss&&blueprint.mechanicType!=='review_manifest'?'BossRun':isStory ? '03E' :blueprint.mechanicType==='tap_count'&&blueprint.gameplayData.countVersion===2&&blueprint.gameplayData.countMode==='choose'?'03EPlus':screens[blueprint.mechanicType] };
 }

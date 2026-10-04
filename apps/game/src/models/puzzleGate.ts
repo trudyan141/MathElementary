@@ -5,6 +5,7 @@ export class PuzzleGateRound {
   readonly mapping: Record<string, string>;
   readonly slots: string[];
   readonly activeSlots: string[];
+  readonly questionIds: Record<string,string>;
   readonly filled = new Set<string>();
   readonly missed = new Set<string>();
   readonly attempts = new Map<string, number>();
@@ -15,8 +16,11 @@ export class PuzzleGateRound {
     if (level.mechanicType !== 'puzzle_gate' || !Array.isArray(this.slots) || !this.slots.length || !this.mapping ||
       !Array.isArray(available) || available.some(s => !SHAPES.includes(s as FlatShape)) || new Set(this.slots).size !== this.slots.length ||
       this.slots.some(id => !available.some(s => this.mapping[id] === 'shape_' + s))) throw new Error('Invalid puzzle blueprint');
-    if (retryIds && (!retryIds.length || new Set(retryIds).size !== retryIds.length || retryIds.some(id => !this.slots.includes(id)))) throw new Error('Invalid retry queue');
-    this.activeSlots = retryIds ? [...retryIds] : [...this.slots];
+    const slotFor=(id:string)=>id.startsWith(level.levelId+':')?id.slice(level.levelId.length+1):id;
+    const retrySlots=retryIds?.map(slotFor);
+    if (retrySlots && (!retrySlots.length || new Set(retrySlots).size !== retrySlots.length || retrySlots.some(id => !this.slots.includes(id)))) throw new Error('Invalid retry queue');
+    this.questionIds=Object.fromEntries(this.slots.map(id=>[id,retryIds?.find(q=>slotFor(q)===id)??(level.contentVersionId?level.levelId+':'+id:id)]));
+    this.activeSlots = retrySlots ? [...retrySlots] : [...this.slots];
     this.slots.filter(id => !this.activeSlots.includes(id)).forEach(id => this.filled.add(id));
   }
   place(shape: FlatShape, slotId: string) {

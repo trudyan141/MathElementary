@@ -4,6 +4,8 @@
 
 **Baseline Phase 1 accepted 01/10/2026. Gameplay expansion authorized 03/10/2026:** sau nghiệm thu baseline, Founder duyệt refactor gameplay Rừng Số Học. Seed hiện có 17 placements (`nf_001–nf_009`, `nf_011–nf_017`, `nf_010` boss cuối); các seed thường và 7 trạm mới dùng chu kỳ 3 lượt/3 sồi/0 sao. Xem [implementation plan and status](gameplay-refactor-plan-review.md). Không mở lại các phần map/tủ đồ đã accepted.
 
+**00A feature delta 04/10/2026:** Theo yêu cầu mới, landing có huy hiệu Tác giả và modal giới thiệu dùng Chibi chuyển động. Implementation đã xong, nhưng visual/gameplay acceptance của phần delta đang chờ Founder; các màn khác vẫn giữ baseline accepted.
+
 Closet contract: 4 SKUs/giá/slots/explicit ON-OFF và ordered retry, 48 hero/angle/item fits, canonical cat_headband v2, same-identity Miu headgear OFF restore. Check closet-loop và learning-ledger chạy lại PASS trong lượt rà 01/10; no browser opened. [Phase2 closet impact](../phase-02-admin-platform/implementation-plan.md#35-kho-đồ-impact-audit-từ-source-done) bảo vệ cùng wallet/inventory/equipment khi grant exam.
 
 **Evidence rule:** DONE là xác nhận sản phẩm từ Founder; không biến thành log OAuth/Neon/TTS/service/device tests chưa chạy ở task docs. Nhật ký tiến trình/pending dưới đây giữ để truy vết và đã được mốc DONE này thay thế; không dùng chúng làm gate hiện hành. Next phase: [Phase2 plan](../phase-02-admin-platform/README.md), draft artifact/contracts review 2.1.
@@ -43,7 +45,7 @@ Follow [shared-asset-screen-workflow.md](../shared-asset-screen-workflow.md). Pl
 
 - **Current artifacts:** [screen-inventory.md](screen-inventory.md), 4-viewport matrix, seed mapping, mockup sidecars in [mockups/](mockups/). The three map images and `00C_loading.png` are now present; loading expands the prior 22-ID inventory to 23.
 - **Approved seed decision:** keep original seed JSON; runtime Data Adapter maps `nf_009` to `03E — Missing Number`, never `03A` or `03C`.
-- **Current gate — 00A & 00C ACCEPTED BY FOUNDER (30/09/2026):**
+- **Prior gate — 00A baseline & 00C ACCEPTED BY FOUNDER (30/09/2026); 00A About delta awaiting Founder QA (04/10/2026):**
   - **Asset Delivery:** Đã hoàn thành bộ asset độc lập chuẩn phong cách Chibi Storybook viền nâu `#5C3D2E` cho 00A & 00C (Sky, Clouds, Far Hills, Mid Trees có táo đỏ, Ground, Nene mascot model/idle/wave, Wooden sign plate, CTA play plate, CTA parent plate, Leaf particle) được bóc tách nền alpha trong suốt lưu tại `apps/game/public/assets/shared/` và `apps/game/public/assets/phase1/` kèm sidecar prompt đầy đủ.
   - **Implementation 00A (Home Landing):** Parallax đa tầng, Nene mascot thở idle, chớp mắt 110ms mỗi 3.8s bằng `nene_blink` shared với 00C (không chớp khi vẫy tay/reduced-motion; resize/shutdown hủy blink) & vẫy tay chào khi hover/chạm kèm âm thanh pop và giọng đọc tiếng Việt, bảng gỗ đong đưa con lắc, nút BẮT ĐẦU to bản ($\ge 64\times 88\text{px}$) có Squash & Stretch `Back.easeOut`, nút Gia Đình, nút Audio Fallback (20C) bật/tắt âm thanh trực quan, và hỗ trợ Reduced-Motion.
   - **00C rework theo phản hồi Founder (30/09/2026):** Bản cũ dựng UI sau preload và ghép layer 00A, không được nghiệm thu. Đã tạo riêng `loading_forest_clearing`, `loading_mint_fill` và pose `nene_blink` theo đúng canonical idle identity bằng built-in image_gen; source PNG/provenance/alpha/frame dimensions lưu trong shared manifest, không copy ảnh mockup. Camera rừng bên trong khác cảnh đồi landing nên có family riêng; Nene/sign/track/leaf/CTA reuse đúng file chuẩn.

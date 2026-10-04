@@ -1,4 +1,5 @@
 "use client";
+import {Phase3Fields,phase3Payload,isPhase3Profile} from "@/src/components/admin/phase3-fields";
 
 import {CategoryFields} from '@/src/components/admin/category-fields';
 import {defaultCategories,validateCategories,categoryPrompt,categoryPayload} from '@/src/lib/category-builder';
@@ -18,6 +19,8 @@ import { useRef, useState, useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { gameMetadataSchema } from "@/src/lib/admin-form-schemas";
+import {GameTemplatePicker} from "@/src/components/admin/game-template-picker";
+import {templateDescription} from "@/src/lib/game-template-presentation";
 import { DraftGamePreview } from "@/src/components/admin/draft-game-preview";
 import { Input } from "@/src/components/ui/input";
 import { Field, FieldLabel, FieldError } from "@/src/components/ui/field";
@@ -120,9 +123,10 @@ export default function NewGamePage() {
   const router = useRouter();
   const write = useAdminMutation();
   const curriculum = useAdminQuery<Curriculum>("/api/admin/curriculum");
-  const picker = useRef<HTMLDetailsElement>(null);
+  const [pickerOpen,setPickerOpen]=useState(false);
   const didPrefill = useRef(false);
 
+  const [phase3Drafts,setPhase3Drafts]=useState<Record<string,string>>({});
   const [templateId, setTemplateId] = useState("count");
   const [extreme, setExtreme] = useState(defaultExtreme);
   const [composite,setComposite]=useState(defaultComposite);
@@ -130,7 +134,6 @@ export default function NewGamePage() {
   const [categories,setCategories]=useState(defaultCategories);
   const [matchGroups,setMatchGroups]=useState(defaultMatchGroups);
   const [pictureSums,setPictureSums]=useState(defaultPictureSums);
-  const [search, setSearch] = useState("");
   const [values, setValues] = useState<BuilderValues>({
     ...DEFAULT_BUILDER_VALUES,
   });
@@ -199,10 +202,11 @@ export default function NewGamePage() {
     }
   }, [curriculum.data]);
 
+  useEffect(()=>{const requested=new URLSearchParams(window.location.search).get('template');const chosen=GAME_TEMPLATES.find(t=>t.id===requested);if(chosen){setTemplateId(chosen.id);setLevel(chosen.level);}},[]);
   const template = GAME_TEMPLATES.find((t) => t.id === templateId)!;
   const draftPreview = useMemo(() => {
     try {
-      const gameplayData = templateId === 'categories' ? categoryPayload(categories)
+      const gameplayData = isPhase3Profile(templateId)?phase3Payload(templateId,phase3Drafts):templateId === 'categories' ? categoryPayload(categories)
         : templateId === 'match-groups' ? validateMatchGroups(matchGroups)
         : templateId === 'picture-sums' ? validatePictureSums(pictureSums)
         : templateId === 'life-shapes' ? lifePayload(lifeShapes)
@@ -220,7 +224,7 @@ export default function NewGamePage() {
     } catch {
       return { blueprint: null, invalid: true };
     }
-  }, [template, templateId, categories, matchGroups, pictureSums, lifeShapes, composite, extreme, values, prompt, name]);
+  }, [template, templateId, phase3Drafts, categories, matchGroups, pictureSums, lifeShapes, composite, extreme, values, prompt, name]);
   const supportedTemplateCount = GAME_TEMPLATES.length;
   const supportedMechanicCount = new Set(GAME_TEMPLATES.map((item) => item.mechanic)).size;
   const node = curriculum.data?.curriculumNodes.find(
@@ -230,12 +234,6 @@ export default function NewGamePage() {
     curriculum.data?.curriculumNodes.filter(
       (n) => n.region_id === region && n.grade_level === grade,
     ) || [];
-
-  const shown = GAME_TEMPLATES.filter((t) =>
-    (t.name + " " + t.group + " " + t.description)
-      .toLocaleLowerCase("vi")
-      .includes(search.toLocaleLowerCase("vi")),
-  );
 
   const change = () => {
     setDirty(true);
@@ -380,78 +378,14 @@ export default function NewGamePage() {
             <span className="text-xs text-muted-foreground font-medium">{supportedTemplateCount} mẫu tương tác · {supportedMechanicCount} cơ chế hỗ trợ</span>
           </div>
 
-          <details ref={picker} className="admin-template-picker">
-            <summary>
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary font-bold">
-                  <Gamepad2 size={20} />
-                </div>
-                <div>
-                  <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                    {template.group}
-                  </div>
-                  <strong className="text-sm font-bold text-foreground block">
-                    {template.name}
-                  </strong>
-                </div>
-              </div>
-              <ChevronDown size={18} className="text-muted-foreground" />
-            </summary>
+          <GameTemplatePicker selectedId={templateId} open={pickerOpen} onOpenChange={setPickerOpen} onSelect={t=>{
+            setTemplateId(t.id);setLevel(t.level);setValues({...DEFAULT_BUILDER_VALUES});
+            setExtreme(extremeForTemplate(t.id));setComposite(defaultComposite());setLifeShapes(defaultLife());setCategories(defaultCategories());setMatchGroups(defaultMatchGroups());setPictureSums(defaultPictureSums());change();
+          }}/>
 
-            <div className="space-y-3 border-t border-border/60 p-4 bg-muted/20">
-              <div className="relative">
-                <Search size={16} className="absolute left-3 top-3 text-muted-foreground" />
-                <input
-                  aria-label="Tìm dạng mini-game"
-                  placeholder="Tìm dạng chơi: đếm, ghép hình, phép tính, so sánh…"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-border/80 bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
-                />
-              </div>
-
-              <div className="admin-template-options">
-                {shown.map((t) => (
-                  <button
-                    type="button"
-                    key={t.id}
-                    disabled={Boolean((t as any).disabled)}
-                    aria-pressed={templateId === t.id}
-                    onClick={() => {
-                      setTemplateId(t.id);
-                      setLevel(t.level);
-                      setValues({ ...DEFAULT_BUILDER_VALUES });
-                      setExtreme(extremeForTemplate(t.id));setComposite(defaultComposite());setLifeShapes(defaultLife());setCategories(defaultCategories());setMatchGroups(defaultMatchGroups());setPictureSums(defaultPictureSums());
-                      change();
-                      setSearch("");
-                      if (picker.current) picker.current.open = false;
-                    }}
-                    className="admin-template-option group"
-                  >
-                    <div className="flex items-center justify-between w-full mb-1">
-                      <span className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors">
-                        {t.name}
-                      </span>
-                      <span className="text-[10px] font-medium uppercase px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
-                        {t.group}
-                      </span>
-                    </div>
-                    <span className="text-xs text-muted-foreground line-clamp-2">
-                      {(t as any).disabled ? "Chưa hỗ trợ trong Admin" : t.description}
-                    </span>
-                  </button>
-                ))}
-                {!shown.length && (
-                  <p className="text-xs text-muted-foreground col-span-full py-4 text-center">
-                    Không tìm thấy mẫu phù hợp.
-                  </p>
-                )}
-              </div>
-            </div>
-          </details>
 
           <p className="text-xs text-muted-foreground italic">
-            💡 {template.description}
+            {templateDescription(template)}
           </p>
         </section>
 
@@ -481,6 +415,8 @@ export default function NewGamePage() {
 
           {/* Dynamic Builder Fields */}
           <div className="grid gap-4 sm:grid-cols-2 pt-1">
+            {templateId==='compare-side'&&<label className="text-sm">Bé chọn nhóm<select className="w-full border rounded-lg p-2" value={values.sideTarget} onChange={e=>{setValues(cur=>({...cur,sideTarget:e.target.value as 'min'|'max'}));change();}}><option value="max">Nhiều hơn (legacy)</option><option value="min">Ít hơn (nâng cấp)</option></select></label>}
+            {isPhase3Profile(templateId)&&<Phase3Fields profile={templateId} drafts={phase3Drafts} onChange={text=>{setPhase3Drafts(cur=>({...cur,[templateId]:text}));change();}}/>}
             {templateId==='categories'&&<CategoryFields value={categories} onChange={next=>{setCategories(next);change();}}/>}
             {templateId==='match-groups'&&<MatchGroupsFields value={matchGroups} onChange={next=>{setMatchGroups(next);change();}}/>}
             {templateId==='picture-sums'&&<PictureSumsFields value={pictureSums} onChange={next=>{setPictureSums(next);change();}}/>}
@@ -489,6 +425,8 @@ export default function NewGamePage() {
             {isExtremeTemplate(templateId) && <ExtremeFields value={extreme} onChange={next=>{setExtreme(next);change();}}/>}
             {templateId === "count" && (
               <>
+<label className="col-span-full text-sm flex items-center gap-2"><input type="checkbox" checked={values.answerAfterCounting} onChange={e=>{setValues(cur=>({...cur,answerAfterCounting:e.target.checked}));change();}}/>Nâng cấp: đánh dấu vật rồi tự chọn số lượng (bỏ chọn để giữ cách chơi cũ)</label>
+
                 {numberField("count", "Số đồ vật cần đếm (0–10)", 1)}
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-foreground block">
@@ -544,6 +482,8 @@ export default function NewGamePage() {
 
             {templateId === "sorting" && (
               <>
+<label className="text-sm block">Thứ tự<select className="w-full border rounded-lg p-2" value={values.sortOrder} onChange={e=>{setValues(cur=>({...cur,sortOrder:e.target.value as 'asc'|'desc'}));change();}}><option value="asc">Từ bé đến lớn</option><option value="desc">Từ lớn đến bé</option></select></label><label className="text-sm block">Dãy số riêng (2–6 số, cách bằng dấu phẩy; bỏ trống dùng dãy mặc định)<input className="w-full border rounded-lg p-2" value={values.sequenceText} onChange={e=>{setValues(cur=>({...cur,sequenceText:e.target.value}));change();}} placeholder="2, 8, 5, 0"/></label>
+
                 {numberField("start", "Số bắt đầu dãy (0–7)", 0, 7)}
                 {numberField("length", "Số lượng quả trứng cần xếp (2–6)", 2, 6)}
               </>
@@ -836,7 +776,7 @@ export default function NewGamePage() {
         </section>
       </form>
       <aside className="min-w-0 xl:sticky xl:top-6">
-        <DraftGamePreview blueprint={draftPreview.blueprint} invalid={draftPreview.invalid} />
+        <DraftGamePreview blueprint={draftPreview.blueprint} invalid={draftPreview.invalid} suspended={pickerOpen} />
       </aside>
       </div>
     </div>

@@ -156,3 +156,23 @@ Before the current screen enters Phase 3.6 (design contract is phase-wide; asset
 - Founder review accepts the complete animation contract before mockup generation; asset review then implementation/Founder manual QA repeat for each screen. Whole-phase coverage is checked at completion; no autonomous browser testing without explicit permission.
 
 Founder feedback contract 01/10/2026: reuse Phase 1 completion gate; navigation/next question must await finite feedback callbacks plus visible result hold, never an arbitrary short timeout. Reduced motion skips motion but retains result hold; pause/resize must not strand the gate. Comparison scales start neutral and reveal tilt only after a correct choice. Basket drop areas cover the prop; no subtotal that reveals the answer. Canonical asset geometry and selected character remain shared.
+
+## Implemented trial interaction delta — 04/10/2026
+
+[Report3.B](reports/phase-3b-manual-handoff-2026-10-04.md) distinguishes actual motion from the earlier storyboard. H2 split now fades the generated tie120ms and spreads ten rods280ms; bind remains a state change (not a multi-frame rope wrap); clock snaps to exact-hour steps around fixed pivot; new task boards use shared correct/wrong feedback and result hold; bus passenger tap/drag moves260ms, helper step is immediate, bus departure waits for a correct answer's feedback. Shape/model/length/week provide drag and tap alternatives. Estimate locks its chosen number before revealing ruler and keeps the same object scale. Scene work maps persist manipulation state across redraw/resize. No claim of visual/mobile acceptance: these simplified trial motions are for Founder testing and subsequent tuning.
+
+## Delta 03M sau Founder thử — 04/10/2026
+
+[Trạm hai khu và xe tám cửa](03m-bus-stop-interaction.md) là contract hiện hành cho M1/M2/M3 và câu bus trong B10. Thay thế cách xếp NPC nhỏ trên kính/trả khách ra mép trái của bản 3.B đầu. Các contract khác giữ nguyên. Asset missing của lượt này: xe v3 mở tám cửa alpha và trạm gỗ v1; reuse NPC qua portrait frame, canonical UI/glyph/shape và avatar. Prompt sidecar đầy đủ nằm cạnh PNG trong shared registry. Chờ Founder Canvas/touch QA.
+
+## Context animation/cast delta — 04/10/2026
+
+Bus stop left / right-facing bus right; departure350ms after result onset then1150ms to right off-screen. Wheel dust:4 finite bursts ×2puffs,450ms fade each. Owned quiet synthesized engine pauses/resumes/stops with scene/audio preferences; reduced motion removes travel/dust/engine. Board/alight keeps260ms motion and persistent passenger skins; no generated walking cycle yet.
+
+A02/S02 uses selected hero actual pose with280ms one-step hop,140ms up/down; commit work before tween, resize recovers position. J3 food on table and clocks attached to wooden rack; never wobble clocks/food indefinitely. Clock tick only on hour change, wood/paper/step cues quiet and finite.
+
+[Five boss sheets](npc-island-cast.md) have4 genuine generated poses each; idle/blink loop is outside feedback gate, wrong→encourage/right→celebrate crossfade180ms, reduced motion static. Stable shared frame rect/foot anchor. Do not call translation or whole-sprite bob a walk/dance cycle; generate missing action frames for later island story if action requires them. Manual smoothness/audio/scale remains pending.
+
+## Correction hiện hành H/I/K/L và bối cảnh — 04/10/2026
+
+H1/H2 dùng đĩa gốm và que canonical, bó dựng đúng10 que; tách bó fade dây/bung que280ms, reduced motion giữ kết quả tĩnh. I dùng que đo mới với geometry theo cm. K dùng trang/thẻ lịch giấy, số/chữ runtime; L dùng4 toy solids,2–4 lựa chọn cho L1. Bãi cỏ không bàn cho hoạt động số/đo/lịch/khối; bàn chỉ cho J3 đồ ăn/đồ uống, xe giữ đường. Dấu trừ normalize cùng nét dấu cộng. [Thao tác, art và manual§11](reports/phase-3b-manual-handoff-2026-10-04.md#11-sửa-mỹ-thuật-hikl-và-nền-bài-học--04102026); trạng thái implemented-awaiting-Founder-QA.

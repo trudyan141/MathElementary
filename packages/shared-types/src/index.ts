@@ -71,7 +71,7 @@ export interface LearningAttemptEvent {
   isCorrect: boolean;
   timeSpentMs: number;
   hintsUsed: number;
-  interactionType: 'tap_count' | 'drag_drop' | 'number_line' | 'compare_balance' | 'sort' | 'puzzle_gate' | 'boss_review' | 'select_extreme' | 'count_composite' | 'count_by_category' | 'count_life_shapes' | 'match_groups' | 'match_picture_sum';
+  interactionType: 'tap_count' | 'drag_drop' | 'number_line' | 'compare_balance' | 'sort' | 'puzzle_gate' | 'boss_review' | 'select_extreme' | 'count_composite' | 'count_by_category' | 'count_life_shapes' | 'match_groups' | 'match_picture_sum' | 'place_value' | 'measure_length' | 'clock_hour' | 'calendar_day' | 'spatial_blocks' | 'bus_trip' | 'task_variant' | 'review_manifest';
   errorType?: 'interaction_slip' | 'arithmetic_error' | 'misread_concept';
   timestamp: number;
 }
@@ -106,7 +106,7 @@ export interface PrebuiltLevelBlueprint {
   cognitiveLevel: CognitiveLevel; // 1, 2, hoặc 3
   cognitiveLabelVi: string;  // "Nhận Biết Nhanh Nhạy" | "Tính Toán Vững Vàng" | "Thử Thách Thông Minh"
   symbol: 'leaf' | 'branch' | 'star'; // Biểu tượng trực quan
-  mechanicType: 'tap_count' | 'drag_drop' | 'number_line' | 'compare_balance' | 'sort' | 'puzzle_gate' | 'boss_review' | 'select_extreme' | 'count_composite' | 'count_by_category' | 'count_life_shapes' | 'match_groups' | 'match_picture_sum';
+  mechanicType: 'tap_count' | 'drag_drop' | 'number_line' | 'compare_balance' | 'sort' | 'puzzle_gate' | 'boss_review' | 'select_extreme' | 'count_composite' | 'count_by_category' | 'count_life_shapes' | 'match_groups' | 'match_picture_sum' | 'place_value' | 'measure_length' | 'clock_hour' | 'calendar_day' | 'spatial_blocks' | 'bus_trip' | 'task_variant' | 'review_manifest';
   topic: string;             // Chuỗi tên chủ đề SGK (vd: "Chủ đề 1: Các số từ 0 đến 10")
   topicNumber: number;       // Số thứ tự chủ đề SGK Kết Nối Tri Thức (1, 2, 3, 4, 6)
   targetSkillId: string;     // Mã định danh kỹ năng SGK

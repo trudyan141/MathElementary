@@ -1,4 +1,4 @@
-import { isPreviewWindow } from './pinnedRuntime';
+import { isPreviewWindow,pinned } from './pinnedRuntime';
 /**
  * Math for Kids — Audio Service & Procedural Sound Synthesizer
  * 
@@ -12,6 +12,7 @@ import { isPreviewWindow } from './pinnedRuntime';
 import { voiceClient, type PreparedVoice } from './voiceClient';
 import { normalizeVoiceText, type VoiceConfig } from '../../../../packages/shared-types/src/voice';
 import { initVoice, speak as browserSpeak, unlockTTS, stopTTS } from './browserTts';
+export type SceneSound = {stop:()=>void;pause:()=>void;resume:()=>void;refreshVolume:()=>void};
 class SoundSynthesizer {
   private ctx: AudioContext | null = null;
   private isMuted: boolean = false;
@@ -22,14 +23,16 @@ class SoundSynthesizer {
   private voiceGeneration=0;
   private musicGain?:GainNode;
   private musicTimer?:ReturnType<typeof setInterval>;
+  private sceneSounds=new Set<SceneSound>();
   audioUnavailable=false;
   settings={music:.35,effects:.7,voice:.8,reducedMotion:false};
   constructor(){if(isPreviewWindow())return;try{Object.assign(this.settings,JSON.parse(localStorage.getItem('math_kids_audio_settings')||'{}'));}catch{}}
-  setVolume(channel:'music'|'effects'|'voice',value:number){this.settings[channel]=Math.max(0,Math.min(1,value));if(channel==='voice'){if(this.voiceGain)this.voiceGain.gain.value=this.settings.voice;if(!this.settings.voice)this.stopVoice();}if(channel==='music'&&this.musicGain)this.musicGain.gain.value=this.isMuted?0:this.settings.music;this.saveSettings();}
+  setVolume(channel:'music'|'effects'|'voice',value:number){this.settings[channel]=Math.max(0,Math.min(1,value));if(channel==='voice'){if(this.voiceGain)this.voiceGain.gain.value=this.settings.voice;if(!this.settings.voice)this.stopVoice();}if(channel==='music'&&this.musicGain)this.musicGain.gain.value=this.isMuted?0:this.settings.music;if(channel==='effects')this.sceneSounds.forEach(sound=>this.settings.effects?sound.refreshVolume():sound.stop());this.saveSettings();}
   setReducedMotion(value:boolean){this.settings.reducedMotion=value;this.saveSettings();}
   private saveSettings(){try{!isPreviewWindow() && localStorage.setItem('math_kids_audio_settings',JSON.stringify(this.settings));}catch{}}
 
   private getContext(): AudioContext | null {
+    if(pinned()?.thumbnail)return null;
     if (!this.ctx && typeof window !== 'undefined') {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
@@ -50,6 +53,38 @@ class SoundSynthesizer {
       gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.025,now+.08);gain.gain.exponentialRampToValueAtTime(.0001,now+.65);
       osc.connect(gain);gain.connect(this.musicGain!);osc.start(now);osc.stop(now+.7);
     },900);
+  }
+
+  /** Short material cues, synthesized locally; no network or asset download. */
+  playMaterial(kind:'wood'|'paper'|'clock'|'step') {
+    if(this.isMuted||!this.settings.effects)return;
+    const ctx=this.getContext();if(!ctx)return;
+    const now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();
+    const pitch={wood:330,paper:720,clock:1150,step:210}[kind],duration=kind==='paper'?.13:.07;
+    osc.type=kind==='wood'?'triangle':'sine';osc.frequency.setValueAtTime(pitch,now);osc.frequency.exponentialRampToValueAtTime(pitch*.65,now+duration);
+    gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.09*this.settings.effects,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+    osc.connect(gain);gain.connect(ctx.destination);osc.onended=()=>{osc.disconnect();gain.disconnect();};osc.start(now);osc.stop(now+duration+.01);
+  }
+
+  /** Soft toy-engine acceleration; explicitly owned and stopped by its scene. */
+  playBusDeparture(durationMs=1150):SceneSound {
+    const ctx=this.getContext();let remaining=durationMs,started=0,nodes:OscillatorNode[]=[],gain:GainNode|undefined,filter:BiquadFilterNode|undefined,ended=false;
+    const detach=()=>{for(const node of nodes){node.onended=null;try{node.stop();}catch{}node.disconnect();}nodes=[];gain?.disconnect();filter?.disconnect();gain=undefined;filter=undefined;};
+    const sound:SceneSound={
+      stop:()=>{if(ended)return;ended=true;remaining=0;detach();this.sceneSounds.delete(sound);},
+      pause:()=>{if(!nodes.length||!ctx)return;remaining=Math.max(0,remaining-(ctx.currentTime-started)*1000);detach();},
+      resume:()=>{
+        if(ended||nodes.length||!ctx||remaining<=0||this.isMuted||!this.settings.effects){if(!ctx||remaining<=0||this.isMuted||!this.settings.effects)sound.stop();return;}
+        started=ctx.currentTime;const seconds=remaining/1000;
+        gain=ctx.createGain();filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=450;
+        gain.gain.setValueAtTime(.0001,started);gain.gain.linearRampToValueAtTime(.065*this.settings.effects,started+.06);gain.gain.exponentialRampToValueAtTime(.0001,started+seconds);
+        filter.connect(gain);gain.connect(ctx.destination);
+        nodes=[1,2].map(harmonic=>{const node=ctx.createOscillator();node.type='triangle';node.frequency.setValueAtTime(65*harmonic,started);node.frequency.linearRampToValueAtTime(135*harmonic,started+seconds*.65);node.connect(filter!);node.start(started);node.stop(started+seconds+.02);return node;});
+        nodes[0].onended=()=>sound.stop();
+      },
+      refreshVolume:()=>{if(gain&&ctx)gain.gain.setValueAtTime(.065*this.settings.effects,ctx.currentTime);},
+    };
+    this.sceneSounds.add(sound);sound.resume();return sound;
   }
 
   playPop() {
@@ -165,7 +200,7 @@ class SoundSynthesizer {
     void voiceClient.refresh();
   }
   prepareVoice(textVi:string) {
-    if(this.isMuted||!this.settings.voice)return;
+    if(pinned()?.thumbnail||this.isMuted||!this.settings.voice)return;
     void voiceClient.refresh().then(() => voiceClient.prepare(textVi)).then(async voice=>{if(voice&&this.ctx?.state==='running')try{await this.decode(voice);}catch{}});
   }
   private async decode(voice:PreparedVoice): Promise<AudioBuffer> {
@@ -181,7 +216,7 @@ class SoundSynthesizer {
     this.decodePending.set(voice.data,task);return task;
   }
   speakPrompt(textVi: string) {
-    if (this.isMuted||this.settings.voice===0) return;
+    if (pinned()?.thumbnail||this.isMuted||this.settings.voice===0) return;
     this.stopVoice();const generation=this.voiceGeneration;
 
     const playCloudFallback = () => {
@@ -247,7 +282,7 @@ class SoundSynthesizer {
   toggleMute(): boolean {
     this.isMuted = !this.isMuted;
     if(this.musicGain)this.musicGain.gain.value=this.isMuted?0:this.settings.music;
-    if(this.isMuted)this.stopVoice();
+    if(this.isMuted){this.stopVoice();this.sceneSounds.forEach(sound=>sound.stop());}
     return this.isMuted;
   }
 }

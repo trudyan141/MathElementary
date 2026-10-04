@@ -178,8 +178,8 @@ export class PuzzleGateScene extends Phaser.Scene {
     if (this.settled) return;
     const answer = this.round.place(shape, id); if (!answer.accepted) { this.returnHome(shape); return; }
     const profile = gameApi.getProfile();
-    gameApi.pushAttempt({practice:this.practice,...(this.remediationQuestId?{remediationQuestId:this.remediationQuestId}:{}), eventId: this.runId + ':' + id + ':' + answer.attempt, runId: this.runId, answer: shape, childId: profile.childId, levelId: this.level.levelId,
-      questionId: id, skillId: this.level.targetSkillId, cognitiveLevel: this.level.cognitiveLevel, attemptNumber: answer.attempt,
+    gameApi.pushAttempt({practice:this.practice,contentVersionId:this.level.contentVersionId,...(this.remediationQuestId?{remediationQuestId:this.remediationQuestId}:{}), eventId: this.runId + ':' + id + ':' + answer.attempt, runId: this.runId, answer: shape, childId: profile.childId, levelId: this.level.levelId,
+      questionId: this.round.questionIds[id], skillId: this.level.targetSkillId, cognitiveLevel: this.level.cognitiveLevel, attemptNumber: answer.attempt,
       isCorrect: answer.correct, timeSpentMs: Math.round(this.elapsed - this.lastAnswerElapsed), hintsUsed: this.hints, interactionType: 'puzzle_gate', timestamp: Date.now() });
     this.lastAnswerElapsed = this.elapsed;
     this.selected = undefined;
@@ -210,7 +210,7 @@ export class PuzzleGateScene extends Phaser.Scene {
     this.neneReset = this.time.delayedCall(1000, () => { if (!this.settled) this.poseNeneIdle(); });
   }
   private poseNeneIdle() { this.nene.destroy(); this.nene = art(this, this.scale.width * .86, this.scale.height - 85, 'nene_idle', 205).setOrigin(.5, 1); }
-  private totalWrongAttempts(id:string){return gameApi.getHistory().filter(event=>event.childId===gameApi.getProfile().childId&&event.levelId===this.level.levelId&&event.questionId===id&&!event.isCorrect).length;}
+  private totalWrongAttempts(id:string){return gameApi.getHistory().filter(event=>event.childId===gameApi.getProfile().childId&&event.levelId===this.level.levelId&&(event.questionId===id||event.questionId===this.level.levelId+':'+id)&&!event.isCorrect).length;}
   private showAnswerHint(id:string){
     if(this.answerHint?.active)return;
     this.answerHint=this.add.container(this.scale.width-115,190);this.answerHint.add(art(this,0,0,'caption_hint_mark',88));

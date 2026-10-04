@@ -63,7 +63,10 @@ export function framedArt(scene: Phaser.Scene, x: number, y: number, key: string
 }
 export function mathSign(scene:Phaser.Scene,x:number,y:number,value:string,height:number){
   const frame:Record<string,string>={'>':'greater','<':'less','=':'equal','+':'plus','-':'minus'};
-  return framedArt(scene,x,y,'math_signs',frame[value],height);
+  // The minus is a short horizontal stroke inside the same glyph box as the plus.
+  const signFrames=assets.math_signs.frames;
+  const normalized=value==='-'&&signFrames?.minus&&signFrames?.plus?height*signFrames.minus.height/signFrames.plus.height:height;
+  return framedArt(scene,x,y,'math_signs',frame[value],normalized);
 }
 export function gameButton(scene: Phaser.Scene, x: number, y: number, label: string, action: () => void, reduced: boolean, width = 250) {
   const button = scene.add.container(x, y);

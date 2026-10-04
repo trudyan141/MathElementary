@@ -1,4 +1,5 @@
 "use client";
+import {Phase3Fields,phase3Payload,isPhase3Profile} from "@/src/components/admin/phase3-fields";
 
 import {CategoryFields} from '@/src/components/admin/category-fields';
 import {defaultCategories,validateCategories,categoryPrompt,categoryPayload} from '@/src/lib/category-builder';
@@ -54,6 +55,7 @@ import {
   builderError,
   inferTemplateId,
   extractBuilderValues,
+  preserveBuilderPayload,
   type BuilderValues,
 } from "@/src/lib/game-builder";
 
@@ -149,6 +151,7 @@ export default function EditGamePage() {
   const curriculum = useAdminQuery<Curriculum>("/api/admin/curriculum");
   const gameQuery = useAdminQuery<GameDetailResponse>(`/api/admin/games/${encodeURIComponent(blueprintId)}`);
 
+  const [phase3Drafts,setPhase3Drafts]=useState<Record<string,string>>({});
   const [templateId, setTemplateId] = useState("count");
   const [extreme, setExtreme] = useState(defaultExtreme);
   const [composite,setComposite]=useState(defaultComposite);
@@ -157,6 +160,8 @@ export default function EditGamePage() {
   const [matchGroups,setMatchGroups]=useState(defaultMatchGroups);
   const [pictureSums,setPictureSums]=useState(defaultPictureSums);
   const [values, setValues] = useState<BuilderValues>({ ...DEFAULT_BUILDER_VALUES });
+  const [originalPayload,setOriginalPayload]=useState<Record<string,unknown>>({});
+  const [originalTemplateId,setOriginalTemplateId]=useState('');
   const [region, setRegion] = useState("number_forest");
   const [grade, setGrade] = useState(1);
   const [nodeId, setNodeId] = useState("");
@@ -203,11 +208,15 @@ export default function EditGamePage() {
     }
 
     const inferred = inferTemplateId(bp.mechanicType, rawPayload);
+    setOriginalPayload(rawPayload);
+    setOriginalTemplateId(inferred);
+    if(inferred==='unsupported')setError('Game này chưa có form sửa tương thích. Giữ nguyên dữ liệu; không lưu thành mẫu đếm.');
     setTemplateId(inferred);
     if(inferred==='categories'){try{setCategories(validateCategories(rawPayload));}catch(e){setCategories({...defaultCategories(),groups:[]});setError((e as Error).message);}}
     if(inferred==='match-groups'){try{setMatchGroups(validateMatchGroups(rawPayload));}catch(e){setMatchGroups({...defaultMatchGroups(),groups:[]});setError((e as Error).message);}}
     if(inferred==='picture-sums'){try{setPictureSums(validatePictureSums(rawPayload));}catch(e){setPictureSums(defaultPictureSums());setError((e as Error).message);}}
     if(inferred==='life-shapes'){try{setLifeShapes(validateLife(rawPayload));}catch(e){setLifeShapes({...defaultLife(),objects:[]});setError((e as Error).message);}}
+    if(isPhase3Profile(inferred))setPhase3Drafts(cur=>({...cur,[inferred]:JSON.stringify(rawPayload,null,2)}));
     if(inferred==='composite'){try{setComposite(validateComposite(rawPayload));}catch(e){setComposite({...defaultComposite(),targetShapes:[]});setError((e as Error).message);}}
     if(isExtremeTemplate(inferred)){try{setExtreme(extractExtreme(rawPayload));}catch(e){
       // Keep invalid authored quantities invalid until the editor explicitly fixes them.
@@ -231,13 +240,14 @@ export default function EditGamePage() {
   const template = GAME_TEMPLATES.find((t) => t.id === templateId) || GAME_TEMPLATES[0];
   const draftPreview = useMemo(() => {
     try {
-      const gameplayData = templateId === 'categories' ? categoryPayload(categories)
+      const generated = isPhase3Profile(templateId)?phase3Payload(templateId,phase3Drafts):templateId === 'categories' ? categoryPayload(categories)
         : templateId === 'match-groups' ? validateMatchGroups(matchGroups)
         : templateId === 'picture-sums' ? validatePictureSums(pictureSums)
         : templateId === 'life-shapes' ? lifePayload(lifeShapes)
         : templateId === 'composite' ? compositePayload(composite)
         : isExtremeTemplate(templateId) ? extremePayload(extreme)
         : builderPayload(templateId, values);
+      const gameplayData=originalTemplateId===templateId?preserveBuilderPayload(templateId,values,originalPayload,generated):generated;
       const questionPromptVi = prompt.trim() || (templateId === 'categories' ? categoryPrompt(categories)
         : templateId === 'match-groups' ? matchGroupsPrompt(matchGroups)
         : templateId === 'picture-sums' ? pictureSumsPrompt()
@@ -249,7 +259,7 @@ export default function EditGamePage() {
     } catch {
       return { blueprint: null, invalid: true };
     }
-  }, [template, templateId, categories, matchGroups, pictureSums, lifeShapes, composite, extreme, values, prompt, name]);
+  }, [template, templateId, phase3Drafts, categories, matchGroups, pictureSums, lifeShapes, composite, extreme, values, prompt, name,originalPayload,originalTemplateId]);
   const nodes =
     curriculum.data?.curriculumNodes.filter(
       (n) => n.region_id === region && n.grade_level === grade
@@ -301,6 +311,10 @@ export default function EditGamePage() {
   }
 
   async function saveGame(previewAfter: boolean = false) {
+    if(originalTemplateId==='unsupported'){
+      setError('Game này chưa có form sửa tương thích. Giữ nguyên dữ liệu; hãy dùng một game mới cho mẫu khác.');
+      return;
+    }
     const valid = await metadata.trigger();
     if (!valid) return;
 
@@ -580,6 +594,8 @@ export default function EditGamePage() {
               </div>
             )}
 
+            {templateId==='compare-side'&&<label className="text-sm">Bé chọn nhóm<select className="w-full border rounded-lg p-2" value={values.sideTarget} onChange={e=>{setValues(cur=>({...cur,sideTarget:e.target.value as 'min'|'max'}));change();}}><option value="max">Nhiều hơn (legacy)</option><option value="min">Ít hơn (nâng cấp)</option></select></label>}
+            {isPhase3Profile(templateId)&&<Phase3Fields profile={templateId} drafts={phase3Drafts} onChange={text=>{setPhase3Drafts(cur=>({...cur,[templateId]:text}));change();}}/>}
             {template.id==='categories'&&<CategoryFields value={categories} onChange={next=>{setCategories(next);change();}}/>}
             {template.id==='match-groups'&&<MatchGroupsFields value={matchGroups} onChange={next=>{setMatchGroups(next);change();}}/>}
             {template.id==='picture-sums'&&<PictureSumsFields value={pictureSums} onChange={next=>{setPictureSums(next);change();}}/>}
@@ -588,6 +604,8 @@ export default function EditGamePage() {
             {isExtremeTemplate(template.id) && <ExtremeFields value={extreme} onChange={next=>{setExtreme(next);change();}}/>}
             {template.id === "count" && (
               <div className="space-y-4">
+<label className="col-span-full text-sm flex items-center gap-2"><input type="checkbox" checked={values.answerAfterCounting} onChange={e=>{setValues(cur=>({...cur,answerAfterCounting:e.target.checked}));change();}}/>Nâng cấp: đánh dấu vật rồi tự chọn số lượng (bỏ chọn để giữ cách chơi cũ)</label>
+
                 {numberField("Số lượng đồ vật cần đếm", "count", "Bé chạm từng quả để đếm đủ số này.", 1, 10)}
                 <div>
                   <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5 block">
@@ -643,6 +661,8 @@ export default function EditGamePage() {
 
             {template.id === "sorting" && (
               <div className="space-y-4">
+<label className="text-sm block">Thứ tự<select className="w-full border rounded-lg p-2" value={values.sortOrder} onChange={e=>{setValues(cur=>({...cur,sortOrder:e.target.value as 'asc'|'desc'}));change();}}><option value="asc">Từ bé đến lớn</option><option value="desc">Từ lớn đến bé</option></select></label><label className="text-sm block">Dãy số riêng (2–6 số, cách bằng dấu phẩy; bỏ trống dùng dãy mặc định)<input className="w-full border rounded-lg p-2" value={values.sequenceText} onChange={e=>{setValues(cur=>({...cur,sequenceText:e.target.value}));change();}} placeholder="2, 8, 5, 0"/></label>
+
                 {numberField("Số bắt đầu của dãy", "start", "Số đầu tiên bé cần xếp (0 đến 10).", 0, 10)}
                 {numberField("Số lượng quả trứng cần xếp", "length", "Tổng số quả trứng bé xếp vào tổ (2 đến 6).", 2, 6)}
 

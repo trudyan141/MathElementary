@@ -15,5 +15,5 @@ export function newPractice(levelId:string):PracticeDescriptor {
     ? crypto.getRandomValues(new Uint32Array(1))[0]
     : Math.floor(Math.random() * 0xffffffff);
   if (seed === previous) seed = (seed + 1) >>> 0;
- const practice:PracticeDescriptor={version:1,seed,levelId};savePractice(practice);return practice;
+ const practice:PracticeDescriptor={version:2,seed,levelId};savePractice(practice);return practice;
 }

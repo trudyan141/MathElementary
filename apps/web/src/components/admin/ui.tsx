@@ -1,4 +1,5 @@
 "use client";
+import { cn } from "@/src/lib/utils";
 
 import { Alert, AlertDescription } from "@/src/components/ui/alert";
 import { Badge } from "@/src/components/ui/badge";
@@ -275,12 +276,14 @@ export function Modal({
   onClose,
   busy = false,
   className = "max-w-lg",
+  contentClassName,
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   busy?: boolean;
   className?: string;
+  contentClassName?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const closeRef = useRef(onClose);
@@ -307,7 +310,7 @@ export function Modal({
         if (!busy) closeRef.current();
       }}
     >
-      <div className="flex items-center justify-between gap-4 border-b border-border/60 pb-4">
+      <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border/60 pb-4">
         <h2 id={id} className="text-lg font-bold tracking-tight text-foreground flex items-center gap-2">
           {title}
         </h2>
@@ -321,7 +324,7 @@ export function Modal({
           <X size={18} />
         </button>
       </div>
-      <div className="space-y-4 pt-4">{children}</div>
+      <div className={cn("flex flex-col gap-4 pt-4",contentClassName)}>{children}</div>
     </dialog>
   );
 }

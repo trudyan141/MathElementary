@@ -44,8 +44,10 @@ export class HomeLandingScene extends Phaser.Scene {
   private woodenSignContainer!: Phaser.GameObjects.Container;
   private ctaPlayContainer!: Phaser.GameObjects.Container;
   private ctaParentContainer!: Phaser.GameObjects.Container;
+  private ctaAuthorContainer!: Phaser.GameObjects.Container;
   private audioToggleContainer!: Phaser.GameObjects.Container;
   private audioStatusText!: Phaser.GameObjects.Text;
+  private authorDialogResize?: (width: number, height: number) => void;
   private fallingLeaves: Phaser.GameObjects.Image[] = [];
 
   // State
@@ -153,6 +155,9 @@ export class HomeLandingScene extends Phaser.Scene {
     // 10. Nút GIA ĐÌNH / PHỤ HUYNH
     this.createCtaParentButton(width);
 
+    // 10.1 Nút giới thiệu tác giả, đặt liền kề nút Gia Đình
+    this.createCtaAuthorButton(width);
+
     // 11. Nút Bật/Tắt Âm Thanh Trực Quan (Audio Fallback 20C)
     this.createAudioToggleButton(width);
 
@@ -190,9 +195,11 @@ export class HomeLandingScene extends Phaser.Scene {
         const hitButton = currentlyOver?.some(obj => {
           return obj === this.ctaPlayContainer ||
             obj === this.ctaParentContainer ||
+            obj === this.ctaAuthorContainer ||
             obj === this.audioToggleContainer ||
             this.ctaPlayContainer?.list?.includes(obj) ||
             this.ctaParentContainer?.list?.includes(obj) ||
+            this.ctaAuthorContainer?.list?.includes(obj) ||
             this.audioToggleContainer?.list?.includes(obj);
         });
         if (hitButton) return;
@@ -471,7 +478,7 @@ export class HomeLandingScene extends Phaser.Scene {
    * Nút GIA ĐÌNH / PHỤ HUYNH
    */
   private createCtaParentButton(screenWidth: number) {
-    this.ctaParentContainer = this.add.container(screenWidth - 110, 95).setDepth(20);
+    this.ctaParentContainer = this.add.container(screenWidth - 235, 95).setDepth(20);
 
     const plate = this.add.image(0, 0, 'cta_parent_plate')
       .setDisplaySize(110, 110);
@@ -542,11 +549,130 @@ export class HomeLandingScene extends Phaser.Scene {
     });
   }
 
+  /** Huy hiệu gỗ và chân dung pixel riêng của tác giả. */
+  private createCtaAuthorButton(screenWidth: number) {
+    this.ctaAuthorContainer = this.add.container(screenWidth - 110, 95).setDepth(20);
+    const plate = this.add.image(0, 0, 'cta_parent_plate').setDisplaySize(110, 110);
+    const portrait = this.add.image(0, 0, 'author_idle').setDisplaySize(52, 78);
+    this.ctaAuthorContainer.add([plate, portrait]);
+    this.ctaAuthorContainer.setSize(100, 100).setInteractive({ useHandCursor: true });
+    this.ctaAuthorContainer.on('pointerover', () => {
+      if (!this.prefersReducedMotion) this.tweens.add({ targets: this.ctaAuthorContainer, scale: 1.1, duration: 200, ease: 'Back.easeOut' });
+    });
+    this.ctaAuthorContainer.on('pointerout', () => {
+      if (!this.prefersReducedMotion) this.tweens.add({ targets: this.ctaAuthorContainer, scale: 1, duration: 200, ease: 'Sine.easeOut' });
+    });
+    this.ctaAuthorContainer.on('pointerdown', () => {
+      if (!this.prefersReducedMotion) this.tweens.add({ targets: this.ctaAuthorContainer, scaleX: 1.08, scaleY: 0.92, duration: 90, ease: 'Sine.easeOut' });
+    });
+    this.ctaAuthorContainer.on('pointerup', () => {
+      if (this.isDialogOpen) return;
+      soundService.playPop();
+      this.showAuthorDialog();
+    });
+  }
+
+  /** Modal giới thiệu bằng Canvas; sprite đổi pose theo pointer, chớp mắt và vẫy tay. */
+  private showAuthorDialog() {
+    if (this.isDialogOpen) return;
+    this.isDialogOpen = true;
+    const { width, height } = this.scale;
+    const overlay = this.add.rectangle(width / 2, height / 2, width * 2, height * 2, 0x203322, 0.62)
+      .setDepth(98).setInteractive();
+    overlay.on('pointerdown', () => {});
+
+    let modalWidth = Math.min(width * 0.9, 1040);
+    let modalHeight = Math.min(height * 0.84, 590);
+    const modal = this.add.container(width / 2, height / 2).setDepth(100);
+    const board = this.add.image(0, 0, 'wooden_sign').setDisplaySize(modalWidth, modalHeight);
+    const author = this.add.image(-modalWidth * 0.31, 30, 'author_idle')
+      .setDisplaySize(Math.min(modalWidth * 0.29, 300), modalHeight * 0.78).setInteractive({ useHandCursor: true });
+    const title = this.add.text(modalWidth * 0.12, -modalHeight * 0.34, 'Đôi lời từ người tạo game', {
+      fontFamily: 'Nunito, sans-serif', fontSize: `${Math.max(23, Math.min(36, width * 0.018))}px`,
+      fontStyle: '900', color: '#FFFDF8', stroke: '#5C3D2E', strokeThickness: 7,
+      align: 'center', wordWrap: { width: modalWidth * 0.58 }, padding: { top: 8, bottom: 8 },
+    }).setOrigin(0.5);
+    const story = this.add.text(modalWidth * 0.12, -8,
+      'Năm nay, con mình bước vào lớp Một. Nhìn con bắt đầu làm quen với những con số, mình mong việc học Toán sẽ luôn vui và đầy những điều để khám phá.\n\nVì vậy mình làm nên trò chơi nhỏ này — để các bé vừa học vừa chơi, tự tin tiến từng bước và thấy Toán học thật gần gũi. Mình cũng muốn gửi món quà ấy đến nhiều bạn nhỏ hơn, để mỗi giờ học Toán đều có thể trở thành một cuộc phiêu lưu đáng yêu.', {
+        fontFamily: 'Nunito, sans-serif', fontSize: `${Math.max(17, Math.min(23, width * 0.012))}px`,
+        fontStyle: '800', color: '#FFF8EE', stroke: '#5C3D2E', strokeThickness: 3,
+        lineSpacing: 5, align: 'left', wordWrap: { width: modalWidth * 0.58 },
+        padding: { top: 8, bottom: 8, left: 10, right: 10 },
+      }).setOrigin(0.5);
+    const mail = this.add.text(modalWidth * 0.12, modalHeight * 0.34, 'trudyan141@gmail.com', {
+      fontFamily: 'Nunito, sans-serif', fontSize: `${Math.max(16, Math.min(22, width * 0.011))}px`,
+      fontStyle: '900', color: '#FFF1B8', stroke: '#5C3D2E', strokeThickness: 4,
+      align: 'center', padding: { top: 8, bottom: 8 },
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+    mail.on('pointerup', () => { window.location.href = 'mailto:trudyan141@gmail.com'; });
+    let lookState = 'author_idle';
+    let blinking = false;
+    let waveResetTimer: Phaser.Time.TimerEvent | undefined;
+    const waveAuthor = () => {
+      if (!author.active) return;
+      waveResetTimer?.remove();
+      author.setTexture('author_wave');
+      if (!this.prefersReducedMotion) this.tweens.add({ targets: author, y: author.y - 12, duration: 180, yoyo: true, ease: 'Back.easeOut' });
+      waveResetTimer = this.time.delayedCall(1100, () => { if (author.active) author.setTexture(lookState); });
+    };
+    author.on('pointerdown', waveAuthor);
+
+    const updateLook = (pointer: Phaser.Input.Pointer) => {
+      const actorX = this.scale.width / 2 - modalWidth * 0.31;
+      const actorY = this.scale.height / 2 + 30;
+      const near = Math.hypot(pointer.x - actorX, pointer.y - actorY) < Math.max(290, modalWidth * 0.34);
+      lookState = near ? (pointer.x < actorX ? 'author_look_left' : 'author_look_right') : 'author_idle';
+      if (!blinking && author.texture.key !== 'author_wave') author.setTexture(lookState);
+    };
+    this.input.on('pointermove', updateLook);
+    const initialWaveTimer = this.time.delayedCall(1000, waveAuthor);
+    const blinkTimer = this.time.addEvent({
+      delay: 3300, loop: true, callback: () => {
+        if (this.prefersReducedMotion || author.texture.key === 'author_wave') return;
+        blinking = true; author.setTexture('author_blink');
+        this.time.delayedCall(130, () => { blinking = false; if (author.active) author.setTexture(lookState); });
+      },
+    });
+    const close = this.add.image(Math.round(Math.max(90, Math.min(220, (width - 1920) * 0.15 + 90))), 110, 'close_button')
+      .setDisplaySize(76, 76).setDepth(110)
+      .setInteractive(new Phaser.Geom.Rectangle(-6, -6, 88, 88), Phaser.Geom.Rectangle.Contains);
+    close.on('pointerup', () => {
+      soundService.playPop();
+      this.input.off('pointermove', updateLook);
+      blinkTimer.remove();
+      initialWaveTimer.remove();
+      waveResetTimer?.remove();
+      this.authorDialogResize = undefined;
+      close.destroy(); overlay.destroy(); modal.destroy();
+      this.time.delayedCall(100, () => { this.isDialogOpen = false; });
+    });
+    this.authorDialogResize = (nextWidth, nextHeight) => {
+      modalWidth = Math.min(nextWidth * 0.9, 1040);
+      modalHeight = Math.min(nextHeight * 0.84, 590);
+      modal.setPosition(nextWidth / 2, nextHeight / 2);
+      board.setDisplaySize(modalWidth, modalHeight);
+      author.setPosition(-modalWidth * 0.31, 30).setDisplaySize(Math.min(modalWidth * 0.29, 300), modalHeight * 0.78);
+      title.setPosition(modalWidth * 0.12, -modalHeight * 0.34).setWordWrapWidth(modalWidth * 0.58);
+      title.setFontSize(Math.max(23, Math.min(36, nextWidth * 0.018)));
+      story.setPosition(modalWidth * 0.12, -8).setWordWrapWidth(modalWidth * 0.58);
+      story.setFontSize(Math.max(17, Math.min(23, nextWidth * 0.012)));
+      mail.setPosition(modalWidth * 0.12, modalHeight * 0.34);
+      mail.setFontSize(Math.max(16, Math.min(22, nextWidth * 0.011)));
+      overlay.setPosition(nextWidth / 2, nextHeight / 2).setSize(nextWidth * 2, nextHeight * 2);
+      close.setPosition(Math.round(Math.max(90, Math.min(220, (nextWidth - 1920) * 0.15 + 90))), 110);
+    };
+    modal.add([board, author, title, story, mail]);
+    if (!this.prefersReducedMotion) {
+      modal.setScale(0.9).setAlpha(0);
+      this.tweens.add({ targets: modal, scale: 1, alpha: 1, duration: 240, ease: 'Back.easeOut' });
+    }
+  }
+
   /**
    * Nút Bật/Tắt Âm Thanh Trực Quan (Audio Fallback 20C)
    */
   private createAudioToggleButton(screenWidth: number) {
-    this.audioToggleContainer = this.add.container(screenWidth - 230, 95).setDepth(20);
+    this.audioToggleContainer = this.add.container(screenWidth - 360, 95).setDepth(20);
 
     const plate = this.add.image(0, 0, 'cta_parent_plate')
       .setDisplaySize(110, 110);
@@ -938,14 +1064,16 @@ export class HomeLandingScene extends Phaser.Scene {
 
   private handleResize() {
     const { width, height } = this.scale;
+    this.authorDialogResize?.(width, height);
     if (this.skyLayer) this.skyLayer.setPosition(width / 2, height / 2).setDisplaySize(width, height);
     if (this.farHillsLayer) this.farHillsLayer.setPosition(width / 2, height).setDisplaySize(width, height * 0.58);
     if (this.groundLayer) this.groundLayer.setPosition(width / 2, height).setDisplaySize(width, height * 0.55);
     this.layoutKingdom(width, height);
     if (this.midTreesLayer) this.midTreesLayer.setPosition(width / 2, height * 0.45).setDisplaySize(width, height * 0.95);
     if (this.woodenSignContainer) this.woodenSignContainer.setPosition(width / 2, LANDING_LAYOUT.signY);
-    if (this.ctaParentContainer) this.ctaParentContainer.setPosition(width - 110, 95);
-    if (this.audioToggleContainer) this.audioToggleContainer.setPosition(width - 230, 95);
+    if (this.ctaAuthorContainer) this.ctaAuthorContainer.setPosition(width - 110, 95);
+    if (this.ctaParentContainer) this.ctaParentContainer.setPosition(width - 235, 95);
+    if (this.audioToggleContainer) this.audioToggleContainer.setPosition(width - 360, 95);
     if (this.neneSprite) {
       this.cancelNeneBlink();
       this.neneSprite.setPosition(width * 0.35, height * 0.70);

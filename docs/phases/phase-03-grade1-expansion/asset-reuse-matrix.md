@@ -180,3 +180,51 @@ File existence check không xác minh palette/alpha/pose quality hay manifest st
 Audit thống kê: 130 shared manifest asset records đọc; 2 records cần path review theo path resolver. Thống kê này là file inventory, không nghiệm thu art/runtime.
 
 Hai shared records `star_glint` và `avatar_frame_default` đang planned, chưa có file; không phải approved runtime gap mặc định. Tra family FX/HUD/avatar_card hiện có để chọn canonical equivalent trước generation. `google_brand` tồn tại dưới public/brand, là brand ngoại lệ hiện có của auth, không game icon mới.
+
+## 04/10/2026 — Gameplay trial asset delivery
+
+D-05/03M đã được Founder giữ scope và yêu cầu layout riêng trong chốt04/10; dòng “chưa authorized” ở baseline02/10 bên trên là lịch sử. Runtime3.B dùng bàn luyện/forest clearing chung trước khi làm art từng đảo. Reuse canonical UI/glyphs/geometry/flat shapes/Nene/chosen avatar và NPC thỏ/Nhím; không crop mockup. Bốn gap ban đầu đã generate bằng built-in image_gen, prompt/provenance bên cạnh, registry status agent-inspected-awaiting-Founder-QA:
+
+| AssetId | File chuẩn | Consumer |
+|---|---|---|
+|phase3_bus|assets/shared/props/phase3/bus-v3.png|03M +boss child bus|
+|phase3_bus_stop|assets/shared/props/phase3/bus-stop-v2.png|03M +boss child bus|
+|phase3_clock_face|assets/shared/props/phase3/clock-face-v1.png|03J +boss child clock|
+|phase3_cube|assets/shared/props/phase3/cube-v1.png|03L +boss child solid/model|
+|phase3_cuboid|assets/shared/props/phase3/cuboid-v2.png|03L +boss child solid/position|
+
+Bus v1/v2 retained, canonical bus points v3 after Founder feedback; cuboid v1 retained, canonical points v2; no approved older family overwritten. Raw alpha preserved and inspected, corner alpha0. Soft generator edge/halo still needs actual Canvas review. Detailed report links all consumers and manual art checks; no island backgrounds generated in this gate.
+
+## 03M — Sửa trạm và hành khách theo Founder, 04/10/2026
+
+**Trạng thái:** đã sửa source/asset, chờ Founder thử trực tiếp trong Admin; chưa nghiệm thu Canvas/touch.
+
+- Xe vàng dài có **8 ô hành khách**, một bạn mỗi ô. Cửa xe là lỗ alpha thật: lớp nền trong xe → khuôn mặt NPC → vỏ xe phía trước. Khuôn mặt lớn hơn bản cũ; thân xe/viền cửa che phần dưới, không dán toàn thân lên kính. Các bạn ngồi thuộc container của xe và đi cùng xe lúc rời trạm.
+- Trạm gỗ bên trái, xe bên phải có mái, ghế và hai sàn: **màu đào bên trái, mũi tên xuống** là khu trả khách; **màu xanh bên phải, mũi tên sang phải về xe** là khu đón khách. Thêm nhãn Việt ngắn “Xuống”/“Lên” và số lượng yêu cầu để hỗ trợ đọc ký hiệu. Các bạn chờ đứng trên sàn xanh dưới mái trạm.
+- Ví dụ M3: xe đến với 7 bạn; bé kéo **bất kỳ 2 bạn trên xe** xuống sàn đào. Sau khi đủ 2 bạn, bé kéo bạn chờ trên sàn xanh vào **ô cửa trống** trên xe. Chạm một bạn là cách hỗ trợ chuyển bạn đó, vẫn phải thực hiện đúng thứ tự xuống trước/lên sau. Bỏ nút tự chuyển toàn bước.
+- Đưa bạn xuống sai vùng hoặc đưa bạn lên khi chưa xuống đủ không thay số khách; actor quay về trong 180ms. Chuyển hợp lệ có tween 260ms, state được ghi trước animation; resize giữ những bạn đã chuyển. Reduced motion đổi trạng thái trực tiếp. Xong thao tác mới hiện ba số để bé đếm/chọn; chọn sai giữ trạm để thử lại, chọn đúng xe và các bạn cùng chuyển đi rồi sang câu/trạm kế tiếp.
+- Giữ giới hạn schema hiện có 1–5 trạm/sức chứa 5–20. Trên 8 vị trí ghế có nút **Ô trước/Ô tiếp**, mỗi dãy tối đa 8 bạn, không xếp nhiều bạn trong một cửa. Ghế gốc giữ vị trí; bạn mới điền ghế trống. Trạm hiện tối đa 2 bạn chờ trên sàn xanh; nút **Bạn chờ tiếp** đổi nhóm khi cần. Khu xuống giữ 2 bạn gần nhất, nếu đông hơn có nhãn số bạn đã xuống. Không thu nhỏ 20 bạn để nhét vào 8 cửa.
+- Admin M1/M2/M3 và câu bus trong B10 dùng cùng renderer/preload; không thay schema/compiler/generator hay 17 blueprint Rừng. Không cần migration/seed/ENV mới.
+
+**Asset chuẩn:** `phase3_bus` trỏ `bus-v3.png` (2172×724, tám cửa alpha); `phase3_bus_stop` trỏ `bus-stop-v2.png` (1426×1103). Tạo độc lập bằng built-in image_gen, prompt/provenance đi kèm; giữ v1/v2. Reuse `white_rabbit_npc`/`hedgehog_npc` với frame runtime `bus_portrait`, không trích pixel từ mockup. Avatar của bé vẫn là chosenAvatarId.
+
+**Founder thử thủ công:** mở `/games/new?template=M3`, bật chơi thử bản nháp, refresh Canvas. Thử kéo hai bạn bất kỳ xuống sàn đào; kéo sai sàn xanh; thử đưa bạn chờ lên sớm; đưa lên ô trống sau khi xuống đủ; chọn sai rồi chọn đúng; quan sát hành khách đi cùng xe. Thử M1 lên 3, M2 xuống 2, lượng 0, xuống hết, 9–20 khách/chuyển dãy, nhiều hơn 2 bạn chờ/chuyển nhóm, resize giữa lượt và câu bus trong B10. Không tự mở browser để kiểm thử.
+
+## Audit bổ sung theo ưu tiên thẩm mỹ/bối cảnh — 04/10/2026
+
+Áp dụng [quy tắc dùng asset đúng bối cảnh](../shared-asset-screen-workflow.md). Gap cần giải quyết trong lượt này: stop v2 mũi tên phải (03M/B10), bụi bánh (03M/B10), nền đường xe (03M/B10), dây buộc (03H/B10), thân thước (03I/B10), bảng lịch (03K/B10), nền góc học cụ (03H–03L/03EPlus/B10). Giữ que gỗ geometry-stick hiện có vì silhouette là que thật; sửa orientation khi dựng que đứng. Giữ clock/cube/cuboid, NPC, flat shapes, canonical UI/glyphs vì đúng vai trò. Tạo từng asset độc lập, không tạo scene UI phẳng. Inventory đã được giải quyết bằng generation/registry/preload/code trong lượt này; trạng thái implemented-awaiting-Founder-QA.
+# Bổ sung Founder 04/10 — bàn ăn và đồng hồ J3
+
+J3 bỏ đĩa xanh làm biểu tượng hoạt động. Ba đồng hồ treo trên vùng phía trên bàn, đồ ăn đặt trên mặt bàn phía dưới. Sinh độc lập các sprite bánh kem, ly kem, sô-cô-la và bộ bánh mì/sữa cho cấu hình ăn sáng; dùng đúng hoạt động, không biến bữa sáng thành tiệc bánh. Mẫu mới là ăn bánh; bản ghi cũ ăn sáng vẫn đọc được. Sinh alpha sạch, không lấy pixel từ screenshot. Các NPC có bóng màu quanh silhouette cần làm sạch bằng AI trước đăng ký runtime.
+
+## Cast/đồ ăn hiện hành 04/10
+
+[Catalog NPC/boss](npc-island-cast.md) là owner identity/animation cho10 NPC +5boss. Family `island_npcs` và `island_bosses`; đã gắn12 loại hành khách (10mới+2cũ) vào03M/03GPlus. Boss được chọn riêng qua B10, bốn frame idle/blink/encourage/celebrate. Chỉ preload sheet được chọn, không tạo mới avatar thay chosenAvatarId. Cast đã generate/registry/code, Founder QA pending; câu chuyện và campaign island chưa dựng.
+
+Đồ ăn: `phase3_food_cake`, `phase3_food_icecream`, `phase3_food_chocolate`, `phase3_food_breakfast`; thanh treo `phase3_clock_rack`, consumers03J/03GPlus. J3 mẫu là ăn bánh3giờ, ba mặt đồng hồ treo trên rack phía trên đồ ăn trên bàn. Key đĩa/bánh/táo cũ vẫn compile được; ăn sáng cũ render bộ bánh mì-sữa. Manifest/sidecar cạnh PNG là nguồn filename/frame/prompt exact. Không cắt asset từ screenshot.
+
+[Report§9](reports/phase-3b-manual-handoff-2026-10-04.md#9-rà-soát-mỹ-thuậtbối-cảnh-sau-founder-góp-ý) ghi từng nhóm game đã rà, lý do reuse, asset mới, animation/audio thực tế và manual checklist. Cả26 ID mới và revision trạm trong lượt này đều chờ Founder QA.
+
+## Canonical revisions H/I/K/L — 04/10/2026
+
+H1/H2: `phase3_counting_plate_peach`, `phase3_counting_plate_mint`, `phase3_counting_stick` mới + reuse `phase3_bundle_tie`,10 instance que/bó. I1–I3: `phase3_measure_rod` mới +reuse thước. K: `phase3_calendar_board` v2 +`phase3_calendar_cell` mới. L: cube/cuboid v2 +cylinder/cone v1; reused cùng ID qua L1–L3/B10. H/I/J1/J2/K/L/variants/B10 dùng `phase3_learning_meadow`; garden có bàn chỉ J3 đồ ăn. [11 file/prompt/consumer§11.1](reports/phase-3b-manual-handoff-2026-10-04.md#111-assets-canonical-đã-generate-và-gắn-code). 8 ID mới/3 revision, Founder QA pending.

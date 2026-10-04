@@ -78,3 +78,11 @@ flowchart TD
 ## 5. Local workflow revision — 30/09/2026
 
 Founder yêu cầu Phase 1/3 dùng mockups chỉ tham khảo style/layout, asset chuẩn reuse xuyên màn/phase và delivery từng màn. Đã cập nhật trực tiếp `create-game-assets`, `chibi-art-director` và `phase-workflow-navigator`; không cài thêm skill/plugin/dependency. Upstream SHAs vẫn là provenance của bản adapted, không mô tả file local bất biến. Hợp đồng chi tiết: [shared-asset-screen-workflow.md](phases/shared-asset-screen-workflow.md). Inventory/registry toàn phase trước generation; gap asset → review → code/run/Founder manual QA → sửa/accept; coverage tổng ở cuối. Không cấp quyền tự mở Chrome/browser/subagent.
+
+## Founder art context rule — 04/10/2026
+
+For all mini games and level scenes, canonical reuse is permitted only when the asset fits role, perspective, scale, layers, motion logic and the desired cute/beautiful style. Generate missing appropriate art rather than sacrificing scene logic/aesthetics. Actual action animation requires matching generated frames when needed, not an invented walk/dance from whole-sprite shaking. Read [shared workflow](phases/shared-asset-screen-workflow.md) and current [NPC/boss cast](phases/phase-03-grade1-expansion/npc-island-cast.md) before extending scenes. Founder manual QA still owns acceptance.
+
+## Workflow revision — modal mini game có ảnh, 04/10/2026
+
+Áp dụng [admin-game-gallery.md](phases/phase-03-grade1-expansion/admin-game-gallery.md): ảnh từ Phaser scene thật, một generator tuần tự, virtual rows và cache có visual revision/default blueprint. Sửa game/asset/layout/animation/font/mẫu phải làm mất hiệu lực ảnh cũ, chụp lại trong cùng lượt sửa và ghi evidence/manual QA pending. Nếu dùng ảnh xuất sẵn phải xuất lại file/manifest/cache key. Không cấp quyền browser tự test. Admin dùng shadcn; tối ưu ảnh dùng game-performance-profiler, không đưa UI web vào Canvas của bé.

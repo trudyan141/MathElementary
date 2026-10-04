@@ -1,5 +1,21 @@
 # 03O — Thám tử hình ghép / MG-03
 
+## Phase 3.B — G04 đánh dấu tự đếm, 04/10/2026
+
+Mode opt-in `markingMode: 'trace'`; thiếu field giữ gameplay legacy. Không thay nf017 hoặc blueprint đã publish. Admin Tạo/Sửa chọn “Khoanh hình đã đếm”; dùng cùng layout, geometry và canonical math_rope_segment/math_rope_joint/icon_star, không asset mới hoặc crop mockup.
+
+Bé chạm các đỉnh liên tiếp quanh hình rồi chạm lại đỉnh đầu để khép vòng. Các đỉnh đang chọn được nhấn màu, đoạn dây nối sáng nhẹ. Mỗi vòng hợp lệ thuộc loại hình đang hỏi có màu pastel riêng, ổn định trong câu. Hình vừa khoanh nổi màu/viền khoảng 1 giây; sau đó giữ màu tô nhẹ alpha .12 và viền màu mảnh để nhìn các đường bên trong. Khi tập trung xem một hình, màu tô .45/viền rõ; các hình khác mờ còn .035, không bị xóa. Màu được giữ khi bỏ dấu rồi khoanh lại cùng hình. Khoanh lại cùng hình để bỏ cả màu tô và viền, chạm lại đỉnh vừa chọn để lùi một bước. Không hiện số hình đã đánh dấu hoặc tự khoanh hình chưa chọn. Dấu là trợ giúp tự đếm, không bắt khoanh hết trước chọn đáp án; điểm vẫn chỉ chấm đáp án cuối như legacy. Khoanh sai không ghi sai bài hoặc tăng hint; phản hồi retry dịu, xóa nét đang vẽ và giữ dấu trước đó.
+
+Hitbox mỗi đỉnh ≥64×88 px thực; các hitbox chồng nhau chọn đỉnh gần pointer nhất để không lấy nhầm theo thứ tự draw. Chỉ pointerup cùng pointer và dịch <12px thực mới thêm đỉnh. Mode hỗ trợ bàn phím M đổi giữa khoanh/chọn đáp án, arrows/Tab chọn đỉnh, Enter/Space chạm, Backspace lùi nét; Escape vẫn là thoát chuẩn. Không hint tự động khi autoHints OFF. Resize giữ dấu theo ID geometry, vẽ lại ở tọa độ mới; sang câu/seed mới xóa dấu. Feedback đúng giữ highlight lần lượt như cũ; input khoanh bị chặn khi đang feedback.
+
+Khay hình đã khoanh nằm bên phải bảng (centerX+640, centerY490), dùng lại number_tile và sơ đồ geometry chung. Mỗi hình nhỏ giữ toàn sơ đồ mờ làm tham chiếu và tô đúng vị trí/kích thước tương đối của hình bé đã tìm, không chỉ vẽ các ô vuông giống nhau. Chỉ hiện hình bé tự khoanh; không số đếm hoặc hình chưa tìm. Chạm hình trong khay làm nổi hình tương ứng trên bảng, chạm lại trở về xem tất cả. Khi khoanh lại để bỏ dấu, hình cũng rời khay; màu của các hình khác giữ nguyên.
+
+Khay chỉ dựng các ô đang nhìn thấy; chiều cao mỗi ô tối thiểu 88px thực, chiều rộng tối thiểu64px thực. Vuốt lên/xuống hoặc wheel cuộn qua hình đã khoanh; thanh dây/chốt bên cạnh chỉ vị trí cuộn, không đếm đáp án. Khoanh thêm tự cuộn tới hình mới. Bàn phím T vào/ra khay; arrows/Tab di chuyển giữa hình, Enter/Space bật/tắt tập trung. Dấu/khoảng cuộn được giữ khi resize; drag bị hủy khi pause/gameout/shutdown, mọi input khay bị chặn trong feedback. Reduced motion vẫn có màu và khoảng giữ một giây, không squash.
+
+Palette hiện tại có 18 màu riêng, đủ family đã chứng nhận tối đa18 hình chữ nhật của lưới2×3. Dấu màu/khay chỉ trợ giúp quan sát; geometry đáp án, question IDs, attempts/rewards và legacy không bật trace giữ nguyên. Không thêm PNG hoặc crop mockup. Founder manual cần xem 4 ô vuông nhỏ +1 ô bao quanh, hình chữ nhật chồng nhau, màu khi chọn/bỏ chọn, vuốt khay trên phone, resize và chuyển câu. Typecheck PASS không thay nghiệm thu visual/runtime.
+
+Trạng thái: implementation cần Founder manual QA; đây là contract bổ sung cho layout hiện có, không phải bitmap mockup đã nghiệm thu.
+
 Founder duyệt plan 7 mini-game và mở rộng MG-03 đủ bốn loại. Yêu cầu “tiếp tục đi” cho phép triển khai màn này; MG-01/MG-02 vẫn chưa accepted. Status: `implemented-awaiting-Founder-QA`. Sidecar này là contract layout/state, không phải mockup bitmap đã nghiệm thu. Tham khảo style rừng/shape token ở 03F, không crop hoặc trace mockup.
 
 ## Canonical art và bố cục

@@ -2,8 +2,24 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "version": "1.0.0",
   "phase": "shared",
-  "updatedAt": "2026-10-02",
+  "updatedAt": "2026-10-04",
   "families": {
+    "author_chibi": {
+      "familyId": "author_chibi",
+      "description": "Founder-inspired chibi author character for the 00A About dialog",
+      "identityReference": "Founder supplied portrait, converted to a fictionalized chibi illustration",
+      "consumers": ["00A"],
+      "assets": {
+        "author_idle": { "assetId": "author_idle", "path": "assets/shared/characters/author/author-idle-v1.png", "status": "review-required", "dimensions": "434x724", "anchor": { "x": 0.5, "y": 0.95 }, "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md", "consumers": ["00A"] },
+        "author_blink": { "assetId": "author_blink", "path": "assets/shared/characters/author/author-blink-v1.png", "status": "review-required", "dimensions": "435x724", "anchor": { "x": 0.5, "y": 0.95 }, "animationKey": "author-blink", "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md", "consumers": ["00A"] },
+        "author_wave": { "assetId": "author_wave", "path": "assets/shared/characters/author/author-wave-v1.png", "status": "review-required", "dimensions": "434x724", "anchor": { "x": 0.5, "y": 0.95 }, "animationKey": "author-wave", "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md", "consumers": ["00A"] },
+        "author_look_left": { "assetId": "author_look_left", "path": "assets/shared/characters/author/author-look-left-v1.png", "status": "review-required", "dimensions": "435x724", "anchor": { "x": 0.5, "y": 0.95 }, "animationKey": "author-look-left", "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md", "consumers": ["00A"] },
+        "author_look_right": { "assetId": "author_look_right", "path": "assets/shared/characters/author/author-look-right-v1.png", "status": "review-required", "dimensions": "434x724", "anchor": { "x": 0.5, "y": 0.95 }, "animationKey": "author-look-right", "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md", "consumers": ["00A"] }
+      },
+      "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md",
+      "states": ["idle", "blink", "wave", "look-left", "look-right"],
+      "review": "Spritesheet generated 2026-10-04 from Founder supplied photo; Founder visual acceptance pending."
+    },
     "mascot_nene": {
       "familyId": "mascot_nene",
       "description": "Nene Squirrel Mascot canonical identity and actions across Phase 1-3",
@@ -3154,10 +3170,18 @@
               "y": 34,
               "width": 895,
               "height": 1248
+            },
+            "bus_portrait": {
+              "x": 190,
+              "y": 34,
+              "width": 895,
+              "height": 765
             }
           },
           "consumers": [
-            "03A"
+            "03A",
+            "03M",
+            "03GPlus"
           ],
           "phases": [
             1,
@@ -3220,10 +3244,18 @@
               "y": 18,
               "width": 1110,
               "height": 1215
+            },
+            "bus_portrait": {
+              "x": 52,
+              "y": 18,
+              "width": 1110,
+              "height": 820
             }
           },
           "consumers": [
-            "03E"
+            "03E",
+            "03M",
+            "03GPlus"
           ],
           "phases": [
             1,
@@ -5271,6 +5303,1271 @@
             "source": "Independent transparent sprite; not from worksheet/mockup",
             "review": "RGBA alpha preserved; content frame tightly follows alpha>32 silhouette plus3px safety margin."
           }
+        }
+      }
+    },
+    "phase3_manipulatives": {
+      "familyId": "phase3_manipulatives",
+      "assets": {
+        "phase3_bus": {
+          "assetId": "phase3_bus",
+          "path": "assets/shared/props/phase3/bus-v3.png",
+          "version": "3.0.0",
+          "alpha": true,
+          "dimensions": "2172x724",
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 0,
+              "width": 2172,
+              "height": 724
+            }
+          },
+          "consumers": [
+            "03M",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/phase3/bus-v3.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-bff8b186-ee48-4123-9def-d73a2f4cabfa.png"
+        },
+        "phase3_clock_face": {
+          "assetId": "phase3_clock_face",
+          "path": "assets/shared/props/phase3/clock-face-v1.png",
+          "version": "1.0.0",
+          "alpha": true,
+          "dimensions": "1278x1230",
+          "frames": {
+            "content": {
+              "x": 46,
+              "y": 27,
+              "width": 1185,
+              "height": 1172
+            }
+          },
+          "consumers": [
+            "03J"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/phase3/clock-face-v1.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-625adcfb-1e6b-4691-9a93-725ec07dc36d.png"
+        },
+        "phase3_cube": {
+          "assetId": "phase3_cube",
+          "path": "assets/shared/props/phase3/cube-v2.png",
+          "version": "2.0.0",
+          "alpha": true,
+          "dimensions": "1311x1200",
+          "frames": {
+            "content": {
+              "x": 124,
+              "y": 58,
+              "width": 1078,
+              "height": 1117
+            }
+          },
+          "consumers": [
+            "03L",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/phase3/cube-v2.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-24ee9176-c8c9-4495-bb87-ab07c8302a74.png",
+          "supersedes": "assets/shared/props/phase3/cube-v1.png"
+        },
+        "phase3_cuboid": {
+          "assetId": "phase3_cuboid",
+          "path": "assets/shared/props/phase3/cuboid-v2.png",
+          "version": "2.0.0",
+          "alpha": true,
+          "dimensions": "1536x1024",
+          "frames": {
+            "content": {
+              "x": 97,
+              "y": 174,
+              "width": 1350,
+              "height": 744
+            }
+          },
+          "consumers": [
+            "03L",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/phase3/cuboid-v2.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-f1566f66-08f4-4a73-b5cf-6ad2e1dd3809.png",
+          "supersedes": "assets/shared/props/phase3/cuboid-v2.png"
+        },
+        "phase3_bus_stop": {
+          "assetId": "phase3_bus_stop",
+          "path": "assets/shared/props/phase3/bus-stop-v2.png",
+          "version": "2.0.0",
+          "dimensions": "1426x1103",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 0,
+              "width": 1426,
+              "height": 1103
+            }
+          },
+          "consumers": [
+            "03M",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-31bbb1a8-cc51-4209-9635-85b8beb382b6.png",
+          "promptSidecar": "assets/shared/props/phase3/bus-stop-v2.prompt.md"
+        },
+        "phase3_wheel_dust": {
+          "assetId": "phase3_wheel_dust",
+          "path": "assets/shared/props/phase3/wheel-dust-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 117,
+              "y": 167,
+              "width": 1564,
+              "height": 559
+            }
+          },
+          "consumers": [
+            "03M",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-4e7dcb1f-0c34-436d-8a50-d2bdf7a965a6.png",
+          "promptSidecar": "assets/shared/props/phase3/wheel-dust-v1.prompt.md"
+        },
+        "phase3_bundle_tie": {
+          "assetId": "phase3_bundle_tie",
+          "path": "assets/shared/props/phase3/bundle-tie-v1.png",
+          "version": "1.0.0",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 80,
+              "y": 84,
+              "width": 2012,
+              "height": 584
+            }
+          },
+          "consumers": [
+            "03H",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-558903fc-e006-4c01-bcdf-3c17a7a01692.png",
+          "promptSidecar": "assets/shared/props/phase3/bundle-tie-v1.prompt.md"
+        },
+        "phase3_ruler_body": {
+          "assetId": "phase3_ruler_body",
+          "path": "assets/shared/props/phase3/ruler-body-v1.png",
+          "version": "1.0.0",
+          "dimensions": "2079x756",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 38,
+              "y": 257,
+              "width": 2003,
+              "height": 217
+            }
+          },
+          "consumers": [
+            "03I",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-e4324673-ac72-4eaf-a216-7e03ab716042.png",
+          "promptSidecar": "assets/shared/props/phase3/ruler-body-v1.prompt.md"
+        },
+        "phase3_calendar_board": {
+          "assetId": "phase3_calendar_board",
+          "path": "assets/shared/props/phase3/calendar-board-v2.png",
+          "version": "2.0.0",
+          "alpha": true,
+          "dimensions": "1610x977",
+          "frames": {
+            "content": {
+              "x": 18,
+              "y": 18,
+              "width": 1573,
+              "height": 926
+            }
+          },
+          "consumers": [
+            "03K",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/phase3/calendar-board-v2.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-7b60373e-278a-4118-bc0b-399b9d173eb2.png",
+          "supersedes": "assets/shared/props/phase3/calendar-board-v1.png"
+        },
+        "phase3_bus_road": {
+          "assetId": "phase3_bus_road",
+          "path": "assets/shared/backgrounds/phase3/bus-road-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1672x941",
+          "alpha": false,
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 0,
+              "width": 1672,
+              "height": 941
+            }
+          },
+          "consumers": [
+            "03M",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-eb9da1ae-e23a-405e-b47d-1d431522a076.png",
+          "promptSidecar": "assets/shared/backgrounds/phase3/bus-road-v1.prompt.md"
+        },
+        "phase3_learning_garden": {
+          "assetId": "phase3_learning_garden",
+          "path": "assets/shared/backgrounds/phase3/learning-garden-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1672x941",
+          "alpha": false,
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 0,
+              "width": 1672,
+              "height": 941
+            }
+          },
+          "consumers": [
+            "03H",
+            "03I",
+            "03J",
+            "03K",
+            "03L",
+            "03EPlus",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-8e9210d6-5dae-433d-9aec-92649d39ee15.png",
+          "promptSidecar": "assets/shared/backgrounds/phase3/learning-garden-v1.prompt.md"
+        },
+        "phase3_food_cake": {
+          "assetId": "phase3_food_cake",
+          "path": "assets/shared/props/phase3/phase3_food_cake-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1363x1154",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 129,
+              "y": 52,
+              "width": 1106,
+              "height": 1060
+            }
+          },
+          "consumers": [
+            "03J",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-48a5552c-31e2-4b67-bab1-4e020f045b4f.png",
+          "promptSidecar": "assets/shared/props/phase3/phase3_food_cake-v1.prompt.md"
+        },
+        "phase3_food_icecream": {
+          "assetId": "phase3_food_icecream",
+          "path": "assets/shared/props/phase3/phase3_food_icecream-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1183x1329",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 138,
+              "y": 90,
+              "width": 931,
+              "height": 1153
+            }
+          },
+          "consumers": [
+            "03J",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-9db06a13-5ae5-4443-a6db-6c9e7f189b7c.png",
+          "promptSidecar": "assets/shared/props/phase3/phase3_food_icecream-v1.prompt.md"
+        },
+        "phase3_food_chocolate": {
+          "assetId": "phase3_food_chocolate",
+          "path": "assets/shared/props/phase3/phase3_food_chocolate-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1312x1199",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 72,
+              "y": 84,
+              "width": 1196,
+              "height": 1046
+            }
+          },
+          "consumers": [
+            "03J",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-3bb31ad1-b8b4-42b3-a318-fc9485e96cce.png",
+          "promptSidecar": "assets/shared/props/phase3/phase3_food_chocolate-v1.prompt.md"
+        },
+        "phase3_food_breakfast": {
+          "assetId": "phase3_food_breakfast",
+          "path": "assets/shared/props/phase3/phase3_food_breakfast-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1536x1024",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 41,
+              "y": 52,
+              "width": 1460,
+              "height": 925
+            }
+          },
+          "consumers": [
+            "03J",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-141cb5ce-e18d-4b3d-8914-cb459c8f219f.png",
+          "promptSidecar": "assets/shared/props/phase3/phase3_food_breakfast-v1.prompt.md"
+        },
+        "phase3_clock_rack": {
+          "assetId": "phase3_clock_rack",
+          "path": "assets/shared/props/phase3/phase3_clock_rack-v1.png",
+          "version": "1.0.0",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 76,
+              "y": 83,
+              "width": 2020,
+              "height": 564
+            }
+          },
+          "consumers": [
+            "03J",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-3e3d7dfe-b247-44ac-82a3-e4c7e6851fd0.png",
+          "promptSidecar": "assets/shared/props/phase3/phase3_clock_rack-v1.prompt.md"
+        },
+        "phase3_counting_plate_peach": {
+          "assetId": "phase3_counting_plate_peach",
+          "path": "assets/shared/props/phase3/counting-plate-peach-v1.png",
+          "version": "1.0.0",
+          "alpha": true,
+          "dimensions": "1536x1024",
+          "frames": {
+            "content": {
+              "x": 56,
+              "y": 43,
+              "width": 1424,
+              "height": 933
+            }
+          },
+          "consumers": [
+            "03H",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/phase3/counting-plate-peach-v1.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-3e8f5b4a-4120-4524-8489-24c6e1ec7fff.png"
+        },
+        "phase3_counting_plate_mint": {
+          "assetId": "phase3_counting_plate_mint",
+          "path": "assets/shared/props/phase3/counting-plate-mint-v1.png",
+          "version": "1.0.0",
+          "alpha": true,
+          "dimensions": "1536x1024",
+          "frames": {
+            "content": {
+              "x": 92,
+              "y": 95,
+              "width": 1350,
+              "height": 845
+            }
+          },
+          "consumers": [
+            "03H",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/phase3/counting-plate-mint-v1.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-c87e7cd2-93c4-4b7e-8644-326a838460c3.png"
+        },
+        "phase3_counting_stick": {
+          "assetId": "phase3_counting_stick",
+          "path": "assets/shared/props/phase3/counting-stick-v1.png",
+          "version": "1.0.0",
+          "alpha": true,
+          "dimensions": "1024x1536",
+          "frames": {
+            "content": {
+              "x": 470,
+              "y": 63,
+              "width": 85,
+              "height": 1413
+            }
+          },
+          "consumers": [
+            "03H",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/phase3/counting-stick-v1.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-e2de67f6-3953-4879-9646-74c95877738f.png"
+        },
+        "phase3_measure_rod": {
+          "assetId": "phase3_measure_rod",
+          "path": "assets/shared/props/phase3/measure-rod-v1.png",
+          "version": "1.0.0",
+          "alpha": true,
+          "dimensions": "2172x724",
+          "frames": {
+            "content": {
+              "x": 22,
+              "y": 275,
+              "width": 2128,
+              "height": 172
+            }
+          },
+          "consumers": [
+            "03I",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/phase3/measure-rod-v1.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-df41a8af-049d-4e6d-b771-02030a740073.png"
+        },
+        "phase3_calendar_cell": {
+          "assetId": "phase3_calendar_cell",
+          "path": "assets/shared/props/phase3/calendar-cell-v1.png",
+          "version": "1.0.0",
+          "alpha": true,
+          "dimensions": "1254x1254",
+          "frames": {
+            "content": {
+              "x": 270,
+              "y": 284,
+              "width": 716,
+              "height": 687
+            }
+          },
+          "consumers": [
+            "03K",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/phase3/calendar-cell-v1.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-ec4c5bd7-4b14-4958-bce1-3088bc510fe7.png"
+        },
+        "phase3_cylinder": {
+          "assetId": "phase3_cylinder",
+          "path": "assets/shared/props/phase3/cylinder-v1.png",
+          "version": "1.0.0",
+          "alpha": true,
+          "dimensions": "1374x1145",
+          "frames": {
+            "content": {
+              "x": 269,
+              "y": 147,
+              "width": 837,
+              "height": 867
+            }
+          },
+          "consumers": [
+            "03L",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/phase3/cylinder-v1.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-7e6b9d08-6d49-4a38-b152-aa5098d5c92c.png"
+        },
+        "phase3_cone": {
+          "assetId": "phase3_cone",
+          "path": "assets/shared/props/phase3/cone-v1.png",
+          "version": "1.0.0",
+          "alpha": true,
+          "dimensions": "1275x1234",
+          "frames": {
+            "content": {
+              "x": 137,
+              "y": 83,
+              "width": 1015,
+              "height": 1081
+            }
+          },
+          "consumers": [
+            "03L",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/phase3/cone-v1.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-bf376a55-c47d-4116-b0cb-cd57b37fb345.png"
+        },
+        "phase3_learning_meadow": {
+          "assetId": "phase3_learning_meadow",
+          "path": "assets/shared/backgrounds/phase3/learning-meadow-v1.png",
+          "version": "1.0.0",
+          "alpha": false,
+          "dimensions": "1672x941",
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 0,
+              "width": 1672,
+              "height": 941
+            }
+          },
+          "consumers": [
+            "03H",
+            "03I",
+            "03J",
+            "03K",
+            "03L",
+            "03EPlus",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/backgrounds/phase3/learning-meadow-v1.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-8eba7056-ec15-480d-893f-98b2d239a06b.png"
+        }
+      },
+      "consumers": [
+        "03GPlus",
+        "03EPlus"
+      ]
+    },
+    "island_npcs": {
+      "familyId": "island_npcs",
+      "assets": {
+        "npc_village_cat": {
+          "assetId": "npc_village_cat",
+          "path": "assets/shared/characters/island-npcs/npc_village_cat-v2.png",
+          "version": "2.0.0",
+          "dimensions": "512x768",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 9,
+              "y": 10,
+              "width": 493,
+              "height": 752
+            },
+            "bus_portrait": {
+              "x": 9,
+              "y": 10,
+              "width": 493,
+              "height": 466
+            }
+          },
+          "consumers": [
+            "03M",
+            "03GPlus",
+            "future-island-stories"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Mèo Cam",
+          "islandNameVi": "Làng Phép Cộng",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-5cbddaa9-ef3d-4dcf-9031-a994b5280000.png",
+          "promptSidecar": "assets/shared/characters/island-npcs/npc_village_cat-v2.prompt.md"
+        },
+        "npc_village_puppy": {
+          "assetId": "npc_village_puppy",
+          "path": "assets/shared/characters/island-npcs/npc_village_puppy-v1.png",
+          "version": "1.0.0",
+          "dimensions": "512x674",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 1,
+              "width": 512,
+              "height": 663
+            },
+            "bus_portrait": {
+              "x": 0,
+              "y": 1,
+              "width": 512,
+              "height": 411
+            }
+          },
+          "consumers": [
+            "03M",
+            "03GPlus",
+            "future-island-stories"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Cún Bưu Tá",
+          "islandNameVi": "Làng Phép Cộng",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-edf1f617-67e7-40b9-a0ef-8343ec035f09.png",
+          "promptSidecar": "assets/shared/characters/island-npcs/npc_village_puppy-v1.prompt.md"
+        },
+        "npc_river_duck": {
+          "assetId": "npc_river_duck",
+          "path": "assets/shared/characters/island-npcs/npc_river_duck-v2.png",
+          "version": "2.0.0",
+          "dimensions": "512x768",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 20,
+              "y": 2,
+              "width": 473,
+              "height": 759
+            },
+            "bus_portrait": {
+              "x": 20,
+              "y": 2,
+              "width": 473,
+              "height": 471
+            }
+          },
+          "consumers": [
+            "03M",
+            "03GPlus",
+            "future-island-stories"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Vịt Vàng",
+          "islandNameVi": "Sông Phép Trừ",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-99c0b574-4fbf-48b0-8859-6830a64ec4f5.png",
+          "promptSidecar": "assets/shared/characters/island-npcs/npc_river_duck-v2.prompt.md"
+        },
+        "npc_river_otter": {
+          "assetId": "npc_river_otter",
+          "path": "assets/shared/characters/island-npcs/npc_river_otter-v2.png",
+          "version": "2.0.0",
+          "dimensions": "512x768",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 24,
+              "width": 512,
+              "height": 700
+            },
+            "bus_portrait": {
+              "x": 0,
+              "y": 24,
+              "width": 512,
+              "height": 434
+            }
+          },
+          "consumers": [
+            "03M",
+            "03GPlus",
+            "future-island-stories"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Rái Cá",
+          "islandNameVi": "Sông Phép Trừ",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-f80de191-1374-4e52-b206-26436180238d.png",
+          "promptSidecar": "assets/shared/characters/island-npcs/npc_river_otter-v2.prompt.md"
+        },
+        "npc_mountain_goat": {
+          "assetId": "npc_mountain_goat",
+          "path": "assets/shared/characters/island-npcs/npc_mountain_goat-v1.png",
+          "version": "1.0.0",
+          "dimensions": "512x614",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 2,
+              "width": 512,
+              "height": 610
+            },
+            "bus_portrait": {
+              "x": 0,
+              "y": 2,
+              "width": 512,
+              "height": 378
+            }
+          },
+          "consumers": [
+            "03M",
+            "03GPlus",
+            "future-island-stories"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Dê Núi",
+          "islandNameVi": "Núi Đo Lường",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-0d889477-7152-4d9a-b521-97943d8663ed.png",
+          "promptSidecar": "assets/shared/characters/island-npcs/npc_mountain_goat-v1.prompt.md"
+        },
+        "npc_mountain_alpaca": {
+          "assetId": "npc_mountain_alpaca",
+          "path": "assets/shared/characters/island-npcs/npc_mountain_alpaca-v2.png",
+          "version": "2.0.0",
+          "dimensions": "512x768",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 21,
+              "y": 1,
+              "width": 464,
+              "height": 766
+            },
+            "bus_portrait": {
+              "x": 21,
+              "y": 1,
+              "width": 464,
+              "height": 475
+            }
+          },
+          "consumers": [
+            "03M",
+            "03GPlus",
+            "future-island-stories"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Alpaca Bông",
+          "islandNameVi": "Núi Đo Lường",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-4d115e14-6827-44c7-a62b-4fdb8d0defd9.png",
+          "promptSidecar": "assets/shared/characters/island-npcs/npc_mountain_alpaca-v2.prompt.md"
+        },
+        "npc_city_panda": {
+          "assetId": "npc_city_panda",
+          "path": "assets/shared/characters/island-npcs/npc_city_panda-v2.png",
+          "version": "2.0.0",
+          "dimensions": "512x768",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 4,
+              "y": 38,
+              "width": 504,
+              "height": 701
+            },
+            "bus_portrait": {
+              "x": 4,
+              "y": 38,
+              "width": 504,
+              "height": 435
+            }
+          },
+          "consumers": [
+            "03M",
+            "03GPlus",
+            "future-island-stories"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Gấu Trúc",
+          "islandNameVi": "Thành Phố Hình Học",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-61b2f916-f42d-4b6b-8c23-2af8b62b22aa.png",
+          "promptSidecar": "assets/shared/characters/island-npcs/npc_city_panda-v2.prompt.md"
+        },
+        "npc_city_penguin": {
+          "assetId": "npc_city_penguin",
+          "path": "assets/shared/characters/island-npcs/npc_city_penguin-v1.png",
+          "version": "1.0.0",
+          "dimensions": "512x591",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 42,
+              "y": 0,
+              "width": 429,
+              "height": 589
+            },
+            "bus_portrait": {
+              "x": 42,
+              "y": 0,
+              "width": 429,
+              "height": 365
+            }
+          },
+          "consumers": [
+            "03M",
+            "03GPlus",
+            "future-island-stories"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Cánh Cụt",
+          "islandNameVi": "Thành Phố Hình Học",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-86fa2cd3-b0ba-405b-a038-6b231dc876cc.png",
+          "promptSidecar": "assets/shared/characters/island-npcs/npc_city_penguin-v1.prompt.md"
+        },
+        "npc_castle_owl": {
+          "assetId": "npc_castle_owl",
+          "path": "assets/shared/characters/island-npcs/npc_castle_owl-v1.png",
+          "version": "1.0.0",
+          "dimensions": "512x614",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 26,
+              "y": 11,
+              "width": 460,
+              "height": 592
+            },
+            "bus_portrait": {
+              "x": 26,
+              "y": 11,
+              "width": 460,
+              "height": 367
+            }
+          },
+          "consumers": [
+            "03M",
+            "03GPlus",
+            "future-island-stories"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Cú Thông Thái",
+          "islandNameVi": "Lâu Đài Thời Gian",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-5d7a8d42-4fd9-4ca8-bc8a-1d513cc39de8.png",
+          "promptSidecar": "assets/shared/characters/island-npcs/npc_castle_owl-v1.prompt.md"
+        },
+        "npc_castle_turtle": {
+          "assetId": "npc_castle_turtle",
+          "path": "assets/shared/characters/island-npcs/npc_castle_turtle-v2.png",
+          "version": "2.0.0",
+          "dimensions": "512x768",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 32,
+              "y": 14,
+              "width": 463,
+              "height": 744
+            },
+            "bus_portrait": {
+              "x": 32,
+              "y": 14,
+              "width": 463,
+              "height": 461
+            }
+          },
+          "consumers": [
+            "03M",
+            "03GPlus",
+            "future-island-stories"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Rùa Nhỏ",
+          "islandNameVi": "Lâu Đài Thời Gian",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-07a20442-d316-40f8-9aa6-e2e10ae81bf3.png",
+          "promptSidecar": "assets/shared/characters/island-npcs/npc_castle_turtle-v2.prompt.md"
+        }
+      }
+    },
+    "island_bosses": {
+      "familyId": "island_bosses",
+      "assets": {
+        "boss_addition_lion": {
+          "assetId": "boss_addition_lion",
+          "path": "assets/shared/characters/island-bosses/boss_addition_lion-v1.png",
+          "version": "1.0.0",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "frames": {
+            "idle": {
+              "x": 11,
+              "y": 8,
+              "width": 523,
+              "height": 698
+            },
+            "blink": {
+              "x": 554,
+              "y": 8,
+              "width": 523,
+              "height": 698
+            },
+            "encourage": {
+              "x": 1097,
+              "y": 8,
+              "width": 523,
+              "height": 698
+            },
+            "celebrate": {
+              "x": 1640,
+              "y": 8,
+              "width": 523,
+              "height": 698
+            },
+            "content": {
+              "x": 11,
+              "y": 8,
+              "width": 523,
+              "height": 698
+            }
+          },
+          "consumers": [
+            "03GPlus",
+            "future-island-bosses"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Sư Tử Bánh Bao",
+          "islandNameVi": "Làng Phép Cộng",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-290b688d-6c80-40ee-9bce-adc20ebcaf07.png",
+          "promptSidecar": "assets/shared/characters/island-bosses/boss_addition_lion-v1.prompt.md"
+        },
+        "boss_subtraction_beaver": {
+          "assetId": "boss_subtraction_beaver",
+          "path": "assets/shared/characters/island-bosses/boss_subtraction_beaver-v1.png",
+          "version": "1.0.0",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "frames": {
+            "idle": {
+              "x": 0,
+              "y": 35,
+              "width": 543,
+              "height": 637
+            },
+            "blink": {
+              "x": 543,
+              "y": 35,
+              "width": 543,
+              "height": 637
+            },
+            "encourage": {
+              "x": 1086,
+              "y": 35,
+              "width": 543,
+              "height": 637
+            },
+            "celebrate": {
+              "x": 1629,
+              "y": 35,
+              "width": 543,
+              "height": 637
+            },
+            "content": {
+              "x": 0,
+              "y": 35,
+              "width": 543,
+              "height": 637
+            }
+          },
+          "consumers": [
+            "03GPlus",
+            "future-island-bosses"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Hải Ly Bến Nước",
+          "islandNameVi": "Sông Phép Trừ",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-870b19ea-2409-4859-8e51-579de328bed2.png",
+          "promptSidecar": "assets/shared/characters/island-bosses/boss_subtraction_beaver-v1.prompt.md"
+        },
+        "boss_measurement_yeti": {
+          "assetId": "boss_measurement_yeti",
+          "path": "assets/shared/characters/island-bosses/boss_measurement_yeti-v1.png",
+          "version": "1.0.0",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "frames": {
+            "idle": {
+              "x": 29,
+              "y": 6,
+              "width": 496,
+              "height": 702
+            },
+            "blink": {
+              "x": 572,
+              "y": 6,
+              "width": 496,
+              "height": 702
+            },
+            "encourage": {
+              "x": 1115,
+              "y": 6,
+              "width": 496,
+              "height": 702
+            },
+            "celebrate": {
+              "x": 1658,
+              "y": 6,
+              "width": 496,
+              "height": 702
+            },
+            "content": {
+              "x": 29,
+              "y": 6,
+              "width": 496,
+              "height": 702
+            }
+          },
+          "consumers": [
+            "03GPlus",
+            "future-island-bosses"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Gấu Tuyết",
+          "islandNameVi": "Núi Đo Lường",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-1d7b5cb7-3e97-4cd5-9d69-813b938f237f.png",
+          "promptSidecar": "assets/shared/characters/island-bosses/boss_measurement_yeti-v1.prompt.md"
+        },
+        "boss_geometry_robot": {
+          "assetId": "boss_geometry_robot",
+          "path": "assets/shared/characters/island-bosses/boss_geometry_robot-v1.png",
+          "version": "1.0.0",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "frames": {
+            "idle": {
+              "x": 25,
+              "y": 5,
+              "width": 498,
+              "height": 714
+            },
+            "blink": {
+              "x": 568,
+              "y": 5,
+              "width": 498,
+              "height": 714
+            },
+            "encourage": {
+              "x": 1111,
+              "y": 5,
+              "width": 498,
+              "height": 714
+            },
+            "celebrate": {
+              "x": 1654,
+              "y": 5,
+              "width": 498,
+              "height": 714
+            },
+            "content": {
+              "x": 25,
+              "y": 5,
+              "width": 498,
+              "height": 714
+            }
+          },
+          "consumers": [
+            "03GPlus",
+            "future-island-bosses"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Rô-bốt Khối Mộc",
+          "islandNameVi": "Thành Phố Hình Học",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-0b93f47f-f46d-4d96-ab65-12d6bde7fcc6.png",
+          "promptSidecar": "assets/shared/characters/island-bosses/boss_geometry_robot-v1.prompt.md"
+        },
+        "boss_time_dragon": {
+          "assetId": "boss_time_dragon",
+          "path": "assets/shared/characters/island-bosses/boss_time_dragon-v1.png",
+          "version": "1.0.0",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "frames": {
+            "idle": {
+              "x": 24,
+              "y": 13,
+              "width": 503,
+              "height": 686
+            },
+            "blink": {
+              "x": 567,
+              "y": 13,
+              "width": 503,
+              "height": 686
+            },
+            "encourage": {
+              "x": 1110,
+              "y": 13,
+              "width": 503,
+              "height": 686
+            },
+            "celebrate": {
+              "x": 1653,
+              "y": 13,
+              "width": 503,
+              "height": 686
+            },
+            "content": {
+              "x": 24,
+              "y": 13,
+              "width": 503,
+              "height": 686
+            }
+          },
+          "consumers": [
+            "03GPlus",
+            "future-island-bosses"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Rồng Thời Gian",
+          "islandNameVi": "Lâu Đài Thời Gian",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-749fa236-38d0-40f1-b389-6ebe558038bd.png",
+          "promptSidecar": "assets/shared/characters/island-bosses/boss_time_dragon-v1.prompt.md"
         }
       }
     }

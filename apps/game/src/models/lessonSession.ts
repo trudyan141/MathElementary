@@ -1,3 +1,4 @@
+import {compilePhase3,PHASE3_SCREENS} from '../../../../packages/shared-types/src/phase3-games';
 import {lifeQuestions,validateLife} from '../../../../packages/shared-types/src/count-life-shapes';
 import {categoryQuestions,validateCategories} from '../../../../packages/shared-types/src/count-category';
 import {compositeQuestions,validateComposite} from '../../../../packages/shared-types/src/composite-shapes';
@@ -29,6 +30,8 @@ export type LessonQuestion = { id: string; kind: string; expected: LessonAnswer;
 export function lessonQuestions(levelId: string,practice?:PracticeDescriptor): LessonQuestion[] {
   const mapped=blueprintForLevel(levelId,practice); if(!mapped) throw new Error('Unknown lesson');
   const level=mapped.blueprint as PrebuiltLevelBlueprint, d=level.gameplayData, v=level.deterministicValidation;
+  if(level.mechanicType==='tap_count'&&d.countVersion===2&&d.countMode==='choose')return compileContent(levelId,level.mechanicType,d).questions.map(q=>({...q,kind:'task_variant',prompt:level.questionPromptVi,data:{...d,mode:'count_objects'},moves:0}));
+  if(PHASE3_SCREENS[level.mechanicType])return compilePhase3(levelId,level.mechanicType,d).questions.map(q=>({...q,kind:level.mechanicType,data:q.data,moves:0}));
   if(level.mechanicType==='count_life_shapes')return lifeQuestions(levelId,validateLife(d)).map(q=>({...q,options:randomizeLifeOptions(q.options,q.expected),kind:'count-life-shapes',data:{...d,targetShape:q.shape},moves:0}));
   if(level.mechanicType==='count_by_category')return categoryQuestions(levelId,validateCategories(d)).map(q=>({...q,kind:'count-category',data:{...d,groupId:q.groupId},moves:0}));
   if(level.mechanicType==='count_composite'){return compositeQuestions(levelId,validateComposite(d)).map(q=>({...q,kind:'count-composite',data:{...d,targetShape:q.shape},moves:0}));}
@@ -41,10 +44,10 @@ export function lessonQuestions(levelId: string,practice?:PracticeDescriptor): L
   const options=(answer:number)=>[answer-1,answer,answer+1].filter(n=>n>=0&&n<=10);
   const make=(kind:string,expected:LessonAnswer,choices:LessonAnswer[],moves=0,data=d):LessonQuestion=>({id:levelId+':answer',kind,expected,options:choices,prompt:level.questionPromptVi,data,moves});
   if(mapped.screenId==='03C') {
-    if(v.correctSide) return [make('compare-side',String(v.correctSide),['left','right'])];
+    if(v.correctSide){const question=make('compare-side',String(v.correctSide),['left','right']);if(d.compareVersion===2&&d.sideTarget==='min')question.prompt='Con chọn nhóm có ít đồ vật hơn nhé.';return [question];}
     return [make('compare-sign',String(v.expectedSign),['>','<','='])];
   }
-  if(mapped.screenId==='03A') return [make(v.operation==='addition'?'combine':'remove',Number(v.expectedAnswer),options(Number(v.expectedAnswer)),Number(d.addCount||d.removeCount))];
+  if(mapped.screenId==='03A') return [make(v.operation==='addition'?'combine':'remove',Number(v.expectedAnswer),options(Number(v.expectedAnswer)),Number(d.addCount??d.removeCount??0))];
   if(mapped.screenId==='03B') return [make('number-line',Number(v.missingNumber),d.options as number[])];
   if(mapped.screenId==='03E') return [make('story',Number(v.expectedAnswer),options(Number(v.expectedAnswer)))];
   if(mapped.screenId==='03G') return (v.steps as {step:number;task:string;answer:LessonAnswer;formula?:string;statement?:string}[]).map(step=>({
