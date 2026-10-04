@@ -1,4 +1,5 @@
 "use client";
+import {LegacyTeacherFields} from "@/src/components/admin/legacy-teacher-fields";
 import {Phase3Fields,phase3Payload,isPhase3Profile} from "@/src/components/admin/phase3-fields";
 
 import {CategoryFields} from '@/src/components/admin/category-fields';
@@ -594,7 +595,6 @@ export default function EditGamePage() {
               </div>
             )}
 
-            {templateId==='compare-side'&&<label className="text-sm">Bé chọn nhóm<select className="w-full border rounded-lg p-2" value={values.sideTarget} onChange={e=>{setValues(cur=>({...cur,sideTarget:e.target.value as 'min'|'max'}));change();}}><option value="max">Nhiều hơn (legacy)</option><option value="min">Ít hơn (nâng cấp)</option></select></label>}
             {isPhase3Profile(templateId)&&<Phase3Fields profile={templateId} drafts={phase3Drafts} onChange={text=>{setPhase3Drafts(cur=>({...cur,[templateId]:text}));change();}}/>}
             {template.id==='categories'&&<CategoryFields value={categories} onChange={next=>{setCategories(next);change();}}/>}
             {template.id==='match-groups'&&<MatchGroupsFields value={matchGroups} onChange={next=>{setMatchGroups(next);change();}}/>}
@@ -602,149 +602,7 @@ export default function EditGamePage() {
             {template.id==='life-shapes'&&<LifeShapeFields value={lifeShapes} onChange={next=>{setLifeShapes(next);change();}}/>}
             {template.id==='composite'&&<CompositeFields value={composite} onChange={next=>{setComposite(next);change();}}/>}
             {isExtremeTemplate(template.id) && <ExtremeFields value={extreme} onChange={next=>{setExtreme(next);change();}}/>}
-            {template.id === "count" && (
-              <div className="space-y-4">
-<label className="col-span-full text-sm flex items-center gap-2"><input type="checkbox" checked={values.answerAfterCounting} onChange={e=>{setValues(cur=>({...cur,answerAfterCounting:e.target.checked}));change();}}/>Nâng cấp: đánh dấu vật rồi tự chọn số lượng (bỏ chọn để giữ cách chơi cũ)</label>
-
-                {numberField("Số lượng đồ vật cần đếm", "count", "Bé chạm từng quả để đếm đủ số này.", 1, 10)}
-                <div>
-                  <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5 block">
-                    Loại đồ vật Chibi
-                  </label>
-                  <select
-                    className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm shadow-sm"
-                    value={values.objectType}
-                    onChange={(e) => {
-                      setValues((cur) => ({ ...cur, objectType: e.target.value }));
-                      change();
-                    }}
-                  >
-                    <option value="apple_red">Quả táo đỏ (Red Apple)</option>
-                    <option value="acorn_gold">Quả sồi vàng (Golden Acorn)</option>
-                  </select>
-                </div>
-              </div>
-            )}
-
-            {template.id === "number-line" && (
-              <div className="space-y-4">
-                {numberField("Số bắt đầu của dãy", "start", "Số đầu tiên trên bờ suối (0 đến 10).", 0, 10)}
-                {numberField("Tổng số hòn đá trên suối", "length", "Chiều dài của dãy đá (hỗ trợ cuộn tự động đến 20 hòn đá).", 3, 20)}
-                {numberField("Vị trí hòn đá bị thiếu (Ô trống)", "missing", "Vị trí hòn đá rỗng cần bé kéo số vào.", 1, Math.min(values.length, 20))}
-
-                <div className="rounded-xl border border-border/60 bg-muted/40 p-3.5 text-xs text-muted-foreground space-y-1.5">
-                  <div className="font-semibold text-foreground flex items-center gap-1.5">
-                    <CheckCircle2 size={14} className="text-emerald-500" />
-                    Xem trước dãy số hiển thị cho bé:
-                  </div>
-                  <div className="flex flex-wrap gap-2 pt-1 font-mono text-xs">
-                    {Array.from({ length: Math.min(20, Math.max(2, values.length)) }, (_, i) => {
-                      const num = values.start + i;
-                      const isMissing = i === values.missing - 1;
-                      return (
-                        <span
-                          key={i}
-                          className={`inline-flex items-center justify-center w-8 h-8 rounded-lg font-bold ${
-                            isMissing
-                              ? "border-2 border-dashed border-primary bg-primary/10 text-primary animate-pulse"
-                              : "border border-border bg-card text-foreground"
-                          }`}
-                        >
-                          {isMissing ? "?" : num}
-                        </span>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {template.id === "sorting" && (
-              <div className="space-y-4">
-<label className="text-sm block">Thứ tự<select className="w-full border rounded-lg p-2" value={values.sortOrder} onChange={e=>{setValues(cur=>({...cur,sortOrder:e.target.value as 'asc'|'desc'}));change();}}><option value="asc">Từ bé đến lớn</option><option value="desc">Từ lớn đến bé</option></select></label><label className="text-sm block">Dãy số riêng (2–6 số, cách bằng dấu phẩy; bỏ trống dùng dãy mặc định)<input className="w-full border rounded-lg p-2" value={values.sequenceText} onChange={e=>{setValues(cur=>({...cur,sequenceText:e.target.value}));change();}} placeholder="2, 8, 5, 0"/></label>
-
-                {numberField("Số bắt đầu của dãy", "start", "Số đầu tiên bé cần xếp (0 đến 10).", 0, 10)}
-                {numberField("Số lượng quả trứng cần xếp", "length", "Tổng số quả trứng bé xếp vào tổ (2 đến 6).", 2, 6)}
-
-                <div className="rounded-xl border border-border/60 bg-muted/40 p-3.5 text-xs text-muted-foreground space-y-1.5">
-                  <div className="font-semibold text-foreground flex items-center gap-1.5">
-                    <CheckCircle2 size={14} className="text-emerald-500" />
-                    Xem trước dãy trứng theo thứ tự:
-                  </div>
-                  <div className="flex flex-wrap gap-2 pt-1 font-mono text-xs">
-                    {Array.from({ length: Math.min(6, Math.max(2, values.length || 4)) }, (_, i) => {
-                      const num = (values.start || 1) + i;
-                      return (
-                        <span
-                          key={i}
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-primary/40 bg-primary/10 text-primary font-bold shadow-xs"
-                        >
-                          {num}
-                        </span>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {(template.id === "compare-side" || template.id === "compare-sign") && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {numberField("Số lượng bên trái", "left", "Số vật phẩm hoặc giá trị bên trái.", 0, 10)}
-                {numberField("Số lượng bên phải", "right", "Số vật phẩm hoặc giá trị bên phải.", 0, 10)}
-              </div>
-            )}
-
-            {(template.id === "addition" || template.id === "subtraction" || template.id === "story") && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {numberField(template.id === "addition" ? "Số ban đầu (a)" : "Số có sẵn (a)", "a", "Số lượng phần đầu.", 0, 10)}
-                {numberField(template.id === "addition" ? "Số thêm vào (b)" : "Số lấy bớt (b)", "b", "Số lượng phần hai.", 0, 10)}
-              </div>
-            )}
-
-            {template.id === "shapes" && (
-              <div className="space-y-3">
-                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
-                  Các hình học phẳng trong câu đố
-                </label>
-                <div className="flex flex-wrap gap-3">
-                  {[
-                    ["circle", "Hình tròn"],
-                    ["square", "Hình vuông"],
-                    ["triangle", "Hình tam giác"],
-                    ["rectangle", "Hình chữ nhật"],
-                  ].map(([val, label]) => {
-                    const checked = values.shapes.includes(val);
-                    return (
-                      <label
-                        key={val}
-                        className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-medium cursor-pointer transition-all ${
-                          checked
-                            ? "border-primary bg-primary/10 text-primary font-semibold"
-                            : "border-border bg-background text-muted-foreground"
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          className="hidden"
-                          checked={checked}
-                          onChange={() => {
-                            setValues((cur) => ({
-                              ...cur,
-                              shapes: checked
-                                ? cur.shapes.filter((s) => s !== val)
-                                : [...cur.shapes, val],
-                            }));
-                            change();
-                          }}
-                        />
-                        <span>{label}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+            <LegacyTeacherFields templateId={templateId} value={values} onChange={next=>{setValues(next);change();}}/>
           </div>
         </div>
 

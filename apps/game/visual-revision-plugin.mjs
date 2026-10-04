@@ -3,11 +3,10 @@ import {readFileSync,readdirSync,statSync} from 'node:fs';
 import {resolve,relative} from 'node:path';
 
 /** Hash only public art and allowlisted code. Never inspect environment files. */
-export function visualRevisionPlugin(){
-  const id='virtual:game-visual-revision',resolved='\0'+id,root=process.cwd();
+export function createVisualRevision(root){
   const roots=[resolve(root,'src'),resolve(root,'public/assets'),resolve(root,'../../packages/shared-types/src')];
   const signatures=new Map();
-  const relevant=file=>roots.some(dir=>file.startsWith(dir+'/'))&&/\.(?:ts|tsx|js|mjs|json|css|png|webp|svg|ttf|woff2?)$/.test(file);
+  const relevant=file=>!file.split('/').pop().startsWith('.env')&&roots.some(dir=>file.startsWith(dir+'/'))&&/\.(?:ts|tsx|js|mjs|json|css|png|webp|svg|ttf|woff2?)$/.test(file);
   function files(dir){return readdirSync(dir,{withFileTypes:true}).flatMap(entry=>{const p=resolve(dir,entry.name);return entry.isDirectory()?files(p):relevant(p)?[p]:[];});}
   function revision(){
     const hash=createHash('sha256');
@@ -18,6 +17,12 @@ export function visualRevisionPlugin(){
     }
     return hash.digest('hex').slice(0,24);
   }
+  return {revision,roots,relevant};
+}
+
+export function visualRevisionPlugin(){
+  const id='virtual:game-visual-revision',resolved='\0'+id;
+  const {revision,roots,relevant}=createVisualRevision(process.cwd());
   return {name:'game-visual-revision',enforce:'pre',
     resolveId(source){if(source===id)return resolved;},
     load(source){if(source===resolved)return 'export const revision='+JSON.stringify(revision())+';';},

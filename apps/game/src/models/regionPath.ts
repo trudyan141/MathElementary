@@ -6,6 +6,7 @@ import { pinnedBlueprint } from '../services/pinnedRuntime';
 import {EXTREME_SCREEN_ID} from '../../../../packages/shared-types/src/select-extreme';
 import {practiceBlueprint,type PracticeDescriptor} from '../../../../packages/shared-types/src/practice';
 import seed from '../../../../docs/seed-levels-phase1.json';
+import { ADDITION_CATALOG, ADDITION_LEVELS, additionBlueprintForVersion } from '../../../../packages/shared-types/src/addition-island';
 import { gameApi } from '../services/api';
 
 export interface LevelStepData {
@@ -20,10 +21,11 @@ export type LevelAccess = 'completed' | 'available' | 'locked';
 export interface PathCatalogEntry { levelId: string; order: number; nameVi: string; isBoss: boolean }
 // Boss is explicit catalog metadata, never inferred from the final index.
 const bossMetadata: Readonly<Record<string, boolean>> = { nf_010: true };
-export const FOREST_CATALOG: PathCatalogEntry[] = seed.levels.map(level => ({
+export const FOREST_CATALOG: PathCatalogEntry[] = seed.levels.filter(level => level.worldId === 'number_forest').map(level => ({
   levelId: level.levelId, order: level.order, nameVi: level.nameVi,
   isBoss: bossMetadata[level.levelId] === true,
 }));
+export const ADDITION_PATH_CATALOG: PathCatalogEntry[] = ADDITION_CATALOG;
 const HEIGHT_PATTERN = [780, 700, 790, 680, 590, 670, 570, 660, 560, 490];
 export function layoutPath(catalog: readonly PathCatalogEntry[], height: number): LevelStepData[] {
   return [...catalog].sort((a, b) => a.order - b.order).map((level, index) => ({
@@ -46,7 +48,9 @@ export function levelAccess(levels: readonly LevelStepData[], levelId: string,
 export function isLevelUnlocked(levelId: string, height = 1080): boolean {
   if (pinnedBlueprint()) return true;
   const profile = gameApi.getProfile();
-  const catalog = getActiveCatalog();
+  const additionLevel = /^av_\d{3}$/.test(levelId)&&Boolean(ADDITION_LEVELS.find(level=>level.levelId===levelId)||additionBlueprintForVersion(levelId));
+  if (additionLevel && !profile.isFastTrackEnabled && !profile.completedLevels.some(id=>/^av_\d{3}$/.test(id)) && !FOREST_CATALOG.every(level => profile.completedLevels.includes(level.levelId))) return false;
+  const catalog = additionLevel ? ADDITION_PATH_CATALOG : getActiveCatalog();
   const levels = layoutPath(catalog, height);
   return levelAccess(levels, levelId, profile.completedLevels, profile.isFastTrackEnabled) !== 'locked';
 }
@@ -99,10 +103,20 @@ export function setDynamicCatalog(catalog: PathCatalogEntry[], fullLevels?: any[
 export function getActiveCatalog(): PathCatalogEntry[] {
   return dynamicCatalog && dynamicCatalog.length > 0 ? dynamicCatalog : FOREST_CATALOG;
 }
+export function catalogForRegion(regionId: string): PathCatalogEntry[] {
+  if (dynamicCatalog?.length) return dynamicCatalog;
+  return regionId === 'addition_village' ? ADDITION_PATH_CATALOG : FOREST_CATALOG;
+}
 
-export function blueprintForLevel(levelId: string, practice?:PracticeDescriptor) {
+export function blueprintForLevel(levelId: string, practice?:PracticeDescriptor,contentVersionId?:string|null) {
   const runtime=pinnedBlueprint();if(runtime)return runtime;
-  const blueprint = bossBlueprintSnapshots.get(levelId) || dynamicBlueprints.get(levelId) || seed.levels.find(level => level.levelId === levelId);
+  if(contentVersionId===undefined&&practice&&!practice.contentVersionId&&/^av_\d{3}$/.test(levelId)){
+    const old=[...gameApi.getHistory()].filter(e=>e.levelId===levelId&&e.practice?.seed===practice.seed&&e.practice.version===practice.version).sort((a,b)=>b.timestamp-a.timestamp)[0];
+    contentVersionId=old?old.contentVersionId??null:practice.version===1?null:'addition-illustrated-v2:'+levelId;
+  }
+  const explicitRevision=/^av_\d{3}$/.test(levelId)&&(contentVersionId!==undefined||practice?.contentVersionId!==undefined);
+  const version=contentVersionId!==undefined?contentVersionId:practice?.contentVersionId;
+  const blueprint = bossBlueprintSnapshots.get(levelId) || (explicitRevision?additionBlueprintForVersion(levelId,version??undefined):dynamicBlueprints.get(levelId) || ADDITION_LEVELS.find(level => level.levelId === levelId) || seed.levels.find(level => level.levelId === levelId));
   if (!blueprint) return undefined;
   const screens: Record<string, string> = { ...PHASE3_SCREENS,tap_count: '03', drag_drop: '03A', number_line: '03B', compare_balance: '03C', sort: '03D', puzzle_gate: '03F', boss_review: '03G',select_extreme:EXTREME_SCREEN_ID,count_composite:COMPOSITE_SCREEN_ID,count_by_category:CATEGORY_SCREEN_ID,count_life_shapes:LIFE_SCREEN_ID,match_groups:'03R',match_picture_sum:'03S' };
   const isStory=blueprint.mechanicType==='compare_balance'&&typeof blueprint.gameplayData?.bearPears==='number'&&typeof blueprint.gameplayData?.hedgehogPears==='number'&&typeof blueprint.gameplayData?.narrative==='string';

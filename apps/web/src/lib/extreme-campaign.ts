@@ -1,8 +1,16 @@
+import {additionBlueprintForVersion,ADDITION_LEVELS,LEGACY_ADDITION_LEVELS,ILLUSTRATED_V2_ADDITION_LEVELS} from '../../../../packages/shared-types/src/addition-island';
 import {pool} from './pool';
 import {compileVersion} from './content';
 import {ORDERED_PLACEMENTS_CTE} from './game-placement';
 /** Resolve a published, placed Grade 1 revision and its map rank; unknown/unpublished content fails closed. */
 export async function publishedMapLevel(levelId:string,versionId:unknown){
+  if(/^av_\d{3}$/.test(levelId)){
+    if(versionId!==undefined&&versionId!==null&&typeof versionId!=='string')return;
+    const level=versionId===null?additionBlueprintForVersion(levelId):versionId?additionBlueprintForVersion(levelId,String(versionId)):ADDITION_LEVELS.find(l=>l.levelId===levelId);
+    if(!level)return;
+    const catalog=level.contentVersionId?.startsWith('addition-illustrated-v2:')?ILLUSTRATED_V2_ADDITION_LEVELS:level.contentVersionId?.startsWith('addition-illustrated-v3:')?ADDITION_LEVELS:LEGACY_ADDITION_LEVELS;
+    return {level,prerequisites:level.prerequisites||catalog.filter(l=>l.order<level.order).map(l=>l.levelId),difficultyRank:level.order,isBoss:level.isBoss===true};
+  }
   if(!pool||versionId!==undefined&&versionId!==null&&(typeof versionId!=='string'||!versionId||versionId.length>200))return;
   const rows=await pool.query(`WITH ${ORDERED_PLACEMENTS_CTE}
     SELECT v.*,b.mechanic_type,b.region_id,p.display_order,p.is_boss

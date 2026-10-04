@@ -4,15 +4,16 @@ import {validateCategories,randomCategories,categoryQuestions,categoryPrompt} fr
 import {validateComposite,randomComposite,compositeQuestions,compositePrompt} from './composite-shapes';
 import type {PrebuiltLevelBlueprint} from './index';
 import seedLevels from '../../../docs/seed-levels-phase1.json';
+import { ADDITION_LEVELS,ILLUSTRATED_V2_ADDITION_LEVELS,LEGACY_ADDITION_LEVELS,additionBlueprintForVersion } from './addition-island';
 import {validateExtremeData,randomExtreme,extremeAnswers,extremePrompt} from './select-extreme';
 import {validateMatchGroups,randomMatchGroups,matchQuestions} from './match-groups';
 import {validatePictureSums,randomPictureSums,pictureSumQuestions,pictureSumsPrompt} from './picture-sums';
 import {compileContent} from './content-runtime';
-export interface PracticeDescriptor {version:1|2;seed:number;levelId:string}
+export interface PracticeDescriptor {version:1|2;seed:number;levelId:string;contentVersionId?:string}
 export const PRACTICE_MECHANICS=[...Object.keys(PHASE3_SCREENS),'tap_count','drag_drop','number_line','compare_balance','sort','puzzle_gate','boss_review','select_extreme','count_composite','count_by_category','count_life_shapes','match_groups','match_picture_sum'] as readonly string[];
 export function isPractice(value:unknown,levelId:string):value is PracticeDescriptor {
  const p=value as PracticeDescriptor|undefined;
- return !!p&&(p.version===1||p.version===2)&&p.levelId===levelId&&Number.isInteger(p.seed)&&p.seed>=0&&p.seed<=0xffffffff;
+ return !!p&&(p.version===1||p.version===2)&&p.levelId===levelId&&Number.isInteger(p.seed)&&p.seed>=0&&p.seed<=0xffffffff&&(p.contentVersionId===undefined||typeof p.contentVersionId==='string'&&p.contentVersionId.length>0&&p.contentVersionId.length<=200);
 }
 /** The descriptor is the only input. Both client and server rebuild all answers. */
 export function practiceBlueprint(levelId:string,p:PracticeDescriptor,baseBlueprint?:PrebuiltLevelBlueprint):PrebuiltLevelBlueprint {
@@ -23,7 +24,7 @@ export function practiceBlueprint(levelId:string,p:PracticeDescriptor,baseBluepr
 /** Version 1 remains unchanged so saved descriptors reconstruct the same questions. */
 function legacyPracticeBlueprint(levelId:string,p:PracticeDescriptor,baseBlueprint?:PrebuiltLevelBlueprint):PrebuiltLevelBlueprint {
  if(!isPractice(p,levelId))throw new Error('Invalid practice descriptor');
- const source=baseBlueprint||seedLevels.levels.find(l=>l.levelId===levelId);
+ const source=baseBlueprint||(/^av_\d{3}$/.test(levelId)?p.contentVersionId?additionBlueprintForVersion(levelId,p.contentVersionId):(p.version===1?LEGACY_ADDITION_LEVELS:ILLUSTRATED_V2_ADDITION_LEVELS).find(l=>l.levelId===levelId):seedLevels.levels.find(l=>l.levelId===levelId));
  if(!source)throw new Error('Unknown template');
  const level=JSON.parse(JSON.stringify(source)) as PrebuiltLevelBlueprint,d=level.gameplayData,v=level.deterministicValidation;
  let state=p.seed>>>0;const int=(min:number,max:number)=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return min+Math.floor(state/4294967296*(max-min+1));};
@@ -125,7 +126,7 @@ function legacyPracticeBlueprint(levelId:string,p:PracticeDescriptor,baseBluepri
 
 function practiceBlueprintV2(levelId:string,p:PracticeDescriptor,baseBlueprint?:PrebuiltLevelBlueprint):PrebuiltLevelBlueprint {
  if(!isPractice(p,levelId))throw new Error('Invalid practice descriptor');
- const source=baseBlueprint||seedLevels.levels.find(l=>l.levelId===levelId);
+ const source=baseBlueprint||(/^av_\d{3}$/.test(levelId)?p.contentVersionId?additionBlueprintForVersion(levelId,p.contentVersionId):(p.version===1?LEGACY_ADDITION_LEVELS:ILLUSTRATED_V2_ADDITION_LEVELS).find(l=>l.levelId===levelId):seedLevels.levels.find(l=>l.levelId===levelId));
  if(!source)throw new Error('Unknown template');
  // Preserve the original seed-specific Forest recipes, including the archived boss.
  if(/^nf_00[1-9]$/.test(levelId)||levelId==='nf_010')return legacyPracticeBlueprint(levelId,{...p,version:1},baseBlueprint);

@@ -16,4 +16,18 @@ Nhân vật tác giả là một nhân vật Chibi hư cấu hóa từ ảnh Fou
 
 Lời giới thiệu trong Canvas: “Năm nay, con mình bước vào lớp Một. Nhìn con bắt đầu làm quen với những con số, mình mong việc học Toán sẽ luôn vui và đầy những điều để khám phá. Vì vậy mình làm nên trò chơi nhỏ này — để các bé vừa học vừa chơi, tự tin tiến từng bước và thấy Toán học thật gần gũi. Mình cũng muốn gửi món quà ấy đến nhiều bạn nhỏ hơn, để mỗi giờ học Toán đều có thể trở thành một cuộc phiêu lưu đáng yêu.”
 
+**Sửa bố cục chữ 04/10/2026:** Theo ảnh phản hồi Founder, tiêu đề/lời giới thiệu/email được xếp theo chiều cao chữ thực tế trong vùng mặt gỗ (từ −22% đến +36% chiều cao bảng), có khoảng đệm và thu đồng đều khi thiếu chỗ. Áp dụng cả lúc mở modal và resize; giữ nội dung và asset hiện có. Founder manual kiểm tra lại pending; không tự mở browser. Không ảnh hưởng mẫu gameplay/ảnh gallery.
+
 **00A visual feedback — 01/10/2026:** Founder yêu cầu bảng/nút nhỏ lại và lâu đài dễ thấy. Reuse toàn bộ asset hiện có, không có gap generation. Bảng 720×400 → 576×320, y210 →170, chữ/word-wrap chỉnh theo bảng. BẮT ĐẦU 380×255 →304×204, nhích xuống y=0.86h; hitbox 304×160 giữ rộng. Lâu đài 0.23w →0.34w (cap 0.68h), giữ tỉ lệ và chân tại endpoint (0.56w,0.735h). Create/resize dùng chung layout constants; tách lâu đài khỏi nút che phía trước. Typecheck/build kiểm tra; visual acceptance chờ Founder manual xem, không tự mở browser.
+
+## Mobile help — Founder duyệt 04/10/2026
+
+Thêm CTA gỗ MỞ RỘNG MÀN HÌNH trên mobile, dưới cụm nút phải; scene helper dùng parchment/close/CTA/rotate sprite canonical. Không đổi background/nhân vật. Chơi yêu cầu fullscreen trực tiếp trong pointerup, không trong cuối tween. Helper mở chủ động, không mời cài ở entry; chưa Founder visual QA.
+
+**00A phản hồi cỡ chữ 04/10/2026:** Tăng bảng lên tối đa 1200×720 (94% rộng/90% cao viewport), mở rộng cột chữ 64%, tăng cỡ tiêu đề/nội dung/email và giảm khoảng trống giữa đoạn. Vùng chữ từ −29% đến +40% chiều cao bảng; vẫn đo để giữ trong mặt gỗ khi resize. Typecheck và Founder manual QA được báo riêng; ảnh gameplay gallery không bị ảnh hưởng.
+
+**Sửa vùng chứa chữ 04/10/2026:** About tác giả dành cột chữ 54% rộng bảng, tâm +16%, chừa khoảng cách với actor. MobileDisplayHelpScene dành vùng giấy bên trong (80% rộng, padding dọc 18%), tách header/icon/body/note/buttons và đo body sau wrap để không đè footer/viền. Áp dụng hai trang và message state/resize. Quy tắc được thêm AGENTS/router/game-ui-ux; Founder manual QA pending, không ảnh hưởng gameplay gallery.
+
+**Feedback đọc chữ 04/10/2026:** About dịch cột chữ từ +16% về +13% chiều rộng bảng, giữ cỡ chữ. Hướng dẫn bỏ scale giảm chữ theo độ dài, giữ body 38px landscape/44px portrait giữa các state; mở vùng giấy lên 82%, chỉnh header/icon/footer và rút gọn hướng dẫn Safari giữ đủ ý. Founder manual QA pending.
+
+**Sửa hitbox đóng About 04/10/2026:** Hitbox trên image đã scale bị tính theo texture gốc, khiến click trên một số phần icon không đóng. Chuyển sang container không scale với vùng bấm 100×100, bao phủ icon 76×76 và thêm padding 12px mỗi cạnh; giữ safeX/safeY chuẩn và cập nhật vị trí khi resize. Vùng bấm ở depth110, trên backdrop98; giữ đóng bằng pointerup. Reuse `close_button`, không đổi art/layout/gameplay gallery. Game typecheck PASS; Founder manual kiểm tâm/mép icon và resize pending.

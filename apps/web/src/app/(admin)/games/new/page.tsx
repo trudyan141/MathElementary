@@ -1,4 +1,5 @@
 "use client";
+import {LegacyTeacherFields} from "@/src/components/admin/legacy-teacher-fields";
 import {Phase3Fields,phase3Payload,isPhase3Profile} from "@/src/components/admin/phase3-fields";
 
 import {CategoryFields} from '@/src/components/admin/category-fields';
@@ -415,7 +416,6 @@ export default function NewGamePage() {
 
           {/* Dynamic Builder Fields */}
           <div className="grid gap-4 sm:grid-cols-2 pt-1">
-            {templateId==='compare-side'&&<label className="text-sm">Bé chọn nhóm<select className="w-full border rounded-lg p-2" value={values.sideTarget} onChange={e=>{setValues(cur=>({...cur,sideTarget:e.target.value as 'min'|'max'}));change();}}><option value="max">Nhiều hơn (legacy)</option><option value="min">Ít hơn (nâng cấp)</option></select></label>}
             {isPhase3Profile(templateId)&&<Phase3Fields profile={templateId} drafts={phase3Drafts} onChange={text=>{setPhase3Drafts(cur=>({...cur,[templateId]:text}));change();}}/>}
             {templateId==='categories'&&<CategoryFields value={categories} onChange={next=>{setCategories(next);change();}}/>}
             {templateId==='match-groups'&&<MatchGroupsFields value={matchGroups} onChange={next=>{setMatchGroups(next);change();}}/>}
@@ -423,113 +423,7 @@ export default function NewGamePage() {
             {templateId==='life-shapes'&&<LifeShapeFields value={lifeShapes} onChange={next=>{setLifeShapes(next);change();}}/>}
             {templateId==='composite'&&<CompositeFields value={composite} onChange={next=>{setComposite(next);change();}}/>}
             {isExtremeTemplate(templateId) && <ExtremeFields value={extreme} onChange={next=>{setExtreme(next);change();}}/>}
-            {templateId === "count" && (
-              <>
-<label className="col-span-full text-sm flex items-center gap-2"><input type="checkbox" checked={values.answerAfterCounting} onChange={e=>{setValues(cur=>({...cur,answerAfterCounting:e.target.checked}));change();}}/>Nâng cấp: đánh dấu vật rồi tự chọn số lượng (bỏ chọn để giữ cách chơi cũ)</label>
-
-                {numberField("count", "Số đồ vật cần đếm (0–10)", 1)}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-foreground block">
-                    Loại đồ vật tương tác
-                  </label>
-                  <select
-                    value={values.objectType}
-                    onChange={(e) =>
-                      setValues({ ...values, objectType: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
-                  >
-                    <option value="apple_red">🍎 Táo đỏ tươi</option>
-                    <option value="acorn_gold">🌰 Quả sồi vàng cổ tích</option>
-                  </select>
-                </div>
-              </>
-            )}
-
-            {["compare-side", "compare-sign", "boss"].includes(templateId) && (
-              <>
-                {numberField("left", "Số lượng bên trái (0–10)")}
-                {numberField("right", "Số lượng bên phải (0–10)")}
-              </>
-            )}
-
-            {["addition", "subtraction", "story", "boss"].includes(templateId) && (
-              <>
-                {numberField(
-                  "a",
-                  templateId === "story"
-                    ? "Số quả lê của Gấu ban đầu"
-                    : "Số đồ vật ban đầu (a)",
-                )}
-                {numberField(
-                  "b",
-                  templateId === "story"
-                    ? "Số quả lê Nhím mang đến thêm"
-                    : templateId === "subtraction"
-                      ? "Số đồ vật bớt đi (b)"
-                      : "Số đồ vật thêm vào (b)",
-                )}
-              </>
-            )}
-
-            {templateId === "number-line" && (
-              <>
-                {numberField("start", "Số bắt đầu dãy (0–7)", 0, 7)}
-                {numberField("length", "Độ dài dãy số (2–8)", 2, 8)}
-                {numberField("missing", "Vị trí số khuyết (1 đến độ dài)", 1, values.length || 5)}
-              </>
-            )}
-
-            {templateId === "sorting" && (
-              <>
-<label className="text-sm block">Thứ tự<select className="w-full border rounded-lg p-2" value={values.sortOrder} onChange={e=>{setValues(cur=>({...cur,sortOrder:e.target.value as 'asc'|'desc'}));change();}}><option value="asc">Từ bé đến lớn</option><option value="desc">Từ lớn đến bé</option></select></label><label className="text-sm block">Dãy số riêng (2–6 số, cách bằng dấu phẩy; bỏ trống dùng dãy mặc định)<input className="w-full border rounded-lg p-2" value={values.sequenceText} onChange={e=>{setValues(cur=>({...cur,sequenceText:e.target.value}));change();}} placeholder="2, 8, 5, 0"/></label>
-
-                {numberField("start", "Số bắt đầu dãy (0–7)", 0, 7)}
-                {numberField("length", "Số lượng quả trứng cần xếp (2–6)", 2, 6)}
-              </>
-            )}
-
-            {templateId === "shapes" && (
-              <div className="sm:col-span-2 space-y-2">
-                <label className="text-xs font-semibold text-foreground block">
-                  Các hình học bé cần ghép
-                </label>
-                <div className="flex flex-wrap gap-3">
-                  {[
-                    { id: "circle", label: "⚪ Hình tròn" },
-                    { id: "square", label: "🟦 Hình vuông" },
-                    { id: "triangle", label: "🔺 Hình tam giác" },
-                    { id: "rectangle", label: "▭ Hình chữ nhật" },
-                  ].map((s) => {
-                    const checked = values.shapes.includes(s.id);
-                    return (
-                      <label
-                        key={s.id}
-                        className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border cursor-pointer transition-all ${
-                          checked
-                            ? "border-primary bg-primary/10 text-primary font-medium"
-                            : "border-border/80 bg-card hover:bg-muted text-foreground"
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={(e) => {
-                            const next = e.target.checked
-                              ? [...values.shapes, s.id]
-                              : values.shapes.filter((x) => x !== s.id);
-                            setValues({ ...values, shapes: next });
-                            change();
-                          }}
-                          className="h-4 w-4 rounded accent-primary"
-                        />
-                        <span className="text-xs">{s.label}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+            <LegacyTeacherFields templateId={templateId} value={values} onChange={next=>{setValues(next);change();}}/>
           </div>
 
           {/* Cognitive Levels (Thang 3 Mức Nhận Thức) */}

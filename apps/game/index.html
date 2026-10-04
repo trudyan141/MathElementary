@@ -18,27 +18,6 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-  <script>
-    // Tự động ép Fullscreen sớm cho trình duyệt Mobile ngay từ cử chỉ đầu tiên (bỏ qua Desktop)
-    (function() {
-      var ua = navigator.userAgent || '';
-      var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|mobile|CriOS|FxiOS/i.test(ua) ||
-                     (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-      if (!isMobile) return;
-      function enterFullscreen() {
-        var doc = document.documentElement;
-        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-          if (doc.requestFullscreen) doc.requestFullscreen({ navigationUI: 'hide' }).catch(function(){});
-          else if (doc.webkitRequestFullscreen) doc.webkitRequestFullscreen({ navigationUI: 'hide' });
-        }
-        window.scrollTo(0, 1);
-        setTimeout(function() { window.scrollTo(0, 0); }, 50);
-      }
-      ['touchstart', 'pointerdown', 'click'].forEach(function(evt) {
-        window.addEventListener(evt, enterFullscreen, { passive: true, capture: true });
-      });
-    })();
-  </script>
   <style>
     * {
       box-sizing: border-box;
@@ -60,10 +39,11 @@
       font-family: 'Nunito', 'Quicksand', system-ui, -apple-system, sans-serif;
     }
     #game-container {
-      width: 100%;
-      height: 100%;
-      width: 100dvw;
-      height: 100dvh;
+      position: fixed;
+      left: calc(var(--game-viewport-left, 0px) + env(safe-area-inset-left, 0px));
+      top: calc(var(--game-viewport-top, 0px) + env(safe-area-inset-top, 0px));
+      width: calc(var(--game-viewport-width, 100dvw) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+      height: calc(var(--game-viewport-height, 100dvh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       display: flex;
       justify-content: center;
       align-items: center;
@@ -109,6 +89,8 @@
         display: flex !important;
       }
     }
+
+    html.mobile-help-open #orientation-overlay { display: none !important; }
 
     @media screen and (orientation: landscape) {
       #orientation-overlay {
@@ -184,7 +166,7 @@
       <img src="/assets/shared/props/ui/rotate-device-hint.png" alt="Xoay ngang màn hình" class="rotate-hint-sprite" />
       <img src="/assets/shared/characters/nene/nene-idle.png" alt="Sóc Nene" class="nene-mascot-img" />
       <h2 class="orientation-title">Bé Ơi, Xoay Ngang Điện Thoại Nhé!</h2>
-      <p class="orientation-desc">Hãy xoay ngang màn hình để cùng Sóc Nene bước vào Vùng đất toán học diệu kỳ.</p>
+      <p class="orientation-desc">Xoay ngang rồi bấm Chơi nhé. Nếu màn hình chưa xoay, cha mẹ giúp bé tắt khóa xoay trong phần điều khiển nhanh của điện thoại.</p>
     </div>
   </div>
 

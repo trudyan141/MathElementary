@@ -1,5 +1,7 @@
 # Phase 3 — Screen/state inventory để review
 
+> **Cập nhật Founder04/10/2026 — Làng Cộng12 trạm:** Founder xác nhận theo [mô tả12 trạm mới](addition-village-gameplay-review-2026-10-04.md). Source catalog12 đã có nhưng renderer/compiler đang dang dở; gate hiện tại inventory/generate asset mẫu av_005, Founder review trước code tiếp. Mốc19 Cộng/111 toàn phase phía dưới là snapshot trước thay đổi này, không dùng để tạo thêm7 trạm. Các đảo khác tiếp tục chốt mapping khi tới gói của đảo đó.
+
 > **Handoff sequencing 04/10/2026:** gameplay renderer `03H–03M` đã có trong source nhưng Founder QA còn pending. Chỉ đạo hiện hành là làm từng đảo trọn gói, không đợi QA toàn catalog: **Làng Phép Cộng trước**, rồi Trừ → Hình khối → Đo lường → Thời gian. Với mỗi đảo, chốt mapping riêng, overview/landmark và path, storyboard animation mở/đi vào đảo cùng animation liên quan, mockup/asset review và implementation trước khi mở đảo kế. Thứ tự sản xuất không tự định nghĩa quy tắc unlock. Chưa Founder xem thì status vẫn pending.
 
 > Draft 02/10/2026; không runtime/art approval. Inventory có thật trong repo để đóng 03.1 sau source/flow/decisions review. Không 64 layout; baseline Phase 1 23 IDs vẫn accepted.
@@ -72,16 +74,17 @@ Giữ `05/exam-inbox`, `05A`/dedicated Exam Path và exam result/adapters đã c
 
 | Screen/view consumer | Reused/gap assets | Art review | Code/check evidence | URL/entry | Founder viewport/input/comment | Acceptance |
 |---|---|---|---|---|---|---|
-| 02/world-overview | asset-reuse-matrix, gaps planned | pending for delta | chưa triển khai Phase 3 | chưa có Phase 3 review URL | pending | planned, không accepted |
+| 02/world-overview | six canonical landmarks; shared map UI | code exists; Founder order/progression/reveal QA pending | row-major island order; Cộng availability gate/reveal implemented | manual Founder review pending; no browser opened | pending | implemented-awaiting-Founder-QA |
 | 02/region-level-path/number_forest | asset-reuse-matrix, gaps planned | pending for delta | chưa triển khai Phase 3 | chưa có Phase 3 review URL | pending | planned, không accepted |
-| 02/region-level-path/addition_village | asset-reuse-matrix, gaps planned | pending for delta | chưa triển khai Phase 3 | chưa có Phase 3 review URL | pending | planned, không accepted |
+| 02/newly-available-region/addition_village | canonical Addition landmark + phase-03 path tile; asset-manifest.json | agent visual inspection; Founder unlock/Canvas QA pending | reveal trigger, one-shot state, sound, reduced motion implemented | manual Founder review pending; no browser opened | pending | implemented-awaiting-Founder-QA |
+| 02/region-level-path/addition_village | canonical path props + phase-03 orchard tile; asset-manifest.json | tile source inspected; Founder seam/layout/art QA pending | 19 ordered nodes, region catalog, addition path, actor animation, culling/recycling implemented | manual Founder review pending; no browser opened | pending | implemented-awaiting-Founder-QA |
 | 02/region-level-path/subtraction_river | asset-reuse-matrix, gaps planned | pending for delta | chưa triển khai Phase 3 | chưa có Phase 3 review URL | pending | planned, không accepted |
 | 02/region-level-path/shape_city | asset-reuse-matrix, gaps planned | pending for delta | chưa triển khai Phase 3 | chưa có Phase 3 review URL | pending | planned, không accepted |
 | 02/region-level-path/measurement_mountain | asset-reuse-matrix, gaps planned | pending for delta | chưa triển khai Phase 3 | chưa có Phase 3 review URL | pending | planned, không accepted |
 | 02/region-level-path/time_castle | asset-reuse-matrix, gaps planned | pending for delta | chưa triển khai Phase 3 | chưa có Phase 3 review URL | pending | planned, không accepted |
 | 03–03G/approved extensions | asset-reuse-matrix, gaps planned | pending for delta | chưa triển khai Phase 3 | chưa có Phase 3 review URL | pending | planned, không accepted |
 | 03H–03L/retained candidates | asset-reuse-matrix, gaps planned | pending for delta | chưa triển khai Phase 3 | chưa có Phase 3 review URL | pending | planned, không accepted |
-| 04/region-complete | asset-reuse-matrix, gaps planned | pending for delta | chưa triển khai Phase 3 | chưa có Phase 3 review URL | pending | planned, không accepted |
+| 04/region-complete/av_019 | `addition_badge_v1`, shared chest/stars/acorns/chosen hero | badge source inspected; Founder reward/art QA pending | Boss reward ID, badge art, region backdrop and focus return implemented | manual Founder review pending; no browser opened | pending | implemented-awaiting-Founder-QA |
 | 04B/region-retry | asset-reuse-matrix, gaps planned | pending for delta | chưa triển khai Phase 3 | chưa có Phase 3 review URL | pending | planned, không accepted |
 | 05/remediation | asset-reuse-matrix, gaps planned | pending for delta | chưa triển khai Phase 3 | chưa có Phase 3 review URL | pending | planned, không accepted |
 | 07/six-region-journal | asset-reuse-matrix, gaps planned | pending for delta | chưa triển khai Phase 3 | chưa có Phase 3 review URL | pending | planned, không accepted |

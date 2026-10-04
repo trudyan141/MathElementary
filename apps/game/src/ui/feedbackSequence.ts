@@ -14,17 +14,21 @@ export class FeedbackSequence {
   }
   tween(config:Phaser.Types.Tweens.TweenBuilderConfig) {
     this.hold?.remove();this.hold=undefined;this.pending++;
-    const epoch=this.epoch,complete=config.onComplete;
+    const epoch=this.epoch,complete=config.onComplete,stop=config.onStop;let released=false;
+    const release=()=>{if(released)return;released=true;this.pending--;this.check();};
     return this.scene.tweens.add({...config,onComplete:(...args)=>{
       if(this.ended||epoch!==this.epoch)return;
-      complete?.(...args);this.pending--;this.check();
+      try{complete?.(...args);}finally{release();}
+    },onStop:(...args)=>{
+      if(this.ended||epoch!==this.epoch)return;
+      try{stop?.(...args);}finally{release();}
     }});
   }
   delay(ms:number,callback:()=>void) {
     this.hold?.remove();this.hold=undefined;this.pending++;const epoch=this.epoch;
     const timer=this.scene.time.delayedCall(ms,()=>{
       if(this.ended||epoch!==this.epoch)return;
-      callback();this.pending--;this.check();
+      try{callback();}finally{this.pending--;this.check();}
     });this.timers.push(timer);return timer;
   }
   skipMotion(){this.reduced=true;this.epoch++;this.pending=0;this.hold?.remove();this.hold=undefined;this.check();}

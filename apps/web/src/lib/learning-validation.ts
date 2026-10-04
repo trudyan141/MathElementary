@@ -3,12 +3,14 @@ import {compileContent,questionAccepts} from '../../../../packages/shared-types/
 import type { LearningAttemptEvent,PrebuiltLevelBlueprint } from '@math-for-kids/shared-types';
 import seed from '../../../../docs/seed-levels-phase1.json';
 import { remediationGroups } from '../../../../packages/shared-types/src/remediation';
+import { ADDITION_LEVELS } from '../../../../packages/shared-types/src/addition-island';
+const staticLevels:any[]=[...seed.levels,...ADDITION_LEVELS];
 const multiQuestionMechanics=new Set(['place_value','measure_length','clock_hour','calendar_day','spatial_blocks','bus_trip','task_variant','review_manifest','select_extreme','count_composite','count_by_category','count_life_shapes','match_groups','match_picture_sum']);
 function canonicalQuestionId(level:PrebuiltLevelBlueprint|undefined,id:string){
   return level?.mechanicType==='puzzle_gate'&&Object.hasOwn(level.deterministicValidation.slotsMapping||{},id)?level.levelId+':'+id:id;
 }
 export function expectedFor(levelId: string, questionId: string): string | number | undefined {
-  const level=seed.levels.find(row=>row.levelId===levelId); if(!level) return;
+  const level=staticLevels.find(row=>row.levelId===levelId); if(!level) return;
   const validation=level.deterministicValidation as Record<string, unknown>;
   if(multiQuestionMechanics.has(level.mechanicType)){
     try{return compileContent(levelId,level.mechanicType,level.gameplayData).questions.find(q=>q.id===questionId)?.expected;}catch{return;}
@@ -23,13 +25,13 @@ export function expectedFor(levelId: string, questionId: string): string | numbe
 }
 export function questionIds(levelId: string,base?:PrebuiltLevelBlueprint): string[] {
   if(base?.levelId===levelId){try{return compileContent(levelId,base.mechanicType,base.gameplayData,base.questionPromptVi,base.nameVi).questions.map(q=>q.id);}catch{return [];}}
-  const level=seed.levels.find(row=>row.levelId===levelId); if(!level) return [];
+  const level=staticLevels.find(row=>row.levelId===levelId); if(!level) return [];
   if(multiQuestionMechanics.has(level.mechanicType)){
     try{return compileContent(levelId,level.mechanicType,level.gameplayData).questions.map(q=>q.id);}catch{return [];}
   }
   if(level.mechanicType==='tap_count') return [levelId+':count'];
   if(level.mechanicType==='puzzle_gate') return Object.keys(level.deterministicValidation.slotsMapping || {});
-  if(level.mechanicType==='boss_review') return (level.deterministicValidation.steps || []).map(step=>levelId+':step:'+step.step);
+  if(level.mechanicType==='boss_review') return (level.deterministicValidation.steps || []).map((step:any)=>levelId+':step:'+step.step);
   return [levelId+':answer'];
 }
 export function validAttempt(event: LearningAttemptEvent, childId: string,base?:PrebuiltLevelBlueprint) {
@@ -52,7 +54,7 @@ export function validAttempt(event: LearningAttemptEvent, childId: string,base?:
     }catch{return false;}
   }
   if(event.practice&&!isPractice(event.practice,event.levelId))return false;
-  const level=seed.levels.find(row=>row.levelId===event.levelId), expected=event.practice?practiceExpected(event.practice,event.questionId):expectedFor(event.levelId,event.questionId);
+  const level=staticLevels.find(row=>row.levelId===event.levelId), expected=event.practice?practiceExpected(event.practice,event.questionId):expectedFor(event.levelId,event.questionId);
   return Boolean(level && event.childId===childId && typeof event.eventId==='string' && event.eventId.length>0 && event.eventId.length<=180 && expected!==undefined &&
     (event.runId===undefined||typeof event.runId==='string'&&event.runId.length>0&&event.runId.length<=150)&&event.interactionType===level.mechanicType&&
     event.skillId===level.targetSkillId && event.cognitiveLevel===level.cognitiveLevel && typeof event.isCorrect==='boolean' &&
@@ -92,5 +94,5 @@ export function validRemediation(events:LearningAttemptEvent[],levelId:string,ru
  const latest=new Map<string,LearningAttemptEvent>();for(const event of run){const old=latest.get(event.questionId);if(!old||event.timestamp>old.timestamp||event.timestamp===old.timestamp&&event.attemptNumber>old.attemptNumber)latest.set(event.questionId,event);}
  // A mailbox retry intentionally contains only the failed questions from its source run.
  // Validate those questions, while rejecting extra questions or events from a different quest.
- return Boolean(quest&&quest.questionIds.length>0&&run.every(event=>event.remediationQuestId===questId&&quest.questionIds.includes(event.questionId))&&quest.questionIds.every(id=>latest.get(id)?.isCorrect));
+ return Boolean(quest&&(!levelId.startsWith('av_')||run.every(event=>(event.contentVersionId??null)===quest.contentVersionId))&&quest.questionIds.length>0&&run.every(event=>event.remediationQuestId===questId&&quest.questionIds.includes(event.questionId))&&quest.questionIds.every(id=>latest.get(id)?.isCorrect));
 }

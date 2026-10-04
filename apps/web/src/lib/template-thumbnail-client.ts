@@ -3,6 +3,7 @@ import {templateBlueprint,type GameTemplate} from './game-template-presentation'
 
 type Session={sessionId:string;gameOrigin:string;runtimeRevision:string};
 type Entry={key:string;image:string;updatedAt:number};
+export type ThumbnailEvidence={visualRevision:string;runtimeRevision:string;blueprint:string};
 const memory=new Map<string,string>();
 // Retain the decoded DOM image, not just its encoded bytes, across virtual card remounts.
 const decoded=new Map<string,HTMLImageElement>();
@@ -38,9 +39,9 @@ async function write(entry:Entry){
 export class TemplateThumbnailClient{
  private frame?:HTMLIFrameElement;private session?:Session;private prefix='';private ready=false;private destroyed=false;
  private visible:GameTemplate[]=[];private images=new Set<string>();private failed=new Set<string>();
- private current?:{id:string;token:string;key:string;generation:number};private generation=0;private serial=0;
+ private current?:{id:string;token:string;key:string;blueprint:string;generation:number};private generation=0;private serial=0;
  private idle?:number;private timer?:ReturnType<typeof setTimeout>;private ping?:ReturnType<typeof setInterval>;private controller?:AbortController;
- constructor(private host:HTMLElement,private image:(id:string,image:string)=>void,private failure:(id:string)=>void,private reset:()=>void,private status:(text:string,tone:'loading'|'ready'|'error')=>void,private progress:(id?:string)=>void){
+ constructor(private host:HTMLElement,private image:(id:string,image:string,evidence:ThumbnailEvidence)=>void|Promise<void>,private failure:(id:string)=>void,private reset:()=>void,private status:(text:string,tone:'loading'|'ready'|'error')=>void,private progress:(id?:string)=>void,private fresh=false){
   window.addEventListener('message',this.receive);document.addEventListener('visibilitychange',this.visibility);void this.connect();
  }
  setVisible(items:GameTemplate[]){this.visible=items;this.schedule();}
@@ -89,8 +90,8 @@ export class TemplateThumbnailClient{
   if(this.destroyed||!this.ready||document.hidden||this.current)return;
   const next=this.visible.find(t=>!this.images.has(t.id)&&!this.failed.has(t.id));if(!next)return;
   let blueprint:ReturnType<typeof templateBlueprint>;try{blueprint=templateBlueprint(next);}catch{this.failed.add(next.id);this.failure(next.id);this.schedule();return;}
-  const job={id:next.id,token:'thumb-'+Date.now()+'-'+(++this.serial),key:this.prefix+'|'+JSON.stringify(blueprint),generation:this.generation};this.current=job;this.progress(job.id);
-  const cached=await read(job.key);if(this.destroyed||this.current!==job||job.generation!==this.generation)return;
+  const job={id:next.id,token:'thumb-'+Date.now()+'-'+(++this.serial),key:this.prefix+'|'+JSON.stringify(blueprint),blueprint:JSON.stringify(blueprint),generation:this.generation};this.current=job;this.progress(job.id);
+  const cached=this.fresh?undefined:await read(job.key);if(this.destroyed||this.current!==job||job.generation!==this.generation)return;
   if(cached){await this.deliver(job,cached,false);return;}
   if(!this.visible.some(t=>t.id===job.id)||document.hidden){this.current=undefined;this.progress();this.schedule();return;}
   this.send({type:'PREVIEW_START',runtimeRevision:CONTENT_RUNTIME_REVISION,versionId:job.token,heroId:'chibi_bo_superman',staticPreview:true,thumbnail:true,blueprint});
@@ -103,7 +104,9 @@ export class TemplateThumbnailClient{
   catch{if(this.current===job&&!this.destroyed){this.failed.add(job.id);this.failure(job.id);this.current=undefined;this.progress();this.schedule();}return;}
   finally{clearTimeout(deadline);}
   if(this.destroyed||this.current!==job||job.generation!==this.generation)return;
-  this.current=undefined;this.progress();this.images.add(job.id);this.image(job.id,source);
+  this.progress();this.images.add(job.id);
+  try{await this.image(job.id,source,{visualRevision:this.prefix.split('|')[2],runtimeRevision:CONTENT_RUNTIME_REVISION,blueprint:job.blueprint});}
+  finally{if(this.current===job)this.current=undefined;}
   if(persist)void write({key:job.key,image:source,updatedAt:Date.now()});this.schedule();
  }
  private stopCurrent(){this.generation++;clearTimeout(this.timer);this.send({type:'PREVIEW_STOP'});this.current=undefined;this.progress();}

@@ -1,5 +1,6 @@
 "use client";
 import {useId} from 'react';
+import {TeacherEquation} from './teacher-controls';
 import {Input} from '@/src/components/ui/input';
 import {Button} from '@/src/components/ui/button';
 import {Field,FieldGroup,FieldLabel,FieldDescription,FieldError} from '@/src/components/ui/field';
@@ -12,8 +13,7 @@ export function PictureSumsFields({value,onChange}:{value:PictureSumsData;onChan
   {value.rows.map((row,index)=><FieldGroup key={row.rowId} className="rounded-lg border p-4">
    <p className="text-sm font-semibold">Phép cộng {index+1}</p>
    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-    <Field><FieldLabel htmlFor={id+index+'a'}>Số hình bên trái (a)</FieldLabel><Input id={id+index+'a'} type="number" min={0} max={10} value={Number.isFinite(row.a)?row.a:''} onChange={e=>patchRow(index,{a:e.target.value===''?NaN:Number(e.target.value)})}/></Field>
-    <Field><FieldLabel htmlFor={id+index+'b'}>Số hình bên phải (b)</FieldLabel><Input id={id+index+'b'} type="number" min={0} max={10} value={Number.isFinite(row.b)?row.b:''} onChange={e=>patchRow(index,{b:e.target.value===''?NaN:Number(e.target.value)})}/></Field>
+    <div className="sm:col-span-3"><TeacherEquation maxOperand={10} label={`Phép cộng ${index+1}`} a={row.a} b={row.b} onChange={(key,n)=>patchRow(index,{[key]:n})}/></div>
     <Field><FieldLabel htmlFor={id+index+'token'}>Hình/đồ vật</FieldLabel><select id={id+index+'token'} className={selectClass} value={row.tokenAssetId} onChange={e=>patchRow(index,{tokenAssetId:e.target.value as PictureSumsData['rows'][number]['tokenAssetId']})}>{PICTURE_SUM_TOKENS.map(token=><option key={token.assetId} value={token.assetId}>{token.nameVi}</option>)}</select></Field>
    </div>
    <Button type="button" variant="outline" disabled={value.rows.length<=2} onClick={()=>onChange({...value,rows:value.rows.filter((_,i)=>i!==index)})}>Xóa phép cộng</Button>
@@ -26,9 +26,8 @@ export function PictureSumsFields({value,onChange}:{value:PictureSumsData;onChan
   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
    <Field><FieldLabel htmlFor={id+'sum-min'}>Tổng hợp lệ — từ</FieldLabel><Input id={id+'sum-min'} type="number" min={0} max={10} value={value.sumRange.min} onChange={e=>onChange({...value,sumRange:{...value.sumRange,min:e.target.value===''?NaN:Number(e.target.value)}})}/></Field>
    <Field><FieldLabel htmlFor={id+'sum-max'}>Tổng hợp lệ — đến</FieldLabel><Input id={id+'sum-max'} type="number" min={0} max={10} value={value.sumRange.max} onChange={e=>onChange({...value,sumRange:{...value.sumRange,max:e.target.value===''?NaN:Number(e.target.value)}})}/></Field>
-   <Field><FieldLabel htmlFor={id+'seed'}>Seed xáo thẻ</FieldLabel><Input id={id+'seed'} type="number" min={0} max={4294967295} value={value.layoutSeed} onChange={e=>onChange({...value,layoutSeed:e.target.value===''?NaN:Number(e.target.value)})}/></Field>
   </div>
-  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{(['min','max'] as const).map(key=><Field key={key}><FieldLabel htmlFor={id+'practice-'+key}>Số lượng khi chơi mới — {key==='min'?'từ':'đến'}</FieldLabel><Input id={id+'practice-'+key} type="number" min={0} max={10} value={Number.isFinite(value.practiceRange[key])?value.practiceRange[key]:''} onChange={e=>onChange({...value,practiceRange:{...value.practiceRange,[key]:e.target.value===''?NaN:Number(e.target.value)}})}/></Field>)}</div>
+  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{(['min','max'] as const).map(key=><Field key={key}><FieldLabel htmlFor={id+'practice-'+key}>Số lượng khi chơi lại — {key==='min'?'từ':'đến'}</FieldLabel><Input id={id+'practice-'+key} type="number" min={0} max={10} value={Number.isFinite(value.practiceRange[key])?value.practiceRange[key]:''} onChange={e=>onChange({...value,practiceRange:{...value.practiceRange,[key]:e.target.value===''?NaN:Number(e.target.value)}})}/></Field>)}</div>
   <Field data-invalid={Boolean(error)}><FieldDescription>Từng hàng có hai nhóm vật, dấu cộng và một thẻ tổng. Mặc định tổng từ 0 đến 10.</FieldDescription><FieldError errors={error?[{message:error}]:[]}/></Field>
  </FieldGroup>;
 }

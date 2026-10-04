@@ -89,9 +89,11 @@ export async function awardCompletion(parentId: string, levelId: string, runId: 
     if(questId){const quest=await client.query('INSERT INTO game_quest_rewards(child_id,quest_id,run_id) VALUES($1,$2,$3) ON CONFLICT(child_id,quest_id) DO NOTHING RETURNING child_id',[profile.childId,questId,runId]);
       if(quest.rowCount){profile.totalAcorns+=alreadyComplete?60:30;profile.completedQuestIds=[...(profile.completedQuestIds||[]),questId];changed=true;}}
     if(initial.rowCount){profile.completedLevels=[...new Set([...profile.completedLevels,levelId])];profile.totalStars+=policyReward.stars;profile.totalAcorns+=policyReward.acorns;profile.currentLevel=levelId;
-      if(levelId==='nf_010'&&!profile.inventory.includes('forest_badge'))profile.inventory.push('forest_badge');}
+      const badge=levelId==='nf_010'?'forest_badge':levelId==='av_019'?'addition_badge':undefined;
+      if(badge&&!profile.inventory.includes(badge))profile.inventory.push(badge);}
     else if(replayReward){profile.totalStars+=isBoss?(policy?.boss?.replayStars??policy?.replay?.stars??1):policy?.replay?.stars??0;profile.totalAcorns+=isBoss?(policy?.boss?.replayAcorns??policy?.replay?.acorns??10):policy?.replay?.acorns??1;
-      if(levelId==='nf_010'&&isBoss&&policy?.boss?.replayBadge&&!profile.inventory.includes('forest_badge'))profile.inventory.push('forest_badge');changed=true;}
+      const badge=levelId==='nf_010'?'forest_badge':levelId==='av_019'?'addition_badge':undefined;
+      if(badge&&isBoss&&policy?.boss?.replayBadge&&!profile.inventory.includes(badge))profile.inventory.push(badge);changed=true;}
     if(changed){profile.updatedAt=new Date().toISOString();await client.query('UPDATE game_child_profiles SET profile=$1,updated_at=now() WHERE child_id=$2',[profile,profile.childId]);}
     await client.query('COMMIT'); return profile;
   } catch(error) { await client.query('ROLLBACK'); throw error; } finally {client.release();}

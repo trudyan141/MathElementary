@@ -1,4 +1,5 @@
 import {ISLAND_BOSSES,CLOCK_ACTIVITY_ASSETS} from './island-cast';
+import {compileArithmeticAdventure,randomArithmeticAdventure} from './arithmetic-adventure';
 /** Opt-in Phase 3 contracts. No legacy payload is reinterpreted. */
 export type Phase3Mechanic='place_value'|'measure_length'|'clock_hour'|'calendar_day'|'spatial_blocks'|'bus_trip'|'task_variant'|'review_manifest';
 export const PHASE3_SCREENS:Record<string,string>={place_value:'03H',measure_length:'03I',clock_hour:'03J',calendar_day:'03K',spatial_blocks:'03L',bus_trip:'03M',task_variant:'03EPlus',review_manifest:'03GPlus'};
@@ -9,7 +10,7 @@ export const PHASE3_PROFILES=[
  ['K1','Dải thứ trong tuần','calendar_day','week'],['K2','Tìm ngày trên lịch','calendar_day','lookup'],['K3','Hôm qua và ngày mai','calendar_day','relative'],
  ['L1','Nhận dạng hình khối','spatial_blocks','solid'],['L2','Đặt vật theo vị trí','spatial_blocks','position'],['L3','Xây mô hình khối','spatial_blocks','build'],
  ['M1','Xe buýt đón khách','bus_trip','boarding'],['M2','Xe buýt trả khách','bus_trip','exit'],['M3','Xe buýt nhiều trạm','bus_trip','route'],
- ['A02','Nhảy tiến trên tia số','task_variant','jump_add'],['A03','Phép cộng thiếu số','task_variant','missing_add'],['A04','Chọn phép tính đúng','task_variant','expression_add'],['A05','So sánh hai phép tính','task_variant','compare_expression'],['A06','Cộng qua hai bước','task_variant','two_add'],
+ ['A02','Nhảy tiến trên tia số','task_variant','jump_add'],['A03','Phép cộng thiếu số','task_variant','missing_add'],['A04','Chọn phép tính đúng','task_variant','expression_add'],['A05','So sánh hai phép tính','task_variant','compare_expression'],['A06','Biểu thức hai phép tính','task_variant','two_add'],
  ['S02','Nhảy lùi trên tia số','task_variant','jump_sub'],['S03','Phép trừ thiếu số','task_variant','missing_sub'],['S04','Chọn phép trừ theo tranh','task_variant','expression_sub'],['S05','Trừ qua hai bước','task_variant','two_sub'],['S06','Chọn dấu cộng hoặc trừ','task_variant','operator'],
  ['G01','Nghe tên và chọn hình','task_variant','shape_name'],['G02','Phân loại hình vào khay','task_variant','shape_sort'],['G07','Ghép tranh rồi đếm hình','task_variant','shape_build'],
  ['B10','Boss đúng 10 câu','review_manifest','review'],
@@ -31,11 +32,16 @@ export function phase3Default(profile:string):Record<string,any>{
  if(p[2]==='spatial_blocks')return {...base,solid:'cube',relation:'left',task:'recognize',cells:[0,1,3],objectAsset:'tree_apple'};
  if(p[2]==='bus_trip')return {...base,initial:mode==='boarding'?2:7,stops:mode==='boarding'?[{off:0,on:3}]:mode==='exit'?[{off:2,on:0}]:[{off:2,on:1},{off:1,on:3}],maxPassengers:20};
  if(p[2]==='review_manifest')return {...base,bossActorAssetId:ISLAND_BOSSES[0].assetId,questions:[{mode:'jump_add',a:1,b:1},{mode:'jump_add',a:2,b:1},{mode:'missing_add',a:2,b:2,missing:'result'},{mode:'missing_add',a:3,b:2,missing:'operand'},{mode:'missing_sub',a:6,b:2,missing:'result'},{mode:'expression_add',a:3,b:3},{mode:'expression_sub',a:8,b:3},{mode:'operator',a:4,b:3},{mode:'compare_expression',a:4,b:3,c:2},{mode:'compare_expression',a:6,b:4,c:3}]};
+ if(/^A0[2-6]$|^S0[2-5]$/.test(profile)){
+  const double=profile==='A06'||profile==='S05',sub=profile.startsWith('S');
+  return {...base,adventureVersion:2,mode:double?'two_ops':mode,activity:double?'cart':mode.startsWith('jump')?'stones':mode.startsWith('expression')?'recipe':mode==='compare_expression'?'compare':'missing',a:sub?9:3,b:2,c:double?3:1,op1:sub?'-':'+',op2:sub?'-':'+',answerSlot:double?'result':mode.startsWith('missing')?'b':'result',tokenAsset:'tree_apple',secondA:2,secondB:2,resultMin:0,resultMax:20};
+ }
  return {...base,a:mode.includes('sub')?8:3,b:2,c:1,missing:'operand',...(mode==='operator'?{operatorTarget:'+'}:{}),targetShape:'triangle',shapes:['circle','square','triangle'],assembly:['square','triangle','circle']};
 }
 export function compilePhase3(id:string,mechanic:string,raw:Record<string,any>){
  const d=JSON.parse(JSON.stringify(raw)) as Record<string,any>;if(d.schemaVersion!==1)throw Error('Phase 3 cần schemaVersion 1');
- const profile=PHASE3_PROFILES.find(p=>p[0]===d.profile&&p[2]===mechanic);if(!profile||d.mode!==profile[3])throw Error('Profile / chế độ không khớp mechanic');
+ const profile=PHASE3_PROFILES.find(p=>p[0]===d.profile&&p[2]===mechanic);if(!profile||d.mode!==profile[3]&&!(d.adventureVersion===2&&['A06','S05'].includes(d.profile)&&d.mode==='two_ops'))throw Error('Profile / chế độ không khớp mechanic');
+ if(mechanic==='task_variant'&&d.adventureVersion===2)return {data:d,questions:compileArithmeticAdventure(id,d),screenId:PHASE3_SCREENS[mechanic]};
  const qs:Phase3Question[]=[];const q=(expected:string|number,options:(string|number)[],prompt:string,data=d,suffix=String(qs.length+1))=>{if(!options.includes(expected)||new Set(options).size!==options.length)throw Error('Lựa chọn đáp án không hợp lệ');qs.push({id:id+':p3:'+suffix,expected,options,prompt,data});};
  if(mechanic==='place_value'){
   if(d.mode==='build'){const n=num(d.target,0,99,'Số mục tiêu');q(n,Array.from({length:100},(_,i)=>i),`Con kéo bó chục và que đơn vị để tạo số ${n} nhé.`);}
@@ -87,6 +93,7 @@ export function compilePhase3(id:string,mechanic:string,raw:Record<string,any>){
 }
 /** Finite deterministic recipes; caller recompiles and falls back to original on invalid authoring. */
 export function randomPhase3(mechanic:string,data:Record<string,any>,int:(min:number,max:number)=>number){
+ if(mechanic==='task_variant'&&data.adventureVersion===2)return randomArithmeticAdventure(data,int);
  const d=JSON.parse(JSON.stringify(data));
  if(mechanic==='place_value'){d.target=int(10,99);if(d.mode==='bundle'){d.layoutSeed=int(0,0xffffffff);d.distractorCount=int(0,4);}if(d.mode==='grid'){d.start=int(0,99-d.columns*d.rows);d.missing=int(0,d.columns*d.rows-1);}}
  else if(mechanic==='measure_length'){d.length=int(1,d.rulerMax);const pool=Array.from({length:d.rulerMax},(_,i)=>i+1);for(let i=pool.length-1;i>0;i--){const j=int(0,i);[pool[i],pool[j]]=[pool[j],pool[i]];}d.lengths=pool.slice(0,d.lengths.length);if(d.mode==='compare'&&['match','application'].includes(d.task))d.length=d.lengths[int(0,d.lengths.length-1)];}

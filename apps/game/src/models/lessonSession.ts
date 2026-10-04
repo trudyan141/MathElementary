@@ -27,11 +27,15 @@ function randomizeLifeOptions(options:number[],expected:number){
 }
 export type LessonAnswer = number | string;
 export type LessonQuestion = { id: string; kind: string; expected: LessonAnswer; acceptedAnswers?:LessonAnswer[]; options: LessonAnswer[]; prompt: string; data: Record<string, unknown>; moves: number };
-export function lessonQuestions(levelId: string,practice?:PracticeDescriptor): LessonQuestion[] {
-  const mapped=blueprintForLevel(levelId,practice); if(!mapped) throw new Error('Unknown lesson');
+export function lessonQuestions(levelId: string,practice?:PracticeDescriptor,displaySeed=0,baseBlueprint?:PrebuiltLevelBlueprint): LessonQuestion[] {
+  const compiledBase=baseBlueprint?compileContent(baseBlueprint.levelId,baseBlueprint.mechanicType,baseBlueprint.gameplayData,baseBlueprint.questionPromptVi,baseBlueprint.nameVi):undefined;
+  const mapped=compiledBase?{blueprint:{...baseBlueprint!,gameplayData:compiledBase.blueprint.gameplayData,deterministicValidation:compiledBase.blueprint.deterministicValidation},screenId:compiledBase.screenId}:blueprintForLevel(levelId,practice); if(!mapped) throw new Error('Unknown lesson');
   const level=mapped.blueprint as PrebuiltLevelBlueprint, d=level.gameplayData, v=level.deterministicValidation;
   if(level.mechanicType==='tap_count'&&d.countVersion===2&&d.countMode==='choose')return compileContent(levelId,level.mechanicType,d).questions.map(q=>({...q,kind:'task_variant',prompt:level.questionPromptVi,data:{...d,mode:'count_objects'},moves:0}));
-  if(PHASE3_SCREENS[level.mechanicType])return compilePhase3(levelId,level.mechanicType,d).questions.map(q=>({...q,kind:level.mechanicType,data:q.data,moves:0}));
+  if(PHASE3_SCREENS[level.mechanicType])return compilePhase3(levelId,level.mechanicType,d).questions.map((q,index)=>{
+    const options=[...q.options];if(q.data.adventureVersion===2){let state=(practice?.seed??displaySeed)^((index+1)*2654435761);for(let i=options.length-1;i>0;i--){state=(Math.imul(state,1664525)+1013904223)>>>0;const j=Math.floor(state/4294967296*(i+1));[options[i],options[j]]=[options[j],options[i]];}}
+    return {...q,options,kind:level.mechanicType,data:q.data,moves:0};
+  });
   if(level.mechanicType==='count_life_shapes')return lifeQuestions(levelId,validateLife(d)).map(q=>({...q,options:randomizeLifeOptions(q.options,q.expected),kind:'count-life-shapes',data:{...d,targetShape:q.shape},moves:0}));
   if(level.mechanicType==='count_by_category')return categoryQuestions(levelId,validateCategories(d)).map(q=>({...q,kind:'count-category',data:{...d,groupId:q.groupId},moves:0}));
   if(level.mechanicType==='count_composite'){return compositeQuestions(levelId,validateComposite(d)).map(q=>({...q,kind:'count-composite',data:{...d,targetShape:q.shape},moves:0}));}
@@ -62,8 +66,8 @@ export class LessonSession {
   readonly outcomes=new Map<string,boolean>();
   readonly moved=new Set<number>();
   index=0;
-  constructor(readonly levelId:string,retryIds?:string[],practice?:PracticeDescriptor,readonly immediatelyRepeatWrongQuestion=true) {
-    this.questions=lessonQuestions(levelId,practice);
+  constructor(readonly levelId:string,retryIds?:string[],practice?:PracticeDescriptor,readonly immediatelyRepeatWrongQuestion=true,displaySeed=0,baseBlueprint?:PrebuiltLevelBlueprint) {
+    this.questions=lessonQuestions(levelId,practice,displaySeed,baseBlueprint);
     if(!this.questions.length) throw new Error('Unsupported lesson');
     if(retryIds&&(!retryIds.length||new Set(retryIds).size!==retryIds.length||retryIds.some(id=>!this.questions.some(q=>q.id===id)))) throw new Error('Invalid retry queue');
     this.active=retryIds?this.questions.filter(q=>retryIds.includes(q.id)):this.questions;

@@ -20,6 +20,7 @@ import { ChildProfile, LearningAttemptEvent, SessionSummaryReport, safeUUID } fr
 import { EventStore } from './eventStore';
 import {normalizeGameplayPolicy,type GameplayPolicy} from '../../../../packages/shared-types/src/gameplay-policy';
 import type {BossChildRun} from '../models/bossRun';
+import { ADDITION_LEVELS } from '../../../../packages/shared-types/src/addition-island';
 
 
 const STORAGE_KEY_PROFILE = 'math_kids_active_child_profile';
@@ -257,7 +258,8 @@ export class GameApiService {
       if(cycleComplete||isBoss){
         if(!this.activeProfile.completedLevels.includes(levelId))this.activeProfile.completedLevels.push(levelId);
         this.activeProfile.totalStars+=rewardStars;this.activeProfile.totalAcorns+=rewardAcorns;
-        if(isBoss&&!this.activeProfile.inventory.includes('forest_badge'))this.activeProfile.inventory.push('forest_badge');
+        const badge=levelId==='nf_010'?'forest_badge':levelId==='av_019'?'addition_badge':undefined;
+        if(isBoss&&badge&&!this.activeProfile.inventory.includes(badge))this.activeProfile.inventory.push(badge);
         this.activeProfile.currentLevel=levelId;this.activeProfile.updatedAt=new Date().toISOString();this.saveLocalProfile(this.activeProfile);
       }else if(rewardAcorns){this.activeProfile.totalAcorns+=rewardAcorns;this.activeProfile.updatedAt=new Date().toISOString();this.saveLocalProfile(this.activeProfile);}
       return this.activeProfile;
@@ -286,7 +288,7 @@ export class GameApiService {
     if(this.completions.some(item=>item.levelId===levelId&&item.runId===runId&&item.childId===this.activeProfile.childId))return this.activeProfile;
     this.completions.push({levelId,runId,runIds:[runId],bossRuns,...(bossContentVersionId?{bossContentVersionId}:{}),childId:this.activeProfile.childId});this.saveCompletions();
     const replay=this.activeProfile.completedLevels.includes(levelId);this.activeProfile.totalAcorns+=replay?(policy.boss?.replayAcorns??policy.replay.acorns):policy.reward.acorns;this.activeProfile.totalStars+=replay?(policy.boss?.replayStars??policy.replay.stars):policy.reward.stars;
-    if(!replay){this.activeProfile.completedLevels.push(levelId);if(levelId==='nf_010'&&!this.activeProfile.inventory.includes('forest_badge'))this.activeProfile.inventory.push('forest_badge');}
+    if(!replay){this.activeProfile.completedLevels.push(levelId);const badge=levelId==='nf_010'?'forest_badge':levelId==='av_019'?'addition_badge':undefined;if(badge&&!this.activeProfile.inventory.includes(badge))this.activeProfile.inventory.push(badge);}
     this.activeProfile.currentLevel=levelId;this.activeProfile.updatedAt=new Date().toISOString();this.saveLocalProfile(this.activeProfile);void this.flushPendingAttempts();return this.activeProfile;
   }
 
@@ -457,7 +459,7 @@ export class GameApiService {
       return Array.isArray(body.levels) ? body.levels : [];
     } catch (err) {
       console.warn('[GameApi] Không nạp được danh mục trạm chơi động, dùng fallback:', err);
-      return [];
+      return regionId === 'addition_village' ? ADDITION_LEVELS : [];
     }
   }
 }

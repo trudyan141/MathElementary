@@ -2,6 +2,8 @@
 
 > Draft 02/10/2026 — **64 dòng không đồng nghĩa curriculum approved**. 10 seed đã accepted về runtime; các bài mới cần kiểm đúng toán và phù hợp độ tuổi; không yêu cầu bao quát toàn bộ SGK. 54 planning keys chưa là DB ID. Boss đã nằm trong tổng, không thêm sáu level.
 
+> **Authority update 04/10/2026:** bảng 64 dòng là lịch sử planning. Rừng hiện có 18 placement (sau khi thêm `nf_018`); scope tổng là 111 node. Các dòng `av_001–av_019` dưới đây hiện trỏ tới source slice 19 placement của Làng Phép Cộng; bản mô tả/bé thao tác có trong [addition-village-delivery.md](addition-village-delivery.md). Luyện cộng đến 20 là bài bổ trợ, không khẳng định khớp bài/trang SGK. Founder cần xem manual để accepted.
+
 ## 1. Nội dung được chọn và dẫn nguồn
 
 Nguồn SGK cần: tên/tác giả/tập, edition/ISBN hoặc trang bìa/xuất bản, bằng chứng được sử dụng 2026–2027, URL/file source, topic/lesson/page chính xác, trích objective ngắn, reviewer/date. `needs-source` không được chuyển approved từ tên bài trong plan Antigravity. Sách in trước 2026 có thể hợp lệ theo [thông báo NXB](https://www.nxbgd.vn/bai-viet/nha-xuat-ban-giao-duc-viet-nam-thong-bao-ve-viec-su-dung-sach-giao-khoa-nam-hoc-2026-2027); vẫn phải đọc đúng nội dung áp dụng.
@@ -22,18 +24,25 @@ Theo góp ý Founder 02/10/2026, bảng này là danh sách trò chơi bổ tr�
 | nf_008 | number_forest | 8 | false | Bước Nhảy Trên Phiến Đá Sỏi | 03B | 2 | legacy-preserve; needs-source |
 | nf_009 | number_forest | 9 | false | Câu Đố Giúp Bác Gấu Nâu | 03E | 3 | legacy-preserve; needs-source |
 | nf_010 | number_forest | 10 | true | Thử Thách Boss Thần Rừng Cổ Thụ | 03G | 3 | legacy-preserve; needs-source |
-| av_001 | addition_village | 1 | false | Gom Táo Đa Giỏ | 03A | 1 | draft; needs-source |
-| av_002 | addition_village | 2 | false | Thu Hoạch Cà Rốt Cùng Thỏ | 03A | 1 | draft; needs-source |
-| av_003 | addition_village | 3 | false | Bước Nhảy Tiến Bờ Suối | 03B | 1 | draft; needs-source |
-| av_004 | addition_village | 4 | false | Điền Số Cầu Gỗ Hoa Rơi | 03E | 2 | draft; needs-source |
-| av_005 | addition_village | 5 | false | Đàn Vịt Bơi Hồ Vui Vẻ | 03A | 2 | draft; needs-source |
-| av_006 | addition_village | 6 | false | Giỏ Trống Kì Diệu | 03A | 2 | draft; needs-source |
-| av_007 | addition_village | 7 | false | Nhảy Cóc 3 Nhịp Bờ Kè | 03B | 2 | draft; needs-source |
-| av_008 | addition_village | 8 | false | Xưởng Bó Que Tính | 03H | 2 | draft; needs-source |
-| av_009 | addition_village | 9 | false | Lắp Ráp Bảng Số Hai Chữ Số | 03H | 2 | draft; needs-source |
-| av_010 | addition_village | 10 | false | Chở Hàng Bó Chục Cùng Gấu | 03H | 2 | draft; needs-source |
-| av_011 | addition_village | 11 | false | Ghép Nối Phép Tính Đôi | 03E | 2 | draft; needs-source |
-| av_012 | addition_village | 12 | true | BOSS: Trưởng Làng Gấu Bác Học | 03G | 3 | draft; needs-source |
+| av_001 | addition_village | 1 | false | Nhảy qua lối mòn | A02 / 03EPlus | 1 | source implemented; Founder QA pending |
+| av_002 | addition_village | 2 | false | Bước tới vườn dâu | A02 / 03EPlus | 1 | source implemented; Founder QA pending |
+| av_003 | addition_village | 3 | false | Qua cầu quả táo | A02 / 03EPlus | 1 | source implemented; Founder QA pending |
+| av_004 | addition_village | 4 | false | Tới cổng làng | A02 / 03EPlus | 1 | source implemented; Founder QA pending |
+| av_005 | addition_village | 5 | false | Đếm giỏ quả | A03 / 03EPlus | 1 | source implemented; Founder QA pending |
+| av_006 | addition_village | 6 | false | Tìm số còn thiếu | A03 / 03EPlus | 1 | source implemented; Founder QA pending |
+| av_007 | addition_village | 7 | false | Giúp bạn sóc nhặt quả | A03 / 03EPlus | 1 | source implemented; Founder QA pending |
+| av_008 | addition_village | 8 | false | Lấp đầy giỏ mây | A03 / 03EPlus | 1 | source implemented; Founder QA pending |
+| av_009 | addition_village | 9 | false | Chọn phép tính đúng | A04 / 03EPlus | 2 | source implemented; Founder QA pending |
+| av_010 | addition_village | 10 | false | Gom quả vào rổ | A04 / 03EPlus | 2 | source implemented; Founder QA pending |
+| av_011 | addition_village | 11 | false | Quầy hàng tí hon | A04 / 03EPlus | 2 | source implemented; Founder QA pending |
+| av_012 | addition_village | 12 | false | So hai giỏ quả | A05 / 03EPlus | 2 | source implemented; Founder QA pending |
+| av_013 | addition_village | 13 | false | Giỏ nào nhiều hơn? | A05 / 03EPlus | 2 | source implemented; Founder QA pending |
+| av_014 | addition_village | 14 | false | Cân bằng quầy hàng | A05 / 03EPlus | 2 | source implemented; Founder QA pending |
+| av_015 | addition_village | 15 | false | Gom quả qua hai lượt | A06 / 03EPlus | 3 | source implemented; Founder QA pending |
+| av_016 | addition_village | 16 | false | Chuẩn bị tiệc làng | A06 / 03EPlus | 3 | source implemented; Founder QA pending |
+| av_017 | addition_village | 17 | false | Giúp mèo con bán hàng | A06 / 03EPlus | 3 | source implemented; Founder QA pending |
+| av_018 | addition_village | 18 | false | Bữa tiệc vườn quả | A06 / 03EPlus | 3 | source implemented; Founder QA pending |
+| av_019 | addition_village | 19 | true | Thử thách Sư Tử Vàng | BossRun / 10 lượt A02–A06 | 3 | source implemented; Founder QA pending |
 | sr_001 | subtraction_river | 1 | false | Bớt Quả Tặng Bạn Sóc | 03A | 1 | draft; needs-source |
 | sr_002 | subtraction_river | 2 | false | Thuyền Lá Tách Bến | 03A | 1 | draft; needs-source |
 | sr_003 | subtraction_river | 3 | false | Nhảy Lùi Bậc Đá Về Nhà | 03B | 1 | draft; needs-source |

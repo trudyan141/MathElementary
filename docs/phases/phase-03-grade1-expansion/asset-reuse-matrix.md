@@ -1,5 +1,27 @@
 # Phase 3 — Canonical asset reuse matrix và gap plan
 
+## Inventory Làng Cộng12 trạm — 04/10/2026
+
+Founder xác nhận theo bản mô tả12 trạm; bảng này kiểm consumers toàn đảo để reuse canonical, không mở generation toàn đảo. Gate hiện tại là asset mẫu av_005. Giữ source/frame legacy và mọi asset Rừng. Các gap planned là nhu cầu từ câu chuyện, phải kiểm góc nhìn/file/action cụ thể trước generation màn đó.
+
+| Trạm/ID | Reuse hoặc file đã có | Gap/action và trạng thái |
+|---|---|---|
+|1 av_001 Qua suối tới vườn|number_stone idle/land/settled, glyph, selected avatar/Nene, forest_stream nếu hợp perspective|Suối vườn/gợn nước: planned, chưa coi forest_stream ghép vào được chỉ từ tên|
+|2 av_002 Thu hoạch quả mọng|berry, wicker_basket, arithmetic_orchard_bg; khay mới có thể reuse|Khăn/bụi hợp góc nhìn và action Nene ôm/mang giỏ: planned|
+|3 av_005 Giỏ quà của thỏ|tree_apple, wicker_basket, arithmetic_orchard_bg, glyph/socket/sign, avatar/Nene|orchard_supply_tray generated; white_rabbit_orchard_actions đã có draft nhưng alpha/frame chưa đạt, chưa runtime; đơn hàng render giỏ và táo rời, không PNG bake đáp án|
+|4 av_009 Bàn bánh của thỏ|life_square_cookie, số/dấu, model thỏ|Khay/hộp bánh, bàn đúng context đồ ăn, thỏ bưng/đặt: planned|
+|5 av_010 Giao giỏ cho bạn|basket/apple, NPC canonical phù hợp, sign|Khăn nhận hàng/đơn hình; action nhận/vẫy của đúng NPC: planned|
+|6 av_012 Cân quả ở chợ|balance_base/beam/pan, apple, dấu/socket|Kiểm scale/độ sâu giữ hai nhóm mỗi bên không che quả; art gap chỉ khi kiểm không đạt|
+|7 av_008 Chuyến táo về chợ|orchard_cart đã có, apple, sign|Khay mười+khay lẻ và bánh xe action riêng: planned, không suy cart PNG có wheel animation|
+|8 av_014 Giúp hai giỏ bằng nhau|cân/basket/apple, khay mười từ trạm7 khi đã review|Nơ/receive action và bố trí >10 rõ: planned|
+|9 av_015 Xe quả nhận hai chuyến|xe/khay/apple/sign, nền đúng khu|Hai landmark vườn và wheel action: planned; giữ cùng xe và quả xuyên chuyến|
+|10 av_016 Trải khăn picnic|basket/apple/khay, canonical rabbit/Nene|Khăn picnic, pose đem/đặt của đúng actor: planned; không dùng pose receive giả bưng|
+|11 av_018 Quà cho Sư Tử Vàng|boss_addition_lion, giỏ/khay/apple|Cổng/đèn rời, action nhận/gật: planned; reuse chỉ khi pose đúng cảnh|
+|12 av_019 Lễ hội vườn quả|11 board đã nghiệm thu, boss/canonical reward/badge|Cảnh tiệc/actor vẫy và chọn10 vòng phủ7 kiểu: planned, chưa QA|
+|02 overview/path reveal|landmark/gray/cloud/lock/sparkle, path tile hiện có|Khóa nứt/vỡ/mảnh khóa, ánh cửa sổ/cổng layer; seamless path QA pending|
+
+Không generate khay mười/cảnh tiệc/khóa trước khi cần gate tương ứng. Review vùng nội dung thật, không lấy bounding box gồm alpha/viền làm vùng đặt chữ/vật. Ảnh gallery sau đổi runtime phải capture thật và QA theo quyền browser của Founder.
+
 > Inventory đọc manifest/file 02/10/2026; **không phải visual art re-approval**. Chưa generate asset Phase 3. Canonical ID tồn tại là reuse candidate; review đúng consumer/state/scale trước dùng. Không overwrite approved revision.
 
 ## 1. Consumers toàn phase và gap families
@@ -228,3 +250,9 @@ J3 bỏ đĩa xanh làm biểu tượng hoạt động. Ba đồng hồ treo tr�
 ## Canonical revisions H/I/K/L — 04/10/2026
 
 H1/H2: `phase3_counting_plate_peach`, `phase3_counting_plate_mint`, `phase3_counting_stick` mới + reuse `phase3_bundle_tie`,10 instance que/bó. I1–I3: `phase3_measure_rod` mới +reuse thước. K: `phase3_calendar_board` v2 +`phase3_calendar_cell` mới. L: cube/cuboid v2 +cylinder/cone v1; reused cùng ID qua L1–L3/B10. H/I/J1/J2/K/L/variants/B10 dùng `phase3_learning_meadow`; garden có bàn chỉ J3 đồ ăn. [11 file/prompt/consumer§11.1](reports/phase-3b-manual-handoff-2026-10-04.md#111-assets-canonical-đã-generate-và-gắn-code). 8 ID mới/3 revision, Founder QA pending.
+
+## Làng Phép Cộng — map slice 04/10/2026
+
+Reuse landmark `island_addition_village`, ảnh grayscale khóa, lock/cloud, HUD, signs, sparkle/glow, actor của bé, Nene, digits/math signs, canonical fruit and boss assets. New environment asset `assets/phase-03/addition-village-path-tile.png` (opaque 1774×887) được sinh độc lập để giữ trail dưới và negative space giữa; sidecar/prompt nằm cạnh file, consumer/path/revision trong `asset-manifest.json`. `WorldMapScene` preload theo vùng, scale giữ aspect ratio theo chiều cao và tái chế 2–3 panel. Gameplay và BossRun đảo Cộng dùng cùng backdrop nhằm giữ identity môi trường, không thêm PNG trùng.
+
+Map tile đã được agent nhìn ở kích thước đầy đủ và có contour nâu kiểu storybook; pixel seam/scroll, readability trên thiết bị và chất lượng khi phủ token/node còn chờ Founder Canvas QA. Boss `av_019` có thêm badge táo vàng isolated RGBA (`assets/phase-03/addition-badge-v1.png`) thay vì dùng nhầm Forest badge; sidecar/prompt riêng, hiển thị ở VictoryScene. Cả hai asset status `generated-awaiting-Founder-QA`; không đánh dấu accepted. Chime ba nốt tạo bằng Web Audio hiện có, không có sound file mới/ENV.

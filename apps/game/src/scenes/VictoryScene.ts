@@ -26,19 +26,23 @@ export class VictoryScene extends Phaser.Scene {
     this.reduced = prefersReducedMotion();
     if (!this.result || this.result.childId !== gameApi.getProfile().childId || this.result.chosenAvatarId !== gameApi.getChosenAvatarId() || !HERO_IDS.includes(this.result.chosenAvatarId as typeof HERO_IDS[number]) ||
       !Number.isInteger(this.result.stars) || this.result.stars < 0 || this.result.stars > 3 || !Number.isInteger(this.result.acorns) || this.result.acorns < 0 ||
-      !blueprintForLevel(this.result.levelId,this.result.practice)) this.result = undefined;
+      !blueprintForLevel(this.result.levelId,this.result.practice,this.result.contentVersionId)) this.result = undefined;
   }
   preload() {
     loadShared(this, ['loading_forest_clearing', 'wooden_sign', 'icon_star', 'icon_acorn', 'number_glyphs',
       'cta_play_plate', 'close_button', 'chibi_star_sparkle', 'leaf_particle', 'reward_chest_opening', 'nene_idle', 'nene_wave',
       ...(this.result?.levelId==='nf_010'&&this.result.firstCompletion?['forest_badge']:[]),
       ...(this.result ? [this.result.chosenAvatarId, this.result.chosenAvatarId + '_celebrate'] : [])]);
+    if(this.result?.levelId==='av_019'&&this.result.firstCompletion&&!this.textures.exists('addition_badge'))this.load.image('addition_badge','assets/phase-03/addition-badge-v1.png');
+    if(this.result&&blueprintForLevel(this.result.levelId,this.result.practice,this.result.contentVersionId)?.blueprint.worldId==='addition_village'&&!this.textures.exists('phase3_addition_village_bg'))this.load.image('phase3_addition_village_bg','assets/phase-03/addition-village-path-tile.png');
   }
   create() {
     if (!this.result) { this.scene.start('WorldMapScene', { view: 'region-level-path' }); return; }
     const required = ['reward_chest_opening','loading_forest_clearing','wooden_sign','icon_star','icon_acorn','number_glyphs',
       'cta_play_plate','close_button','chibi_star_sparkle','leaf_particle','nene_idle','nene_wave',this.result.chosenAvatarId,this.result.chosenAvatarId+'_celebrate'];
     if(this.result.levelId==='nf_010'&&this.result.firstCompletion)required.push('forest_badge');
+    if(this.result.levelId==='av_019'&&this.result.firstCompletion)required.push('addition_badge');
+    if(blueprintForLevel(this.result.levelId,this.result.practice,this.result.contentVersionId)?.blueprint.worldId==='addition_village')required.push('phase3_addition_village_bg');
     if (required.some(key => !this.textures.exists(key))) {
       this.add.text(this.scale.width / 2, this.scale.height / 2, 'Chưa tải đủ quà. Chạm để thử lại nhé.', { fontFamily: 'Nunito', fontSize: '36px', color: '#5C3D2E' }).setOrigin(.5);
       this.add.zone(this.scale.width / 2, this.scale.height / 2, 750, 180).setInteractive().on('pointerup', () => this.scene.restart({ result: this.result }));
@@ -51,7 +55,8 @@ export class VictoryScene extends Phaser.Scene {
   }
   private draw() {
     const { width, height } = this.scale;
-    const background = this.add.image(width / 2, height / 2, 'loading_forest_clearing');
+    const isAddition=blueprintForLevel(this.result!.levelId,this.result!.practice,this.result!.contentVersionId)?.blueprint.worldId==='addition_village';
+    const background = this.add.image(width / 2, height / 2, isAddition?'phase3_addition_village_bg':'loading_forest_clearing');
     background.setScale(Math.max(width / background.width, height / background.height));
     art(this, width / 2, 160, 'wooden_sign', 220).setDisplaySize(710, 220);
     this.add.text(width / 2, 155, 'HOAN HÔ CON!', { fontFamily: "'Baloo 2', Nunito, sans-serif", fontSize: '60px', fontStyle: 'bold', color: '#FFF8EE', stroke: '#5C3D2E', strokeThickness: 5, padding: { top: 10, bottom: 10 } }).setOrigin(.5);
@@ -73,6 +78,7 @@ export class VictoryScene extends Phaser.Scene {
       art(this, width * .80, height * .78, 'nene_wave', 210).setOrigin(.5, 1)];
     art(this, width / 2 - 76, height * .83, 'icon_acorn', 48);
     if(this.result!.levelId==='nf_010'&&this.result!.firstCompletion&&!this.sequenceFinished)this.badge=art(this,width/2,height*.60,'forest_badge',115).setVisible(false);
+    if(this.result!.levelId==='av_019'&&this.result!.firstCompletion&&!this.sequenceFinished)this.badge=art(this,width/2,height*.60,'addition_badge',130).setVisible(false);
     this.rewardCount = numberDisplay(this, width / 2 + 30, height * .83, this.sequenceFinished ? this.result!.acorns : 0, 51);
   }
   private anchorChest(frame: number) {
@@ -140,8 +146,9 @@ export class VictoryScene extends Phaser.Scene {
     const levels = layoutPath(getActiveCatalog(), this.scale.height), profile = gameApi.getProfile();
     const next = levels.find(level => levelAccess(levels, level.levelId, profile.completedLevels, profile.isFastTrackEnabled) === 'available')
       || levels.find(level => level.levelId === this.result?.levelId) || levels[0];
-    this.registry.set('number-forest-path-focus', { levelId: next.levelId });
-    this.scene.start('WorldMapScene', { view: 'region-level-path' });
+    const regionId=blueprintForLevel(this.result!.levelId,this.result!.practice,this.result!.contentVersionId)?.blueprint.worldId||'number_forest';
+    this.registry.set('region-path-focus:'+regionId+':'+profile.childId, { levelId: next.levelId });
+    this.scene.start('WorldMapScene', { view: 'region-level-path', regionId });
   }
   private replay() {
     if (this.leaving || !this.result || !this.sequenceFinished) return;

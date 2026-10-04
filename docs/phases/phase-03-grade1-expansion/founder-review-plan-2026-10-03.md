@@ -8,6 +8,8 @@
 
 > Tài liệu này dành cho Founder review: dùng tiếng Việt thông thường, giải thích điều bé nhìn thấy, thao tác và phản hồi hoạt ảnh. Các chi tiết schema, generator, renderer, kiểm thử và tài sản được để trong các tài liệu kỹ thuật liên kết. Các tên bài/chủ đề SGK trong bảng màn cũ là ý tưởng cần xác minh; chưa xem như mapping SGK đã duyệt.
 
+> **Cập nhật hiện hành sau chỉ đạo Founder 04/10:** các con số 110 node/17 placement Rừng và ý “chưa quyết luật mở đảo” bên dưới là snapshot lịch sử. `nf_018` nâng Rừng hiện tại lên 18 placement; mục tiêu Phase 3 hiện là 111 node. Founder xác nhận làm đảo Phép Cộng tiếp theo sau khi hoàn tất Rừng; vì vậy hồ sơ thường mở Cộng khi xong toàn bộ 18 placement Rừng. Overview xếp Rừng góc trên trái, Cộng kế bên. Gói source/19 placement Cộng và chi tiết reveal hiện hành ở [bàn giao đảo Phép Cộng](addition-village-delivery.md). Các lựa chọn nội dung/curriculum còn lại vẫn là draft và chờ Founder review.
+
 ## 1. Tóm tắt phạm vi đã chốt và phần cần audit tiếp
 
 1. Catalog nền là **17 preset hiện có**, bao gồm MG-01–07; cần nâng cấp khi cần nhưng giữ nguyên cách chạy của blueprint cũ. Có thêm **18 hồ sơ game ứng viên**, tạo catalog draft 35 hồ sơ trước khi audit gộp trùng/tách mode. Founder đã đồng ý thử toàn bộ 33 công thức (§2.3); 33 công thức là dạng màn cần ánh xạ, không đồng nghĩa 33 preset hay 33 layout.

@@ -289,7 +289,7 @@ export class RemediationQuestScene extends Phaser.Scene {
     if (this.busy) return;
     const quest = this.quests[this.page];
     if (!quest) return;
-    const current = journalSnapshot(gameApi.getHistory()).retry.find(q => q.levelId === quest.levelId);
+    const current = journalSnapshot(gameApi.getHistory()).retry.find(q => q.questId === quest.questId);
     if (!current) {
       this.quests = journalSnapshot(gameApi.getHistory()).retry;
       this.page = 0;
@@ -301,7 +301,7 @@ export class RemediationQuestScene extends Phaser.Scene {
     this.scene.start('Gameplay' + current.screenId + 'Scene', {
       levelId: current.levelId,
       retryQuestionIds: current.questionIds,
-      remediationQuestId: current.questId
+      remediationQuestId: current.questId,contentVersionId:current.contentVersionId
     });
   }
 

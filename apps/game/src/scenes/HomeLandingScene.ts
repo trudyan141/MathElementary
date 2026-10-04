@@ -4,7 +4,8 @@ import Phaser from 'phaser';
 import { soundService } from '../services/audio';
 import { gameApi,GameApiService } from '../services/api';
 import { LANDING_ASSETS, queueMissingImages } from './loadingAssets';
-import { isMobileDevice } from '../services/mobileFullscreen';
+import { isMobileDevice, requestMobileFullscreen } from '../services/mobileFullscreen';
+import { mobileDisplayHelpButton } from '../ui/mobileDisplayHelp';
 
 /**
  * 00A — Home Landing Scene (Cổng vào thế giới game)
@@ -45,6 +46,7 @@ export class HomeLandingScene extends Phaser.Scene {
   private ctaPlayContainer!: Phaser.GameObjects.Container;
   private ctaParentContainer!: Phaser.GameObjects.Container;
   private ctaAuthorContainer!: Phaser.GameObjects.Container;
+  private displayHelpButton?: Phaser.GameObjects.Container;
   private audioToggleContainer!: Phaser.GameObjects.Container;
   private audioStatusText!: Phaser.GameObjects.Text;
   private authorDialogResize?: (width: number, height: number) => void;
@@ -160,6 +162,7 @@ export class HomeLandingScene extends Phaser.Scene {
 
     // 11. Nút Bật/Tắt Âm Thanh Trực Quan (Audio Fallback 20C)
     this.createAudioToggleButton(width);
+    this.displayHelpButton = mobileDisplayHelpButton(this, width - 420, 235, 480);
 
     // 12. Tương tác Parallax nhẹ theo con trỏ chuột
     this.setupPointerParallax();
@@ -197,6 +200,7 @@ export class HomeLandingScene extends Phaser.Scene {
             obj === this.ctaParentContainer ||
             obj === this.ctaAuthorContainer ||
             obj === this.audioToggleContainer ||
+            obj === this.displayHelpButton ||
             this.ctaPlayContainer?.list?.includes(obj) ||
             this.ctaParentContainer?.list?.includes(obj) ||
             this.ctaAuthorContainer?.list?.includes(obj) ||
@@ -458,6 +462,8 @@ export class HomeLandingScene extends Phaser.Scene {
 
     this.ctaPlayContainer.on('pointerup', () => {
       if (this.isDialogOpen) return;
+      soundService.unlock();
+      void requestMobileFullscreen();
       soundService.playPop();
 
       // Stretch & Settle
@@ -581,30 +587,48 @@ export class HomeLandingScene extends Phaser.Scene {
       .setDepth(98).setInteractive();
     overlay.on('pointerdown', () => {});
 
-    let modalWidth = Math.min(width * 0.9, 1040);
-    let modalHeight = Math.min(height * 0.84, 590);
+    let modalWidth = Math.min(width * 0.94, 1200);
+    let modalHeight = Math.min(height * 0.9, 720);
     const modal = this.add.container(width / 2, height / 2).setDepth(100);
     const board = this.add.image(0, 0, 'wooden_sign').setDisplaySize(modalWidth, modalHeight);
     const author = this.add.image(-modalWidth * 0.31, 30, 'author_idle')
       .setDisplaySize(Math.min(modalWidth * 0.29, 300), modalHeight * 0.78).setInteractive({ useHandCursor: true });
-    const title = this.add.text(modalWidth * 0.12, -modalHeight * 0.34, 'Đôi lời từ người tạo game', {
-      fontFamily: 'Nunito, sans-serif', fontSize: `${Math.max(23, Math.min(36, width * 0.018))}px`,
+    const title = this.add.text(modalWidth * 0.13, -modalHeight * 0.34, 'Đôi lời từ người tạo game', {
+      fontFamily: 'Nunito, sans-serif', fontSize: `${Math.max(30, Math.min(40, modalWidth * 0.034))}px`,
       fontStyle: '900', color: '#FFFDF8', stroke: '#5C3D2E', strokeThickness: 7,
-      align: 'center', wordWrap: { width: modalWidth * 0.58 }, padding: { top: 8, bottom: 8 },
+      align: 'center', wordWrap: { width: modalWidth * 0.54 }, padding: { top: 8, bottom: 8 },
     }).setOrigin(0.5);
-    const story = this.add.text(modalWidth * 0.12, -8,
-      'Năm nay, con mình bước vào lớp Một. Nhìn con bắt đầu làm quen với những con số, mình mong việc học Toán sẽ luôn vui và đầy những điều để khám phá.\n\nVì vậy mình làm nên trò chơi nhỏ này — để các bé vừa học vừa chơi, tự tin tiến từng bước và thấy Toán học thật gần gũi. Mình cũng muốn gửi món quà ấy đến nhiều bạn nhỏ hơn, để mỗi giờ học Toán đều có thể trở thành một cuộc phiêu lưu đáng yêu.', {
-        fontFamily: 'Nunito, sans-serif', fontSize: `${Math.max(17, Math.min(23, width * 0.012))}px`,
+    const story = this.add.text(modalWidth * 0.13, -8,
+      'Năm nay, con mình bước vào lớp Một. Nhìn con bắt đầu làm quen với những con số, mình mong việc học Toán sẽ luôn vui và đầy những điều để khám phá.\nVì vậy mình làm nên trò chơi nhỏ này — để các bé vừa học vừa chơi, tự tin tiến từng bước và thấy Toán học thật gần gũi. Mình cũng muốn gửi món quà ấy đến nhiều bạn nhỏ hơn, để mỗi giờ học Toán đều có thể trở thành một cuộc phiêu lưu đáng yêu.', {
+        fontFamily: 'Nunito, sans-serif', fontSize: `${Math.max(24, Math.min(29, modalWidth * 0.025))}px`,
         fontStyle: '800', color: '#FFF8EE', stroke: '#5C3D2E', strokeThickness: 3,
-        lineSpacing: 5, align: 'left', wordWrap: { width: modalWidth * 0.58 },
+        lineSpacing: 3, align: 'left', wordWrap: { width: modalWidth * 0.54 },
         padding: { top: 8, bottom: 8, left: 10, right: 10 },
       }).setOrigin(0.5);
-    const mail = this.add.text(modalWidth * 0.12, modalHeight * 0.34, 'trudyan141@gmail.com', {
-      fontFamily: 'Nunito, sans-serif', fontSize: `${Math.max(16, Math.min(22, width * 0.011))}px`,
+    const mail = this.add.text(modalWidth * 0.13, modalHeight * 0.34, 'trudyan141@gmail.com', {
+      fontFamily: 'Nunito, sans-serif', fontSize: `${Math.max(22, Math.min(27, modalWidth * 0.023))}px`,
       fontStyle: '900', color: '#FFF1B8', stroke: '#5C3D2E', strokeThickness: 4,
       align: 'center', padding: { top: 8, bottom: 8 },
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
     mail.on('pointerup', () => { window.location.href = 'mailto:trudyan141@gmail.com'; });
+    // The sign texture includes ropes/leaves above the usable wooden face.
+    // Lay out measured text inside that face rather than around the texture centre.
+    const layoutAuthorText = () => {
+      const textX = modalWidth * 0.13;
+      const top = -modalHeight * 0.29;
+      const bottom = modalHeight * 0.40;
+      const gap = modalHeight * 0.015;
+      const blocks = [title, story, mail];
+      blocks.forEach((block) => block.setScale(1).setOrigin(0.5, 0));
+      const naturalHeight = title.height + story.height + mail.height;
+      const fit = Math.min(1, (bottom - top - gap * 2) / naturalHeight);
+      let y = top;
+      for (const block of blocks) {
+        block.setScale(fit).setPosition(textX, y);
+        y += block.height * fit + gap;
+      }
+    };
+    layoutAuthorText();
     let lookState = 'author_idle';
     let blinking = false;
     let waveResetTimer: Phaser.Time.TimerEvent | undefined;
@@ -633,9 +657,12 @@ export class HomeLandingScene extends Phaser.Scene {
         this.time.delayedCall(130, () => { blinking = false; if (author.active) author.setTexture(lookState); });
       },
     });
-    const close = this.add.image(Math.round(Math.max(90, Math.min(220, (width - 1920) * 0.15 + 90))), 110, 'close_button')
-      .setDisplaySize(76, 76).setDepth(110)
-      .setInteractive(new Phaser.Geom.Rectangle(-6, -6, 88, 88), Phaser.Geom.Rectangle.Contains);
+    // Image hit areas use unscaled texture coordinates. Keep the padded target
+    // on an unscaled container so it covers the entire displayed icon.
+    const close = this.add.container(Math.round(Math.max(90, Math.min(220, (width - 1920) * 0.15 + 90))), 110)
+      .setDepth(110);
+    close.add(this.add.image(0, 0, 'close_button').setDisplaySize(76, 76));
+    close.setSize(100, 100).setInteractive({ useHandCursor: true });
     close.on('pointerup', () => {
       soundService.playPop();
       this.input.off('pointermove', updateLook);
@@ -647,17 +674,18 @@ export class HomeLandingScene extends Phaser.Scene {
       this.time.delayedCall(100, () => { this.isDialogOpen = false; });
     });
     this.authorDialogResize = (nextWidth, nextHeight) => {
-      modalWidth = Math.min(nextWidth * 0.9, 1040);
-      modalHeight = Math.min(nextHeight * 0.84, 590);
+      modalWidth = Math.min(nextWidth * 0.94, 1200);
+      modalHeight = Math.min(nextHeight * 0.9, 720);
       modal.setPosition(nextWidth / 2, nextHeight / 2);
       board.setDisplaySize(modalWidth, modalHeight);
       author.setPosition(-modalWidth * 0.31, 30).setDisplaySize(Math.min(modalWidth * 0.29, 300), modalHeight * 0.78);
-      title.setPosition(modalWidth * 0.12, -modalHeight * 0.34).setWordWrapWidth(modalWidth * 0.58);
-      title.setFontSize(Math.max(23, Math.min(36, nextWidth * 0.018)));
-      story.setPosition(modalWidth * 0.12, -8).setWordWrapWidth(modalWidth * 0.58);
-      story.setFontSize(Math.max(17, Math.min(23, nextWidth * 0.012)));
-      mail.setPosition(modalWidth * 0.12, modalHeight * 0.34);
-      mail.setFontSize(Math.max(16, Math.min(22, nextWidth * 0.011)));
+      title.setPosition(modalWidth * 0.13, -modalHeight * 0.34).setWordWrapWidth(modalWidth * 0.54);
+      title.setFontSize(Math.max(30, Math.min(40, modalWidth * 0.034)));
+      story.setPosition(modalWidth * 0.13, -8).setWordWrapWidth(modalWidth * 0.54);
+      story.setFontSize(Math.max(24, Math.min(29, modalWidth * 0.025)));
+      mail.setPosition(modalWidth * 0.13, modalHeight * 0.34);
+      mail.setFontSize(Math.max(22, Math.min(27, modalWidth * 0.023)));
+      layoutAuthorText();
       overlay.setPosition(nextWidth / 2, nextHeight / 2).setSize(nextWidth * 2, nextHeight * 2);
       close.setPosition(Math.round(Math.max(90, Math.min(220, (nextWidth - 1920) * 0.15 + 90))), 110);
     };
@@ -1074,6 +1102,7 @@ export class HomeLandingScene extends Phaser.Scene {
     if (this.ctaAuthorContainer) this.ctaAuthorContainer.setPosition(width - 110, 95);
     if (this.ctaParentContainer) this.ctaParentContainer.setPosition(width - 235, 95);
     if (this.audioToggleContainer) this.audioToggleContainer.setPosition(width - 360, 95);
+    this.displayHelpButton?.setPosition(width - 420, 235);
     if (this.neneSprite) {
       this.cancelNeneBlink();
       this.neneSprite.setPosition(width * 0.35, height * 0.70);

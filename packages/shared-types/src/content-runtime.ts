@@ -4,6 +4,7 @@ import {validateMatchGroups,matchQuestions,matchGroupsPrompt,matchAnswersAreUniq
 import {validateCategories,categoryQuestions,categoryPrompt,CATEGORY_SCREEN_ID} from './count-category';
 import type { PrebuiltLevelBlueprint } from './index';
 import seed from '../../../docs/seed-levels-phase1.json';
+import { ADDITION_LEVELS } from './addition-island';
 import {validateExtremeData,extremeAnswers,extremePrompt,EXTREME_SCREEN_ID} from './select-extreme';
 import {validateComposite,compositeQuestions,compositePrompt,COMPOSITE_SCREEN_ID} from './composite-shapes';
 import {validatePictureSums,pictureSumQuestions,pictureSumsPrompt,pictureSumAnswersAreUnique,PICTURE_SUM_SCREEN_ID} from './picture-sums';
@@ -116,6 +117,7 @@ export function compileContent(id:string,mechanic:string,payload:unknown,prompt=
  }
  default:fail('Unsupported mechanic');
  }
- return {screenId,questions,blueprint:{levelId:id,worldId:'number_forest',order:1,nameVi:name,cognitiveLevel:1,cognitiveLabelVi:'Chiếc lá',symbol:'leaf',mechanicType:mechanic as PrebuiltLevelBlueprint['mechanicType'],topic:'',topicNumber:1,targetSkillId:'',questionPromptVi:prompt,gameplayData:d,deterministicValidation:validation,starThresholds:{threeStarTimeSec:60,maxMistakesForThreeStars:0}}};
+ const addition=ADDITION_LEVELS.find(level=>level.levelId===id);
+ return {screenId,questions,blueprint:{levelId:id,worldId:addition?.worldId||'number_forest',order:addition?.order||1,nameVi:name||addition?.nameVi||'',cognitiveLevel:addition?.cognitiveLevel||1,cognitiveLabelVi:addition?.cognitiveLabelVi||'Chiếc lá',symbol:addition?.symbol||'leaf',mechanicType:mechanic as PrebuiltLevelBlueprint['mechanicType'],topic:addition?.topic||'',topicNumber:addition?.topicNumber||1,targetSkillId:addition?.targetSkillId||'',questionPromptVi:prompt||addition?.questionPromptVi||'',gameplayData:d,deterministicValidation:validation,starThresholds:addition?.starThresholds||{threeStarTimeSec:60,maxMistakesForThreeStars:0}}};
 }
 export function scoreContent(compiled:CompiledContent,answers:unknown){const a=object(answers);if(Object.keys(a).length!==compiled.questions.length||compiled.questions.some(q=>!Object.hasOwn(a,q.id)||!q.options.includes(a[q.id])))fail('Incomplete or invalid response');if(compiled.blueprint.mechanicType==='match_groups'&&!matchAnswersAreUnique(validateMatchGroups(compiled.blueprint.gameplayData),a,compiled.blueprint.levelId))fail('A number card cannot match two groups when slot reuse is disabled');if(compiled.blueprint.mechanicType==='match_picture_sum'&&!pictureSumAnswersAreUnique(validatePictureSums(compiled.blueprint.gameplayData),a,compiled.blueprint.levelId))fail('A result card cannot match two equations when slot reuse is disabled');return compiled.questions.every(q=>questionAccepts(q,a[q.id]));}

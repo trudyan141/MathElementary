@@ -2,7 +2,7 @@
 
 > **Latest acceptance 01/10/2026:** Founder xác nhận Phase1 DONE, map/closet fixed, baseline 266df0a. Implementation/QA pending trong nhật ký cũ ở file này đã được xác nhận đó thay thế; contracts/provenance vẫn có hiệu lực. Source/provider test evidence giữ riêng, không claim agent đã chạy cloud/browser. Next work [Phase2](../phase-02-admin-platform/README.md).
 
-> **Gameplay update 03/10/2026:** Kế hoạch mở rộng được Founder duyệt sau baseline. Forest path nay có 17 placements: `nf_001`–`nf_009`, 7 mini-game IDs `nf_011`–`nf_017`, và boss `nf_010` cuối cùng. Thưởng/thử lại chi tiết ở [gameplay-refactor-plan-review.md](gameplay-refactor-plan-review.md); không có thanh/số tiến độ lượt hiển thị.
+> **Gameplay update 03/10/2026 — snapshot tại thời điểm đó:** Kế hoạch mở rộng được Founder duyệt sau baseline. Forest path khi ấy có 17 placements: `nf_001`–`nf_009`, 7 mini-game IDs `nf_011`–`nf_017`, và boss `nf_010` cuối cùng. Ngày 04/10 bổ sung `nf_018` xe buýt trước boss; seed hiện có 18 placements. Thưởng/thử lại chi tiết ở [gameplay-refactor-plan-review.md](gameplay-refactor-plan-review.md); không có thanh/số tiến độ lượt hiển thị.
 
 > **Bổ sung xe buýt 04/10/2026:** Seed hiện hành có 18 placements: chín game gốc, bảy game mở rộng `nf_011–nf_017`, `nf_018` Chuyến Xe Buýt Qua Rừng, và boss `nf_010` cuối. 17 game thường thuộc pool ngẫu nhiên 10 lượt của boss; lựa chọn được chụp lại cho phiên chơi.
 
@@ -155,7 +155,7 @@ Dữ liệu nguồn: `docs/seed-levels-phase1.json` — 100% nội dung SGK "K�
     6. *Lâu Đài Thời Gian* (Grayscale, khóa).
     *(4 hòn đảo Lớp 2–5 nằm ngoài biển xa, có sương mù khóa).*
   - **View 2 (`region-level-path?regionId=number_forest`):** Chỉ sau khi bé chọn và đi vào Rừng Số Học mới chuyển sang path map riêng; không phủ level nodes lên `world-overview`:
-    - Path là danh sách node cuộn được, dựng từ toàn bộ level data của region và kéo dài theo số level hiện có; không có giới hạn UI cố định 10/12. Phase 1 hiện có 10 seed levels, đây là số lượng nội dung hiện tại chứ không phải giới hạn layout.
+    - Path là danh sách node cuộn được, dựng từ toàn bộ level data của region và kéo dài theo số level hiện có; không có giới hạn UI cố định 10/12. MVP ban đầu có 10 seed levels; Forest hiện có 18 placements. Đây là số lượng nội dung hiện tại chứ không phải giới hạn layout.
     - Renderer lấy `levelId`, thứ tự, progress/current/locked và cờ boss từ normalized region-level view model. Model có `isBoss: true` nhận cờ nhỏ trên node chuẩn; không suy ra boss từ node index, không biến node thành tượng/đảo boss riêng. Với seed Phase 1 giữ nguyên, adapter lấy role boss đã duyệt của `nf_010` để tạo metadata runtime; không sửa seed JSON. Curriculum hiện tại có thể xếp boss cuối, nhưng UI vẫn hiển thị cờ theo metadata.
     - Avatar bé (`chosenAvatarId`) cùng bạn Nene đứng ở vị trí level hiện tại.
     - Thanh hiển thị tổng sao vàng và quả sồi tích lũy ở góc trên.
@@ -503,3 +503,7 @@ Asset/frame/file reference audit: 120 existing PNGs inspected, no duplicate cano
 - **Current handoff 01/10/2026:** All 23 client screen/state IDs implemented under 3 selectable + 9 locked scope. New screens/actions await combined Founder device/visual review; real Google/Neon/Cloud TTS verification needs configuration. No Phase 2/3 expansion before this gate. See [Phase README](README.md).
 
 03F replay coverage 01/10/2026: canonical shape/socket đủ bốn loại; 6 cặp × 2 thứ tự = 12 cases. `socket_triangle`, `socket_rectangle` đã generate/register/preload; headless cold-file/load/render và filled-state resize kiểm đủ cases. Visual pending Founder.
+
+## Delta mobile đã duyệt — 04/10/2026
+
+00A/08/18 thêm state `mobile-display-help` dùng chung, mở chủ động; không tạo screen gameplay mới. Asset reuse: parchment_modal, close_button, cta_play_plate, rotate_device_hint; không crop mockup/generate mới. Portrait help reflow; đóng về rotate-state/gameplay và đúng owner. Fullscreen chỉ từ Chơi/nút fullscreen, không auto-install. [Bàn giao và manual cases](../mobile-fullscreen-review-2026-10-04.md#12-bàn-giao-implementation--04102026). Source/typecheck/build có evidence; Founder Canvas/iPhone/Android QA pending, không thay acceptance baseline các màn.

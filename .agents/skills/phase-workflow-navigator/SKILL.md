@@ -44,3 +44,8 @@ When a task ends, update the owning phase README and canonical docs if scope, st
 ## Current 3.B handoff — 04/10/2026
 
 Founder authorized completing all remaining gameplay before per-screen manual acceptance during the overnight request. Implemented catalog now has49 actual Admin choices (17 legacy +18 new core profiles +13 explicit enhancement choices +B10),22 registered gameplay scene keys,21 compiler mechanics. Core scope35/110 remains unchanged. Read phaseREADME and `reports/phase-3b-manual-handoff-2026-10-04.md`; screens/assets are implemented-awaiting-Founder-QA, not accepted. Next is manual config/QA and fixes, then3.C/3.D; do not open islands or publish trials automatically. Historical foundation handoffs and the20-layout proposal must not override the newer source inventory.
+
+
+## Admin gallery maintenance — Founder 04/10/2026
+
+When adding/updating any game scene/art/font/default or working on the picker, read [the current gallery contract](../../../docs/phases/phase-03-grade1-expansion/admin-game-gallery.md). Cards only consume persisted WebP files. Missing/stale/index/image errors must never start a renderer. Only explicit/resumable backend full batches use hidden runtime capture and automatic persistence; reload the index after server confirmation and show the storage location/count. Keep the full-catalog fresh rebuild endpoint, durable/resumable batch and app-level notification confirmed by server file counts. Do not introduce manual export/import as the required thumbnail workflow. Run `pnpm check:template-gallery`; report actual image/server/manual QA separately from mocked checks. No autonomous browser test or ENV reading.

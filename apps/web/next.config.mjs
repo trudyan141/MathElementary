@@ -1,4 +1,8 @@
 import './scripts/env.mjs';
+import {fileURLToPath} from 'node:url';
+import {createVisualRevision} from '../game/visual-revision-plugin.mjs';
+
+const gameVisual=createVisualRevision(fileURLToPath(new URL('../game/',import.meta.url)));
 
 process.env.WS_NO_BUFFER_UTIL = '1';
 process.env.WS_NO_UTF_8_VALIDATE = '1';
@@ -11,8 +15,11 @@ const nextConfig = {
       source: `/admin/${path}/:rest*`, destination: `/${path}/:rest*`, permanent: false,
     }));
   },
-  webpack: (config, { isServer }) => {
+  webpack: (config, { isServer, webpack }) => {
     if (isServer) {
+      // Only production/server code needs the build fingerprint. Dev APIs read
+      // the live allowlisted source; browser code uses backend metadata + Canvas evidence.
+      config.plugins.push(new webpack.DefinePlugin({GAME_GALLERY_VISUAL_REVISION:JSON.stringify(gameVisual.revision())}));
       config.externals = config.externals || [];
       config.externals.push({
         bufferutil: 'commonjs bufferutil',
@@ -27,4 +34,3 @@ const nextConfig = {
 };
 
 export default nextConfig;
-

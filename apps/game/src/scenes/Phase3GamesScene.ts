@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import {ArithmeticAdventureBoard,ARITHMETIC_ART,type ArithmeticWork} from '../ui/arithmeticAdventure';
 import {LessonScene} from './LessonScene';
 import {art,framedArt,numberDisplay,mathSign,gameButton} from '../ui/gameplayArt';
 import {soundService,type SceneSound} from '../services/audio';
@@ -11,31 +12,48 @@ type Work={tens:number;units:number;transferred:Set<number>;cells:Set<number>;pi
 const REQUIRED=['number_tile','number_socket','math_rope_segment','math_rope_joint','icon_star','shape_circle','shape_triangle','shape_square','shape_rectangle','tree_apple','icon_acorn'];
 /** Six family layouts, plus opt-in boards for legacy exercise extensions and ten-question review. */
 class Phase3GamesScene extends LessonScene{
+ private arithmeticBoard?:ArithmeticAdventureBoard;private arithmeticWork=new Map<string,ArithmeticWork>();
  private bossActor?:Phaser.GameObjects.Sprite;private busSound?:SceneSound;private work=new Map<string,Work>();private activeWork!:Work;private workingId='';private manipulationLocked=false;private submitted?:LessonAnswer;private currentData:Record<string,any>={};
  protected board!:Phaser.GameObjects.Container;private hourHand?:Phaser.GameObjects.Container;private feedbackTargets:Phaser.GameObjects.Container[]=[];
  constructor(screen:string,extra:string[]=[]){super(screen,'', [...REQUIRED,...extra,screen==='03M'?'phase3_bus_road':'phase3_learning_meadow',...(screen==='03J'?['phase3_learning_garden']:[])]);}
- init(data:Parameters<LessonScene['init']>[0]={}){this.work.clear();this.workingId='';this.manipulationLocked=false;this.submitted=undefined;this.bossActor=undefined;super.init(data);}
+ init(data:Parameters<LessonScene['init']>[0]={}){this.work.clear();this.arithmeticWork.clear();this.arithmeticBoard=undefined;this.workingId='';this.manipulationLocked=false;this.submitted=undefined;this.bossActor=undefined;super.init(data);}
  create(){
   super.create();const pause=()=>this.busSound?.pause(),resume=()=>this.busSound?.resume(),stop=()=>{this.busSound?.stop();this.busSound=undefined;};
   this.events.on('pause',pause);this.events.on('resume',resume);this.events.on('sleep',pause);this.events.on('wake',resume);
   this.events.once('shutdown',()=>{stop();this.events.off('pause',pause);this.events.off('resume',resume);this.events.off('sleep',pause);this.events.off('wake',resume);});
  }
  applyReducedMotion(){super.applyReducedMotion();if(this.reduced){this.busSound?.stop();this.busSound=undefined;}if(this.bossActor?.scene&&this.reduced){this.bossActor.stop();this.bossActor.setFrame(this.bossActor.getData('feedbackPose')||'idle');}}
+ protected draw(){super.draw();this.arithmeticBoard?.positionActors(this.hero,this.nene);}
  protected extraArt(){
+  if(this.session.questions.some(q=>q.data.adventureVersion===2))return ARITHMETIC_ART;
+
   if(this.level.mechanicType!=='review_manifest')return [];
   const needed=new Set<string>([islandBossAsset(this.level.gameplayData.bossActorAssetId)]),families=new Set(this.session.questions.map(q=>q.data.familyMechanic||q.kind));
   const assets:Record<string,string[]>={place_value:['phase3_bundle_tie','phase3_counting_stick','phase3_counting_plate_peach','phase3_counting_plate_mint'],measure_length:['phase3_ruler_body','phase3_measure_rod'],clock_hour:['phase3_learning_garden','phase3_clock_face','phase3_clock_rack',...CLOCK_FOOD_ASSETS,'backpack_dino'],calendar_day:['phase3_calendar_board','phase3_calendar_cell'],spatial_blocks:Object.values(SOLID_ASSETS),bus_trip:['phase3_bus_road','phase3_bus','phase3_bus_stop','phase3_wheel_dust',...BUS_PASSENGER_ASSETS]};
   for(const family of families)for(const key of assets[String(family)]||[])needed.add(key);
   return [...needed];
  }
- protected backgroundArtKey(){const q=this.session.current,d=q.data,kind=d.familyMechanic||q.kind;if(kind==='bus_trip')return 'phase3_bus_road';const activity=String(d.activityAsset||''),food=d.mode==='activity'&&(CLOCK_FOOD_ASSETS.some(asset=>asset===activity)||['life_round_plate','life_square_cookie','tree_apple'].includes(activity)||String(d.activityVi).includes('sáng'));return kind==='clock_hour'&&food?'phase3_learning_garden':'phase3_learning_meadow';}
+ protected backgroundArtKey(){if(this.session.current.data.adventureVersion===2)return 'arithmetic_orchard_bg';if(this.level.worldId==='addition_village')return 'phase3_addition_village_bg';const q=this.session.current,d=q.data,kind=d.familyMechanic||q.kind;if(kind==='bus_trip')return 'phase3_bus_road';const activity=String(d.activityAsset||''),food=d.mode==='activity'&&(CLOCK_FOOD_ASSETS.some(asset=>asset===activity)||['life_round_plate','life_square_cookie','tree_apple'].includes(activity)||String(d.activityVi).includes('sáng'));return kind==='clock_hour'&&food?'phase3_learning_garden':'phase3_learning_meadow';}
  private manipulationSound(){const kind=this.currentData.familyMechanic||this.session.current.kind;if(kind==='place_value'||kind==='measure_length'||kind==='spatial_blocks')soundService.playMaterial('wood');else if(kind==='calendar_day')soundService.playMaterial('paper');else if(kind==='clock_hour')soundService.playMaterial('clock');else if(kind==='bus_trip')soundService.playMaterial('step');else soundService.playPop();}
  protected renderQuestion(){
   this.input.dragDistanceThreshold=Math.ceil(8/Math.max(.2,this.game.canvas.clientWidth/this.scale.width));this.input.dragTimeThreshold=0;
-  const q=this.session.current,d=q.data as Record<string,any>,kind=d.familyMechanic||q.kind;this.currentData=d;this.workingId=q.id;this.manipulationLocked=false;this.submitted=undefined;this.feedbackTargets=[];
+  const q=this.session.current,d=q.data as Record<string,any>,kind=d.familyMechanic||q.kind;
+  // The bus scene itself is the source of truth for the passenger count. Keep
+  // a generated/replayed question aligned with the arithmetic shown at this stop.
+  if(kind==='bus_trip'){
+   const count=Math.max(0,Number(d.before)-Number(d.off)+Number(d.on));
+   if(q.expected!==count){q.expected=count;q.acceptedAnswers=[count];q.options=[count-1,count,count+1].filter(value=>value>=0&&value<=Number(d.maxPassengers));}
+  }
+  this.currentData=d;this.workingId=q.id;this.manipulationLocked=false;this.submitted=undefined;this.feedbackTargets=[];
   this.activeWork=this.work.get(q.id)||{tens:0,units:0,transferred:new Set(),cells:new Set(),pieces:[],aligned:false,hour:12,week:0,done:false,jumps:0};this.work.set(q.id,this.activeWork);
   this.board=this.add.container(0,0);this.stage.add(this.board);
-  if(kind==='bus_trip')this.bus(d);
+  this.arithmeticBoard=undefined;
+  if(d.adventureVersion===2){
+   const key=d.activity==='delivery'?this.level.levelId+':delivery':q.id;
+   const work=this.arithmeticWork.get(key)||{moves:new Set<number>(),extra:new Set<number>(),delivered:new Set<number>()};this.arithmeticWork.set(key,work);
+   this.arithmeticBoard=new ArithmeticAdventureBoard({scene:this,board:this.board,data:d,work,choices:q.options,expected:q.expected,reduced:this.reduced,locked:()=>this.manipulationLocked||this.settled,answer:(value,orderIndex)=>{if(orderIndex!==undefined){const index=this.session.active.findIndex((question,i)=>i>=this.session.index&&question.data.orderIndex===orderIndex);if(index<0)return;[this.session.active[this.session.index],this.session.active[index]]=[this.session.active[index],this.session.active[this.session.index]];this.currentData=this.session.current.data;this.workingId=this.session.current.id;}this.answer(value);},redraw:()=>this.rerender(),manipulated:()=>this.resetHint(),register:option=>this.options.push(option)});this.arithmeticBoard.render();
+  }
+  else if(kind==='bus_trip')this.bus(d);
   else if(kind==='place_value')this.place(d);
   else if(kind==='measure_length')this.measure(d);
   else if(kind==='clock_hour')this.clock(d);
@@ -44,7 +62,7 @@ class Phase3GamesScene extends LessonScene{
   else this.variant(d);
   if(this.level.mechanicType==='review_manifest'){this.board.add(numberDisplay(this,500,265,this.session.index+1,40));this.board.add(numberDisplay(this,590,265,10,40));this.bossActor=islandBoss(this,islandBossAsset(this.level.gameplayData.bossActorAssetId),this.scale.width/2-110,365,140,this.reduced);this.board.add(this.bossActor);}
  }
- private rerender(){if(this.manipulationLocked||this.settled)return;this.board.destroy();this.options=[];this.renderQuestion();}
+ private rerender(){if(this.manipulationLocked||this.settled)return;this.board.destroy();this.options=[];this.renderQuestion();this.resetActorPoses();this.arithmeticBoard?.positionActors(this.hero,this.nene);}
  private label(text:string,x:number,y:number,size=30){const t=this.add.text(x,y,text,{fontFamily:'Nunito',fontSize:`${size}px`,fontStyle:'bold',color:'#5C3D2E',align:'center',wordWrap:{width:380}}).setOrigin(.5);this.board.add(t);return t;}
  private panel(x:number,y:number,w:number,h:number){const p=art(this,x,y,'number_tile',h).setDisplaySize(w,h);this.board.add(p);return p;}
  private token(key:string,x:number,y:number,size=90){const p=art(this,x,y,key,size);this.board.add(p);return p;}
@@ -58,8 +76,15 @@ class Phase3GamesScene extends LessonScene{
  private choose(values=this.session.current.options,y=850){values.forEach((value,i)=>{const n=values.length,cols=Math.min(4,n),row=Math.floor(i/cols),col=i%cols,c=this.choice(value,(col-(Math.min(cols,n-row*cols)-1)/2)*250,y+row*165);if(typeof value==='string'&&!['>','<','='].includes(value)){if(['+','-'].includes(value))c.add(mathSign(this,0,0,value,64));else if(SHAPE_NAMES[value])c.add(art(this,0,0,SOLID_ASSETS[value]||'shape_'+value,85));else this.formula(value,c);}
    this.board.add(c);});}
  private formula(text:string,parent:Phaser.GameObjects.Container){const m=/^(\d+)([+-])(\d+)$/.exec(text);if(m){parent.add(numberDisplay(this,-58,0,Number(m[1]),40));parent.add(mathSign(this,0,0,m[2],35));parent.add(numberDisplay(this,58,0,Number(m[3]),40));}}
- protected answer(value:LessonAnswer){if(this.manipulationLocked)return;const q=this.session.current,d=q.data as Record<string,any>,w=this.activeWork,kind=d.familyMechanic||q.kind;
+ protected answer(value:LessonAnswer){if(this.manipulationLocked)return;if(this.arithmeticBoard&&!this.arithmeticBoard.canAnswer(value))return;const q=this.session.current,d=q.data as Record<string,any>,w=this.activeWork,kind=d.familyMechanic||q.kind;
   if(kind==='bus_trip'&&w.transferred.size<d.off+d.on)return;
+  if(kind==='bus_trip'){
+   const seated=this.busSeats(d,w).filter((id):id is number=>id!==null).length;
+   // Score what the child can actually count on the bus after their moves.
+   // This protects the interaction from a stale generated answer.
+   q.expected=seated;q.acceptedAnswers=[seated];
+   if(!q.options.includes(seated))q.options=[seated-1,seated,seated+1].filter(n=>n>=0&&n<=Number(d.maxPassengers));
+  }
   if(kind==='place_value'&&d.mode==='build'&&value!==w.tens*10+w.units)return;
   if(kind==='place_value'&&d.mode==='bundle'&&!w.done)return;
   if(kind==='measure_length'&&d.mode==='ruler'&&!w.aligned)return;
@@ -72,7 +97,7 @@ class Phase3GamesScene extends LessonScene{
   if(d.mode==='shape_build'&&w.pieces.join(',')!==value)return;
   if(kind==='spatial_blocks'&&d.mode==='position'){const spots:Record<string,[number,number]>={left:[-370,550],right:[370,550],above:[0,340],below:[0,780],front:[-180,700],behind:[180,420]},point=spots[String(value)];if(point){const placed=this.token('tree_apple',point[0],point[1],90);if(value==='behind')this.board.sendToBack(placed);}}
   this.submitted=value;const before=this.session.index;super.answer(value);if(this.session.index!==before||this.session.outcomes.has(this.workingId)){this.manipulationLocked=true;this.board.list.forEach(o=>{const go=o as Phaser.GameObjects.GameObject&{disableInteractive?:()=>unknown};go.disableInteractive?.();});}}
- protected afterAnswer(correct:boolean){if(this.bossActor?.scene){this.bossActor.stop();this.bossActor.setData('feedbackPose',correct?'celebrate':'encourage');const oldFrame=this.bossActor.frame.name,pose=correct?'celebrate':'encourage';if(this.reduced)this.bossActor.setFrame(pose);else{const ghost=framedArt(this,this.bossActor.x,this.bossActor.y,this.bossActor.texture.key,String(oldFrame),140).setOrigin(.5,1);this.board.add(ghost);this.bossActor.setFrame(pose).setAlpha(0);this.feedback?.tween({targets:this.bossActor,alpha:1,duration:180});this.feedback?.tween({targets:ghost,alpha:0,duration:180,onComplete:()=>ghost.destroy()});}}if(correct){if(!this.reduced&&this.feedbackTargets.length)this.feedback?.tween({targets:this.feedbackTargets,scaleX:1.07,scaleY:.94,duration:180,yoyo:true,ease:'Back.easeOut'});this.token('icon_star',0,345,75);if((this.currentData.familyMechanic||this.level.mechanicType)==='bus_trip'&&this.feedbackTargets[0])this.departBus(this.feedbackTargets[0]); }else{if(this.activeWork.estimate!==undefined){this.activeWork.estimate=undefined;this.activeWork.aligned=false;}if(!this.reduced)this.feedback?.tween({targets:this.board,x:8,duration:80,yoyo:true,repeat:2});} }
+ protected afterAnswer(correct:boolean){this.arithmeticBoard?.feedback(correct,this.feedback,this.hero,this.nene);if(this.bossActor?.scene){this.bossActor.stop();this.bossActor.setData('feedbackPose',correct?'celebrate':'encourage');const oldFrame=this.bossActor.frame.name,pose=correct?'celebrate':'encourage';if(this.reduced)this.bossActor.setFrame(pose);else{const ghost=framedArt(this,this.bossActor.x,this.bossActor.y,this.bossActor.texture.key,String(oldFrame),140).setOrigin(.5,1);this.board.add(ghost);this.bossActor.setFrame(pose).setAlpha(0);this.feedback?.tween({targets:this.bossActor,alpha:1,duration:180});this.feedback?.tween({targets:ghost,alpha:0,duration:180,onComplete:()=>ghost.destroy()});}}if(correct){if(!this.reduced&&this.feedbackTargets.length)this.feedback?.tween({targets:this.feedbackTargets,scaleX:1.07,scaleY:.94,duration:180,yoyo:true,ease:'Back.easeOut'});this.token('icon_star',0,345,75);if((this.currentData.familyMechanic||this.level.mechanicType)==='bus_trip'&&this.feedbackTargets[0])this.departBus(this.feedbackTargets[0]); }else{if(this.activeWork.estimate!==undefined){this.activeWork.estimate=undefined;this.activeWork.aligned=false;}if(!this.reduced)this.feedback?.tween({targets:this.board,x:8,duration:80,yoyo:true,repeat:2});} }
  private departBus(bus:Phaser.GameObjects.Container){
   if(this.reduced){this.feedback?.tween({targets:bus,alpha:0,duration:160,delay:350});return;}
   this.feedback?.delay(350,()=>{
@@ -91,7 +116,7 @@ class Phase3GamesScene extends LessonScene{
  private draggable(c:Phaser.GameObjects.Container,drop:(x:number,y:number)=>boolean){
   const ox=c.x,oy=c.y;if(!c.input)this.hit(c,130,140,()=>{});this.input.setDraggable(c);c.on('dragstart',()=>c.setData('skipTap',true));c.on('drag',(_p:Phaser.Input.Pointer,x:number,y:number)=>{if(!this.manipulationLocked){c.setPosition(x,y);c.setDepth(20);}});c.on('dragend',()=>{c.setDepth(0);if(this.manipulationLocked){c.setPosition(ox,oy);return;}if(!drop(c.x,c.y)){soundService.playSoftRetry();if(this.reduced)c.setPosition(ox,oy);else this.tweens.add({targets:c,x:ox,y:oy,duration:180,ease:'Back.easeOut'});}else this.manipulationSound();});return c;
  }
- private moveAndRedraw(c:Phaser.GameObjects.Container,action:()=>void,x:number,y:number){action();if(this.reduced){this.rerender();return;}this.manipulationLocked=true;this.tweens.add({targets:c,x,y,duration:260,ease:'Back.easeOut',onComplete:()=>{this.manipulationLocked=false;this.rerender();}});}
+ private moveAndRedraw(c:Phaser.GameObjects.Container,action:()=>void,x:number,y:number){action();if(this.reduced){this.rerender();return;}this.manipulationLocked=true;let finished=false;const finish=()=>{if(finished)return;finished=true;this.manipulationLocked=false;this.rerender();};this.tweens.add({targets:c,x,y,duration:260,ease:'Back.easeOut',onComplete:finish,onStop:finish});}
  private busSeats(d:Record<string,any>,w:Work){
   const seats:Array<number|null>=Array.from({length:d.maxPassengers},(_,i)=>i<d.before&&!w.busOff?.has(i)?i:null);
   for(let i=0;i<d.on;i++)if(w.transferred.has(d.off+i)){const remembered=w.busBoardedSeats?.get(d.before+i),empty=remembered!==undefined&&seats[remembered]===null?remembered:seats.indexOf(null);if(empty>=0)seats[empty]=d.before+i;}
@@ -280,7 +305,11 @@ class Phase3GamesScene extends LessonScene{
   this.choose();
  }
  protected gameplayHeroLayout(width:number,height:number){
-  const q=this.session.current;if((q.data.familyMechanic||q.kind)==='bus_trip')return {x:width*.1,size:210};
+  // LessonSession.current becomes undefined as soon as the final answer is
+  // accepted. Keep the active layout available through the feedback callback,
+  // which still recreates the chosen avatar after the session has finished.
+  const q=this.session?.current,mechanic=q?.data.familyMechanic||q?.kind||this.currentData.familyMechanic||this.currentData.kind;
+  if(mechanic==='bus_trip')return {x:width*.1,size:210};
   return super.gameplayHeroLayout(width,height);
  }
  protected interactionKey(e:KeyboardEvent){if(e.key==='Enter'&&this.session.current?.data.mode==='set'){this.answer(this.activeWork.hour);return true;}if(['ArrowLeft','ArrowRight'].includes(e.key)&&this.session.current?.kind==='clock_hour'&&this.session.current.data.mode==='set'){e.preventDefault();this.activeWork.hour=(this.activeWork.hour+(e.key==='ArrowRight'?1:11)-1)%12+1;this.rerender();return true;}return false;}

@@ -1,3 +1,4 @@
+import {blueprintForLevel} from '../models/regionPath';
 import {isPractice,type PracticeDescriptor} from '../../../../packages/shared-types/src/practice';
 import {gameApi} from './api';
 export interface SavedPractice {practice:PracticeDescriptor;retryQuestionIds?:string[]}
@@ -15,5 +16,6 @@ export function newPractice(levelId:string):PracticeDescriptor {
     ? crypto.getRandomValues(new Uint32Array(1))[0]
     : Math.floor(Math.random() * 0xffffffff);
   if (seed === previous) seed = (seed + 1) >>> 0;
- const practice:PracticeDescriptor={version:2,seed,levelId};savePractice(practice);return practice;
+ const contentVersionId=blueprintForLevel(levelId)?.blueprint.contentVersionId;
+ const practice:PracticeDescriptor={version:2,seed,levelId,...(contentVersionId?{contentVersionId}:{})};savePractice(practice);return practice;
 }

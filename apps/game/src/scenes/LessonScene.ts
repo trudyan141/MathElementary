@@ -43,7 +43,7 @@ export class LessonScene extends Phaser.Scene {
   protected bossContext?:BossRunContext;
   protected campaignReplay=false;
   constructor(readonly screenId:string,readonly defaultLevel:string,readonly requiredArt:string[]){super('Gameplay'+screenId+'Scene');}
-  init(data:{practice?:PracticeDescriptor;levelId?:string;retryQuestionIds?:string[];remediationQuestId?:string;bossContext?:BossRunContext;runId?:string;campaignReplay?:boolean}={}){
+  init(data:{practice?:PracticeDescriptor;levelId?:string;retryQuestionIds?:string[];remediationQuestId?:string;bossContext?:BossRunContext;runId?:string;campaignReplay?:boolean;contentVersionId?:string|null}={}){
     this.remediationQuestId=undefined;this.error='';this.elapsed=0;this.lastTime=0;this.hints=0;this.settled=false;this.busy=false;this.runId=data.runId||safeUUID();this.options=[];this.answerAttempts.clear();this.answerHint=undefined;this.answerReveal=undefined;
     this.heroId=gameApi.getChosenAvatarId();this.reduced=prefersReducedMotion();
     this.practice=data.practice;
@@ -53,17 +53,21 @@ export class LessonScene extends Phaser.Scene {
     if(this.practice)try{savePractice(this.practice,data.retryQuestionIds);}catch{this.error='Chưa lưu được bài luyện.';return;}
     if(data.practice&&!isPractice(data.practice,data.levelId||this.defaultLevel)){this.error='Bài luyện chưa đọc được.';return;}
     let mapped:ReturnType<typeof blueprintForLevel>;
-    try{mapped=blueprintForLevel(data.levelId||this.defaultLevel,this.practice);}catch{this.error='Hành trình chưa sẵn sàng.';return;}
+    try{let revision=data.contentVersionId;
+      if(revision===undefined&&!this.practice&&data.retryQuestionIds&&/^av_\d{3}$/.test(data.levelId||'')){
+        const event=[...gameApi.getHistory()].filter(e=>e.levelId===data.levelId&&data.retryQuestionIds!.includes(e.questionId)).sort((a,b)=>b.timestamp-a.timestamp)[0];revision=event?.contentVersionId??null;
+      }
+      mapped=blueprintForLevel(data.levelId||this.defaultLevel,this.practice,revision);}catch{this.error='Hành trình chưa sẵn sàng.';return;}
     if(!mapped||mapped.screenId!==this.screenId||!HERO_IDS.includes(this.heroId as typeof HERO_IDS[number])){this.error='Con quay lại chọn hành trình nhé.';return;}
     if(!this.bossContext&&!isLevelUnlocked(mapped.blueprint.levelId,1080)){this.error='Con hoàn thành trạm trước nhé.';return;}
     if(data.remediationQuestId&&this.practice){this.error='Bài luyện không dùng thư nhiệm vụ.';return;}
     if(data.remediationQuestId){const quest=journalSnapshot(gameApi.getHistory()).retry.find(q=>q.questId===data.remediationQuestId&&q.levelId===mapped.blueprint.levelId);if(!quest||!data.retryQuestionIds||quest.questionIds.length!==data.retryQuestionIds.length||quest.questionIds.some(id=>!data.retryQuestionIds!.includes(id))){this.error='Thư này đã được luyện rồi.';return;}this.remediationQuestId=quest.questId;}
-    this.level=mapped.blueprint as PrebuiltLevelBlueprint;try{this.session=new LessonSession(this.level.levelId,data.retryQuestionIds,this.practice,this.level.campaignConfig?.retry?.immediatelyRepeatWrongQuestion!==false);}catch{this.error='Hành trình chưa sẵn sàng.';}
+    this.level=mapped.blueprint as PrebuiltLevelBlueprint;try{this.session=new LessonSession(this.level.levelId,data.retryQuestionIds,this.practice,this.level.campaignConfig?.retry?.immediatelyRepeatWrongQuestion!==false,[...this.runId].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261),this.level);}catch{this.error='Hành trình chưa sẵn sàng.';}
   }
   protected extraArt():string[]{return [];}
-  preload(){loadShared(this,[...COMMON,...this.requiredArt,...(this.error?[]:[this.heroId,this.heroId+'_celebrate',this.heroId+'_think',this.heroId+'_encourage',...this.extraArt(),...bossPresentationAssets(this.bossContext)])]);}
+  preload(){loadShared(this,[...COMMON,...this.requiredArt,...(this.error?[]:[this.heroId,this.heroId+'_celebrate',this.heroId+'_think',this.heroId+'_encourage',...this.extraArt(),...bossPresentationAssets(this.bossContext)])]);if(!this.error&&this.level.worldId==='addition_village'&&!this.textures.exists('phase3_addition_village_bg'))this.load.image('phase3_addition_village_bg','assets/phase-03/addition-village-path-tile.png');}
   create(){
-    if(this.error||[...COMMON,...this.requiredArt,this.heroId,this.heroId+'_celebrate',this.heroId+'_think',this.heroId+'_encourage',...this.extraArt()].some(key=>!this.textures.exists(key))){
+    if(this.error||[...COMMON,...this.requiredArt,this.heroId,this.heroId+'_celebrate',this.heroId+'_think',this.heroId+'_encourage',...this.extraArt(),...(this.level.worldId==='addition_village'?['phase3_addition_village_bg']:[])].some(key=>!this.textures.exists(key))){
       this.add.text(this.scale.width/2,400,this.error||'Chưa tải đủ hình. Mình thử lại nhé.',{fontFamily:'Nunito',fontSize:'36px',color:'#5C3D2E'}).setOrigin(.5);
       gameButton(this,this.scale.width/2,580,this.error?'Về bản đồ':'Thử lại',()=>this.error?this.back():this.scene.restart({practice:this.practice,levelId:this.level.levelId,retryQuestionIds:this.session.active.map(q=>q.id)}),true);return;
     }
@@ -78,7 +82,7 @@ export class LessonScene extends Phaser.Scene {
     this.requirements=levelRequirements(this,this.level.nameVi,this.session.current?.prompt||this.level.questionPromptVi);
     pauseButton(this);this.stage=this.add.container(width/2,0);this.renderQuestion();if(this.totalWrongAttempts(this.session.current.id)>=(this.level.campaignConfig?.answerHint?.wrongAttemptsToShowIcon||5)){if(this.level.campaignConfig?.answerHint?.revealOnlyWhenTapped===false)this.revealAnswer();else this.showAnswerHint();}
     const heroLayout=this.gameplayHeroLayout(width,height);
-    this.hero=art(this,heroLayout.x,height-90,this.heroId+'_think',heroLayout.size).setOrigin(.5,1);this.nene=art(this,width*.87,height-90,'nene_idle',205).setOrigin(.5,1);
+    this.hero=art(this,heroLayout.x,height-90,this.heroId+'_think',heroLayout.size).setOrigin(.5,1).setDepth(40);this.nene=art(this,width*.87,height-90,'nene_idle',205).setOrigin(.5,1).setDepth(40);
     if(this.bossContext)drawBossRoundMarker(this,this.bossContext);
     const close=this.add.container(Math.round(Math.max(90,Math.min(220,(width-1920)*.15+90))),110);close.add(art(this,0,0,'close_button',76).setDisplaySize(76,76));close.setSize(100,100).setInteractive({useHandCursor:true}).on('pointerup',()=>this.back());
   }
@@ -101,7 +105,7 @@ export class LessonScene extends Phaser.Scene {
     this.setNenePose(answer.correct?'nene_wave':'nene_think');
     answer.correct?soundService.playCorrectChime():soundService.playSoftRetry();soundService.speakPrompt(answer.correct?'Đúng rồi!':'Không sao, mình cùng luyện thêm nhé.');
     if(!answer.correct&&this.totalWrongAttempts(question.id)>=(this.level.campaignConfig?.answerHint?.wrongAttemptsToShowIcon||5)){if(this.level.campaignConfig?.answerHint?.revealOnlyWhenTapped===false)this.revealAnswer();else this.showAnswerHint();}else if(answer.correct){this.answerHint?.destroy();this.answerHint=undefined;this.answerReveal?.destroy();this.answerReveal=undefined;}
-    const foot={x:this.hero.x,y:this.hero.y,parent:this.hero.parentContainer};this.hero.destroy();this.hero=art(this,foot.x,foot.y,this.heroId+(answer.correct?'_celebrate':'_encourage'),this.gameplayHeroLayout(this.scale.width,this.scale.height).size).setOrigin(.5,1);foot.parent?.add(this.hero);
+    const foot={x:this.hero.x,y:this.hero.y,parent:this.hero.parentContainer};this.hero.destroy();this.hero=art(this,foot.x,foot.y,this.heroId+(answer.correct?'_celebrate':'_encourage'),this.gameplayHeroLayout(this.scale.width,this.scale.height).size).setOrigin(.5,1).setDepth(40);foot.parent?.add(this.hero);
     this.feedback=new FeedbackSequence(this,()=>{if(answer.finished)this.finish();else {this.tweens.killAll();this.options=[];this.busy=false;this.renderNextQuestion();this.resetHint();}},this.reduced);
     this.afterAnswer(answer.correct);
   }
@@ -109,13 +113,13 @@ export class LessonScene extends Phaser.Scene {
     // Coordinates belong to the current parent (the scrolling stream in 03B).
     const {x,y,parentContainer}=this.nene;
     this.nene.destroy();
-    this.nene=art(this,x,y,key,205).setOrigin(.5,1);
+    this.nene=art(this,x,y,key,205).setOrigin(.5,1).setDepth(40);
     parentContainer?.add(this.nene);
   }
   protected afterAnswer(_correct:boolean){}
   protected renderNextQuestion(){this.children.removeAll(true);this.answerHint=undefined;this.answerReveal=undefined;this.draw();}
   protected refreshQuestionPrompt(){const text=this.session.current.prompt,prompt=this.requirements?.list[2];if(prompt instanceof Phaser.GameObjects.Text)prompt.setText(text);soundService.speakPrompt(text);}
-  protected resetActorPoses(){const {width,height}=this.scale,heroLayout=this.gameplayHeroLayout(width,height);this.hero.destroy();this.hero=art(this,heroLayout.x,height-90,this.heroId+'_think',heroLayout.size).setOrigin(.5,1);this.nene.destroy();this.nene=art(this,width*.87,height-90,'nene_idle',205).setOrigin(.5,1);}
+  protected resetActorPoses(){const {width,height}=this.scale,heroLayout=this.gameplayHeroLayout(width,height);this.hero.destroy();this.hero=art(this,heroLayout.x,height-90,this.heroId+'_think',heroLayout.size).setOrigin(.5,1).setDepth(40);this.nene.destroy();this.nene=art(this,width*.87,height-90,'nene_idle',205).setOrigin(.5,1).setDepth(40);}
   private finish(){
     if(this.settled)return;this.settled=true;
     if(finishPinned(this))return;
@@ -126,7 +130,7 @@ export class LessonScene extends Phaser.Scene {
     if(!wrong.length){
       if(!this.practice||this.campaignReplay){const before=gameApi.getProfile(),oldStars=before.totalStars,oldAcorns=before.totalAcorns;gameApi.recordLevelCompletion(this.level.levelId,0,0,this.remediationQuestId,this.level.campaignConfig,this.campaignReplay);const after=gameApi.getProfile();stars=after.totalStars-oldStars;acorns=after.totalAcorns-oldAcorns;playsDone=gameApi.getCampaignPlayCount(this.level.levelId,this.level.campaignConfig);}
     }
-    const result:LevelResult={practice:this.practice,remediationQuestId:this.remediationQuestId,runId:this.runId,levelId:this.level.levelId,screenId:this.screenId,childId:profile.childId,chosenAvatarId:this.heroId,timeSpentMs:Math.round(this.elapsed),
+    const result:LevelResult={contentVersionId:this.level.contentVersionId??null,practice:this.practice,remediationQuestId:this.remediationQuestId,runId:this.runId,levelId:this.level.levelId,screenId:this.screenId,childId:profile.childId,chosenAvatarId:this.heroId,timeSpentMs:Math.round(this.elapsed),
       correctCount:this.session.active.length-wrong.length,totalQuestions:this.session.active.length,stars,acorns,firstCompletion:!wrong.length&&first&&playsDone>=playsRequired,playsDone,playsRequired,incorrectQuestionIds:wrong,campaignReplay:this.campaignReplay};
     if(this.practice)try{savePractice(this.practice,wrong);}catch{/* Keep the original persisted seed even when storage fills. */}
     if(this.bossContext&&!wrong.length){const context={...this.bossContext,activeRun:undefined,completed:[...this.bossContext.completed,{levelId:this.level.levelId,runId:this.runId}]};saveBossRun(context);this.scene.start('GameplayBossRunScene',{context});return;}

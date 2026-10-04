@@ -100,7 +100,7 @@ export interface PrebuiltLevelBlueprint {
   contentVersionId?: string;
   difficultyRank?: number;
   levelId: string;
-  worldId: 'number_forest';
+  worldId: string;
   order: number;             // Ordered position on the region path.
   nameVi: string;            // Tên tiếng Việt thuần túy
   cognitiveLevel: CognitiveLevel; // 1, 2, hoặc 3

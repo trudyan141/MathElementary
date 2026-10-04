@@ -37,3 +37,9 @@ Founder review 01/10/2026 overrides absolute Zero-Text: brief Vietnamese require
 ## Answer reveal and completion feedback — Phase 1/3
 
 Start comparison scales level; tilt only for a correct response, wrong responses leave them level, equality stays level. Do not show running totals under counting baskets that give away the answer. Drag targets cover the meaningful prop area (e.g. whole basket), not only tiny contents. Navigation/next question waits for finite feedback completion and a result hold; idle loops are excluded. Preserve pause/reduced-motion/resize behavior without an early transition or stuck gate.
+
+## Quy tắc vùng chứa chữ — Founder 04/10/2026
+
+Mọi text mới hoặc được sửa phải nằm hoàn toàn trong vùng nội dung thực tế của background/image khung chứa, có padding rõ ràng; không lấy toàn bộ bounding box ảnh (gồm viền, dây, lá, alpha) làm vùng chữ. Chữ không được chạm/đè nhân vật, icon, vật trang trí, nút hay chữ khác; phải dự phòng khoảng cách và vùng riêng cho từng thành phần. Đo chiều cao sau word-wrap, tính cả stroke/padding và kiểm tra lại khi resize, portrait/landscape, desktop/mobile, nội dung dài hoặc trạng thái thông báo thay đổi. Ưu tiên mở rộng vùng hợp lệ và reflow để giữ cỡ chữ dễ đọc; không che/cắt nội dung hoặc thu chữ quá nhỏ chỉ để vừa khung. Founder manual QA theo quy tắc browser hiện hành; chưa kiểm thực tế thì ghi pending.
+
+**Quy tắc cỡ chữ dễ đọc — Founder 04/10/2026:** Chữ phải đủ lớn để đọc thoải mái ở kích thước hiển thị thực tế, đặc biệt trên mobile sau Phaser FIT; cỡ px trong canvas không phải bằng chứng dễ đọc. Cùng màn/vai trò phải giữ cỡ chữ nhất quán giữa trạng thái ngắn và dài. Không tự scale nhỏ toàn khối khi nội dung dài: ưu tiên reflow, giảm khoảng trống, mở vùng hợp lệ, diễn đạt gọn vẫn đủ ý hoặc chia trang/cuộn có điều khiển. Kiểm tra đồng thời khả năng đọc, nằm trong khung và khoảng cách với các vật; Founder manual QA pending nếu chưa kiểm thiết bị thật.

@@ -2,7 +2,7 @@ import { S3Client,PutObjectCommand,GetObjectCommand,HeadObjectCommand,DeleteObje
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 export const MAX_DOCUMENT_BYTES=10*1024*1024;
 export function storageReady(){return ['R2_ACCOUNT_ID','R2_ACCESS_KEY_ID','R2_SECRET_ACCESS_KEY','R2_BUCKET_NAME'].every(k=>Boolean(process.env[k]));}
-function storage(){if(!storageReady())throw Error('R2_NOT_CONFIGURED');return new S3Client({region:'auto',endpoint:`https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,maxAttempts:2,requestHandler:{requestTimeout:30_000,connectionTimeout:5_000},credentials:{accessKeyId:process.env.R2_ACCESS_KEY_ID!,secretAccessKey:process.env.R2_SECRET_ACCESS_KEY!}});}
+export function storage(){if(!storageReady())throw Error('R2_NOT_CONFIGURED');return new S3Client({region:'auto',endpoint:`https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,maxAttempts:2,requestHandler:{requestTimeout:30_000,connectionTimeout:5_000},credentials:{accessKeyId:process.env.R2_ACCESS_KEY_ID!,secretAccessKey:process.env.R2_SECRET_ACCESS_KEY!}});}
 const bucket=()=>process.env.R2_BUCKET_NAME!;
 function validKey(key:string){if(!/^phase2\/[a-zA-Z0-9_-]+\/(source|rendered)\.[a-z]+$/.test(key))throw Error('INVALID_OBJECT_KEY');}
 export async function uploadUrl(key:string,type:string){validKey(key);return getSignedUrl(storage(),new PutObjectCommand({Bucket:bucket(),Key:key,ContentType:type}),{expiresIn:300});}

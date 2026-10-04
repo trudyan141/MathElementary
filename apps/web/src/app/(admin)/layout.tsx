@@ -1,5 +1,6 @@
 "use client";
 
+import {GalleryBatchNotification} from '@/src/components/admin/gallery-batch-notification';
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -326,6 +327,7 @@ function AdminShell({ children }: { children: React.ReactNode }) {
         {/* Content Body */}
         <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
           {error && <Notice tone="error">{error}</Notice>}
+          <GalleryBatchNotification />
           {children}
         </main>
       </div>

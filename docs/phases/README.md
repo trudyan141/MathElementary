@@ -1,5 +1,7 @@
 # Phase Delivery Map
 
+> **Cập nhật Founder04/10/2026 — Làng Cộng12 trạm:** Founder xác nhận theo [mô tả12 trạm mới](phase-03-grade1-expansion/addition-village-gameplay-review-2026-10-04.md). Source catalog12 đã có nhưng renderer/compiler đang dang dở; gate hiện tại inventory/generate asset mẫu av_005, Founder review trước code tiếp. Mốc19 Cộng/111 toàn phase phía dưới là snapshot trước thay đổi này, không dùng để tạo thêm7 trạm. Các đảo khác tiếp tục chốt mapping khi tới gói của đảo đó.
+
 > **04/10/2026 — Phase 3 scope/sequencing Founder đã chốt:** 111 map nodes tổng (18 Rừng +93 năm đảo mới), draft catalog 35 hồ sơ (17 preset legacy nâng cấp tương thích ngược +18 mới), thử đủ 33 công thức, layout riêng cho 03M, boss 10 câu mỗi đảo. Gameplay/Admin 3.B đã có source, Founder QA pending. Chỉ đạo mới: không chờ thử toàn catalog; làm từng đảo trọn gói, bắt đầu Làng Phép Cộng — mapping của đảo, map/path, storyboard animation mở đảo và gameplay, assets, implementation — rồi mới làm đảo tiếp theo. Overview xếp trái sang phải rồi trên xuống dưới, Rừng ở góc trên trái. Xem [plan review](phase-03-grade1-expansion/founder-review-plan-2026-10-03.md) và [handoff](phase-03-grade1-expansion/README.md).
 
 ## Current delivery target: supplementary Grade 1 math game
@@ -30,14 +32,14 @@ For Phase 1/3, do not code the current screen until its own asset review passes;
 
 ## Phase 3 review update — 04/10/2026
 
-[Bản plan review 04/10](phase-03-grade1-expansion/founder-review-plan-2026-10-03.md) ghi nhận Founder đã chốt khung 110 node, catalog draft 35 hồ sơ, thử đủ 33 công thức, layout riêng 03M và boss 10 câu. Quyết định sau đó đổi thứ tự: gameplay/Admin source đã có nhưng QA pending; làm từng đảo trọn gói từ Làng Phép Cộng, gồm mapping, map/path, storyboard animation mở đảo, asset và implementation; hoàn tất một đảo rồi mới sang đảo khác. Các plan 60/66/71 và 64-row cũ chỉ giữ để truy vết. [Gate 3.A audit](phase-03-grade1-expansion/catalog-source-audit-2026-10-04.md) ghi source ban đầu: 17 preset, 14 layout, 13 mechanic. Kế thừa ba nhân vật MVP, gameplay landscape có rotate-state, hints OFF/requirements ON và browser audio 02/10; không force hoàn thành Rừng, không thêm Unlock All.
+[Bản plan review](phase-03-grade1-expansion/founder-review-plan-2026-10-03.md) ghi nhận khung 110 node ban đầu; chỉ đạo xe buýt Rừng ngày 04/10 nâng scope lên 111. Catalog draft 35 hồ sơ, thử đủ 33 công thức, layout riêng 03M và boss 10 câu. Quyết định sau đó đổi thứ tự: gameplay/Admin source đã có nhưng QA pending; làm từng đảo trọn gói từ Làng Phép Cộng, gồm mapping, map/path, storyboard animation mở đảo, asset và implementation; hoàn tất một đảo rồi mới sang đảo khác. Các plan 60/66/71 và 64-row cũ chỉ giữ để truy vết. [Gate 3.A audit](phase-03-grade1-expansion/catalog-source-audit-2026-10-04.md) ghi source ban đầu: 17 preset, 14 layout, 13 mechanic. Kế thừa ba nhân vật MVP, gameplay landscape có rotate-state, hints OFF/requirements ON và browser audio 02/10; không force hoàn thành Rừng, không thêm Unlock All.
 
 ## Scope facts and open mapping
 
 - `docs/MASTER_PLAN.md` §12 is the major-phase scope source; `docs/FULL_SCREEN_FLOW.md` is the screen-ID and navigation source. When they differ, record the mismatch and update both before design proceeds.
 - Phase 1 says there are 10 prebuilt games, while the client table currently lists gameplay templates `03` and `03A–03G` (8 mechanic screen types). Mapping is already implemented: nf_009 uses story adapter 03E; 03D is supplemental practice. Preserve this source behavior while generalizing registry for Phase2.
 - Phase 2 screen IDs are explicitly enumerated in the Admin CMS table; the upload pipeline creates one reviewed game per extracted question, but those games are data/content instances, not one new UI page per question.
-- Master Plan §3.4 hiện định nghĩa scope 111 curated nodes after bus `nf_018` was added to Forest (18 Forest placements +93 new; allocation 18/19/19/19/18/18). Baseline 64-row giữ lịch sử; register node được cập nhật cho đảo đang làm trước implementation, không dùng register cũ để giới hạn gameplay.
+- Master Plan §3.4 hiện định nghĩa scope 111 curated nodes sau khi thêm bus `nf_018` vào Rừng (18 placement Rừng +93 node mới; phân bổ 18/19/19/19/18/18). Baseline 64-row giữ lịch sử; register node được cập nhật cho đảo đang làm trước implementation, không dùng register cũ để giới hạn gameplay.
 - Phase 2 and Phase 3 require a screen-delta decision first. Reuse existing screen templates where the mechanic/layout is genuinely unchanged; create mockups and screen IDs for genuinely new hubs, mechanic layouts, result states, or flows.
 - Phase 1 must be designed and accepted for both desktop and mobile-sized viewports; do not treat responsive scaling alone as proof that mobile UX works. Record any screen-specific mobile composition or assets in Phase 1.1/1.2/1.3.
 - Do not add Phase 5+ folders unless the Founder adds a major phase to the Master Plan.

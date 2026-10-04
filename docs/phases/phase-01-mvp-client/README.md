@@ -2,9 +2,13 @@
 
 ## Current status — Founder acceptance 01/10/2026
 
-**Baseline Phase 1 accepted 01/10/2026. Gameplay expansion authorized 03/10/2026:** sau nghiệm thu baseline, Founder duyệt refactor gameplay Rừng Số Học. Seed hiện có 17 placements (`nf_001–nf_009`, `nf_011–nf_017`, `nf_010` boss cuối); các seed thường và 7 trạm mới dùng chu kỳ 3 lượt/3 sồi/0 sao. Xem [implementation plan and status](gameplay-refactor-plan-review.md). Không mở lại các phần map/tủ đồ đã accepted.
+**Baseline Phase 1 accepted 01/10/2026. Gameplay expansion authorized 03/10/2026, bus added 04/10/2026:** sau nghiệm thu baseline, Founder duyệt refactor gameplay Rừng Số Học. Seed hiện có 18 placements (`nf_001–nf_009`, `nf_011–nf_017`, `nf_018` xe buýt, `nf_010` boss cuối); mọi game thường dùng chu kỳ 3 lượt/3 sồi/0 sao. Xem [implementation plan and status](gameplay-refactor-plan-review.md). Không mở lại các phần map/tủ đồ đã accepted.
 
 **00A feature delta 04/10/2026:** Theo yêu cầu mới, landing có huy hiệu Tác giả và modal giới thiệu dùng Chibi chuyển động. Implementation đã xong, nhưng visual/gameplay acceptance của phần delta đang chờ Founder; các màn khác vẫn giữ baseline accepted.
+
+**00A sửa chữ modal 04/10/2026:** Đã hạ khối tiêu đề/lời giới thiệu/email vào vùng mặt gỗ, đo chiều cao và thu vừa khung cả khi resize. Giữ nguyên nội dung/asset; Founder manual QA pending. Chi tiết tại [sidecar 00A](mockups/00A_home_landing.prompt.md).
+
+**00A sửa click đóng modal 04/10/2026:** Chuyển hitbox từ image đã scale sang container 100×100 bao phủ toàn icon 76×76, giữ vị trí chuẩn và pointerup. Game typecheck PASS; Founder manual kiểm tâm/mép icon và sau resize pending. Không ảnh hưởng gameplay gallery; xem [sidecar 00A](mockups/00A_home_landing.prompt.md).
 
 Closet contract: 4 SKUs/giá/slots/explicit ON-OFF và ordered retry, 48 hero/angle/item fits, canonical cat_headband v2, same-identity Miu headgear OFF restore. Check closet-loop và learning-ledger chạy lại PASS trong lượt rà 01/10; no browser opened. [Phase2 closet impact](../phase-02-admin-platform/implementation-plan.md#35-kho-đồ-impact-audit-từ-source-done) bảo vệ cùng wallet/inventory/equipment khi grant exam.
 
@@ -14,7 +18,7 @@ Closet contract: 4 SKUs/giá/slots/explicit ON-OFF và ordered retry, 48 hero/an
 
 **Boss presentation update:** Boss entry now introduces the configured island boss and shows the number of required rounds as themed objects (10 forest logs for the Forest Spirit). The matching boss and remaining logs stay visible in each round. The first forest-boss badge flies from the reward chest into the selected child avatar. Founder manual visual/gameplay QA is pending.
 
-**Forest bus addition — 04/10/2026:** Founder requested adding the implemented `03M` multi-stop bus as `nf_018`, after `nf_017` and immediately before `nf_010`. Forest now has 18 placements (17 ordinary games + boss); the boss's existing random ten-level selection can include the bus. The seed includes an M3 route example, which uses the existing bus renderer, generated practice, campaign reward and BossRun path. DB catalog refresh is pending; no new screen, asset, environment variable or schema is required. See the dated amendment in [gameplay-refactor-plan-review.md](gameplay-refactor-plan-review.md).
+**Bổ sung xe buýt vào Rừng — 04/10/2026:** Founder yêu cầu đặt `nf_018` dùng game xe buýt nhiều trạm `03M` sau `nf_017` và ngay trước `nf_010`. Rừng có 18 placements (17 game thường + boss); lượt boss chọn ngẫu nhiên 10 game thường nên có thể lấy xe buýt. Seed dùng preset tuyến M3 và tái sử dụng renderer, sinh biến thể, reward, asset và BossRun đang có. DB catalog cần refresh; không thêm màn, asset, ENV hay schema. Xem phần bổ sung theo ngày trong [gameplay-refactor-plan-review.md](gameplay-refactor-plan-review.md).
 
 **Transition + answer uniqueness follow-up (03/10/2026):** the first snapshot-buffer fix did not prevent the renderer's per-camera background fill. Scene handoff now uses a static Canvas snapshot overlay above the game canvas until the destination's first rendered frame; resize/fullscreen only repositions the overlay. Number-bearing options are unique for 03N/03R/03S, including regenerated practice rounds. See [Phase 2 current implementation notes](../phase-02-admin-platform/README.md).
 
@@ -186,3 +190,15 @@ Validation completion/basket/scale correction: `pnpm typecheck`, `pnpm check:pha
 **Regression 03B — 02/10/2026:** Sửa mất Nene khi nhảy trên dãy dài: đổi pose giữ parent/tọa độ trong stream container, cả khi hint/answer. Game typecheck và lesson-loop (12 phiến đá cuộn) PASS; Founder manual visual QA pending, không đổi nghiệm thu Phase 1.
 
 **Game analytics (03/10/2026):** the Phaser client sends one GA4 `game_visit` event on app launch when `VITE_GA_MEASUREMENT_ID` is configured. It sends no screen/gameplay events, profile/name, answers, level IDs, or query strings. Google Signals/ad personalization stay off. Preview sandboxes do not send analytics. Disclose GA and standard browser/device signals in the public privacy notice before production use; local/Vercel setup is documented in the root setup guide.
+
+## Mobile shell sau nghiệm thu baseline — 04/10/2026
+
+Theo [plan đã duyệt và bàn giao](../mobile-fullscreen-review-2026-10-04.md#12-bàn-giao-implementation--04102026), đã nối fullscreen từ Chơi, helper Canvas tùy chọn ở00A/08/18 và viewport safe area. Không mời cài trước chơi. Source implemented-awaiting-Founder-QA; kiểm device/OAuth/Home Screen pending, không mở lại nghiệm thu art/gameplay khác.
+
+**00A phản hồi cỡ chữ 04/10/2026:** Tăng bảng lên tối đa 1200×720 (94% rộng/90% cao viewport), mở rộng cột chữ 64%, tăng cỡ tiêu đề/nội dung/email và giảm khoảng trống giữa đoạn. Vùng chữ từ −29% đến +40% chiều cao bảng; vẫn đo để giữ trong mặt gỗ khi resize. Typecheck và Founder manual QA được báo riêng; ảnh gameplay gallery không bị ảnh hưởng.
+
+**Sửa vùng chứa chữ 04/10/2026:** About tác giả dành cột chữ 54% rộng bảng, tâm +16%, chừa khoảng cách với actor. MobileDisplayHelpScene dành vùng giấy bên trong (80% rộng, padding dọc 18%), tách header/icon/body/note/buttons và đo body sau wrap để không đè footer/viền. Áp dụng hai trang và message state/resize. Quy tắc được thêm AGENTS/router/game-ui-ux; Founder manual QA pending, không ảnh hưởng gameplay gallery.
+
+**Feedback đọc chữ 04/10/2026:** About dịch cột chữ từ +16% về +13% chiều rộng bảng, giữ cỡ chữ. Hướng dẫn bỏ scale giảm chữ theo độ dài, giữ body 38px landscape/44px portrait giữa các state; mở vùng giấy lên 82%, chỉnh header/icon/footer và rút gọn hướng dẫn Safari giữ đủ ý. Founder manual QA pending.
+
+**Mobile fullscreen — sửa 04/10/2026:** Trang trợ giúp giữ nút TOÀN MÀN HÌNH khi chưa fullscreen/standalone, kể cả Safari thiếu API. Máy hỗ trợ gọi API trực tiếp trong pointerup; iPhone không hỗ trợ chuyển sang hướng dẫn Thêm vào Màn hình chính và nói rõ giới hạn. Đã fullscreen/standalone vẫn có Sao chép link. Không đổi ENV, key hay cấu hình local/Vercel; Founder kiểm Safari iPhone thật pending.

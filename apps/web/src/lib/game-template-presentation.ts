@@ -1,5 +1,14 @@
-import {GAME_TEMPLATES,builderPayload,DEFAULT_BUILDER_VALUES} from './game-builder';
+import {GAME_TEMPLATES,builderPayload,DEFAULT_BUILDER_VALUES,inferTemplateId} from './game-builder';
+import forestSeed from '../../../../docs/seed-levels-phase1.json';
+import {ADDITION_LEVELS} from '../../../../packages/shared-types/src/addition-island';
 export type GameTemplate=(typeof GAME_TEMPLATES)[number];
+// Reference the shipped catalog, not proposed placements or a user's published DB.
+const catalogReferences = [
+ ...forestSeed.levels.map(level=>({id:level.levelId,name:level.nameVi,region:'Rừng Số Học',templateId:inferTemplateId(level.mechanicType,level.gameplayData)})),
+ ...ADDITION_LEVELS.filter(level=>!level.isBoss).map(level=>({id:level.levelId,name:level.nameVi,region:'Làng Phép Cộng',templateId:inferTemplateId(level.mechanicType,level.gameplayData as Record<string,unknown>)})),
+];
+export function templateReferences(t:GameTemplate){return catalogReferences.filter(level=>level.templateId===t.id);}
+export function templateSearchText(t:GameTemplate){return [t.id,t.name,templateCategory(t),templateDescription(t),...templateReferences(t).map(level=>`${level.id} ${level.name} ${level.region}`)].join(' ');}
 export const PHASE3_DESCRIPTIONS:Record<string,string>={
  H1:'Bé kéo bó chục và que đơn vị vào hai khay để dựng số, rồi xác nhận.',
  H2:'Gom đúng mười que rồi buộc thành bó, hoặc mở một bó để thấy mười que rời.',

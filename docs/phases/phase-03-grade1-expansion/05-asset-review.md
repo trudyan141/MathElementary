@@ -1,5 +1,20 @@
 # Phase 3.5 — Per-Screen Asset Review and Final Coverage
 
+## Tiếp tục generator-only —04/10/2026
+
+Founder không cho phép Sharp cleanup/căn khung, chỉ dùng image generator. Khay mười ô và bàn picnic đã sinh, copy nguyên file và thêm shared/phase manifest cùng sidecar; chưa tích hợp, Founder QA pending. Sprite thỏ đơn nhận giỏ và generator edit giữ identity tốt hơn sheet nhưng còn viền đỏ/vàng ở chân/khe chân; giữ draft, không đăng ký runtime. Không sửa pixel bằng Sharp. Kiểm compiler/replay/attempt/boss và typecheck được thực hiện độc lập; chưa nối renderer hoặc chụp gallery. Handoff hiện hành ở README thay thế các câu trạng thái cũ phía dưới.
+
+
+## av_005 — asset preparation04/10/2026
+
+Founder xác nhận bản12 trạm và yêu cầu tiếp tục bước asset. Đã xem PNG canonical `wicker_basket`, `white_rabbit_npc`, `arithmetic_orchard_bg`; giữ nguyên các file này. Nền có khoảng trống giữa cảnh, giỏ có góc nhìn từ trên đủ nhìn lòng; tính hợp lệ sau đặt táo/actor và cỡ đọc trên mobile vẫn cần Canvas QA. Chưa nghiệm thu scene.
+
+`orchard_supply_tray` v1 đã generate độc lập và copy nguyên PNG1536×1024 vào shared props/game; RGBA,866211 pixel alpha0, frame alpha>16 `(15,254,1505,519)`. Lòng khay trống, thấp, không bake fruit/số; content area dự kiến ghi sidecar, chưa coi placement runtime đạt. Sheet thỏ lần1 có bốn pose đúng ý nhưng baseline/grid và viền đỏ/vàng chưa sạch: giữ original ở generated_images làm evidence, không đăng ký bản lỗi làm runtime; đang yêu cầu image_gen sửa đúng layout/alpha edge.
+
+Sau ba output: sheet thỏ vẫn không đạt alpha edge/baseline, giữ draft có sidecar/evidence và không đăng ký runtime. Cleanup lần2 có707 pixel đỏ alpha>16 so309 của lần1; lần3 đổi nét vẫn còn fringe nên không chọn. Đây là asset gap chưa khép, không đánh dấu agent-art-reviewed hoặc accepted.
+
+Không browser, không gallery capture, không code tiếp. Kết quả cuối và frame metadata cập nhật sau inspect; trạng thái Founder art/touch/animation QA pending.
+
 ## Cập nhật review 02/10/2026 — áp dụng cho package này
 
 **Chốt mục tiêu theo Founder 02/10/2026:** Trò chơi bổ trợ bé học toán và tạo hứng thú; không bắt buộc phủ toàn bộ kiến thức lớp 1. Giữ sáu vùng/64 màn, ưu tiên bài đúng toán, vừa sức, dễ chơi và vui. Không thêm mechanic chỉ để lấp khoảng trống SGK; chỉ xác minh nội dung được dùng và các dẫn nguồn thực sự được nêu. Việc đối chiếu toàn bộ sách không còn là điều kiện triển khai. Các bước duyệt thiết kế, asset và Founder chơi thử vẫn giữ.

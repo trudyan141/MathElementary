@@ -8,16 +8,93 @@
       "familyId": "author_chibi",
       "description": "Founder-inspired chibi author character for the 00A About dialog",
       "identityReference": "Founder supplied portrait, converted to a fictionalized chibi illustration",
-      "consumers": ["00A"],
+      "consumers": [
+        "00A"
+      ],
       "assets": {
-        "author_idle": { "assetId": "author_idle", "path": "assets/shared/characters/author/author-idle-v1.png", "status": "review-required", "dimensions": "434x724", "anchor": { "x": 0.5, "y": 0.95 }, "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md", "consumers": ["00A"] },
-        "author_blink": { "assetId": "author_blink", "path": "assets/shared/characters/author/author-blink-v1.png", "status": "review-required", "dimensions": "435x724", "anchor": { "x": 0.5, "y": 0.95 }, "animationKey": "author-blink", "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md", "consumers": ["00A"] },
-        "author_wave": { "assetId": "author_wave", "path": "assets/shared/characters/author/author-wave-v1.png", "status": "review-required", "dimensions": "434x724", "anchor": { "x": 0.5, "y": 0.95 }, "animationKey": "author-wave", "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md", "consumers": ["00A"] },
-        "author_look_left": { "assetId": "author_look_left", "path": "assets/shared/characters/author/author-look-left-v1.png", "status": "review-required", "dimensions": "435x724", "anchor": { "x": 0.5, "y": 0.95 }, "animationKey": "author-look-left", "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md", "consumers": ["00A"] },
-        "author_look_right": { "assetId": "author_look_right", "path": "assets/shared/characters/author/author-look-right-v1.png", "status": "review-required", "dimensions": "434x724", "anchor": { "x": 0.5, "y": 0.95 }, "animationKey": "author-look-right", "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md", "consumers": ["00A"] }
+        "author_idle": {
+          "assetId": "author_idle",
+          "path": "assets/shared/characters/author/author-idle-v1.png",
+          "status": "review-required",
+          "dimensions": "434x724",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.95
+          },
+          "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md",
+          "consumers": [
+            "00A"
+          ]
+        },
+        "author_blink": {
+          "assetId": "author_blink",
+          "path": "assets/shared/characters/author/author-blink-v1.png",
+          "status": "review-required",
+          "dimensions": "435x724",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.95
+          },
+          "animationKey": "author-blink",
+          "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md",
+          "consumers": [
+            "00A"
+          ]
+        },
+        "author_wave": {
+          "assetId": "author_wave",
+          "path": "assets/shared/characters/author/author-wave-v1.png",
+          "status": "review-required",
+          "dimensions": "434x724",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.95
+          },
+          "animationKey": "author-wave",
+          "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md",
+          "consumers": [
+            "00A"
+          ]
+        },
+        "author_look_left": {
+          "assetId": "author_look_left",
+          "path": "assets/shared/characters/author/author-look-left-v1.png",
+          "status": "review-required",
+          "dimensions": "435x724",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.95
+          },
+          "animationKey": "author-look-left",
+          "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md",
+          "consumers": [
+            "00A"
+          ]
+        },
+        "author_look_right": {
+          "assetId": "author_look_right",
+          "path": "assets/shared/characters/author/author-look-right-v1.png",
+          "status": "review-required",
+          "dimensions": "434x724",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.95
+          },
+          "animationKey": "author-look-right",
+          "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md",
+          "consumers": [
+            "00A"
+          ]
+        }
       },
       "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md",
-      "states": ["idle", "blink", "wave", "look-left", "look-right"],
+      "states": [
+        "idle",
+        "blink",
+        "wave",
+        "look-left",
+        "look-right"
+      ],
       "review": "Spritesheet generated 2026-10-04 from Founder supplied photo; Founder visual acceptance pending."
     },
     "mascot_nene": {
@@ -284,7 +361,8 @@
             "00B",
             "03N",
             "03O",
-            "03P"
+            "03P",
+            "mobile-display-help"
           ]
         },
         "cta_parent_plate": {
@@ -321,7 +399,8 @@
             "20D",
             "03N",
             "03O",
-            "03P"
+            "03P",
+            "mobile-display-help"
           ]
         },
         "cta_google_plate": {
@@ -341,7 +420,8 @@
           "dimensions": "256x256",
           "alpha": true,
           "consumers": [
-            "orientation-guard"
+            "orientation-guard",
+            "mobile-display-help"
           ]
         },
         "loading_wood_track": {
@@ -417,7 +497,8 @@
             "04B",
             "08",
             "18",
-            "20D"
+            "20D",
+            "mobile-display-help"
           ],
           "phases": [
             1,
@@ -3143,6 +3224,216 @@
           "generator": "built-in image_gen",
           "source": "/Users/trunglk/.codex/generated_images/01a0f0bd-49fa-72e2-a08e-2dc29e3a86cd/exec-875711d1-2466-466f-8811-6b8cf34dd4ea.png",
           "promptSidecar": "assets/shared/props/game/forest-bridge-v1.prompt.md"
+        },
+        "orchard_supply_tray": {
+          "assetId": "orchard_supply_tray",
+          "path": "assets/shared/props/game/orchard-supply-tray-v1.png",
+          "dimensions": "1536x1024",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 15,
+              "y": 254,
+              "width": 1505,
+              "height": 519
+            }
+          },
+          "contentArea": {
+            "x": 180,
+            "y": 395,
+            "width": 1170,
+            "height": 180
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "version": "1.0.0",
+          "revision": 1,
+          "phases": [
+            3
+          ],
+          "consumers": [
+            "03EPlus/av_005"
+          ],
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/game/orchard-supply-tray-v1.prompt.md",
+          "status": "generated-agent-inspected-awaiting-Founder-QA",
+          "runtimeStatus": "not-integrated"
+        },
+        "orchard_ten_frame": {
+          "assetId": "orchard_ten_frame",
+          "path": "assets/shared/props/game/orchard-ten-frame-v1.png",
+          "dimensions": "1536x1024",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 18,
+              "y": 176,
+              "width": 1501,
+              "height": 630
+            }
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "version": "1.0.0",
+          "revision": 1,
+          "phases": [
+            3
+          ],
+          "consumers": [
+            "03EPlus/addition_village"
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a1066b-df40-71d2-9a28-a9a992f1651e/exec-86340c3d-0b6e-4a7a-9b47-a917905beb80.png",
+          "promptSidecar": "assets/shared/props/game/orchard-ten-frame-v1.prompt.md",
+          "status": "agent-inspected-awaiting-Founder-QA"
+        },
+        "orchard_picnic_table": {
+          "assetId": "orchard_picnic_table",
+          "path": "assets/shared/props/game/orchard-picnic-table-v1.png",
+          "dimensions": "1536x1024",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 1,
+              "y": 196,
+              "width": 1535,
+              "height": 682
+            }
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "version": "1.0.0",
+          "revision": 1,
+          "phases": [
+            3
+          ],
+          "consumers": [
+            "03EPlus/addition_village"
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a1066b-df40-71d2-9a28-a9a992f1651e/exec-2bf4ac55-36a8-4e0b-af4a-8bdb72ac641a.png",
+          "promptSidecar": "assets/shared/props/game/orchard-picnic-table-v1.prompt.md",
+          "status": "agent-inspected-awaiting-Founder-QA"
+        },
+        "orchard_party_arch": {
+          "assetId": "orchard_party_arch",
+          "path": "assets/shared/props/game/orchard-party-arch-v1.png",
+          "dimensions": "1536x1024",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 53,
+              "y": 21,
+              "width": 1438,
+              "height": 965
+            }
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "version": "1.0.0",
+          "revision": 1,
+          "phases": [
+            3
+          ],
+          "consumers": [
+            "03EPlus/addition_village"
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a1066b-df40-71d2-9a28-a9a992f1651e/exec-f056c85e-1a88-40d4-8d3b-d3095ab01e72.png",
+          "promptSidecar": "assets/shared/props/game/orchard-party-arch-v1.prompt.md",
+          "status": "agent-inspected-awaiting-Founder-QA"
+        },
+        "wooden_lock_pieces": {
+          "assetId": "wooden_lock_pieces",
+          "path": "assets/shared/props/ui/wooden-lock-pieces-v1.png",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 245,
+              "y": 28,
+              "width": 1259,
+              "height": 816
+            },
+            "left": {
+              "x": 245,
+              "y": 34,
+              "width": 543,
+              "height": 808
+            },
+            "right": {
+              "x": 1005,
+              "y": 28,
+              "width": 499,
+              "height": 816
+            }
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "version": "1.0.0",
+          "revision": 1,
+          "phases": [
+            3
+          ],
+          "consumers": [
+            "03EPlus/addition_village"
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a1066b-df40-71d2-9a28-a9a992f1651e/exec-2a9b6041-d808-4322-afeb-87ac24e36335.png",
+          "promptSidecar": "assets/shared/props/ui/wooden-lock-pieces-v1.prompt.md",
+          "status": "agent-inspected-awaiting-Founder-QA"
+        },
+        "orchard_cookie_box": {
+          "assetId": "orchard_cookie_box",
+          "path": "assets/shared/props/game/orchard-cookie-box-v1.png",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 64,
+              "y": 80,
+              "width": 1662,
+              "height": 687
+            },
+            "open": {
+              "x": 64,
+              "y": 80,
+              "width": 788,
+              "height": 687
+            },
+            "closed": {
+              "x": 955,
+              "y": 293,
+              "width": 771,
+              "height": 474
+            }
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "version": "1.0.0",
+          "revision": 1,
+          "phases": [
+            3
+          ],
+          "consumers": [
+            "03EPlus/addition_village"
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a1066b-df40-71d2-9a28-a9a992f1651e/exec-26732be7-1b0e-4a1e-96f5-adefd6f62b5f.png",
+          "promptSidecar": "assets/shared/props/game/orchard-cookie-box-v1.prompt.md",
+          "status": "agent-inspected-awaiting-Founder-QA"
         }
       }
     },
@@ -3268,6 +3559,43 @@
           "anchor": {
             "x": 0.5,
             "y": 0.5
+          }
+        },
+        "white_rabbit_receive": {
+          "assetId": "white_rabbit_receive",
+          "path": "assets/shared/characters/npc/white-rabbit-receive-v1.png",
+          "dimensions": "1199x1312",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 174,
+              "y": 8,
+              "width": 950,
+              "height": 1291
+            }
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "version": "1.0.0",
+          "revision": 1,
+          "phases": [
+            3
+          ],
+          "consumers": [
+            "03EPlus/addition_village"
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a1066b-df40-71d2-9a28-a9a992f1651e/exec-b5711425-fbfb-4ca1-95b8-08576795decf.png",
+          "promptSidecar": "assets/shared/characters/npc/white-rabbit-receive-v1.prompt.md",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "canonicalActorId": "white_rabbit_npc",
+          "action": "receive",
+          "edgeValidation": {
+            "red": 0,
+            "yellow": 0,
+            "method": "boundary neighbours alpha<=16; RGB checks; unchanged generator pixels"
           }
         }
       }
@@ -6568,6 +6896,71 @@
           "generator": "built-in image_gen",
           "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-749fa236-38d0-40f1-b389-6ebe558038bd.png",
           "promptSidecar": "assets/shared/characters/island-bosses/boss_time_dragon-v1.prompt.md"
+        }
+      }
+    },
+    "arithmetic_adventure": {
+      "description": "Illustrated arithmetic activity props and near orchard stage",
+      "assets": {
+        "orchard_cart": {
+          "assetId": "orchard_cart",
+          "path": "assets/shared/props/game/orchard-cart-v1.png",
+          "dimensions": "1536x1024",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 6,
+              "y": 172,
+              "width": 1521,
+              "height": 688
+            }
+          },
+          "consumers": [
+            "03EPlus",
+            "03GPlus",
+            "02/addition-path"
+          ],
+          "phases": [
+            3
+          ],
+          "generator": "built-in image_gen",
+          "version": "1.0.0",
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "promptSidecar": "assets/shared/props/game/orchard-cart-v1.prompt.md",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "arithmetic_orchard_bg": {
+          "assetId": "arithmetic_orchard_bg",
+          "path": "assets/shared/backgrounds/arithmetic-orchard-v1.png",
+          "dimensions": "1672x941",
+          "alpha": false,
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 0,
+              "width": 1672,
+              "height": 941
+            }
+          },
+          "consumers": [
+            "03EPlus",
+            "03GPlus",
+            "02/addition-path"
+          ],
+          "phases": [
+            3
+          ],
+          "generator": "built-in image_gen",
+          "version": "1.0.0",
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "promptSidecar": "assets/shared/backgrounds/arithmetic-orchard-v1.prompt.md",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
         }
       }
     }

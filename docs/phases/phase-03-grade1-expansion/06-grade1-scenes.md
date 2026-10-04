@@ -11,6 +11,8 @@
 
 Baseline thực tế: 3 avatar MVP selectable, 9 khóa; action coverage cho selectable set, không tự mở 12. Phone game landscape, portrait là rotate hint/continuity; không generate gameplay portrait mới. autoHints OFF, requirements ON độc lập; voice 3s chỉ khi hints ON; audio default browser theo Founder 02/10, AUDIO-001 OPEN. 03D practice-only, nf_009→03E; Admin bank publish không auto core placement. Xe buýt 03M và cinematic unlock 3.5s còn proposal; core reveal theo contract hiện có. Bản in trước 2026 có thể được áp dụng theo thông báo NXB; xác minh đúng source/bài/trang, không fabricate.
 
+**Update 04/10 theo yêu cầu Founder:** source hiện có 18 placement Rừng và đảo Cộng 19 placement; overview đặt Cộng ở vị trí kế Rừng và mở Cộng sau khi xong đủ Rừng. Đảo gồm five profile A02–A06, BossRun Sư Tử Vàng 10 lượt, background/path riêng, badge táo thưởng, sound chime, reveal một lần/reduced-motion. Detailed state/source QA ở [bàn giao đảo](addition-village-delivery.md). Game/Web typecheck PASS; Founder Canvas/art/modal-thumbnail QA pending; không browser tự động.
+
 
 ## Read first
 

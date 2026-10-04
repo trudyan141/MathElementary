@@ -39,6 +39,6 @@ export function ExtremeFields({value,onChange}:{value:ExtremeData;onChange:(valu
       if(candidate!==undefined)update({options:[...value.options,{optionId:'option_'+n,value:candidate}]});
     }}>Thêm {groups?'rổ':'thẻ số'}</Button>
     <Field><FieldLabel>Đáp án</FieldLabel><FieldDescription>Mỗi thẻ hoặc rổ có giá trị khác nhau để chỉ có một đáp án {minimum?'bé nhất':'lớn nhất'}.</FieldDescription></Field>
-    <Field data-invalid={Boolean(error)}><FieldDescription>{error?'Kiểm tra thông số trước khi lưu hoặc chơi thử.':`Đáp án compiler tính: ${correctValues.join(' hoặc ')}. ${groups?'Không in số lượng lên rổ khi bé chưa trả lời.':''}`}</FieldDescription><FieldError errors={error?[{message:error}]:[]}/></Field>
+    <Field data-invalid={Boolean(error)}><FieldDescription>{error?'Kiểm tra thông số trước khi lưu hoặc chơi thử.':`Đáp án tự tính: ${correctValues.join(' hoặc ')}. ${groups?'Không in số lượng lên rổ khi bé chưa trả lời.':''}`}</FieldDescription><FieldError errors={error?[{message:error}]:[]}/></Field>
   </FieldGroup>;
 }

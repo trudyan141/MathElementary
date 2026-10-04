@@ -47,7 +47,7 @@ if(origin&&new URL(origin).origin===origin&&parent!==window&&sessionId){
        });
       }
      }});
-    try{originalInit?.call(this,data);}catch(error){failed=true;if(epoch===generation)send('PREVIEW_ERROR',{error:'Không mở được nội dung trò chơi. Hãy khởi động lại.',code:'SCENE_INIT_FAILED'});throw error;}
+    try{originalInit?.call(this,data);const issue=(this as Phaser.Scene & {error?:string}).error;if(issue){failed=true;if(epoch===generation)send('PREVIEW_ERROR',{error:issue,code:'SCENE_CONTENT_UNAVAILABLE'});}}catch(error){failed=true;if(epoch===generation)send('PREVIEW_ERROR',{error:'Không mở được nội dung trò chơi. Hãy khởi động lại.',code:'SCENE_INIT_FAILED'});throw error;}
    };
    game=new Phaser.Game({...gameConfig,autoFocus:false,fps:{forceSetTimeOut:true,target:staticPreview?30:60},...(thumbnail?{scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH,width:1920,height:1080}}:{}),scene:[first,...scenes.filter(s=>s.sys.settings.key==='PauseControlsScene')],callbacks:{postBoot:g=>{if(thumbnail)return;gameConfig.callbacks?.postBoot?.(g);const unlock=()=>{void import('./services/audio').then(m=>m.soundService.unlock());};document.addEventListener('pointerdown',unlock);g.events.once('destroy',()=>document.removeEventListener('pointerdown',unlock));}}});if(!thumbnail)setupResponsiveScale(game);
   }catch(error){if(epoch!==generation)return;console.error('[Admin preview] initialization failed',error);setPinned(undefined);send('PREVIEW_ERROR',{error:'Không mở được trò chơi. Hãy khởi động lại.',code:'GAME_INIT_FAILED'});}

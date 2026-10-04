@@ -98,6 +98,8 @@ Các link mở đúng preset ở trang tạo. Form đã có mẫu. Bối cảnh 
 
 **Đã sửa theo ảnh/góp ý Founder:** [chi tiết trạm hai khu, xe tám cửa và checklist thao tác](../03m-bus-stop-interaction.md). Có thêm asset `phase3_bus_stop`; màu đào + mũi tên xuống để trả khách, màu xanh + mũi tên về xe để đón khách. Vỏ xe nằm trước portrait và hành khách rời trạm cùng xe. Chờ Founder QA.
 
+**Sửa tiếp sau ảnh Founder ở trạm 2:** sau mỗi redraw vì thao tác khách, scene dựng lại đúng avatar bé/Nene ở lớp hiển thị trên cùng. Khi chấm xe, số ghế đang có khách là nguồn đáp án; số này phải khớp với đề `trước − xuống + lên`, để lượt đúng không bị chấm sai nếu blueprint replay cũ lệch. Animation kéo khách mở khóa/rerender cả khi tween bị dừng; feedback gate cũng giải phóng pending nếu hiệu ứng bị dừng hoặc callback lỗi. Chưa chạy browser tự động; cần Founder thử lại M3 qua ít nhất hai trạm.
+
 | Game | Bé làm gì / nhìn thấy gì | Config nên thử |
 |---|---|---|
 | [M1 — Đón khách](http://localhost:3000/games/new?template=M1) | Xe đứng yên với 8 cửa, một khuôn mặt lớn mỗi cửa. Các bạn chờ dưới trạm trên sàn xanh có mũi tên về xe. Kéo bạn vào cửa trống (hoặc chạm hỗ trợ), chuyển động 260ms; đủ thao tác mới chọn số khách. | `initial`:2, stops:[{off:0,on:3}] →5. Chơi mới đổi lượng trong sức chứa. |
@@ -310,3 +312,79 @@ Reload Admin và Game cùng phiên bản mới. Mở `/games/new?template=H1`, H
 Trong modal: đợi một nhóm ảnh tải xong → cuộn xuống vài hàng → cuộn về → ảnh đã tải phải hiện lại không có skeleton/chụp mới. Search/filter rồi trở lại; đóng/mở thư viện; chọn mẫu và xem Canvas ngoài modal phục hồi. Sau lần đổi art, kiểm ảnh mới đúng scene.
 
 **Evidence:** Game/Web typecheck PASS;11 file/prompt/registry/frame/alpha kiểm tra static. Chưa AI browser test, chưa Founder nghiệm thu Canvas/touch/art/performance; không deploy/seed/migration/Git mutation. Không ENV/key/service/dependency mới.
+
+
+## Gallery auto persistence và full batch server — 04/10/2026
+
+Thay đổi toàn catalog hiện hành: modal load WebP từ backend trước; capture thiếu ngầm và tự lưu. Nút tạo lại toàn bộ gọi backend tạo batch bỏ cache, generation riêng; tiếp tục ngoài modal và resume sau tab đóng. Backend file counts xác nhận completed rồi notification trong Admin, không lấy callback client làm completion. Reuse R2/dev disk, không thêm ENV/dependency/migration. [Contract](../admin-game-gallery.md#contract-triển-khai-hiện-hành--tự-chụp-tự-lưu-batch-và-thông-báo-server).
+
+Evidence: `pnpm check:template-gallery` PASS với mock auth/network và temp storage, bao phủ auth/revision/batch guards, stored library không dựng Canvas, auto-save, fresh batch, server-completion-only notification và modal unsubscribe không dừng worker. Không AI browser test; chưa chụp/review ảnh49mẫu thật, chưa xác minh R2 thật/performance. Founder manual pending theo checklist contract. Web typecheck còn3lỗi ở shared `arithmetic-adventure.ts` của công việc đang chạy trong workspace; không có lỗi TypeScript gallery sau sửa.
+
+### Gallery cleanup
+
+Đã thêm cleanup API + Admin triggers/notification. Retention bảo vệ current đủ canonical keys, backup, active/fallback và grace 24h; DeleteObjects kiểm từng ack. `pnpm check:template-gallery` và Web typecheck PASS. R2 deletion thật/notification UI còn Founder manual QA pending; không mở browser hoặc đọc ENV. Mở lại Admin để backend chạy cleanup bằng session hiện có; thiếu bộ hiện tại đầy đủ thì cần hoàn tất batch trước.
+
+## Rà soát form 49 mẫu và hai lỗi Founder — 04/10/2026
+
+
+`/games/new` và `/games/[id]/edit` dùng cùng form dành cho giáo viên: phép tính xếp theo biểu thức (đáp án tự tính), dropdown tiếng Việt cho hình/bối cảnh hợp lệ, ô chọn trực tiếp cho bảng số/mô hình, hàng nhập cho vật/độ dài/trạm xe và từng câu trong thử thách 10 câu. Không hiện JSON, schema/version, seed, mã asset hay tham số không dùng ở màn hiện tại; các giá trị nội bộ và metadata của bản đã lưu được giữ khi sửa. Trang Edit có đủ ba câu của thử thách cũ; hai trang dùng chung trường dữ liệu.
+
+Sửa lỗi preview của dãy số/cộng/trừ/so sánh/story/boss: `LessonSession` nhận blueprint phải giữ screen mapping từ compiler, không gán screenId rỗng. Preview báo lỗi khởi tạo thay vì xác nhận đang chạy trên màn fallback.
+
+A06/S05 hai phép tính dùng ba vùng ngang riêng: khay lấy thêm bên trái, xe/bàn giữa chứa số hiện tại, giỏ bên phải chỉ nhận vật đã bớt/tặng. Props thu nhỏ giữ tỉ lệ, không đè nhau; dấu tính/bước và lời đọc liên kết thao tác với biểu thức. Giữ blueprint và phiên bản v2/v3 đã lưu; không tự kích hoạt tuyến v3. Reuse canonical assets, không tạo/cắt mockup.
+
+Kiểm tra: `pnpm check:teacher-forms` render cả 49 form trong Node, compile default, kiểm lesson sessions/đáp án, chỉnh biểu thức/token/tuần/trạm/boss và metadata; kiểm 6.094 cấu hình hai phép tính cùng các bước chuyển vật. `pnpm check:template-gallery` và Web/Game typecheck PASS. Không browser/ENV/DB/R2 thật trong kiểm tra. Fingerprint source Game/shared-types tự làm hết hiệu lực bộ ảnh gallery cũ; batch hiện có cần chụp lại đủ canonical catalog. **Ảnh WebP thực tế, Canvas/mobile/touch/voice và Founder manual QA pending.**
+
+Không thêm ENV/key/service/dependency/migration. Local và Vercel dùng cấu hình hiện có; phát hành đồng bộ Web/Game khi được Founder cho phép.
+
+| Mẫu | Tên | Giáo viên chỉnh trực tiếp |
+|---|---|---|
+| `count` | Chạm để đếm | Số lượng, đồ vật, cách trả lời |
+| `largest` | Số lớn nhất / Rổ nhiều nhất | Rổ/thẻ, đồ vật, từng giá trị và phạm vi luyện tập |
+| `smallest` | Số bé nhất / Rổ ít nhất | Rổ/thẻ, đồ vật, từng giá trị và phạm vi luyện tập |
+| `number-line` | Tìm số còn thiếu | Số đầu, số ô; chạm ô muốn để trống |
+| `compare-side` | So sánh hai nhóm đồ vật | Hai số lượng, chọn nhóm nhiều/ít hơn |
+| `compare-sign` | Chọn dấu lớn, bé hoặc bằng | Hai số và dấu bé cần điền |
+| `addition` | Kéo thả — phép cộng | Biểu thức cộng ngang, đáp án tự tính |
+| `subtraction` | Kéo thả — phép trừ | Biểu thức trừ ngang, đáp án tự tính |
+| `story` | Toán qua câu chuyện | Hai số trong câu chuyện và tổng tự tính |
+| `categories` | Kiểm kê giỏ quà | Từng loại vật, số lượng, từng thẻ đáp án, bố cục |
+| `match-groups` | Nối nhóm với số | Thêm/xóa nhóm, chọn vật và số lượng |
+| `life-shapes` | Tìm hình quanh mình | Từng đồ vật/hướng xoay, hình cần đếm |
+| `picture-sums` | Nối tổng bằng hình | Từng phép cộng ngang, chọn hình, thêm/xóa hàng |
+| `composite` | Thám tử hình ghép | Mẫu sơ đồ, hàng/cột/phần, checkbox loại hình, cách đánh dấu/xoay |
+| `shapes` | Ghép hình vào ô | Checkbox hình cần ghép |
+| `boss` | Thử thách ba bước | Đếm nấm, phép cộng, so sánh — đủ ba câu ở cả Create/Edit |
+| `sorting` | Sắp xếp số | Nhập riêng từng quả trứng, thêm/xóa, tăng/giảm |
+| `H1` | Dựng số chục–đơn vị | Số cần dựng; diễn giải chục/đơn vị |
+| `H2` | Bó / tách chục | Gom bó / tách bó |
+| `H3` | Bảng số còn thiếu | Số đầu/hàng/cột, chạm ô trống |
+| `I1` | Căn vạch 0 và đo cm | Độ dài và thước (cm) |
+| `I2` | So sánh / xếp độ dài | Loại bài, từng độ dài, thêm/xóa vật, độ dài mục tiêu nếu cần |
+| `I3` | Ước lượng rồi đo | Độ dài ước lượng/đo và thước |
+| `J1` | Đọc giờ đúng | Giờ đúng |
+| `J2` | Đặt kim giờ | Giờ cần đặt |
+| `J3` | Ghép hoạt động với giờ | Giờ, dropdown hình hoạt động, tên đọc cho bé |
+| `K1` | Dải thứ trong tuần | Loại bài tuần, dropdown tên thứ |
+| `K2` | Tìm ngày trên lịch | Loại bài lịch, số ngày, thứ ngày 1; ngày hoặc thứ/tuần (tuần nhập từ 1) |
+| `K3` | Hôm qua và ngày mai | Hôm qua/ngày mai, trả lời thứ/ngày, ngày mốc/lịch |
+| `L1` | Nhận dạng hình khối | Loại nhận biết, khối mục tiêu, checkbox khối lựa chọn |
+| `L2` | Đặt vật theo vị trí | Dropdown vị trí quả táo so với hộp |
+| `L3` | Xây mô hình khối | Chạm 9 ô đặt/bỏ khối |
+| `M1` | Xe buýt đón khách | Khách ban đầu/sức chứa, từng trạm lên xe |
+| `M2` | Xe buýt trả khách | Khách ban đầu/sức chứa, từng trạm xuống xe |
+| `M3` | Xe buýt nhiều trạm | Thêm/xóa trạm, từng số lên/xuống |
+| `A02` | Nhảy tiến trên tia số | Phép cộng, dấu tính, đá số |
+| `A03` | Phép cộng thiếu số | Biểu thức/ô bé điền, bối cảnh/giỏ/xe và đồ vật; hai đơn nếu chọn giao quà |
+| `A04` | Chọn phép tính đúng | Phép tính theo tranh, đồ vật |
+| `A05` | So sánh hai phép tính | Hai phép tính cạnh nhau, chọn đồ vật |
+| `A06` | Biểu thức hai phép tính | Ba số và hai dấu theo biểu thức, ô bé điền, đồ đựng và đồ vật |
+| `S02` | Nhảy lùi trên tia số | Phép trừ, dấu tính, đá số |
+| `S03` | Phép trừ thiếu số | Biểu thức/ô bé điền, bối cảnh và đồ vật |
+| `S04` | Chọn phép trừ theo tranh | Phép tính theo tranh, đồ vật |
+| `S05` | Trừ qua hai bước | Ba số và hai dấu theo biểu thức, ô bé điền, đồ đựng và đồ vật |
+| `S06` | Chọn dấu cộng hoặc trừ | Hai số, kết quả tự tính, dropdown dấu đúng |
+| `G01` | Nghe tên và chọn hình | Checkbox hình trong khay, hình cần tìm |
+| `G02` | Phân loại hình vào khay | Checkbox loại hình cần phân loại |
+| `G07` | Ghép tranh rồi đếm hình | Các hình trong khay và từng mảnh tranh có thứ tự |
+| `B10` | Boss đúng 10 câu | Nhân vật, 10 nhóm câu chọn dạng bài + form riêng; chọn câu con nếu dạng bài sinh nhiều câu |

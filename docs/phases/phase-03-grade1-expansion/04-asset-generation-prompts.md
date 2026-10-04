@@ -1,5 +1,14 @@
 # Phase 3.4 — Production Asset Prompt Book (Shared Families, Per Screen)
 
+## Làng Cộng12 trạm — asset gap mẫu av_005, Founder xác nhận04/10/2026
+
+Theo [mô tả12 trạm](addition-village-gameplay-review-2026-10-04.md), Founder xác nhận tiếp tục phương án này. Generate phần thiếu của mẫu Giỏ quà của thỏ trước khi code tiếp. Reuse `arithmetic_orchard_bg`, `wicker_basket`, `tree_apple`, number glyph/socket, selected avatar/Nene. Đã xem PNG canonical nền/giỏ/thỏ. Không thay ảnh cũ hoặc dùng mockup pixels. Hai asset mới dưới đây còn chờ visual QA; chỉ đăng ký file được kiểm thực tế.
+
+- `orchard_supply_tray` v1: một khay gỗ nông rỗng, góc nhìn hơi từ trên xuống phù hợp giỏ canonical, lòng khay rộng đặt5 táo runtime có khoảng cách, thành thấp không che số lượng. Chibi Storybook, nét nâu `#5C3D2E`, matte pastel, transparent alpha, tâm khay rõ. Không quả/số/chữ/ô đáp án bake sẵn, không3D/bóng nhựa/viền đen. Dùng av_005; reuse cho av_002 nếu góc nhìn phù hợp.
+- `white_rabbit_orchard_actions` v1: sheet2×2 cùng model `white_rabbit_npc` canonical, mỗi ô cùng kích thước/baseline/pivot chân và chiều cao, alpha sạch. Trái trên idle nhìn giỏ, phải trên blink, trái dưới hai tay đưa ra nhận giỏ, phải dưới vui hai tay ôm quanh khoảng trống đặt giỏ runtime. Không bake giỏ/quả vào actor, không thêm áo hoặc đổi khuôn mặt/lông/tai. Khung nhận/vui là pose riêng thật, không gọi tween ảnh đứng là action. Chibi Storybook pastel viền `#5C3D2E`, không text/grid/3D/black outline. Ref là PNG actor canonical thực tế; không phải mockup. av_005 dùng trước; màn sau chỉ reuse nếu đúng hành động.
+
+Các asset cho cân/khay mười/bánh/picnic/cổng/khóa vỡ còn planned; không generate toàn đảo trước nghiệm thu mẫu đầu. Không tự mở browser hoặc chụp gallery; ảnh default runtime mới chỉ thực hiện sau code và có quyền/manual QA.
+
 ## Cập nhật review 02/10/2026 — áp dụng cho package này
 
 **Chốt mục tiêu theo Founder 02/10/2026:** Trò chơi bổ trợ bé học toán và tạo hứng thú; không bắt buộc phủ toàn bộ kiến thức lớp 1. Giữ sáu vùng/64 màn, ưu tiên bài đúng toán, vừa sức, dễ chơi và vui. Không thêm mechanic chỉ để lấp khoảng trống SGK; chỉ xác minh nội dung được dùng và các dẫn nguồn thực sự được nêu. Việc đối chiếu toàn bộ sách không còn là điều kiện triển khai. Các bước duyệt thiết kế, asset và Founder chơi thử vẫn giữ.

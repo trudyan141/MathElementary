@@ -19,15 +19,15 @@ export class SummaryRetryScene extends Phaser.Scene {
   constructor() { super('SummaryRetryScene'); }
   init(data: { result?: LevelResult } = {}) {
     this.leaving = false; this.reduced = prefersReducedMotion();
-    const result = data.result, mapped = result && blueprintForLevel(result.levelId,result.practice), profile = gameApi.getProfile();
+    const result = data.result, mapped = result && blueprintForLevel(result.levelId,result.practice,result.contentVersionId), profile = gameApi.getProfile();
     this.result = undefined;this.answerPage=0;
     if (!result || !mapped || result.screenId !== mapped.screenId || result.childId !== profile.childId || result.chosenAvatarId !== profile.chosenAvatarId ||
       !HERO_IDS.includes(result.chosenAvatarId as typeof HERO_IDS[number]) || !Number.isInteger(result.totalQuestions) || result.totalQuestions < 1 ||
       !Number.isInteger(result.correctCount) || result.correctCount < 0 || result.correctCount >= result.totalQuestions || result.stars !== 0 || result.acorns !== 0 ||
       !Array.isArray(result.incorrectQuestionIds) || result.incorrectQuestionIds.length !== result.totalQuestions - result.correctCount) return;
-    const maximum=mapped.screenId==='03F'?new PuzzleGateRound(mapped.blueprint as PrebuiltLevelBlueprint).activeSlots.length:lessonQuestions(result.levelId,result.practice).length;if(result.totalQuestions>maximum)return;
+    const maximum=mapped.screenId==='03F'?new PuzzleGateRound(mapped.blueprint as PrebuiltLevelBlueprint).activeSlots.length:lessonQuestions(result.levelId,result.practice,0,blueprintForLevel(result.levelId,result.practice,result.contentVersionId)?.blueprint).length;if(result.totalQuestions>maximum)return;
     try { if(mapped.screenId==='03F')new PuzzleGateRound(mapped.blueprint as PrebuiltLevelBlueprint, result.incorrectQuestionIds);
-      else new LessonSession(result.levelId,result.incorrectQuestionIds,result.practice); } catch { return; }
+      else new LessonSession(result.levelId,result.incorrectQuestionIds,result.practice,true,0,mapped.blueprint as PrebuiltLevelBlueprint); } catch { return; }
     this.result = result;
   }
   preload() { loadShared(this, [...KEYS, ...(this.result ? [this.result.chosenAvatarId,this.result.chosenAvatarId+'_encourage'] : [])]); }
@@ -42,7 +42,7 @@ export class SummaryRetryScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.scale.off('resize', this.resize, this); this.input.keyboard?.off('keydown-ESC', this.back, this); soundService.stopVoice(); });
   }
   private draw() {
-    const { width, height } = this.scale, cx = width / 2, result = this.result!, level = blueprintForLevel(result.levelId,result.practice)!.blueprint;
+    const { width, height } = this.scale, cx = width / 2, result = this.result!, level = blueprintForLevel(result.levelId,result.practice,result.contentVersionId)!.blueprint;
     const bg = this.add.image(cx, height / 2, 'loading_forest_clearing'); bg.setScale(Math.max(width / bg.width, height / bg.height));
     art(this, cx, 535, 'parchment_modal', 850).setDisplaySize(1120, 850);
     art(this, cx, 185, 'wooden_sign', 120).setDisplaySize(600, 120);
@@ -65,7 +65,7 @@ export class SummaryRetryScene extends Phaser.Scene {
     // Đường ngăn cách mềm mại giữa điểm số và phần câu cần thử lại
     this.add.rectangle(cx, 565, 860, 2, 0xD4B896, 0.6);
 
-    const ids=result.incorrectQuestionIds!,id=ids[this.answerPage],question=lessonQuestions(result.levelId,result.practice).find(q=>q.id===id);
+    const ids=result.incorrectQuestionIds!,id=ids[this.answerPage],question=lessonQuestions(result.levelId,result.practice,0,blueprintForLevel(result.levelId,result.practice,result.contentVersionId)?.blueprint).find(q=>q.id===id);
     const prior=gameApi.getHistory().filter(e=>e.childId===result.childId&&e.runId===result.runId&&e.questionId===id&&!e.isCorrect).sort((a,b)=>a.attemptNumber-b.attemptNumber)[0];
     this.add.text(cx,605,`Câu cần thử lại ${this.answerPage+1}/${ids.length}`,{fontFamily:"'Baloo 2', Nunito, sans-serif",fontSize:'28px',fontStyle:'bold',color:'#5C3D2E'}).setOrigin(.5);
     this.add.text(cx,652,question?.prompt||'Chọn hình khớp với ô của cổng.',{fontFamily:'Nunito',fontSize:'25px',color:'#5C3D2E',align:'center',wordWrap:{width:820}}).setOrigin(.5);
@@ -97,7 +97,7 @@ export class SummaryRetryScene extends Phaser.Scene {
   }
   private retry() {
     if (this.leaving || !this.result) return;
-    this.leaving = true; this.scene.start('Gameplay'+this.result.screenId+'Scene', { practice:this.result.practice, levelId: this.result.levelId, retryQuestionIds: [...this.result.incorrectQuestionIds!],remediationQuestId:this.result.remediationQuestId });
+    this.leaving = true; this.scene.start('Gameplay'+this.result.screenId+'Scene', { contentVersionId:this.result.contentVersionId,practice:this.result.practice, levelId: this.result.levelId, retryQuestionIds: [...this.result.incorrectQuestionIds!],remediationQuestId:this.result.remediationQuestId });
   }
   private back() { if (this.leaving) return; this.leaving = true; this.scene.start('WorldMapScene', { view: 'region-level-path' }); }
   private resize() { this.tweens.killAll(); this.children.removeAll(true); this.draw(); }

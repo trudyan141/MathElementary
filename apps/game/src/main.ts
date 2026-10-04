@@ -39,30 +39,16 @@ import { ClosetScene } from './scenes/ClosetScene';
 import { RemediationQuestScene } from './scenes/RemediationQuestScene';
 import { SortingEggsScene } from './scenes/SortingEggsScene';
 import { ExamLevelPathScene } from './scenes/ExamLevelPathScene';
-import { setupMobileFullscreen } from './services/mobileFullscreen';
+import { setupMobileFullscreen, MOBILE_HELP_CHANGE } from './services/mobileFullscreen';
+import { getResponsiveGameDimensions, syncMobileViewport } from './services/mobileViewport';
+import { MobileDisplayHelpScene } from './scenes/MobileDisplayHelpScene';
+export { getResponsiveGameDimensions } from './services/mobileViewport';
 
 if (typeof window !== 'undefined') {
   (window as unknown as { Phaser: typeof Phaser }).Phaser = Phaser;
 }
 
-/**
- * Tính toán kích thước canvas ngang tối ưu theo tỉ lệ màn hình thiết bị thực tế
- * Base height luôn là 1080px.
- * Dynamic width chạy từ 1920 (chuẩn 16:9) tới 2560 (màn hình điện thoại 20:9 hoặc 21:9 dài)
- * Giúp màn hình khi xoay ngang luôn FULL 100%, không bị viền đen hay dải kem ở 2 bên.
- */
-export function getResponsiveGameDimensions(): { width: number; height: number } {
-  if (typeof window === 'undefined') {
-    return { width: 1920, height: 1080 };
-  }
-  const screenW = window.innerWidth;
-  const screenH = window.innerHeight;
-  // Luôn tính aspect ratio theo chiều ngang (cạnh dài chia cạnh ngắn)
-  const aspect = Math.max(screenW, screenH) / (Math.min(screenW, screenH) || 1);
-  const baseHeight = 1080;
-  const dynamicWidth = Math.max(1920, Math.min(2560, Math.round(baseHeight * aspect)));
-  return { width: dynamicWidth, height: baseHeight };
-}
+if (typeof window !== 'undefined' && !isPreviewWindow()) syncMobileViewport();
 
 const initialDimensions = getResponsiveGameDimensions();
 
@@ -89,27 +75,36 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
       scene.events.on('pause', () => soundService.stopVoice());
     }
   } },
-  scene: [LoadingBootstrapScene,PlaceValueScene,MeasureLengthScene,ClockHourScene,CalendarDayScene,SpatialBlocksScene,BusTripScene,EnhancedTasksScene,TenQuestionReviewScene, InitialLoadingScene, HomeLandingScene, FamilyAuthScene, CharacterSelectScene, WorldMapScene, TapCountScene, PuzzleGateScene, CompareBalanceScene, SelectExtremeScene, CountCompositeScene, CountCategoryScene, CountLifeShapesScene, MatchGroupsScene, MatchPictureSumScene, DragDropScene, NumberLineScene, MissingNumberScene, FriendlyBossScene, ForestBossRunScene, SortingEggsScene, RemediationQuestScene, ExamLevelPathScene, ClosetScene, AdventureJournalScene, FamilySettingsScene, PauseControlsScene, ConnectionStatusScene, SessionRecoveryScene, SummaryRetryScene, VictoryScene]
+  scene: [LoadingBootstrapScene,MobileDisplayHelpScene,PlaceValueScene,MeasureLengthScene,ClockHourScene,CalendarDayScene,SpatialBlocksScene,BusTripScene,EnhancedTasksScene,TenQuestionReviewScene, InitialLoadingScene, HomeLandingScene, FamilyAuthScene, CharacterSelectScene, WorldMapScene, TapCountScene, PuzzleGateScene, CompareBalanceScene, SelectExtremeScene, CountCompositeScene, CountCategoryScene, CountLifeShapesScene, MatchGroupsScene, MatchPictureSumScene, DragDropScene, NumberLineScene, MissingNumberScene, FriendlyBossScene, ForestBossRunScene, SortingEggsScene, RemediationQuestScene, ExamLevelPathScene, ClosetScene, AdventureJournalScene, FamilySettingsScene, PauseControlsScene, ConnectionStatusScene, SessionRecoveryScene, SummaryRetryScene, VictoryScene]
 };
 
 export function setupResponsiveScale(game: Phaser.Game) {
   if (typeof window === 'undefined') return;
-
-  const updateSize = () => {
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    if (!isPreviewWindow()) syncMobileViewport();
     const { width, height } = getResponsiveGameDimensions();
-    if (game.scale.width !== width || game.scale.height !== height) {
-      game.scale.setGameSize(width, height);
-      game.scale.refresh();
-    }
+    if (game.scale.width !== width || game.scale.height !== height) game.scale.setGameSize(width, height);
+    // Even unchanged logical dimensions can have new CSS bounds / pointer coordinates.
+    game.scale.refresh();
   };
-
-  const timers=new Set<ReturnType<typeof setTimeout>>();
-  const deferred=()=>{const timer=setTimeout(()=>{timers.delete(timer);updateSize();},150);timers.add(timer);};
-  window.addEventListener('resize',updateSize);
-  window.addEventListener('orientationchange',deferred);
-  document.addEventListener('fullscreenchange',deferred);
-  document.addEventListener('webkitfullscreenchange',deferred);
-  game.events.once('destroy',()=>{window.removeEventListener('resize',updateSize);window.removeEventListener('orientationchange',deferred);document.removeEventListener('fullscreenchange',deferred);document.removeEventListener('webkitfullscreenchange',deferred);for(const timer of timers)clearTimeout(timer);});
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+  const events = ['resize', 'orientationchange', MOBILE_HELP_CHANGE, 'pageshow'];
+  events.forEach(event => window.addEventListener(event, schedule));
+  document.addEventListener('fullscreenchange', schedule);
+  document.addEventListener('webkitfullscreenchange', schedule);
+  window.visualViewport?.addEventListener('resize', schedule);
+  window.visualViewport?.addEventListener('scroll', schedule);
+  schedule();
+  game.events.once('destroy', () => {
+    if (frame) cancelAnimationFrame(frame);
+    events.forEach(event => window.removeEventListener(event, schedule));
+    document.removeEventListener('fullscreenchange', schedule);
+    document.removeEventListener('webkitfullscreenchange', schedule);
+    window.visualViewport?.removeEventListener('resize', schedule);
+    window.visualViewport?.removeEventListener('scroll', schedule);
+  });
 }
 
 export function launchGame() {
@@ -129,11 +124,11 @@ export function launchGame() {
     soundService.stopVoice();
   });
   setupResponsiveScale(game);
-  setupMobileFullscreen(game);
+  game.events.once('destroy', setupMobileFullscreen());
   return game;
 }
 
-// Đăng ký sớm bộ bắt sự kiện fullscreen cho mobile ngay khi module được load
+// Capture optional installation availability early; never request fullscreen on load.
 if (typeof window !== 'undefined' && !isPreviewWindow()) {
   setupMobileFullscreen();
   window.addEventListener('load', async () => {

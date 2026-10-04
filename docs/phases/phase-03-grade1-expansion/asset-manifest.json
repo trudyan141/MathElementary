@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "phase": "phase-03-grade1-expansion",
+  "updatedAt": "2026-10-04",
+  "assets": {
+    "addition_village_path_tile_v1": {
+      "path": "assets/phase-03/addition-village-path-tile.png",
+      "dimensions": "1774x887",
+      "format": "opaque-rgb-png",
+      "consumers": [
+        "02/region-level-path?regionId=addition_village",
+        "03EPlus/addition_village",
+        "BossRun/addition_village"
+      ],
+      "reuse": "new island environment; do not replace canonical landmark",
+      "promptSidecar": "apps/game/public/assets/phase-03/addition-village-path-tile.prompt.md",
+      "provenance": "built-in image generator, 2026-10-04; no mockup source pixels",
+      "status": "generated-awaiting-Founder-QA"
+    },
+    "island_addition_village": {
+      "path": "assets/phase1/props/nature/island-addition-village.png",
+      "consumers": [
+        "02/world-overview/available/addition_village"
+      ],
+      "reuse": "existing canonical Phase 1 landmark; color and gray files kept",
+      "status": "reused-awaiting-Phase-3-progression-QA"
+    },
+    "addition_arithmetic_shared_props": {
+      "path": "assets/shared/props/math/ and assets/shared/props/fruit/",
+      "consumers": [
+        "03EPlus/addition_village",
+        "BossRun/addition_village"
+      ],
+      "reuse": "existing canonical numbers, math signs, fruit tokens, Nene, and selected avatar",
+      "status": "reused; verify in Founder Canvas review"
+    },
+    "addition_badge_v1": {
+      "path": "assets/phase-03/addition-badge-v1.png",
+      "dimensions": "1292x1217",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "04/victory/av_019",
+        "addition_village completion reward"
+      ],
+      "reuse": "new island reward icon; separate from Forest badge",
+      "promptSidecar": "apps/game/public/assets/phase-03/addition-badge-v1.prompt.md",
+      "provenance": "built-in image generator, 2026-10-04; no mockup source pixels",
+      "status": "generated-awaiting-Founder-QA"
+    },
+    "orchard_supply_tray": {
+      "canonicalAssetId": "orchard_supply_tray",
+      "path": "assets/shared/props/game/orchard-supply-tray-v1.png",
+      "consumers": [
+        "03EPlus/av_005"
+      ],
+      "reuse": "new supply prop; original basket unchanged",
+      "status": "generated-agent-inspected-awaiting-Founder-QA",
+      "runtimeStatus": "not-integrated"
+    },
+    "white_rabbit_orchard_actions_draft": {
+      "plannedCanonicalAssetId": "white_rabbit_orchard_actions",
+      "path": "assets/phase-03/drafts/white-rabbit-orchard-actions-draft-v1.png",
+      "promptSidecar": "apps/game/public/assets/phase-03/drafts/white-rabbit-orchard-actions-draft-v1.prompt.md",
+      "consumers": [
+        "03EPlus/av_005"
+      ],
+      "status": "generated-draft-rejected-for-runtime",
+      "runtimeStatus": "not-integrated",
+      "blocker": "colored alpha-edge fringe and nonuniform frame baseline; further generator attempts did not resolve"
+    },
+    "orchard_ten_frame": {
+      "canonicalAssetId": "orchard_ten_frame",
+      "path": "assets/shared/props/game/orchard-ten-frame-v1.png",
+      "dimensions": "1536x1024",
+      "contentFrame": {
+        "x": 18,
+        "y": 176,
+        "width": 1501,
+        "height": 630
+      },
+      "promptSidecar": "apps/game/public/assets/shared/props/game/orchard-ten-frame-v1.prompt.md",
+      "status": "generated-agent-inspected-awaiting-Founder-QA",
+      "runtimeStatus": "not-integrated",
+      "provenance": "built-in image_gen; PNG copied unchanged"
+    },
+    "orchard_picnic_table": {
+      "canonicalAssetId": "orchard_picnic_table",
+      "path": "assets/shared/props/game/orchard-picnic-table-v1.png",
+      "dimensions": "1536x1024",
+      "contentFrame": {
+        "x": 1,
+        "y": 196,
+        "width": 1535,
+        "height": 682
+      },
+      "promptSidecar": "apps/game/public/assets/shared/props/game/orchard-picnic-table-v1.prompt.md",
+      "status": "generated-agent-inspected-awaiting-Founder-QA",
+      "runtimeStatus": "not-integrated",
+      "provenance": "built-in image_gen; PNG copied unchanged"
+    },
+    "white_rabbit_receive_draft": {
+      "path": "assets/phase-03/drafts/white-rabbit-receive-draft-v1.png",
+      "promptSidecar": "apps/game/public/assets/phase-03/drafts/white-rabbit-receive-draft-v1.prompt.md",
+      "status": "generated-draft-rejected-for-runtime",
+      "runtimeStatus": "not-integrated",
+      "blocker": "red/yellow fringe remains after generator-only edit, particularly feet and gap between legs"
+    }
+  }
+}

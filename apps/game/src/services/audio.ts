@@ -110,6 +110,26 @@ class SoundSynthesizer {
     osc.stop(now + 0.09);
   }
 
+  /** A short warm bell cue for opening Làng Phép Cộng; never starts background audio. */
+  playAdditionChime() {
+    if (this.isMuted || !this.settings.effects) return;
+    const ctx = this.getContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [392, 493.88, 587.33].forEach((frequency, index) => {
+      const start = now + index * .105;
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(.0001, start);
+      gain.gain.linearRampToValueAtTime(.12 * this.settings.effects, start + .025);
+      gain.gain.exponentialRampToValueAtTime(.0001, start + .42);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+      osc.start(start); osc.stop(start + .44);
+    });
+  }
+
   playCorrectChime() {
     if (this.isMuted) return;
     const ctx = this.getContext();
