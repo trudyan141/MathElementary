@@ -1,12 +1,41 @@
 {
   "version": 1,
   "source": "docs/CHANGELOG.md",
+<<<<<<< HEAD
   "sourceHash": "a5d84e7049acecadf5230d34341c300c8b0d52a8c3130a7e4c8f4b6231dc0b25",
+=======
+  "sourceHash": "ec0d9adba51d499025fff555053537c2718a9bca1fe1d160548946166365d495",
+>>>>>>> main
   "entries": [
     {
-      "anchor": "log-nene-newton-2026-10-05",
+      "anchor": "boss-grey-screen-2026-10-06",
       "startLine": 9,
       "endLine": 21,
+      "title": "Boss Làng màn xám khi chuyển vòng/vào lại — 06/10/2026",
+      "taskId": "boss-grey-screen-2026-10-06",
+      "eventDate": "2026-10-06",
+      "updatedAt": "2026-10-06",
+      "dateConfidence": "explicit",
+      "status": "open",
+      "decisionStatus": "none",
+      "owner": "docs/architecture/universal-practice-engine.md",
+      "features": [
+        "gameplay_bugfix",
+        "addition_village",
+        "number_forest",
+        "practice"
+      ],
+      "ids": [
+        "av_019",
+        "BossRun"
+      ],
+      "legacy": false,
+      "contentHash": "225ca0a07d6d5d8babcf86279d910d2bac66367681c2f6dd3cac8271d5caf55c"
+    },
+    {
+      "anchor": "log-nene-newton-2026-10-05",
+      "startLine": 22,
+      "endLine": 34,
       "title": "Nene Newton — tích hợp preview đã duyệt, 05/10/2026",
       "taskId": "log-nene-newton-2026-10-05",
       "eventDate": "2026-10-05",
@@ -29,8 +58,8 @@
     },
     {
       "anchor": "four-gameplay-bugs-2026-10-05",
-      "startLine": 22,
-      "endLine": 85,
+      "startLine": 35,
+      "endLine": 98,
       "title": "Plan 4 lỗi lượt chơi, bấm trạm, nghe lại và kéo thả — Founder 05/10/2026",
       "taskId": "four-gameplay-bugs-2026-10-05",
       "eventDate": "2026-10-05",
@@ -58,8 +87,8 @@
     },
     {
       "anchor": "dynamic-island-catalog-workflow-2026-10-05",
-      "startLine": 86,
-      "endLine": 94,
+      "startLine": 99,
+      "endLine": 107,
       "title": "Số trạm Admin động và ví dụ luồng tiếp Phase 3 — 05/10/2026",
       "taskId": "dynamic-island-catalog-workflow-2026-10-05",
       "eventDate": "2026-10-05",
@@ -78,8 +107,8 @@
     },
     {
       "anchor": "documentation-reorganization-2026-10-05",
-      "startLine": 95,
-      "endLine": 107,
+      "startLine": 108,
+      "endLine": 120,
       "title": "Tái tổ chức docs — Founder duyệt triển khai, 05/10/2026",
       "taskId": "documentation-reorganization-2026-10-05",
       "eventDate": "2026-10-05",
@@ -97,8 +126,13 @@
     },
     {
       "anchor": "subtraction-river-current-handoff",
+<<<<<<< HEAD
       "startLine": 108,
       "endLine": 144,
+=======
+      "startLine": 121,
+      "endLine": 127,
+>>>>>>> main
       "title": "Trạng thái Sông hiện hành",
       "taskId": "subtraction-river-current-handoff",
       "eventDate": "2026-10-05",
@@ -121,8 +155,13 @@
     },
     {
       "anchor": "docs-review-feedback-2026-10-05",
+<<<<<<< HEAD
       "startLine": 145,
       "endLine": 157,
+=======
+      "startLine": 128,
+      "endLine": 140,
+>>>>>>> main
       "title": "Review tối ưu docs — rules version asset và đọc log, 05/10/2026",
       "taskId": "docs-review-feedback-2026-10-05",
       "eventDate": "2026-10-05",
@@ -141,8 +180,13 @@
     },
     {
       "anchor": "log-0001",
+<<<<<<< HEAD
       "startLine": 158,
       "endLine": 245,
+=======
+      "startLine": 141,
+      "endLine": 228,
+>>>>>>> main
       "title": "Các cập nhật trước tiêu đề chính",
       "taskId": "log-0001",
       "eventDate": null,
@@ -173,8 +217,13 @@
     },
     {
       "anchor": "log-0002",
+<<<<<<< HEAD
       "startLine": 246,
       "endLine": 255,
+=======
+      "startLine": 229,
+      "endLine": 238,
+>>>>>>> main
       "title": "Bãi bỏ hoàn toàn cơ chế mã OTP/MFA nội bộ — 02/10/2026",
       "taskId": "log-0002",
       "eventDate": "2026-10-02",
@@ -192,8 +241,13 @@
     },
     {
       "anchor": "log-0003",
+<<<<<<< HEAD
       "startLine": 256,
       "endLine": 265,
+=======
+      "startLine": 239,
+      "endLine": 248,
+>>>>>>> main
       "title": "Sửa lỗi Chơi thử — 02/10/2026",
       "taskId": "log-0003",
       "eventDate": "2026-10-02",
@@ -211,8 +265,13 @@
     },
     {
       "anchor": "log-0004",
+<<<<<<< HEAD
       "startLine": 266,
       "endLine": 279,
+=======
+      "startLine": 249,
+      "endLine": 262,
+>>>>>>> main
       "title": "Preview lifecycle và Admin colors — 02/10/2026",
       "taskId": "log-0004",
       "eventDate": "2026-10-02",
@@ -228,8 +287,13 @@
     },
     {
       "anchor": "log-0005",
+<<<<<<< HEAD
       "startLine": 280,
       "endLine": 293,
+=======
+      "startLine": 263,
+      "endLine": 276,
+>>>>>>> main
       "title": "Form tạo game dễ hiểu — 02/10/2026",
       "taskId": "log-0005",
       "eventDate": "2026-10-02",
@@ -247,8 +311,13 @@
     },
     {
       "anchor": "log-0006",
+<<<<<<< HEAD
       "startLine": 294,
       "endLine": 312,
+=======
+      "startLine": 277,
+      "endLine": 295,
+>>>>>>> main
       "title": "Theme shadcn và form validation — 02/10/2026",
       "taskId": "log-0006",
       "eventDate": "2026-10-02",
@@ -268,8 +337,13 @@
     },
     {
       "anchor": "log-0007",
+<<<<<<< HEAD
       "startLine": 313,
       "endLine": 374,
+=======
+      "startLine": 296,
+      "endLine": 357,
+>>>>>>> main
       "title": "Phase 3 plan review và bộ tài liệu — 02/10/2026",
       "taskId": "log-0007",
       "eventDate": "2026-10-02",
@@ -290,8 +364,13 @@
     },
     {
       "anchor": "log-0008",
+<<<<<<< HEAD
       "startLine": 375,
       "endLine": 386,
+=======
+      "startLine": 358,
+      "endLine": 369,
+>>>>>>> main
       "title": "Rà soát số lượt mở rương trên toàn bản đồ (03/10/2026)",
       "taskId": "log-0008",
       "eventDate": "2026-10-03",
@@ -309,8 +388,13 @@
     },
     {
       "anchor": "log-0009",
+<<<<<<< HEAD
       "startLine": 387,
       "endLine": 406,
+=======
+      "startLine": 370,
+      "endLine": 389,
+>>>>>>> main
       "title": "Phase 2 — bảy mini-game toán",
       "taskId": "log-0009",
       "eventDate": null,
@@ -326,8 +410,13 @@
     },
     {
       "anchor": "log-0010",
+<<<<<<< HEAD
       "startLine": 407,
       "endLine": 419,
+=======
+      "startLine": 390,
+      "endLine": 402,
+>>>>>>> main
       "title": "Gameplay fixes from Founder screenshots (03/10/2026)",
       "taskId": "log-0010",
       "eventDate": "2026-10-03",
@@ -348,8 +437,13 @@
     },
     {
       "anchor": "log-0011",
+<<<<<<< HEAD
       "startLine": 420,
       "endLine": 429,
+=======
+      "startLine": 403,
+      "endLine": 412,
+>>>>>>> main
       "title": "Sửa 03M theo Founder — 04/10/2026",
       "taskId": "log-0011",
       "eventDate": "2026-10-04",
@@ -368,8 +462,13 @@
     },
     {
       "anchor": "log-0012",
+<<<<<<< HEAD
       "startLine": 430,
       "endLine": 441,
+=======
+      "startLine": 413,
+      "endLine": 424,
+>>>>>>> main
       "title": "Mỹ thuật/cast 3.B — Founder manual review",
       "taskId": "log-0012",
       "eventDate": null,
@@ -389,8 +488,13 @@
     },
     {
       "anchor": "log-0013",
+<<<<<<< HEAD
       "startLine": 442,
       "endLine": 461,
+=======
+      "startLine": 425,
+      "endLine": 444,
+>>>>>>> main
       "title": "Admin chọn mini game có ảnh — 04/10/2026",
       "taskId": "log-0013",
       "eventDate": "2026-10-04",
@@ -411,8 +515,13 @@
     },
     {
       "anchor": "log-0014",
+<<<<<<< HEAD
       "startLine": 462,
       "endLine": 487,
+=======
+      "startLine": 445,
+      "endLine": 470,
+>>>>>>> main
       "title": "Runtime hiện hành v20 — art H/I/K/L và cache ảnh modal",
       "taskId": "log-0014",
       "eventDate": null,
@@ -433,8 +542,13 @@
     },
     {
       "anchor": "log-0015",
+<<<<<<< HEAD
       "startLine": 488,
       "endLine": 505,
+=======
+      "startLine": 471,
+      "endLine": 488,
+>>>>>>> main
       "title": "Ảnh modal hiện hành — tự lưu, batch và notification server (04/10/2026)",
       "taskId": "log-0015",
       "eventDate": "2026-10-04",
@@ -453,8 +567,13 @@
     },
     {
       "anchor": "log-0016",
+<<<<<<< HEAD
       "startLine": 506,
       "endLine": 521,
+=======
+      "startLine": 489,
+      "endLine": 504,
+>>>>>>> main
       "title": "Làng Phép Cộng — compiler/revision dự thảo, 04/10/2026",
       "taskId": "log-0016",
       "eventDate": "2026-10-04",
@@ -473,8 +592,13 @@
     },
     {
       "anchor": "log-0017",
+<<<<<<< HEAD
       "startLine": 522,
       "endLine": 539,
+=======
+      "startLine": 505,
+      "endLine": 522,
+>>>>>>> main
       "title": "Form ra đề trực quan cho 49 mẫu — 04/10/2026",
       "taskId": "log-0017",
       "eventDate": "2026-10-04",
@@ -494,8 +618,13 @@
     },
     {
       "anchor": "log-0018",
+<<<<<<< HEAD
       "startLine": 540,
       "endLine": 559,
+=======
+      "startLine": 523,
+      "endLine": 542,
+>>>>>>> main
       "title": "Làng Phép Cộng12 trạm — runtime v3,04/10/2026",
       "taskId": "log-0018",
       "eventDate": "2026-10-04",
@@ -519,8 +648,13 @@
     },
     {
       "anchor": "log-0019",
+<<<<<<< HEAD
       "startLine": 560,
       "endLine": 571,
+=======
+      "startLine": 543,
+      "endLine": 554,
+>>>>>>> main
       "title": "Chơi tiếp đúng vị trí — Founder 05/10/2026",
       "taskId": "log-0019",
       "eventDate": "2026-10-05",
@@ -542,8 +676,13 @@
     },
     {
       "anchor": "log-0020",
+<<<<<<< HEAD
       "startLine": 572,
       "endLine": 583,
+=======
+      "startLine": 555,
+      "endLine": 566,
+>>>>>>> main
       "title": "03B — Đá sỏi nhiều ô trống (05/10/2026)",
       "taskId": "log-0020",
       "eventDate": "2026-10-05",
@@ -563,8 +702,13 @@
     },
     {
       "anchor": "log-0021",
+<<<<<<< HEAD
       "startLine": 584,
       "endLine": 595,
+=======
+      "startLine": 567,
+      "endLine": 578,
+>>>>>>> main
       "title": "Chuyển đảo bằng bé và Nene — Founder 05/10/2026",
       "taskId": "log-0021",
       "eventDate": "2026-10-05",
@@ -585,8 +729,13 @@
     },
     {
       "anchor": "log-0022",
+<<<<<<< HEAD
       "startLine": 596,
       "endLine": 615,
+=======
+      "startLine": 579,
+      "endLine": 598,
+>>>>>>> main
       "title": "Thẻ đáp án kéo thả hình vuông — Founder 05/10/2026",
       "taskId": "log-0022",
       "eventDate": "2026-10-05",
@@ -609,8 +758,13 @@
     },
     {
       "anchor": "log-0023",
+<<<<<<< HEAD
       "startLine": 616,
       "endLine": 627,
+=======
+      "startLine": 599,
+      "endLine": 610,
+>>>>>>> main
       "title": "Tỉ lệ nhân vật overview — Founder 05/10/2026",
       "taskId": "log-0023",
       "eventDate": "2026-10-05",
@@ -631,8 +785,13 @@
     },
     {
       "anchor": "log-0024",
+<<<<<<< HEAD
       "startLine": 628,
       "endLine": 639,
+=======
+      "startLine": 611,
+      "endLine": 622,
+>>>>>>> main
       "title": "Một rổ trước/sau cho av_005 — Founder 05/10/2026",
       "taskId": "log-0024",
       "eventDate": "2026-10-05",
@@ -655,8 +814,13 @@
     },
     {
       "anchor": "log-0025",
+<<<<<<< HEAD
       "startLine": 640,
       "endLine": 651,
+=======
+      "startLine": 623,
+      "endLine": 634,
+>>>>>>> main
       "title": "Ô nhận phép toán bàn bánh — Founder 05/10/2026",
       "taskId": "log-0025",
       "eventDate": "2026-10-05",
@@ -676,8 +840,13 @@
     },
     {
       "anchor": "log-0026",
+<<<<<<< HEAD
       "startLine": 652,
       "endLine": 663,
+=======
+      "startLine": 635,
+      "endLine": 646,
+>>>>>>> main
       "title": "Thu gọn ô bàn bánh — Founder 05/10/2026",
       "taskId": "log-0026",
       "eventDate": "2026-10-05",
@@ -698,8 +867,13 @@
     },
     {
       "anchor": "log-0027",
+<<<<<<< HEAD
       "startLine": 664,
       "endLine": 675,
+=======
+      "startLine": 647,
+      "endLine": 658,
+>>>>>>> main
       "title": "Giao giỏ: phép toán đủ và táo trên khay — Founder 05/10/2026",
       "taskId": "log-0027",
       "eventDate": "2026-10-05",
@@ -722,8 +896,13 @@
     },
     {
       "anchor": "log-0028",
+<<<<<<< HEAD
       "startLine": 676,
       "endLine": 689,
+=======
+      "startLine": 659,
+      "endLine": 672,
+>>>>>>> main
       "title": "So tổng trên đĩa cân và giữ đáp án trong ô — Founder 05/10/2026",
       "taskId": "log-0028",
       "eventDate": "2026-10-05",
@@ -746,8 +925,13 @@
     },
     {
       "anchor": "log-0029",
+<<<<<<< HEAD
       "startLine": 690,
       "endLine": 703,
+=======
+      "startLine": 673,
+      "endLine": 686,
+>>>>>>> main
       "title": "Hai nhóm trên xe và giỏ trước/sau vượt 10 — Founder 05/10/2026",
       "taskId": "log-0029",
       "eventDate": "2026-10-05",
@@ -773,8 +957,13 @@
     },
     {
       "anchor": "log-0030",
+<<<<<<< HEAD
       "startLine": 704,
       "endLine": 713,
+=======
+      "startLine": 687,
+      "endLine": 696,
+>>>>>>> main
       "title": "Căn ô táo trên xe ở lượt tiếp theo — Founder 05/10/2026",
       "taskId": "log-0030",
       "eventDate": "2026-10-05",
@@ -795,8 +984,13 @@
     },
     {
       "anchor": "log-0031",
+<<<<<<< HEAD
       "startLine": 714,
       "endLine": 727,
+=======
+      "startLine": 697,
+      "endLine": 710,
+>>>>>>> main
       "title": "Hai cách chơi hai bước trong Admin — review Founder 05/10/2026",
       "taskId": "log-0031",
       "eventDate": "2026-10-05",
@@ -819,8 +1013,13 @@
     },
     {
       "anchor": "log-0032",
+<<<<<<< HEAD
       "startLine": 728,
       "endLine": 745,
+=======
+      "startLine": 711,
+      "endLine": 728,
+>>>>>>> main
       "title": "Đồng bộ 12 trạm Làng Cộng vào Kho game Admin — Founder 05/10/2026",
       "taskId": "log-0032",
       "eventDate": "2026-10-05",
@@ -845,8 +1044,13 @@
     },
     {
       "anchor": "log-0033",
+<<<<<<< HEAD
       "startLine": 746,
       "endLine": 761,
+=======
+      "startLine": 729,
+      "endLine": 744,
+>>>>>>> main
       "title": "Sửa kẹt chuyển đảo và tải catalog — Founder 05/10/2026",
       "taskId": "log-0033",
       "eventDate": "2026-10-05",
@@ -866,8 +1070,13 @@
     },
     {
       "anchor": "log-0034",
+<<<<<<< HEAD
       "startLine": 762,
       "endLine": 775,
+=======
+      "startLine": 745,
+      "endLine": 758,
+>>>>>>> main
       "title": "Luồng tải đảo và chọn vùng Admin — Founder 05/10/2026",
       "taskId": "log-0034",
       "eventDate": "2026-10-05",
@@ -886,8 +1095,13 @@
     },
     {
       "anchor": "log-0035",
+<<<<<<< HEAD
       "startLine": 776,
       "endLine": 791,
+=======
+      "startLine": 759,
+      "endLine": 774,
+>>>>>>> main
       "title": "Sửa treo giữa fade đảo → đường đi — 05/10/2026",
       "taskId": "log-0035",
       "eventDate": "2026-10-05",
@@ -907,8 +1121,13 @@
     },
     {
       "anchor": "log-0036",
+<<<<<<< HEAD
       "startLine": 792,
       "endLine": 801,
+=======
+      "startLine": 775,
+      "endLine": 784,
+>>>>>>> main
       "title": "Chuyển vật tự do và mũi tên hướng dẫn — 05/10/2026",
       "taskId": "log-0036",
       "eventDate": "2026-10-05",
@@ -927,8 +1146,13 @@
     },
     {
       "anchor": "log-0037",
+<<<<<<< HEAD
       "startLine": 802,
       "endLine": 813,
+=======
+      "startLine": 785,
+      "endLine": 796,
+>>>>>>> main
       "title": "Review số lượng trên mũi tên — Founder 05/10/2026",
       "taskId": "log-0037",
       "eventDate": "2026-10-05",
@@ -950,8 +1174,13 @@
     },
     {
       "anchor": "log-0038",
+<<<<<<< HEAD
       "startLine": 814,
       "endLine": 825,
+=======
+      "startLine": 797,
+      "endLine": 808,
+>>>>>>> main
       "title": "Popup chinh phục đảo lần đầu — 05/10/2026",
       "taskId": "log-0038",
       "eventDate": "2026-10-05",
@@ -976,8 +1205,13 @@
     },
     {
       "anchor": "log-0039",
+<<<<<<< HEAD
       "startLine": 826,
       "endLine": 843,
+=======
+      "startLine": 809,
+      "endLine": 826,
+>>>>>>> main
       "title": "Bài thiếu số hai bước trong giỏ — Founder 05/10/2026",
       "taskId": "log-0039",
       "eventDate": "2026-10-05",
@@ -1001,8 +1235,13 @@
     },
     {
       "anchor": "log-0040",
+<<<<<<< HEAD
       "startLine": 844,
       "endLine": 855,
+=======
+      "startLine": 827,
+      "endLine": 838,
+>>>>>>> main
       "title": "Đăng xuất / đổi Google trong game — 05/10/2026",
       "taskId": "log-0040",
       "eventDate": "2026-10-05",
@@ -1021,8 +1260,13 @@
     },
     {
       "anchor": "log-0041",
+<<<<<<< HEAD
       "startLine": 856,
       "endLine": 873,
+=======
+      "startLine": 839,
+      "endLine": 856,
+>>>>>>> main
       "title": "iPhone 12: quay lại chọn bạn / vùng màn hình — 05/10/2026",
       "taskId": "log-0041",
       "eventDate": "2026-10-05",
@@ -1044,8 +1288,13 @@
     },
     {
       "anchor": "log-0042",
+<<<<<<< HEAD
       "startLine": 874,
       "endLine": 881,
+=======
+      "startLine": 857,
+      "endLine": 864,
+>>>>>>> main
       "title": "Ghi nhận runtime/kiểm chứng",
       "taskId": "log-0042",
       "eventDate": null,
@@ -1069,8 +1318,13 @@
     },
     {
       "anchor": "log-0043",
+<<<<<<< HEAD
       "startLine": 882,
       "endLine": 889,
+=======
+      "startLine": 865,
+      "endLine": 872,
+>>>>>>> main
       "title": "Ghi nhận runtime/kiểm chứng",
       "taskId": "log-0043",
       "eventDate": null,
@@ -1089,8 +1343,13 @@
     },
     {
       "anchor": "log-0044",
+<<<<<<< HEAD
       "startLine": 890,
       "endLine": 897,
+=======
+      "startLine": 873,
+      "endLine": 880,
+>>>>>>> main
       "title": "Ghi nhận runtime/kiểm chứng",
       "taskId": "log-0044",
       "eventDate": null,
@@ -1106,8 +1365,13 @@
     },
     {
       "anchor": "log-0045",
+<<<<<<< HEAD
       "startLine": 898,
       "endLine": 905,
+=======
+      "startLine": 881,
+      "endLine": 888,
+>>>>>>> main
       "title": "Ghi nhận runtime/kiểm chứng",
       "taskId": "log-0045",
       "eventDate": null,
@@ -1128,8 +1392,13 @@
     },
     {
       "anchor": "log-0046",
+<<<<<<< HEAD
       "startLine": 906,
       "endLine": 913,
+=======
+      "startLine": 889,
+      "endLine": 896,
+>>>>>>> main
       "title": "Ghi nhận runtime/kiểm chứng",
       "taskId": "log-0046",
       "eventDate": null,
@@ -1147,8 +1416,13 @@
     },
     {
       "anchor": "log-0047",
+<<<<<<< HEAD
       "startLine": 914,
       "endLine": 965,
+=======
+      "startLine": 897,
+      "endLine": 948,
+>>>>>>> main
       "title": "Các cập nhật trước tiêu đề chính",
       "taskId": "log-0047",
       "eventDate": null,
@@ -1170,8 +1444,13 @@
     },
     {
       "anchor": "log-0048",
+<<<<<<< HEAD
       "startLine": 966,
       "endLine": 973,
+=======
+      "startLine": 949,
+      "endLine": 956,
+>>>>>>> main
       "title": "Gallery — thử lại từng card, 05/10/2026",
       "taskId": "log-0048",
       "eventDate": "2026-10-05",
@@ -1189,8 +1468,13 @@
     },
     {
       "anchor": "log-0049",
+<<<<<<< HEAD
       "startLine": 974,
       "endLine": 983,
+=======
+      "startLine": 957,
+      "endLine": 966,
+>>>>>>> main
       "title": "Admin — đối chiếu mã mini game, 04/10/2026",
       "taskId": "log-0049",
       "eventDate": "2026-10-04",
@@ -1211,8 +1495,13 @@
     },
     {
       "anchor": "log-0050",
+<<<<<<< HEAD
       "startLine": 984,
       "endLine": 993,
+=======
+      "startLine": 967,
+      "endLine": 976,
+>>>>>>> main
       "title": "Rừng Số Học — thêm game xe buýt, 04/10/2026",
       "taskId": "log-0050",
       "eventDate": "2026-10-04",
@@ -1231,8 +1520,13 @@
     },
     {
       "anchor": "log-0051",
+<<<<<<< HEAD
       "startLine": 994,
       "endLine": 1003,
+=======
+      "startLine": 977,
+      "endLine": 986,
+>>>>>>> main
       "title": "Phase 3.D/E — Làng Phép Cộng, 04/10/2026",
       "taskId": "log-0051",
       "eventDate": "2026-10-04",
@@ -1252,8 +1546,13 @@
     },
     {
       "anchor": "log-0052",
+<<<<<<< HEAD
       "startLine": 1004,
       "endLine": 1017,
+=======
+      "startLine": 987,
+      "endLine": 1000,
+>>>>>>> main
       "title": "Phase 3.B — toàn kho game để Founder manual QA, 04/10/2026",
       "taskId": "log-0052",
       "eventDate": "2026-10-04",
@@ -1273,8 +1572,13 @@
     },
     {
       "anchor": "log-0053",
+<<<<<<< HEAD
       "startLine": 1018,
       "endLine": 1034,
+=======
+      "startLine": 1001,
+      "endLine": 1017,
+>>>>>>> main
       "title": "Phase 3 — nền tương thích, 04/10/2026",
       "taskId": "log-0053",
       "eventDate": "2026-10-04",
@@ -1292,8 +1596,13 @@
     },
     {
       "anchor": "log-0054",
+<<<<<<< HEAD
       "startLine": 1035,
       "endLine": 1051,
+=======
+      "startLine": 1018,
+      "endLine": 1034,
+>>>>>>> main
       "title": "Cập nhật build/performance — 01/10/2026",
       "taskId": "log-0054",
       "eventDate": "2026-10-01",
@@ -1314,8 +1623,13 @@
     },
     {
       "anchor": "log-0055",
+<<<<<<< HEAD
       "startLine": 1052,
       "endLine": 1084,
+=======
+      "startLine": 1035,
+      "endLine": 1067,
+>>>>>>> main
       "title": "API/auth release fixes — 01/10/2026",
       "taskId": "log-0055",
       "eventDate": "2026-10-01",
@@ -1336,8 +1650,13 @@
     },
     {
       "anchor": "vietnamese-voice-worker",
+<<<<<<< HEAD
       "startLine": 1085,
       "endLine": 1086,
+=======
+      "startLine": 1068,
+      "endLine": 1069,
+>>>>>>> main
       "title": "vietnamese-voice-worker",
       "taskId": "vietnamese-voice-worker",
       "eventDate": null,
@@ -1353,8 +1672,13 @@
     },
     {
       "anchor": "log-0056",
+<<<<<<< HEAD
       "startLine": 1087,
       "endLine": 1099,
+=======
+      "startLine": 1070,
+      "endLine": 1082,
+>>>>>>> main
       "title": "Admin UI và kiểm tra Phase 2 — 02/10/2026",
       "taskId": "log-0056",
       "eventDate": "2026-10-02",
@@ -1375,8 +1699,13 @@
     },
     {
       "anchor": "log-0057",
+<<<<<<< HEAD
       "startLine": 1100,
       "endLine": 1121,
+=======
+      "startLine": 1083,
+      "endLine": 1104,
+>>>>>>> main
       "title": "Phase 2 runtime — MFA, Canvas, tài liệu thật và bài thi (02/10/2026)",
       "taskId": "log-0057",
       "eventDate": "2026-10-02",
@@ -1395,8 +1724,13 @@
     },
     {
       "anchor": "log-0058",
+<<<<<<< HEAD
       "startLine": 1122,
       "endLine": 1133,
+=======
+      "startLine": 1105,
+      "endLine": 1116,
+>>>>>>> main
       "title": "Sửa lỗi Chơi thử trả 503 — 02/10/2026",
       "taskId": "log-0058",
       "eventDate": "2026-10-02",
@@ -1417,8 +1751,13 @@
     },
     {
       "anchor": "log-0059",
+<<<<<<< HEAD
       "startLine": 1134,
       "endLine": 1141,
+=======
+      "startLine": 1117,
+      "endLine": 1124,
+>>>>>>> main
       "title": "Phase 3 plan review và bộ tài liệu — 02/10/2026",
       "taskId": "log-0059",
       "eventDate": "2026-10-02",
@@ -1436,8 +1775,13 @@
     },
     {
       "anchor": "log-0060",
+<<<<<<< HEAD
       "startLine": 1142,
       "endLine": 1157,
+=======
+      "startLine": 1125,
+      "endLine": 1140,
+>>>>>>> main
       "title": "MG-01 — Số lớn nhất / Rổ nhiều nhất (02/10/2026)",
       "taskId": "log-0060",
       "eventDate": "2026-10-02",
@@ -1455,8 +1799,13 @@
     },
     {
       "anchor": "log-0061",
+<<<<<<< HEAD
       "startLine": 1158,
       "endLine": 1167,
+=======
+      "startLine": 1141,
+      "endLine": 1150,
+>>>>>>> main
       "title": "MG-02 — Số bé nhất / Rổ ít nhất (02/10/2026)",
       "taskId": "log-0061",
       "eventDate": "2026-10-02",
@@ -1472,8 +1821,13 @@
     },
     {
       "anchor": "log-0062",
+<<<<<<< HEAD
       "startLine": 1168,
       "endLine": 1183,
+=======
+      "startLine": 1151,
+      "endLine": 1166,
+>>>>>>> main
       "title": "MG-03 — Thám tử hình ghép / 03O (02/10/2026)",
       "taskId": "log-0062",
       "eventDate": "2026-10-02",
@@ -1492,8 +1846,13 @@
     },
     {
       "anchor": "log-0063",
+<<<<<<< HEAD
       "startLine": 1184,
       "endLine": 1194,
+=======
+      "startLine": 1167,
+      "endLine": 1177,
+>>>>>>> main
       "title": "MG-06 match-groups runtime",
       "taskId": "log-0063",
       "eventDate": null,
@@ -1512,8 +1871,13 @@
     },
     {
       "anchor": "log-0064",
+<<<<<<< HEAD
       "startLine": 1195,
       "endLine": 1204,
+=======
+      "startLine": 1178,
+      "endLine": 1187,
+>>>>>>> main
       "title": "Phase 2 mini-game update (03/10/2026)",
       "taskId": "log-0064",
       "eventDate": "2026-10-03",
@@ -1531,8 +1895,13 @@
     },
     {
       "anchor": "log-0065",
+<<<<<<< HEAD
       "startLine": 1205,
       "endLine": 1226,
+=======
+      "startLine": 1188,
+      "endLine": 1209,
+>>>>>>> main
       "title": "Gameplay refactor — Rừng Số Học (03/10/2026)",
       "taskId": "log-0065",
       "eventDate": "2026-10-03",
@@ -1560,8 +1929,13 @@
     },
     {
       "anchor": "log-0066",
+<<<<<<< HEAD
       "startLine": 1227,
       "endLine": 1238,
+=======
+      "startLine": 1210,
+      "endLine": 1221,
+>>>>>>> main
       "title": "Admin builder: live Canvas preview and create errors (03/10/2026)",
       "taskId": "log-0066",
       "eventDate": "2026-10-03",
@@ -1580,8 +1954,13 @@
     },
     {
       "anchor": "log-0067",
+<<<<<<< HEAD
       "startLine": 1239,
       "endLine": 1248,
+=======
+      "startLine": 1222,
+      "endLine": 1231,
+>>>>>>> main
       "title": "Cập nhật dữ liệu gameplay sau sửa lỗi 03S",
       "taskId": "log-0067",
       "eventDate": null,
@@ -1597,8 +1976,13 @@
     },
     {
       "anchor": "log-0068",
+<<<<<<< HEAD
       "startLine": 1249,
       "endLine": 1256,
+=======
+      "startLine": 1232,
+      "endLine": 1239,
+>>>>>>> main
       "title": "Runtime hiện hành v20 — art H/I/K/L và cache ảnh modal",
       "taskId": "log-0068",
       "eventDate": null,
@@ -1616,8 +2000,13 @@
     },
     {
       "anchor": "log-0069",
+<<<<<<< HEAD
       "startLine": 1257,
       "endLine": 1276,
+=======
+      "startLine": 1240,
+      "endLine": 1259,
+>>>>>>> main
       "title": "00A About tác giả — 04/10/2026",
       "taskId": "log-0069",
       "eventDate": "2026-10-04",
@@ -1639,8 +2028,13 @@
     },
     {
       "anchor": "log-0070",
+<<<<<<< HEAD
       "startLine": 1277,
       "endLine": 1296,
+=======
+      "startLine": 1260,
+      "endLine": 1279,
+>>>>>>> main
       "title": "Thư viện ảnh game tự lưu và batch (04/10/2026)",
       "taskId": "log-0070",
       "eventDate": "2026-10-04",
@@ -1661,8 +2055,13 @@
     },
     {
       "anchor": "log-0071",
+<<<<<<< HEAD
       "startLine": 1297,
       "endLine": 1306,
+=======
+      "startLine": 1280,
+      "endLine": 1289,
+>>>>>>> main
       "title": "03B — Đá sỏi nhiều ô trống (05/10/2026)",
       "taskId": "log-0071",
       "eventDate": "2026-10-05",
@@ -1678,8 +2077,13 @@
     },
     {
       "anchor": "log-0072",
+<<<<<<< HEAD
       "startLine": 1307,
       "endLine": 1318,
+=======
+      "startLine": 1290,
+      "endLine": 1301,
+>>>>>>> main
       "title": "Thẻ đáp án kéo thả hình vuông — Founder 05/10/2026",
       "taskId": "log-0072",
       "eventDate": "2026-10-05",
@@ -1697,8 +2101,13 @@
     },
     {
       "anchor": "log-0073",
+<<<<<<< HEAD
       "startLine": 1319,
       "endLine": 1328,
+=======
+      "startLine": 1302,
+      "endLine": 1311,
+>>>>>>> main
       "title": "Hotfix fade bản đồ — 05/10/2026",
       "taskId": "log-0073",
       "eventDate": "2026-10-05",
@@ -1714,8 +2123,13 @@
     },
     {
       "anchor": "log-0074",
+<<<<<<< HEAD
       "startLine": 1329,
       "endLine": 1338,
+=======
+      "startLine": 1312,
+      "endLine": 1321,
+>>>>>>> main
       "title": "Asset mũi tên chuyển vật — 05/10/2026",
       "taskId": "log-0074",
       "eventDate": "2026-10-05",
@@ -1735,8 +2149,13 @@
     },
     {
       "anchor": "log-0075",
+<<<<<<< HEAD
       "startLine": 1339,
       "endLine": 1352,
+=======
+      "startLine": 1322,
+      "endLine": 1335,
+>>>>>>> main
       "title": "Popup chinh phục đảo — 05/10/2026",
       "taskId": "log-0075",
       "eventDate": "2026-10-05",
@@ -1757,8 +2176,13 @@
     },
     {
       "anchor": "log-0076",
+<<<<<<< HEAD
       "startLine": 1353,
       "endLine": 1417,
+=======
+      "startLine": 1336,
+      "endLine": 1400,
+>>>>>>> main
       "title": "Mobile transitions và giọng Việt — báo cáo triển khai 01/10/2026",
       "taskId": "log-0076",
       "eventDate": "2026-10-01",
@@ -1781,8 +2205,13 @@
     },
     {
       "anchor": "log-0077",
+<<<<<<< HEAD
       "startLine": 1418,
       "endLine": 1477,
+=======
+      "startLine": 1401,
+      "endLine": 1460,
+>>>>>>> main
       "title": "Admin UI — triển khai và audit Phase 2",
       "taskId": "log-0077",
       "eventDate": null,
@@ -1806,8 +2235,13 @@
     },
     {
       "anchor": "log-0078",
+<<<<<<< HEAD
       "startLine": 1478,
       "endLine": 1553,
+=======
+      "startLine": 1461,
+      "endLine": 1536,
+>>>>>>> main
       "title": "Phase 2 — runtime integration 02/10/2026",
       "taskId": "log-0078",
       "eventDate": "2026-10-02",
@@ -1829,8 +2263,13 @@
     },
     {
       "anchor": "log-0079",
+<<<<<<< HEAD
       "startLine": 1554,
       "endLine": 1680,
+=======
+      "startLine": 1537,
+      "endLine": 1663,
+>>>>>>> main
       "title": "Performance implementation — 01/10/2026",
       "taskId": "log-0079",
       "eventDate": "2026-10-01",
@@ -1854,8 +2293,13 @@
     },
     {
       "anchor": "log-0080",
+<<<<<<< HEAD
       "startLine": 1681,
       "endLine": 1730,
+=======
+      "startLine": 1664,
+      "endLine": 1713,
+>>>>>>> main
       "title": "Đăng xuất và đổi Google trong game — 05/10/2026",
       "taskId": "log-0080",
       "eventDate": "2026-10-05",
@@ -1879,8 +2323,13 @@
     },
     {
       "anchor": "log-0081",
+<<<<<<< HEAD
       "startLine": 1731,
       "endLine": 1798,
+=======
+      "startLine": 1714,
+      "endLine": 1781,
+>>>>>>> main
       "title": "Điều tra Google login trên mobile — 05/10/2026",
       "taskId": "log-0081",
       "eventDate": "2026-10-05",
@@ -1902,8 +2351,13 @@
     },
     {
       "anchor": "log-0082",
+<<<<<<< HEAD
       "startLine": 1799,
       "endLine": 1822,
+=======
+      "startLine": 1782,
+      "endLine": 1805,
+>>>>>>> main
       "title": "iPhone 12 — quay lại nhân vật và màn hình",
       "taskId": "log-0082",
       "eventDate": null,
@@ -1925,8 +2379,13 @@
     },
     {
       "anchor": "log-0083",
+<<<<<<< HEAD
       "startLine": 1823,
       "endLine": 1947,
+=======
+      "startLine": 1806,
+      "endLine": 1930,
+>>>>>>> main
       "title": "Log tiến độ đã chuyển khỏi .env.example —05/10/2026",
       "taskId": "log-0083",
       "eventDate": "2026-10-05",
@@ -1950,8 +2409,13 @@
     },
     {
       "anchor": "log-0084",
+<<<<<<< HEAD
       "startLine": 1948,
       "endLine": 2006,
+=======
+      "startLine": 1931,
+      "endLine": 1989,
+>>>>>>> main
       "title": "Bản tối ưu client đã triển khai — 05/10/2026",
       "taskId": "log-0084",
       "eventDate": "2026-10-05",
@@ -1975,8 +2439,13 @@
     },
     {
       "anchor": "log-0085",
+<<<<<<< HEAD
       "startLine": 2007,
       "endLine": 2016,
+=======
+      "startLine": 1990,
+      "endLine": 1999,
+>>>>>>> main
       "title": "Phase 3 review update — 04/10/2026",
       "taskId": "log-0085",
       "eventDate": "2026-10-04",
@@ -1996,8 +2465,13 @@
     },
     {
       "anchor": "log-0086",
+<<<<<<< HEAD
       "startLine": 2017,
       "endLine": 2030,
+=======
+      "startLine": 2000,
+      "endLine": 2013,
+>>>>>>> main
       "title": "Sông — tile v5 đã đạt native seamless,05/10/2026",
       "taskId": "log-0086",
       "eventDate": "2026-10-05",
@@ -2019,8 +2493,13 @@
     },
     {
       "anchor": "log-0087",
+<<<<<<< HEAD
       "startLine": 2031,
       "endLine": 2042,
+=======
+      "startLine": 2014,
+      "endLine": 2025,
+>>>>>>> main
       "title": "Sông — preview tiến độ/khung thiết bị và tile v4,05/10/2026",
       "taskId": "log-0087",
       "eventDate": "2026-10-05",
@@ -2040,8 +2519,13 @@
     },
     {
       "anchor": "log-0088",
+<<<<<<< HEAD
       "startLine": 2043,
       "endLine": 2056,
+=======
+      "startLine": 2026,
+      "endLine": 2039,
+>>>>>>> main
       "title": "Sông — lưu/publish map Admin đã có source,05/10/2026",
       "taskId": "log-0088",
       "eventDate": "2026-10-05",
@@ -2062,8 +2546,13 @@
     },
     {
       "anchor": "log-0089",
+<<<<<<< HEAD
       "startLine": 2057,
       "endLine": 2070,
+=======
+      "startLine": 2040,
+      "endLine": 2053,
+>>>>>>> main
       "title": "Sông — API snapshot và cache đã có source,05/10/2026",
       "taskId": "log-0089",
       "eventDate": "2026-10-05",
@@ -2084,8 +2573,13 @@
     },
     {
       "anchor": "log-0090",
+<<<<<<< HEAD
       "startLine": 2071,
       "endLine": 2082,
+=======
+      "startLine": 2054,
+      "endLine": 2065,
+>>>>>>> main
       "title": "Sông — tiếp sau V3 được duyệt,05/10/2026",
       "taskId": "log-0090",
       "eventDate": "2026-10-05",
@@ -2107,8 +2601,13 @@
     },
     {
       "anchor": "log-0091",
+<<<<<<< HEAD
       "startLine": 2083,
       "endLine": 2102,
+=======
+      "startLine": 2066,
+      "endLine": 2085,
+>>>>>>> main
       "title": "Sông Phép Trừ — đã bắt đầu gói Admin map,05/10/2026",
       "taskId": "log-0091",
       "eventDate": "2026-10-05",
@@ -2133,8 +2632,13 @@
     },
     {
       "anchor": "log-0092",
+<<<<<<< HEAD
       "startLine": 2103,
       "endLine": 2110,
+=======
+      "startLine": 2086,
+      "endLine": 2093,
+>>>>>>> main
       "title": "Tối ưu client mobile — Founder duyệt, 05/10/2026",
       "taskId": "log-0092",
       "eventDate": "2026-10-05",
@@ -2152,8 +2656,13 @@
     },
     {
       "anchor": "log-0093",
+<<<<<<< HEAD
       "startLine": 2111,
       "endLine": 2125,
+=======
+      "startLine": 2094,
+      "endLine": 2108,
+>>>>>>> main
       "title": "Founder review Sông Phép Trừ — cập nhật 05/10/2026",
       "taskId": "log-0093",
       "eventDate": "2026-10-05",
@@ -2177,8 +2686,13 @@
     },
     {
       "anchor": "log-0094",
+<<<<<<< HEAD
       "startLine": 2126,
       "endLine": 2141,
+=======
+      "startLine": 2109,
+      "endLine": 2124,
+>>>>>>> main
       "title": "Founder nghiệm thu Làng Phép Cộng — 05/10/2026",
       "taskId": "log-0094",
       "eventDate": "2026-10-05",
@@ -2200,8 +2714,13 @@
     },
     {
       "anchor": "log-0095",
+<<<<<<< HEAD
       "startLine": 2142,
       "endLine": 2149,
+=======
+      "startLine": 2125,
+      "endLine": 2132,
+>>>>>>> main
       "title": "03D — ăn mừng và dãy liên tiếp, Founder 05/10/2026",
       "taskId": "log-0095",
       "eventDate": "2026-10-05",
@@ -2219,8 +2738,13 @@
     },
     {
       "anchor": "log-0096",
+<<<<<<< HEAD
       "startLine": 2150,
       "endLine": 2157,
+=======
+      "startLine": 2133,
+      "endLine": 2140,
+>>>>>>> main
       "title": "Sửa game Sắp xếp số — 05/10/2026",
       "taskId": "log-0096",
       "eventDate": "2026-10-05",
@@ -2238,8 +2762,13 @@
     },
     {
       "anchor": "log-0097",
+<<<<<<< HEAD
       "startLine": 2158,
       "endLine": 2165,
+=======
+      "startLine": 2141,
+      "endLine": 2148,
+>>>>>>> main
       "title": "Gallery — thử lại từng card, 05/10/2026",
       "taskId": "log-0097",
       "eventDate": "2026-10-05",
@@ -2258,8 +2787,13 @@
     },
     {
       "anchor": "log-0098",
+<<<<<<< HEAD
       "startLine": 2166,
       "endLine": 2175,
+=======
+      "startLine": 2149,
+      "endLine": 2158,
+>>>>>>> main
       "title": "Overview — sửa theo Founder 05/10/2026",
       "taskId": "log-0098",
       "eventDate": "2026-10-05",
@@ -2278,8 +2812,13 @@
     },
     {
       "anchor": "log-0099",
+<<<<<<< HEAD
       "startLine": 2176,
       "endLine": 2185,
+=======
+      "startLine": 2159,
+      "endLine": 2168,
+>>>>>>> main
       "title": "Runtime 12 trạm đã nối — tiếp tục 05/10/2026",
       "taskId": "log-0099",
       "eventDate": "2026-10-05",
@@ -2300,8 +2839,13 @@
     },
     {
       "anchor": "log-0100",
+<<<<<<< HEAD
       "startLine": 2186,
       "endLine": 2205,
+=======
+      "startLine": 2169,
+      "endLine": 2188,
+>>>>>>> main
       "title": "Cập nhật tiếp tục Làng Phép Cộng — 04/10/2026",
       "taskId": "log-0100",
       "eventDate": "2026-10-04",
@@ -2324,8 +2868,13 @@
     },
     {
       "anchor": "log-0101",
+<<<<<<< HEAD
       "startLine": 2206,
       "endLine": 2219,
+=======
+      "startLine": 2189,
+      "endLine": 2202,
+>>>>>>> main
       "title": "Founder xác nhận12 trạm — tiếp tục asset,04/10/2026",
       "taskId": "log-0101",
       "eventDate": "2026-10-04",
@@ -2347,8 +2896,13 @@
     },
     {
       "anchor": "log-0102",
+<<<<<<< HEAD
       "startLine": 2220,
       "endLine": 2262,
+=======
+      "startLine": 2203,
+      "endLine": 2245,
+>>>>>>> main
       "title": "Rà soát docs và working tree — 04/10/2026, chờ Founder review trước code tiếp",
       "taskId": "log-0102",
       "eventDate": "2026-10-04",
@@ -2373,8 +2927,13 @@
     },
     {
       "anchor": "log-0103",
+<<<<<<< HEAD
       "startLine": 2263,
       "endLine": 2272,
+=======
+      "startLine": 2246,
+      "endLine": 2255,
+>>>>>>> main
       "title": "Phản hồi chất lượng Làng Phép Cộng — 04/10/2026, chờ duyệt thiết kế lại",
       "taskId": "log-0103",
       "eventDate": "2026-10-04",
@@ -2396,8 +2955,13 @@
     },
     {
       "anchor": "log-0104",
+<<<<<<< HEAD
       "startLine": 2273,
       "endLine": 2286,
+=======
+      "startLine": 2256,
+      "endLine": 2269,
+>>>>>>> main
       "title": "Tiếp tục lập kế hoạch sau Phase 2 — 04/10/2026",
       "taskId": "log-0104",
       "eventDate": "2026-10-04",
@@ -2421,8 +2985,13 @@
     },
     {
       "anchor": "log-0105",
+<<<<<<< HEAD
       "startLine": 2287,
       "endLine": 2306,
+=======
+      "startLine": 2270,
+      "endLine": 2289,
+>>>>>>> main
       "title": "Gate 3.B — bàn giao toàn kho gameplay, 04/10/2026",
       "taskId": "log-0105",
       "eventDate": "2026-10-04",
@@ -2444,8 +3013,13 @@
     },
     {
       "anchor": "log-0106",
+<<<<<<< HEAD
       "startLine": 2307,
       "endLine": 2341,
+=======
+      "startLine": 2290,
+      "endLine": 2324,
+>>>>>>> main
       "title": "Gate 3.B đang triển khai — chặng nền tương thích 04/10/2026",
       "taskId": "log-0106",
       "eventDate": "2026-10-04",
@@ -2465,8 +3039,13 @@
     },
     {
       "anchor": "log-0107",
+<<<<<<< HEAD
       "startLine": 2342,
       "endLine": 2351,
+=======
+      "startLine": 2325,
+      "endLine": 2334,
+>>>>>>> main
       "title": "Founder feedback 03M — 04/10/2026",
       "taskId": "log-0107",
       "eventDate": "2026-10-04",
@@ -2484,8 +3063,13 @@
     },
     {
       "anchor": "log-0108",
+<<<<<<< HEAD
       "startLine": 2352,
       "endLine": 2363,
+=======
+      "startLine": 2335,
+      "endLine": 2346,
+>>>>>>> main
       "title": "Bổ sung mỹ thuật/cast hiện hành — 04/10/2026",
       "taskId": "log-0108",
       "eventDate": "2026-10-04",
@@ -2504,8 +3088,13 @@
     },
     {
       "anchor": "log-0109",
+<<<<<<< HEAD
       "startLine": 2364,
       "endLine": 2377,
+=======
+      "startLine": 2347,
+      "endLine": 2360,
+>>>>>>> main
       "title": "Bộ chọn game có ảnh — 04/10/2026",
       "taskId": "log-0109",
       "eventDate": "2026-10-04",
@@ -2525,8 +3114,13 @@
     },
     {
       "anchor": "log-0110",
+<<<<<<< HEAD
       "startLine": 2378,
       "endLine": 2387,
+=======
+      "startLine": 2361,
+      "endLine": 2370,
+>>>>>>> main
       "title": "Handoff hiện hành — chỉnh art và cache ảnh 04/10/2026",
       "taskId": "log-0110",
       "eventDate": "2026-10-04",
@@ -2545,8 +3139,13 @@
     },
     {
       "anchor": "log-0111",
+<<<<<<< HEAD
       "startLine": 2388,
       "endLine": 2397,
+=======
+      "startLine": 2371,
+      "endLine": 2380,
+>>>>>>> main
       "title": "Mobile shell dùng chung — 04/10/2026",
       "taskId": "log-0111",
       "eventDate": "2026-10-04",
@@ -2567,8 +3166,13 @@
     },
     {
       "anchor": "log-0112",
+<<<<<<< HEAD
       "startLine": 2398,
       "endLine": 2409,
+=======
+      "startLine": 2381,
+      "endLine": 2392,
+>>>>>>> main
       "title": "Gallery — kho ảnh dùng chung, full batch và server notification 04/10/2026",
       "taskId": "log-0112",
       "eventDate": "2026-10-04",
@@ -2589,8 +3193,13 @@
     },
     {
       "anchor": "log-0113",
+<<<<<<< HEAD
       "startLine": 2410,
       "endLine": 2419,
+=======
+      "startLine": 2393,
+      "endLine": 2402,
+>>>>>>> main
       "title": "Race catalog và fade bản đồ — 05/10/2026",
       "taskId": "log-0113",
       "eventDate": "2026-10-05",
@@ -2609,8 +3218,13 @@
     },
     {
       "anchor": "log-0114",
+<<<<<<< HEAD
       "startLine": 2420,
       "endLine": 2435,
+=======
+      "startLine": 2403,
+      "endLine": 2418,
+>>>>>>> main
       "title": "Đường đi riêng theo đảo — Founder 05/10/2026",
       "taskId": "log-0114",
       "eventDate": "2026-10-05",
@@ -2631,8 +3245,13 @@
     },
     {
       "anchor": "log-0115",
+<<<<<<< HEAD
       "startLine": 2436,
       "endLine": 2449,
+=======
+      "startLine": 2419,
+      "endLine": 2432,
+>>>>>>> main
       "title": "Review chuyển táo bất kỳ, mũi tên và vật — Founder 05/10/2026",
       "taskId": "log-0115",
       "eventDate": "2026-10-05",
@@ -2655,8 +3274,13 @@
     },
     {
       "anchor": "log-0116",
+<<<<<<< HEAD
       "startLine": 2450,
       "endLine": 2459,
+=======
+      "startLine": 2433,
+      "endLine": 2442,
+>>>>>>> main
       "title": "Review số lượng trên mũi tên — Founder 05/10/2026",
       "taskId": "log-0116",
       "eventDate": "2026-10-05",
@@ -2676,8 +3300,13 @@
     },
     {
       "anchor": "log-0117",
+<<<<<<< HEAD
       "startLine": 2460,
       "endLine": 2471,
+=======
+      "startLine": 2443,
+      "endLine": 2454,
+>>>>>>> main
       "title": "Popup mừng chinh phục đảo — Founder 05/10/2026",
       "taskId": "log-0117",
       "eventDate": "2026-10-05",
@@ -2698,8 +3327,13 @@
     },
     {
       "anchor": "log-0118",
+<<<<<<< HEAD
       "startLine": 2472,
       "endLine": 2485,
+=======
+      "startLine": 2455,
+      "endLine": 2468,
+>>>>>>> main
       "title": "Bài thiếu số hai bước trong giỏ — Founder 05/10/2026",
       "taskId": "log-0118",
       "eventDate": "2026-10-05",
@@ -2722,8 +3356,13 @@
     },
     {
       "anchor": "log-0119",
+<<<<<<< HEAD
       "startLine": 2486,
       "endLine": 2518,
+=======
+      "startLine": 2469,
+      "endLine": 2501,
+>>>>>>> main
       "title": "Handoff hiện tại — 02/10/2026",
       "taskId": "log-0119",
       "eventDate": "2026-10-02",
@@ -2746,8 +3385,13 @@
     },
     {
       "anchor": "log-0120",
+<<<<<<< HEAD
       "startLine": 2519,
       "endLine": 2552,
+=======
+      "startLine": 2502,
+      "endLine": 2535,
+>>>>>>> main
       "title": "Current status — Founder acceptance 01/10/2026",
       "taskId": "log-0120",
       "eventDate": "2026-10-01",
@@ -2777,8 +3421,13 @@
     },
     {
       "anchor": "log-0121",
+<<<<<<< HEAD
       "startLine": 2553,
       "endLine": 2562,
+=======
+      "startLine": 2536,
+      "endLine": 2545,
+>>>>>>> main
       "title": "Region Level Path — 01/10/2026",
       "taskId": "log-0121",
       "eventDate": "2026-10-01",
@@ -2797,8 +3446,13 @@
     },
     {
       "anchor": "log-0122",
+<<<<<<< HEAD
       "startLine": 2563,
       "endLine": 2578,
+=======
+      "startLine": 2546,
+      "endLine": 2561,
+>>>>>>> main
       "title": "Counting loop 03 → 04 — 01/10/2026",
       "taskId": "log-0122",
       "eventDate": "2026-10-01",
@@ -2822,8 +3476,13 @@
     },
     {
       "anchor": "log-0123",
+<<<<<<< HEAD
       "startLine": 2579,
       "endLine": 2594,
+=======
+      "startLine": 2562,
+      "endLine": 2577,
+>>>>>>> main
       "title": "Puzzle gate 03F → 04 / 04B — 01/10/2026",
       "taskId": "log-0123",
       "eventDate": "2026-10-01",
@@ -2848,8 +3507,13 @@
     },
     {
       "anchor": "log-0124",
+<<<<<<< HEAD
       "startLine": 2595,
       "endLine": 2617,
+=======
+      "startLine": 2578,
+      "endLine": 2600,
+>>>>>>> main
       "title": "Founder batch continuation — 01/10/2026",
       "taskId": "log-0124",
       "eventDate": "2026-10-01",
@@ -2877,8 +3541,13 @@
     },
     {
       "anchor": "log-0125",
+<<<<<<< HEAD
       "startLine": 2618,
       "endLine": 2637,
+=======
+      "startLine": 2601,
+      "endLine": 2620,
+>>>>>>> main
       "title": "05 — Real-history mailbox, 01/10/2026",
       "taskId": "log-0125",
       "eventDate": "2026-10-01",
@@ -2901,8 +3570,13 @@
     },
     {
       "anchor": "log-0126",
+<<<<<<< HEAD
       "startLine": 2638,
       "endLine": 2706,
+=======
+      "startLine": 2621,
+      "endLine": 2689,
+>>>>>>> main
       "title": "Delivered baseline — Founder accepted 01/10/2026",
       "taskId": "log-0126",
       "eventDate": "2026-10-01",
@@ -2925,8 +3599,13 @@
     },
     {
       "anchor": "log-0127",
+<<<<<<< HEAD
       "startLine": 2707,
       "endLine": 2722,
+=======
+      "startLine": 2690,
+      "endLine": 2705,
+>>>>>>> main
       "title": "Mobile shell sau nghiệm thu baseline — 04/10/2026",
       "taskId": "log-0127",
       "eventDate": "2026-10-04",
@@ -2946,8 +3625,13 @@
     },
     {
       "anchor": "log-0128",
+<<<<<<< HEAD
       "startLine": 2723,
       "endLine": 2734,
+=======
+      "startLine": 2706,
+      "endLine": 2717,
+>>>>>>> main
       "title": "03B — Đá sỏi nhiều ô trống (05/10/2026)",
       "taskId": "log-0128",
       "eventDate": "2026-10-05",
@@ -2970,8 +3654,13 @@
     },
     {
       "anchor": "log-0129",
+<<<<<<< HEAD
       "startLine": 2735,
       "endLine": 2744,
+=======
+      "startLine": 2718,
+      "endLine": 2727,
+>>>>>>> main
       "title": "04 — mừng vượt Rừng lần đầu, 05/10/2026",
       "taskId": "log-0129",
       "eventDate": "2026-10-05",
@@ -2993,8 +3682,13 @@
     },
     {
       "anchor": "log-0130",
+<<<<<<< HEAD
       "startLine": 2745,
       "endLine": 2754,
+=======
+      "startLine": 2728,
+      "endLine": 2737,
+>>>>>>> main
       "title": "08 / 00B — Đăng xuất và đổi Google 05/10/2026",
       "taskId": "log-0130",
       "eventDate": "2026-10-05",
@@ -3014,8 +3708,13 @@
     },
     {
       "anchor": "log-0131",
+<<<<<<< HEAD
       "startLine": 2755,
       "endLine": 2768,
+=======
+      "startLine": 2738,
+      "endLine": 2751,
+>>>>>>> main
       "title": "Review and runtime distinctions",
       "taskId": "log-0131",
       "eventDate": null,
@@ -3035,8 +3734,13 @@
     },
     {
       "anchor": "log-0132",
+<<<<<<< HEAD
       "startLine": 2769,
       "endLine": 2780,
+=======
+      "startLine": 2752,
+      "endLine": 2763,
+>>>>>>> main
       "title": "3.B manual catalog delivery — 04/10/2026",
       "taskId": "log-0132",
       "eventDate": "2026-10-04",
@@ -3056,8 +3760,13 @@
     },
     {
       "anchor": "log-0133",
+<<<<<<< HEAD
       "startLine": 2781,
       "endLine": 2790,
+=======
+      "startLine": 2764,
+      "endLine": 2773,
+>>>>>>> main
       "title": "Chọn preset bằng ảnh — 04/10/2026",
       "taskId": "log-0133",
       "eventDate": "2026-10-04",
@@ -3078,8 +3787,13 @@
     },
     {
       "anchor": "log-0134",
+<<<<<<< HEAD
       "startLine": 2791,
       "endLine": 2800,
+=======
+      "startLine": 2774,
+      "endLine": 2783,
+>>>>>>> main
       "title": "Admin L1 và gallery cache — 04/10/2026",
       "taskId": "log-0134",
       "eventDate": "2026-10-04",
@@ -3098,8 +3812,13 @@
     },
     {
       "anchor": "log-0135",
+<<<<<<< HEAD
       "startLine": 2801,
       "endLine": 2810,
+=======
+      "startLine": 2784,
+      "endLine": 2793,
+>>>>>>> main
       "title": "Sông — tile runtime/preview sau V3 approved,05/10/2026",
       "taskId": "log-0135",
       "eventDate": "2026-10-05",
@@ -3122,8 +3841,13 @@
     },
     {
       "anchor": "log-0136",
+<<<<<<< HEAD
       "startLine": 2811,
       "endLine": 2818,
+=======
+      "startLine": 2794,
+      "endLine": 2801,
+>>>>>>> main
       "title": "Sông — tile v5 đã đạt native seamless,05/10/2026",
       "taskId": "log-0136",
       "eventDate": "2026-10-05",
@@ -3143,8 +3867,13 @@
     },
     {
       "anchor": "log-0137",
+<<<<<<< HEAD
       "startLine": 2819,
       "endLine": 2832,
+=======
+      "startLine": 2802,
+      "endLine": 2815,
+>>>>>>> main
       "title": "Runtime 12 trạm đã nối — 04/10/2026",
       "taskId": "log-0137",
       "eventDate": "2026-10-04",
@@ -3166,8 +3895,13 @@
     },
     {
       "anchor": "log-0138",
+<<<<<<< HEAD
       "startLine": 2833,
       "endLine": 2842,
+=======
+      "startLine": 2816,
+      "endLine": 2825,
+>>>>>>> main
       "title": "Invalidation 03D — dãy liên tiếp/ăn mừng, 05/10/2026",
       "taskId": "log-0138",
       "eventDate": "2026-10-05",
@@ -3186,8 +3920,13 @@
     },
     {
       "anchor": "log-0139",
+<<<<<<< HEAD
       "startLine": 2843,
       "endLine": 2852,
+=======
+      "startLine": 2826,
+      "endLine": 2835,
+>>>>>>> main
       "title": "Invalidation 03D Sắp xếp số — 05/10/2026",
       "taskId": "log-0139",
       "eventDate": "2026-10-05",
@@ -3206,8 +3945,13 @@
     },
     {
       "anchor": "log-0140",
+<<<<<<< HEAD
       "startLine": 2853,
       "endLine": 2862,
+=======
+      "startLine": 2836,
+      "endLine": 2845,
+>>>>>>> main
       "title": "Invalidation sau sửa form/game hai phép tính và preview — 04/10/2026",
       "taskId": "log-0140",
       "eventDate": "2026-10-04",
@@ -3226,8 +3970,13 @@
     },
     {
       "anchor": "log-0141",
+<<<<<<< HEAD
       "startLine": 2863,
       "endLine": 2876,
+=======
+      "startLine": 2846,
+      "endLine": 2859,
+>>>>>>> main
       "title": "Runtime 12 trạm đã nối — 04/10/2026",
       "taskId": "log-0141",
       "eventDate": "2026-10-04",
@@ -3250,8 +3999,13 @@
     },
     {
       "anchor": "log-0142",
+<<<<<<< HEAD
       "startLine": 2877,
       "endLine": 2903,
+=======
+      "startLine": 2860,
+      "endLine": 2886,
+>>>>>>> main
       "title": "Payload/API map bản đề xuất lịch sử — endpoint đã được bổ sung ở checkpoint cuối",
       "taskId": "log-0142",
       "eventDate": null,
@@ -3272,8 +4026,13 @@
     },
     {
       "anchor": "log-0143",
+<<<<<<< HEAD
       "startLine": 2904,
       "endLine": 2917,
+=======
+      "startLine": 2887,
+      "endLine": 2900,
+>>>>>>> main
       "title": "Bắt đầu triển khai G1/G2 —05/10/2026",
       "taskId": "log-0143",
       "eventDate": "2026-10-05",
@@ -3296,8 +4055,13 @@
     },
     {
       "anchor": "log-0144",
+<<<<<<< HEAD
       "startLine": 2918,
       "endLine": 2927,
+=======
+      "startLine": 2901,
+      "endLine": 2910,
+>>>>>>> main
       "title": "Checkpoint background cầu ngang —05/10/2026",
       "taskId": "log-0144",
       "eventDate": "2026-10-05",
@@ -3317,8 +4081,13 @@
     },
     {
       "anchor": "log-0145",
+<<<<<<< HEAD
       "startLine": 2928,
       "endLine": 2945,
+=======
+      "startLine": 2911,
+      "endLine": 2928,
+>>>>>>> main
       "title": "Triển khai tiếp sau Founder duyệt V3 —05/10/2026",
       "taskId": "log-0145",
       "eventDate": "2026-10-05",
@@ -3342,8 +4111,13 @@
     },
     {
       "anchor": "log-0146",
+<<<<<<< HEAD
       "startLine": 2946,
       "endLine": 2961,
+=======
+      "startLine": 2929,
+      "endLine": 2944,
+>>>>>>> main
       "title": "Snapshot API/cache chuẩn bị rollout —05/10/2026",
       "taskId": "log-0146",
       "eventDate": "2026-10-05",
@@ -3365,8 +4139,13 @@
     },
     {
       "anchor": "log-0147",
+<<<<<<< HEAD
       "startLine": 2962,
       "endLine": 2971,
+=======
+      "startLine": 2945,
+      "endLine": 2954,
+>>>>>>> main
       "title": "Sông — lưu/publish map Admin đã có source,05/10/2026",
       "taskId": "log-0147",
       "eventDate": "2026-10-05",
@@ -3386,8 +4165,13 @@
     },
     {
       "anchor": "log-0148",
+<<<<<<< HEAD
       "startLine": 2972,
       "endLine": 2979,
+=======
+      "startLine": 2955,
+      "endLine": 2962,
+>>>>>>> main
       "title": "Sông — preview tiến độ/khung thiết bị và tile v4,05/10/2026",
       "taskId": "log-0148",
       "eventDate": "2026-10-05",
@@ -3406,8 +4190,13 @@
     },
     {
       "anchor": "log-0149",
+<<<<<<< HEAD
       "startLine": 2980,
       "endLine": 2993,
+=======
+      "startLine": 2963,
+      "endLine": 2976,
+>>>>>>> main
       "title": "Runtime 12 trạm đã nối — 04/10/2026",
       "taskId": "log-0149",
       "eventDate": "2026-10-04",
@@ -3429,8 +4218,13 @@
     },
     {
       "anchor": "log-0150",
+<<<<<<< HEAD
       "startLine": 2994,
       "endLine": 3007,
+=======
+      "startLine": 2977,
+      "endLine": 2990,
+>>>>>>> main
       "title": "Runtime entry 3.B — 03O/G04, 04/10/2026",
       "taskId": "log-0150",
       "eventDate": "2026-10-04",
@@ -3450,8 +4244,13 @@
     },
     {
       "anchor": "log-0151",
+<<<<<<< HEAD
       "startLine": 3008,
       "endLine": 3028,
+=======
+      "startLine": 2991,
+      "endLine": 3011,
+>>>>>>> main
       "title": "Handoff runtime 3.B — 04/10/2026",
       "taskId": "log-0151",
       "eventDate": "2026-10-04",
@@ -3470,8 +4269,13 @@
     },
     {
       "anchor": "log-0152",
+<<<<<<< HEAD
       "startLine": 3029,
       "endLine": 3038,
+=======
+      "startLine": 3012,
+      "endLine": 3021,
+>>>>>>> main
       "title": "Correction hiện hành 04/10/2026",
       "taskId": "log-0152",
       "eventDate": "2026-10-04",
@@ -3489,8 +4293,13 @@
     },
     {
       "anchor": "log-0153",
+<<<<<<< HEAD
       "startLine": 3039,
       "endLine": 3055,
+=======
+      "startLine": 3022,
+      "endLine": 3038,
+>>>>>>> main
       "title": "Sông Phép Trừ — checkpoint bắt đầu05/10/2026",
       "taskId": "log-0153",
       "eventDate": "2026-10-05",
@@ -3512,8 +4321,13 @@
     },
     {
       "anchor": "log-0154",
+<<<<<<< HEAD
       "startLine": 3056,
       "endLine": 3067,
+=======
+      "startLine": 3039,
+      "endLine": 3050,
+>>>>>>> main
       "title": "Triển khai tiếp sau Founder duyệt V3 —05/10/2026",
       "taskId": "log-0154",
       "eventDate": "2026-10-05",
@@ -3536,8 +4350,13 @@
     },
     {
       "anchor": "log-0155",
+<<<<<<< HEAD
       "startLine": 3068,
       "endLine": 3079,
+=======
+      "startLine": 3051,
+      "endLine": 3062,
+>>>>>>> main
       "title": "Snapshot API/cache chuẩn bị rollout —05/10/2026",
       "taskId": "log-0155",
       "eventDate": "2026-10-05",
@@ -3559,8 +4378,13 @@
     },
     {
       "anchor": "log-0156",
+<<<<<<< HEAD
       "startLine": 3080,
       "endLine": 3091,
+=======
+      "startLine": 3063,
+      "endLine": 3074,
+>>>>>>> main
       "title": "Current-screen mockup checkpoint05/10/2026",
       "taskId": "log-0156",
       "eventDate": "2026-10-05",
@@ -3581,8 +4405,13 @@
     },
     {
       "anchor": "log-0157",
+<<<<<<< HEAD
       "startLine": 3092,
       "endLine": 3103,
+=======
+      "startLine": 3075,
+      "endLine": 3086,
+>>>>>>> main
       "title": "Snapshot bàn giao trước nghiệm thu",
       "taskId": "log-0157",
       "eventDate": null,
@@ -3603,8 +4432,13 @@
     },
     {
       "anchor": "log-0158",
+<<<<<<< HEAD
       "startLine": 3104,
       "endLine": 3117,
+=======
+      "startLine": 3087,
+      "endLine": 3100,
+>>>>>>> main
       "title": "Tiếp tục 05/10/2026",
       "taskId": "log-0158",
       "eventDate": "2026-10-05",
@@ -3630,8 +4464,13 @@
     },
     {
       "anchor": "log-0159",
+<<<<<<< HEAD
       "startLine": 3118,
       "endLine": 3130,
+=======
+      "startLine": 3101,
+      "endLine": 3113,
+>>>>>>> main
       "title": "Sửa theo ba ảnh Founder —05/10/2026",
       "taskId": "log-0159",
       "eventDate": "2026-10-05",
@@ -3654,8 +4493,13 @@
     },
     {
       "anchor": "log-0160",
+<<<<<<< HEAD
       "startLine": 3131,
       "endLine": 3142,
+=======
+      "startLine": 3114,
+      "endLine": 3125,
+>>>>>>> main
       "title": "Review mới — nguồn xuất bản Admin và giỏ picnic/tiệc 05/10/2026",
       "taskId": "log-0160",
       "eventDate": "2026-10-05",
@@ -3679,8 +4523,13 @@
     },
     {
       "anchor": "log-0161",
+<<<<<<< HEAD
       "startLine": 3143,
       "endLine": 3152,
+=======
+      "startLine": 3126,
+      "endLine": 3135,
+>>>>>>> main
       "title": "Correction hiện hành H/I/K/L và bối cảnh — 04/10/2026",
       "taskId": "log-0161",
       "eventDate": "2026-10-04",
@@ -3698,8 +4547,13 @@
     },
     {
       "anchor": "log-0162",
+<<<<<<< HEAD
       "startLine": 3153,
       "endLine": 3172,
+=======
+      "startLine": 3136,
+      "endLine": 3155,
+>>>>>>> main
       "title": "3.B runtime delivery — 04/10/2026, chờ Founder QA",
       "taskId": "log-0162",
       "eventDate": "2026-10-04",
@@ -3720,8 +4574,13 @@
     },
     {
       "anchor": "log-0163",
+<<<<<<< HEAD
       "startLine": 3173,
       "endLine": 3182,
+=======
+      "startLine": 3156,
+      "endLine": 3165,
+>>>>>>> main
       "title": "Current 3.B handoff — 04/10/2026",
       "taskId": "log-0163",
       "eventDate": "2026-10-04",
@@ -3741,8 +4600,13 @@
     },
     {
       "anchor": "log-0164",
+<<<<<<< HEAD
       "startLine": 3183,
       "endLine": 3207,
+=======
+      "startLine": 3166,
+      "endLine": 3190,
+>>>>>>> main
       "title": "Founder review runtime update — 01/10/2026",
       "taskId": "log-0164",
       "eventDate": "2026-10-01",
@@ -3762,8 +4626,13 @@
     },
     {
       "anchor": "log-0165",
+<<<<<<< HEAD
       "startLine": 3208,
       "endLine": 3217,
+=======
+      "startLine": 3191,
+      "endLine": 3200,
+>>>>>>> main
       "title": "Handoff Admin UI và audit — 02/10/2026",
       "taskId": "log-0165",
       "eventDate": "2026-10-02",
@@ -3781,8 +4650,13 @@
     },
     {
       "anchor": "log-0166",
+<<<<<<< HEAD
       "startLine": 3218,
       "endLine": 3231,
+=======
+      "startLine": 3201,
+      "endLine": 3214,
+>>>>>>> main
       "title": "Phase 2 supplementary mini-games — MG-05 progress (03/10/2026)",
       "taskId": "log-0166",
       "eventDate": "2026-10-03",
@@ -3801,8 +4675,13 @@
     },
     {
       "anchor": "log-0167",
+<<<<<<< HEAD
       "startLine": 3232,
       "endLine": 3241,
+=======
+      "startLine": 3215,
+      "endLine": 3224,
+>>>>>>> main
       "title": "Handoff mỹ thuật/cast và thư viện mini game — 04/10/2026",
       "taskId": "log-0167",
       "eventDate": "2026-10-04",
@@ -3822,8 +4701,13 @@
     },
     {
       "anchor": "log-0168",
+<<<<<<< HEAD
       "startLine": 3242,
       "endLine": 3279,
+=======
+      "startLine": 3225,
+      "endLine": 3262,
+>>>>>>> main
       "title": "Founder review runtime update — 01/10/2026",
       "taskId": "log-0168",
       "eventDate": "2026-10-01",
@@ -3848,8 +4732,13 @@
     },
     {
       "anchor": "log-0169",
+<<<<<<< HEAD
       "startLine": 3280,
       "endLine": 3305,
+=======
+      "startLine": 3263,
+      "endLine": 3288,
+>>>>>>> main
       "title": "Phase 3.B — runtime catalog delivery 04/10/2026 (manual QA pending)",
       "taskId": "log-0169",
       "eventDate": "2026-10-04",
@@ -3869,8 +4758,13 @@
     },
     {
       "anchor": "log-0170",
+<<<<<<< HEAD
       "startLine": 3306,
       "endLine": 3315,
+=======
+      "startLine": 3289,
+      "endLine": 3298,
+>>>>>>> main
       "title": "Phase3 art correction hiện hành — 04/10/2026",
       "taskId": "log-0170",
       "eventDate": "2026-10-04",
@@ -3889,8 +4783,13 @@
     },
     {
       "anchor": "log-0171",
+<<<<<<< HEAD
       "startLine": 3316,
       "endLine": 3327,
+=======
+      "startLine": 3299,
+      "endLine": 3310,
+>>>>>>> main
       "title": "Kết quả gate 3.A — 04/10/2026",
       "taskId": "log-0171",
       "eventDate": "2026-10-04",
@@ -3909,8 +4808,13 @@
     },
     {
       "anchor": "log-0172",
+<<<<<<< HEAD
       "startLine": 3328,
       "endLine": 3337,
+=======
+      "startLine": 3311,
+      "endLine": 3320,
+>>>>>>> main
       "title": "Tiếp tục generator-only —04/10/2026",
       "taskId": "log-0172",
       "eventDate": "2026-10-04",
@@ -3930,8 +4834,13 @@
     },
     {
       "anchor": "log-0173",
+<<<<<<< HEAD
       "startLine": 3338,
       "endLine": 3353,
+=======
+      "startLine": 3321,
+      "endLine": 3336,
+>>>>>>> main
       "title": "av_005 — asset preparation04/10/2026",
       "taskId": "log-0173",
       "eventDate": "2026-10-04",
@@ -3954,8 +4863,13 @@
     },
     {
       "anchor": "log-0174",
+<<<<<<< HEAD
       "startLine": 3354,
       "endLine": 3365,
+=======
+      "startLine": 3337,
+      "endLine": 3348,
+>>>>>>> main
       "title": "Cast/context review evidence — 04/10/2026",
       "taskId": "log-0174",
       "eventDate": "2026-10-04",
@@ -3974,8 +4888,13 @@
     },
     {
       "anchor": "log-0175",
+<<<<<<< HEAD
       "startLine": 3366,
       "endLine": 3375,
+=======
+      "startLine": 3349,
+      "endLine": 3358,
+>>>>>>> main
       "title": "Agent review 11 assets chỉnh H/I/K/L — 04/10/2026",
       "taskId": "log-0175",
       "eventDate": "2026-10-04",
@@ -3995,8 +4914,13 @@
     },
     {
       "anchor": "log-0176",
+<<<<<<< HEAD
       "startLine": 3376,
       "endLine": 3385,
+=======
+      "startLine": 3359,
+      "endLine": 3368,
+>>>>>>> main
       "title": "Runtime tile candidate v3 và gate xuất bản —05/10/2026",
       "taskId": "log-0176",
       "eventDate": "2026-10-05",
@@ -4017,8 +4941,13 @@
     },
     {
       "anchor": "log-0177",
+<<<<<<< HEAD
       "startLine": 3386,
       "endLine": 3402,
+=======
+      "startLine": 3369,
+      "endLine": 3385,
+>>>>>>> main
       "title": "Lịch sử triển khai — generator/cache local trước kho chung",
       "taskId": "log-0177",
       "eventDate": null,
@@ -4039,8 +4968,13 @@
     },
     {
       "anchor": "log-0178",
+<<<<<<< HEAD
       "startLine": 3403,
       "endLine": 3418,
+=======
+      "startLine": 3386,
+      "endLine": 3401,
+>>>>>>> main
       "title": "Sửa theo ảnh Founder — loading & clipping 04/10/2026",
       "taskId": "log-0178",
       "eventDate": "2026-10-04",
@@ -4061,8 +4995,13 @@
     },
     {
       "anchor": "log-0179",
+<<<<<<< HEAD
       "startLine": 3419,
       "endLine": 3432,
+=======
+      "startLine": 3402,
+      "endLine": 3415,
+>>>>>>> main
       "title": "Phục hồi Canvas ngoài modal — Founder 04/10/2026",
       "taskId": "log-0179",
       "eventDate": "2026-10-04",
@@ -4081,8 +5020,13 @@
     },
     {
       "anchor": "log-0180",
+<<<<<<< HEAD
       "startLine": 3433,
       "endLine": 3444,
+=======
+      "startLine": 3416,
+      "endLine": 3427,
+>>>>>>> main
       "title": "Cache khi cuộn lại — Founder 04/10/2026",
       "taskId": "log-0180",
       "eventDate": "2026-10-04",
@@ -4102,8 +5046,13 @@
     },
     {
       "anchor": "log-0181",
+<<<<<<< HEAD
       "startLine": 3445,
       "endLine": 3454,
+=======
+      "startLine": 3428,
+      "endLine": 3437,
+>>>>>>> main
       "title": "Đảo Làng Phép Cộng — đổi art/backdrop/badge, 04/10/2026",
       "taskId": "log-0181",
       "eventDate": "2026-10-04",
@@ -4125,8 +5074,13 @@
     },
     {
       "anchor": "log-0182",
+<<<<<<< HEAD
       "startLine": 3455,
       "endLine": 3464,
+=======
+      "startLine": 3438,
+      "endLine": 3447,
+>>>>>>> main
       "title": "Mobile shell revision — 04/10/2026",
       "taskId": "log-0182",
       "eventDate": "2026-10-04",
@@ -4145,8 +5099,13 @@
     },
     {
       "anchor": "log-0183",
+<<<<<<< HEAD
       "startLine": 3465,
       "endLine": 3474,
+=======
+      "startLine": 3448,
+      "endLine": 3457,
+>>>>>>> main
       "title": "Thu card theo phản hồi Founder — 04/10/2026",
       "taskId": "log-0183",
       "eventDate": "2026-10-04",
@@ -4165,8 +5124,13 @@
     },
     {
       "anchor": "log-0184",
+<<<<<<< HEAD
       "startLine": 3475,
       "endLine": 3484,
+=======
+      "startLine": 3458,
+      "endLine": 3467,
+>>>>>>> main
       "title": "Sửa theo Founder — batch49ảnh xong nhưng card vẫn capture 04/10/2026",
       "taskId": "log-0184",
       "eventDate": "2026-10-04",
@@ -4186,8 +5150,13 @@
     },
     {
       "anchor": "log-0185",
+<<<<<<< HEAD
       "startLine": 3485,
       "endLine": 3498,
+=======
+      "startLine": 3468,
+      "endLine": 3481,
+>>>>>>> main
       "title": "R2 có ảnh nhưng batch lệch revision — Founder 04/10/2026",
       "taskId": "log-0185",
       "eventDate": "2026-10-04",
@@ -4207,8 +5176,13 @@
     },
     {
       "anchor": "log-0186",
+<<<<<<< HEAD
       "startLine": 3499,
       "endLine": 3508,
+=======
+      "startLine": 3482,
+      "endLine": 3491,
+>>>>>>> main
       "title": "03B — Đá sỏi nhiều ô trống (05/10/2026)",
       "taskId": "log-0186",
       "eventDate": "2026-10-05",
@@ -4227,8 +5201,13 @@
     },
     {
       "anchor": "log-0187",
+<<<<<<< HEAD
       "startLine": 3509,
       "endLine": 3518,
+=======
+      "startLine": 3492,
+      "endLine": 3501,
+>>>>>>> main
       "title": "Overview theo phản hồi Founder — 05/10/2026",
       "taskId": "log-0187",
       "eventDate": "2026-10-05",
@@ -4248,8 +5227,13 @@
     },
     {
       "anchor": "log-0188",
+<<<<<<< HEAD
       "startLine": 3519,
       "endLine": 3534,
+=======
+      "startLine": 3502,
+      "endLine": 3517,
+>>>>>>> main
       "title": "Kiểm tra và giới hạn",
       "taskId": "log-0188",
       "eventDate": null,
@@ -4271,8 +5255,13 @@
     },
     {
       "anchor": "log-0189",
+<<<<<<< HEAD
       "startLine": 3535,
       "endLine": 3546,
+=======
+      "startLine": 3518,
+      "endLine": 3529,
+>>>>>>> main
       "title": "Thẻ đáp án kéo thả hình vuông — Founder 05/10/2026",
       "taskId": "log-0189",
       "eventDate": "2026-10-05",
@@ -4293,8 +5282,13 @@
     },
     {
       "anchor": "log-0190",
+<<<<<<< HEAD
       "startLine": 3547,
       "endLine": 3572,
+=======
+      "startLine": 3530,
+      "endLine": 3555,
+>>>>>>> main
       "title": "Historical initial delivery status (superseded by DONE)",
       "taskId": "log-0190",
       "eventDate": null,
@@ -4316,8 +5310,13 @@
     },
     {
       "anchor": "log-0191",
+<<<<<<< HEAD
       "startLine": 3573,
       "endLine": 3580,
+=======
+      "startLine": 3556,
+      "endLine": 3563,
+>>>>>>> main
       "title": "Historical delivery log — superseded by DONE confirmation",
       "taskId": "log-0191",
       "eventDate": null,
@@ -4335,8 +5334,13 @@
     },
     {
       "anchor": "log-0192",
+<<<<<<< HEAD
       "startLine": 3581,
       "endLine": 3592,
+=======
+      "startLine": 3564,
+      "endLine": 3575,
+>>>>>>> main
       "title": "Verification and gate",
       "taskId": "log-0192",
       "eventDate": null,
@@ -4357,8 +5361,13 @@
     },
     {
       "anchor": "log-0193",
+<<<<<<< HEAD
       "startLine": 3593,
       "endLine": 3600,
+=======
+      "startLine": 3576,
+      "endLine": 3583,
+>>>>>>> main
       "title": "Kiểm chứng triển khai",
       "taskId": "log-0193",
       "eventDate": null,
@@ -4380,8 +5389,13 @@
     },
     {
       "anchor": "log-0194",
+<<<<<<< HEAD
       "startLine": 3601,
       "endLine": 3608,
+=======
+      "startLine": 3584,
+      "endLine": 3591,
+>>>>>>> main
       "title": "Kiểm chứng triển khai",
       "taskId": "log-0194",
       "eventDate": null,
@@ -4399,8 +5413,13 @@
     },
     {
       "anchor": "log-0195",
+<<<<<<< HEAD
       "startLine": 3609,
       "endLine": 3618,
+=======
+      "startLine": 3592,
+      "endLine": 3601,
+>>>>>>> main
       "title": "Kiểm chứng triển khai",
       "taskId": "log-0195",
       "eventDate": null,
@@ -4429,8 +5448,13 @@
     },
     {
       "anchor": "log-0196",
+<<<<<<< HEAD
       "startLine": 3619,
       "endLine": 3626,
+=======
+      "startLine": 3602,
+      "endLine": 3609,
+>>>>>>> main
       "title": "Kiểm chứng triển khai",
       "taskId": "log-0196",
       "eventDate": null,
@@ -4454,8 +5478,13 @@
     },
     {
       "anchor": "log-0197",
+<<<<<<< HEAD
       "startLine": 3627,
       "endLine": 3632,
+=======
+      "startLine": 3610,
+      "endLine": 3615,
+>>>>>>> main
       "title": "Kiểm chứng triển khai",
       "taskId": "log-0197",
       "eventDate": null,
@@ -4473,8 +5502,13 @@
     },
     {
       "anchor": "log-0198",
+<<<<<<< HEAD
       "startLine": 3633,
       "endLine": 3638,
+=======
+      "startLine": 3616,
+      "endLine": 3621,
+>>>>>>> main
       "title": "Kiểm chứng triển khai",
       "taskId": "log-0198",
       "eventDate": null,
@@ -4492,8 +5526,13 @@
     },
     {
       "anchor": "log-0199",
+<<<<<<< HEAD
       "startLine": 3639,
       "endLine": 3646,
+=======
+      "startLine": 3622,
+      "endLine": 3629,
+>>>>>>> main
       "title": "Kiểm chứng triển khai",
       "taskId": "log-0199",
       "eventDate": null,
@@ -4513,8 +5552,13 @@
     },
     {
       "anchor": "log-0200",
+<<<<<<< HEAD
       "startLine": 3647,
       "endLine": 3655,
+=======
+      "startLine": 3630,
+      "endLine": 3638,
+>>>>>>> main
       "title": "Kiểm chứng triển khai",
       "taskId": "log-0200",
       "eventDate": null,
@@ -4532,8 +5576,13 @@
     },
     {
       "anchor": "log-0201",
+<<<<<<< HEAD
       "startLine": 3656,
       "endLine": 3663,
+=======
+      "startLine": 3639,
+      "endLine": 3646,
+>>>>>>> main
       "title": "Kiểm chứng triển khai",
       "taskId": "log-0201",
       "eventDate": null,
@@ -4553,8 +5602,13 @@
     },
     {
       "anchor": "log-0202",
+<<<<<<< HEAD
       "startLine": 3664,
       "endLine": 3671,
+=======
+      "startLine": 3647,
+      "endLine": 3654,
+>>>>>>> main
       "title": "Kiểm chứng triển khai",
       "taskId": "log-0202",
       "eventDate": null,
@@ -4573,8 +5627,13 @@
     },
     {
       "anchor": "log-0203",
+<<<<<<< HEAD
       "startLine": 3672,
       "endLine": 3679,
+=======
+      "startLine": 3655,
+      "endLine": 3662,
+>>>>>>> main
       "title": "Kiểm chứng triển khai",
       "taskId": "log-0203",
       "eventDate": null,
@@ -4593,8 +5652,13 @@
     },
     {
       "anchor": "log-0204",
+<<<<<<< HEAD
       "startLine": 3680,
       "endLine": 3705,
+=======
+      "startLine": 3663,
+      "endLine": 3688,
+>>>>>>> main
       "title": "Output đã generate/gắn canonical — 04/10/2026",
       "taskId": "log-0204",
       "eventDate": "2026-10-04",
@@ -4613,8 +5677,13 @@
     },
     {
       "anchor": "log-0205",
+<<<<<<< HEAD
       "startLine": 3706,
       "endLine": 3715,
+=======
+      "startLine": 3689,
+      "endLine": 3698,
+>>>>>>> main
       "title": "Asset/action hiện tại av_005 — 04/10/2026",
       "taskId": "log-0205",
       "eventDate": "2026-10-04",
@@ -4637,8 +5706,13 @@
     },
     {
       "anchor": "log-0206",
+<<<<<<< HEAD
       "startLine": 3716,
       "endLine": 3725,
+=======
+      "startLine": 3699,
+      "endLine": 3708,
+>>>>>>> main
       "title": "Implemented trial interaction delta — 04/10/2026",
       "taskId": "log-0206",
       "eventDate": "2026-10-04",
@@ -4656,8 +5730,13 @@
     },
     {
       "anchor": "log-0207",
+<<<<<<< HEAD
       "startLine": 3726,
       "endLine": 3745,
+=======
+      "startLine": 3709,
+      "endLine": 3728,
+>>>>>>> main
       "title": "04/10/2026 — Gameplay trial asset delivery",
       "taskId": "log-0207",
       "eventDate": "2026-10-04",
@@ -4678,8 +5757,13 @@
     },
     {
       "anchor": "log-0208",
+<<<<<<< HEAD
       "startLine": 3746,
       "endLine": 3755,
+=======
+      "startLine": 3729,
+      "endLine": 3738,
+>>>>>>> main
       "title": "Canonical revisions H/I/K/L — 04/10/2026",
       "taskId": "log-0208",
       "eventDate": "2026-10-04",
@@ -4698,8 +5782,13 @@
     },
     {
       "anchor": "log-0209",
+<<<<<<< HEAD
       "startLine": 3756,
       "endLine": 3767,
+=======
+      "startLine": 3739,
+      "endLine": 3750,
+>>>>>>> main
       "title": "Làng Phép Cộng — map slice 04/10/2026",
       "taskId": "log-0209",
       "eventDate": "2026-10-04",
@@ -4722,8 +5811,13 @@
     },
     {
       "anchor": "log-0210",
+<<<<<<< HEAD
       "startLine": 3768,
       "endLine": 3817,
+=======
+      "startLine": 3751,
+      "endLine": 3800,
+>>>>>>> main
       "title": "11. Sửa mỹ thuật H/I/K/L và nền bài học — 04/10/2026",
       "taskId": "log-0210",
       "eventDate": "2026-10-04",
@@ -4744,8 +5838,13 @@
     },
     {
       "anchor": "log-0211",
+<<<<<<< HEAD
       "startLine": 3818,
       "endLine": 3833,
+=======
+      "startLine": 3801,
+      "endLine": 3816,
+>>>>>>> main
       "title": "Gallery auto persistence và full batch server — 04/10/2026",
       "taskId": "log-0211",
       "eventDate": "2026-10-04",
@@ -4767,8 +5866,13 @@
     },
     {
       "anchor": "log-0212",
+<<<<<<< HEAD
       "startLine": 3834,
       "endLine": 3926,
+=======
+      "startLine": 3817,
+      "endLine": 3909,
+>>>>>>> main
       "title": "Rà soát form 49 mẫu và hai lỗi Founder — 04/10/2026",
       "taskId": "log-0212",
       "eventDate": "2026-10-04",
@@ -4788,8 +5892,13 @@
     },
     {
       "anchor": "log-0213",
+<<<<<<< HEAD
       "startLine": 3927,
       "endLine": 3946,
+=======
+      "startLine": 3910,
+      "endLine": 3929,
+>>>>>>> main
       "title": "Ghi nhận tiến độ và kiểm chứng",
       "taskId": "log-0213",
       "eventDate": null,
@@ -4812,8 +5921,13 @@
     },
     {
       "anchor": "log-0214",
+<<<<<<< HEAD
       "startLine": 3947,
       "endLine": 3954,
+=======
+      "startLine": 3930,
+      "endLine": 3937,
+>>>>>>> main
       "title": "Ghi nhận tiến độ và kiểm chứng",
       "taskId": "log-0214",
       "eventDate": null,
@@ -4829,8 +5943,13 @@
     },
     {
       "anchor": "log-0215",
+<<<<<<< HEAD
       "startLine": 3955,
       "endLine": 3962,
+=======
+      "startLine": 3938,
+      "endLine": 3945,
+>>>>>>> main
       "title": "Ghi nhận tiến độ và kiểm chứng",
       "taskId": "log-0215",
       "eventDate": null,
@@ -4849,8 +5968,13 @@
     },
     {
       "anchor": "log-0216",
+<<<<<<< HEAD
       "startLine": 3963,
       "endLine": 3970,
+=======
+      "startLine": 3946,
+      "endLine": 3953,
+>>>>>>> main
       "title": "Ghi nhận tiến độ và kiểm chứng",
       "taskId": "log-0216",
       "eventDate": null,
@@ -4869,8 +5993,13 @@
     },
     {
       "anchor": "log-0217",
+<<<<<<< HEAD
       "startLine": 3971,
       "endLine": 3989,
+=======
+      "startLine": 3954,
+      "endLine": 3972,
+>>>>>>> main
       "title": "Catalog Admin Cộng — evidence local05/10/2026",
       "taskId": "log-0217",
       "eventDate": "2026-10-05",
@@ -4903,8 +6032,13 @@
     },
     {
       "anchor": "log-0218",
+<<<<<<< HEAD
       "startLine": 3990,
       "endLine": 3997,
+=======
+      "startLine": 3973,
+      "endLine": 3980,
+>>>>>>> main
       "title": "Ghi nhận scope/handoff lịch sử",
       "taskId": "log-0218",
       "eventDate": null,
@@ -4923,8 +6057,13 @@
     },
     {
       "anchor": "log-0219",
+<<<<<<< HEAD
       "startLine": 3998,
       "endLine": 4005,
+=======
+      "startLine": 3981,
+      "endLine": 3988,
+>>>>>>> main
       "title": "Ghi nhận scope/handoff lịch sử",
       "taskId": "log-0219",
       "eventDate": null,
@@ -4945,8 +6084,13 @@
     },
     {
       "anchor": "log-0220",
+<<<<<<< HEAD
       "startLine": 4006,
       "endLine": 4013,
+=======
+      "startLine": 3989,
+      "endLine": 3996,
+>>>>>>> main
       "title": "Ghi nhận scope/handoff lịch sử",
       "taskId": "log-0220",
       "eventDate": null,
@@ -4964,8 +6108,13 @@
     },
     {
       "anchor": "docs-migrated-addition-village-delivery",
+<<<<<<< HEAD
       "startLine": 4014,
       "endLine": 4104,
+=======
+      "startLine": 3997,
+      "endLine": 4087,
+>>>>>>> main
       "title": "Snapshot lịch sử: docs/phases/phase-03-grade1-expansion/addition-village-delivery.md",
       "taskId": "docs-migrated-addition-village-delivery",
       "eventDate": "2026-10-04",
@@ -4983,8 +6132,13 @@
     },
     {
       "anchor": "docs-migrated-addition-village-runtime-handoff-2026-10-04",
+<<<<<<< HEAD
       "startLine": 4105,
       "endLine": 4169,
+=======
+      "startLine": 4088,
+      "endLine": 4152,
+>>>>>>> main
       "title": "Snapshot lịch sử: docs/phases/phase-03-grade1-expansion/addition-village-runtime-handoff-2026-10-04.md",
       "taskId": "docs-migrated-addition-village-runtime-handoff-2026-10-04",
       "eventDate": "2026-10-04",
@@ -5002,8 +6156,13 @@
     },
     {
       "anchor": "docs-migrated-founder-review-plan",
+<<<<<<< HEAD
       "startLine": 4170,
       "endLine": 4781,
+=======
+      "startLine": 4153,
+      "endLine": 4764,
+>>>>>>> main
       "title": "Snapshot lịch sử: docs/phases/phase-03-grade1-expansion/founder-review-plan.md",
       "taskId": "docs-migrated-founder-review-plan",
       "eventDate": "2026-10-02",
@@ -5021,8 +6180,13 @@
     },
     {
       "anchor": "docs-migrated-implementation-technical-notes",
+<<<<<<< HEAD
       "startLine": 4782,
       "endLine": 4961,
+=======
+      "startLine": 4765,
+      "endLine": 4944,
+>>>>>>> main
       "title": "Snapshot lịch sử: docs/phases/phase-03-grade1-expansion/implementation-technical-notes.md",
       "taskId": "docs-migrated-implementation-technical-notes",
       "eventDate": "2026-10-02",
@@ -5040,8 +6204,13 @@
     },
     {
       "anchor": "docs-migrated-implementation-plan-2026-10-02",
+<<<<<<< HEAD
       "startLine": 4962,
       "endLine": 5326,
+=======
+      "startLine": 4945,
+      "endLine": 5309,
+>>>>>>> main
       "title": "Snapshot lịch sử: docs/phases/phase-03-grade1-expansion/implementation-plan.md",
       "taskId": "docs-migrated-implementation-plan-2026-10-02",
       "eventDate": "2026-10-02",
@@ -5059,8 +6228,13 @@
     },
     {
       "anchor": "docs-history-router-AGENTS",
+<<<<<<< HEAD
       "startLine": 5327,
       "endLine": 5449,
+=======
+      "startLine": 5310,
+      "endLine": 5432,
+>>>>>>> main
       "title": "Bản rules/route trước tái tổ chức: router/AGENTS.md",
       "taskId": "docs-history-router-AGENTS",
       "eventDate": "2026-10-05",
@@ -5078,8 +6252,13 @@
     },
     {
       "anchor": "docs-history-docs-skills-lock",
+<<<<<<< HEAD
       "startLine": 5450,
       "endLine": 5558,
+=======
+      "startLine": 5433,
+      "endLine": 5541,
+>>>>>>> main
       "title": "Bản rules/route trước tái tổ chức: docs/skills-lock.md",
       "taskId": "docs-history-docs-skills-lock",
       "eventDate": "2026-10-05",
@@ -5097,8 +6276,13 @@
     },
     {
       "anchor": "docs-history-phase-workflow-navigator-SKILL",
+<<<<<<< HEAD
       "startLine": 5559,
       "endLine": 5632,
+=======
+      "startLine": 5542,
+      "endLine": 5615,
+>>>>>>> main
       "title": "Bản rules/route trước tái tổ chức: .agents/skills/phase-workflow-navigator/SKILL.md",
       "taskId": "docs-history-phase-workflow-navigator-SKILL",
       "eventDate": "2026-10-05",
