@@ -78,3 +78,29 @@ Founder first tests J3/M3/B10, thenH2/A02/S02 and full family checklist. Source 
 ## Agent review 11 assets chỉnh H/I/K/L — 04/10/2026
 
 Đã inspect11 output generation độc lập, copy nguyên ảnh vào canonical registry, đo content frame từ alpha>16;10 props transparent,1 background opaque. Sidecar lưu prompt/source/dimensions/consumer;3 revision giữ file cũ. [Bảng và checklist§11](reports/phase-3b-manual-handoff-2026-10-04.md#11-sửa-mỹ-thuật-hikl-và-nền-bài-học--04102026). Source/typecheck/static metadata PASS không thay Founder manual: review số que10, độ lớn, đĩa, cỡ/calendar6hàng,4solid/touch, nền không bàn và thumbnail. Status agent-inspected-awaiting-Founder-QA; không accepted.
+
+## Sông — tile runtime/preview sau V3 approved,05/10/2026
+
+V3 concept Founder-approved, không nghiệm thu thay tile runtime. Hai PNG độc lập có sidecars/manifest và native seam audit; v1mean11.6706/max191,v2mean11.5225/max122, không đạt identical0. Không art-approved/publish; chưa Canvas3chu kỳ/mobile/node-fit. Admin Canvas preview source-implemented-awaiting-Founder-QA, dùng component node/actor-anchor chung client, placements thật và pool3/culling. `check:region-map-art` FAIL là gate art hiện hành, không đổi thành PASS vì preview phản chiếu. `check:region-map-authoring`,Game/Web typecheck,Game production build,addition/celebration/gallery regression PASS; HTTP preview/asset200,Admin map401 và Cộng15 source database. Actual gallery WebP chưa capture/review. [Handoff](subtraction-river-delivery.md#triển-khai-tiếp-sau-founder-duyệt-v3--05102026).
+
+## Runtime tile candidate v3 và gate xuất bản —05/10/2026
+
+Candidate v3 image_gen sửa riêng mép v2, copy nguyên PNG2079×756, sidecar trong `apps/game/public/assets/phase-03/subtraction-river-path-tile-v3.prompt.md`. Native mean8.4493/max182 vẫn fail, registry false. Đây không phải concept V3 đã duyệt; không dùng mockup làm texture. Admin preview chọn cả ba candidate, publish từ chối đến khi native seamless/runtime/15 trạm/compiler/boss và manual QA đạt. Source kiểm publication PASS mock DB, actual publication/Canvas/gallery chưa kiểm.
+
+## Sông — preview tiến độ/khung thiết bị và tile v4,05/10/2026
+
+Admin map preview thêm **Tiến độ mô phỏng** đầu/giữa/hoàn thành tuyến; glow/dấu hoàn thành/khóa theo mô phỏng riêng, không nhầm lifecycle published với tiến độ thật. Trạm hidden/draft không bị mô phỏng completed/current; không có placement thì không thêm game hay actor giả. Hero mẫu/Nene vẫn cùng canonical foot-anchor, chỉ một cặp tại trạm focus. Thêm khung16:9/4:3/19.5:9/9:16 để kiểm Phaser FIT và nút **Tới mép nối tiếp theo** căn mép tile giữa Canvas, session/version/origin guard giống preview hiện hành. Đây là công cụ manual QA, chưa thay kiểm thiết bị thật và không ghi thưởng/child state.
+
+Runtime candidate v4 giữ cảnh giữa, đơn giản hóa mép bằng image_gen; copy nguyên PNG và lưu sidecar/manifest. Native mean6.1129/max217 vẫn fail, registry false và publish gate giữ đóng. Bốn candidate chưa đạt; không dùng mirror để bỏ qua. Đã hỏi Founder cho phép script nối mép chỉ trên runtime tile AI (không mockup); cần câu trả lời trước khi sửa pixel bằng script. Concept V3 đã duyệt giữ nguyên. Map/content Sông chưa publish, chưa nối client gameplay,15game còn chưa triển khai. Next: sửa seam theo cách được phép → Founder kiểm map Canvas → từng màn Admin/game theo plan.
+
+
+## Sông — tile v5 đã đạt native seamless,05/10/2026
+
+Founder đã cho phép script nối mép: **“cho phep làm di”**. Đã tạo runtime PNG v5 riêng từ runtime v4 bằng `scripts/repair-river-tile-seam.py`, chỉ sửa128px mép phải,1951 cột/93,84% giữ nguyên pixel; source hash không đổi. Không dùng mockup pixel, không flip panel runtime. `pnpm check:region-map-art` mặc định kiểm v5: **mean0/max0/nativeEdgesIdentical=true**. Candidate v1–v4 giữ nguyên file/status fail và vẫn audit được qua file args. Agent đã xem full tile và [ảnh nối native](reports/subtraction-river-native-seam-v5.png); đây là art diagnostic, không Canvas/gameplay/gallery evidence.
+
+Registry thêm `subtraction_river_path_tile_v5` nativeSeamReady=true; form draft mới đề nghị v5, saved Admin draft/revision không tự đổi. Admin chọn **Tile v5 — mép khớp**, kiểm **Lặp nguyên tile** và **Tới mép nối tiếp theo**, sau đó node/bảng tên/hero/Nene qua mô phỏng tiến độ và resize. Notice phân biệt pixel gate đạt với Founder manual QA còn pending. Client render vẫn pool3/culling/proportional scale.
+
+**Chưa publish/mở Sông:** runtime release capability=false,15 game Sông chưa tạo/publish, client WorldMap consumer chưa nối. Không authenticated DB save/publish, region activation, migration, browser test, git hoặc deploy. Quyền nối mép không thay nghiệm thu Canvas/mobile/gallery. Gate tiếp theo là Founder kiểm map Canvas trước triển khai màn1; plan15 trạm/ba mini game mới/extension/domain trong10→20 giữ nguyên. Các đoạn “chờ cho phép script” phía dưới là lịch sử trước phản hồi này.
+
+
+Verification v5,05/10/2026: seam manifest SHA256 + RGB edges0 PASS; script rerun identical output/source unchanged PASS; Game/Web typecheck, Game production build, authoring/publication/snapshot/gallery checks PASS. HTTP local asset v5=200 image/png; public Sông=200/database/releasedfalse/0levels; Cộng=200/database/15levels. DB/network checks mocked; actual Canvas/mobile/gallery Founder QA pending. Không authenticated save/publish hoặc mở Sông.

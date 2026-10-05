@@ -1,3 +1,4 @@
+import {createPathNode,footAnchoredMapActor} from '../ui/pathNode';
 import {additionReveal,ADDITION_REVEAL_ART} from '../ui/additionReveal';
 import { GAME_TITLE } from '../../../../packages/shared-types/src/branding';
 import { prefetchMapView } from '../services/mapPrefetch';
@@ -834,17 +835,7 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   private addFootAnchoredActor(key: string, visibleHeight: number): Phaser.GameObjects.Image {
-    const anchors: Record<string, { x: number; y: number; height: number }> = {
-      chibi_bo_superman: { x: 102, y: 309, height: 310 },
-      chibi_miu_cat: { x: 96, y: 310, height: 311 },
-      chibi_dino: { x: 92, y: 310, height: 311 },
-      nene_idle: { x: 486, y: 918, height: 806 }
-    };
-    const sprite = this.add.image(0, 0, key);
-    const anchor = anchors[key];
-    if (anchor) sprite.setOrigin(anchor.x / sprite.width, anchor.y / sprite.height).setScale(visibleHeight / anchor.height);
-    else sprite.setOrigin(.5, 1).setScale(visibleHeight / sprite.height);
-    return sprite;
+    return footAnchoredMapActor(this,key,visibleHeight);
   }
 
   private lookTimer?:Phaser.Time.TimerEvent;private lookReset?:Phaser.Time.TimerEvent;
@@ -864,26 +855,7 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   private createLevelNode(level: LevelStepData): void {
-    const container = this.add.container(level.x, level.y);
-    const glow = this.add.image(0, 0, 'chibi_soft_glow').setDisplaySize(148, 148).setAlpha(.22);
-    const disc = this.add.image(0, 0, 'path_step_node').setDisplaySize(115, 115);
-    const numberText = this.add.text(0, 38, String(level.order), {
-      fontFamily: "'Baloo 2', 'Fredoka', sans-serif", fontSize: '28px', fontStyle: '800',
-      color: '#FFFFFF', stroke: '#5C3D2E', strokeThickness: 4,
-      padding: { top: 3, bottom: 3 }
-    }).setOrigin(.5);
-    const label = this.add.text(0, 80, level.nameVi, {
-      fontFamily: "'Baloo 2', 'Fredoka', sans-serif", fontSize: '17px', color: '#FFF8EE',
-      stroke: '#5C3D2E', strokeThickness: 3, align: 'center', wordWrap: { width: 174 },
-      padding: { top: 4, bottom: 4 }
-    }).setOrigin(.5);
-    const plate = this.add.image(0, 80, 'wooden_sign').setDisplaySize(188, Math.max(46, label.height + 12));
-    const badge = this.add.image(40, -35, 'icon_star').setDisplaySize(28, 28);
-    const lock = this.add.image(30, 5, 'wooden_lock_small').setDisplaySize(40, 40);
-    const hit = this.add.zone(0, 14, 170, 170).setData('pathLevelId', level.levelId);
-    container.add([glow, disc, numberText, plate, label, badge, lock, hit]);
-
-    if (level.isBoss) container.add(this.add.image(22, 0, 'boss_flag_marker').setOrigin(.86, .97).setDisplaySize(58, 75));
+    const {container,glow,disc,numberText,label,badge,lock,hit} = createPathNode(this,level);
     this.gameTexts.push(numberText, label);
     this.levelNodes.set(level.levelId, { container, stepDisc: disc, numberText, glow, badge, lock, hit,
       access: levelAccess(this.forestLevels, level.levelId, this.completedLevels, this.fastTrack) });

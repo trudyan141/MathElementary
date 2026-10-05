@@ -1,0 +1,11 @@
+# Sông — runtime tile candidate v3 (khác concept V3)
+
+05/10/2026. AssetId `subtraction_river_path_tile_v3`,2079×756 opaque PNG. Image_gen edit runtime tile v2, copy nguyên output `exec-54bec788-4773-46b6-ba9b-7ebf78df9aa8.png`; không crop/mockup pixel. Consumer hiện chỉ Admin map Canvas preview. Founder duyệt concept V3 không phải duyệt runtime candidate này.
+
+## Exact prompt
+
+Repair this opaque runtime background tile for exact horizontal repeat. Preserve the approved large-river and broad empty HORIZONTAL wooden bridge concept, panoramic ratio, deck49-78 percent height and hand-painted storybook chocolate-outline style. Change only both edge margins. The far left and far right boundary must be the SAME vertical RGB scanline at every row, not approximately similar. Use simple untextured, solid-color periodic scenery on BOTH margins: same sky bands and distant low foliage, same water band, same horizontal railing wood and deck plank elevations, same bottom water. Remove cut-off trees, bridge posts, rocks and plants from the outermost margins so no unique silhouette crosses a boundary. Paint leftmost and rightmost 16-pixel strips identically with perfectly flat color bands and smoothly blend the adjacent scenery into those strips, retaining all central scenic details. There must be NO variation or grain noise in the two matching edge strips. Every deck line connects at exactly equal height; no vertical plank edges or railing posts at the seam. A clean genuine seamless horizontal wrap is mandatory; do not produce a repeated montage. Environment only, absolutely no text/header/title/UI/reward-star/acorn/counter/button/node/number/nameplate/lock/character/Nene/animal. One opaque landscape image.
+
+## Kiểm tra
+
+`node scripts/check-region-map-art.cjs apps/game/public/assets/phase-03/subtraction-river-path-tile-v3.png`: native edge mean8.4493/max182, **không identical0**, status `candidate-native-seam-failed-awaiting-repair`. Registry nativeSeamReady=false. Không publish runtime vì lặp phản chiếu chỉ là preview comparison. Node/bảng tên/selected avatar/Nene là layer Canvas riêng, không nằm trong ảnh. Pool3 panels/culling giữ tỉ lệ, không kéo ảnh theo chiều dài tuyến. Canvas/mobile/resize Founder manual QA pending.

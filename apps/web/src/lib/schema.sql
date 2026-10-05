@@ -337,3 +337,18 @@ CREATE TABLE IF NOT EXISTS admin_system_settings (
   updated_at timestamptz NOT NULL DEFAULT now(),
   updated_by text
 );
+
+-- Admin-authored region map drafts. Immutable versions; draft and published pointers are independent.
+CREATE TABLE IF NOT EXISTS game_region_map_versions (
+ revision_id text PRIMARY KEY,
+ region_id text NOT NULL REFERENCES game_region_catalogs(region_id),
+ grade_level int NOT NULL CHECK (grade_level = 1),
+ config jsonb NOT NULL,
+ created_by text NOT NULL,
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS game_region_map_heads (
+ region_id text PRIMARY KEY REFERENCES game_region_catalogs(region_id),
+ draft_revision_id text REFERENCES game_region_map_versions(revision_id),
+ published_revision_id text REFERENCES game_region_map_versions(revision_id)
+);

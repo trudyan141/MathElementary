@@ -1,3 +1,54 @@
+## Sông — tile v5 đã đạt native seamless,05/10/2026
+
+Founder đã cho phép script nối mép: **“cho phep làm di”**. Đã tạo runtime PNG v5 riêng từ runtime v4 bằng `scripts/repair-river-tile-seam.py`, chỉ sửa128px mép phải,1951 cột/93,84% giữ nguyên pixel; source hash không đổi. Không dùng mockup pixel, không flip panel runtime. `pnpm check:region-map-art` mặc định kiểm v5: **mean0/max0/nativeEdgesIdentical=true**. Candidate v1–v4 giữ nguyên file/status fail và vẫn audit được qua file args. Agent đã xem full tile và [ảnh nối native](reports/subtraction-river-native-seam-v5.png); đây là art diagnostic, không Canvas/gameplay/gallery evidence.
+
+Registry thêm `subtraction_river_path_tile_v5` nativeSeamReady=true; form draft mới đề nghị v5, saved Admin draft/revision không tự đổi. Admin chọn **Tile v5 — mép khớp**, kiểm **Lặp nguyên tile** và **Tới mép nối tiếp theo**, sau đó node/bảng tên/hero/Nene qua mô phỏng tiến độ và resize. Notice phân biệt pixel gate đạt với Founder manual QA còn pending. Client render vẫn pool3/culling/proportional scale.
+
+**Chưa publish/mở Sông:** runtime release capability=false,15 game Sông chưa tạo/publish, client WorldMap consumer chưa nối. Không authenticated DB save/publish, region activation, migration, browser test, git hoặc deploy. Quyền nối mép không thay nghiệm thu Canvas/mobile/gallery. Gate tiếp theo là Founder kiểm map Canvas trước triển khai màn1; plan15 trạm/ba mini game mới/extension/domain trong10→20 giữ nguyên. Các đoạn “chờ cho phép script” phía dưới là lịch sử trước phản hồi này.
+
+## Sông — preview tiến độ/khung thiết bị và tile v4,05/10/2026
+
+Admin map preview thêm **Tiến độ mô phỏng** đầu/giữa/hoàn thành tuyến; glow/dấu hoàn thành/khóa theo mô phỏng riêng, không nhầm lifecycle published với tiến độ thật. Trạm hidden/draft không bị mô phỏng completed/current; không có placement thì không thêm game hay actor giả. Hero mẫu/Nene vẫn cùng canonical foot-anchor, chỉ một cặp tại trạm focus. Thêm khung16:9/4:3/19.5:9/9:16 để kiểm Phaser FIT và nút **Tới mép nối tiếp theo** căn mép tile giữa Canvas, session/version/origin guard giống preview hiện hành. Đây là công cụ manual QA, chưa thay kiểm thiết bị thật và không ghi thưởng/child state.
+
+Runtime candidate v4 giữ cảnh giữa, đơn giản hóa mép bằng image_gen; copy nguyên PNG và lưu sidecar/manifest. Native mean6.1129/max217 vẫn fail, registry false và publish gate giữ đóng. Bốn candidate chưa đạt; không dùng mirror để bỏ qua. Đã hỏi Founder cho phép script nối mép chỉ trên runtime tile AI (không mockup); cần câu trả lời trước khi sửa pixel bằng script. Concept V3 đã duyệt giữ nguyên. Map/content Sông chưa publish, chưa nối client gameplay,15game còn chưa triển khai. Next: sửa seam theo cách được phép → Founder kiểm map Canvas → từng màn Admin/game theo plan.
+
+## Sông — lưu/publish map Admin đã có source,05/10/2026
+
+Đã bổ sung nút **Xuất bản revision map** và `/api/admin/region-maps/subtraction_river/publish`. Server kiểm bản nháp đã lưu, vùng active, runtime/native seam, đủ15 trạm ở lần ra mắt, đúng một boss cuối tuyến, compiler, prerequisite chỉ trỏ về trạm trước, node/bảng tên nằm trên cầu. Manual QA là xác nhận chủ động trên UI; thay form/revision/catalog sẽ bỏ xác nhận. Publish transaction SERIALIZABLE chỉ chuyển published map pointer; compare cả draft/published head và fingerprint placements/game revision, conflict409; không tạo/publish game, reorder, mở vùng hoặc sửa child unlock.
+
+**Chưa publish DB thật/chưa rollout:** runtime capability vẫn false, cả ba tile candidate chưa đạt native seam. Candidate runtime v3 (khác concept V3 đã duyệt) có mean8.4493/max182; preview chọn v1/v2/v3, tất cả nativeSeamReady=false. Không kéo dãn background; không coi mirror preview là seam đạt. API client vẫn released:false/map:null/levels:[]; cache service đã chuẩn bị nhưng chưa nối WorldMapScene. Sông15 game/ba mechanic mới chưa triển khai. Founder Canvas/mobile/gallery manual QA pending.
+
+Checks: `pnpm check:region-map-publication`, authoring/snapshot/gallery, Game/Web typecheck PASS (DB/network mocked; timeout thật). `pnpm check:region-map-art` FAIL đúng gate native seamless. Không browser/ENV read/git/deploy hoặc POST có phiên Admin. Các checkpoint phía dưới là lịch sử, phần chưa có publish ở gói đầu đã được thay bằng source hiện hành này. Gate tiếp theo: hoàn thiện tile seamless và nghiệm thu Canvas map, rồi từng màn/Admin game theo plan đã duyệt.
+
+## Sông — API snapshot và cache đã có source,05/10/2026
+
+Đã thêm public read-only `/api/learning/region-map?regionId=subtraction_river`, published-map/placements transaction nhất quán + fingerprint, và client snapshot service30s/dedupe/8s timeout/scene guard. API Sông vẫn `released:false,map:null,levels:[]`; không publish, không tạo15game hoặc đổi child unlock. Service chưa nối world-map gameplay vì native seam/Canvas/content gates chưa đạt. [Handoff chi tiết](subtraction-river-delivery.md#snapshot-apicache-chuẩn-bị-rollout--05102026).
+
+`pnpm check:region-map-snapshot`, Game/Web typecheck, gallery contract PASS; test DB/network mocked, timeout8s thật. Không ENV/key/schema/migration mới; không browser/POST Admin/git/deploy. Actual Canvas/mobile/gallery và native seamless còn pending. Status chưa phát hành Sông; frontend source authoring/preview đã có, backend read+cache đã chuẩn bị.
+
+
+**HTTP evidence05/10/2026:** GET local `/api/learning/region-map?regionId=subtraction_river` trả200,`source:database,released:false,map:null,levels:[]`, fingerprint64 ký tự; vùng sai trả400. GET catalog Cộng vẫn source database15 levels. Đây là kiểm read-only API thật, không chứng minh published-map/nonempty branch DB thật; các branch publish/capability/seam trong check vẫn mocked.
+
+## Sông — tiếp sau V3 được duyệt,05/10/2026
+
+V3 concept được Founder duyệt. Admin draft editor đã có **Canvas preview** `/curriculum/maps/subtraction_river` → Game `/map-preview.html`, dùng node/foot-anchor chung WorldMapScene, thực placements Admin, pan/culling/pool3 panels và finite error/retry. Bản nháp mới dùng geometry cầu650/660/650/640; không sửa DB draft cũ/15game Cộng. Chưa POST live/publish/map client/unlock. [Chi tiết/evidence](subtraction-river-delivery.md#triển-khai-tiếp-sau-founder-duyệt-v3--05102026).
+
+Tile runtime được generate riêng từ concept rồi chỉnh mép bằng image_gen; **cả hai native seam chưa đạt**, `pnpm check:region-map-art` báo failure có số đo. Preview cho chọn candidate v1/v2, kiểm lặp nguyên và so sánh phản chiếu; không dùng phản chiếu để nghiệm thu native seamless. Gate kế tiếp là sửa seam và Founder manual map Canvas/mobile, không hỏi duyệt lại V3. Game production build (bao gồm map-preview.html), Game/Web typecheck, map authoring/addition/celebration/gallery regression PASS. Native-seam art audit FAIL, không phải rollout-ready. Actual gallery capture/batch còn pending, không browser tự test.
+
+## Sông Phép Trừ — đã bắt đầu gói Admin map,05/10/2026
+
+Founder cho phép bắt đầu plan sau khi đã chốt đủ năm mục. **Gói nền Admin map đã có source, chưa phát hành Sông:** màn `/curriculum/maps/subtraction_river` (đi từ Chương trình & kỹ năng → tab Sông → Biên soạn bản đồ Sông), API Admin đọc/lưu draft, shared contract/validator và revision bất biến. Mỗi lần lưu tạo revision mới, dùng expectedRevisionId để chặn ghi đè phiên khác; giữ published pointer độc lập. Danh sách trạm từ placement Admin; không seed/source catalog Sông hoặc ghi đè15 game Cộng.
+
+API GET chỉ đọc; POST author-authorized provision hai bảng map mới bằng DDL additive trong transaction khi lưu bản nháp đầu tiên. Schema cũng có trong migration hiện hành. Chưa gọi POST lưu live vì request shell không có phiên Admin (GET thực trả401); chưa chạy migration/đọc ENV. Chưa claim đã tạo map/15game trong DB. Map draft authoring và Canvas preview đã có source; chưa publish/public map snapshot/client consumer/unlock hoặc ba mechanic mới.
+
+- `pnpm check:region-map-authoring`: PASS validator/layout,23nodes dynamic,immutable draft,optimistic conflict/rollback/release,no publish/content mutation,empty authoring. Database mocked, không evidence DB/R2 thật.
+- Web `tsc --noEmit --incremental false`: PASS; `pnpm check:template-gallery`: PASS contract tests. API local Cộng vẫn source database,15 published, boss av_019 order15/revision av_019_cms_import_v3. Không sửa gameplay Cộng.
+- [Mockup path v1](mockups/p3-sr-path-v1.png) và [sidecar](mockups/p3-sr-path.prompt.md): rejected-by-Founder05/10/2026: không theo hai background runtime Rừng/Cộng; dựng lại sau khi xem các tham chiếu trong art/audio, copy nguyên generator output. Không runtime asset/không thumbnail/crop. Desktop/tablet concept, mobile/Canvas còn pending.
+
+**Concept map mới:** sông lớn + cầu ngang làm tuyến node/di chuyển, thay lối đất men bờ; background-only không có node/UI/nhân vật. Xem [art/prompt cập nhật](subtraction-river-art-and-audio.md). Đã generate [background-only v3](mockups/p3-sr-bridge-background-v3.png), [sidecar](mockups/p3-sr-bridge-background-v3.prompt.md); Founder đã duyệt concept, chưa nghiệm thu runtime tile/layout cầu/Canvas/seam.
+
+**Gate hiện tại:** **V3 đã được Founder duyệt; runtime tile candidates và Admin Canvas preview đã có**; sửa native seam và kiểm manual map trước publish/client rollout. Job nền không có header/title, sao/sồi thưởng, node, bảng tên, UI hoặc nhân vật; các phần này runtime ghép riêng. Theo [shared workflow](../shared-asset-screen-workflow.md), “Generate only gaps for the current screen/view, review its assets, implement that screen…” và gate từng view, không đi tiếp toàn bộ15 gameplay trước manual accept. Có thể manual mở Admin để xem/lưu draft hiện tại; bản draft không mở đảo cho bé. Kế tiếp tile/action gap map → review → Canvas preview chung Admin/client + publish contract/snapshot/SWR → Founder map QA, rồi màn1. Runtime gallery fingerprint thay do shared-types thêm file; ảnh thực cần server batch/repair theo contract, chưa capture/upload/duyệt ảnh mới. Không browser/commit/push/deploy.
+
 ## Tối ưu client mobile — Founder duyệt, 05/10/2026
 
 Runtime hiện hành **`phase3-v24-client-performance`**, giữ gameplay đã nghiệm thu. Màn thưởng pool sồi/tia sáng, counter tại chỗ, sửa scale24–36px, resize chốt tổng thay vì replay, watchdog active-time6giây; handoff phục hồi input40giây. Budget96MiB xử lý cả image Phase3/shared không còn consumer, pin preload cache-hit/live/paused/loading/global animation. Không hạ backing render hoặc đổi art trước số đo. [Báo cáo triển khai](../../reports/client-performance-implementation-2026-10-05.md).
@@ -497,3 +548,7 @@ Mở rộng cấu hình Admin A03 (Phép cộng thiếu số) và S03 (Phép tr�
 **Verification thiếu số hai bước:** Game/Web typecheck, `check:addition-village`, `check:teacher-forms`, `check:template-gallery` PASS. Renderer regression64 tổ hợp (2 profile ×4 dấu ×4 ô trống ×normal/reduced), một basket/socket, lượng trung gian/cuối, answer gate, wrong scoring, replay/resize và practice; form chọn/lưu metadata/operator/blank và compiler đáp án parity PASS. Chưa kiểm preview/API revision mới hoặc ảnh thực tế; không tạo/publish instance Admin hay thay placement. Founder manual QA pending.
 
 **Fix bấm đáp án một lần — Founder 05/10/2026:** Thẻ đáp án ArithmeticAdventureBoard trước đây chỉ chọn thẻ khi tap và chờ tap ô trống; gây cảm giác đơ ở9−□+2=7. Thẻ đáp án nay tap một lần gửi vào luồng chấm, giữ canAnswer/animation gate và kéo thả; pointerout hủy tap, release không có press không nộp lại. Thao tác chọn/chuyển quả vẫn giữ riêng. Preview Admin/client cùng runtime; không đổi blueprint/revision/placement/đáp án, ENV/key. Visual fingerprint invalidation; ảnh gallery và Canvas thực tế Founder QA pending, không browser capture. Deploy Game/Web theo flow hiện có, reload preview để nhận code mới.
+
+05/10/2026 preview checks: Game/Web typecheck, Game production build, check:region-map-authoring (simulation states/hidden guards), check:region-map-publication và check:template-gallery PASS; DB/mock contract khác với actual Founder Canvas/device/gallery QA pending. Native seam v4 FAIL; chưa sửa pixel bằng script hoặc publish DB.
+
+Verification v5,05/10/2026: seam manifest SHA256 + RGB edges0 PASS; script rerun identical output/source unchanged PASS; Game/Web typecheck, Game production build, authoring/publication/snapshot/gallery checks PASS. HTTP local asset v5=200 image/png; public Sông=200/database/releasedfalse/0levels; Cộng=200/database/15levels. DB/network checks mocked; actual Canvas/mobile/gallery Founder QA pending. Không authenticated save/publish hoặc mở Sông.

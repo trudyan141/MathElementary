@@ -2,7 +2,7 @@
   "name": "math-for-kids",
   "version": "0.1.0",
   "private": true,
-  "description": "Math for Kids — 2D Chibi Adventure Game for Vietnamese Grade 1 Children",
+  "description": "Math for Kids \u2014 2D Chibi Adventure Game for Vietnamese Grade 1 Children",
   "packageManager": "pnpm@9.1.0",
   "scripts": {
     "dev:game": "pnpm --filter @math-for-kids/game dev",
@@ -27,7 +27,11 @@
     "check:addition-village": "pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-addition-village.ts",
     "check:teacher-forms": "node scripts/check-teacher-forms.cjs",
     "check:client-performance": "node scripts/check-client-performance.cjs",
-    "check:family-account": "node scripts/check-family-account.cjs"
+    "check:region-map-authoring": "pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-region-map-authoring.ts",
+    "check:family-account": "node scripts/check-family-account.cjs",
+    "check:region-map-art": "node scripts/check-region-map-art.cjs",
+    "check:region-map-snapshot": "pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-region-map-snapshot.ts",
+    "check:region-map-publication": "pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-region-map-publication.ts"
   },
   "workspaces": [
     "apps/*",

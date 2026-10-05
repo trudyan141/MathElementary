@@ -238,6 +238,11 @@ export default function CurriculumPage() {
                         thức với cuộc sống
                       </CardDescription>
                     </div>
+                    {r.region_id === "subtraction_river" && grade === 1 && (
+                      <Button variant="outline" asChild>
+                        <Link href="/curriculum/maps/subtraction_river">Biên soạn bản đồ Sông</Link>
+                      </Button>
+                    )}
                     <div className="flex gap-8">
                       <div>
                         <p className="text-xs text-muted-foreground">Kỹ năng</p>

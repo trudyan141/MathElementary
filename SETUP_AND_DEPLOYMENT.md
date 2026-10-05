@@ -1,3 +1,43 @@
+## Sông tile v5: nối mép theo Founder cho phép —05/10/2026
+
+Không ENV/key/service/schema/migration mới; không cần lấy/gán key local/Vercel. Script offline `scripts/repair-river-tile-seam.py` dùng bundled Python/Pillow/numpy được tìm qua load_workspace_dependencies, không cài dependency production hoặc gọi API. Script source-scoped runtime v4 →v5, giữ source, không mockup pixel. `pnpm check:region-map-art` mặc định kiểm v5 canonical đề nghị; candidate cũ kiểm qua file argument và vẫn fail.
+
+Reload Web/Game cùng source hiện có → Admin `/curriculum/maps/subtraction_river` → Tile v5 — mép khớp → Lặp nguyên tile/Tới mép nối. Default form mới chọn v5; draft đã lưu chỉ đổi khi Admin chọn và lưu revision chủ động. Pixel gate PASS, Founder Canvas/mobile/gallery còn pending. Runtime island capability vẫn false nên không publish map/content hoặc mở Sông tự động. Không authenticated DB POST/git/deploy trong lượt này. Khi Founder chỉ đạo deploy, Web/Game cần cùng source; reuse ENV đang có, không thêm key.
+
+## Preview map Sông: kiểm tiến độ và mép nối —05/10/2026
+
+Web/Game reload cùng source; mở Admin `/curriculum/maps/subtraction_river`, chọn candidate tile, tiến độ mô phỏng và tỉ lệ khung. Nút Tới mép nối căn biên tile để Founder kiểm cảnh; Canvas chỉ dùng placements thật, không child/reward writes. Khung preview FIT không chứng minh mobile QA đạt. Candidate v4 cũng native seam failed, publish vẫn disabled; hỏi Founder script nối mép riêng runtime AI, chưa thực hiện pixel processing khi chưa được cho phép.
+
+Không ENV/key/service/schema/migration mới, không cần lấy/gán key mới local/Vercel. Khi Founder chỉ đạo deploy, Web/Game cùng source, giữ cấu hình hiện có. Source typecheck/authoring/publication/gallery checks và Game build kiểm như pipeline hiện có; actual Canvas/mobile/gallery pending, không browser/POST authenticated/deploy tự động.
+
+## Xuất bản map Sông —05/10/2026
+
+Không ENV/key/service/migration mới ở gói publish; dùng cấu hình Google/Better Auth/Neon/Game origin hiện có. Không cần lấy hoặc gán key mới cho local hay Vercel. Reload Web và Game cùng source; Admin mở `/curriculum/maps/subtraction_river`. Save draft giữ revision bất biến; publish endpoint thêm `/publish`, chỉ Admin có quyền publish. Preview ba tile candidate, danh sách điều kiện còn thiếu và xác nhận manual QA hiển thị ngay trên editor. Hiện gate runtime/native seam còn fail nên chưa thể publish; không bypass bằng mirror hoặc mở vùng tự động.
+
+`pnpm check:region-map-publication` dùng mocked DB kiểm SERIALIZABLE/map pointer only/CAS/rollback, không ghi DB thật. Typecheck Game/Web và authoring/snapshot/gallery checks PASS; `pnpm check:region-map-art` còn FAIL. Không POST authenticated/production deploy trong lượt này. Khi triển khai/deploy được Founder chỉ đạo, Web và Game cần cùng source và entry map-preview hiện có; giữ ENV đang dùng. Không15game/client rollout, Canvas/mobile/gallery và DB publish thật còn pending. Các gói phía dưới là lịch sử.
+
+## Region map snapshot API —05/10/2026
+
+Không biến ENV/key/schema/migration mới; dùng auth/database/Game origin hiện có, không cần lấy/gán key mới tại local hoặc Vercel. Deploy Web/Game cùng source khi Founder triển khai; không tự deploy. GET `/api/learning/region-map?regionId=subtraction_river` chỉ đọc published Admin map và placements nhất quán, không chạy seed/DDL/activate. Khi capability/asset chưa đạt hoặc chưa published, trả `released:false,map:null,levels:[]` có fingerprint; DB unavailable trả503, vùng sai400/không có404. Không dùng empty success để che lỗi DB.
+
+Client service đã có source nhưng chưa nối WorldMapScene; chỉ snapshot Admin valid30s, request dedupe và timeout8s, fresh empty/closed thay dữ liệu cũ. `pnpm check:region-map-snapshot` test mock DB/network và deadline8s thật; Game/Web typecheck, gallery contract theo pipeline hiện hành. Sông vẫn đóng, không đổi15trạm Cộng; native seam/Founder Canvas QA/publish/client rollout và15 game còn gate tiếp theo. Actual gallery capture/batch do flow backend hiện có, manual QA pending. Không yêu cầu nhập/đọc ENV ở lượt này.
+
+## Admin preview cầu Sông —05/10/2026
+
+Không biến môi trường/key/service mới; dùng Google/Better Auth/Neon và Game origin đang cấu hình. Không cần lấy/gán key mới ở local/Vercel. Không đổi các giá trị ENV hiện hành. Web và Game cần chạy/deploy cùng source để Admin iframe dùng `/map-preview.html`; Vite build đã thêm entry này. Local Web3000,Game5174: đăng nhập Admin → Chương trình & kỹ năng → Sông → Biên soạn bản đồ → Canvas preview. Chọn nhân vật mẫu, kéo ngang và so sánh lặp nguyên/phản chiếu. Placements trống giữ nền rỗng, không nạp game đảo khác. Preview không ghi thưởng hoặc tự mở Sông.
+
+`pnpm check:region-map-art` chỉ decode hai PNG candidate, không chỉnh ảnh/ENV/DB; hiện báo native seam chưa đạt, **không publish map** cho đến repair/asset/Canvas gate. `pnpm check:region-map-authoring`,Game/Web typecheck,`pnpm check:template-gallery`,`pnpm check:addition-village` kiểm regression source; gallery thật/mobile/Canvas Founder manual. Không migration mới ở lượt preview, không POST authoring live, không deploy tự động. Bản nháp đã lưu trước giữ nguyên; chỉnh geometry chỉ khi Admin chủ động lưu revision mới. Frame asset và node reuse; snapshot/public map API/client island rollout vẫn chưa triển khai.
+
+## Gói Admin map Sông Phép Trừ —05/10/2026
+
+Gói đầu bổ sung draft editor `/curriculum/maps/subtraction_river` và Admin-authenticated GET/POST `/api/admin/region-maps/subtraction_river`; chưa có publish/Canvas preview hoặc mở Sông cho bé. Shared validator chặn layout/range/region sai; save immutable draft + optimistic revision conflict, không sửa blueprint/placement đã publish.
+
+**Local:** dùng Web dev script hiện có; reload Admin đang chạy, đăng nhập tài khoản có quyền author, vào Chương trình & kỹ năng → Sông → Biên soạn bản đồ Sông. Lưu bản nháp mới tạo hai bảng riêng qua transaction nếu chưa có; GET không chạy DDL. Có thể dùng migration hiện có khi Founder chủ động bảo trì DB: schema.sql đã thêm `game_region_map_versions` và `game_region_map_heads`. Không seed lại Cộng/Sông, không cấp published pointer;15 game Cộng/revision/history giữ nguyên. Nếu chưa có session API trả401, nếu phiên khác sửa map save trả409 và giữ form cho reload chủ động. Chưa chạy migration/save DB thật trong lượt triển khai source này.
+
+**Vercel:** build/deploy Web từ source mới bằng quy trình hiện hành; Game chưa consume map draft nên không coi deploy Web là mở đảo. DB role hiện hành cần CREATE TABLE cho provisioning đầu, hoặc Founder chạy migration trong quy trình DB có sẵn trước khi lưu. Không thêm ENV/API key/provider/service: giữ Better Auth/Google/Neon/R2/Game Origin hiện có, **không cần lấy key hoặc gán biến mới** ở local/Vercel. Không in/đọc ENV để debug; lỗi storage/DB/auth hiển thị đúng cấp.
+
+**Kiểm:** `pnpm check:region-map-authoring` (mock DB, immutable drafts/layout/concurrency), Web typecheck, `pnpm check:template-gallery`. Canvas/default thumbnails/DB save thật và Founder QA pending; không gọi mocked checks là production evidence. Mockup path v1 đang chờ Founder review, không runtime texture và không gallery image.
+
 ## Tối ưu client mobile — Founder duyệt, 05/10/2026
 
 Runtime hiện hành **`phase3-v24-client-performance`**, giữ gameplay đã nghiệm thu. Màn thưởng pool sồi/tia sáng, counter tại chỗ, sửa scale24–36px, resize chốt tổng thay vì replay, watchdog active-time6giây; handoff phục hồi input40giây. Budget96MiB xử lý cả image Phase3/shared không còn consumer, pin preload cache-hit/live/paused/loading/global animation. Không hạ backing render hoặc đổi art trước số đo. [Báo cáo triển khai](docs/reports/client-performance-implementation-2026-10-05.md).

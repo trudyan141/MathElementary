@@ -99,7 +99,16 @@ Khi map đang fade/hop, nhận API thì xếp pending update, đợi fade hoàn 
 
 Overview giữ hàng trên **Rừng → Cộng → Trừ**, hàng dưới Hình → Đo → Thời gian. Reuse landmark canonical Sông, lock rời và biểu tượng trạng thái hiện có. Không đặt node gameplay trên overview.
 
-Đường Sông là lối đất men theo bờ uốn nhẹ, có đá và một cầu nhỏ ở phong cảnh, không phải dãy node đặt trong nước. Chỉ một cặp avatar đúng `chosenAvatarId` + Nene đứng/di chuyển ở node hiện hành. Node dùng đúng component Rừng/Cộng; không thêm icon thuyền/rổ/cá lên node hoặc landmark nhiệm vụ theo từng trạm. Cảnh nước và lau sậy tạo khác biệt; nhiệm vụ đặc thù thể hiện trong gameplay.
+**Tham chiếu bắt buộc — Founder sửa hướng mỹ thuật 05/10/2026:** Trước khi viết prompt hoặc generate đường Sông, phải mở và xem trực tiếp cả hai background đang dùng trong runtime:
+
+- [Rừng Số Học — forest-path-panoramic.png](../../../apps/game/public/assets/phase1/backgrounds/02/forest-path-panoramic.png) — bản PNG nguồn để tham chiếu; client tải [forest-path-panoramic.webp](../../../apps/game/public/assets/phase1/backgrounds/02/forest-path-panoramic.webp).
+- [Làng Phép Cộng — addition-village-path-tile.png](../../../apps/game/public/assets/phase-03/addition-village-path-tile.png), kèm [sidecar nền Cộng](../../../apps/game/public/assets/phase-03/addition-village-path-tile.prompt.md).
+
+Hai nền là chuẩn trực tiếp về camera panorama ngang, tỷ lệ cảnh, chất liệu gouache/storybook có chi tiết và phân lớp xa–giữa–gần. Rừng/Cộng là chuẩn camera panorama ngang, chất liệu và tỷ lệ phong cảnh, không bắt buộc Sông cũng đi trên đất. Theo góp ý mới của Founder05/10/2026, Sông lấy **con sông lớn làm cảnh chính, cầu chạy ngang làm dải di chuyển phía dưới**. Mặt cầu rộng, trống, có phối cảnh phù hợp để runtime đặt node/bảng tên và cho bé/Nene đi trên cầu; nước nhìn rõ phía sau và dưới cầu. Giữ chiều sâu nhiều lớp, không đổi thành camera gameplay nhìn gần hoặc phóng đại node/nhân vật. Vị trí và độ uốn đường riêng Sông vẫn được phép theo layout Admin; không sao chép nguyên đường Rừng/Cộng. Background không chứa node, bảng tên, chữ, avatar/Nene hay UI; các thành phần ấy dùng component/asset runtime riêng. Landmark Sông ở overview và mockup path cũ không thay thế hai tham chiếu này. Tham khảo để tạo art độc lập, không crop/collage/extract pixel.
+
+**Background-only — Founder 05/10/2026:** Khi yêu cầu là “background/nền map”, kể cả ảnh concept để review, chỉ generate phong cảnh môi trường và dải đường trống. Tuyệt đối không có header/title/banner/khung giấy, chữ/số, sao thưởng, sồi thưởng/counter, HUD, nút đóng/quay lại, node trạm/đĩa tròn/bảng tên/khóa/halo/badge, avatar, Nene, NPC hoặc boss. Không vẽ placeholder cho các phần này. Sao/sồi ở đây là biểu tượng thưởng, không phải lý do bỏ toàn bộ cây cối tự nhiên khỏi cảnh. Chừa khoảng trống bằng bố cục phong cảnh, không vẽ UI vào đó. Runtime ghép các asset/component riêng từ dữ liệu Admin. Prompt background chỉ reference hai nền runtime Rừng/Cộng; không đưa ảnh nhân vật hoặc full-screen UI làm reference cho job này. Mockup tổng hợp màn UI là deliverable riêng, chỉ tạo khi có yêu cầu rõ ràng; không dùng prompt tổng hợp để dựng background và không dùng ảnh tổng hợp làm texture nền.
+
+Đường Sông theo góp ý Founder05/10/2026 là **một cây cầu chạy ngang trên con sông lớn**, thay concept lối đất men bờ trước đó. Node đặt trên mặt cầu, không nổi trong nước. Chỉ một cặp avatar đúng `chosenAvatarId` + Nene đứng/di chuyển ở node hiện hành. Node dùng đúng component Rừng/Cộng; không thêm icon thuyền/rổ/cá lên node hoặc landmark nhiệm vụ theo từng trạm. Cảnh nước và lau sậy tạo khác biệt; nhiệm vụ đặc thù thể hiện trong gameplay.
 
 | Chặng | Trạm | Cảm giác cảnh | Vai trò học |
 |---|---|---|---|
@@ -107,9 +116,9 @@ Overview giữ hàng trên **Rừng → Cộng → Trừ**, hàng dưới Hình 
 | Bến chia quà | 5–8 | Bờ rộng, khay/quầy giao đồ trong gameplay | Chọn lượng còn, cân hai nhóm, trừ đến 20, lấy bớt cho bằng nhau. |
 | Khúc sông Hải Ly | 9–15 | Dòng nước êm, gỗ/đá mềm, sân bến ngày hội | Cộng/trừ theo hành động, hai lần bớt, boss tổng hợp. |
 
-**Map chỉ cần một nền tile seamless ngang** dùng xuyên tuyến, không tạo 15 background. Bố cục chặng thể hiện bằng nhịp đường và nhiệm vụ; không ghép ba ảnh không khớp mép. Hai mép tile phải khớp nước/bờ/lau sậy, không bake node/chữ/avatar vào ảnh. Runtime recycling 2–3 panels O(1), giữ tỉ lệ, culling trạm ngoài viewport. Không kéo một ảnh rộng ra toàn path.
+**Map chỉ cần một nền tile seamless ngang** dùng xuyên tuyến, không tạo 15 background. Bố cục chặng thể hiện bằng nhịp đường và nhiệm vụ; không ghép ba ảnh không khớp mép. Hai mép tile phải khớp nước, mặt cầu, nhịp trụ và lan can, không bake node/chữ/avatar vào ảnh. Runtime recycling 2–3 panels O(1), giữ tỉ lệ, culling trạm ngoài viewport. Không kéo một ảnh rộng ra toàn path.
 
-Đề nghị nhịp đường Sông khoảng 280–310px mỗi bước, cao độ uốn chậm thay vì zigzag gắt; tham số sẽ chốt qua mockup và manual QA, không coi đây là tọa độ đã duyệt. Avatar nhảy dọc lối bờ, không bơi hoặc rơi xuống nước khi sai.
+Đề nghị nhịp đường Sông khoảng 280–310px mỗi bước, cao độ uốn chậm thay vì zigzag gắt; tham số sẽ chốt qua mockup và manual QA, không coi đây là tọa độ đã duyệt. Avatar/Nene di chuyển dọc mặt cầu; quỹ đạo hop không làm chân rơi khỏi mặt cầu, không bơi hoặc rơi xuống nước khi sai. Cao độ và khoảng trống node/bảng phải chốt lại theo mặt cầu trong Admin preview, chưa coi thông số draft hiện tại là layout đã nghiệm thu.
 
 ### 4.2 Chuẩn node và điều khiển phải giữ
 
@@ -323,3 +332,11 @@ Lượt này chỉ cập nhật plan/docs/rules. Không code/generate/publish. M
 - [Hợp đồng shared asset](../shared-asset-screen-workflow.md), [gallery](admin-game-gallery.md), [chinh phục đảo](island-clear-celebration.md).
 
 Các tài liệu kỹ thuật phải bám quyết định trong plan này; không thay thế bản Founder review và không biến đề xuất thành approval.
+
+### Concept Sông cập nhật — sông lớn và cầu ngang, Founder05/10/2026
+
+Cảnh chính là con sông lớn; cây cầu chạy ngang phần dưới thay lối đất men bờ. Runtime đặt node trên mặt cầu và cho avatar/Nene di chuyển trên đó, dùng nguyên component node/bảng tên/hit area chuẩn. Mặt cầu phải đủ khoảng trống cho bảng dưới node và chân actor; lan can/trụ không che chúng. Cầu tiếp tục qua hai mép tile, nhịp ván/trụ/lan can và nước nối seamless, không bake hai đầu cầu, node hay nhân vật. Kiểm layout/hop theo mặt cầu bằng Admin preview trước publish; không ép dùng nhịp cao độ draft cũ nếu làm node nằm ngoài cầu. Thay đổi chỉ ở map path, không đổi ba background gameplay gần,15 trạm, kiến thức, mini game hoặc luật mở đảo. Đây là concept theo góp ý, chưa có ảnh mới/texture runtime/Canvas nghiệm thu.
+
+### Founder duyệt concept V3 và cho triển khai tiếp —05/10/2026
+
+V3 background-only sông lớn/cầu ngang đã được Founder duyệt. Đã bắt đầu tile runtime độc lập và Admin Canvas preview; tình trạng art/native seam, source/manual QA/publish được ghi ở [handoff](subtraction-river-delivery.md#triển-khai-tiếp-sau-founder-duyệt-v3--05102026). Duyệt concept không thay15trạm, gameplay/cast/progression hay quy trình Admin-first.

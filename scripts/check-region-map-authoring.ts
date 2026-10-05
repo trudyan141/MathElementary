@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import { validateRegionMap, newRiverMapDraft, authoredMapPoints } from '../packages/shared-types/src/region-map';
+import { saveMapDraft, readMapAuthoring, RegionMapConflict, RegionMapNotFound } from '../apps/web/src/lib/region-map-store';
+import {mapPreviewStates} from '../packages/shared-types/src/region-map-preview';
+import type { Pool } from 'pg';
+const config=newRiverMapDraft();
+assert.deepEqual(validateRegionMap(config),config);
+// Initial bridge layout keeps disc and standard below-node nameplate within the approved deck band.
+for(const y of config.layout.heightPattern){assert.ok(y-58>=1080*.49);assert.ok(y+80+23<=1080*.78);}
+
+for (const invalid of [
+ {...config,regionId:'unknown'}, {...config,gradeLevel:2}, {...config,backgroundAssetId:'https://example.com/bg.png'},
+ {...config,extra:true}, {...config,layout:{...config.layout,heightPattern:[]}},
+ {...config,layout:{...config.layout,heightPattern:[320,820]}},
+ {...config,layout:{...config.layout,heightPattern:[500,500,NaN]}},
+ {...config,layout:{...config.layout,spacingX:90}}, {...config,layout:{...config.layout,firstX:Infinity}},
+ {...config,layout:{...config.layout,hopArc:10.5}},
+]) assert.throws(()=>validateRegionMap(invalid));
+const placements=Array.from({length:23},(_,i)=>({placementId:`p${i}`,levelId:`gm_${i}`,contentVersionId:`v${i}`,nameVi:`Trạm ${i}`,status:'published',order:i+1,isBoss:i===5}));
+const points=authoredMapPoints(config,[...placements].reverse(),540);
+assert.equal(points.length,23);assert.equal(points[0].levelId,'gm_0');assert.equal(points[5].isBoss,true);assert.equal(points[22].isBoss,false);
+assert.equal(points[0].y,325);assert.equal(points[22].x,config.layout.firstX+22*config.layout.spacingX);
+assert.deepEqual(authoredMapPoints(config,[],1080),[]);assert.deepEqual(authoredMapPoints(config,placements,0),[]);
+
+const start=mapPreviewStates(placements,'start');assert.equal(start.filter(p=>p.current).length,1);assert.equal(start.filter(p=>p.completed).length,0);assert.equal(start.filter(p=>p.locked).length,22);
+const middle=mapPreviewStates(placements,'middle');assert.equal(middle.find(p=>p.current)!.placementId,'p11');assert.equal(middle.filter(p=>p.completed).length,11);
+const hidden=mapPreviewStates(placements.map((p,i)=>({...p,status:i===22?'hidden':p.status})),'complete');assert.equal(hidden.filter(p=>p.completed).length,22);assert.equal(hidden[22].locked,true);assert.equal(hidden[22].current,false);
+assert.deepEqual(mapPreviewStates([],'middle'),[]);assert.deepEqual(mapPreviewStates(placements.map(p=>({...p,status:'draft'})),'complete').filter(p=>p.current||p.completed),[]);
+function database(head:string|null=null,hasRegion=true) {
+ const calls:{sql:string;args?:unknown[]}[]=[];let released=0,connected=0;
+ const query=async(sql:string,args?:unknown[])=>{
+  calls.push({sql,args});
+  if(sql.includes('SELECT region_id'))return {rowCount:hasRegion?1:0,rows:hasRegion?[{region_id:'subtraction_river',grade_level:1,is_active:false,name_vi:'Sông Phép Trừ'}]:[]};
+  if(sql.includes('to_regclass'))return {rows:[{table_name:null}]};
+  if(sql.includes('SELECT draft_revision_id'))return {rows:head?[{draft_revision_id:head}]:[]};
+  if(sql.includes('INSERT INTO game_region_map_versions'))return {rows:[{revision_id:args![0],region_id:args![1],config:JSON.parse(args![2] as string),created_at:'2026-10-05T00:00:00Z'}]};
+  if(sql.includes('WITH ordered_placements'))return {rows:[]};
+  return {rows:[]};
+ };
+ return {pool:{query,connect:async()=>{connected++;return {query,release:()=>released++};}} as unknown as Pool,calls,get released(){return released;},get connected(){return connected;}};
+}
+async function main(){
+ const initial=database();const first=await saveMapDraft(initial.pool,'subtraction_river',{config,expectedRevisionId:null},'author');
+ assert.ok(first.revisionId);assert.deepEqual(first.config,config);assert.equal(initial.released,1);
+ assert.equal(initial.calls.at(-1)?.sql,'COMMIT');
+ assert.ok(initial.calls.findIndex(c=>c.sql.includes('FOR UPDATE'))<initial.calls.findIndex(c=>c.sql.includes('CREATE TABLE')),'Lock region before initial schema/head save');
+ assert.ok(initial.calls.filter(c=>c.sql.includes('INSERT INTO game_region_map_heads')).every(c=>!c.sql.includes('published_revision_id')),'Draft save never changes published pointer');
+ assert.ok(!initial.calls.some(c=>/UPDATE game_blueprints|INSERT INTO game_level_placements|UPDATE game_region_catalogs/.test(c.sql)),'Saving map cannot seed, activate, reorder or overwrite content');
+ const edited=database(first.revisionId);const second=await saveMapDraft(edited.pool,'subtraction_river',{config:{...config,layout:{...config.layout,spacingX:310}},expectedRevisionId:first.revisionId},'author');
+ assert.notEqual(second.revisionId,first.revisionId);assert.equal(second.config.layout.spacingX,310);
+ const stale=database('someone-elses-revision');await assert.rejects(saveMapDraft(stale.pool,'subtraction_river',{config,expectedRevisionId:first.revisionId},'author'),RegionMapConflict);
+ assert.equal(stale.calls.at(-1)?.sql,'ROLLBACK');assert.equal(stale.released,1);assert.ok(!stale.calls.some(c=>c.sql.includes('INSERT INTO game_region_map_versions')));
+ const absent=database(null,false);await assert.rejects(saveMapDraft(absent.pool,'subtraction_river',{config,expectedRevisionId:null},'author'),RegionMapNotFound);assert.equal(absent.released,1);
+ const wrong=database();await assert.rejects(saveMapDraft(wrong.pool,'addition_village',{config,expectedRevisionId:null},'author'));assert.equal(wrong.connected,0);
+ await assert.rejects(saveMapDraft(wrong.pool,'subtraction_river',{config,expectedRevisionId:null,published:true},'author'));assert.equal(wrong.connected,0);
+ const read=database();const result=await readMapAuthoring(read.pool,'subtraction_river');assert.equal(result.draft,null);assert.deepEqual(result.placements,[]);assert.equal(read.connected,0);assert.ok(!read.calls.some(c=>c.sql.includes('CREATE TABLE')),'Reads do not write schema or content');
+ console.log('PASS: safe layout/ranges, dynamic 23-node ordering/boss flags, immutable drafts, concurrent-edit conflict/rollback/release, region scope, no publish/content mutation, empty authoring data; preview start/middle/completed simulation skips hidden/draft, no fake placements. Mock DB only; live Admin/Canvas pending.');
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -1,0 +1,13 @@
+# subtraction-river-path-tile-v1
+
+05/10/2026. AssetId `subtraction_river_path_tile_v1`; consumer `02/region-level-path/subtraction_river`, hiện chỉ ở preview authoring, chưa publish/client island runtime.2079×756 RGB opaque PNG; copy nguyên generator output. Provenance: built-in image_gen; V3 concept approved bởi Founder05/10/2026, chỉ style/layout, không crop/extract pixels. Original `/Users/trunglk/.codex/generated_images/01a109db-96f2-7bb2-b620-e29bc2534053/exec-b8185434-1383-4c9f-a9d4-261caa0fd901.png`.
+
+Status **candidate-native-seam-failed-awaiting-repair**, không art-approved. Background-only, cầu ngang/sông lớn, không UI/node/actor. Founder duyệt concept V3 không đồng nghĩa nghiệm thu tile này.
+
+## Exact prompt
+
+Create a NEW independent runtime environment asset based on the approved reference concept, not a screenshot copy or crop. Preserve the exact gouache storybook art direction, warm chocolate outlines #5C3D2E, panoramic camera, large river and broad horizontal wooden bridge. Wide panorama approximately 2.75:1. Critical production requirement: a SEAMLESS HORIZONTAL TILE. The entire leftmost and rightmost vertical edges must visually match in tree/sky/water/color/deck/rail/support elevation and repeated texture. Design identical repeating scenery margins on both sides with central scenic variation, NO distinct terminal trees or cropped bridge posts causing a discontinuity. Bridge runs flat HORIZONTALLY through both edges, deck band approximately49–78 percent image height, far railing above deck, no front railing over deck. River visible behind and below. No start/end banks, no bridge that recedes into depth. Bridge deck clear for separately rendered nodes and actors; no placeholders. Environment ONLY: no text, header/title/banner/panels, reward stars/acorns/counters/HUD/buttons, nodes/circles/plates/numbers/locks/badges, people/characters/Nene/animals/boss. Not a UI mockup; deliver one opaque environment image. Keep all scenic details original while preserving approved concept. Seamlessness more important than unique edge scenery. No watermark, no 3D.
+
+## Validation
+
+`node scripts/check-region-map-art.cjs` decode PNG trực tiếp chỉ để đo, không sửa pixel. Native edge RGB mean difference 11.6706 / max191; yêu cầu identical0 chưa đạt. Không coi lặp phản chiếu là bằng chứng native seamless. Ba chu kỳ Canvas/mobile/resize/actual node và gallery còn Founder manual QA. Mặt cầu dự kiến49–78% chiều cao, layout draft mới650/660/650/640 ở logical1080, cần kiểm actual plate content/actor fit. Không kéo ảnh theo tổng path; preview pool3 panels/culling. Không publish region/map chỉ vì file tồn tại.

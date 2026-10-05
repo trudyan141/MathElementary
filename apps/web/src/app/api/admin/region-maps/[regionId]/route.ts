@@ -1,0 +1,51 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getAdminSession, adminDenied, recordAdminAudit } from '@/src/lib/admin-auth';
+import { validOrigin } from '@/src/lib/access';
+import { pool } from '@/src/lib/pool';
+import { isMapRegionId } from '../../../../../../../../packages/shared-types/src/region-map';
+import { readMapAuthoring, saveMapDraft, RegionMapConflict, RegionMapNotFound } from '@/src/lib/region-map-store';
+import {inspectMapPublication} from '@/src/lib/region-map-publication';
+export const dynamic = 'force-dynamic';
+async function guard(request: NextRequest, regionId: string, write = false) {
+  if (!validOrigin(request)) return NextResponse.json({error: 'Invalid origin'}, {status: 403});
+  if (!isMapRegionId(regionId)) return NextResponse.json({error: 'Vùng bản đồ không hợp lệ.'}, {status: 400});
+  const session = await getAdminSession(request);
+  if (!session) return NextResponse.json({error: 'Đăng nhập Admin để quản lý bản đồ.'}, {status: 401});
+  const denied = await adminDenied(session, write ? 'author' : 'read');
+  if (denied) return denied;
+  if (!pool) return NextResponse.json({error: 'Database unavailable'}, {status: 503});
+  return session;
+}
+function failure(error: unknown) {
+  if (error instanceof RegionMapConflict) return NextResponse.json({error: error.message}, {status: 409});
+  if (error instanceof RegionMapNotFound) return NextResponse.json({error: error.message}, {status: 404});
+  // Do not return database errors/connection details to the browser.
+  return NextResponse.json({error: 'Chưa đọc/lưu được bản đồ. Thử lại sau.'}, {status: 503});
+}
+export async function GET(request: NextRequest, {params}: {params: {regionId: string}}) {
+  const session = await guard(request,params.regionId);
+  if (session instanceof NextResponse) return session;
+  try {const data=await readMapAuthoring(pool!,params.regionId);return NextResponse.json({...data,publication:inspectMapPublication(data.draft,data.placements,data.region.is_active,data.publishedRevisionId)}, {headers: {'Cache-Control': 'no-store'}});}
+  catch(error) {return failure(error);}
+}
+export async function POST(request: NextRequest, {params}: {params: {regionId: string}}) {
+  const session = await guard(request,params.regionId,true);
+  if (session instanceof NextResponse) return session;
+  let body: unknown;
+  try {body = await request.json();}
+  catch {return NextResponse.json({error: 'Dữ liệu JSON không hợp lệ.'},{status:400});}
+  // Validate before touching the database; storage errors are handled separately.
+  try {
+    const {validateRegionMap} = await import('../../../../../../../../packages/shared-types/src/region-map');
+    const input = body as Record<string, unknown>;
+    if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some(k => !['config','expectedRevisionId'].includes(k))) throw Error('Chỉ được lưu cấu hình bản nháp.');
+    const config = validateRegionMap(input.config);
+    if (config.regionId !== params.regionId) throw Error('Cấu hình không thuộc vùng đang sửa.');
+    if (input.expectedRevisionId !== null && typeof input.expectedRevisionId !== 'string') throw Error('Thiếu revision gốc.');
+  } catch(error) {return NextResponse.json({error: (error as Error).message}, {status: 400});}
+  try {
+    const draft = await saveMapDraft(pool!,params.regionId,body,session.userId);
+    await recordAdminAudit(session.userId,'SAVE_REGION_MAP_DRAFT','region_map',draft.revisionId,{regionId:params.regionId});
+    return NextResponse.json({success:true,draft}, {headers:{'Cache-Control':'no-store'}});
+  } catch(error) {return failure(error);}
+}
