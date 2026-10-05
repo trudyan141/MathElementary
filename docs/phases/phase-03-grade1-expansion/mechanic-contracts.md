@@ -74,3 +74,13 @@ Mở rộng cấu hình Admin A03 (Phép cộng thiếu số) và S03 (Phép tr�
 **Art và parity:** reuse wicker_basket, tree_apple/berry/carrot/life_square_cookie, number_glyphs/math_signs/number_socket/number_tile và background canonical; không asset gap, không trích ảnh mockup. Preview Admin và client cùng ArithmeticAdventureBoard/compiler, practice giữ hai dấu và vị trí thiếu số; validator dùng cùng compileContent. Gallery mô tả A03/S03 cập nhật; visual fingerprint invalidation cho renderer chung. Actual A03/S03 thumbnail generation và Canvas/touch/audio/mobile/resize chưa kiểm, Founder manual QA pending; không tự browser capture.
 
 **Local/Vercel:** không ENV/key/schema/migration/dependency mới; deploy Game/Web theo flow hiện có rồi refresh Admin/client. Trong Admin chọn A03/S03 → Hai bước → nhập ba số, hai dấu và ô trống → preview → lưu revision/publish theo quyền hiện có. Mẫu một bước và revision cũ giữ tương thích.
+
+## Miền số nhập môn S02
+
+S02/nhảy lùi minh họa (`adventureVersion:2`, `activity:stones`) cho phép optional `operandMax` nguyên1–20, nhập bằng **Số lớn nhất trên đường đá** trong Tạo/Sửa/OCR review. Compiler dùng giới hạn này cho a/b; PRNG và exact-domain v3 chỉ trả đề compiler chấp nhận. Đặt10 cho trạm nhập môn Sông:0≤b≤a≤10, có66 biểu thức hợp lệ, bao gồm kết quả0 và bước0. Chỉ đặt `resultMax:10` không giới hạn a/b;20−15=5 vẫn có thể hợp lệ nếu chưa đặt operandMax. Payload thiếu trường giữ miền20, không cập nhật blueprint hoặc descriptor lịch sử. Preview/client dùng cùng compiler/renderer.
+
+### Kéo quà Sông — legacy subtraction opt-in
+
+`drag_drop` với `deliveryContext: river_gift`, `initialCount:a`, `removeCount:b` yêu cầu1≤b≤a≤10. Compiler tạo `<levelId>:gift` (đáp án b, lựa chọn0..a để chấm cả lượng giao sai) và `<levelId>:answer` (a−b); mỗi attempt giữ revision/seed riêng. Form `subtraction` Tạo/Sửa/OCR có Bối cảnh kéo bớt; round-trip giữ mode, chuyển về classic xóa deliveryContext, metadata-only không làm mất dữ liệu. Thiếu mode giữ một câu và miền lịch sử0..10.
+
+Trước xác nhận: từng quả thuộc đúng một nhóm, chuyển hai chiều không giới hạn ở b, drop ngoài trả về vị trí cũ và không chấm; chạm chọn/chạm cả giỏ hoặc kéo, keyboard1..9/0 chuyển quả và Enter xác nhận. Xác nhận sai giữ lượng/đồ, không skip kể cả policy không lặp ngay. Đúng lượng giữ nhóm đã tặng, khóa transfer và chấm số còn lại; sai kết quả giữ hai nhóm. Retry riêng câu còn lại dựng lại b quả đã tặng từ blueprint pinned; redraw/resize giữ session, cancel/pause/shutdown gỡ listener. Replay v3 có55 rank, hai response compiler/API cùng semantics; practiceExpected hỗ trợ cả hai ID.

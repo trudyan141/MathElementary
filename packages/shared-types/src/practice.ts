@@ -197,6 +197,7 @@ function practiceBlueprintV2(levelId:string,p:PracticeDescriptor,baseBlueprint?:
 export function practiceExpected(p:PracticeDescriptor,questionId:string,baseBlueprint?:PrebuiltLevelBlueprint):string|number|undefined {
  const l=practiceBlueprint(p.levelId,p,baseBlueprint),v=l.deterministicValidation;
  if(PHASE3_SCREENS[l.mechanicType]){try{return compileContent(l.levelId,l.mechanicType,l.gameplayData).questions.find(q=>q.id===questionId)?.expected;}catch{return undefined;}}
+ if(l.mechanicType==='drag_drop'&&l.gameplayData.deliveryContext==='river_gift')return compileContent(l.levelId,l.mechanicType,l.gameplayData).questions.find(q=>q.id===questionId)?.expected;
  if(l.mechanicType==='count_life_shapes')return lifeQuestions(p.levelId,validateLife(l.gameplayData)).find(q=>q.id===questionId)?.expected;
  if(l.mechanicType==='match_groups')return matchQuestions(p.levelId,validateMatchGroups(l.gameplayData)).find(q=>q.id===questionId)?.expected;
  if(l.mechanicType==='match_picture_sum')return pictureSumQuestions(p.levelId,validatePictureSums(l.gameplayData)).find(q=>q.id===questionId)?.expected;

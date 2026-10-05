@@ -10,7 +10,9 @@ export function compileArithmeticAdventure(id:string,raw:Record<string,any>):Ari
  const d={...raw};if(d.adventureVersion!==2)throw Error('Phiên bản minh họa chưa hỗ trợ');
  const activity=d.activity as ArithmeticActivity;if(!ARITHMETIC_ACTIVITIES.includes(activity))throw Error('Bối cảnh mini game chưa hỗ trợ');
  if(d.tokenAsset!==undefined&&!['tree_apple','berry','carrot','life_square_cookie'].includes(d.tokenAsset))throw Error('Vật đếm chưa hỗ trợ');
- const a=integer(d.a,'Số đầu'),b=integer(d.b,'Số thứ hai'),op1=operation(d.op1??(String(d.mode).includes('sub')?'-':'+'));
+ // Optional introductory stone domain; legacy payloads retain the 0–20 domain.
+ const operandMax=activity==='stones'&&d.operandMax!==undefined?integer(d.operandMax,'Số lớn nhất trên đường đá',1,20):20;
+ const a=integer(d.a,'Số đầu',0,operandMax),b=integer(d.b,'Số thứ hai',0,operandMax),op1=operation(d.op1??(String(d.mode).includes('sub')?'-':'+'));
  const first=integer(arithmeticResult(a,op1,b),'Kết quả phép tính đầu');
  const double=d.mode==='two_ops';const c=double?integer(d.c,'Số thứ ba'):Number(d.c??0),op2=double?operation(d.op2):'+';
  const result=double?integer(arithmeticResult(first,op2,c),'Kết quả biểu thức'):first;

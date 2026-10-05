@@ -516,6 +516,8 @@ Admin biên soạn map Sông ở `/curriculum/maps/subtraction_river`; draft lay
 
 `pnpm check:docs-log-policy` kiểm nơi ghi log, link/anchor nhật ký và comment tiến độ trong ENV template. Đây là check tĩnh, không đọc ENV thật hoặc mở browser.
 
+`pnpm check:addition-village` kiểm prerequisite S02 của trạm đầu Sông: phép trừ trong 10, parity compiler server/preview, nhảy lùi, kết quả 0, giữ đáp án khi sai và feedback thường/giảm chuyển động. Trong editor map Sông, dùng **Mở Sông để biên soạn game** bằng quyền author để cho phép chọn vùng trong Tạo/Sửa/OCR; thao tác này chỉ cập nhật metadata biên soạn. Khi tạo S02, đặt **Số lớn nhất trên đường đá** =10 cho chặng nhập môn; trường `operandMax` giới hạn số đầu và số bước khi sinh đề, payload cũ thiếu trường giữ miền20. Game và map vẫn cần preview/xuất bản/gate release riêng theo [hợp đồng Sông](docs/phases/phase-03-grade1-expansion/subtraction-river-delivery.md).
+
 ## Tra cứu tài liệu theo task
 
 [Docs index](docs/README.md) dẫn tới owner; `pnpm docs:log -- --feature <feature>` hoặc `--id <ID>` đọc đúng log liên quan, `--metadata` xem vị trí trước khi mở evidence dài. `pnpm docs:log -- --build` sinh metadata index, `pnpm check:docs` kiểm tài liệu và freshness; `pnpm check:docs-log-reader` kiểm query. Không đọc toàn nhật ký/prompt/skill mặc định. Hướng dẫn chi tiết tại [documentation policy](docs/documentation-policy.md).
@@ -528,3 +530,7 @@ Quy trình AI đọc theo task và ví dụ tiếp Phase 3: [documentation polic
 Game thường mới mặc định hai lượt; boss giữ cấu hình riêng. Chống trùng trên toàn miền biến thể hợp lệ của cấu hình từng mechanic (không giới hạn seed), loa gỗ cạnh bảng đề và thao tác chạm/kéo nhận mép dùng chung runtime Admin preview/client. Xem [hợp đồng gameplay](docs/architecture/universal-practice-engine.md) và [nhật ký]( docs/CHANGELOG.md#four-gameplay-bugs-2026-10-05).
 
 Kiểm miền đầy đủ: `pnpm check:practice-exact`; descriptor v3 giữ rank/revision, v1/v2 tiếp tục chấm/retry nguyên đề lịch sử.
+
+### Phép trừ kéo quà trong Admin
+
+Mẫu `subtraction` có trường **Bối cảnh kéo bớt**: giữ Thỏ/cà rốt cho nội dung cũ hoặc chọn **Quà cho Vịt Vàng** (`deliveryContext: river_gift`). Mode mới chấm hai câu: lượng đã tặng và số còn lại, cho lấy quả trở lại trước xác nhận; replay exact-domain gồm55 cặp1≤b≤a≤10. Form Tạo/Sửa/OCR dùng chung payload, preview và client dùng chung DragDropScene. Kiểm bằng `pnpm check:teacher-forms`, `pnpm check:addition-village` và `pnpm check:practice-exact`; art/Canvas và publication theo gate Sông ở [handoff](docs/phases/phase-03-grade1-expansion/subtraction-river-delivery.md).

@@ -46,9 +46,10 @@ export function exactPracticeSpace(base:PrebuiltLevelBlueprint):PracticeSpace{
   space=integers(Math.max(1,min),Math.min(10,max));read=data=>data.targetCount;write=(data,n)=>{data.targetCount=n;data.spawnCount=n;delete data.spawnPositions;};config=[m,min,max];
  }else if(m==='drag_drop'||m==='story'||m==='compare_balance'&&typeof d.bearPears==='number'){
   const story=m==='story'||typeof d.bearPears==='number',sub=d.removeCount!==undefined||d.operation==='subtraction'||base.deterministicValidation.operation==='subtraction';
-  space=pair(0,10,0,10,(a,b)=>sub?b<=a:a+b<=10);
+  const river=m==='drag_drop'&&d.deliveryContext==='river_gift';
+  space=pair(river?1:0,10,river?1:0,10,(a,b)=>sub?b<=a:a+b<=10);
   read=data=>story?[data.bearPears,data.hedgehogPears]:[data.initialCount,sub?data.removeCount:data.addCount];
-  write=(data,[a,b])=>{if(story){data.bearPears=a;data.hedgehogPears=b;data.narrative=`Gấu có ${a} quả lê, Nhím có ${b} quả lê.`;}else{data.initialCount=a;if(sub){data.removeCount=b;delete data.addCount;}else{data.addCount=b;delete data.removeCount;}delete data.formula;delete data.correctNumber;}};config=[m,story,sub,space.size.toString()];
+  write=(data,[a,b])=>{if(story){data.bearPears=a;data.hedgehogPears=b;data.narrative=`Gấu có ${a} quả lê, Nhím có ${b} quả lê.`;}else{data.initialCount=a;if(sub){data.removeCount=b;delete data.addCount;}else{data.addCount=b;delete data.removeCount;}delete data.formula;delete data.correctNumber;}};config=[m,story,sub,space.size.toString()];if(river)config.push('river_gift');
  }else if(m==='compare_balance'){
   const groups=typeof d.leftItemsCount==='number';space=pair(0,10,0,10,(a,b)=>!groups||a!==b);read=data=>groups?[data.leftItemsCount,data.rightItemsCount]:[data.leftValue,data.rightValue];
   write=(data,[a,b])=>{if(groups){data.leftItemsCount=a;data.rightItemsCount=b;}else{data.leftValue=a;data.rightValue=b;}delete data.expectedAnswer;};config=[m,groups];
@@ -94,6 +95,7 @@ export function exactPracticeSpace(base:PrebuiltLevelBlueprint):PracticeSpace{
    space=product([values(expressionRows),pair(0,20,0,20,(a,b)=>a+b<=Math.min(20,max))]);read=data=>[[data.a,data.b,...(double?[data.c]:[])],[data.secondA,data.secondB]];write=(data,x)=>{[data.a,data.b]=x[0];if(double)data.c=x[0][2];[data.secondA,data.secondB]=x[1];};
   }else{space=values(expressionRows);read=data=>names.map(n=>data[n]);write=(data,x)=>names.forEach((n,i)=>data[n]=x[i]);}
   config=[m,d.profile,d.mode,d.activity,d.op1,d.op2,d.answerSlot,min,max,names,space.size.toString()];
+  if(d.activity==='stones'&&d.operandMax!==undefined)config.push(d.operandMax);
  }else if(m==='task_variant'){
   if(String(d.mode).startsWith('shape')){const shapes=d.shapes||['circle','square','triangle'];if(d.mode==='shape_sort'){config=[m,d.mode,shapes];}else if(d.mode==='shape_build'){space=product(d.assembly.map(()=>values(shapes)));read=data=>data.assembly;write=(data,x)=>data.assembly=x;config=[m,d.mode,shapes,d.assembly.length];}else{fields(['targetShape'],[values(shapes)]);config=[m,d.mode,shapes];}}
   else{const sub=String(d.mode).includes('sub'),rows:number[][]=[];for(let a=0;a<=20;a++)for(let b=0;b<=20;b++)for(let c=0;c<=(String(d.mode).includes('two')||d.mode==='compare_expression'?20:0);c++){try{compileContent(id,m,{...d,a,b,c});rows.push(String(d.mode).includes('two')||d.mode==='compare_expression'?[a,b,c]:[a,b]);}catch{}}

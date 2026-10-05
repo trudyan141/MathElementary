@@ -369,6 +369,39 @@ import {additionMapLayout} from '../apps/game/src/models/additionMapLayout';
 for(const ratio of [.15,.195,.25,.44,.5,.75,1]){const layout=additionMapLayout(ratio);assert.equal(layout.compact,false);assert.equal(layout.labelX,0);assert.equal(layout.labelY,80);assert.equal(layout.labelWidth,188);assert.equal(layout.discSize,115);assert(layout.labelContentWidth>0);}
 console.log('Addition map: shared node presentation, independent route spacing.');
 
+// River station 1 reuses S02. Check the full introductory subtraction domain
+// against arithmetic, ordered movement and feedback, without publishing content.
+for(let a=0;a<=10;a++)for(let b=0;b<=a;b++)for(const reduced of [false,true]){
+ const raw={schemaVersion:1,profile:'S02',adventureVersion:2,mode:'jump_sub',activity:'stones',a,b,op1:'-',answerSlot:'result',resultMin:0,resultMax:10,operandMax:10};
+ const compiled=compileContent('river-s02-contract','task_variant',raw);
+ const question=compileArithmeticAdventure('river-s02-contract',compiled.blueprint.gameplayData)[0];
+ assert.equal(compiled.questions[0].expected,question.expected,'Server and visual compiler agree');
+ assert.equal(question.expected,a-b);assert(question.options.includes(a-b));
+ assert(question.prompt.includes(`lùi ${b} bước`));
+ allowed=new Set(arithmeticArtForData(question.data));allowed.add('number_socket');
+ const board=new Node(),cards:any[]=[],queue:any[]=[];
+ const scene={scale:{width:1920,height:1080},game:{canvas:{clientWidth:960}},sys:{isActive:()=>true},events:{once(){},off(){}},input:{setDraggable(){}},add:{container:(x:number,y:number)=>new Node(x,y),text:(x:number,y:number,text:string)=>new Node(x,y).setData('text',text)},tweens:{add(){return {};},killTweensOf(){}}};
+ const game=new ArithmeticAdventureBoard({scene,board,data:question.data,work:{moves:new Set(),extra:new Set(),delivered:new Set()},choices:question.options,expected:question.expected,reduced,locked:()=>false,answer(){},redraw(){},manipulated(){},register(card:any){cards.push(card);}});
+ game.render();const stones=(game as any).stonesList;
+ assert.equal(stones.length,b+1,'One start and exactly b backward steps');
+ for(let i=1;i<stones.length;i++)assert(stones[i].point.x<stones[i-1].point.x,'Subtraction travels left');
+ for(let i=0;i<b;i++)assert(stones[i].image.parentContainer.list.some((node:any)=>node.getData('numberValue')===a-i),'Stone number follows subtraction');
+ const hero=new ImageNode(),nene=new ImageNode();game.positionActors(hero,nene);
+ const transform=board.getWorldTransformMatrix(),start=transform.transformPoint(stones[0].point.x,stones[0].point.y),end=transform.transformPoint(stones.at(-1).point.x,stones.at(-1).point.y);
+ assert.equal(hero.x,start.x);assert.equal(hero.y,start.y);
+ game.feedback(false,undefined,hero,nene);assert.equal(hero.x,start.x);assert(cards.every(card=>card.visible),'Wrong answer keeps the tray');
+ game.feedback(true,{tween(config:any){queue.push(config);},delay(_ms:number,fn:Function){queue.push({onComplete:fn});}} as any,hero,nene);
+ let remaining=100,hops=0,lastX=start.x;
+ while(queue.length&&remaining--){const config=queue.shift();if(config.targets&&'t' in config.targets){config.targets.t=1;config.onUpdate?.();assert(hero.x<lastX,'Every animated hop moves backward');lastX=hero.x;hops++;}config.onComplete?.();}
+ assert(remaining>0,'Feedback completes in finite steps');assert.equal(hops,reduced?0:b);
+ assert.equal(hero.x,end.x);assert.equal(hero.y,end.y);
+ assert((game as any).stoneEndpoint.list.some((node:any)=>node.getData('numberValue')===a-b),'Endpoint shows the accepted remainder including zero');
+ assert(!(game as any).stoneEndpoint.list.some((node:any)=>node.getData('text')==='?'));
+ for(const card of cards){const value=card.list.find((node:any)=>node.getData('numberValue')!==undefined)?.getData('numberValue');assert.equal(card.visible,value!==a-b);}
+}
+assert.throws(()=>compileContent('river-s02-invalid','task_variant',{schemaVersion:1,profile:'S02',adventureVersion:2,mode:'jump_sub',activity:'stones',a:2,b:3,op1:'-',answerSlot:'result'}),'Negative remainder must be rejected');
+console.log('River S02 prerequisite: all 66 introductory expressions, normal/reduced feedback, backward steps, zero, wrong retention and negative rejection passed. No Admin content published.');
+
 // Exercise shared Phase 3 socket feedback on the real scene handler.
 const {EnhancedTasksScene:SocketFeedbackScene}=model('apps/game/src/scenes/Phase3GamesScene.ts',{
  'phaser':PhaserAdapter,'./LessonScene':{LessonScene:class{}},
@@ -422,3 +455,24 @@ for(const profile of ['A03','S03'])for(const [op1,op2] of [['+','+'],['-','-'],[
 }
 assert.throws(()=>compileContent('negative-step','task_variant',{schemaVersion:1,profile:'A03',adventureVersion:2,mode:'two_ops',activity:'missing',a:1,b:2,c:3,op1:'-',op2:'+',answerSlot:'b'}));
 console.log('PASS: two-step missing basket ++/--/+-/-+, all four blank positions, one socket, animation/gates/replay/resize/reduced motion, practice and negative intermediate validation.');
+
+// Real river scene input handlers, finite motion, resize reconstruction and cold-cache assets.
+const {DragDropScene}=model('apps/game/src/scenes/DragDropScene.ts',{'./LessonScene':{LessonScene:BaseScene},'../ui/gameplayArt':helpers,'../ui/placeGesture':{},'../services/audio':{soundService:{playPop(){}}}});
+allowed=new Set(['npc_river_duck','npc_river_otter','wicker_basket','tree_apple','cta_play_plate']);
+for(const key of allowed){const asset=assets[key];assert(asset&&fs.existsSync(path.join(root,'apps/game/public',asset.path)));}
+for(let a=1;a<=10;a++)for(let b=1;b<=a;b++)for(const reduced of [false,true]){
+ const level=compileContent('gift-input','drag_drop',{initialCount:a,removeCount:b,deliveryContext:'river_gift'}).blueprint,scene=new DragDropScene(),nodes:Node[]=[],input=new Node(),events=new Node();
+ const make=(x:number,y:number)=>{const n=new Node(x,y);nodes.push(n);return n;};
+ Object.assign(scene,{level,session:new LessonSession(level.levelId,undefined,undefined,true,0,level),reduced,busy:false,scale:{width:1920,height:1080,displaySize:{width:960}},stage:new Node(960,0),options:[],input,events,children:{moveBelow(){}},add:{container:make},tweens:{add(config:any){assert(config.duration<=220);Object.assign(config.targets,{x:config.x??config.targets.x,y:config.y??config.targets.y});config.onComplete?.();return {};}},resetHint(){},choice(value:any,x:number,y:number){this.options.push(new Node(x,y));}});
+ scene.renderQuestion();assert.deepEqual(Array.from(scene.extraArt()),['npc_river_duck','npc_river_otter']);
+ const source=nodes[0],target=nodes[1],token=nodes[2],confirm=nodes.at(-1)!;
+ const emit=(node:Node,event:string,p:any)=>{for(const fn of node.handlers[event]||[])fn(p);};
+ const pointer={id:1,x:token.x,y:token.y};emit(token,'pointerdown',pointer);emit(input,'pointermove',{id:1,x:20,y:20});emit(input,'pointerup',{id:1,x:20,y:20});assert.equal(scene.session.moved.size,0,'Outside drop is not a math attempt');assert.equal(scene.accepted,0);
+ emit(token,'pointerdown',pointer);emit(input,'pointerup',pointer);emit(target,'pointerup',pointer);assert.equal(scene.session.moved.size,1,'Tap token then whole receiving basket transfers');
+ if(a>1){emit(token,'pointerdown',{id:1,x:token.x,y:token.y});emit(input,'pointermove',{id:1,x:source.x,y:source.y});emit(input,'pointerup',{id:1,x:source.x,y:source.y});assert.equal(scene.session.moved.size,0,'Transferred fruit can return to the source');scene.moveActions.get(0)();}
+ for(let id=1;id<b;id++)scene.moveActions.get(id)();
+ emit(confirm,'pointerup',pointer);assert.equal(scene.session.current.kind,'river-remainder');assert.equal(scene.session.moved.size,b);
+ for(const fn of source.handlers.destroy||[])fn();assert.equal((input.handlers.pointermove||[]).length,0);assert.equal((input.handlers.pointerup||[]).length,0);
+ scene.renderQuestion();assert.equal(scene.session.moved.size,b);assert.equal(scene.options.length,scene.session.current.options.length);assert.equal(scene.moveActions.size,0,'Confirmed phase disables transfer after resize/redraw');
+}
+console.log('River gift scene: 110 normal/reduced renders; tap/drop/undo/outside/confirm, cleanup/redraw and real canonical files passed; Canvas art QA remains manual.');

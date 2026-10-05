@@ -72,3 +72,31 @@ for(const profile of ['A03','S03']){
  assert.equal(single.answerSlot,'b');assert.equal(single.mode,profile==='S03'?'missing_sub':'missing_add');
 }
 console.log('PASS: missing-number one/two-step Admin controls, all operators/blank slots and saved metadata.');
+
+// River gift mode is authored in the same Create/Edit/OCR form and graded in two steps.
+const riverValues={...builder.DEFAULT_BUILDER_VALUES,a:8,b:3,subtractionContext:'river_gift'};
+const riverPayload=builder.builderPayload('subtraction',riverValues);
+assert.equal(riverPayload.deliveryContext,'river_gift');
+assert.equal(builder.extractBuilderValues('subtraction',riverPayload).subtractionContext,'river_gift');
+const riverHtml=renderToStaticMarkup(React.createElement(legacy.LegacyTeacherFields,{templateId:'subtraction',value:riverValues,onChange:()=>{}}));
+assert(riverHtml.includes('Quà cho Vịt Vàng'));assert(riverHtml.includes('Bối cảnh kéo bớt'));
+assert.equal(builder.preserveBuilderPayload('subtraction',{...riverValues,subtractionContext:'classic'},riverPayload,builder.builderPayload('subtraction',{...riverValues,subtractionContext:'classic'})).deliveryContext,undefined);
+for(let a=1;a<=10;a++)for(let b=1;b<=a;b++){
+ const compiled=runtime.compileContent('gift-test','drag_drop',{deliveryContext:'river_gift',initialCount:a,removeCount:b});
+ assert.equal(compiled.questions.length,2);assert.equal(compiled.questions[0].expected,b);assert.equal(compiled.questions[1].expected,a-b);
+ const session=new LessonSession('gift-test',undefined,undefined,false,0,compiled.blueprint);
+ assert(!session.transfer(-1));assert(!session.transfer(a));
+ assert(!session.answer(b).accepted,'Cannot confirm a quantity that was not moved');
+ for(let i=0;i<a;i++)assert(session.transfer(i));
+ if(a!==b){const wrong=session.answer(a);assert(wrong.accepted&&!wrong.correct);assert.equal(session.index,0);assert.equal(session.moved.size,a);}
+ for(let i=b;i<a;i++)assert(session.transfer(i));
+ assert(session.answer(b).correct);assert.equal(session.current.kind,'river-remainder');assert.equal(session.moved.size,b);
+ assert(!session.transfer(0),'Confirmed gift cannot be moved again');
+ const wrong=session.current.options.find(v=>v!==a-b);assert(session.answer(wrong).accepted);assert.equal(session.index,1);assert.equal(session.moved.size,b);
+ assert(session.answer(a-b).finished);assert.equal(session.moved.size,0);
+ const retry=new LessonSession('gift-test',['gift-test:answer'],undefined,true,0,compiled.blueprint);assert.equal(retry.moved.size,b);assert(retry.answer(a-b).correct);
+}
+for(const payload of [{initialCount:0,removeCount:0},{initialCount:8,removeCount:0},{initialCount:8,addCount:3},{initialCount:2,removeCount:3}])assert.throws(()=>runtime.compileContent('bad-gift','drag_drop',{...payload,deliveryContext:'river_gift'}));
+assert.throws(()=>runtime.compileContent('bad-gift','drag_drop',{initialCount:8,removeCount:3,deliveryContext:'unknown'}));
+const oldSub=runtime.compileContent('old-sub','drag_drop',{initialCount:8,removeCount:3});assert.equal(oldSub.questions.length,1);assert.equal(oldSub.questions[0].expected,5);
+console.log('PASS: river gift form round-trip, 55 quantity/undo/confirm/remainder/retry states; classic subtraction unchanged.');

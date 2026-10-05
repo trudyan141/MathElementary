@@ -38,6 +38,13 @@ function MapDraftForm({data,url,refresh}: {data:AuthoringData;url:string;refresh
   const busy=write.isPending;
   const stale=(data.draft?.revisionId || null)!==revisionId;
   const points=authoredMapPoints(config,data.placements,1080);
+  async function enableAuthoring() {
+    setError('');setMessage('');
+    try {
+      await write.mutateAsync({url,init:{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'enable-authoring'})}});
+      await refresh();setMessage('Đã mở Sông trong form Tạo/Sửa/OCR. Bản đồ vẫn chờ xuất bản và phát hành.');
+    } catch(e) {setError((e as Error).message);}
+  }
   function layout(key: 'firstX'|'spacingX'|'tailBuffer'|'hopArc', value:number) {
     setConfig(current=>({...current,layout:{...current.layout,[key]:value}}));setDirty(true);setError('');setMessage('');
   }
@@ -66,6 +73,11 @@ function MapDraftForm({data,url,refresh}: {data:AuthoringData;url:string;refresh
     <Notice>Cấu hình bản nháp có Canvas preview phía dưới. Tile v5 đã qua kiểm pixel mép nối, Founder Canvas/mobile QA còn pending; chưa xuất bản hoặc mở đảo cho bé.</Notice>
     {stale && <Notice tone="error">Có revision khác trên server. Nội dung đang sửa vẫn được giữ; tải dữ liệu rồi chọn “Nạp bản hiện hành” để thay form khi bạn đã sẵn sàng.</Notice>}
     {error && <Notice tone="error">{error}</Notice>}{message && <Notice>{message}</Notice>}
+    <Card><CardHeader><CardTitle>Biên soạn game Sông</CardTitle><CardDescription>{data.region.is_active?'Sông đã có thể chọn trong form Tạo/Sửa/OCR.':'Mở vùng biên soạn để tạo trạm đầu tiên trong Kho game.'}</CardDescription></CardHeader><CardContent className="flex flex-col gap-3">
+      {!data.region.is_active&&<Button type="button" disabled={busy||!identity||!['admin','editor'].includes(identity.role)} onClick={()=>void enableAuthoring()}>Mở Sông để biên soạn game</Button>}
+      {data.region.is_active&&<Button variant="outline" asChild><Link href="/games/new">Tạo game Sông trong Kho Admin</Link></Button>}
+      <p className="text-sm text-muted-foreground">Vùng biên soạn và quyền chơi của bé được kiểm riêng. Game và bản đồ cần qua preview, xuất bản và gate phát hành.</p>
+    </CardContent></Card>
     <form onSubmit={save} className="flex flex-col gap-6">
       <Card><CardHeader><CardTitle>Đường đi trên cầu ngang</CardTitle><CardDescription>15 trạm là nội dung đã duyệt; số node thực tế lấy từ placements Admin, không cố định trong hình nền.</CardDescription></CardHeader>
         <CardContent className="flex flex-col gap-5"><FieldGroup>

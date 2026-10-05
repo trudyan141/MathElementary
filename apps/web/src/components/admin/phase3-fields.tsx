@@ -82,6 +82,7 @@ export function Phase3TeacherEditor({profile,data,onChange}:{profile:string;data
   {double&&data.adventureVersion===2&&data.journeyVersion===3&&<FieldDescription>Bé làm hai lượt cộng: điền tổng chuyến 1, rồi dùng số quả đó cho chuyến 2. Muốn chọn dấu trừ hoặc phép tính tổ hợp, đổi sang Biểu thức đầy đủ.</FieldDescription>}
   {data.mode==='operator'&&select('operatorTarget','Dấu đúng bé cần chọn',[['+','Cộng (+)'],['-','Trừ (−)']])}
   {data.adventureVersion===2&&<>
+   {profile==='S02'&&<><TeacherNumber label="Số lớn nhất trên đường đá" value={data.operandMax??20} min={1} max={20} onChange={n=>patch({operandMax:n})}/><FieldDescription>Giới hạn cả số đầu và số bước cho đề chơi lại. Chọn 10 ở chặng nhập môn; các bài cũ giữ miền 20 khi chưa đặt giới hạn.</FieldDescription></>}
    <TeacherSelect label="Bối cảnh / đồ đựng" value={data.activity} options={contextOptions.map(key=>[key,activityNames[key]])} onChange={v=>patch({activity:v,...(v==='delivery'&&!data.orders?{orders:[{a:2,b:1},{a:3,b:2}]}:{}),...(v==='compare'?{secondA:data.secondA??2,secondB:data.secondB??2}:{})})}/>
    {!['stones'].includes(data.activity)&&select('tokenAsset','Hình đồ vật dùng để đếm',tokenOptions)}
    {!double&&['missing','balance'].includes(data.activity)&&data.op1!=='-'&&data.answerSlot!=='result'&&<FieldDescription>Cùng một giỏ hiện số quả lúc đầu, rồi thêm từng quả đến tổng sau cùng. Bé kéo thẻ số phần thêm vào ô trống; chạm giỏ để xem lại. Không cần cấu hình cân hoặc khay phụ.</FieldDescription>}

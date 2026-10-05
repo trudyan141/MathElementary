@@ -398,6 +398,8 @@ Chạy Web/Game bằng scripts hiện có và cùng source; đăng nhập Admin 
 
 Khi sửa docs/rules, chạy `pnpm check:docs-log-policy`. Kết quả test và lịch sử triển khai chỉ ghi tại [nhật ký](docs/CHANGELOG.md); file này giữ hướng dẫn vận hành hiện hành.
 
+`pnpm check:addition-village` kiểm prerequisite S02 của trạm đầu Sông: phép trừ trong 10, parity compiler server/preview, nhảy lùi, kết quả 0, giữ đáp án khi sai và feedback thường/giảm chuyển động. Trong editor map Sông, dùng **Mở Sông để biên soạn game** bằng quyền author để cho phép chọn vùng trong Tạo/Sửa/OCR; thao tác này chỉ cập nhật metadata biên soạn. Khi tạo S02, đặt **Số lớn nhất trên đường đá** =10 cho chặng nhập môn; trường `operandMax` giới hạn số đầu và số bước khi sinh đề, payload cũ thiếu trường giữ miền20. Game và map vẫn cần preview/xuất bản/gate release riêng theo [hợp đồng Sông](docs/phases/phase-03-grade1-expansion/subtraction-river-delivery.md).
+
 ## Công cụ tra cứu và kiểm tài liệu
 
 Chạy từ root với Node theo engines và pnpm đã cài: `pnpm docs:log -- --feature documentation` hoặc `--id sr_001`. Dùng `--limit 3 --max-lines 60` giới hạn kết quả/đoạn; `--metadata` chỉ xem metadata; `--history` mở snapshot lịch sử, `--since YYYY-MM-DD` lọc ngày. Open task/active decision liên quan vẫn được xét ngoài limit/ngày. Legacy date/status chưa xác minh phải kiểm owner. Index thiếu/lỗi thời tự rebuild khi query; chạy `pnpm docs:log -- --build` sau đổi log và `pnpm check:docs` để kiểm. `pnpm check:docs-log-reader` kiểm hành vi helper. Công cụ chỉ xử lý CHANGELOG và index, không cần ENV, API key, DB hoặc deployment mới. [Docs index](docs/README.md).
@@ -416,3 +418,7 @@ Kiểm miền đầy đủ offline: `pnpm check:practice-exact`. Để kiểm c�
 ## Kiểm tra easter egg Nene trên landing
 
 Chạy `pnpm dev:game`, mở URL Vite được terminal báo và chạm quả táo ngay trên đầu Nene. Kiểm động tác tay chạm quả trước khi nâng, quả nằm giữa hai tay, vòng sao/chấm suy nghĩ giữa đầu và kích thước táo bằng lúc trên cây. Thử bấm mép trái/phải/dưới quả (cả khi đang đung đưa), đối chiếu kích thước Nene trước và trong hoạt cảnh (canvas action 370px, chân giữ baseline idle). Kiểm thêm mute, reduced-motion, resize và rời landing giữa chuỗi. `pnpm check:nene-newton` kiểm invariant kích thước/asset và cleanup bằng fixture; quan sát Canvas vẫn cần kiểm thủ công.
+
+### Biên soạn trạm kéo quà Sông
+
+Trong Kho game chọn `subtraction`, đổi **Bối cảnh kéo bớt → Quà cho Vịt Vàng — xác nhận lượng giao**, cấu hình số đầu/số tặng trong10 (cả hai≥1, số tặng≤số đầu), gắn Lớp1/Sông/kỹ năng/thứ tự. Kiểm luật phải trả2 câu hợp lệ. Lưu nháp và Founder chơi thử: kéo hoặc chạm quả rồi chạm giỏ; có thể trả quả trước khi bấm control dấu bằng; sau xác nhận lượng giao mới chọn số còn lại. Chỉ xác nhận/publish đúng immutable revision sau manual QA. Kiểm source với `pnpm typecheck`, `pnpm check:teacher-forms`, `pnpm check:addition-village`, `pnpm check:practice-exact`, `pnpm check:template-gallery`. Nền gần/pose nhận quà cần qua gate art của Sông; mode không tự mở đảo hoặc tạo catalog client.

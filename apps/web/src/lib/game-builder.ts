@@ -28,8 +28,8 @@ export const GAME_TEMPLATES = [
  {id:'sorting',name:'Sắp xếp số',group:'Số và thứ tự',mechanic:'sort',level:2,description:'Bé kéo các quả trứng vào tổ theo thứ tự tăng dần hoặc giảm dần.'},
 ...PHASE3_PROFILES.map(([id,name,mechanic])=>({id,name,mechanic,group:'Phase 3 — '+id[0],level:id==='B10'?3:2,description:'Game Phase 3 có cấu hình manual, preview và chơi lại.'})),
 ] as const;
-export type BuilderValues={count:number;objectType:string;left:number;right:number;a:number;b:number;start:number;length:number;missing:number;missingPositions?:number[];shapes:string[];sortOrder:"asc"|"desc";sequenceText:string;answerAfterCounting:boolean;sideTarget:"max"|"min"};
-export const DEFAULT_BUILDER_VALUES:BuilderValues={count:5,objectType:'apple_red',left:6,right:4,a:3,b:2,start:2,length:5,missing:3,shapes:['circle','square'],sortOrder:'asc',sequenceText:'',answerAfterCounting:false,sideTarget:'max'};
+export type BuilderValues={count:number;objectType:string;left:number;right:number;a:number;b:number;start:number;length:number;missing:number;missingPositions?:number[];shapes:string[];sortOrder:"asc"|"desc";sequenceText:string;answerAfterCounting:boolean;sideTarget:"max"|"min";subtractionContext?:"classic"|"river_gift"};
+export const DEFAULT_BUILDER_VALUES:BuilderValues={count:5,objectType:'apple_red',left:6,right:4,a:3,b:2,start:2,length:5,missing:3,shapes:['circle','square'],sortOrder:'asc',sequenceText:'',answerAfterCounting:false,sideTarget:'max',subtractionContext:'classic'};
 const numberOr=(value:unknown,fallback:number)=>value!==undefined&&value!==null&&value!==''&&Number.isFinite(Number(value))?Number(value):fallback;
 export function builderPayload(id:string,v:BuilderValues,extreme?:ExtremeData):Record<string,unknown>{
  if(PHASE3_PROFILES.some(p=>p[0]===id))return phase3Default(id);
@@ -50,7 +50,7 @@ export function builderPayload(id:string,v:BuilderValues,extreme?:ExtremeData):R
  case 'compare-side':return {leftItemsCount:Number(v.left),rightItemsCount:Number(v.right),...(v.sideTarget==='min'?{compareVersion:2,sideTarget:'min'}:{})};
  case 'compare-sign':return {leftValue:Number(v.left),rightValue:Number(v.right)};
  case 'addition':return {initialCount:Number(v.a),addCount:Number(v.b)};
- case 'subtraction':return {initialCount:Number(v.a),removeCount:Number(v.b)};
+ case 'subtraction':return {initialCount:Number(v.a),removeCount:Number(v.b),...(v.subtractionContext==='river_gift'?{deliveryContext:'river_gift'}:{})};
  case 'story':return {bearPears:Number(v.a),hedgehogPears:Number(v.b),narrative:`Gấu có ${v.a} quả lê, Nhím có ${v.b} quả lê. Hai bạn có tất cả bao nhiêu quả lê?`};
  case 'number-line':{
   const seqLen=Math.min(20,Math.max(2,Number(v.length)||4));
@@ -115,6 +115,7 @@ export function extractBuilderValues(templateId: string, payload: Record<string,
   if (payload.rightItemsCount !== undefined) v.right = numberOr(payload.rightItemsCount,4);
   if (payload.leftValue !== undefined) v.left = numberOr(payload.leftValue,6);
   if (payload.rightValue !== undefined) v.right = numberOr(payload.rightValue,4);
+  v.subtractionContext=payload.deliveryContext==='river_gift'?'river_gift':'classic';
   if (payload.initialCount !== undefined) v.a = numberOr(payload.initialCount,3);
   if (payload.addCount !== undefined) v.b = numberOr(payload.addCount,2);
   if (payload.removeCount !== undefined) v.b = numberOr(payload.removeCount,2);
@@ -158,7 +159,7 @@ export function extractBuilderValues(templateId: string, payload: Record<string,
 /** Editing metadata must not regenerate an authored puzzle or erase unsupported fields. */
 export function preserveBuilderPayload(templateId:string,values:BuilderValues,original:Record<string,unknown>,generated:Record<string,unknown>):Record<string,unknown>{
   const old=extractBuilderValues(templateId,original);
-  const fields:Record<string,(keyof BuilderValues)[]>={count:['count','objectType','answerAfterCounting'],'compare-side':['left','right','sideTarget'],'compare-sign':['left','right'],addition:['a','b'],subtraction:['a','b'],story:['a','b'],'number-line':['start','length','missing','missingPositions'],sorting:['start','length','sortOrder','sequenceText'],shapes:['shapes'],boss:['count','a','b','left','right']};
+  const fields:Record<string,(keyof BuilderValues)[]>={count:['count','objectType','answerAfterCounting'],'compare-side':['left','right','sideTarget'],'compare-sign':['left','right'],addition:['a','b'],subtraction:['a','b','subtractionContext'],story:['a','b'],'number-line':['start','length','missing','missingPositions'],sorting:['start','length','sortOrder','sequenceText'],shapes:['shapes'],boss:['count','a','b','left','right']};
   const owned=fields[templateId];
   if(!owned){
     const next={...original,...generated};
@@ -180,6 +181,7 @@ export function preserveBuilderPayload(templateId:string,values:BuilderValues,or
   const next={...original,...generated};
   if(templateId==='count'&&!values.answerAfterCounting){delete next.countMode;delete next.countVersion;}
   if(templateId==='compare-side'&&values.sideTarget==='max'){delete next.sideTarget;delete next.compareVersion;}
+  if(templateId==='subtraction'&&values.subtractionContext!=='river_gift')delete next.deliveryContext;
   if(templateId==='sorting'&&values.sortOrder==='asc')delete next.sortVersion;
   if(templateId==='count'&&changed('count')){delete next.spawnPositions;next.spawnCount=values.count;}
   if(templateId==='addition'||templateId==='subtraction'){delete next.formula;delete next.correctNumber;}

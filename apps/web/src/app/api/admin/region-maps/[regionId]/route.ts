@@ -3,7 +3,7 @@ import { getAdminSession, adminDenied, recordAdminAudit } from '@/src/lib/admin-
 import { validOrigin } from '@/src/lib/access';
 import { pool } from '@/src/lib/pool';
 import { isMapRegionId } from '../../../../../../../../packages/shared-types/src/region-map';
-import { readMapAuthoring, saveMapDraft, RegionMapConflict, RegionMapNotFound } from '@/src/lib/region-map-store';
+import { readMapAuthoring, saveMapDraft, enableRiverAuthoring, RegionMapConflict, RegionMapNotFound } from '@/src/lib/region-map-store';
 import {inspectMapPublication} from '@/src/lib/region-map-publication';
 export const dynamic = 'force-dynamic';
 async function guard(request: NextRequest, regionId: string, write = false) {
@@ -27,6 +27,19 @@ export async function GET(request: NextRequest, {params}: {params: {regionId: st
   if (session instanceof NextResponse) return session;
   try {const data=await readMapAuthoring(pool!,params.regionId);return NextResponse.json({...data,publication:inspectMapPublication(data.draft,data.placements,data.region.is_active,data.publishedRevisionId)}, {headers: {'Cache-Control': 'no-store'}});}
   catch(error) {return failure(error);}
+}
+export async function PATCH(request: NextRequest, {params}: {params: {regionId: string}}) {
+  const session = await guard(request,params.regionId,true);
+  if (session instanceof NextResponse) return session;
+  let body: unknown;
+  try {body=await request.json();} catch {return NextResponse.json({error:'Dữ liệu JSON không hợp lệ.'},{status:400});}
+  if (!body || typeof body!=='object' || Array.isArray(body) || Object.keys(body).length!==1 || (body as Record<string,unknown>).action!=='enable-authoring')
+    return NextResponse.json({error:'Chỉ được mở vùng để biên soạn.'},{status:400});
+  try {
+    const region=await enableRiverAuthoring(pool!,params.regionId);
+    await recordAdminAudit(session.userId,'ENABLE_REGION_AUTHORING','region',params.regionId);
+    return NextResponse.json({region},{headers:{'Cache-Control':'no-store'}});
+  } catch(error) {return failure(error);}
 }
 export async function POST(request: NextRequest, {params}: {params: {regionId: string}}) {
   const session = await guard(request,params.regionId,true);

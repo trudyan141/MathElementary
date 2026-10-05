@@ -51,6 +51,7 @@ export function lessonQuestions(levelId: string,practice?:PracticeDescriptor,dis
     if(v.correctSide){const question=make('compare-side',String(v.correctSide),['left','right']);if(d.compareVersion===2&&d.sideTarget==='min')question.prompt='Con chọn nhóm có ít đồ vật hơn nhé.';return [question];}
     return [make('compare-sign',String(v.expectedSign),['>','<','='])];
   }
+  if(mapped.screenId==='03A'&&d.deliveryContext==='river_gift')return compileContent(levelId,level.mechanicType,d).questions.map((q,i)=>({...q,kind:i===0?'river-gift':'river-remainder',prompt:i===0?`Con tặng Vịt ${d.removeCount} quả táo rồi chạm dấu bằng nhé.`:'Con đếm táo trong giỏ Rái Cá và chọn số còn lại nhé.',data:d,moves:0}));
   if(mapped.screenId==='03A') return [make(v.operation==='addition'?'combine':'remove',Number(v.expectedAnswer),options(Number(v.expectedAnswer)),Number(d.addCount??d.removeCount??0))];
   if(mapped.screenId==='03B') {
     const compiled=compileContent(levelId,'number_line',d);
@@ -75,16 +76,24 @@ export class LessonSession {
     if(!this.questions.length) throw new Error('Unsupported lesson');
     if(retryIds&&(!retryIds.length||new Set(retryIds).size!==retryIds.length||retryIds.some(id=>!this.questions.some(q=>q.id===id)))) throw new Error('Invalid retry queue');
     this.active=retryIds?this.questions.filter(q=>retryIds.includes(q.id)):this.questions;
+    // Wrong-only retry of the remainder starts from the same already-given gift.
+    if(this.current?.kind==='river-remainder')for(let i=0;i<Number(this.current.data.removeCount);i++)this.moved.add(i);
   }
   get current(){return this.active[this.index];}
   get finished(){return this.index>=this.active.length;}
+  transfer(id:number){
+    if(this.finished||this.current.kind!=='river-gift'||!Number.isInteger(id)||id<0||id>=Number(this.current.data.initialCount))return false;
+    this.moved.has(id)?this.moved.delete(id):this.moved.add(id);return true;
+  }
   move(id:number){if(this.finished||!Number.isInteger(id)||id<0||id>=Number(this.current.kind==='remove'?this.current.data.initialCount:this.current.moves)||this.moved.size>=this.current.moves||this.moved.has(id))return false;this.moved.add(id);return true;}
   answer(value:LessonAnswer){
     if(this.finished||this.moved.size<this.current.moves||!this.current.options.includes(value))return {accepted:false,correct:false,finished:this.finished};
+    const river=this.current.data.deliveryContext==='river_gift';
+    if(this.current.kind==='river-gift'&&value!==this.moved.size)return {accepted:false,correct:false,finished:false};
     const correct=(this.current.acceptedAnswers||[this.current.expected]).includes(value);
     // A wrong answer is an attempt on the current question, not permission to advance.
     if(correct){this.outcomes.set(this.current.id,true);this.index++;}
-    else{this.outcomes.set(this.current.id,false);if(!this.immediatelyRepeatWrongQuestion)this.index++;}
-    this.moved.clear();return {accepted:true,correct,finished:this.finished};
+    else{this.outcomes.set(this.current.id,false);if(!river&&!this.immediatelyRepeatWrongQuestion)this.index++;}
+    if(!river||this.finished)this.moved.clear();return {accepted:true,correct,finished:this.finished};
   }
 }

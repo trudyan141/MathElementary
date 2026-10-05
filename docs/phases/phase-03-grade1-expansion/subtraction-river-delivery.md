@@ -14,7 +14,7 @@ Hiện `game_region_catalogs` có region metadata, game immutable versions/place
 - Danh sách node lấy **placements hiện hành** gồm gm_*; thêm/sửa/reorder qua Admin, đánh dấu boss rõ, prerequisite theo placement ID. Không cấp ID trùng/source-only.
 - Preview map Canvas cùng runtime client: fit/scroll/close/node labels/focus/hop, locked/available/completed bằng dữ liệu mô phỏng preview không sửa tiến độ thật.
 - Lưu draft immutable map revision, validate references/capability/coordinate/order; publish map và placement snapshot nhất quán. Có revision lịch sử để trace, không ghi đè revision đã published.
-- Admin region `is_active` cho phép Tạo/Sửa/OCR chọn Sông sau gate mở biên tập; **khác** child unlock và khác rollout playable. Region active không tự mở đảo cho bé.
+- Admin region `is_active` cho phép Tạo/Sửa/OCR chọn Sông sau gate mở biên tập; **khác** child unlock và khác rollout playable. Region active không tự mở đảo cho bé. Editor map có thao tác **Mở Sông để biên soạn game** gọi PATCH với `action:enable-authoring`, kiểm origin/phiên/quyền author, chỉ cập nhật Sông Lớp1 và ghi audit; không sửa revision/placement/map pointer/tiến độ. GET và lưu map không tự kích hoạt vùng.
 - Chặn publish nếu asset/scene/mechanic/compiler chưa released, boss thiếu pool hoặc map reference không hợp lệ. Đọc/publish không tự resurrect hidden/deleted games.
 
 ## 3. Snapshot nhanh và API thay dữ liệu tạm
@@ -48,7 +48,7 @@ Hiện `game_region_catalogs` có region metadata, game immutable versions/place
 | Nhóm trạm | Capability đề nghị | Mức reuse thực tế |
 |---|---|---|
 |1 | S02 jump_sub + stones | Profile có; minh họa/path/input/action cần kiểm và mở rộng. |
-|2/3/4/7 | subtraction/S03/S04 | Reuse compiler/UI khi đúng response/slot; container state/quantity animation cần adapt. |
+|2/3/4/7 | subtraction/S03/S04 | Trạm2 opt-in deliveryContext:river_gift trong mẫu subtraction: hai câu lượng giao/remainder, undo/confirm và55 rank replay. Các trạm3/4/7 adapt riêng theo gate. |
 |5 | Ghép đơn phần còn | match_groups/delivery có nguồn, **schema subtraction orders chưa xác nhận**. |
 |6/8 | Compare subtraction / remove-to-balance | Cân có nguồn, hai op− independent/chấm ô thiếu cần extension. |
 |9 | S06 operator | Có profile, câu dữ kiện rõ và mỗi dấu một đáp án; không0 ambiguity. |
@@ -62,7 +62,7 @@ Ba keys mới là candidate, không tự cấp screen ID trước kiểm registr
 
 ## 6. Validate và retry/replay
 
-- a,b,c là integer trong configured domain, b≤a và c≤a−b với hai bước; signed intermediate không âm. Ô missing initial/remove/result phân biệt bằng schema, không dùng b với expected result nhầm.
+- a,b,c là integer trong configured domain, b≤a và c≤a−b với hai bước; signed intermediate không âm. S02 `activity:stones` có trường optional `operandMax`1–20, form **Số lớn nhất trên đường đá**; đặt10 ở chặng nhập môn để giới hạn cả a/b trong replay PRNG và exact-domain v3, không chỉ giới hạn remainder. Thiếu trường giữ miền0–20 của payload lịch sử; descriptor/revision cũ không đổi. Ô missing initial/remove/result phân biệt bằng schema, không dùng b với expected result nhầm.
 - Renderer biết rõ units đang ở source/removed/destination, slot stable, đáp án dựa payload immutable không dựa visual index. Drag cancel không response; confirm toán/câu có response key đúng levelId/revision/questionId.
 - Multi-select nhóm lá/gỗ không tự correct lượng; route chỉ một đúng, distractors unique và xáo deterministic. Mẫu0 còn lại hợp lệ, group/ranges phù hợp tuổi và thao tác thực tế.
 - Lần sai đầu giữ để chấm; sửa tương tác không xóa lịch sử. Wrong-only retry giữ instance seed/revision; campaign replay thực hiện reward policy Admin riêng practice-only; cập nhật version generator giữ historical descriptors cũ.
@@ -104,3 +104,7 @@ Tham chiếu lịch sử: tìm đúng feature/ID bằng `pnpm docs:log -- --hist
 <a id="triển-khai-tiếp-sau-founder-duyệt-v3--05102026"></a>
 
 Tham chiếu lịch sử: tìm đúng feature/ID bằng `pnpm docs:log -- --history`; owner hiện hành ở [docs index](../../README.md).
+
+### Capability trạm2 và gate mỹ thuật
+
+Mẫu Admin `subtraction` có mode **Quà cho Vịt Vàng** với compiler/form Tạo–Sửa/OCR và runtime preview/client chung, tham chiếu [contract](mechanic-contracts.md#kéo-quà-sông--legacy-subtraction-opt-in). Instance bắt buộc lưu Kho Admin/immutable revision và placement. Capability hiện reuse táo/giỏ đan và hai actor canonical, không generate khi mockup nền gần/action chưa approved. Giỏ đan baseline chưa thay thế nghiệm thu khay nguồn/bờ sông/pose Vịt nhận và vẫy trong plan; đây là gate art cần hoàn tất trước gọi màn Sông hoàn thiện. Không advance trạm3 trước review trạm2. Ảnh gallery cũ invalidation qua live visual fingerprint khi source/shared-types đổi; chụp/upload và kiểm ảnh thật theo contract gallery, không dùng ảnh giao diện Admin làm thumbnail.

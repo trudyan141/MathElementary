@@ -34,6 +34,18 @@ for(const b of levels){
 // Compiler-legal boundaries outside the old PRNG operand/passenger/day windows are included.
 const arithmetic=compileContent('full-arithmetic','task_variant',{...phase3Default('A02'),adventureVersion:2,activity:'harvest',a:1,b:1,op1:'+',mode:'jump_add',resultMin:0,resultMax:20}).blueprint;
 assert.equal(exactPracticeSpace(arithmetic).size,231n);assert.notEqual(exactPracticeSpace(arithmetic).rank(compileContent('full-arithmetic','task_variant',{...arithmetic.gameplayData,a:20,b:0}).blueprint),undefined);
+// River's introductory limit bounds operands, not only the remainder.
+const riverRaw={...phase3Default('S02'),a:7,b:3,operandMax:10,resultMin:0,resultMax:10};
+const river=compileContent('river-intro','task_variant',riverRaw).blueprint,riverSpace=exactPracticeSpace(river);
+assert.equal(riverSpace.size,66n);
+for(let rank=0n;rank<riverSpace.size;rank++){
+ const variant=verify(river,rank),d=variant.gameplayData;
+ assert(d.a<=10&&d.b<=d.a&&d.b<=10);assert.equal(d.operandMax,10);
+}
+assert.throws(()=>compileContent('river-intro','task_variant',{...riverRaw,a:11,b:3}));
+for(const operandMax of [0,21,1.5,'10'])assert.throws(()=>compileContent('river-intro','task_variant',{...riverRaw,operandMax}));
+const legacyRiver=compileContent('river-legacy','task_variant',{...phase3Default('S02'),a:20,b:20}).blueprint;
+assert.equal(exactPracticeSpace(legacyRiver).size,231n,'Unconfigured historical S02 retains its domain');
 const delivery=compileContent('full-delivery','task_variant',{...arithmetic.gameplayData,activity:'delivery',orders:[{a:1,b:1},{a:1,b:2}]}).blueprint;assert.equal(exactPracticeSpace(delivery).size,50050n);
 const twoOps=compileContent('full-two','task_variant',{...arithmetic.gameplayData,profile:'A06',mode:'two_ops',activity:'cart',c:1,op2:'+'}).blueprint;assert.equal(exactPracticeSpace(twoOps).size,1771n);
 for(const mode of ['boarding','exit','route']){const bus=compileContent('full-bus','bus_trip',{...phase3Default(mode==='boarding'?'M1':mode==='exit'?'M2':'M3'),mode,maxPassengers:5,initial:0,stops:[{off:0,on:0}]}).blueprint;assert.equal(exactPracticeSpace(bus).size,mode==='route'?91n:21n);let valid=0;for(let initial=0;initial<=5;initial++)for(let off=0;off<=initial;off++)for(let on=0;on<=5;on++){let c;try{c=compileContent('full-bus','bus_trip',{...bus.gameplayData,initial,stops:[{off,on}]});}catch{continue;}valid++;assert.notEqual(exactPracticeSpace(bus).rank(c.blueprint),undefined);}assert.equal(valid,Number(exactPracticeSpace(bus).size));}
@@ -72,3 +84,9 @@ for(let n=1;n<=9;n++)for(let k=1;k<=n;k++){
  if(ps.size<=10000n){seen=new Set();for(let rank=0n;rank<ps.size;rank++){const v=ps.at(rank);assert.equal(ps.rank(v),rank);seen.add(JSON.stringify(v));}assert.equal(BigInt(seen.size),ps.size);}
 }
 console.log('PASS:',total,'complete published normal tasks; all profiles; exact rank/semantic uniqueness; v3 solver/API parity and tamper/mixed-rank rejection; 1,192,052,400-task lazy domain; >2048 continuity; compact history/reload/revision/cycles/single/future; exhaustive combinatoric oracle.');
+
+const riverGift=compileContent('river-gift-exact','drag_drop',{deliveryContext:'river_gift',initialCount:8,removeCount:3}).blueprint;
+const giftSpace=exactPracticeSpace(riverGift);assert.equal(giftSpace.size,55n);
+for(let rank=0n;rank<giftSpace.size;rank++){verify(riverGift,rank);const v=giftSpace.at(rank);assert(v.gameplayData.removeCount>=1&&v.gameplayData.removeCount<=v.gameplayData.initialCount);assert.equal(compileContent(v.levelId,v.mechanicType,v.gameplayData).questions.length,2);}
+assert.equal(exactPracticeSpace(compileContent('legacy-gift','drag_drop',{initialCount:8,removeCount:3}).blueprint).size,66n);
+console.log('PASS: all 55 river gift ranks rebuild and grade both questions; legacy domain retains 66.');

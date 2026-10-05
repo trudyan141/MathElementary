@@ -50,6 +50,14 @@ export async function readMapAuthoring(db: Pool, regionId: string) {
     WHERE p.region_id=$1 AND v.grade_level=1 ORDER BY p.display_order`, [regionId]);
   return {region: region.rows[0], draft, publishedRevisionId, placements: placements.rows};
 }
+/** Explicit editor action only: authoring availability does not release the runtime. */
+export async function enableRiverAuthoring(db: Pool, regionId: string) {
+  if (regionId !== 'subtraction_river') throw new RegionMapNotFound('Chỉ mở biên soạn Sông trong gói hiện hành.');
+  const result = await db.query(`UPDATE game_region_catalogs SET is_active=true
+    WHERE region_id=$1 AND grade_level=1 RETURNING region_id,is_active`, [regionId]);
+  if (!result.rowCount) throw new RegionMapNotFound('Vùng Sông Lớp 1 chưa được cấu hình trong Admin.');
+  return result.rows[0];
+}
 export async function saveMapDraft(db: Pool, regionId: string, body: unknown, userId: string) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('Thiếu cấu hình bản đồ.');
   const input = body as Record<string, unknown>;

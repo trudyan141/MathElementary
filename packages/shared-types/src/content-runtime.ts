@@ -84,7 +84,13 @@ export function compileContent(id:string,mechanic:string,payload:unknown,prompt=
   const initial=d.initialCount,add=d.addCount,remove=d.removeCount;
   if(!integer(initial)||((add!==undefined)===(remove!==undefined))||!integer(add??remove))fail('Invalid arithmetic quantities');
   const n=add!==undefined?initial+add:initial-remove;if(!integer(n))fail('Result must be 0–10');if(d.correctNumber!==undefined&&d.correctNumber!==n)fail('Arithmetic answer mismatch');
-  validation={expectedAnswer:n,operation:add!==undefined?'addition':'subtraction',isValid:true};screenId='03A';q(n,choices(n));break;
+  validation={expectedAnswer:n,operation:add!==undefined?'addition':'subtraction',isValid:true};screenId='03A';
+  if(d.deliveryContext!==undefined){
+   if(d.deliveryContext!=='river_gift'||add!==undefined||initial<1||remove<1)fail('Invalid river gift quantities or context');
+   q(remove,Array.from({length:initial+1},(_,i)=>i),'gift');q(n,choices(n));
+   validation={...validation,answers:Object.fromEntries(questions.map(q=>[q.id,q.expected]))};
+   prompt=`Rái Cá có ${initial} quả táo. Con tặng Vịt ${remove} quả rồi tìm số còn lại nhé.`;
+  }else q(n,choices(n));break;
  }
  case 'number_line':{
   if(!Array.isArray(d.sequence)||d.sequence.length<2||d.sequence.length>20||d.sequence.filter((v:any)=>v===null).length<1||d.sequence.every((v:any)=>v===null)||!Array.isArray(d.options)||new Set(d.options).size!==d.options.length||d.options.some((v:any)=>typeof v!=='number'||!Number.isInteger(v)||v<0||v>99))fail('Invalid number sequence');

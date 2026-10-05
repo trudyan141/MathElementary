@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { validateRegionMap, newRiverMapDraft, authoredMapPoints } from '../packages/shared-types/src/region-map';
-import { saveMapDraft, readMapAuthoring, RegionMapConflict, RegionMapNotFound } from '../apps/web/src/lib/region-map-store';
+import { saveMapDraft, readMapAuthoring, enableRiverAuthoring, RegionMapConflict, RegionMapNotFound } from '../apps/web/src/lib/region-map-store';
 import {mapPreviewStates} from '../packages/shared-types/src/region-map-preview';
 import type { Pool } from 'pg';
 const config=newRiverMapDraft();
@@ -40,6 +40,13 @@ function database(head:string|null=null,hasRegion=true) {
  return {pool:{query,connect:async()=>{connected++;return {query,release:()=>released++};}} as unknown as Pool,calls,get released(){return released;},get connected(){return connected;}};
 }
 async function main(){
+ const activationCalls:any[]=[];
+ const authoringDb={query:async(sql:string,args:unknown[])=>{activationCalls.push({sql,args});return {rowCount:1,rows:[{region_id:'subtraction_river',is_active:true}]};}} as unknown as Pool;
+ for(let i=0;i<2;i++)assert.equal((await enableRiverAuthoring(authoringDb,'subtraction_river')).is_active,true);
+ assert(activationCalls.every(c=>c.sql.includes('grade_level=1')&&c.sql.includes('is_active=true')&&c.args[0]==='subtraction_river'));
+ assert(!activationCalls.some(c=>/published_revision_id|game_blueprint|game_level_placements|child_profile/.test(c.sql)),'Authoring cannot publish content or change child progress');
+ await assert.rejects(enableRiverAuthoring(authoringDb,'addition_village'),RegionMapNotFound);assert.equal(activationCalls.length,2);
+ await assert.rejects(enableRiverAuthoring({query:async()=>({rowCount:0,rows:[]})} as unknown as Pool,'subtraction_river'),RegionMapNotFound);
  const initial=database();const first=await saveMapDraft(initial.pool,'subtraction_river',{config,expectedRevisionId:null},'author');
  assert.ok(first.revisionId);assert.deepEqual(first.config,config);assert.equal(initial.released,1);
  assert.equal(initial.calls.at(-1)?.sql,'COMMIT');
