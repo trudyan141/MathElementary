@@ -27,7 +27,7 @@ File này lưu vấn đề cần giải quyết sau; trạng thái delivery/gate
 
 ## Runtime đã triển khai — 02/10/2026
 
-Founder đã yêu cầu thực hiện cả bốn nhóm. [Báo cáo runtime và evidence](runtime-integration-report.md) thay nhận định source chưa có ở audit UI trước. Trạng thái các mục dưới: **IMPLEMENTED / integration deployment và Founder QA pending**, không còn chỉ là đề xuất code.
+Founder đã yêu cầu thực hiện cả bốn nhóm. [Báo cáo runtime và evidence](../../CHANGELOG.md#log-0078) thay nhận định source chưa có ở audit UI trước. Trạng thái các mục dưới: **IMPLEMENTED / integration deployment và Founder QA pending**, không còn chỉ là đề xuất code.
 
 <a id="auth-001"></a>
 ## AUTH-001 — Capability & Google OAuth (Đã bãi bỏ MFA nội bộ)
@@ -39,31 +39,31 @@ Founder đã yêu cầu thực hiện cả bốn nhóm. [Báo cáo runtime và e
 ## PREVIEW-001 — Canvas sandbox
 
 - **Source: IMPLEMENTED.** Entry preview.html cùng Phaser; pinned revision/hash/runtime và bridge kiểm origin/source/session, dịch vụ memory-only.
-- **Nghiệm thu: PENDING.** Kiểm trên OAuth/Neon/game origin/worker/provider thật theo [báo cáo](runtime-integration-report.md); không đóng toàn Phase 2 từ test mock/build.
+- **Nghiệm thu: PENDING.** Kiểm trên OAuth/Neon/game origin/worker/provider thật theo [báo cáo](../../CHANGELOG.md#log-0078); không đóng toàn Phase 2 từ test mock/build.
 
 <a id="publish-001"></a>
 ## PUBLISH-001 — Server publish gate
 
 - **Source: IMPLEMENTED.** Compiler/scorer chung, canonical curriculum verified và accepted exact revision ở visibility/approval/finalize/exam create/dispatch; create chỉ draft.
-- **Nghiệm thu: PENDING.** Kiểm trên OAuth/Neon/game origin/worker/provider thật theo [báo cáo](runtime-integration-report.md); không đóng toàn Phase 2 từ test mock/build.
+- **Nghiệm thu: PENDING.** Kiểm trên OAuth/Neon/game origin/worker/provider thật theo [báo cáo](../../CHANGELOG.md#log-0078); không đóng toàn Phase 2 từ test mock/build.
 
 <a id="ocr-001"></a>
 ## OCR-001 — Real document pipeline
 
 - **Source: IMPLEMENTED.** Signed private R2 upload/checksum + Postgres leased worker, Gemini inline OCR, DOCX→PDF, source review thật, retry/cancel.
-- **Nghiệm thu: PENDING.** Kiểm trên OAuth/Neon/game origin/worker/provider thật theo [báo cáo](runtime-integration-report.md); không đóng toàn Phase 2 từ test mock/build.
+- **Nghiệm thu: PENDING.** Kiểm trên OAuth/Neon/game origin/worker/provider thật theo [báo cáo](../../CHANGELOG.md#log-0078); không đóng toàn Phase 2 từ test mock/build.
 
 <a id="purge-001"></a>
 ## PURGE-001 — Evidence-based purge
 
 - **Source: IMPLEMENTED.** Tracked source/rendered, DELETE+HEAD404, chờ PUT URL hết hạn, pending/failed/retry/TTL; legacy flag không coi là evidence.
-- **Nghiệm thu: PENDING.** Kiểm trên OAuth/Neon/game origin/worker/provider thật theo [báo cáo](runtime-integration-report.md); không đóng toàn Phase 2 từ test mock/build.
+- **Nghiệm thu: PENDING.** Kiểm trên OAuth/Neon/game origin/worker/provider thật theo [báo cáo](../../CHANGELOG.md#log-0078); không đóng toàn Phase 2 từ test mock/build.
 
 <a id="exam-001"></a>
 ## EXAM-001 — Gameplay/run/response
 
 - **Source: IMPLEMENTED.** Pinned adapter, owner-checked first/retry/practice, server score, carry-forward đúng, completion proof fail-closed, once-only rewards.
-- **Nghiệm thu: PENDING.** Kiểm trên OAuth/Neon/game origin/worker/provider thật theo [báo cáo](runtime-integration-report.md); không đóng toàn Phase 2 từ test mock/build.
+- **Nghiệm thu: PENDING.** Kiểm trên OAuth/Neon/game origin/worker/provider thật theo [báo cáo](../../CHANGELOG.md#log-0078); không đóng toàn Phase 2 từ test mock/build.
 
 <a id="ui-qa-001"></a>
 ## UI-QA-001 — Founder manual QA còn pending (P2, OPEN)

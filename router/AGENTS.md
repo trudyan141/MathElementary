@@ -1,111 +1,28 @@
-# Antigravity Agent Router & Workspace Rules — Math for Kids
+# Router tài liệu và kỹ năng — Math for Kids
 
-> **Căn cứ pháp lý & kỹ thuật:** [MASTER_PLAN.md](../docs/MASTER_PLAN.md) (§M, §N, §12) và [skills-lock.md](../docs/skills-lock.md).
-> **Quy tắc hiệu lực:** Bắt buộc áp dụng cho toàn bộ các Agent, Subagent và phiên làm việc Antigravity trong kho mã nguồn Math for Kids.
+Rules bắt buộc nằm tại [AGENTS gốc](../AGENTS.md); không sao chép lại ở router. Chính sách đọc/ghi/xóa docs tại [documentation policy](../docs/documentation-policy.md). Phiên bản/provenance skill tại [skills-lock](../docs/skills-lock.md).
 
----
+## Chọn tuyến theo task
 
-## 1. Bản Đồ Điều Hướng Kỹ Năng Tự Động (Agent Router Dispatch)
+| Task | Owner đọc | Skill khi cần | Kiểm phù hợp |
+|---|---|---|---|
+| Docs/rules/log | [Index docs](../docs/README.md), policy, đúng mục log | phase-workflow-navigator | check:docs, check:docs-log-policy, check:docs-log-reader |
+| Scope/kiến trúc | MASTER_PLAN đúng heading, index phase | navigator | docs và check domain bị tác động |
+| Client scene/flow | FULL_SCREEN_FLOW đúng ID + phase package | phaser-game-juice, game-ui-ux, skill Phaser đúng API | typecheck/domain; Founder Canvas QA |
+| Art/background/animation | shared-asset-screen-workflow + art-bible + manifest/prompt đúng consumer | chibi-art-director, create-game-assets, animations nếu cần | asset check; Founder art/Canvas QA |
+| Admin/game/OCR/publish/cache | content-admin-integration, mechanic-contracts, package Admin | shadcn, tanstack-query nếu cần | compiler/parity/domain, typecheck |
+| Gallery | admin-game-gallery đúng heading | profiler khi tối ưu | check:template-gallery; actual images Founder QA |
+| Celebration/progression | island-clear-celebration và plan đảo hiện hành | Phaser skill đúng phần | check-island-celebration, typecheck/gallery |
+| Performance/auth/mobile | client-performance, SETUP/flow phần auth hoặc mobile review | game-performance-profiler/web-performance theo phạm vi | check domain; không tự browser/ENV |
 
-Khi nhận nhiệm vụ từ người dùng, Agent phải tự động kích hoạt bộ kỹ năng tương ứng theo đúng ma trận dưới đây:
+## Thứ tự đọc
 
-| Ngữ Cảnh Nhiệm Vụ                       | Kỹ Năng Chính (Primary)                              | Kỹ Năng Bổ Trợ (Secondary)                                                                                                                                                                                      |                    Thư Mục Tác Vụ                     | Quy Chuẩn Bắt Buộc                                                                                                                                                                                                                                                                             |
-| --------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tạo Art / Sprite / Texture 2D**       | `.agents/skills/chibi-art-director`                  | `.agents/skills/create-game-assets`                                                                                                                                                                             | `apps/game/public/assets/shared/` + asset riêng phase | Chibi 1:2, viền sô-cô-la `#5C3D2E` 3–4px, bảng màu ấm Pastel, xuất PNG trong suốt, đóng gói Spritesheet. Negative prompts chống AI look.                                                                                                                                                       |
-| **Lập trình Gameplay & Cảnh Phaser**    | `.agents/skills/phaser-game-juice`                   | `.agents/skills/game-ui-ux` + chỉ skill kỹ thuật Phaser cần thiết (`animations`, `sprites-and-images`, `loading-assets`, `input-keyboard-mouse-touch`, `tweens`, `particles`, `scenes`, `scale-and-responsive`) |                   `apps/game/src/`                    | Phaser 4.2.1 pinned. Hitbox $\ge 64\text{px} \times 88\text{px}$, Squash & Stretch tween `Back.easeOut`, nam châm snap $< 50\text{px}$, Voice timer tiếng Việt 3s, Zero-Text UI. Kỹ thuật skill giải thích API; animation contract/art/game-feel project vẫn quyết định hành vi và chất lượng. |
-| **Xây dựng Admin CMS Web [Phase 2]**    | `shadcn` (upstream, local bundle)                       | —                                                                                                                                                                                                               |                      `apps/web/`                      | Next.js + Tailwind CSS + shadcn/Radix, slate/indigo theo Founder 02/10/2026. Chỉ dùng cho bảng điều khiển quản trị, rà soát OCR đề thi. **NGHIÊM CẤM DÙNG TRONG CANVAS GAME**.                                                                                                                                                                      |
-| **Nội dung Sư phạm & Toán Học**         | `MASTER_PLAN.md` (§1.3, §4.2) + ấn bản SGK được chọn | `packages/curriculum-engine`                                                                                                                                                                                    |                      `packages/`                      | Bám đúng topic/lesson của ấn bản Kết nối tri thức áp dụng theo Quyết định 3588; xác minh topic count và mapping từ sách, không hardcode claim 13 nếu chưa đối chiếu; giữ chuẩn 3 Mức độ đã duyệt.                                                                                              |
-| **Điều hướng phase/tài liệu nhiều gói** | `.agents/skills/phase-workflow-navigator`            | README phase đích + package hiện tại                                                                                                                                                                            |                   Phase folder đích                   | Chỉ tải tài liệu/skill cần cho phase và gate; giữ handoff/gate nhất quán; không đọc toàn bộ docs theo mặc định.                                                                                                                                                                                |
+1. Xác định task/feature/ID và quyền Founder đã cho phép.
+2. `pnpm docs:log -- --feature <feature>` hoặc `--id <ID>`; đọc mục khớp và owner. Không nạp cả log/skill/prompt.
+3. Nếu thuộc phase, đọc [phase index](../docs/phases/README.md) và phase README/package đúng gate.
+4. Mâu thuẫn chưa rõ: đối chiếu rồi trình Founder kết luận trước làm phần phụ thuộc. Quyết định đã chốt không hỏi lại.
+5. Spec đổi thì sửa owner; evidence/pending/next ghi một mục log. Chạy checks phù hợp, không suy source PASS thành manual QA.
 
----
+## Ranh giới cần tra đúng luật
 
-## 2. Ranh Giới Kỹ Thuật Bất Biến (Strict Hard Boundaries)
-
-1. **Khóa cứng Engine:** Duy nhất **Phaser 4.2.1** (`"phaser": "4.2.1"`). Tuyệt đối không dùng cú pháp cũ của Phaser 3.
-2. **Game Client là Game Đích Thực:** `apps/game` chạy 100% trên Canvas 2D Phaser 4.2.1.
-   - ❌ **CẤM:** Không dùng icon HTML/SVG web, không dùng font icon (Lucide, FontAwesome...), không dùng Unicode thô (`★`, `✖`).
-   - ✅ **BẮT BUỘC:** 100% icon, nút bấm, chữ số đều là **Game Sprites được vẽ riêng** theo Style Chibi Storybook viền nâu sô-cô-la `#5C3D2E`.
-3. **Phân kỳ Phase 1 vs Phase 2:**
-   - **Phase 1 (MVP):** 100% vận hành bằng **10 màn chơi cốt lõi tạo sẵn** của Rừng Số Học (seed data). Trẻ em và cha mẹ cùng mở Sổ Nhật Ký trong game client Canvas; bé và phụ huynh không có quyền sửa nội dung game. Phân hệ `apps/web` cung cấp Backend API & Authentication (Next.js Route Handlers: `/api/auth/*`, `/api/child-profile`, `/api/learning/sync-attempts` + Better Auth + Neon Postgres). Không có tính năng nạp file (PDF/DOCX/ảnh), không có CMS quản trị lúc chạy.
-   - **Phase 2:** Giao diện Admin CMS Web UI (`apps/web`) dành riêng cho Quản trị viên nạp đề thi trường học, duyệt/xuất bản game và xóa file nguồn Cloudflare R2 ngay sau khi duyệt.
-4. **Bảo toàn điểm số:** Ẩn hoặc sửa màn chơi ở Phase 2 tuyệt đối không được làm thay đổi điểm số, sao và lịch sử học tập của các bé đã chơi xong.
-5. **Quy tắc Cập nhật README.md & SETUP_AND_DEPLOYMENT.md:** Bất kỳ khi nào có thay đổi mới về kiến trúc, tính năng, scripts, hoặc **bất kỳ thay đổi cấu hình môi trường nào (thêm/sửa/xóa biến ENV cho tính năng mới hay môi trường chạy)**, BẮT BUỘC phải đồng bộ và cập nhật trực tiếp vào file `README.md`, file `.env.example` VÀ file `SETUP_AND_DEPLOYMENT.md` ngay trong lượt thao tác đó (hướng dẫn rõ ràng cách lấy key, gán vào local và Vercel).
-6. **Tính Đồng Nhất Nhân Vật Xuyên Suốt (Character Continuity Guarantee):** Nhân vật xuất hiện trong TẤT CẢ các màn chơi (Bản đồ thế giới, 10 màn gameplay mini-game, Màn khen thưởng, Tủ đồ, Sổ nhật ký, Nhiệm vụ bổ trợ) BẮT BUỘC phải là đúng nhân vật Chibi mà bé đã chọn ở Màn 01 (`chosenAvatarId` trong `ChildProfile`). TUYỆT ĐỐI KHÔNG hardcode nhân vật mẫu (như Bé Bo) vào gameplay lúc chạy; toàn bộ hệ thống scene phải nạp động asset sprite theo nhân vật của bé.
-7. **Đọc tài liệu có định tuyến:** Bắt đầu bằng `phase-workflow-navigator`, `docs/phases/README.md`, và README/package của phase đích; đọc các heading/screen IDs liên quan trong Master Plan/Full Screen Flow cùng các skill chuyên môn cần thiết. Không cần nạp toàn bộ docs/skills cho từng task. Không phỏng đoán hoặc thay đổi quyết định đã duyệt; tra cứu owner source khi có mâu thuẫn. Tác vụ art/game vẫn phải tuân thủ phong cách Chibi Storybook `#5C3D2E`, mockup đã duyệt và asset generation rules.
-8. **Cấm Tự Tiện Chạy Trình Duyệt / Chrome Test (No Autonomous Browser Testing):** AI Agent TUYỆT ĐỐI KHÔNG được tự ý gọi browser subagent hay mở trình duyệt Chrome để test tự động khi chưa được Founder cho phép rõ ràng. Quá trình kiểm thử trải nghiệm game do Founder trực tiếp manual test trên màn hình thực tế và chụp ảnh phản hồi khi có bug hoặc cần tinh chỉnh mỹ thuật.
-9. **Shared asset & từng màn Phase 1/3:** Đọc [hợp đồng dùng chung](../docs/phases/shared-asset-screen-workflow.md). Inventory toàn phase và canonical family registry trước generation; reuse đúng file/ID cho avatar frame, controls, actors/animation, token/props và nền cùng context. Mockup chỉ style/layout reference; background có thể generate mới. Lặp asset gap → review → code màn/view → chạy server → Founder manual QA → sửa/accept trước màn tiếp theo. Gate coverage toàn phase đặt cuối, không chặn code màn đầu vì asset màn sau chưa sinh. Loading đầu game là `00C`, dùng chung xuyên Phase 1/3.
-10. **Quy Tắc Kiểm Tra & Tạo Asset Bắt Buộc Trước Khi Code Từng Màn (Mandatory Asset Check & Generation Before Screen Coding):**
-    - **Đọc kỹ đặc tả docs trước khi chạm vào code:** Trước khi code hoặc sửa bất kỳ màn hình nào, BẮT BUỘC phải tra cứu và đọc kỹ các file đặc tả trong `docs/` liên quan đến màn đó:
-      - `docs/phases/phase-01-mvp-client/02-asset-generation.md` (§8A, §8B catalog prompts và file tham chiếu bắt buộc phải mở).
-      - `docs/phases/phase-01-mvp-client/03-client-ui-animation.md` (Quy chuẩn tương tác, hoạt ảnh, frame contract).
-      - `docs/phases/phase-01-mvp-client/screen-inventory.md` và file sidecar `docs/phases/phase-01-mvp-client/mockups/<screen_id>.prompt.md`.
-      - Mở xem trực tiếp ảnh mockup gốc trong `docs/ui-mockups/<screen_id>.png` để nắm trọn vẹn bố cục, tỉ lệ và linh hồn mỹ thuật.
-    - **Kiểm kê Asset Hiện Có & Tạo Asset Thiếu (Asset Gap Resolution):**
-      - **TUYỆT ĐỐI CẤM** nhảy vào code ngay hoặc lấy tạm/chắp vá bừa bãi asset từ màn khác sang khi chưa chuẩn bị asset riêng của màn đó.
-      - Phải kiểm kê danh mục asset mà màn yêu cầu (nền background, props, thanh UI, bảng gỗ, actor/animation, particle FX).
-      - Nếu asset chưa tồn tại trong `apps/game/public/assets/shared/` hoặc `apps/game/public/assets/phase1/`: BẮT BUỘC phải tạo/generate riêng từng sprite độc lập viền nâu sô-cô-la `#5C3D2E`, tách nền Alpha trong suốt sạch sẽ, đăng ký đầy đủ vào `asset-manifest.json` rồi MỚI ĐƯỢC PHÉP BẮT ĐẦU VIẾT CODE SCENE.
-      - Tuyệt đối không crop thô thiển từ mockup làm runtime art (không để dính text in sẵn, dính số 0%, dính chi tiết đè của nhân vật khác hoặc dính nền lem nhem).
-11. **Quy Tắc Lập Kế Hoạch Bằng Antigravity Artifact Plan (Mandatory Interactive Artifact Plan):** Bất kỳ khi nào Founder yêu cầu lên kế hoạch để review, AI Agent BẮT BUỘC tạo **Antigravity Interactive Artifact Plan** với `RequestFeedback: true` và `UserFacing: true` để Founder đọc, góp ý theo dòng và phản hồi/duyệt. Nội dung plan review phải viết bằng **tiếng Việt rõ ràng, chi tiết, dễ hiểu cho Founder**: giải thích mục tiêu, quy mô, từng đảo/từng màn, thao tác của bé, trạng thái/animation/feedback, asset cần dùng, gate/thứ tự thực hiện, các lựa chọn còn mở và câu hỏi cần Founder quyết định; không chỉ đưa mã scene, thuật ngữ kỹ thuật hoặc bảng tóm tắt để Founder tự suy ra. Tài liệu kỹ thuật riêng cho AI/code được phép đi kèm, phải liên kết và nhất quán với bản tiếng Việt, không thay thế bản Founder review. Khi môi trường không cung cấp công cụ tạo Artifact Plan native, KHÔNG giả lập frontmatter/thẻ hoặc tuyên bố đã tạo artifact: tạo tài liệu review tiếng Việt có cấu trúc và nói rõ giới hạn công cụ.
-12. **Quy Tắc Vị Trí Nút Thoát / Đóng Đồng Nhất (Global Close Button Placement Consistency Rule):** Nút tròn đóng gỗ Chibi (`close_button`) trên TẤT CẢ các màn hình có nó (Màn 00B Đăng nhập, Màn 01 Chọn nhân vật, Màn 02 Bản đồ thế giới & Đường đi, Màn gameplay sau này...) BẮT BUỘC phải đặt cố định ở góc trên bên trái màn hình với tọa độ an toàn chuẩn:
-    `safeX = Math.round(Math.max(90, Math.min(220, (width - 1920) * 0.15 + 90)))`, `safeY = 110` (kích thước hiển thị `76 × 76px`, hit area $\ge 80 \times 80\text{px}$).
-    TUYỆT ĐỐI KHÔNG tự ý dời nút Close vào giữa màn hình hay gắn lệch vào các component khác, bảo đảm tính nhất quán xuyên suốt toàn bộ trải nghiệm của bé.
-13. **Quy Tắc Bảo Mật Tuyệt Đối & Cấm Đọc File ENV / Dữ Liệu Nhạy Cảm (Absolute Zero ENV & Secret Reading Rule):**
-    - **Cấm Tuyệt Đối Đọc File `.env*`:** AI Agent TUYỆT ĐỐI KHÔNG ĐƯỢC đọc, mở (`view_file`), tìm kiếm (`grep_search`), in ra log (`run_command` với cat, head, tail, echo...) hay trích xuất nội dung từ bất kỳ file biến môi trường nào (`.env`, `.env.local`, `.env.development`, `.env.production`, `.env.test`, `.env.*`) cũng như bất kỳ file nào chứa dữ liệu nhạy cảm (secret keys, API tokens, mật khẩu, certificates, DB connection strings).
-    - **Hỏi & Yêu Cầu Founder Nhập Liệu Khi Cần:** Bất cứ khi nào cần kiểm tra cấu hình, giá trị biến môi trường để chạy hoặc kiểm thử, AI Agent BẮT BUỘC PHẢI hỏi Founder và tạo ô input/prompt rõ ràng để Founder tự tay nhập liệu hoặc cung cấp. TUYỆT ĐỐI KHÔNG tự ý mở đọc các file `.env*` dưới mọi hình thức.
-14. **Quy Tắc Cấm Tự Ý Thao Tác Git Khi Chưa Được Duyệt (Zero Autonomous Git Operations Rule):**
-    - **Cấm Tuyệt Đối Tự Ý Thao Tác Git:** AI Agent TUYỆT ĐỐI KHÔNG ĐƯỢC tự ý chạy bất kỳ lệnh git nào làm thay đổi trạng thái/lịch sử repository (bao gồm `git commit`, `git push`, `git rebase`, `git reset`, `git cherry-pick`, `git merge`...) khi CHƯA ĐƯỢC FOUNDER CHO PHÉP HOẶC YÊU CẦU RÕ RÀNG.
-    - **Chỉ Dừng Ở Mức Chỉnh Sửa File (Working Tree):** AI Agent chỉ chỉnh sửa nội dung file theo yêu cầu. Sau khi sửa và kiểm tra linter/typecheck, Agent phải báo cáo rõ ràng các file đã sửa cho Founder và CHỜ FOUNDER DUYỆT (Approve) mới được phép thực hiện commit hay push theo lệnh của Founder.
-15. **Quy Tắc Bảo Toàn Thông Tin Khi Sửa Plan Theo Comment (Strict Plan Integrity & Targeted Comment Updates Rule):**
-    - **Chỉ Sửa Đúng Chỗ Được Góp Ý:** Khi Founder để lại inline comment hoặc góp ý vào một nội dung/đoạn cụ thể trên Artifact Plan, AI Agent BẮT BUỘC chỉ được chỉnh sửa, làm rõ và cập nhật đúng các vị trí, hạng mục mà Founder yêu cầu.
-    - **Cấm Tuyệt Đối Làm Mất Thông Tin Các Phần Khác:** TUYỆT ĐỐI KHÔNG ĐƯỢC xóa bớt, tóm tắt sơ sài, làm thất lạc hay làm mất bất kỳ bảng biểu, sơ đồ, kịch bản, dữ liệu chi tiết nào ở các phần khác không liên quan đến comment.
-    - **Bảo Toàn 100% Lịch Sử & Giá Trị Đã Thống Nhất:** Mọi bản cập nhật plan mới phải giữ trọn vẹn toàn bộ công sức và thông tin chi tiết từ các bản thảo trước đó, bảo đảm tính liên tục và hoàn chỉnh tuyệt đối của kế hoạch.
-
-## Founder bổ sung 04/10 — bối cảnh, mỹ thuật và cast
-
-Khi dựng/sửa mini game hoặc màn đảo, phải áp dụng [quy tắc đúng bối cảnh/thẩm mỹ](../docs/phases/shared-asset-screen-workflow.md): asset cũ chỉ dùng nếu hợp vai trò, tỉ lệ/perspective/layer và hướng chuyển động. Nếu reuse làm cảnh vô lý hoặc xấu, generate asset mới phù hợp, ưu tiên đẹp/dễ thương/thu hút bé. NPC/boss có action thì đánh giá nhu cầu frame thật theo cảnh; giữ model canonical, sinh action còn thiếu, không giả đi bộ bằng rung toàn sprite. [Catalog10NPC/5boss](../docs/phases/phase-03-grade1-expansion/npc-island-cast.md) là nguồn identity; không thay avatar chosenAvatarId. Manual acceptance, không browser tự test.
-
-## Founder bổ sung 04/10 — ảnh modal phải theo game hiện tại
-
-Mọi sửa art/layout/scene/mechanic/UI/frame/animation/font/default preset phải invalidate cache và chụp lại ảnh đại diện modal trong cùng lượt sửa. Dùng snapshot từ gameplay thật; ảnh xuất sẵn phải được xuất lại và đổi manifest/cache key. Report ghi mẫu bị ảnh hưởng cùng evidence hoặc Founder manual QA pending. [Contract](../docs/phases/phase-03-grade1-expansion/admin-game-gallery.md), [shared workflow](../docs/phases/shared-asset-screen-workflow.md). Không tự browser test/chụp khi chưa được cấp quyền.
-
-## Quy tắc vùng chứa chữ — Founder 04/10/2026
-
-Mọi text mới hoặc được sửa phải nằm hoàn toàn trong vùng nội dung thực tế của background/image khung chứa, có padding rõ ràng; không lấy toàn bộ bounding box ảnh (gồm viền, dây, lá, alpha) làm vùng chữ. Chữ không được chạm/đè nhân vật, icon, vật trang trí, nút hay chữ khác; phải dự phòng khoảng cách và vùng riêng cho từng thành phần. Đo chiều cao sau word-wrap, tính cả stroke/padding và kiểm tra lại khi resize, portrait/landscape, desktop/mobile, nội dung dài hoặc trạng thái thông báo thay đổi. Ưu tiên mở rộng vùng hợp lệ và reflow để giữ cỡ chữ dễ đọc; không che/cắt nội dung hoặc thu chữ quá nhỏ chỉ để vừa khung. Founder manual QA theo quy tắc browser hiện hành; chưa kiểm thực tế thì ghi pending.
-
-**Quy tắc cỡ chữ dễ đọc — Founder 04/10/2026:** Chữ phải đủ lớn để đọc thoải mái ở kích thước hiển thị thực tế, đặc biệt trên mobile sau Phaser FIT; cỡ px trong canvas không phải bằng chứng dễ đọc. Cùng màn/vai trò phải giữ cỡ chữ nhất quán giữa trạng thái ngắn và dài. Không tự scale nhỏ toàn khối khi nội dung dài: ưu tiên reflow, giảm khoảng trống, mở vùng hợp lệ, diễn đạt gọn vẫn đủ ý hoặc chia trang/cuộn có điều khiển. Kiểm tra đồng thời khả năng đọc, nằm trong khung và khoảng cách với các vật; Founder manual QA pending nếu chưa kiểm thiết bị thật.
-
-## Ảnh thư viện game — tự lưu và batch server (Founder 04/10/2026)
-
-Card trong modal chỉ tải WebP đã lưu từ backend. Thiếu/lỗi thời/index/file lỗi phải báo rõ, không tự tạo Canvas hoặc chụp từng ảnh; chỉ backend full batch (nút tạo lại hoặc resume batch chưa xong) dùng Canvas ẩn để chụp gameplay thật và tự upload. Sau server confirm, reload index và hiển thị kho lưu/số ảnh hiện hành. Không yêu cầu Founder mở trang xuất ảnh hoặc tải/import gói thủ công. Nút **Tạo lại toàn bộ ảnh** tạo backend batch toàn bộ canonical catalog, bỏ cache và lưu generation mới; Canvas worker cấp ứng dụng tiếp tục khi modal đóng, resume phần thiếu khi tab mở lại. Backend status phải kiểm đủ file đã lưu và Web hiện notification hoàn tất ngoài modal; không thông báo success chỉ từ callback client. Thêm/sửa game/art/font/default phải bảo đảm revision/blueprint invalidation, giữ luồng batch và chạy `pnpm check:template-gallery`; actual images chưa kiểm thì ghi Founder QA pending. Hợp đồng đầy đủ: [admin-game-gallery.md](../docs/phases/phase-03-grade1-expansion/admin-game-gallery.md#contract-triển-khai-hiện-hành--tự-chụp-tự-lưu-batch-và-thông-báo-server). Không tự browser test hoặc đọc ENV.
-
-**Gallery revision/R2 04/10/2026:** Dev APIs phải lấy live fingerprint thống nhất từ `template-gallery-revision.ts`; không so backend job với fingerprint compile browser để gate resume. Validate runtime/default và Canvas evidence khi upload. Phân biệt lỗi revision với lỗi storage; R2 có ảnh prefix cũ không phải mất ảnh/ENV sai. Giữ ảnh đã lưu, cập nhật counter từ server status, không xóa R2 hoặc đọc ENV để debug.
-
-**Gallery retention — Founder 04/10/2026:** Giữ cơ chế cleanup Admin-authenticated khi mount Admin, sau batch đầy đủ và mỗi giờ Admin đang mở. Không xóa trước khi có generation revision hiện tại đủ chính xác canonical keys; giữ current + backup, bảo vệ active/fallback và generation mới 24h. Chỉ xóa WebP đúng `template-gallery/v1/`, không xóa tài liệu/asset gốc/metadata pointer. Storage partial error phải báo đúng, thông báo counts từ server; không tuyên bố đã xóa R2 thật chỉ dựa trên test mock. Contract gallery là source-of-truth; chạy `pnpm check:template-gallery` khi sửa.
-
-
-## Gallery — Founder 05/10/2026: sửa riêng một card
-
-Yêu cầu mới cho phép **Thử lại ảnh** chủ động trên card dựng Canvas/chụp đúng mẫu đó và tự lưu URL mới vào thư viện hiện hành; không tạo full batch hoặc đổi ảnh card khác. Mở modal/cuộn/mount/lỗi ảnh vẫn không tự capture. **Tiếp tục ảnh thiếu** resume batch cũ từ server pending, giữ các ảnh đã lưu; **Tạo lại toàn bộ ảnh** vẫn fresh toàn catalog. Yêu cầu này thay giới hạn cũ chỉ full batch được capture. Giữ validation revision/runtime/default, server confirm/counter và retention bảo vệ pointer ảnh sửa. Xem contract gallery hiện hành; không browser tự test hoặc đọc ENV.
-
-## Nguồn Admin trước client — Founder 05/10/2026
-
-Game mới phải tạo blueprint/revision trong Admin trước; client lấy revision đã xuất bản và placement từ API. Chỉ đạo mới thay phương án nhập nháp 12 trạm Cộng: chuyển đúng nội dung đang test thành bản CMS xuất bản, không fallback source client. Mọi sửa game/UI/animation/payload phải kiểm mã màn Admin, form/preview/revision/placement và gallery trong cùng lượt; không ghi đè author edits/hidden/deleted, giữ lịch sử. Xem [AGENTS.md §20](../AGENTS.md#20-admin-là-nguồn-chuẩn-cho-game-mới--founder-05102026).
-
-## Tải đảo mới — Founder 05/10/2026
-
-Áp dụng AGENTS§21: snapshot Admin đã publish hiện ngay → prefetch/SWR nền, TTL/dedupe/timeout, cold-cache chờ/thử lại không đơ. Đồng bộ cờ vùng active cho Admin Tạo/Sửa/OCR khi Founder mở đảo; không đổi unlock của bé. Không dùng catalog source riêng cho đảo mới.
-
-## 22. Node đồng nhất, đường đi đa dạng theo từng đảo — Founder 05/10/2026
-
-Toàn bộ các hòn đảo trong game (Rừng Số Học, Làng Phép Cộng, Sông Phép Trừ...) BẮT BUỘC phải dùng chung cấu trúc component node, bố cục bên trong node và quy cách mỹ thuật; hình dáng đường đi, tọa độ trạm và bước nhảy được phép khác nhau theo từng đảo để tạo sự đa dạng:
-- Bảng tên gỗ của trạm chơi (`wooden_sign`) BẮT BUỘC đặt cố định **ngay bên dưới** node tròn tại tọa độ tương đối `(x = 0, y = 80)`. TUYỆT ĐỐI CẤM dời sang bên hông hay đặt lệch trên bất kỳ thiết bị nào (kể cả mobile iPhone hay desktop).
-- Kích thước bảng tên chuẩn Chibi: rộng 188px, cao 46px (hoặc `Math.max(46, label.height + 12)`). TUYỆT ĐỐI CẤM phóng to khung bảng to đùng (130px) làm thô giao diện.
-- Font chữ chuẩn: `'Baloo 2', 'Fredoka', sans-serif`, cỡ 17px, màu `#FFF8EE`, viền `#5C3D2E` 3px, wordWrap 174, căn giữa `(0.5, 0.5)`. Container: `[glow, disc, numberText, plate, label, badge, lock, hit]`.
-- **Đường đi & Bước nhảy riêng theo đảo:** Mỗi map được có hình dáng path, khoảng cách ngang, nhịp cao độ và quỹ đạo/bước nhảy phù hợp địa hình riêng. Không ép mọi đảo dùng bước ngang 260px hay đường đi của Rừng. Runtime hiện dùng `layoutPath(catalog, height, regionId)` và `REGION_PATH_CONFIGS`: Rừng giữ bước ngang 260px; Làng Phép Cộng dùng 290px và nhịp cao độ riêng. Có thể bổ sung layout riêng khi cần, nhưng phải giữ nguyên chuẩn node/bảng tên/font/hit area và các cơ chế scroll, culling, focus, chuyển view an toàn. Xem chi tiết tại [AGENTS.md §22](../AGENTS.md#22-node-đồng-nhất-đường-đi-đa-dạng-theo-từng-đảo--founder-05102026).
-
-
-## Review Sông và manual Admin — Founder05/10/2026
-
-Founder chốt15 trạm Sông, ba mini game mới+ba extension và concept/cast/popup; miền số tăng dần trong10→đến20 đã chốt. Rule Admin-first đã cóAGENTS§20: bổ sung mẫu/mode nhìn thấy trong thư viện/config Tạo–Sửa/OCR và preview cùng runtime để Founder manual check trước publish; evidence IDs/revisions/parity/gallery/QA. Xem [contract Admin](../docs/phases/phase-03-grade1-expansion/content-admin-integration.md#sông-phép-trừ--founder-duyệt-mini-game-và-manual-admin-05102026).
-
-Cha mẹ Google đúng chủ được chọn mở đảo đã hoàn thiện/released/publish ngay trong flow tạo nhân vật dù bé chưa qua màn, quyền riêng từng childId/backend validate; không auto-enable vì login, không reward/completed giả, guest/sai chủ không đổi quyền. Normal progression vẫn giữ, chưa rollout vẫn khóa. Chỉ update docs ở lượt review; không suy approval này thành runtime đã triển khai/QA.
+Canvas Phaser 4.2.1/Chibi/character continuity: AGENTS§1/6/9/10/18. Browser/ENV/Git: §8/13/14. Admin-first/map snapshots: §20/21. Node/path: §22. Celebration: §23. Version asset và đọc log: §24/25. Số trạm/catalog động: §26; ví dụ lệnh tiếp Phase 3 tại [policy](../docs/documentation-policy.md#ví-dụ-lệnh-kiểm-tra-và-làm-tiếp-phase-3). Không lấy lịch sử phase hoặc scope trong skill làm catalog Admin hiện hành.

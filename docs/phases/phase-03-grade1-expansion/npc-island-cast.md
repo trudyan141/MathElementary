@@ -10,8 +10,6 @@ Founder yêu cầu khoảng 10 con vật/nhân vật bổ sung, dùng ngay làm 
 | Thành Phố Hình Học | Gấu Trúc, Cánh Cụt | npc_city_panda, npc_city_penguin | Gấu Trúc tạp dề cam, xây đồ chơi khối; Cánh Cụt túi nhỏ mint, tìm hình/vị trí. |
 | Lâu Đài Thời Gian | Cú Thông Thái, Rùa Nhỏ | npc_castle_owl, npc_castle_turtle | Cú áo gile mint, kể thời điểm sinh hoạt; Rùa nơ cam, theo thứ/ngày. |
 
-**Trạng thái hiện hành:** 10 NPC đã generate, đăng ký canonical và gắn vào xe; tất cả chờ Founder QA; các cặp trên là model/cast dùng chung, chưa tự tạo màn đảo hay thay chuyện Gấu–Nhím của Rừng. Chưa có story editor chọn NPC ở legacy. Bộ asset được registry hóa để các màn đảo sử dụng sau khi placement được review. Xe dùng cả 10 bạn mới +thỏ/Nhím hiện có; 7 khách đầu có 7 loài khác nhau. Không nhân bản cùng mặt khi pool còn nhân vật khác.
-
 Style: 2D Chibi Storybook, đầu lớn mắt hiền, viền #5C3D2E, pastel ấm, matte; không chữ/logo/UI/phông nền; chân baseline thống nhất. Generate riêng từng PNG alpha bằng built-in image_gen, không crop mockup. Prompt/provenance nằm cạnh PNG trong shared registry. Founder manual QA vẫn cần cho model và khuôn mặt trong cửa xe.
 
 ## Năm boss mới dùng chung
@@ -39,3 +37,4 @@ Năm boss này đã có asset và preview B10, **chưa được gắn vào năm 
 - Catalog dùng chung ở `packages/shared-types/src/island-cast.ts`. Tên/ID trong Admin và Canvas cùng nguồn. Prompt exact/provenance/canonical path ở `.prompt.md` cạnh mỗi PNG; built-in image_gen, không crop screenshot/mockup.
 - Hiện NPC đứng ngoài trạm có pose tĩnh, chuyển ghế260ms; hành khách ngồi đi cùng container xe. Khi câu chuyện/map sau này thực sự cần đi bộ/cầm đồ/đưa đồ, generate action frames theo model đã chốt trước khi code, không giả walk cycle bằng rung cả sprite.
 - Manual: M3 bảy khách khác nhau + qua hai trạm; B10 lần lượt chọn cả năm boss, thử đúng/sai, mute/pause/giảm chuyển động. Art/Canvas/mobile QA pending.
+

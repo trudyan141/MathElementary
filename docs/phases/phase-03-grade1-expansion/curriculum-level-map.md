@@ -4,7 +4,7 @@
 
 > Draft 02/10/2026 — **64 dòng không đồng nghĩa curriculum approved**. 10 seed đã accepted về runtime; các bài mới cần kiểm đúng toán và phù hợp độ tuổi; không yêu cầu bao quát toàn bộ SGK. 54 planning keys chưa là DB ID. Boss đã nằm trong tổng, không thêm sáu level.
 
-> **Authority update 04/10/2026:** bảng 64 dòng là lịch sử planning. Rừng hiện có 18 placement (sau khi thêm `nf_018`); scope tổng là 111 node. Các dòng `av_001–av_019` dưới đây hiện trỏ tới source slice 19 placement của Làng Phép Cộng; bản mô tả/bé thao tác có trong [addition-village-delivery.md](addition-village-delivery.md). Luyện cộng đến 20 là bài bổ trợ, không khẳng định khớp bài/trang SGK. Founder cần xem manual để accepted.
+> **Authority update 04/10/2026:** bảng 64 dòng là lịch sử planning. Rừng hiện có 18 placement (sau khi thêm `nf_018`); scope tổng là 111 node. Các dòng `av_001–av_019` dưới đây hiện trỏ tới source slice 19 placement của Làng Phép Cộng; bản mô tả/bé thao tác có trong [addition-village-delivery.md](../../CHANGELOG.md#docs-migrated-addition-village-delivery). Luyện cộng đến 20 là bài bổ trợ, không khẳng định khớp bài/trang SGK. Founder cần xem manual để accepted.
 
 ## 1. Nội dung được chọn và dẫn nguồn
 

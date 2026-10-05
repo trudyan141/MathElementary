@@ -1,47 +1,6 @@
 # FULL_SCREEN_FLOW — Bản Đồ Đầy Đủ Các Màn Hình Math for Kids
 
-> **Founder nghiệm thu Làng Phép Cộng — 05/10/2026:** Founder xác nhận đảo Cộng đã OK và đã manual test; gói đảo 12 trạm (11 thường + boss 10 vòng) là **accepted-by-Founder**. Các dòng QA pending của đảo Cộng ở snapshot cũ được thay bằng xác nhận này; không suy toàn Phase 3/sáu đảo, gallery/R2 hoặc kiểm seam native đã hoàn tất. Giữ catalog/revision/placement đã duyệt. Client đã triển khai tối ưu nhận sồi/texture/handoff theo Founder duyệt, runtime `phase3-v24-client-performance`; xem [báo cáo implementation](reports/client-performance-implementation-2026-10-05.md). Các checks đã PASS; iPhone12 FPS/Canvas và49ảnh gallery mới còn Founder manual QA. Giữ15published game Cộng hiện tại (12baseline +3Admin bổ sung), không đổi payload/revision/placement; chưa mở đảo mới hoặc deploy.
-> **Cập nhật gameplay 04/10/2026 (hiệu lực cao hơn các đoạn Phase 1 lịch sử bên dưới):** Forest map hiện có 18 placements: chín trạm seed thường `nf_001–nf_009`, bảy trạm `nf_011–nf_017`, game xe buýt `nf_018` ngay trước boss, và boss `nf_010` ở cuối. 17 game thường nằm trong pool boss: mỗi phiên chọn ngẫu nhiên 10 level khác nhau, có thể gồm xe buýt, rồi sắp theo độ khó. Chu kỳ map thường đầu tiên gồm ba lượt; chỉ lượt thứ ba trả 3 sồi, 0 sao. Mỗi chu kỳ replay cũng gồm ba lượt; chỉ lượt thứ ba trả tổng cộng 1 sồi/chu kỳ. Hai lượt đầu của từng chu kỳ tự chuyển sang câu/đề tiếp theo, không hiện màn rương trung gian. Sai thì làm lại chính câu đó; Hộp thư lưu một lần/câu/lượt; sau năm lỗi mới hiện icon để bấm xem đáp án. Không có thanh/con số tiến độ. Boss điều phối 10 mini-game rừng khác nhau, tăng dần độ khó; lần đầu 30 sồi/3 sao/huy hiệu, replay 10 sồi/1 sao. [Kế hoạch và tình trạng implementation](phases/phase-01-mvp-client/gameplay-refactor-plan-review.md).
-> **Trạng thái 01/10/2026:** Founder xác nhận Phase1 **DONE**, map/closet đã fix. Phase2 plan từ baseline `266df0a` là draft review; catalog/Admin/OCR/exam chưa code. ID mới ADM-18/ADM-19/05A là đề xuất review 2.1, tránh client 18/19. [Plan](phases/phase-02-admin-platform/implementation-plan.md), [inventory](phases/phase-02-admin-platform/screen-inventory.md).
-
-## Founder review runtime update — 01/10/2026
-
-Source chi tiết: [Phase 1 review implementation](phases/phase-01-mvp-client/phase-01-founder-review-fixes-plan.md#12-implementation-và-điểm-review--01102026). Tên Vùng đất toán học; 01 là roster Tiếp tục/Tạo mới/xóa tối đa 3 childId độc lập, giữ 3 model MVP + 9 khóa. Google DB roster ownership, guest localStorage legacy migration. 02 node hop → vào gameplay trực tiếp; bảng yêu cầu ở trong 03–03G, không nút trên path; Chơi lại tạo bài luyện mới chỉ sau hoàn thành; sao không đè nhãn, boss flag chân tại node. Cài đặt thay Gia đình; wardrobe PNG riêng. autoHints OFF mặc định toàn game, requirements ON; bật/tắt độc lập, mute không bật hints. Practice generator shared deterministic version/seed/template, 0 sao/sồi/unlock/quest, retry đúng instance, history riêng; Phase 3 mở rộng constraints và reuse assets theo từng màn. Các yêu cầu chữ Việt hỗ trợ khi tắt tiếng override Zero-Text tuyệt đối. Code/headless ready review; visual acceptance và OAuth/Neon thật chưa được xác nhận.
-
-
-> **Tên sản phẩm — Founder 01/10/2026:** UI dùng **Vùng đất toán học**, mô tả **Cùng Nene khám phá vùng đất toán tiểu học**; áp dụng cả initial loading 00C, landing, lời chào, tên tab/PWA và web UI. Tên cũ trong hình mockup hoặc lịch sử tài liệu không quyết định chữ runtime.
-
-> **Implementation 01/10/2026:** 23 client screen/state IDs and ten Forest seeds implemented under the approved 3-hero MVP scope; new screens await combined Founder QA. Real Google OAuth/Neon/Cloud TTS remain configuration/integration gates. See [Phase 1 current delivery](phases/phase-01-mvp-client/README.md#current-delivery-and-final-review--01102026). Pause preserves the active scene; Google provider navigation retains local profile/rewards/event queue.
-
-
-
-> **Scope nhân vật Phase 1 — Founder xác nhận 01/10/2026:** Chỉ `chibi_bo_superman`, `chibi_miu_cat`, `chibi_dino` được chọn. Hoàn thiện asset/action mà các màn thực sự cần cho cả 3; 9 ID còn lại trong catalog 12 nhân vật hiển thị khóa/Sắp ra mắt và chưa generate/unlock ở Phase 1. Catalog identity 12 nhân vật được giữ cho giai đoạn sau. Mọi checklist “đủ 12” dưới đây phải được hiểu theo scope này, không phải điều kiện hoàn tất MVP.
-
-> **Căn cứ:** `MASTER_PLAN.md` (Phiên bản cập nhật đặc tả ngày 29/09/2026 trước khi code).
-> **Phân quyền & Ranh giới trải nghiệm cốt lõi:**
-> - **Kiến Trúc Phân Hệ `apps/web` (Backend Route Handlers Phase 1 vs Admin CMS Phase 2):**
->   + **Từ Phase 1 (MVP):** `apps/web` đảm nhận vai trò **Backend API & Authentication** thông qua **Next.js Route Handlers** (`/api/auth/*`, `/api/child-profile`, `/api/learning/sync-attempts`), tích hợp **Better Auth** với Google OAuth và kết nối cơ sở dữ liệu **Neon Postgres**. Game Client (`apps/game`) gọi các Route Handlers này để xác thực và đồng bộ tiến độ an toàn.
->   + **Phase 2 (Content Platform & School Ingestion):** Giao diện web người dùng **Admin CMS** (Next.js + Tailwind) mới được kích hoạt dành riêng cho ban quản trị tải tài liệu đề thi DOCX/PDF, giám sát OCR, tạo game mới, xem review Canvas và chỉnh sửa/xóa/ẩn game.
-> - **Game Client Trẻ Em & Gia Đình (`apps/game` — Phase 1 MVP):** Là một **TỰA GAME 2D ĐÍCH THỰC** 100% Canvas Phaser 4.2.1, **TUYỆT ĐỐI KHÔNG PHẢI là một web app giả game**. Vận hành hoàn toàn bằng **10 màn chơi tạo sẵn (Pre-built curated games)** của Rừng Số Học bám sát bộ SGK **"Kết nối tri thức với cuộc sống"** (theo Quyết định 3588/QĐ-BGDĐT), gán sẵn nhãn chuẩn 3 Mức độ nhận thức của Bộ GD&ĐT (*Mức 1: Chiếc lá*, *Mức 2: Cành cây*, *Mức 3: Ngôi sao*); hoàn toàn không có chức năng tải tài liệu đề thi trong Phase 1. Mọi icon (sao, quả sồi, lá, cành cây, nút gỗ...), nút bấm và font chữ hiển thị đều **PHẢI ĐƯỢC THIẾT KẾ RIÊNG** theo phong cách Chibi Storybook viền nâu sô-cô-la ấm `#5C3D2E`; **nghiêm cấm 100% việc lấy icon từ HTML/SVG web hay font icon (Lucide, FontAwesome...)**.
-> - **Quyền hạn Người chơi (Bé & Cha mẹ là một thể thống nhất):** Dùng chung tài khoản và hồ sơ nhân vật trên client. Bé trực tiếp tương tác chơi các game đã được tạo sẵn/duyệt sẵn. Cha mẹ cùng bé mở **Hồ sơ nhân vật & Sổ nhật ký thám hiểm (Màn 07)** từ icon Avatar/Huy hiệu trên bản đồ để xem tiến độ, thành tích sao/quả sồi, câu đúng/sai theo 3 mức độ nhận thức (Chiếc lá, Cành cây, Ngôi sao), bấm nút **"LÀM LẠI CÂU SAI"** và nhận gợi ý của Nene. **Bé và phụ huynh TUYỆT ĐỐI KHÔNG được chỉnh sửa nội dung hay tham số của game**. Sau khi AI/Nene nhận xét êm dịu, bé chỉ có thể làm lại đúng các câu đã trả lời chưa đúng. Cha mẹ không nạp tài liệu, không quản lý kho game.
-> - **Tính Đồng Nhất Nhân Vật Xuyên Suốt (Character Continuity Guarantee):** Nhân vật mà bé đã chọn ở Màn 01 (`chosenAvatarId` trong 12 mẫu Chibi) **BẮT BUỘC** là nhân vật hiển thị và trực tiếp tương tác xuyên suốt trong **TẤT CẢ các màn hình game client** (Màn 02 Bản đồ thế giới, Màn 03 đến 03G Gameplay 10 màn chơi, Màn 04 Khen thưởng, Màn 04B Tổng kết lượt chơi, Màn 05 Nhiệm vụ bổ trợ Nene, Màn 06 Tủ đồ, Màn 07 Sổ nhật ký). Các ảnh mockup chỉ thể hiện nhân vật mẫu minh họa (như Bé Bo); khi lập trình runtime Phaser 4.2.1, engine phải nạp động Sprite nhân vật dựa trên `chosenAvatarId` từ `ChildProfile` của bé. Tuyệt đối không hardcode nhân vật cố định.
-> - **Shared assets & screen delivery Phase 1/3:** Theo [shared workflow](phases/shared-asset-screen-workflow.md), kiểm kê consumers toàn phase trước generation; mockups chỉ style/layout, approved canonical models/families quyết định runtime. Reuse khung avatar/UI/actors/actions/token/props/nền cùng context xuyên phase. Lặp gap asset → review → code màn/view → chạy server cho Founder manual QA → sửa/accept; coverage toàn phase ở cuối, không tạo hết asset trước code.
-> - **Quy tắc hình ảnh:** Các mã màn hình tham chiếu đến ảnh trong `ui-mockups/` nếu đã có. Các màn chưa có ảnh được mô tả rõ đặc tả wireframe và đánh dấu **Chưa có ảnh**.
-
-> **Phạm vi giao hàng hiện tại:** Hoàn tất Phases 1–3 để có trải nghiệm chơi và quản trị nội dung Lớp 1 đầy đủ; Lớp 2–5 (Phase 4) để sau. Xem [Phase Delivery Map](phases/README.md) để biết gói mockup → assets → implementation cho từng phase. Phase 1 có yêu cầu responsive bắt buộc cho điện thoại, tablet và desktop; mọi màn phải hỗ trợ touch, không phụ thuộc hover.
-
-### Roadmap screen delta — màn mới theo phase
-
-| Phase | Màn/trạng thái mới hoặc thay đổi đã biết | Điểm cần chốt trước mockup |
-|---|---|---|
-| 1 — MVP Client | 23 mã client hiện có: `00A`, `00B`, `00C`, `01`, `02`, `03`, `03A–03G`, `04`, `04B`, `05–08`, `18`, `20B–20D`. | Baseline 10 game seed đã được mở rộng thành 17 game thường + boss; bus `nf_018` tái dùng layout 03M. Thiết kế responsive từng màn cho phone portrait/landscape, tablet và desktop. |
-| 2 — Admin Platform | Existing Admin 13–17B/20A; proposed ADM-18 learners, ADM-19 exams; change 05/exam-inbox and new 05A dedicated Exam Path. | Gameplay reuse 03–03G; 04/04B exam results. Review IDs/contracts/mockups in 2.1; bank/version/assignment tách core placement, no collision with client 18/19. |
-| 3 — Grade 1 Expansion | Làm năm đảo mới tuần tự, mỗi đảo gồm mapping riêng, map/path, animation mở đảo, asset và gameplay integration trước khi sang đảo tiếp; bắt đầu Làng Phép Cộng. Giữ 18 placement Rừng, gồm game xe buýt. | 111 curated nodes; draft catalog 35 hồ sơ, thử đủ 33 dạng bài; 03H–03M đã có gameplay source, Founder QA pending. Boss mới đúng 10 câu, một node. Không chờ QA toàn catalog để bắt đầu đảo đầu; thứ tự sản xuất không đặt luật unlock. |
-| 4 — Grades 2–5 | Mở rộng bốn đảo/khối lớp và curriculum. | Được hoãn cho tới khi Lớp 1 chơi được và Admin quản trị được; hiện không nằm trong phạm vi làm mockup/assets/code. |
-
-**Đếm gameplay hiện tại:** 10 seed đã map vào 03–03G; 03D supplemental practice không thêm core seed thứ 11. Đây là content count và screen template count khác nhau. nf_009 dùng 03E story adapter; template/variant registry Phase2 phải giữ compatibility, không giả có enum missing_number hoặc mọi bài cột dọc đã hỗ trợ.
-
----
+Lịch sử triển khai/kiểm chứng xem [Nhật ký dự án](CHANGELOG.md); không append log vào đặc tả này.
 
 ## 1. Sơ Đồ Điều Hướng Tổng Thể Hệ Thống
 
@@ -68,7 +27,7 @@ flowchart TD
   RESULT -- "Có câu chưa đúng" --> RETRY_SCREEN["04B Tổng kết lượt chơi & Nêu kỹ năng cần luyện (Mức 1/2/3)"]
   RETRY_SCREEN -- "Bấm Làm lại câu sai (chỉ làm lại các câu chưa đúng)" --> GAME
   RETRY_SCREEN -- "Bấm Về bản đồ" --> PATH
-  
+
   MAP --> MAIL["05 Thư nhiệm vụ bổ trợ của Nene (Remediation Quest)"] --> GAME
   MAP --> CLOSET["06 Tủ đồ & Hành trang"] --> MAP
   MAP --> JOURNAL["07 Hồ sơ bé & Sổ nhật ký thám hiểm (Đánh giá 3 mức độ nhẹ nhàng)"]
@@ -77,30 +36,30 @@ flowchart TD
 
   %% PHÂN HỆ QUẢN TRỊ ADMIN [PHASE 2] (NẠP TÀI LIỆU, CRUD GAME & DUYỆT / ẨN)
   ADMIN_LOGIN["13 Đăng nhập quản trị [Phase 2]"] --> ADMIN_DASH["14 Bảng điều khiển & Hàng đợi Job AI [Phase 2]"]
-  
+
   %% Nhánh 1: Nạp tài liệu tự động [Phase 2]
   ADMIN_DASH --> DOC_UPLOAD["15A Nạp tài liệu PDF/DOCX/Ảnh trường học lên R2 tạm [Phase 2]"]
   DOC_UPLOAD --> AI_EXTRACT["15B AI trích xuất N câu hỏi & phân loại dạng game [Phase 2]"]
   AI_EXTRACT --> OCR_REVIEW["15C Rà soát OCR, nguồn câu hỏi & kiểm tra toán 100% [Phase 2]"]
   OCR_REVIEW --> GAME_LIST["16A Danh sách N game được tạo từ tài liệu [Phase 2]"]
-  
+
   %% Nhánh 2: Tạo game thủ công [Phase 2]
   ADMIN_DASH --> MANUAL_BUILD["16E Tạo game thủ công (Manual Game Builder) [Phase 2]"]
   MANUAL_BUILD --> GAME_LIST
-  
+
   %% Màn hình Review độc lập & Chỉnh sửa [Phase 2]
   GAME_LIST --> GAME_PREVIEW["16B Màn hình Review & Chơi thử trực tiếp (Phaser Canvas 2D) [Phase 2]"]
   GAME_PREVIEW --> GAME_EDIT["16C Chỉnh sửa thông số / Xóa game không đạt [Phase 2]"]
   GAME_EDIT --> GAME_LIST
-  
+
   %% Duyệt xuất bản hoặc Lưu tạm ẩn (Tách bạch 2 trạng thái) [Phase 2]
   GAME_LIST --> APPROVE{"16D Finalize job sau mọi câu disposition [Phase 2]"}
-  
+
   %% Nhánh 1: Xuất bản công khai [Phase 2]
   APPROVE -- "Xuất bản ngay" --> PUB_ACT["Published immutable revisions<br/>Finalized job → tracked source purge [Phase 2]"]
   PUB_ACT --> DB_PUB["17B Lưu vào kho game Postgres ('published') [Phase 2]"]
   DB_PUB --> MAP["Attach core placement hoặc giao exam assignment cho bé"]
-  
+
   %% Nhánh 2: Lưu tạm ẩn [Phase 2]
   APPROVE -- "Lưu tạm ẩn" --> HIDE_ACT["Approved-hidden revisions<br/>Finalized job → tracked source purge [Phase 2]"]
   HIDE_ACT --> DB_HID["17B Lưu vào kho game Postgres ('hidden') [Phase 2]<br/>(Chỉ Admin quản lý trong CMS — TUYỆT ĐỐI KHÔNG HIỆN LÊN BẢN ĐỒ)"]
@@ -160,17 +119,17 @@ flowchart LR
 ```mermaid
 flowchart LR
   A["13 Đăng nhập Admin [Phase 2]"] --> B["14 Bảng điều khiển & Hàng đợi [Phase 2]"]
-  
+
   %% Luồng nạp tài liệu
   B --> C["15A Tải PDF/DOCX/Ảnh đề thi lên R2 tạm [Phase 2]"]
   C --> D["15B AI OCR & Question Engine [Phase 2]"]
   D --> E["15C Rà soát OCR & Kiểm tra toán 100% [Phase 2]"]
   E --> F["16A Danh sách N game tạo từ tài liệu [Phase 2]"]
-  
+
   %% Luồng tạo thủ công
   B --> M["16E Tạo game thủ công (Manual Game Builder) [Phase 2]"]
   M --> F
-  
+
   %% Review & Thao tác
   F --> G["16B Màn hình Review chơi thử (Phaser Canvas) [Phase 2]"]
   F --> H["16C Sửa / Xóa từng game [Phase 2]"]
@@ -179,7 +138,7 @@ flowchart LR
   I -->|Tạm ẩn| HID["Approved-hidden revisions<br/>Final job → tracked all-copy purge"]
   PUB --> K1["Published bank<br/>→ core placement hoặc assigned exam"]
   HID --> K2["17B Kho Postgres ('hidden')<br/>→ CHỈ LƯU TRONG CMS, KHÔNG HIỆN CHO BÉ"]
-  
+
   %% Quản lý CRUD kho game
   B --> L["17B Quản lý CRUD kho game: Sửa, Review, Bật/Tắt Ẩn, Xóa [Phase 2]"]
   L --> G
@@ -255,9 +214,7 @@ MG-03 trong plan7 mini-game, mechanic count_composite/Gameplay03OScene, không t
 
 **Founder xác nhận04/10/2026:** Làng Cộng theo [12 trạm mới](phases/phase-03-grade1-expansion/addition-village-gameplay-review-2026-10-04.md):11 thường +Boss10 vòng,7 kiểu tương tác, giữ ID mapping/historical blueprint. Thứ tự nội dung trong source: av_001,002,005,009,010,012,008,014,015,016,018,019. Mẫu av_005 đang chuẩn bị asset; chưa nối board mới vào runtime. Ba trạm hai chuyến điền tổng sau từng chuyến, giữ quả/actor xuyên bước. Catalog12 không là evidence accepted;19 trạm Cộng/111 toàn phase bên dưới là scope snapshot trước xác nhận này. Không tự thêm trạm bù hoặc mở đảo tiếp theo.
 
-
-**Lịch sử Phase 3 review audit — 02/10/2026 (baseline đã được scope 04/10 và audit 3.A thay thế):** [Kế hoạch thực thi](phases/phase-03-grade1-expansion/implementation-plan.md), [64-row register](phases/phase-03-grade1-expansion/curriculum-level-map.md) và [screen inventory](phases/phase-03-grade1-expansion/screen-inventory.md) đã có; source/coverage/prerequisites/mechanic decisions vẫn pending tại thời điểm đó. Giữ 10 seed thật (có cả shape/arithmetic/story), nf_009→03E và 03D practice-only; 3 selectable MVP avatars, 9 khóa; phone game landscape/portrait rotate-state; hints OFF, requirements ON; browser audio default 02/10. Không force Forest completed; không tạo catalog API thứ hai, không bank-publish→core-placement tự động. 03M/Unlock All/cinematic 3.5s là proposal ở thời điểm bản ghi này. [Thông báo NXB 29/04/2026](https://www.nxbgd.vn/bai-viet/nha-xuat-ban-giao-duc-viet-nam-thong-bao-ve-viec-su-dung-sach-giao-khoa-nam-hoc-2026-2027) cho phép tiếp tục dùng sách in trước 2026 ngoài danh mục chỉnh sửa; không bắt buộc bản in mới 2026, vẫn xác minh nguồn/bài/trang thực tế.
-
+**Lịch sử Phase 3 review audit — 02/10/2026 (baseline đã được scope 04/10 và audit 3.A thay thế):** [Kế hoạch thực thi](CHANGELOG.md#docs-migrated-implementation-plan-2026-10-02), [64-row register](phases/phase-03-grade1-expansion/curriculum-level-map.md) và [screen inventory](phases/phase-03-grade1-expansion/screen-inventory.md) đã có; source/coverage/prerequisites/mechanic decisions vẫn pending tại thời điểm đó. Giữ 10 seed thật (có cả shape/arithmetic/story), nf_009→03E và 03D practice-only; 3 selectable MVP avatars, 9 khóa; phone game landscape/portrait rotate-state; hints OFF, requirements ON; browser audio default 02/10. Không force Forest completed; không tạo catalog API thứ hai, không bank-publish→core-placement tự động. 03M/Unlock All/cinematic 3.5s là proposal ở thời điểm bản ghi này. [Thông báo NXB 29/04/2026](https://www.nxbgd.vn/bai-viet/nha-xuat-ban-giao-duc-viet-nam-thong-bao-ve-viec-su-dung-sach-giao-khoa-nam-hoc-2026-2027) cho phép tiếp tục dùng sách in trước 2026 ngoài danh mục chỉnh sửa; không bắt buộc bản in mới 2026, vẫn xác minh nguồn/bài/trang thực tế.
 
 Roadmap hiện hành chốt 111 node: Rừng 18, Cộng 19, Trừ 19, Hình 19, Đo 18, Thời gian 18 (phân bổ dự kiến, mapping chi tiết ở 3.D). Baseline 64 =10/12/12/10/10/10 giữ trong register lịch sử; không phải scope hiện tại hoặc số page mockups. Mỗi level là blueprint/data instance trong một mechanic layout; level cuối mỗi vùng là boss và đã nằm trong số đếm. Topic numbers currently written beside the regions (including Topic 9 for measurement and Topic 12 for time) have not been checked against the adopted 2026–2027 textbook edition. Third-party copies alone do not approve the mapping; eligible older printings can be verified for the applied source under NXB guidance. Theo Founder 02/10/2026, đây là trò chơi bổ trợ tạo hứng thú với toán; 03.1 chọn bài đúng toán, vừa sức và cách chơi vui, không cần đối chiếu toàn bộ mục tiêu SGK. Chỉ xác minh bài/trang khi nêu dẫn nguồn cụ thể hoặc nội dung được chọn còn chưa chắc.
 
@@ -369,7 +326,6 @@ flowchart TD
 
 ---
 
-
 ### Phase 2 — Exam assignment và screen delta (draft 2.1)
 
 | ID/state | Route/context | Contract |
@@ -409,9 +365,7 @@ Detailed states/mockups/resources/API names are reviewed in [Phase2 inventory](p
 
 **03O/G04 — triển khai 04/10/2026, chờ Founder QA:** mode opt-in `markingMode: trace`, chạm các đỉnh và khép vòng đúng để tô màu riêng từng hình, thêm hình nhỏ giữ vị trí trong toàn sơ đồ vào khay bên phải; chạm hình nhỏ bật/tắt tập trung, vuốt/wheel cuộn; khoanh lại bỏ màu/viền và hình nhỏ tương ứng; không tự hiện số đếm hoặc đổi scoring. Admin Tạo/Sửa chọn mode, saved Canvas preview chơi được; legacy thiếu field giữ nguyên. Reuse asset dây/chốt; resize giữ marks theo geometry ID, câu mới xóa marks. Xem [contract 03O](phases/phase-02-admin-platform/mockups/03O-count-composite.prompt.md).
 
-
 **Cập nhật 04/10/2026 — gate 3.A audit và handoff hiện hành:** [audit catalog/compatibility](phases/phase-03-grade1-expansion/catalog-source-audit-2026-10-04.md) ghi source tại thời điểm audit: 17 preset/14 layout/13 mechanic. Sau đó gameplay 03H–03M và catalog đã được triển khai; Founder QA còn pending. Theo chỉ đạo mới, làm từng đảo trọn gói từ Làng Phép Cộng, gồm mapping, map/path, storyboard animation mở đảo, asset/code, rồi mới tới đảo kế. Scope 111 node (18 Forest +93), boss mới đúng 10 câu có manifest/version; Forest legacy giữ run/history. Overview: hàng trên Forest/Cộng/Trừ; hàng dưới Hình/Đo/Thời gian. Thứ tự làm không tự định nghĩa progression/unlock.
-
 
 `docs/phases/phase-03-grade1-expansion/01-screen-delta-mockups.md` là work package thiết kế chi tiết. Bảng dưới đây là cam kết screen-level hiện đã biết; Phase 3.1 phải tạo `screen-inventory.md` để chốt state nào giữ ID hiện có, state nào thực sự cần ID mới.
 
@@ -451,22 +405,17 @@ Progression: mỗi vùng mở level theo thứ tự. Mở vùng kế tiếp ph�
 
 7. **Asset continuity & từng màn Phase 1/3:** Mockup khác nhau không tạo asset khác nhau. Dùng canonical IDs/files trong shared registry, kế thừa loading `00C`, mở rộng family có lý do; background có thể generate mới và dùng chung cùng context. Asset/review/code/run/Founder manual QA lặp theo màn, coverage toàn phase kiểm ở cuối. Không tự mở browser/Chrome hoặc gọi browser subagent khi chưa có permission rõ ràng (AGENTS Rule 8).
 
-
 ### Runtime Phase 2 — Founder yêu cầu 02/10/2026
 
-AUTH/MFA/capability, same-runtime Canvas sandbox, gate publish exact revision, real document worker/R2 verified purge, exam pinned adapter/owned run/response đã code. [Báo cáo hiện trạng](phases/phase-02-admin-platform/runtime-integration-report.md) thay audit chỉ UI trước đó. Không thay acceptance Phase 1; deployment và Founder manual QA còn pending. AUDIO-001 browser default, natural/instant OPEN.
-
+AUTH/MFA/capability, same-runtime Canvas sandbox, gate publish exact revision, real document worker/R2 verified purge, exam pinned adapter/owned run/response đã code. [Báo cáo hiện trạng](CHANGELOG.md#log-0078) thay audit chỉ UI trước đó. Không thay acceptance Phase 1; deployment và Founder manual QA còn pending. AUDIO-001 browser default, natural/instant OPEN.
 
 ### Phase2 —03P / MG-04 Kiểm kê giỏ quà (02/10/2026)
 
 Founder tiếp tục sau03O: Admin16E/16C chọn count_by_category,2–3 canonical loại/count/3options/range/layout/seed → Validate → draft →16B Canvas03P preview. OCR15C thiếu số giữ raw/manual. Bé xem đủ trang, tự đánh dấu vật (không auto tổng), chạm ô hiện tại rồi chọn số; feedback/sound/hero/prefs/recovery shared. Mỗi nhóm stablequestionID, đủ nhóm mới kết thúc, retry giữ nhóm đúng và chỉ làm nhóm sai; practice thay counts/assets/positions/options deterministic. Server exam/campaign version/proofs/ledger như03O, không sửa first score hoặc thưởng khi practice. [Contract03P](phases/phase-02-admin-platform/mockups/03P-count-category.prompt.md). Reuse5 fruit/mushroom art, không generation mới. MG-01–04 implemented-awaiting-Founder-QA, MG-05–07 planned; current revision phase2-pinned-v4-categories, redeploy Web/Game/worker khi phát hành. Không thêm ENV/dependency/migration/seed, Phase3 paused. Manual QA/rig gameplay/guest import/stale offline limits vẫn mở.
 
-
 **MG-04 UI sửa theo Founder 02/10/2026:** bản hiện hành là **một rổ chứa toàn bộ vật, ba số chọn trực tiếp**. Hỏi táo rồi cà rốt/loại tiếp theo, giữ nguyên vật và vị trí. Đã bỏ bảng/ô gỗ cạnh/icon trên cùng/marker/paging/arm được mô tả trong handoff đầu. Tạo/Sửa/preview dùng scene03P và form luật mới; scoring/retry/replay/server giữ. Reuse wicker_basket canonical, không generation. Revision hiện `phase2-pinned-v5-category-basket` thayv4; phát hành cần redeploy Web+Game và worker riêng, acceptance cũ chơi thử lại. Không ENV/key/dependency/migration mới, giữ cấu hìnhlocal/Vercel và không cần lấy key mới. Founder visual/audio QA pending; chưa commit/push/deploy. `/games/new` chọn Kiểm kê giỏ quà → Chơi thử; reload preview cũ để nhận runtime mới.
 
-
 **Review tiếp MG-04 (02/10/2026):** Founder yêu cầu giỏ nhỏ hơn và vật rải lung tung nhưng phải nằm trong giỏ. Basket cao420 thay620; seeded scatter trong ellipse lòng giỏ, góc±12°, giữ khoảng cách giữa các silhouette và không cắt qua miệng rổ. Toàn bộ vật vẫn hiện; vị trí không đổi khi chuyển câu. Reuse art, không ENV/key/dependency/migration mới. Runtime hiện `phase2-pinned-v6-category-scatter`; phát hành redeploy Web+Game/worker riêng đồng bộ, acceptance cũ chơi thử lại. Giữ cấu hìnhlocal/Vercel, không cần lấy key mới. Manual visual/audio QA tiếp tục pending, chưa commit/push/deploy.
-
 
 **MG-04 review03/10/2026 — tỷ lệ theo ảnh2:** Founder bác tỷ lệ giỏ420/fruit64; sửa sang giỏ190/fruit84 ở bài mẫu đúng mức DragDropScene, không scale nhỏ cả hai. Trộn vị trí có jitter/xoay, cho phép che nhẹ và nhô qua miệng rổ, sort theo y để vẽ sau–trước; vẫn thấy đủ và giữ vị trí qua câu. Bản này thay ràng buộc ellipse/no-overlap ở review trước. Current revision `phase2-pinned-v7-category-pile`, redeploy Web+Game/worker riêng khi phát hành và refresh preview. Không ENV/key/dependency/migration mới; giữ cấu hìnhlocal/Vercel, không cần lấy key mới. Founder visual/audio QA pending; không commit/push/deploy.
 
@@ -482,33 +431,9 @@ MG-05 trong plan bảy mini-game, mechanic `count_life_shapes`, không thêm see
 
 **03S / MG-07 — Nối tổng bằng hình:** `match_picture_sum`; 2–4 hàng mỗi hàng có hai cụm cùng loại hình và dấu cộng, rồi một cột thẻ số được xáo trộn. Hàng câu hỏi có chốt active; bé chạm thẻ tổng một lần để nối/trả lời. Tạo/Sửa/OCR review/Canvas preview dùng cùng payload; tổng trùng theo `unique_slot`/`reuse_value`, practice sinh biến thể có seed, server kiểm tra attempt và completion. Reuse asset trái cây/hình, dấu cộng, thẻ số, dây/chốt. Revision `phase2-pinned-v14-picture-sum-layout`; Founder manual QA pending. [Screen contract](phases/phase-02-admin-platform/mockups/03S-picture-sums.prompt.md).
 
-## Phase 3.B — runtime catalog delivery 04/10/2026 (manual QA pending)
-
-[Report Founder tiếng Việt](phases/phase-03-grade1-expansion/reports/phase-3b-manual-handoff-2026-10-04.md) mô tả đủ thao tác/config. H1–M3 đã có renderer03H–03M. `03EPlus` là adapter luyện các dạng tăng cường số/hình và count opt-in; `03GPlus` là adapter manifest boss10 câu, giữ03G/Forest BossRun cũ. Source đăng ký22 scene, catalog49 lựa chọn Admin, core35 hồ sơ giữ phạm vi đã duyệt.
-
-Create/Edit →chọn profile/config →Canvas tĩnh hoặc bật Chơi thử bản nháp →lưu draft →saved preview (bài gốc/Chơi mới) →Founder QA. Thay config/nhân vật hoặc bật/tắt interactive khởi động lại trial; invalid JSON/contract dừng Canvas cũ để không chơi nhầm cấu hình. Pinned trial không progress/reward. Retry/replay/result dùng flow hiện có với question IDs mới và PRNGv2.
-
-Chưa mở năm đảo, đổi world map hoặc tạo110 placements; mapping/ownership/pool boss theo đảo ở3.D–3.E. Founder đã cho phép làm toàn kho trước per-screen acceptance trong lượt này; không coi code là đã được nghiệm thu.
-
-### 03M — Founder sửa thao tác trạm, 04/10/2026
-
-[Contract hiện hành](phases/phase-03-grade1-expansion/03m-bus-stop-interaction.md): xe tám cửa, một portrait mỗi ghế nằm sau vỏ xe; trạm hai sàn đào/xanh với mũi tên xuống/về xe. Kéo đủ số bạn bất kỳ xuống sàn đào, sau đó đưa bạn chờ trên sàn xanh lên cửa trống. Xong mới chọn số, đúng xe chở cả hành khách sang trạm kế. Chuyển dãy ghế/nhóm chờ khi số khách lớn; schema/blueprint và boss Forest giữ nguyên. Awaiting Founder QA.
-
-### 03J/03M/B10 — Founder bối cảnh/cast delta 04/10/2026
-
-J3: nghe hoạt động +giờ → xem đồ ăn thật trên bàn, ba đồng hồ treo phía trên trên thanh gỗ → chọn đồng hồ → phản hồi → câu/kết quả tiếp. Mẫu mới ăn bánh3giờ; ăn sáng cũ hiện bánh mì/sữa; đĩa xanh loại khỏi scene. Kim và đáp án vẫn sinh từ payload.
-
-M3: trạm trái/xe phải → xuống đủ → lên từng bạn chờ → chọn số → đúng xe tăng tốc ra phải với bụi bánh/engine nhẹ → trạm tiếp. Hành khách đi cùng xe và giữ identity qua trạm. Reduced motion dùng fade, không bụi/travel; pause/mute/shutdown dừng engine.
-
-B10 tạo/edit có chọn boss riêng trong5boss mới; trong trial boss đứng chờ/chớp mắt, sai động viên/đúng ăn mừng bằng4pose đã generate, giảm chuyển động tĩnh. Trạng thái câu/điểm không phụ thuộc skin. [Cast](phases/phase-03-grade1-expansion/npc-island-cast.md), [report audit](phases/phase-03-grade1-expansion/reports/phase-3b-manual-handoff-2026-10-04.md#9-rà-soát-mỹ-thuậtbối-cảnh-sau-founder-góp-ý). Chưa tạo arena/map/campaign5đảo; scope110 và Forest BossRun riêng giữ nguyên.
-
 ## Admin Tạo game — thư viện ảnh 04/10/2026
 
 Bước Chọn cách chơi → **Xem thư viện** → modal49card có snapshot mẫu/tên/thao tác, tìm và lọc → chọn card → đóng modal/nạp form → chỉnh cấu hình → validate/preview/lưu theo flow hiện có. Preview form dừng khi thư viện đang mở; card chỉ tải WebP đã lưu; thiếu/lỗi báo rõ, không tự capture từng ảnh. Chỉ tạo lại/resume backend batch dùng Canvas ngầm và tự lưu. Đóng modal phục hồi preview; batch tạo lại toàn catalog chạy ở cấp ứng dụng, tiếp tục ngoài modal/resume sau reload. Backend kiểm đủ file rồi khung Admin thông báo hoàn tất. Snapshot default không ghi progress hoặc tạo game. Sửa game/art/layout/frame/font/default phải cập nhật ảnh cùng lượt sửa; cache tự invalidate theo visual revision + blueprint. [Contract](phases/phase-03-grade1-expansion/admin-game-gallery.md). Founder manual QA pending.
-
-## Phase3 art correction hiện hành — 04/10/2026
-
-03H đĩa/que10;03I que đo;03K lịch giấy;03L4toy solids (trụ/nón optional L1 manual); nền bãi cỏ không bàn cho bài không ăn uống; dấu trừ cùng tỷ lệ nét dấu cộng. Gallery dùng lại ảnh đã decode khi virtual scroll; art/layout/default đổi vẫn chụp mới. Runtime `phase3-v20-chibi-manipulatives`,49preset/35core/110node giữ nguyên. [Thao tác và checklist](phases/phase-03-grade1-expansion/reports/phase-3b-manual-handoff-2026-10-04.md#11-sửa-mỹ-thuật-hikl-và-nền-bài-học--04102026), Founder QA pending.
 
 ## Mobile display help — 04/10/2026
 
@@ -526,7 +451,6 @@ Chạm landmark đã mở → chỉ bé/Nene nhảy cùng nhau từ đảo hiệ
 
 Boss cuối đảo hoàn thành lần đầu → trao sao/sồi/huy hiệu như trước → popup giữa màn nền reward: đúng boss vỗ tay, lời chúc tên đảo/Vương Quốc Lớp đang chơi, pháo hoa pastel nhẹ và âm vỗ tay/lấp lánh → bé bấm Về bản đồ thế giới → WorldMap world-overview, chạy reveal của đảo vừa mở theo progression hiện có. Đây là overlay của 04, không thêm scene hay một mini-game Admin. Replay boss/màn thường/preview không hiện. Xem [contract](phases/phase-03-grade1-expansion/island-clear-celebration.md). Canvas/audio/manual QA pending.
 
-
 ## Sông Phép Trừ — flow đề xuất cho Founder review05/10/2026
 
 **Founder đã duyệt15 trạm/ba mini game+ba extension/concept/cast/popup và luật mở; miền số tăng dần trong10→đến20 đã chốt, chưa triển khai Sông.** [Plan tiếng Việt](phases/phase-03-grade1-expansion/subtraction-river-founder-review-2026-10-05.md) và [handoff](phases/phase-03-grade1-expansion/subtraction-river-delivery.md) sở hữu chi tiết. Làng Cộng hiện15 published placement API local (boss av_019 order15), không hardcode count12/ID av_* làm prerequisite.
@@ -543,8 +467,9 @@ Boss cuối đảo hoàn thành lần đầu → trao sao/sồi/huy hiệu như 
 
 ## 08 → 00B — Đăng xuất / đổi tài khoản Google (Founder 05/10/2026)
 
-Màn 08 có ĐĂNG XUẤT cho tài khoản gia đình đang lưu/đã nhận diện; request đóng phiên hiện tại qua Better Auth, khóa thao tác lặp/Back trong lúc chờ. Chỉ sau `success:true`: bỏ registry session/profile, chuyển active scope về guest và mở 00B. Roster, hồ sơ, history và queue chưa sync giữ theo owner/childId. Lỗi/timeout giữ trạng thái và cho thử lại. 00B mở Google với `prompt=select_account`, hỗ trợ chọn/thêm account của Google; gia đình mới dùng flow tạo nhân vật hiện có, không gộp với gia đình cũ. Đây là UI tài khoản, không sửa game/default/Admin content. [Implementation/manual QA](reports/family-account-switch-2026-10-05.md).
+Màn 08 có ĐĂNG XUẤT cho tài khoản gia đình đang lưu/đã nhận diện; request đóng phiên hiện tại qua Better Auth, khóa thao tác lặp/Back trong lúc chờ. Chỉ sau `success:true`: bỏ registry session/profile, chuyển active scope về guest và mở 00B. Roster, hồ sơ, history và queue chưa sync giữ theo owner/childId. Lỗi/timeout giữ trạng thái và cho thử lại. 00B mở Google với `prompt=select_account`, hỗ trợ chọn/thêm account của Google; gia đình mới dùng flow tạo nhân vật hiện có, không gộp với gia đình cũ. Đây là UI tài khoản, không sửa game/default/Admin content. [Implementation/manual QA](CHANGELOG.md#log-0080).
 
 ### 01 / PWA landscape — iPhone12 correction05/10/2026
 
 Founder báo PWA còn viền đen và đơ sau chơi lâu→quay roster. Roster resize không restart; preload chỉ avatar blink của hồ sơ hiện có, UI cần dùng; trim unused scene textures trước preload, explicit protect cached assets. PWA ngang full-bleed visualViewport, FIT giữ nguyên; portrait/Safari tab giữ safe-area cũ. Profiles/queue/identity/Admin revision không đổi. Typecheck và regression PASS; physical-device freeze/RAM/notch/full-screen and gallery QA pending. Xem `docs/reports/iphone12-character-return-2026-10-05.md`; bản trước về thanh Safari không áp dụng báo cáo PWA của Founder.
+

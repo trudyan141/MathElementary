@@ -1,93 +1,73 @@
 # MATH FOR KIDS — MASTER PLAN v2.4
+> Nguồn scope hiện hành: [phase/feature index](README.md) và plan đảo đã duyệt; các bảng phân bổ 64/110/111 ở tài liệu tổng giữ lịch sử quy hoạch, không là catalog live. Làng/Sông 15 theo Founder; không tự tổng hợp lại sáu đảo từ các proposal cũ. Tiến độ/QA/pause chỉ tra CHANGELOG theo feature.
 
-> **Founder nghiệm thu Làng Phép Cộng — 05/10/2026:** Founder xác nhận đảo Cộng đã OK và đã manual test; gói đảo 12 trạm (11 thường + boss 10 vòng) là **accepted-by-Founder**. Các dòng QA pending của đảo Cộng ở snapshot cũ được thay bằng xác nhận này; không suy toàn Phase 3/sáu đảo, gallery/R2 hoặc kiểm seam native đã hoàn tất. Giữ catalog/revision/placement đã duyệt. Client đã triển khai tối ưu nhận sồi/texture/handoff theo Founder duyệt, runtime `phase3-v24-client-performance`; xem [báo cáo implementation](reports/client-performance-implementation-2026-10-05.md). Các checks đã PASS; iPhone12 FPS/Canvas và49ảnh gallery mới còn Founder manual QA. Giữ15published game Cộng hiện tại (12baseline +3Admin bổ sung), không đổi payload/revision/placement; chưa mở đảo mới hoặc deploy.
+Lịch sử triển khai/kiểm chứng xem [Nhật ký dự án](CHANGELOG.md); không append log vào đặc tả này.
 
 > **Gameplay scope update 04/10/2026 (current for Forest):** Following the original post-acceptance expansion and the Founder's bus addition, the Forest map now contains 18 placements (9 ordinary original seeds, 7 stations `nf_011–nf_017`, bus `nf_018`, and the original boss at the end). The bus is an ordinary level eligible for the boss’s random ten-level pool. Phase 3 now totals 111 curated nodes (18 Forest placements +93 new). The initial ordinary cycle has three completed plays and pays 3 acorns after play three; each later replay cycle also has three completed plays and pays 1 acorn after play three. The first two plays in each cycle auto-advance to a new variant. Wrong answers repeat the same question and enter the mailbox once per question/play; after five misses the child taps a hint icon to reveal the answer. The boss runs ten distinct randomized Forest levels sorted by difficulty; first clear pays 30 acorns/3 stars/badge, replay 10 acorns/1 star. No visible numeric progress bar/counter. See [implementation plan/status](phases/phase-01-mvp-client/gameplay-refactor-plan-review.md).
 
-> **Trạng thái hiện hành — Founder xác nhận 01/10/2026:** Phase 1 **DONE**, map/kho đồ đã fix, không còn bug được báo; source baseline `266df0a`. Phase 2 dùng [plan từ source](phases/phase-02-admin-platform/implementation-plan.md) và [inventory](phases/phase-02-admin-platform/screen-inventory.md); draft cần native artifact/mockup review, chưa code. Pending/ready-to-start ở mốc cũ là lịch sử và không chặn Phase 2. Xác nhận DONE không được diễn giải thành log service integration do agent chạy trong task docs.
-
-## Founder review runtime update — 01/10/2026
-
-Source chi tiết: [Phase 1 review implementation](phases/phase-01-mvp-client/phase-01-founder-review-fixes-plan.md#12-implementation-và-điểm-review--01102026). Tên Vùng đất toán học; 01 là roster Tiếp tục/Tạo mới/xóa tối đa 3 childId độc lập, giữ 3 model MVP + 9 khóa. Google DB roster ownership, guest localStorage legacy migration. 02 node hop → vào gameplay trực tiếp; bảng yêu cầu ở trong 03–03G, không nút trên path; Chơi lại tạo bài luyện mới chỉ sau hoàn thành; sao không đè nhãn, boss flag chân tại node. Cài đặt thay Gia đình; wardrobe PNG riêng. autoHints OFF mặc định toàn game, requirements ON; bật/tắt độc lập, mute không bật hints. Practice generator shared deterministic version/seed/template, 0 sao/sồi/unlock/quest, retry đúng instance, history riêng; Phase 3 mở rộng constraints và reuse assets theo từng màn. Các yêu cầu chữ Việt hỗ trợ khi tắt tiếng override Zero-Text tuyệt đối. Phase 1 đã được Founder xác nhận DONE; service test evidence chỉ ghi khi thực sự chạy.
-
-> **Tên sản phẩm — Founder 01/10/2026:** UI dùng **Vùng đất toán học**, mô tả **Cùng Nene khám phá vùng đất toán tiểu học**; áp dụng cả initial loading 00C, landing, lời chào, tên tab/PWA và web UI. Tên cũ trong hình mockup hoặc lịch sử tài liệu không quyết định chữ runtime.
-
-> **Implementation 01/10/2026:** 23 client IDs, 10 Forest seeds + 03D practice, roster ba slot/ba selectable heroes, mailbox/journal/settings/offline và closet ON/OFF/fit/Miu variant đã giao; Founder xác nhận DONE. Xem [Phase 1 handoff](phases/phase-01-mvp-client/README.md). Phase 2 bổ sung catalog/Admin/OCR/exam mà giữ nguyên wallet/practice/character continuity.
-
-> **Scope nhân vật Phase 1 — Founder xác nhận 01/10/2026:** Chỉ `chibi_bo_superman`, `chibi_miu_cat`, `chibi_dino` được chọn. Hoàn thiện asset/action mà các màn thực sự cần cho cả 3; 9 ID còn lại trong catalog 12 nhân vật hiển thị khóa/Sắp ra mắt và chưa generate/unlock ở Phase 1. Catalog identity 12 nhân vật được giữ cho giai đoạn sau. Mọi checklist “đủ 12” dưới đây phải được hiểu theo scope này, không phải điều kiện hoàn tất MVP.
-
-> **Master Product, Game Design & Technical Plan**
-> Grade 1 First | 2D Cute Animated Chibi Game | Parent-Led Learning | AI-Assisted Content Pipeline | National Curriculum 2026
->
-> **Phiên bản:** 2.4 | **Ngày cập nhật:** 1 Tháng 10, 2026
->
-> **Nguồn gốc tài liệu:** Chuyển đổi từ `Math for Kids - Master Plan v2.4.docx`. Nội dung nguồn giữ phần lịch sử; cập nhật source/Founder 01/10/2026 có hiệu lực cao hơn các trạng thái cũ. Các phần đánh dấu **[v2.3]** là nội dung gốc; phần **[BỔ SUNG v2.4]** là nội dung cụ thể hóa/bổ sung đã được Founder phê duyệt và chốt chính thức ngày 29/09/2026 (Kiến trúc Next.js Route Handlers trong `apps/web` từ Phase 1, Better Auth + Google OAuth + Neon Postgres, 10 game tạo sẵn Phase 1, Admin CMS Phase 2, Thang 3 mức độ nhận thức, Quyền hạn không sửa game, Bộ SGK Kết nối tri thức theo Quyết định 3588/QĐ-BGDĐT và Tính đồng nhất nhân vật xuyên suốt).
->
-> **⚠️ Trạng thái:** Phase 0 đã hoàn tất 100% (nghiệm thu đạt Cổng R.1 trọn vẹn). Tài liệu đã thống nhất toàn diện, sẵn sàng bước vào triển khai Phase 1 theo đúng quy trình.
-
----
-
 ## Mục lục
 
-- [0. Giao thức Antigravity & Tóm tắt Điều hành](#0-giao-thức-antigravity--tóm-tắt-điều-hành)
-  - [0.0 Giao thức Tự động hóa Antigravity](#00-giao-thức-tự-động-hóa-antigravity)
-  - [0.1 Tóm tắt Điều hành](#01-tóm-tắt-điều-hành)
-  - [0.2 Mục tiêu Sản phẩm](#02-mục-tiêu-sản-phẩm)
-  - [0.3 Explicit Non-Goals](#03-explicit-non-goals)
-  - [0.4 Quyết định của Nhà sáng lập](#04-quyết-định-của-nhà-sáng-lập)
-- [1. Tầm nhìn Sản phẩm & Tâm lý Trẻ Lớp 1](#1-tầm-nhìn-sản-phẩm--tâm-lý-trẻ-lớp-1)
-  - [1.1 Định vị Sản phẩm](#11-định-vị-sản-phẩm)
-  - [1.2 Tâm lý Trẻ 5–7 tuổi](#12-tâm-lý-trẻ-57-tuổi)
-  - [1.3 Khung Chương trình Quốc gia 2026](#13-khung-chương-trình-quốc-gia-2026)
-- [2. Thiết kế Mỹ thuật & UI/UX](#2-thiết-kế-mỹ-thuật--uiux)
-  - [2.1 Yêu cầu Cốt lõi: 2D Thuần túy](#21-yêu-cầu-cốt-lõi-2d-thuần-túy)
-  - [2.2 Phong cách Nghệ thuật](#22-phong-cách-nghệ-thuật)
-  - [2.3 Bảng Quy tắc "Not an AI UI"](#23-bảng-quy-tắc-not-an-ai-ui)
-  - [2.4 Quy tắc Game Feel & Juice](#24-quy-tắc-game-feel--juice)
-  - [2.5 Tiêu Chuẩn Icon & Typography: Client Game Thực Thụ vs Admin Web App](#25-tiêu-chuẩn-icon--typography-client-game-thực-thụ-vs-admin-web-app)
-- [3. Gameplay & Màn hình Chọn Nhân vật](#3-gameplay--màn-hình-chọn-nhân-vật)
-  - [3.0 Màn hình Tạo & Chọn Nhân vật](#30-màn-hình-tạo--chọn-nhân-vật)
-  - [3.1 Bộ sưu tập 12 Nhân vật Chibi](#31-bộ-sưu-tập-12-nhân-vật-chibi)
-  - [3.2 Khay Tên Biệt danh 1-Chạm](#32-khay-tên-biệt-danh-1-chạm)
-  - [3.3 Vòng lặp Phiên chơi](#33-vòng-lặp-phiên-chơi)
-  - [3.4 Cấu trúc Thế giới Game](#34-cấu-trúc-thế-giới-game)
-  - [3.5 Các Cơ chế Mini-Game Cốt lõi](#35-các-cơ-chế-mini-game-cốt-lõi)
-- [4. Đánh Giá Năng Lực & Cơ Chế Phục Hồi](#4-đánh-giá-năng-lực--cơ-chế-phục-hồi)
-  - [4.1 Mô hình Đánh giá Năng lực — Quyết Định Chốt Cho MVP](#41-mô-hình-đánh-giá-năng-lực--quyết-định-chốt-cho-mvp)
-  - [4.2 Tuyến Tính Hóa Lộ Trình Học Tập Trong MVP](#42-tuyến-tính-hóa-lộ-trình-học-tập-trong-mvp)
-  - [4.3 Quy trình Đánh Giá Sau Lượt Chơi & Nút "Làm Lại Câu Sai"](#43-quy-trình-đánh-giá-sau-lượt-chơi--nút-làm-lại-câu-sai)
-- [5. Pipeline Nội dung AI & Kiểm thực Deterministic](#5-pipeline-nội-dung-ai--kiểm-thực-deterministic)
-  - [5.1 Ranh giới Cốt lõi của AI](#51-ranh-giới-cốt-lõi-của-ai)
-  - [5.2 Pipeline Xử lý Tài liệu PDF/DOCX [Phase 2]](#52-pipeline-xử-lý-tài-liệu-pdfdocx-phase-2)
-  - [5.3 Bảng Quy tắc Kiểm thực Nội dung](#53-bảng-quy-tắc-kiểm-thực-nội-dung)
-- [6. Module Trường học: Nạp Đề thi & Exam Simulator [Phase 2]](#6-module-trường-học-nạp-đề-thi--exam-simulator-phase-2)
-  - [6.1 Quy trình Xử lý Đề thi — Pipeline Quản Trị Viên (Admin) [Phase 2]](#61-quy-trình-xử-lý-đề-thi--pipeline-quản-trị-viên-admin-phase-2)
-  - [6.2 Chế độ Chơi Đề thi — Forest Exam Quest [Phase 2]](#62-chế-độ-chơi-đề-thi--forest-exam-quest-tùy-biến-theo-số-câu-của-đề-phase-2)
-  - [6.3 Báo cáo Kết quả & Màn Luyện Bổ trợ (MVP — Phase 1)](#63-báo-cáo-kết-quả--màn-luyện-bổ-trợ-vận-dụng-nhẹ-nhàng-chuẩn-3-mức-độ-bộ-gdđt-trong-mvp--phase-1)
-- [7. Admin CMS & Trải nghiệm Phụ huynh](#7-admin-cms--trải-nghiệm-phụ-huynh)
-  - [7.1 Phân hệ Admin CMS [Phase 2]](#71-phân-hệ-admin-cms-đơn-vị-duy-nhất-nạp-đề--quản-trị-crud-toàn-bộ-game--phase-2)
-  - [7.2 Trải Nghiệm Thống Nhất Bé & Cha Mẹ (Client Game Canvas 2D)](#72-trải-nghiệm-thống-nhất-bé--cha-mẹ-hồ-sơ-nhân-vật--sổ-nhật-ký-thám-hiểm--100-trong-client-game-canvas-2d)
-- [8. Kiến trúc Kỹ thuật & Hạ tầng Miễn phí](#8-kiến-trúc-kỹ-thuật--hạ-tầng-miễn-phí)
-  - [8.1 Ngăn xếp Công nghệ Chi tiết](#81-ngăn-xếp-công-nghệ-chi-tiết)
-  - [8.2 Sơ đồ Kiến trúc Hệ thống](#82-sơ-đồ-kiến-trúc-hệ-thống)
-- [9. Mô hình Dữ liệu & Content Schemas](#9-mô-hình-dữ-liệu--content-schemas)
-  - [9.1 Các Thực thể Cốt lõi](#91-các-thực-thể-cốt-lõi)
-  - [9.2 Schema Dữ liệu Tiến độ](#92-schema-dữ-liệu-tiến-độ)
-- [10. Analytics — Sự kiện Game & Học tập](#10-analytics--sự-kiện-game--học-tập)
-- [11. Phạm vi MVP & Tiêu chí Nghiệm thu](#11-phạm-vi-mvp--tiêu-chí-nghiệm-thu)
-  - [11.1 Phạm vi Vertical Slice Đầu tiên](#111-phạm-vi-vertical-slice-đầu-tiên)
-  - [11.2 12 Tiêu chí Nghiệm thu Bắt buộc](#112-12-tiêu-chí-nghiệm-thu-bắt-buộc)
-- [12. Lộ trình Triển khai (Roadmap)](#12-lộ-trình-triển-khai-roadmap)
-- [13. Ma trận Rủi ro & Quyết định Bảo lưu](#13-ma-trận-rủi-ro--quyết-định-bảo-lưu)
-- [14. Phụ lục Kỹ thuật & Tài liệu Kỹ năng Nội bộ](#14-phụ-lục-kỹ-thuật--tài-liệu-kỹ-năng-nội-bộ)
-- [PHỤ LỤC BỔ SUNG v2.4](#phụ-lục-bổ-sung-v24)
-- [Kế hoạch Thực hiện (Sau khi được Duyệt)](#kế-hoạch-thực-hiện-sau-khi-được-duyệt)
-- [Bảng Đối chiếu Nguồn → MASTER_PLAN.md](#bảng-đối-chiếu-nguồn--master_planmd)
-- [Cần Tôi Quyết định / Xác minh](#cần-tôi-quyết-định--xác-minh)
+- [0. Giao thức Antigravity & Tóm tắt Điều hành](MASTER_PLAN.md#0-giao-thức-antigravity--tóm-tắt-điều-hành)
+  - [0.0 Giao thức Tự động hóa Antigravity](MASTER_PLAN.md#00-giao-thức-tự-động-hóa-antigravity)
+  - [0.1 Tóm tắt Điều hành](MASTER_PLAN.md#01-tóm-tắt-điều-hành)
+  - [0.2 Mục tiêu Sản phẩm](MASTER_PLAN.md#02-mục-tiêu-sản-phẩm)
+  - [0.3 Explicit Non-Goals](MASTER_PLAN.md#03-explicit-non-goals)
+  - [0.4 Quyết định của Nhà sáng lập](MASTER_PLAN.md#04-quyết-định-của-nhà-sáng-lập)
+- [1. Tầm nhìn Sản phẩm & Tâm lý Trẻ Lớp 1](MASTER_PLAN.md#1-tầm-nhìn-sản-phẩm--tâm-lý-trẻ-lớp-1)
+  - [1.1 Định vị Sản phẩm](MASTER_PLAN.md#11-định-vị-sản-phẩm)
+  - [1.2 Tâm lý Trẻ 5–7 tuổi](MASTER_PLAN.md#12-tâm-lý-trẻ-57-tuổi)
+  - [1.3 Khung Chương trình Quốc gia 2026](MASTER_PLAN.md#13-khung-chương-trình-quốc-gia-2026)
+- [2. Thiết kế Mỹ thuật & UI/UX](MASTER_PLAN.md#2-thiết-kế-mỹ-thuật--uiux)
+  - [2.1 Yêu cầu Cốt lõi: 2D Thuần túy](MASTER_PLAN.md#21-yêu-cầu-cốt-lõi-2d-thuần-túy)
+  - [2.2 Phong cách Nghệ thuật](MASTER_PLAN.md#22-phong-cách-nghệ-thuật)
+  - [2.3 Bảng Quy tắc "Not an AI UI"](MASTER_PLAN.md#23-bảng-quy-tắc-not-an-ai-ui)
+  - [2.4 Quy tắc Game Feel & Juice](MASTER_PLAN.md#24-quy-tắc-game-feel--juice)
+  - [2.5 Tiêu Chuẩn Icon & Typography: Client Game Thực Thụ vs Admin Web App](MASTER_PLAN.md#25-tiêu-chuẩn-icon--typography-client-game-thực-thụ-vs-admin-web-app)
+- [3. Gameplay & Màn hình Chọn Nhân vật](MASTER_PLAN.md#3-gameplay--màn-hình-chọn-nhân-vật)
+  - [3.0 Màn hình Tạo & Chọn Nhân vật](MASTER_PLAN.md#30-màn-hình-tạo--chọn-nhân-vật)
+  - [3.1 Bộ sưu tập 12 Nhân vật Chibi](MASTER_PLAN.md#31-bộ-sưu-tập-12-nhân-vật-chibi)
+  - [3.2 Khay Tên Biệt danh 1-Chạm](MASTER_PLAN.md#32-khay-tên-biệt-danh-1-chạm)
+  - [3.3 Vòng lặp Phiên chơi](MASTER_PLAN.md#33-vòng-lặp-phiên-chơi)
+  - [3.4 Cấu trúc Thế giới Game](MASTER_PLAN.md#34-cấu-trúc-thế-giới-game)
+  - [3.5 Các Cơ chế Mini-Game Cốt lõi](MASTER_PLAN.md#35-các-cơ-chế-mini-game-cốt-lõi)
+- [4. Đánh Giá Năng Lực & Cơ Chế Phục Hồi](MASTER_PLAN.md#4-đánh-giá-năng-lực--cơ-chế-phục-hồi)
+  - [4.1 Mô hình Đánh giá Năng lực — Quyết Định Chốt Cho MVP](MASTER_PLAN.md#41-mô-hình-đánh-giá-năng-lực--quyết-định-chốt-cho-mvp)
+  - [4.2 Tuyến Tính Hóa Lộ Trình Học Tập Trong MVP](MASTER_PLAN.md#42-tuyến-tính-hóa-lộ-trình-học-tập-trong-mvp)
+  - [4.3 Quy trình Đánh Giá Sau Lượt Chơi & Nút "Làm Lại Câu Sai"](MASTER_PLAN.md#43-quy-trình-đánh-giá-sau-lượt-chơi--nút-làm-lại-câu-sai)
+- [5. Pipeline Nội dung AI & Kiểm thực Deterministic](MASTER_PLAN.md#5-pipeline-nội-dung-ai--kiểm-thực-deterministic)
+  - [5.1 Ranh giới Cốt lõi của AI](MASTER_PLAN.md#51-ranh-giới-cốt-lõi-của-ai)
+  - [5.2 Pipeline Xử lý Tài liệu PDF/DOCX [Phase 2]](MASTER_PLAN.md#52-pipeline-xử-lý-tài-liệu-pdfdocx-phase-2)
+  - [5.3 Bảng Quy tắc Kiểm thực Nội dung](MASTER_PLAN.md#53-bảng-quy-tắc-kiểm-thực-nội-dung)
+- [6. Module Trường học: Nạp Đề thi & Exam Simulator [Phase 2]](MASTER_PLAN.md#6-module-trường-học-nạp-đề-thi--exam-simulator-phase-2)
+  - [6.1 Quy trình Xử lý Đề thi — Pipeline Quản Trị Viên (Admin) [Phase 2]](MASTER_PLAN.md#61-quy-trình-xử-lý-đề-thi--pipeline-quản-trị-viên-admin-phase-2)
+  - [6.2 Chế độ Chơi Đề thi — Forest Exam Quest [Phase 2]](MASTER_PLAN.md#62-chế-độ-chơi-đề-thi--forest-exam-quest-tùy-biến-theo-số-câu-của-đề-phase-2)
+  - [6.3 Báo cáo Kết quả & Màn Luyện Bổ trợ (MVP — Phase 1)](MASTER_PLAN.md#63-báo-cáo-kết-quả--màn-luyện-bổ-trợ-vận-dụng-nhẹ-nhàng-chuẩn-3-mức-độ-bộ-gdđt-trong-mvp--phase-1)
+- [7. Admin CMS & Trải nghiệm Phụ huynh](MASTER_PLAN.md#7-admin-cms--trải-nghiệm-phụ-huynh)
+  - [7.1 Phân hệ Admin CMS [Phase 2]](MASTER_PLAN.md#71-phân-hệ-admin-cms-đơn-vị-duy-nhất-nạp-đề--quản-trị-crud-toàn-bộ-game--phase-2)
+  - [7.2 Trải Nghiệm Thống Nhất Bé & Cha Mẹ (Client Game Canvas 2D)](MASTER_PLAN.md#72-trải-nghiệm-thống-nhất-bé--cha-mẹ-hồ-sơ-nhân-vật--sổ-nhật-ký-thám-hiểm--100-trong-client-game-canvas-2d)
+- [8. Kiến trúc Kỹ thuật & Hạ tầng Miễn phí](MASTER_PLAN.md#8-kiến-trúc-kỹ-thuật--hạ-tầng-miễn-phí)
+  - [8.1 Ngăn xếp Công nghệ Chi tiết](MASTER_PLAN.md#81-ngăn-xếp-công-nghệ-chi-tiết)
+  - [8.2 Sơ đồ Kiến trúc Hệ thống](MASTER_PLAN.md#82-sơ-đồ-kiến-trúc-hệ-thống)
+- [9. Mô hình Dữ liệu & Content Schemas](MASTER_PLAN.md#9-mô-hình-dữ-liệu--content-schemas)
+  - [9.1 Các Thực thể Cốt lõi](MASTER_PLAN.md#91-các-thực-thể-cốt-lõi)
+  - [9.2 Schema Dữ liệu Tiến độ](MASTER_PLAN.md#92-schema-dữ-liệu-tiến-độ)
+- [10. Analytics — Sự kiện Game & Học tập](MASTER_PLAN.md#10-analytics--sự-kiện-game--học-tập)
+- [11. Phạm vi MVP & Tiêu chí Nghiệm thu](MASTER_PLAN.md#11-phạm-vi-mvp--tiêu-chí-nghiệm-thu)
+  - [11.1 Phạm vi Vertical Slice Đầu tiên](MASTER_PLAN.md#111-phạm-vi-vertical-slice-đầu-tiên)
+  - [11.2 12 Tiêu chí Nghiệm thu Bắt buộc](MASTER_PLAN.md#112-12-tiêu-chí-nghiệm-thu-bắt-buộc)
+- [12. Lộ trình Triển khai (Roadmap)](MASTER_PLAN.md#12-lộ-trình-triển-khai-roadmap)
+- [13. Ma trận Rủi ro & Quyết định Bảo lưu](MASTER_PLAN.md#13-ma-trận-rủi-ro--quyết-định-bảo-lưu)
+- [14. Phụ lục Kỹ thuật & Tài liệu Kỹ năng Nội bộ](MASTER_PLAN.md#14-phụ-lục-kỹ-thuật--tài-liệu-kỹ-năng-nội-bộ)
+- [PHỤ LỤC BỔ SUNG v2.4](MASTER_PLAN.md#phụ-lục-bổ-sung-v24)
+- [Kế hoạch Thực hiện (Sau khi được Duyệt)](MASTER_PLAN.md#kế-hoạch-thực-hiện-sau-khi-được-duyệt)
+- [Bảng Đối chiếu Nguồn → MASTER_PLAN.md](MASTER_PLAN.md#bảng-đối-chiếu-nguồn--master_planmd)
+- [Cần Tôi Quyết định / Xác minh](MASTER_PLAN.md#cần-tôi-quyết-định--xác-minh)
 
 ---
 
 ## 0. Giao thức Antigravity & Tóm tắt Điều hành
+
+<a id="00-giao-thức-tự-động-hóa-antigravity"></a>
 
 ### 0.0 Giao thức Antigravity & Nguyên Tắc Không Tự Động Thực Thi
 
@@ -208,6 +188,8 @@ Nền tảng phiêu lưu học toán thích ứng dành cho học sinh tiểu h�
 | **Tâm lý sợ sai và dễ nản**                           | Tuyệt đối không dùng âm thanh "buzz" gay gắt hay dấu X đỏ trừng phạt. Khi làm sai: nene chỉ nghiêng đầu băn khoăn, phát âm thanh **bloop** nhẹ nhàng và đưa ra gợi ý bằng đồ vật trực quan |
 
 ---
+
+<a id="13-khung-chương-trình-quốc-gia-2026"></a>
 
 ### 1.3 Khung Chương trình GDPT 2018 & Bộ SGK Thống Nhất Toàn Quốc Năm Học 2026–2027
 
@@ -424,9 +406,11 @@ Mở ứng dụng → bootstrap asset pack nhỏ → `00C/initial-loading` → `
 | 11  | **Bé Hổ Vằn Dũng Cảm**      | Băng đô tai hổ sọc cam đen, luôn hăng hái tiến lên phía trước    |
 | 12  | **Bé Rồng Con Tí Nị**       | Cặp sừng rồng nhỏ màu ngọc bích, cánh nhỏ xinh sau lưng          |
 
-_(Đặc tả chi tiết từng nhân vật xem tại [Phụ lục K](#phụ-lục-k--đặc-tả-12-nhân-vật-chibi-khởi-đầu))_
+_(Đặc tả chi tiết từng nhân vật xem tại [Phụ lục K](MASTER_PLAN.md#phụ-lục-k--đặc-tả-12-nhân-vật-chibi-khởi-đầu))_
 
 ---
+
+<a id="32-khay-tên-biệt-danh-1-chạm"></a>
 
 ### 3.2 Khay Nhập Tên & Biệt danh
 
@@ -454,10 +438,11 @@ _(Đặc tả chi tiết từng nhân vật xem tại [Phụ lục K](#phụ-l�
 
 ---
 
+<a id="34-cấu-trúc-thế-giới-game"></a>
+
 ### 3.4 Cấu trúc Thế giới Game & Kiến Trúc 5 Khối Lớp
 
 **Cập nhật Founder05/10 — căn cứ Admin và plan Sông:** Làng Phép Cộng hiện15 published placement theo API local database, boss av_019 ở order15 (revision av_019_cms_import_v3); baseline12 và các tổng110/111 trong handoff cũ không phải số lượng live. [Plan Sông](phases/phase-03-grade1-expansion/subtraction-river-founder-review-2026-10-05.md) đã được Founder chốt15 placement (14 thường+boss10 câu), ba mini game mới+ba extension, concept/cast/popup; miền số tăng dần trong10→đến20 đã chốt. Progression bình thường vẫn giữ, cha mẹ Google đúng chủ được mở đảo đã hoàn thiện/released/publish ngay từ lúc tạo nhân vật dù bé chưa qua màn; không auto-enable, không ghi completed/reward. Các loại/mode phải có trong Admin để Founder manual check theoAGENTS§20. Map phải tạo/preview/publish immutable cấu hình trong Admin trước client; snapshot Admin hiện nhanh, fresh API thay dữ liệu tạm kể cả rỗng/hidden/deleted, apply sau fade an toàn. Gói map editor/revision mới chưa triển khai; không mở Sông từ source fallback. Tổng Phase3 chốt lại sau review từng đảo, không tự bù node.
-
 
 **[Scope cập nhật theo Founder 04/10/2026; baseline 64 (10/12/12/10/10/10) giữ trong register lịch sử]**
 
@@ -620,6 +605,8 @@ flowchart TD
 >   4. **Cơ chế phục hồi cốt lõi:** Cung cấp ngay nút to bản **"LÀM LẠI CÂU SAI"** để con bấm vào chơi lại trực tiếp các câu vừa nhầm lẫn và nắm vững kiến thức ngay trong buổi chơi.
 
 ---
+
+<a id="42-tuyến-tính-hóa-lộ-trình-học-tập-trong-mvp"></a>
 
 ### 4.2 Tuyến Tính Hóa Lộ Trình Học Tập Trong MVP & Quy Định Gán Mức 1/2/3 Cho Game Tạo Sẵn
 
@@ -980,8 +967,7 @@ Mỗi màn chơi trong hệ thống luôn có một trong 4 trạng thái rõ r�
 
 Phase 3 không tạo backend hoặc hệ thống đăng nhập mới. Đây là luồng mở rộng dữ liệu, asset, màn chơi và quản trị Grade 1 trên các thành phần đã hình thành ở Phase 1–2. Sáu vùng dùng cùng Game Client, API, kho blueprint và Admin CMS; khác nhau ở blueprint, prerequisite, asset pack và trạng thái tiến độ.
 
-**Lịch sử Phase 3 review audit — 02/10/2026 (baseline đã được scope 04/10 và audit 3.A thay thế):** [Kế hoạch thực thi](phases/phase-03-grade1-expansion/implementation-plan.md), [64-row register](phases/phase-03-grade1-expansion/curriculum-level-map.md) và [screen inventory](phases/phase-03-grade1-expansion/screen-inventory.md) đã có; source/coverage/prerequisites/mechanic decisions vẫn pending. Giữ 10 seed thật (có cả shape/arithmetic/story), nf_009→03E và 03D practice-only; 3 selectable MVP avatars, 9 khóa; phone game landscape/portrait rotate-state; hints OFF, requirements ON; browser audio default 02/10. Không force Forest completed; không tạo catalog API thứ hai, không bank-publish→core-placement tự động. 03M/Unlock All/cinematic 3.5s là proposal. [Thông báo NXB 29/04/2026](https://www.nxbgd.vn/bai-viet/nha-xuat-ban-giao-duc-viet-nam-thong-bao-ve-viec-su-dung-sach-giao-khoa-nam-hoc-2026-2027) cho phép tiếp tục dùng sách in trước 2026 ngoài danh mục chỉnh sửa; không bắt buộc bản in mới 2026, vẫn xác minh nguồn/bài/trang thực tế.
-
+**Lịch sử Phase 3 review audit — 02/10/2026 (baseline đã được scope 04/10 và audit 3.A thay thế):** [Kế hoạch thực thi](CHANGELOG.md#docs-migrated-implementation-plan-2026-10-02), [64-row register](phases/phase-03-grade1-expansion/curriculum-level-map.md) và [screen inventory](phases/phase-03-grade1-expansion/screen-inventory.md) đã có; source/coverage/prerequisites/mechanic decisions vẫn pending. Giữ 10 seed thật (có cả shape/arithmetic/story), nf_009→03E và 03D practice-only; 3 selectable MVP avatars, 9 khóa; phone game landscape/portrait rotate-state; hints OFF, requirements ON; browser audio default 02/10. Không force Forest completed; không tạo catalog API thứ hai, không bank-publish→core-placement tự động. 03M/Unlock All/cinematic 3.5s là proposal. [Thông báo NXB 29/04/2026](https://www.nxbgd.vn/bai-viet/nha-xuat-ban-giao-duc-viet-nam-thong-bao-ve-viec-su-dung-sach-giao-khoa-nam-hoc-2026-2027) cho phép tiếp tục dùng sách in trước 2026 ngoài danh mục chỉnh sửa; không bắt buộc bản in mới 2026, vẫn xác minh nguồn/bài/trang thực tế.
 
 ```mermaid
 flowchart LR
@@ -1124,6 +1110,8 @@ school_exam_completed | remediation_quest_started
 
 ## 11. Phạm vi MVP & Tiêu chí Nghiệm thu
 
+<a id="111-phạm-vi-vertical-slice-đầu-tiên"></a>
+
 ### 11.1 Phạm vi Phase 1 (Vertical Slice / MVP) — 100% Game Tạo Sẵn
 
 **[v2.4 — Phân Định Phạm Vi Phase 1 vs Phase 2]**
@@ -1138,6 +1126,8 @@ school_exam_completed | remediation_quest_started
 - **Lưu ý phạm vi:** **Không có tính năng tải tài liệu đề thi trường học (PDF/DOCX/ảnh) hay Admin CMS trong Phase 1.** Toàn bộ luồng này được chuyển sang **Phase 2**.
 
 ---
+
+<a id="112-12-tiêu-chí-nghiệm-thu-bắt-buộc"></a>
 
 ### 11.2 12 Tiêu chí Nghiệm thu Bắt buộc cho Phase 1 (MVP)
 
@@ -1171,7 +1161,6 @@ school_exam_completed | remediation_quest_started
 
 **Cập nhật Founder04/10/2026:** xác nhận Làng Cộng12 trạm mới theo [mô tả chi tiết](phases/phase-03-grade1-expansion/addition-village-gameplay-review-2026-10-04.md), tiếp tục từ asset mẫu av_005 và review trước code. Mốc111/18–19–19–19–18–18 dưới đây là phân bổ trước khi rút Cộng; nếu giữ các vùng khác như bảng cũ thì tổng kế hoạch là104 (18–12–19–19–18–18). Đây là phép đối chiếu số lượng, chưa chốt mapping chi tiết bốn đảo còn lại; không tự bù7 node. Source12 đang dang dở, không coi cập nhật scope là nghiệm thu gameplay.
 
-
 **[v2.4 — Phân Định Minh Bạch Từng Phase & Bảng Thống Kê Master]**
 
 > **⚠️ QUY TẮC BẢO TRÌ & CẬP NHẬT KẾ HOẠCH (PHASE MAINTENANCE RULE):**
@@ -1191,7 +1180,7 @@ Phase 2 CMS phải lưu metadata đủ để Phase 3 dùng chung catalog: grade,
 | **Phase 3** | **Mở Rộng Trò Chơi Bổ Trợ Toán Lớp 1** | Hoàn thiện 111 level cốt lõi Lớp 1 và triển khai đủ sáu vùng theo prerequisite đã duyệt; là mốc hoàn tất phạm vi triển khai hiện tại sau Phase 1 map/client và Phase 2 Admin. Kiến trúc Phase 3 dùng lại Game Client, Route Handlers, Neon và Admin CMS; sơ đồ riêng tại §8.2, screen/state flow đầy đủ tại `FULL_SCREEN_FLOW.md`. | • Bổ sung 93 node cho năm đảo mới; giữ 18 placement Rừng, gồm bus `nf_018` và game Admin đã tạo. Làm từng đảo tuần tự, chốt mapping chi tiết của đảo hiện tại cùng map/path, animation mở đảo, assets và gameplay integration trước khi chuyển đảo kế.<br/>• Mỗi level có mục tiêu luyện vừa sức, nội dung đúng toán; mapping SGK (tập/chủ đề/bài/trang) chỉ ghi khi đã xác minh, không buộc phủ hết sách; có prerequisite, độ khó, Mức 1/2/3, blueprint, mechanic, validation, assets, remediation và Admin version/status.<br/>• Level cuối mỗi vùng hiện được quy hoạch là Boss Review, nằm trong số lượng level vùng, không cộng thêm 6 level; đánh dấu rõ bằng metadata `isBoss`.<br/>• Mở rộng Màn 02 bằng hai view bản đồ tuần tự: `world-overview` hiển thị sáu vùng, không có level nodes; bé enter một vùng đã mở rồi mới thấy `region-level-path` cuộn riêng, tạo node/path segment theo data và không giới hạn ở một số node cố định hoặc endpoint. Cờ boss hiển thị trên node chuẩn theo `isBoss`, không suy từ thứ tự. Mở/khóa theo prerequisite/progress. Nâng cấp đủ 17 preset/14 layout cũ và dựng 18 hồ sơ H–M (03M layout riêng); mỗi game có contract trước code.<br/>• Mở rộng `04`, `04B`, `05`, `07` cho badge/vùng, tiến độ sáu vùng, history và remediation đúng level; mở rộng metadata Admin để quản lý nội dung cả sáu vùng.<br/>• Quy trình: 3.A audit (đã xong) → 3.B gameplay/Admin source (đã triển khai, Founder QA pending) → tiếp tục 3.D/3.E theo vertical slice từng đảo, bắt đầu Làng Phép Cộng → 3.F tích hợp/QA cuối. Không chờ Founder thử toàn catalog để bắt đầu đảo đầu; không đánh dấu phần chưa xem là accepted. Với từng đảo, hoàn thiện mapping và screen inventory/flow → animation storyboard (kể cả lần đầu mở/đi vào đảo) → mockup → lặp asset gap/review và code theo từng màn/view. Founder manual acceptance vẫn là gate cho trạng thái phát hành. Coverage toàn phase audit ở cuối; file hướng dẫn từng work package ở `docs/phases/phase-03-grade1-expansion/`.<br/>• Tạo gap môi trường từng vùng khi màn hiện tại cần; reuse cả sáu landmark Phase 1 (năm vùng khóa chỉ đổi runtime state), cùng canonical frame/UI/actor/actions/token/props/nền cùng context và 00C loader từ shared registry. Mỗi animation phải map tới asset/frame hoặc Phaser component/tween được lập manifest; mockup chỉ tham khảo, không crop làm runtime asset. | • Client `apps/game` với map/level-path, mechanic templates và blueprint data.<br/>• Admin CMS/API `apps/web` + Postgres catalog/version/history.<br/>• Asset packs theo vùng; Google TTS/IndexedDB/offline sync.                              | ❌ Không làm 111 layout/scene tách biệt khi khác nhau ở dữ liệu.<br/>❌ Không cho trẻ/phụ huynh tạo, sửa, xóa hoặc xuất bản game.<br/>❌ Không làm Lớp 2–5 trước khi hoàn tất Lớp 1.<br/>❌ Không mở animation contract/mockup trước screen inventory/flow được duyệt; không mở asset generation trước animation contract và mockup được duyệt; không code màn hiện tại trước review asset của màn đó; không buộc asset/coverage toàn phase trước code màn đầu. Founder manual QA theo Rule 8. | ⏳ **3.A/3.B source hoàn tất; bắt đầu vertical slice Làng Phép Cộng; Founder QA pending** |
 | **Phase 4** | **Mở Rộng Lớp 2 Đến Lớp 5** _(Multi-Grade Expansion)_           | Mở rộng nền tảng giáo dục cho toàn bộ cấp Tiểu học (Lớp 2, Lớp 3, Lớp 4, Lớp 5) bằng cách tái sử dụng Core Engine, Game Feel và Pipeline đã hoàn thiện.                                                                                                                                                                           | • Mở khóa 4 Hòn Đảo lớn trên Bản Đồ Thế Giới: Vương Quốc Lớp 2, Vương Quốc Lớp 3, Vương Quốc Lớp 4, Vương Quốc Lớp 5 (xóa bỏ làn mây mờ thần tiên).<br/>• Cập nhật Cây kỹ năng SGK Kết Nối Tri Thức cho các khối lớp tương ứng (phép nhân, chia, phân số, hình học nâng cao).<br/>• Bổ sung các cơ chế mini-game mới phù hợp lứa tuổi 8–11 tuổi (nhưng vẫn giữ phong cách Chibi Storybook ấm áp).<br/>• Hỗ trợ nghiên cứu tính năng Mastery 0–100 hoặc phân tích học lực sâu cho các lớp lớn khi có dữ liệu kiểm chứng.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | • Core Game Engine tái sử dụng (`packages/*`).<br/>• Multi-grade Curriculum Engine & Question Engine.<br/>• Postgres Database đa khối lớp.                                                                                                     | ❌ Giữ vững triết lý "Game đích thực, không áp lực", không biến thành phần mềm luyện thi căng thẳng.<br/>❌ Giữ nguyên kiến trúc client/admin phân định rõ ràng.                                                                                                                                                                                                                                                                                                                              |                                            ⏳ **Kế Hoạch Dài Hạn**                                            |
 
-_(Cổng quyết định chi tiết xem tại [Phụ lục R](#r-roadmap-bổ-sung-cổng-quyết-định--dod))_
+_(Cổng quyết định chi tiết xem tại [Phụ lục R](MASTER_PLAN.md#r-roadmap-bổ-sung-cổng-quyết-định--dod))_
 
 ---
 
@@ -1298,7 +1287,7 @@ Chặn triệt để: 3D render, photorealistic, CGI, bóng nhựa, neon glow,
 - Câu đọc lấy từ question instance thực tế, kể cả Chơi lại sinh câu mới. Chuẩn hóa phép toán không suy diễn đáp án; cache identity theo text/provider/model/voice/settings và policy revision. Không tạo video/ghi âm đề seed cố định. Chuẩn bị audio từ đầu câu, gợi ý vẫn theo timer3s/autoHints đã duyệt.
 - WebAudio unlock từ gesture, decode bounded/reuse, cancel stale narration khi đổi câu/màn; offline dùng cache local/browser phù hợp hoặc visual help. Chuyển cảnh không chờ TTS.
 - Web Admin `/settings/voice` cung cấp catalog/preview/draft/publish/rollback; roleadmin ghi cấu hình versioned/audit vào DB. Game nhận public config API, không chứa host/token. ENV chỉ host và token server-side; không hardcode người đọc trong scene. Default policy là fallback khi chưa có cấu hình publish.
-- Đo local 3 câu mới Trúc Ly 0.48–1.30s; cache worker <1ms, không phải cam kết trên điện thoại/deploy. Hạ tầng hosting không mặc nhiên miễn phí, Edge không có SLA. [Plan & báo cáo](phases/phase-02-admin-platform/mobile-voice-implementation-report.md), [setup](../SETUP_AND_DEPLOYMENT.md#vietnamese-voice-worker).
+- Đo local 3 câu mới Trúc Ly 0.48–1.30s; cache worker <1ms, không phải cam kết trên điện thoại/deploy. Hạ tầng hosting không mặc nhiên miễn phí, Edge không có SLA. [Plan & báo cáo](CHANGELOG.md#log-0076), [setup](../SETUP_AND_DEPLOYMENT.md#vietnamese-voice-worker).
 
 ---
 
@@ -1327,7 +1316,7 @@ Chặn triệt để: 3D render, photorealistic, CGI, bóng nhựa, neon glow,
 | Game Design (catalog)            | `Moamen-R/Antigravity-Agent-Skills`           | Catalog discovery                     |
 | Web UI (Chỉ Admin CMS [Phase 2]) | `admin-cms-ui-ux` local                       | UI/UX web Admin (Tailwind v3 hiện có) |
 
-> **[BỔ SUNG v2.4 — ĐÃ XÁC MINH]** Toàn bộ các repo trên đã được rà soát và xác minh trực tuyến tại [Mục T](#t-nguồn-tham-khảo-kỹ-thuật--căn-cứ-pháp-lý-đã-hoàn-tất-xác-minh) và khóa thông số trong `docs/skills-lock.md`.
+> **[BỔ SUNG v2.4 — ĐÃ XÁC MINH]** Toàn bộ các repo trên đã được rà soát và xác minh trực tuyến tại [Mục T](MASTER_PLAN.md#t-nguồn-tham-khảo-kỹ-thuật--căn-cứ-pháp-lý-đã-hoàn-tất-xác-minh) và khóa thông số trong `docs/skills-lock.md`.
 
 ---
 
@@ -1581,7 +1570,7 @@ V2.3 đã có Phụ lục H liệt kê 4 kho GitHub, Phụ lục I chứa skill 
 
 **[BỔ SUNG v2.4]**
 
-**Đối chiếu source 01/10/2026:** runtime `Phaser.CANVAS`; 147 PNG canonical132,35 MiB giữ nguyên. Derivative lossless85,19 MiB; boot+landing13,48→8,00 MiB. Founder đã duyệt [plan tối ưu](phases/phase-02-admin-platform/performance-optimization-plan.md); [báo cáo triển khai](phases/phase-02-admin-platform/performance-implementation-report.md) ghi Query/SW/SQL/history/closet, tests PASS và manual gates. Chưa chứng minh đạt toàn bộ budget/FPS bên dưới. Phase1 vẫn DONE theo Founder; chưa deploy gói tối ưu.
+**Đối chiếu source 01/10/2026:** runtime `Phaser.CANVAS`; 147 PNG canonical132,35 MiB giữ nguyên. Derivative lossless85,19 MiB; boot+landing13,48→8,00 MiB. Founder đã duyệt [plan tối ưu](phases/phase-02-admin-platform/performance-optimization-plan.md); [báo cáo triển khai](CHANGELOG.md#log-0079) ghi Query/SW/SQL/history/closet, tests PASS và manual gates. Chưa chứng minh đạt toàn bộ budget/FPS bên dưới. Phase1 vẫn DONE theo Founder; chưa deploy gói tối ưu.
 
 Mục tiêu vận hành **60 FPS** và giảm bytes/decode trên thiết bị học sinh; cần đo cùng thiết bị/mạng trước và sau:
 
@@ -1693,6 +1682,8 @@ Mục tiêu vận hành **60 FPS** và giảm bytes/decode trên thiết bị h�
 
 ---
 
+<a id="r-roadmap-bổ-sung-cổng-quyết-định--dod"></a>
+
 ### R. Roadmap Bổ sung, Cổng Quyết định & DoD (Tiêu Chí Nghiệm Thu Từng Giai Đoạn)
 
 > **Lưu ý quan trọng:** Các cổng dưới đây là **tiêu chí nghiệm thu (acceptance gates) bắt buộc phải vượt qua bằng bằng chứng thực tế trước khi chuyển giao giữa các giai đoạn**. Toàn bộ các tiêu chuẩn kỹ thuật (monorepo, dependency lock `pnpm-lock.yaml`, schema & seed validator kiểm chứng toán học 10/10, skills-lock SHA và smoke test mẫu) cùng trọn bộ 9/9 Golden References (§N.1 gồm 5 màn benchmark phối cảnh + 4 sheet bóc tách rời JPG) đã hoàn tất 100%, chính thức đóng Cổng R.1 để sẵn sàng triển khai Phase 1.
@@ -1803,6 +1794,8 @@ Mục tiêu vận hành **60 FPS** và giảm bytes/decode trên thiết bị h�
 
 ---
 
+<a id="kế-hoạch-thực-hiện-sau-khi-được-duyệt"></a>
+
 ## Kế hoạch Thực hiện (Phase 0/1 DONE — chuẩn bị Phase 2)
 
 > **Mục này tách rõ khỏi nội dung tài liệu nguồn.**
@@ -1874,6 +1867,8 @@ _(Chi tiết theo Roadmap mục 12 và cổng kiểm tra mục R)_
 | Phụ lục T — Verified References           | §T                           | Đã hoàn tất tra cứu & xác minh 100%                                                                                         |
 
 ---
+
+<a id="cần-tôi-quyết-định--xác-minh"></a>
 
 ## Trạng Thái Quyết Định & Các Điểm Mở Cần Xác Nhận (Decision Status & Open Items)
 
@@ -1965,46 +1960,25 @@ _(Chi tiết theo Roadmap mục 12 và cổng kiểm tra mục R)_
 
 _Cập nhật source/Founder 01/10/2026: Phase0/1 DONE, Phase2 plan draft; các mốc 29/09 giữ để truy vết thiết kế. Không diễn giải lịch sử thành trạng thái pending hiện hành._
 
-### Handoff Admin UI và audit — 02/10/2026
-
-Founder đã yêu cầu triển khai plan redesign. [Báo cáo](phases/phase-02-admin-platform/admin-ui-implementation-report.md) ghi UI, build/HTTP evidence và manual QA pending. [Issues](phases/phase-02-admin-platform/open-issues.md): Canvas sandbox, server publish gate, MFA/capabilities, OCR/R2 thật và exam adapter chưa hoàn tất; browser audio default giữ hiện tại, natural/instant còn OPEN. Các đặc tả acceptance ở trên vẫn là mục tiêu, không suy source UI thành production-ready.
-
 ### Runtime Phase 2 — Founder yêu cầu 02/10/2026
 
-AUTH/MFA/capability, same-runtime Canvas sandbox, gate publish exact revision, real document worker/R2 verified purge, exam pinned adapter/owned run/response đã code. [Báo cáo hiện trạng](phases/phase-02-admin-platform/runtime-integration-report.md) thay audit chỉ UI trước đó. Không thay acceptance Phase 1; deployment và Founder manual QA còn pending. AUDIO-001 browser default, natural/instant OPEN.
-
+AUTH/MFA/capability, same-runtime Canvas sandbox, gate publish exact revision, real document worker/R2 verified purge, exam pinned adapter/owned run/response đã code. [Báo cáo hiện trạng](CHANGELOG.md#log-0078) thay audit chỉ UI trước đó. Không thay acceptance Phase 1; deployment và Founder manual QA còn pending. AUDIO-001 browser default, natural/instant OPEN.
 
 ### Phase2 —03P / MG-04 Kiểm kê giỏ quà (02/10/2026)
 
 Founder tiếp tục sau03O: Admin16E/16C chọn count_by_category,2–3 canonical loại/count/3options/range/layout/seed → Validate → draft →16B Canvas03P preview. OCR15C thiếu số giữ raw/manual. Bé xem đủ trang, tự đánh dấu vật (không auto tổng), chạm ô hiện tại rồi chọn số; feedback/sound/hero/prefs/recovery shared. Mỗi nhóm stablequestionID, đủ nhóm mới kết thúc, retry giữ nhóm đúng và chỉ làm nhóm sai; practice thay counts/assets/positions/options deterministic. Server exam/campaign version/proofs/ledger như03O, không sửa first score hoặc thưởng khi practice. [Contract03P](phases/phase-02-admin-platform/mockups/03P-count-category.prompt.md). Reuse5 fruit/mushroom art, không generation mới. MG-01–04 implemented-awaiting-Founder-QA, MG-05–07 planned; current revision phase2-pinned-v4-categories, redeploy Web/Game/worker khi phát hành. Không thêm ENV/dependency/migration/seed, Phase3 paused. Manual QA/rig gameplay/guest import/stale offline limits vẫn mở.
 
-
 **MG-04 UI sửa theo Founder 02/10/2026:** bản hiện hành là **một rổ chứa toàn bộ vật, ba số chọn trực tiếp**. Hỏi táo rồi cà rốt/loại tiếp theo, giữ nguyên vật và vị trí. Đã bỏ bảng/ô gỗ cạnh/icon trên cùng/marker/paging/arm được mô tả trong handoff đầu. Tạo/Sửa/preview dùng scene03P và form luật mới; scoring/retry/replay/server giữ. Reuse wicker_basket canonical, không generation. Revision hiện `phase2-pinned-v5-category-basket` thayv4; phát hành cần redeploy Web+Game và worker riêng, acceptance cũ chơi thử lại. Không ENV/key/dependency/migration mới, giữ cấu hìnhlocal/Vercel và không cần lấy key mới. Founder visual/audio QA pending; chưa commit/push/deploy. `/games/new` chọn Kiểm kê giỏ quà → Chơi thử; reload preview cũ để nhận runtime mới.
-
 
 **Review tiếp MG-04 (02/10/2026):** Founder yêu cầu giỏ nhỏ hơn và vật rải lung tung nhưng phải nằm trong giỏ. Basket cao420 thay620; seeded scatter trong ellipse lòng giỏ, góc±12°, giữ khoảng cách giữa các silhouette và không cắt qua miệng rổ. Toàn bộ vật vẫn hiện; vị trí không đổi khi chuyển câu. Reuse art, không ENV/key/dependency/migration mới. Runtime hiện `phase2-pinned-v6-category-scatter`; phát hành redeploy Web+Game/worker riêng đồng bộ, acceptance cũ chơi thử lại. Giữ cấu hìnhlocal/Vercel, không cần lấy key mới. Manual visual/audio QA tiếp tục pending, chưa commit/push/deploy.
 
-
 **MG-04 review03/10/2026 — tỷ lệ theo ảnh2:** Founder bác tỷ lệ giỏ420/fruit64; sửa sang giỏ190/fruit84 ở bài mẫu đúng mức DragDropScene, không scale nhỏ cả hai. Trộn vị trí có jitter/xoay, cho phép che nhẹ và nhô qua miệng rổ, sort theo y để vẽ sau–trước; vẫn thấy đủ và giữ vị trí qua câu. Bản này thay ràng buộc ellipse/no-overlap ở review trước. Current revision `phase2-pinned-v7-category-pile`, redeploy Web+Game/worker riêng khi phát hành và refresh preview. Không ENV/key/dependency/migration mới; giữ cấu hìnhlocal/Vercel, không cần lấy key mới. Founder visual/audio QA pending; không commit/push/deploy.
-
-## Phase 2 supplementary mini-games — MG-05 progress (03/10/2026)
-
-Founder đã duyệt triển khai lần lượt 7 mini-game; MG-05 nay được code thành mechanic `count_life_shapes` trên screen ID 03Q, không thêm seed Phase 1. Bé đếm đồ vật theo một shape-class vuông/tròn/chữ nhật/tam giác trên bảng và chọn số trực tiếp. Admin Tạo/Sửa và OCR review giữ manual confirmation khi ảnh không rõ; preview dùng Canvas runtime thật. Tham khảo [plan đã duyệt](phases/phase-02-admin-platform/seven-new-mini-games-plan.md#15-tiếp-tục-mg-05--tìm-hình-quanh-mình--03q-03102026) và [contract 03Q](phases/phase-02-admin-platform/mockups/03Q-count-life-shapes.prompt.md). MG-01–07 implemented-awaiting-Founder-QA; Founder manual QA còn pending. Không tự suy phase acceptance từ build; trạng thái “Phase 3 paused” ở ghi chú này là lịch sử và đã được thay bởi 3.B source cùng kế hoạch island-by-island ngày 04/10.
-
-**MG-06 / 03R tiến độ (03/10/2026):** `match_groups` đã triển khai ở Phaser scene, Admin Tạo/Sửa/OCR review và preview Canvas; nhóm vật + thẻ số, tap-to-connect, policy trùng số, practice seed và server validation. Reuse canonical fruit/connectors, chưa tạo asset mới. Runtime `phase2-pinned-v10-match-groups`; Founder manual QA/build/deploy còn pending. Xem [plan §16](phases/phase-02-admin-platform/seven-new-mini-games-plan.md#16-triển-khai-mg-06--nối-nhóm-với-số--03r-03102026) và [contract](phases/phase-02-admin-platform/mockups/03R-match-groups.prompt.md).
-
-
-**MG-07 / 03S tiến độ (03/10/2026):** `match_picture_sum` đã tích hợp schema/compiler/scoring/practice replay, Phaser scene, Admin Tạo/Sửa/OCR review/Canvas preview, attempt và completion validation. Chạm thẻ tổng một lần để nối; policy xử lý tổng trùng. Reuse canonical fruit/shapes/plus/rope/number cards; OCR giữ human review với nội dung mờ. Runtime `phase2-pinned-v14-picture-sum-layout`; Founder manual QA còn pending. Xem [plan §17](phases/phase-02-admin-platform/seven-new-mini-games-plan.md#17-triển-khai-mg-07--nối-tổng-bằng-hình--03s-03102026) và [contract](phases/phase-02-admin-platform/mockups/03S-picture-sums.prompt.md). MG-01–07 implemented-awaiting-Founder-QA; Phase 3 vẫn paused.
-
-## Handoff mỹ thuật/cast và thư viện mini game — 04/10/2026
-
-Phase3.B bổ sung10NPC/5boss canonical, props theo bối cảnh và modal49preset có snapshot thật; không đổi35core/110node hay17blueprint Rừng. Rule: sửa game/art/layout/frame/font/default phải invalidate và chụp lại ảnh modal cùng lượt sửa. [Cast](phases/phase-03-grade1-expansion/npc-island-cast.md), [modal](phases/phase-03-grade1-expansion/admin-game-gallery.md), [report manual](phases/phase-03-grade1-expansion/reports/phase-3b-manual-handoff-2026-10-04.md). Gameplay/Admin source và typecheck hoàn tất, actual Canvas/ảnh/performance chưa Founder nghiệm thu; chưa làm placement/map5đảo hoặc release.
 
 ## Mobile entry contract — Founder duyệt 04/10/2026
 
 Áp dụng [báo cáo mobile và phản hồi không mời cài trước chơi](phases/mobile-fullscreen-review-2026-10-04.md). Mở link → xoay ngang → Chơi; fullscreen theo capability/user gesture, không cam kết Zero URL Bar trên mọi iPhone/browser nhúng. Trợ giúp tùy chọn Canvas tại00A/08/18 hướng dẫn Safari Ẩn thanh công cụ hoặc mở browser ngoài. PWA là lựa chọn chủ động sau trải nghiệm/trong trợ giúp, không điều kiện vào game. Native và scroll hack không trong scope implementation. Không đổi số đảo/node/mini game; dùng chung shell viewport/safe area. Source đã nối, Founder mobile/auth/gallery QA pending.
 
-
 **Gallery hiện hành 04/10/2026 — tự lưu và batch:** Modal ưu tiên WebP đã lưu, chỉ chụp thiếu bằng Canvas ẩn; reuse R2/dev disk. Nút tạo lại toàn catalog tạo backend batch fresh với generation riêng, sống ngoài modal và resume sau tab đóng; Web chỉ notification hoàn tất khi backend kiểm đủ file. Không export/import thủ công và không headless worker độc lập. [Contract hiện hành](phases/phase-03-grade1-expansion/admin-game-gallery.md#contract-triển-khai-hiện-hành--tự-chụp-tự-lưu-batch-và-thông-báo-server). Scope/gate gameplay/đảo không thay đổi; actual images/manual QA pending.
 
 **Founder 05/10/2026 — hình dáng path và bước nhảy riêng theo đảo:** Mỗi đảo được có đường đi, khoảng cách trạm và nhịp cao độ/bước nhảy riêng để đa dạng theo địa hình. Dùng chung component node, bảng tên, font, hit area và quy cách Chibi (AGENTS §22); không áp bước ngang260px của Rừng cho tất cả đảo. Làng Cộng dùng cấu hình290px riêng; giữ seamless background, panel recycling, culling và catalog Admin đã publish.
+

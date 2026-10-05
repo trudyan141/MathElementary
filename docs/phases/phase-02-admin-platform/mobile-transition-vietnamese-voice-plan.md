@@ -38,7 +38,7 @@ Founder báo **iPhone 12 thường và Huawei Pad bị đơ khi chuyển màn**.
 
 Đo PNG bằng IHDR/stat, chỉ đọc ảnh runtime và JSON không nhạy cảm. Hiện có149PNG, tổng RGBA nếu tất cả cùng decode là704,78MiB, **không phải working set**. Artifact build có sẵn ghi85,95MiB encoded so với133,68MiB originals; không phải bytes tải một màn. Không chạy lại build hay script voice có env loader trong audit này.
 
-Các điểm nguồn: [map](../../../apps/game/src/scenes/WorldMapScene.ts), [handoff](../../../apps/game/src/services/sceneHandoff.ts), [audio](../../../apps/game/src/services/audio.ts), [generator](../../../scripts/generate-voice.mjs), [câu hỏi Chơi lại](../../../packages/shared-types/src/practice.ts), [lesson prompts](../../../apps/game/src/models/lessonSession.ts), [report tối ưu trước](performance-implementation-report.md).
+Các điểm nguồn: [map](../../../apps/game/src/scenes/WorldMapScene.ts), [handoff](../../../apps/game/src/services/sceneHandoff.ts), [audio](../../../apps/game/src/services/audio.ts), [generator](../../../scripts/generate-voice.mjs), [câu hỏi Chơi lại](../../../packages/shared-types/src/practice.ts), [lesson prompts](../../../apps/game/src/models/lessonSession.ts), [report tối ưu trước](../../CHANGELOG.md#log-0079).
 
 ## 2. Repo đã tìm và lựa chọn đề xuất
 
@@ -186,4 +186,4 @@ Sau khi approved implementation thay kiến trúc/provider/scripts/ENV: đồng 
 
 ## Kết quả triển khai
 
-Xem [báo cáo thực hiện và các gate còn mở](mobile-voice-implementation-report.md). A3 render tier/resize chỉ triển khai khi số đo thiết bị chứng minh cần; giữ logical1080 hiện tại. Migration DB thật, host production và nghiệm thu thiết bị do Founder cấu hình/manual test.
+Xem [báo cáo thực hiện và các gate còn mở](../../CHANGELOG.md#log-0076). A3 render tier/resize chỉ triển khai khi số đo thiết bị chứng minh cần; giữ logical1080 hiện tại. Migration DB thật, host production và nghiệm thu thiết bị do Founder cấu hình/manual test.

@@ -1,5 +1,7 @@
 # 03F — Puzzle Gate delivery
 
+Lịch sử triển khai/kiểm chứng xem [Nhật ký dự án](../../CHANGELOG.md); không append log vào đặc tả này.
+
 > **Latest acceptance 01/10/2026:** Founder xác nhận Phase1 DONE, map/closet fixed, baseline 266df0a. Implementation/QA pending trong nhật ký cũ ở file này đã được xác nhận đó thay thế; contracts/provenance vẫn có hiệu lực. Source/provider test evidence giữ riêng, không claim agent đã chạy cloud/browser. Next work [Phase2](../phase-02-admin-platform/README.md).
 
 ## Approved content and asset audit — 01/10/2026
@@ -16,12 +18,6 @@ Reuse same interior forest camera `loading_forest_clearing`, actual chosen Bo/Mi
 - Resize/back/shutdown cancels active drag and owned timers/listeners; model retains filled targets during resize. Async completion settles once, no reward on early exit.
 - All first-try target answers correct → doors open → actual 04 result, first-completion reward only. Any target first answered incorrectly → 04B summary with only those slot question IDs. Retry pre-fills previously correct slots; completing retry questions awards 5 acorns to encourage diligence (no duplicate stars/unlock).
 - Track per-slot attempts, actual selected hero, active duration and hints. No seed mutation, no timer penalties added. Client completion guard remains local; production persistence is separate outstanding work.
-
-## Verification and gate
-
-Implemented 03F and dependent 04B puzzle summary/retry. Typecheck and headless puzzle/counting regression PASS; Founder visual/touch/audio QA pending. Review entry will be `http://localhost:5174/?scene=03F&level=nf_003`; this respects existing progress locks. Enter from unlocked third node after both counting levels, or use existing family Fast Track setting. Do not auto-unlock via preview URL.
-
-Nene think/encourage pose was generated from its canonical idle reference before scene code. Target scope is the current seed circle/square pair; extra target socket types require their own registered assets before a future consumer. Original PNGs remain untouched; alpha content frames only normalize padding. Generated gate exterior has transparent alpha despite invisible RGB; visible contour inspected.
 
 ## Saved production originals and exact prompts
 

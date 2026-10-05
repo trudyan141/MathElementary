@@ -9,7 +9,7 @@ SourceBaseline: 977a0a3
 
 # Kế hoạch tối ưu hiệu năng dựa trên source và ảnh thực tế
 
-**Founder đã duyệt triển khai:** “lam đi nhưng phải dảm bảo ko làm hư hỏng, sai mất các chức năng đang có nhé”. Các gói cache/ảnh/Admin Query/SQL/history/closet rotation/icons đã triển khai và chạy regression. [Báo cáo implementation](performance-implementation-report.md) là evidence hiện tại; các phần dưới là phạm vi plan gốc và gate, không mặc định mọi proposal đều đã làm. Phase1 vẫn DONE; chờ manual QA gói tối ưu, chưa deploy.
+**Founder đã duyệt triển khai:** “lam đi nhưng phải dảm bảo ko làm hư hỏng, sai mất các chức năng đang có nhé”. Các gói cache/ảnh/Admin Query/SQL/history/closet rotation/icons đã triển khai và chạy regression. [Báo cáo implementation](../../CHANGELOG.md#log-0079) là evidence hiện tại; các phần dưới là phạm vi plan gốc và gate, không mặc định mọi proposal đều đã làm. Phase1 vẫn DONE; chờ manual QA gói tối ưu, chưa deploy.
 
 **Handoff Antigravity:** dùng implementation report để đối chiếu source và chạy checklist. Frontmatter Markdown không tạo thẻ Plan native; phiên Codex không có API artifact Antigravity. Không yêu cầu Founder duyệt lại cùng phạm vi đã duyệt; nếu đề xuất resize/trim/eviction/delta contract mới, trình artifact riêng cùng evidence.
 

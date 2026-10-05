@@ -1,5 +1,7 @@
 # Component Composition
 
+Lịch sử triển khai/kiểm chứng xem [Nhật ký dự án](../../../../docs/CHANGELOG.md); không append log vào đặc tả này.
+
 ## Contents
 
 - Items always inside their Group component
@@ -56,7 +58,7 @@ This applies to all group-based components:
 | `Bubble` (stacked) | `BubbleGroup` |
 | `Attachment` (in a row) | `AttachmentGroup` |
 
-Chat components nest in a fixed order (`MessageScrollerProvider` → `MessageScroller` → `MessageScrollerViewport` → `MessageScrollerContent` → `MessageScrollerItem`). See [chat.md](./chat.md).
+Chat components nest in a fixed order (`MessageScrollerProvider` → `MessageScroller` → `MessageScrollerViewport` → `MessageScrollerContent` → `MessageScrollerItem`). See [chat.md](chat.md).
 
 ---
 

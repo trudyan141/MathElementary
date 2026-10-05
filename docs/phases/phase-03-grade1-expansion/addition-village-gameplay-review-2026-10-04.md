@@ -1,13 +1,8 @@
 # Làng Phép Cộng — đề xuất làm lại gameplay để Founder duyệt
 
-## Runtime 12 trạm đã nối — 04/10/2026
+Lịch sử triển khai/kiểm chứng xem [Nhật ký dự án](../../CHANGELOG.md); không append log vào đặc tả này.
 
-Theo yêu cầu Founder “làm hết plan, không cần ngừng”, source hiện kích hoạt **addition-illustrated-v3: 11 trạm thường + boss10 vòng**, đã nối các board tương tác, ba bối cảnh, hai đáp án cho mỗi bài hai chuyến, map với node số chung kiểu Rừng (Founder sửa05/10: bỏ icon/landmark rổ/xe), reveal3giây, versioned retry và validator client/server. Bản draft/v2/19 trạm bên dưới là lịch sử trước lượt tiếp tục này. [Bàn giao runtime, thay đổi và checklist Founder](addition-village-runtime-handoff-2026-10-04.md) là trạng thái hiện hành. Asset chỉ tạo/sửa bằng image generator; không sửa pixel bằng Sharp. Kiểm toán học/model/typecheck/gallery contract đã chạy; **Canvas/art/touch/audio/thumbnail mới và seam native của path chưa nghiệm thu**. Chưa đóng toàn Phase3.
-
-
-Ngày 04/10/2026. **Cập nhật Founder trong lượt tiếp tục: xác nhận12 trạm mới là đúng và yêu cầu làm theo mô tả chi tiết này; tiếp tục từ kiểm kê/generate asset.** Bắt đầu mẫu `av_005` theo mục11, bàn giao asset để review trước code tiếp. Các đoạn “đề nghị/chờ duyệt/chưa sửa” phía dưới giữ làm lịch sử đề xuất; source đã có catalog12 trạm/compiler và board dang dở, chưa có bản gameplay mới hoàn chỉnh. Xem [audit và handoff hiện tại](README.md). Không đánh dấu art/runtime accepted từ xác nhận phạm vi.
-
-Môi trường Codex hiện không có công cụ Antigravity Interactive Artifact Plan native. Đây là tài liệu review tiếng Việt mở trong editor, không giả lập artifact hay gắn cờ đã được duyệt.
+**Phần phương án 12/19 trạm bên dưới là lịch sử.** Số 15 ở phần nguồn chuẩn cũng là snapshot Founder từng xác nhận sau thêm/bỏ game. Admin còn có thể thêm/xóa/ẩn/publish; cần số/thứ tự hiện tại phải kiểm database hoặc Admin/API live theo [quy trình](../../documentation-policy.md#dữ-liệu-admin-động-và-số-trạm), không lấy bảng này làm catalog hiện hành.
 
 ## 1. Điều Founder vừa chốt và phương án đề nghị
 
@@ -297,5 +292,37 @@ Lượt này chỉ rà source và viết bản duyệt. Chưa xóa game, đổi 
 - [Seed Rừng](../../seed-levels-phase1.json)
 - [Contract animation Phase 1](../phase-01-mvp-client/03-client-ui-animation.md)
 - [Asset registry shared](../../../apps/game/public/assets/shared/asset-manifest.json)
-- [Bàn giao Làng Phép Cộng hiện tại](addition-village-delivery.md)
+- [Bàn giao Làng Phép Cộng hiện tại](../../CHANGELOG.md#docs-migrated-addition-village-delivery)
 - [Contract ảnh gallery](admin-game-gallery.md)
+
+## Nguồn chuẩn và snapshot Làng
+
+Founder từng xác nhận Admin đã tăng Làng lên 15 trạm sau thêm/bỏ game; đây là snapshot, không giới hạn hoặc bảo đảm số hiện tại. Admin có thể thay đổi placement tiếp; cần số chính xác phải kiểm database hoặc Admin/API live đúng lớp/vùng/trạng thái và ghi thời điểm kiểm chứng. Các bảng 12/19 bên trên hoặc snapshot lịch sử không tự ghi đè catalog: khi sửa game phải đọc placement/blueprint/revision Admin hiện hành, giữ game Founder thêm và hidden/deleted. Boss `av_019` không được suy thứ tự từ hậu tố ID. Source-only fallback trong bàn giao cũ đã bị Admin-first thay thế.
+
+### Quyết định trình tự và mở đảo
+
+- Overview sắp các landmark trái sang phải, hàng trên xuống dưới: **Rừng Số Học → Làng Phép Cộng → Sông Phép Trừ** ở hàng trên; ba đảo còn lại ở hàng dưới. Rừng ở góc trên trái, Phép Cộng đứng ngay sau nó trên bản đồ.
+- Với hồ sơ thường, Làng Phép Cộng mở khi đã hoàn thành toàn bộ **18 placement Rừng** hiện hành, gồm xe buýt `nf_018` và Boss `nf_010`. Fast-track hiện hành giữ quyền bỏ qua khóa phục vụ thử nghiệm.
+- Khi bé quay từ đường Rừng về overview sau điều kiện mở, landmark Phép Cộng chuyển từ xám sang màu. Reveal chạy một lần theo hồ sơ bé và có bản rút gọn khi reduced motion bật. Các đảo khác chưa đổi điều kiện khóa.
+- Chạm landmark Phép Cộng đưa bé vào `region-level-path?regionId=addition_village`, một màn riêng không chồng node lên overview. Nút quay lại giữ focus/scroll theo vùng.
+
+### Bối cảnh và animation
+
+- Dùng landmark Làng Phép Cộng canonical đã có trên overview. Đường đi dùng background mới: vườn cây ăn quả, nhà làng, hàng rào hoa, cầu nhỏ và lối đá sáng màu chạy qua phần dưới; giữa màn giữ khoảng trống cho route và bé.
+- Runtime giữ tỉ lệ ảnh theo chiều cao viewport, tái dùng hữu hạn các panel nền khi vuốt xa và cắt node ngoài khung nhìn. Không kéo ngang một panel thành cả con đường. Cụm sparkle nhỏ nhấp nháy/bồng bềnh dọc route; reduced motion tắt chuyển động lặp.
+- **Reveal khi mở:** ghi cờ đã xem trước khi phát animation; landmark màu hiện ở vị trí cố định, ánh sao ấm mở dần và sparkle bung nhẹ trong khoảng 620–780 ms. Âm ba nốt chuông ngắn đi cùng lời mời tiếng Việt; không thay luật mở khóa hay làm lệch các landmark khác.
+- **Chọn đảo:** avatar đúng `chosenAvatarId` nhún/nhảy qua cổng, Nene xoay/vẫy; sau đó overview chuyển sang path riêng. **Di chuyển giữa node:** avatar/Nene nhảy theo route có squash nhẹ hiện hành. **Boss:** `BossRun` dùng Sư Tử Vàng, mười biểu tượng quả táo tiến độ và nền đảo Cộng; các lượt chọn tái dùng game A02–A06.
+- Sound cue dùng Web Audio tạo tại chỗ, theo cài đặt mute/effects; không fetch nhạc hoặc thêm ENV. Giọng dẫn vẫn theo voice service, không tự bật speech trong lúc người dùng đang nhập.
+
+### Asset register
+
+- Reuse: `island_addition_village`, ảnh xám khóa cùng landmark, `wooden_sign`, lock/cloud, sparkle/glow, HUD, selected avatar/Nene, số và dấu toán, fruit token, Sư Tử Vàng và apple reward hiện có.
+- New: [`addition-village-path-tile.png`](../../../apps/game/public/assets/phase-03/addition-village-path-tile.png), 1774×887 opaque PNG cho path/gameplay/Boss backdrop; [`addition-badge-v1.png`](../../../apps/game/public/assets/phase-03/addition-badge-v1.png), 1292×1217 alpha PNG riêng cho phần thưởng boss. Prompt/provenance nằm ở sidecar cạnh mỗi file.
+- Manifest: [`asset-manifest.json`](asset-manifest.json). Ảnh tile đã được agent xem ở kích thước đầy đủ; Founder vẫn cần kiểm tra chỗ nối, độ tương phản node, composition, art và Canvas thực tế. Không ghi status art-approved.
+
+### Đường đi riêng theo đảo — Founder 05/10/2026
+
+Mỗi đảo được có hình dáng path, khoảng cách trạm, nhịp cao độ và bước nhảy riêng để đa dạng theo địa hình. Chỉ component node, bảng tên dưới node `(0,80)`, kích thước, typography, hit area và quy cách mỹ thuật phải đồng nhất theo AGENTS §22. Không ép toàn bộ map dùng bước ngang 260px của Rừng.
+
+Làng Phép Cộng hiện dùng `REGION_PATH_CONFIGS.addition_village`: trạm đầu x=270, bước ngang290px, nhịp y ở canvas cao1080 là `[680,620,710,580,670,590,460,580,470,360,690,580,700]`, lặp theo catalog và co theo chiều cao; đuôi cuộn300px. `layoutPath(catalog,height,regionId)` và `pathWidth(levels,regionId)` cùng chọn cấu hình vùng khi vào đảo, resize hoặc revalidate catalog. Bé vẫn nhảy tới đúng tọa độ node bằng hop component chung, có reduced motion. Giữ catalog/revision/placement Admin hiện hành; sửa đường đi không thay nội dung game hay đáp án.
+

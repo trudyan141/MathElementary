@@ -546,3 +546,7 @@ MG-01–07 đã được đặt thành bảy trạm `nf_011–nf_017` sau các s
 `LessonScene` giữ câu hiện tại sau câu sai, tăng `attemptNumber` và tạo event ID riêng; remediation grouping giữ attempt sai đầu tiên một lần/câu/lượt. Icon hint hiện khi đạt ngưỡng cấu hình và chỉ lộ đáp án khi chạm. Admin form mới cho sửa lượt, thưởng, replay, retry, hint, boss rounds và các flags boss trước khi lưu.
 
 Game/Web typecheck PASS. Không chạy browser/manual tests, không chạy DB migration/seed, và không deploy; Founder manual gameplay/art/audio/responsive/Admin QA còn chờ. Rùa/cú là ví dụ câu chuyện, không tạo asset mới vì gameplay dùng art đã có.
+
+<a id="18-rà-soát-hoàn-tất-plan-7-mini-game-03102026"></a>
+
+Tham chiếu lịch sử: tìm đúng feature/ID bằng `pnpm docs:log -- --history`; owner hiện hành ở [docs index](../../README.md).

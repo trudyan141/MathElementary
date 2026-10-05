@@ -1,0 +1,5062 @@
+{
+  "version": 1,
+  "source": "docs/CHANGELOG.md",
+  "sourceHash": "8a44ca811d0e5eb811e2120ad07deac705e270bd9d48d3790431735d085e93f0",
+  "entries": [
+    {
+      "anchor": "dynamic-island-catalog-workflow-2026-10-05",
+      "startLine": 9,
+      "endLine": 17,
+      "title": "Số trạm Admin động và ví dụ luồng tiếp Phase 3 — 05/10/2026",
+      "taskId": "dynamic-island-catalog-workflow-2026-10-05",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "explicit",
+      "status": "closed",
+      "decisionStatus": "active",
+      "owner": "docs/documentation-policy.md",
+      "features": [
+        "documentation",
+        "addition_village"
+      ],
+      "ids": [],
+      "legacy": false,
+      "contentHash": "c4ed9df2cff14c6167f4bf5f82bf63fedf2a1c92e83644a478d7cb233e27b28b"
+    },
+    {
+      "anchor": "documentation-reorganization-2026-10-05",
+      "startLine": 18,
+      "endLine": 30,
+      "title": "Tái tổ chức docs — Founder duyệt triển khai, 05/10/2026",
+      "taskId": "documentation-reorganization-2026-10-05",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "explicit",
+      "status": "closed",
+      "decisionStatus": "active",
+      "owner": "docs/documentation-policy.md",
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": false,
+      "contentHash": "de658ebee964430e128eea31b2577a58881f846172fdd8422eb3d7d970941e4a"
+    },
+    {
+      "anchor": "subtraction-river-current-handoff",
+      "startLine": 31,
+      "endLine": 37,
+      "title": "Trạng thái Sông hiện hành",
+      "taskId": "subtraction-river-current-handoff",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "explicit",
+      "status": "open",
+      "decisionStatus": "active",
+      "owner": "docs/phases/phase-03-grade1-expansion/subtraction-river-delivery.md",
+      "features": [
+        "subtraction_river"
+      ],
+      "ids": [
+        "sr_001"
+      ],
+      "legacy": false,
+      "contentHash": "57feaf4a348fb2b9188279800e44b2702542509babbfaf6c46a8b53c1f0c81ff"
+    },
+    {
+      "anchor": "docs-review-feedback-2026-10-05",
+      "startLine": 38,
+      "endLine": 50,
+      "title": "Review tối ưu docs — rules version asset và đọc log, 05/10/2026",
+      "taskId": "docs-review-feedback-2026-10-05",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "explicit",
+      "status": "closed",
+      "decisionStatus": "superseded",
+      "owner": "AGENTS.md",
+      "features": [
+        "documentation",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": false,
+      "contentHash": "b58a213fd9c6472cb45a6353c929dbc7ec58246b0e04f9fec99e567fa3b1ad72"
+    },
+    {
+      "anchor": "log-0001",
+      "startLine": 51,
+      "endLine": 138,
+      "title": "Các cập nhật trước tiêu đề chính",
+      "taskId": "log-0001",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "gallery",
+        "auth",
+        "performance",
+        "celebration",
+        "asset"
+      ],
+      "ids": [
+        "av_019",
+        "nf_008",
+        "av_001",
+        "nf_018",
+        "nf_010"
+      ],
+      "legacy": true,
+      "contentHash": "ae498d7b15a6e9641e1282b7c9ca1e34c840acf97cfc21ead924f4e5609012f4"
+    },
+    {
+      "anchor": "log-0002",
+      "startLine": 139,
+      "endLine": 148,
+      "title": "Bãi bỏ hoàn toàn cơ chế mã OTP/MFA nội bộ — 02/10/2026",
+      "taskId": "log-0002",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "auth"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "88128b99bd736563021cc0fe7a831864124c5eeb1c9327ab4269544db2da2664"
+    },
+    {
+      "anchor": "log-0003",
+      "startLine": 149,
+      "endLine": 158,
+      "title": "Sửa lỗi Chơi thử — 02/10/2026",
+      "taskId": "log-0003",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "auth"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "a9880418879a182151037eaf88c451397d5f25119bab22fe08524332bdb063c4"
+    },
+    {
+      "anchor": "log-0004",
+      "startLine": 159,
+      "endLine": 172,
+      "title": "Preview lifecycle và Admin colors — 02/10/2026",
+      "taskId": "log-0004",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "cc7450789d69a30bfc6fa18796087bef2480f6ecef3c6456a20a638555677779"
+    },
+    {
+      "anchor": "log-0005",
+      "startLine": 173,
+      "endLine": 186,
+      "title": "Form tạo game dễ hiểu — 02/10/2026",
+      "taskId": "log-0005",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "auth"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "8ba7bd5aece272b65d8ab4614a3f1fe6b9a67592aee5d79c097ed391df4de851"
+    },
+    {
+      "anchor": "log-0006",
+      "startLine": 187,
+      "endLine": 205,
+      "title": "Theme shadcn và form validation — 02/10/2026",
+      "taskId": "log-0006",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "88df414c51055630de1d8cb218fb2bdd2b25e4e4e5b920d6289e0498def4f29d"
+    },
+    {
+      "anchor": "log-0007",
+      "startLine": 206,
+      "endLine": 267,
+      "title": "Phase 3 plan review và bộ tài liệu — 02/10/2026",
+      "taskId": "log-0007",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "performance",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "d21ee07e77d7e6f92aa72571664da39ed5eaf95a3c93fd027d3d2dc12fc93dcd"
+    },
+    {
+      "anchor": "log-0008",
+      "startLine": 268,
+      "endLine": 279,
+      "title": "Rà soát số lượt mở rương trên toàn bản đồ (03/10/2026)",
+      "taskId": "log-0008",
+      "eventDate": "2026-10-03",
+      "updatedAt": "2026-10-03",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "d53bcf2eeed02113fe3aae66409a73a57276c24e507a0f955fc0b63b72a1cdb9"
+    },
+    {
+      "anchor": "log-0009",
+      "startLine": 280,
+      "endLine": 299,
+      "title": "Phase 2 — bảy mini-game toán",
+      "taskId": "log-0009",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "763ffd69a7503748344f3c76b54a5f17acf9b1a57e59e0232068fc6a6e078281"
+    },
+    {
+      "anchor": "log-0010",
+      "startLine": 300,
+      "endLine": 312,
+      "title": "Gameplay fixes from Founder screenshots (03/10/2026)",
+      "taskId": "log-0010",
+      "eventDate": "2026-10-03",
+      "updatedAt": "2026-10-03",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "auth",
+        "asset"
+      ],
+      "ids": [
+        "nf_016"
+      ],
+      "legacy": true,
+      "contentHash": "b10a500690130adb3a90f138cdd75958d533bd90638725922996c43db5d79819"
+    },
+    {
+      "anchor": "log-0011",
+      "startLine": 313,
+      "endLine": 322,
+      "title": "Sửa 03M theo Founder — 04/10/2026",
+      "taskId": "log-0011",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "709aa1918b2827a42cb57de435d7363c3bd6c6f052c599195bb957e660da6121"
+    },
+    {
+      "anchor": "log-0012",
+      "startLine": 323,
+      "endLine": 334,
+      "title": "Mỹ thuật/cast 3.B — Founder manual review",
+      "taskId": "log-0012",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "8c40681ca135681bd9a50dd95bdeb0416d7ee7f9b2121e6156378680c726c443"
+    },
+    {
+      "anchor": "log-0013",
+      "startLine": 335,
+      "endLine": 354,
+      "title": "Admin chọn mini game có ảnh — 04/10/2026",
+      "taskId": "log-0013",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "gallery",
+        "auth",
+        "performance",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "b49d33a71a34d8c148586ab670b014840e7031b15f48b27cc0705b9ac2a106ab"
+    },
+    {
+      "anchor": "log-0014",
+      "startLine": 355,
+      "endLine": 380,
+      "title": "Runtime hiện hành v20 — art H/I/K/L và cache ảnh modal",
+      "taskId": "log-0014",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "gallery",
+        "auth",
+        "performance",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "2c98e0a7a6ab91c8958a96216cc5c6bade6ec32fae0a689392c2bac5722869ef"
+    },
+    {
+      "anchor": "log-0015",
+      "startLine": 381,
+      "endLine": 398,
+      "title": "Ảnh modal hiện hành — tự lưu, batch và notification server (04/10/2026)",
+      "taskId": "log-0015",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "gallery",
+        "performance"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "3cb92b123360d2dbf632a1e238b837b91a1fa12f8993b39dfc4af9a973654251"
+    },
+    {
+      "anchor": "log-0016",
+      "startLine": 399,
+      "endLine": 414,
+      "title": "Làng Phép Cộng — compiler/revision dự thảo, 04/10/2026",
+      "taskId": "log-0016",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "addition_village",
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "61fa52005c1d277f851c3856b1e1b4efc65e2ef8079b3cd2ded1ddbd6a8edbef"
+    },
+    {
+      "anchor": "log-0017",
+      "startLine": 415,
+      "endLine": 432,
+      "title": "Form ra đề trực quan cho 49 mẫu — 04/10/2026",
+      "taskId": "log-0017",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "bbac1013a5ff21deb584e19a3e6cd9925b8cb34a170eb01f7bfc691868f27ebf"
+    },
+    {
+      "anchor": "log-0018",
+      "startLine": 433,
+      "endLine": 452,
+      "title": "Làng Phép Cộng12 trạm — runtime v3,04/10/2026",
+      "taskId": "log-0018",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [
+        "av_008",
+        "av_015"
+      ],
+      "legacy": true,
+      "contentHash": "4abca8c738ef59481754fc5af56b5f3c36f88b079ada85632058ea75485fec73"
+    },
+    {
+      "anchor": "log-0019",
+      "startLine": 453,
+      "endLine": 464,
+      "title": "Chơi tiếp đúng vị trí — Founder 05/10/2026",
+      "taskId": "log-0019",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery"
+      ],
+      "ids": [
+        "av_001"
+      ],
+      "legacy": true,
+      "contentHash": "6a418d47fd6432529d02c27b7a67c59f513d0a953dabc520b9229066bdb7a09f"
+    },
+    {
+      "anchor": "log-0020",
+      "startLine": 465,
+      "endLine": 476,
+      "title": "03B — Đá sỏi nhiều ô trống (05/10/2026)",
+      "taskId": "log-0020",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "8c4e7261e1646cfc931e4ebebfee8c3b7ecaa81a7a7228ce19de719082e90a32"
+    },
+    {
+      "anchor": "log-0021",
+      "startLine": 477,
+      "endLine": 488,
+      "title": "Chuyển đảo bằng bé và Nene — Founder 05/10/2026",
+      "taskId": "log-0021",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "a5b50a2ce03f8988ce29d049e38ab7711a9899ed1c19d6b368fa52f7cf025ac7"
+    },
+    {
+      "anchor": "log-0022",
+      "startLine": 489,
+      "endLine": 508,
+      "title": "Thẻ đáp án kéo thả hình vuông — Founder 05/10/2026",
+      "taskId": "log-0022",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [
+        "av_001"
+      ],
+      "legacy": true,
+      "contentHash": "5ee329a3106be2409aff66c4d45a1e47e74a0220b5a0536cad0586f9cec46381"
+    },
+    {
+      "anchor": "log-0023",
+      "startLine": 509,
+      "endLine": 520,
+      "title": "Tỉ lệ nhân vật overview — Founder 05/10/2026",
+      "taskId": "log-0023",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "5122836bae6337406ac949e4d909254a8f5b2010f851baa7e326d0a3793ec9ae"
+    },
+    {
+      "anchor": "log-0024",
+      "startLine": 521,
+      "endLine": 532,
+      "title": "Một rổ trước/sau cho av_005 — Founder 05/10/2026",
+      "taskId": "log-0024",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [
+        "av_005"
+      ],
+      "legacy": true,
+      "contentHash": "39cb446e56118324596217ed2b32c7b310c06eecf1ce35406742be5b0b83de91"
+    },
+    {
+      "anchor": "log-0025",
+      "startLine": 533,
+      "endLine": 544,
+      "title": "Ô nhận phép toán bàn bánh — Founder 05/10/2026",
+      "taskId": "log-0025",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "f7fe2a972a5223ca3c7e7b835abe14706dafd63ce3ef8a40037e66cbc9134217"
+    },
+    {
+      "anchor": "log-0026",
+      "startLine": 545,
+      "endLine": 556,
+      "title": "Thu gọn ô bàn bánh — Founder 05/10/2026",
+      "taskId": "log-0026",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "5d588b1439c0d29733d00c3a33b21bb578d1d94d32bf6f267136aca4cb6c1514"
+    },
+    {
+      "anchor": "log-0027",
+      "startLine": 557,
+      "endLine": 568,
+      "title": "Giao giỏ: phép toán đủ và táo trên khay — Founder 05/10/2026",
+      "taskId": "log-0027",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [
+        "av_010"
+      ],
+      "legacy": true,
+      "contentHash": "dbb9daa953a5b096049860ff5f2520c289e5ff75b8f82b195034592758e3c8d1"
+    },
+    {
+      "anchor": "log-0028",
+      "startLine": 569,
+      "endLine": 582,
+      "title": "So tổng trên đĩa cân và giữ đáp án trong ô — Founder 05/10/2026",
+      "taskId": "log-0028",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [
+        "av_012"
+      ],
+      "legacy": true,
+      "contentHash": "76019cbbf23fc1a89ba6660248d0aeafd022c9e62c12a92a347e6820314a45ce"
+    },
+    {
+      "anchor": "log-0029",
+      "startLine": 583,
+      "endLine": 596,
+      "title": "Hai nhóm trên xe và giỏ trước/sau vượt 10 — Founder 05/10/2026",
+      "taskId": "log-0029",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [
+        "av_008",
+        "av_015",
+        "av_014",
+        "av_005"
+      ],
+      "legacy": true,
+      "contentHash": "acadf2b295e6bfe08156e48bcb454266c3eff6643bdd7f037e4332200a4067bd"
+    },
+    {
+      "anchor": "log-0030",
+      "startLine": 597,
+      "endLine": 606,
+      "title": "Căn ô táo trên xe ở lượt tiếp theo — Founder 05/10/2026",
+      "taskId": "log-0030",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "36181dc5b979d898b0d83907720fefbf14bc400f7baf418c5b8cdf1648e0d499"
+    },
+    {
+      "anchor": "log-0031",
+      "startLine": 607,
+      "endLine": 620,
+      "title": "Hai cách chơi hai bước trong Admin — review Founder 05/10/2026",
+      "taskId": "log-0031",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [
+        "av_015"
+      ],
+      "legacy": true,
+      "contentHash": "4c6e220ae0881c360e27a399d6b01734230fb8a118668c75d7767176c309f3cd"
+    },
+    {
+      "anchor": "log-0032",
+      "startLine": 621,
+      "endLine": 638,
+      "title": "Đồng bộ 12 trạm Làng Cộng vào Kho game Admin — Founder 05/10/2026",
+      "taskId": "log-0032",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "auth",
+        "asset"
+      ],
+      "ids": [
+        "av_016",
+        "av_018"
+      ],
+      "legacy": true,
+      "contentHash": "1604165925c079a19321aff92db2f4c5b3d426a86a48b19f7830187d3344a03c"
+    },
+    {
+      "anchor": "log-0033",
+      "startLine": 639,
+      "endLine": 654,
+      "title": "Sửa kẹt chuyển đảo và tải catalog — Founder 05/10/2026",
+      "taskId": "log-0033",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery",
+        "performance"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "7867c7c82ed005263b08dab5387ada608487046522f5ed06744704e9bdf9c353"
+    },
+    {
+      "anchor": "log-0034",
+      "startLine": 655,
+      "endLine": 668,
+      "title": "Luồng tải đảo và chọn vùng Admin — Founder 05/10/2026",
+      "taskId": "log-0034",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "4d702ecd04cd879ac1235ca0a059715da9544e6790dd8e205bc2f551acc53027"
+    },
+    {
+      "anchor": "log-0035",
+      "startLine": 669,
+      "endLine": 684,
+      "title": "Sửa treo giữa fade đảo → đường đi — 05/10/2026",
+      "taskId": "log-0035",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "3df6113a34d2e9fb70f3e1443657ab86fa746b474ad88176abb3c1edb91db02b"
+    },
+    {
+      "anchor": "log-0036",
+      "startLine": 685,
+      "endLine": 694,
+      "title": "Chuyển vật tự do và mũi tên hướng dẫn — 05/10/2026",
+      "taskId": "log-0036",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "0c13e1b33a57addb0f85c82bc5f63887993351b7442182245e2c9cd76c186bdd"
+    },
+    {
+      "anchor": "log-0037",
+      "startLine": 695,
+      "endLine": 706,
+      "title": "Review số lượng trên mũi tên — Founder 05/10/2026",
+      "taskId": "log-0037",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [
+        "av_015"
+      ],
+      "legacy": true,
+      "contentHash": "ce2ffab4324107a897ad3682e9b678a8ede9a858933121a73b41d116b04c4158"
+    },
+    {
+      "anchor": "log-0038",
+      "startLine": 707,
+      "endLine": 718,
+      "title": "Popup chinh phục đảo lần đầu — 05/10/2026",
+      "taskId": "log-0038",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "addition_village",
+        "gallery",
+        "performance",
+        "celebration",
+        "asset"
+      ],
+      "ids": [
+        "nf_010",
+        "av_019"
+      ],
+      "legacy": true,
+      "contentHash": "6bdd791278d91c68487e3223eb8c8bcdbe60104ea811a8fe6d287069a52866d7"
+    },
+    {
+      "anchor": "log-0039",
+      "startLine": 719,
+      "endLine": 736,
+      "title": "Bài thiếu số hai bước trong giỏ — Founder 05/10/2026",
+      "taskId": "log-0039",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "subtraction_river",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [
+        "av_005",
+        "av_014"
+      ],
+      "legacy": true,
+      "contentHash": "eb8ce2dd1a1bd07f9d18625096dd8b7056b549b4e3adfda6eb4da73010dcca15"
+    },
+    {
+      "anchor": "log-0040",
+      "startLine": 737,
+      "endLine": 748,
+      "title": "Đăng xuất / đổi Google trong game — 05/10/2026",
+      "taskId": "log-0040",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "gallery",
+        "auth"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "fb3dc0c8e9f371b06d07b217e0a16492f4d45ce3b7e9114142bccdcc80ad4694"
+    },
+    {
+      "anchor": "log-0041",
+      "startLine": 749,
+      "endLine": 766,
+      "title": "iPhone 12: quay lại chọn bạn / vùng màn hình — 05/10/2026",
+      "taskId": "log-0041",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "performance",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "29acf74de6147f108aebb6526f1a697f2a0bb467dbf4e47ea9aac6a14987506f"
+    },
+    {
+      "anchor": "log-0042",
+      "startLine": 767,
+      "endLine": 774,
+      "title": "Ghi nhận runtime/kiểm chứng",
+      "taskId": "log-0042",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "addition_village",
+        "asset"
+      ],
+      "ids": [
+        "nf_011",
+        "nf_017",
+        "nf_018",
+        "nf_010"
+      ],
+      "legacy": true,
+      "contentHash": "cda345f6137867a8f4497f72b0226157526ac2d21a4ebf9211146b0dd6235d39"
+    },
+    {
+      "anchor": "log-0043",
+      "startLine": 775,
+      "endLine": 782,
+      "title": "Ghi nhận runtime/kiểm chứng",
+      "taskId": "log-0043",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "e3d7e6be6cddbb4e6035c31ee3c5b88bfd9d8c3a2b087851327afb4a6dd1c521"
+    },
+    {
+      "anchor": "log-0044",
+      "startLine": 783,
+      "endLine": 790,
+      "title": "Ghi nhận runtime/kiểm chứng",
+      "taskId": "log-0044",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "c9da8845209104fbc7b118cb757753eac254dfcc8fd2f7c749102fbba23c989f"
+    },
+    {
+      "anchor": "log-0045",
+      "startLine": 791,
+      "endLine": 798,
+      "title": "Ghi nhận runtime/kiểm chứng",
+      "taskId": "log-0045",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [],
+      "ids": [
+        "nf_004",
+        "nf_007",
+        "nf_005",
+        "nf_006"
+      ],
+      "legacy": true,
+      "contentHash": "954012e5f00347d4a0c7dfa662a0fe9e5d92d5256b71c0e841fa94b4d8a156ed"
+    },
+    {
+      "anchor": "log-0046",
+      "startLine": 799,
+      "endLine": 806,
+      "title": "Ghi nhận runtime/kiểm chứng",
+      "taskId": "log-0046",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "d9f1bfc697fafb1b79d78468c2bc0e6265247e5ce2b2f697f95918e8d69c373e"
+    },
+    {
+      "anchor": "log-0047",
+      "startLine": 807,
+      "endLine": 858,
+      "title": "Các cập nhật trước tiêu đề chính",
+      "taskId": "log-0047",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "subtraction_river",
+        "addition_village",
+        "gallery",
+        "auth",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "367a7973b85e60c43edfb9688befc810c8122d3c1d3782777c2ac3539905e3c9"
+    },
+    {
+      "anchor": "log-0048",
+      "startLine": 859,
+      "endLine": 866,
+      "title": "Gallery — thử lại từng card, 05/10/2026",
+      "taskId": "log-0048",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "a77da877c5631a4472e7a4539066c4730292c2caaee25bbb789e29f785eafe11"
+    },
+    {
+      "anchor": "log-0049",
+      "startLine": 867,
+      "endLine": 876,
+      "title": "Admin — đối chiếu mã mini game, 04/10/2026",
+      "taskId": "log-0049",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "addition_village"
+      ],
+      "ids": [
+        "nf_008",
+        "av_001"
+      ],
+      "legacy": true,
+      "contentHash": "a04a29da7e5ef0e80a1c3f6906f7a38177b04815e02ea7186ec65536f7daa2f1"
+    },
+    {
+      "anchor": "log-0050",
+      "startLine": 877,
+      "endLine": 886,
+      "title": "Rừng Số Học — thêm game xe buýt, 04/10/2026",
+      "taskId": "log-0050",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [],
+      "ids": [
+        "nf_018",
+        "nf_010"
+      ],
+      "legacy": true,
+      "contentHash": "db5c3d59e1c46513f0b5e456421806eea7a43a14c837bd2af502acd629403cb2"
+    },
+    {
+      "anchor": "log-0051",
+      "startLine": 887,
+      "endLine": 896,
+      "title": "Phase 3.D/E — Làng Phép Cộng, 04/10/2026",
+      "taskId": "log-0051",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "05c9c9294cdfbfb14c59691d902b7a50d34c3870313c36f7a2ae88ab8df0433e"
+    },
+    {
+      "anchor": "log-0052",
+      "startLine": 897,
+      "endLine": 910,
+      "title": "Phase 3.B — toàn kho game để Founder manual QA, 04/10/2026",
+      "taskId": "log-0052",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "addition_village"
+      ],
+      "ids": [
+        "nf_018"
+      ],
+      "legacy": true,
+      "contentHash": "47b692b83349ef0c470f05d5112173c7b98651c528170551033712298f61c393"
+    },
+    {
+      "anchor": "log-0053",
+      "startLine": 911,
+      "endLine": 927,
+      "title": "Phase 3 — nền tương thích, 04/10/2026",
+      "taskId": "log-0053",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "12f3b987436f01a9eabf49553068e9774889b759914eb6ebd62449699016340f"
+    },
+    {
+      "anchor": "log-0054",
+      "startLine": 928,
+      "endLine": 944,
+      "title": "Cập nhật build/performance — 01/10/2026",
+      "taskId": "log-0054",
+      "eventDate": "2026-10-01",
+      "updatedAt": "2026-10-01",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "addition_village",
+        "gallery",
+        "performance",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "bd020200167f89b46048a043eb23bf9861b9f923f1c98fd7ff96ce8fadde3d75"
+    },
+    {
+      "anchor": "log-0055",
+      "startLine": 945,
+      "endLine": 977,
+      "title": "API/auth release fixes — 01/10/2026",
+      "taskId": "log-0055",
+      "eventDate": "2026-10-01",
+      "updatedAt": "2026-10-01",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "auth",
+        "performance"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "f9bd39e869f6cf9e8ec9f071be1a6cc29222263a4f248389755fc3f30251d263"
+    },
+    {
+      "anchor": "vietnamese-voice-worker",
+      "startLine": 978,
+      "endLine": 979,
+      "title": "vietnamese-voice-worker",
+      "taskId": "vietnamese-voice-worker",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "6a2671bcb8dd5ff0fae8a56442d07f69aa453f41064f29f64972db5b39efb52c"
+    },
+    {
+      "anchor": "log-0056",
+      "startLine": 980,
+      "endLine": 992,
+      "title": "Admin UI và kiểm tra Phase 2 — 02/10/2026",
+      "taskId": "log-0056",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "auth"
+      ],
+      "ids": [
+        "nf_002"
+      ],
+      "legacy": true,
+      "contentHash": "49a4499e2d02fadf4cdec207a5c253974fca1cec7f13e7e66c0dcc54c272c7d0"
+    },
+    {
+      "anchor": "log-0057",
+      "startLine": 993,
+      "endLine": 1014,
+      "title": "Phase 2 runtime — MFA, Canvas, tài liệu thật và bài thi (02/10/2026)",
+      "taskId": "log-0057",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "auth"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "fca00bdd20967c49b54a1e50913bfb97779da0737bcad39f17822b0ffaaa5d06"
+    },
+    {
+      "anchor": "log-0058",
+      "startLine": 1015,
+      "endLine": 1026,
+      "title": "Sửa lỗi Chơi thử trả 503 — 02/10/2026",
+      "taskId": "log-0058",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "addition_village",
+        "auth"
+      ],
+      "ids": [
+        "nf_001"
+      ],
+      "legacy": true,
+      "contentHash": "60120944415e12c011f2d86fae972735034bc5db4011a6995b20c11fce8fc07a"
+    },
+    {
+      "anchor": "log-0059",
+      "startLine": 1027,
+      "endLine": 1034,
+      "title": "Phase 3 plan review và bộ tài liệu — 02/10/2026",
+      "taskId": "log-0059",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "47ace52de22d6192d076300e3259f65c7d5178de97f784c5b4e92e1cc01633ff"
+    },
+    {
+      "anchor": "log-0060",
+      "startLine": 1035,
+      "endLine": 1050,
+      "title": "MG-01 — Số lớn nhất / Rổ nhiều nhất (02/10/2026)",
+      "taskId": "log-0060",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "auth"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "106d8692a7a2e7ba7bcfd3bcf5fbaff3c240d79e9f39de7268dfb78f22b4bd9c"
+    },
+    {
+      "anchor": "log-0061",
+      "startLine": 1051,
+      "endLine": 1060,
+      "title": "MG-02 — Số bé nhất / Rổ ít nhất (02/10/2026)",
+      "taskId": "log-0061",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "b5a03fe45e885b15dc65be4818c06c816218e2e1030a4d60b992888ff41cd806"
+    },
+    {
+      "anchor": "log-0062",
+      "startLine": 1061,
+      "endLine": 1076,
+      "title": "MG-03 — Thám tử hình ghép / 03O (02/10/2026)",
+      "taskId": "log-0062",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "auth",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "c6062b2fa4dc1505d7693bf0155da80f1891da67d34b1503f66f3650c37fa343"
+    },
+    {
+      "anchor": "log-0063",
+      "startLine": 1077,
+      "endLine": 1087,
+      "title": "MG-06 match-groups runtime",
+      "taskId": "log-0063",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "auth",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "d2002d2e3e196291dc4d3f5aa50bcc3ed3058d7783e0287083a8e25abdc302b4"
+    },
+    {
+      "anchor": "log-0064",
+      "startLine": 1088,
+      "endLine": 1097,
+      "title": "Phase 2 mini-game update (03/10/2026)",
+      "taskId": "log-0064",
+      "eventDate": "2026-10-03",
+      "updatedAt": "2026-10-03",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "b9613a03337185969c1ee8c3a29e395dd98c61f18aedc9266c86e63b2a04291d"
+    },
+    {
+      "anchor": "log-0065",
+      "startLine": 1098,
+      "endLine": 1119,
+      "title": "Gameplay refactor — Rừng Số Học (03/10/2026)",
+      "taskId": "log-0065",
+      "eventDate": "2026-10-03",
+      "updatedAt": "2026-10-03",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "subtraction_river",
+        "addition_village",
+        "auth",
+        "asset"
+      ],
+      "ids": [
+        "nf_001",
+        "nf_009",
+        "nf_011",
+        "nf_017",
+        "nf_018",
+        "nf_010"
+      ],
+      "legacy": true,
+      "contentHash": "b724297b676ad20e7560b07e28e400dfee8aa7387a3af77759f35579a407ad2e"
+    },
+    {
+      "anchor": "log-0066",
+      "startLine": 1120,
+      "endLine": 1131,
+      "title": "Admin builder: live Canvas preview and create errors (03/10/2026)",
+      "taskId": "log-0066",
+      "eventDate": "2026-10-03",
+      "updatedAt": "2026-10-03",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "addition_village",
+        "auth"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "99c21c80980735eae41af334a2795193b6afcce93a61c01830910bdc24bd0914"
+    },
+    {
+      "anchor": "log-0067",
+      "startLine": 1132,
+      "endLine": 1141,
+      "title": "Cập nhật dữ liệu gameplay sau sửa lỗi 03S",
+      "taskId": "log-0067",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "616106b4f0cbc2ebb810eec552f2397f701bdba147fc2b94e87d479438c53f3c"
+    },
+    {
+      "anchor": "log-0068",
+      "startLine": 1142,
+      "endLine": 1149,
+      "title": "Runtime hiện hành v20 — art H/I/K/L và cache ảnh modal",
+      "taskId": "log-0068",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "0b09e98520563880abfe8b75aefac052009ff15d9b2bcec53a7e39916b0ae186"
+    },
+    {
+      "anchor": "log-0069",
+      "startLine": 1150,
+      "endLine": 1169,
+      "title": "00A About tác giả — 04/10/2026",
+      "taskId": "log-0069",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "addition_village",
+        "gallery",
+        "auth",
+        "performance",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "ea1258f1abc10e6d2f6edc6814dc2edb4eaf22318ca0d91b9008cbae815b9031"
+    },
+    {
+      "anchor": "log-0070",
+      "startLine": 1170,
+      "endLine": 1189,
+      "title": "Thư viện ảnh game tự lưu và batch (04/10/2026)",
+      "taskId": "log-0070",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery",
+        "auth",
+        "performance"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "9d67db0a08dc2705e2613477e6a27f7980a1c646b872faaa051d93eb223a5dc8"
+    },
+    {
+      "anchor": "log-0071",
+      "startLine": 1190,
+      "endLine": 1199,
+      "title": "03B — Đá sỏi nhiều ô trống (05/10/2026)",
+      "taskId": "log-0071",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "e15f20cf43d1d464ddc95f1fd746c59c8a0e646d7bb24c2dfff475170173ca6b"
+    },
+    {
+      "anchor": "log-0072",
+      "startLine": 1200,
+      "endLine": 1211,
+      "title": "Thẻ đáp án kéo thả hình vuông — Founder 05/10/2026",
+      "taskId": "log-0072",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "f88bc63a4d0ab967d17cffa62b13882df4a200dcc4b714d8c5c38f9b7b4327ca"
+    },
+    {
+      "anchor": "log-0073",
+      "startLine": 1212,
+      "endLine": 1221,
+      "title": "Hotfix fade bản đồ — 05/10/2026",
+      "taskId": "log-0073",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "65a53731146bb85264e1412cb028b20b5f7050e88307953255a95acc0d7fcf55"
+    },
+    {
+      "anchor": "log-0074",
+      "startLine": 1222,
+      "endLine": 1231,
+      "title": "Asset mũi tên chuyển vật — 05/10/2026",
+      "taskId": "log-0074",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "0e707f037c743d491e858497ec08ea74c78de15c00722adce5d9530e58f889f1"
+    },
+    {
+      "anchor": "log-0075",
+      "startLine": 1232,
+      "endLine": 1245,
+      "title": "Popup chinh phục đảo — 05/10/2026",
+      "taskId": "log-0075",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "addition_village",
+        "gallery",
+        "performance",
+        "celebration"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "eae91825977adb2c318bab0b86ffc638c5fd9c57f7a91cab04fd5e02d436046a"
+    },
+    {
+      "anchor": "log-0076",
+      "startLine": 1246,
+      "endLine": 1310,
+      "title": "Mobile transitions và giọng Việt — báo cáo triển khai 01/10/2026",
+      "taskId": "log-0076",
+      "eventDate": "2026-10-01",
+      "updatedAt": "2026-10-01",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "auth",
+        "performance",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "3a53d0a60495a4ffd887c69c338bca7ec442f4488bf7ccd010236947e7dbab5f"
+    },
+    {
+      "anchor": "log-0077",
+      "startLine": 1311,
+      "endLine": 1370,
+      "title": "Admin UI — triển khai và audit Phase 2",
+      "taskId": "log-0077",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "auth",
+        "asset"
+      ],
+      "ids": [
+        "nf_002"
+      ],
+      "legacy": true,
+      "contentHash": "c83837c9ca958316b0b3372a7810183c888976da14cb474fd4e34cd6eb22f8ed"
+    },
+    {
+      "anchor": "log-0078",
+      "startLine": 1371,
+      "endLine": 1446,
+      "title": "Phase 2 — runtime integration 02/10/2026",
+      "taskId": "log-0078",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "auth",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "c258289cbf9a87fabc24ede0f33e46e443f9f1209fc1cec642515c4c5c15ec59"
+    },
+    {
+      "anchor": "log-0079",
+      "startLine": 1447,
+      "endLine": 1573,
+      "title": "Performance implementation — 01/10/2026",
+      "taskId": "log-0079",
+      "eventDate": "2026-10-01",
+      "updatedAt": "2026-10-01",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "gallery",
+        "auth",
+        "performance",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "b85674e45eca1fba4f6633c770e2faf35537b8e0f74030ff3bde109fb02ee2bd"
+    },
+    {
+      "anchor": "log-0080",
+      "startLine": 1574,
+      "endLine": 1623,
+      "title": "Đăng xuất và đổi Google trong game — 05/10/2026",
+      "taskId": "log-0080",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "gallery",
+        "auth",
+        "performance",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "89540c3a5dce1bedeaa0c677424bc389e5694b050ec823161f82a23678d70a0e"
+    },
+    {
+      "anchor": "log-0081",
+      "startLine": 1624,
+      "endLine": 1691,
+      "title": "Điều tra Google login trên mobile — 05/10/2026",
+      "taskId": "log-0081",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "auth",
+        "performance"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "1c6abe12e8bf29f8c0c921339f43f2bc9c56a39913c6ca2d7ec6374f5a55836d"
+    },
+    {
+      "anchor": "log-0082",
+      "startLine": 1692,
+      "endLine": 1715,
+      "title": "iPhone 12 — quay lại nhân vật và màn hình",
+      "taskId": "log-0082",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "performance",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "97debf62170b0e66351ff07458ed30f968611a4729035695efc3faaa2013abbb"
+    },
+    {
+      "anchor": "log-0083",
+      "startLine": 1716,
+      "endLine": 1840,
+      "title": "Log tiến độ đã chuyển khỏi .env.example —05/10/2026",
+      "taskId": "log-0083",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "auth",
+        "performance",
+        "celebration",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "56eca67c33079336b6348afb827254173fd043a6eb990a0994f487b1e9f619b2"
+    },
+    {
+      "anchor": "log-0084",
+      "startLine": 1841,
+      "endLine": 1899,
+      "title": "Bản tối ưu client đã triển khai — 05/10/2026",
+      "taskId": "log-0084",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "gallery",
+        "performance",
+        "celebration",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "18416d4d0653b63d4be0a2a5237ee2ae81d004fc453c0d4d0c5759f56436d9aa"
+    },
+    {
+      "anchor": "log-0085",
+      "startLine": 1900,
+      "endLine": 1909,
+      "title": "Phase 3 review update — 04/10/2026",
+      "taskId": "log-0085",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "f6fc547ab453f256cb7a7722d1faf5f691b44f58a4ead535b2890e3dfcb679f2"
+    },
+    {
+      "anchor": "log-0086",
+      "startLine": 1910,
+      "endLine": 1923,
+      "title": "Sông — tile v5 đã đạt native seamless,05/10/2026",
+      "taskId": "log-0086",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "gallery",
+        "auth"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "5fd23db40fc360df01e20a80e0dadd3e327f9dcdd60af9291038f7e93f6867c8"
+    },
+    {
+      "anchor": "log-0087",
+      "startLine": 1924,
+      "endLine": 1935,
+      "title": "Sông — preview tiến độ/khung thiết bị và tile v4,05/10/2026",
+      "taskId": "log-0087",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "1980f65c3d501275d2ce4ca91538a9147478f3dca7d7f0da8adbca21fc558c60"
+    },
+    {
+      "anchor": "log-0088",
+      "startLine": 1936,
+      "endLine": 1949,
+      "title": "Sông — lưu/publish map Admin đã có source,05/10/2026",
+      "taskId": "log-0088",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "gallery",
+        "auth"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "95f250cbeb661bf7fe986be3c75122f3b10634f1e6aac276c0f2d4992f75b067"
+    },
+    {
+      "anchor": "log-0089",
+      "startLine": 1950,
+      "endLine": 1963,
+      "title": "Sông — API snapshot và cache đã có source,05/10/2026",
+      "taskId": "log-0089",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "gallery",
+        "auth"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "5d3be1eddaee18cfe59e488e95dab09232d9e9624c79efb18549588c9a8395bd"
+    },
+    {
+      "anchor": "log-0090",
+      "startLine": 1964,
+      "endLine": 1975,
+      "title": "Sông — tiếp sau V3 được duyệt,05/10/2026",
+      "taskId": "log-0090",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "gallery",
+        "auth",
+        "celebration"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "3a167ecabd8767e9beb68c0940c6ee499fcb8255f4299e35a90558c7a99add8d"
+    },
+    {
+      "anchor": "log-0091",
+      "startLine": 1976,
+      "endLine": 1995,
+      "title": "Sông Phép Trừ — đã bắt đầu gói Admin map,05/10/2026",
+      "taskId": "log-0091",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "gallery",
+        "auth",
+        "asset"
+      ],
+      "ids": [
+        "av_019"
+      ],
+      "legacy": true,
+      "contentHash": "5d7fa284ca65b55d2cb149f3c0a532ddbbcec9a5d7a28625c4933f46753761bf"
+    },
+    {
+      "anchor": "log-0092",
+      "startLine": 1996,
+      "endLine": 2003,
+      "title": "Tối ưu client mobile — Founder duyệt, 05/10/2026",
+      "taskId": "log-0092",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "3c94097af63cb553b7d0ff66b63fd9acea715dd810100149ec7cef16c4b62736"
+    },
+    {
+      "anchor": "log-0093",
+      "startLine": 2004,
+      "endLine": 2018,
+      "title": "Founder review Sông Phép Trừ — cập nhật 05/10/2026",
+      "taskId": "log-0093",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "performance",
+        "asset"
+      ],
+      "ids": [
+        "av_019"
+      ],
+      "legacy": true,
+      "contentHash": "f2bbf396f6a57e81757ef7fdbfc268c7fef7f2c1eddb6b961e115ee0cf6207e0"
+    },
+    {
+      "anchor": "log-0094",
+      "startLine": 2019,
+      "endLine": 2034,
+      "title": "Founder nghiệm thu Làng Phép Cộng — 05/10/2026",
+      "taskId": "log-0094",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "gallery",
+        "performance"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "c59e3c53641585203a2ecf15376a5fd0e38412ad1440a611fbe7e3fa9755869c"
+    },
+    {
+      "anchor": "log-0095",
+      "startLine": 2035,
+      "endLine": 2042,
+      "title": "03D — ăn mừng và dãy liên tiếp, Founder 05/10/2026",
+      "taskId": "log-0095",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "acacd6c5fec418cef8c6d9f4fe0e676b7dfbb2e102b6f06abe9e15fa533d746b"
+    },
+    {
+      "anchor": "log-0096",
+      "startLine": 2043,
+      "endLine": 2050,
+      "title": "Sửa game Sắp xếp số — 05/10/2026",
+      "taskId": "log-0096",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "fc9b61bb919734a12908b4a3300452a7c4d792004ebd283ea512666616800aa7"
+    },
+    {
+      "anchor": "log-0097",
+      "startLine": 2051,
+      "endLine": 2058,
+      "title": "Gallery — thử lại từng card, 05/10/2026",
+      "taskId": "log-0097",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "4e9fd82b58c08087dce7fd0ccae221b911d37807ed79733f3542c9166fa64aa8"
+    },
+    {
+      "anchor": "log-0098",
+      "startLine": 2059,
+      "endLine": 2068,
+      "title": "Overview — sửa theo Founder 05/10/2026",
+      "taskId": "log-0098",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "a79bbdc188db78cd14c5ec1e604ec50565326e693f834bacf29209125912e550"
+    },
+    {
+      "anchor": "log-0099",
+      "startLine": 2069,
+      "endLine": 2078,
+      "title": "Runtime 12 trạm đã nối — tiếp tục 05/10/2026",
+      "taskId": "log-0099",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "2d7237fb0acd311e54944626dd0aa19b5cce2d93dc4c5c5ba8eaf7b97a373b75"
+    },
+    {
+      "anchor": "log-0100",
+      "startLine": 2079,
+      "endLine": 2098,
+      "title": "Cập nhật tiếp tục Làng Phép Cộng — 04/10/2026",
+      "taskId": "log-0100",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [
+        "av_005"
+      ],
+      "legacy": true,
+      "contentHash": "dc0d8ef3bc27a0170a6807d6200536cf82b51d5e6aa7a41fa33098310b0f826d"
+    },
+    {
+      "anchor": "log-0101",
+      "startLine": 2099,
+      "endLine": 2112,
+      "title": "Founder xác nhận12 trạm — tiếp tục asset,04/10/2026",
+      "taskId": "log-0101",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "asset"
+      ],
+      "ids": [
+        "av_005"
+      ],
+      "legacy": true,
+      "contentHash": "95dc0cecbc4c0903f18eec9a557553958387fad58e8b1100bd1cceff8a7296ac"
+    },
+    {
+      "anchor": "log-0102",
+      "startLine": 2113,
+      "endLine": 2155,
+      "title": "Rà soát docs và working tree — 04/10/2026, chờ Founder review trước code tiếp",
+      "taskId": "log-0102",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [
+        "nf_018",
+        "av_005"
+      ],
+      "legacy": true,
+      "contentHash": "560d593c9895033ea84d7aaea56c5690badaca8f56f5d7c51e46bc723bdfd11c"
+    },
+    {
+      "anchor": "log-0103",
+      "startLine": 2156,
+      "endLine": 2165,
+      "title": "Phản hồi chất lượng Làng Phép Cộng — 04/10/2026, chờ duyệt thiết kế lại",
+      "taskId": "log-0103",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "asset"
+      ],
+      "ids": [
+        "av_005"
+      ],
+      "legacy": true,
+      "contentHash": "284f7724ead52e379dfe541eb05dae666c1491ad7981dd16f380f0ddd9ac4247"
+    },
+    {
+      "anchor": "log-0104",
+      "startLine": 2166,
+      "endLine": 2179,
+      "title": "Tiếp tục lập kế hoạch sau Phase 2 — 04/10/2026",
+      "taskId": "log-0104",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "asset"
+      ],
+      "ids": [
+        "nf_018",
+        "nf_010"
+      ],
+      "legacy": true,
+      "contentHash": "60a873ba10405bc153baedac8518de2c1c9a3ca253ba1e25907d5cbcbe239519"
+    },
+    {
+      "anchor": "log-0105",
+      "startLine": 2180,
+      "endLine": 2199,
+      "title": "Gate 3.B — bàn giao toàn kho gameplay, 04/10/2026",
+      "taskId": "log-0105",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "asset"
+      ],
+      "ids": [
+        "nf_018"
+      ],
+      "legacy": true,
+      "contentHash": "fc62329977629bec119877721e8bc560182b5c89e2c2b4b0f29018c3eb17ba84"
+    },
+    {
+      "anchor": "log-0106",
+      "startLine": 2200,
+      "endLine": 2234,
+      "title": "Gate 3.B đang triển khai — chặng nền tương thích 04/10/2026",
+      "taskId": "log-0106",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "9318f358de6527b3bf165e90e6803dc0fdfc93b1ab63daf425a6e60a8a354172"
+    },
+    {
+      "anchor": "log-0107",
+      "startLine": 2235,
+      "endLine": 2244,
+      "title": "Founder feedback 03M — 04/10/2026",
+      "taskId": "log-0107",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "6a4f0124a8406dc6f450b0088a57444d60c621b775f5ec6f22159c79e06eff83"
+    },
+    {
+      "anchor": "log-0108",
+      "startLine": 2245,
+      "endLine": 2256,
+      "title": "Bổ sung mỹ thuật/cast hiện hành — 04/10/2026",
+      "taskId": "log-0108",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "24fe801275922abf84acc4ace0115ca11adeb46eb1dab57ae40a77bfdc387641"
+    },
+    {
+      "anchor": "log-0109",
+      "startLine": 2257,
+      "endLine": 2270,
+      "title": "Bộ chọn game có ảnh — 04/10/2026",
+      "taskId": "log-0109",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery",
+        "performance"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "4d22dffcdb69933de99e6a7f1f8bf03cbe95586afa0b845b3be097bad53842d1"
+    },
+    {
+      "anchor": "log-0110",
+      "startLine": 2271,
+      "endLine": 2280,
+      "title": "Handoff hiện hành — chỉnh art và cache ảnh 04/10/2026",
+      "taskId": "log-0110",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "d593353c3a0f2f0e9de5892a7a59f79c2a13c4f3c25a303dbd145f0b8e350851"
+    },
+    {
+      "anchor": "log-0111",
+      "startLine": 2281,
+      "endLine": 2290,
+      "title": "Mobile shell dùng chung — 04/10/2026",
+      "taskId": "log-0111",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery",
+        "auth",
+        "performance"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "ec01b06259561777345313eb03209a3c3851c8a1fc2eeba9bc5df62d57d00d91"
+    },
+    {
+      "anchor": "log-0112",
+      "startLine": 2291,
+      "endLine": 2302,
+      "title": "Gallery — kho ảnh dùng chung, full batch và server notification 04/10/2026",
+      "taskId": "log-0112",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "gallery",
+        "performance"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "ce39e2d6f233b7948ae5dbb404fec94cecc269aafd836141d2729394fd10befb"
+    },
+    {
+      "anchor": "log-0113",
+      "startLine": 2303,
+      "endLine": 2312,
+      "title": "Race catalog và fade bản đồ — 05/10/2026",
+      "taskId": "log-0113",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "c25be4447948716ff05d4b2d0d58c4d700f424bfa6c7540f18df8263a001fc62"
+    },
+    {
+      "anchor": "log-0114",
+      "startLine": 2313,
+      "endLine": 2328,
+      "title": "Đường đi riêng theo đảo — Founder 05/10/2026",
+      "taskId": "log-0114",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "7edd43951c85c3fc7ee4a790621cfe4add5b23b46a6b59e28159272de7d6965b"
+    },
+    {
+      "anchor": "log-0115",
+      "startLine": 2329,
+      "endLine": 2342,
+      "title": "Review chuyển táo bất kỳ, mũi tên và vật — Founder 05/10/2026",
+      "taskId": "log-0115",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [
+        "av_015"
+      ],
+      "legacy": true,
+      "contentHash": "9552465fe547fc01b7124daf58f339d5b6f93f06cf4bc1668c0b1a89f77ad205"
+    },
+    {
+      "anchor": "log-0116",
+      "startLine": 2343,
+      "endLine": 2352,
+      "title": "Review số lượng trên mũi tên — Founder 05/10/2026",
+      "taskId": "log-0116",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "c3d2827fdbaa594ba8a3902a37978ff6c09a84f419530b28e3f8fde510a1275c"
+    },
+    {
+      "anchor": "log-0117",
+      "startLine": 2353,
+      "endLine": 2364,
+      "title": "Popup mừng chinh phục đảo — Founder 05/10/2026",
+      "taskId": "log-0117",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery",
+        "performance",
+        "celebration"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "19dedaff2e3a9151909f71296181762ef37b7e2f93d5dc0242a38e18483c15d4"
+    },
+    {
+      "anchor": "log-0118",
+      "startLine": 2365,
+      "endLine": 2378,
+      "title": "Bài thiếu số hai bước trong giỏ — Founder 05/10/2026",
+      "taskId": "log-0118",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "gallery",
+        "auth",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "5a6a3fc142c18b29512f59b1e0b7c32dad990011fcba81ab4174c46fcbee6eb5"
+    },
+    {
+      "anchor": "log-0119",
+      "startLine": 2379,
+      "endLine": 2411,
+      "title": "Handoff hiện tại — 02/10/2026",
+      "taskId": "log-0119",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "auth",
+        "performance",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "a79a4da31693cf20143bcf2dcfa9fbfa7da52c88438f663d3672d50e8812f148"
+    },
+    {
+      "anchor": "log-0120",
+      "startLine": 2412,
+      "endLine": 2445,
+      "title": "Current status — Founder acceptance 01/10/2026",
+      "taskId": "log-0120",
+      "eventDate": "2026-10-01",
+      "updatedAt": "2026-10-01",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "gallery",
+        "auth",
+        "asset"
+      ],
+      "ids": [
+        "nf_001",
+        "nf_009",
+        "nf_011",
+        "nf_017",
+        "nf_018",
+        "nf_010"
+      ],
+      "legacy": true,
+      "contentHash": "69ede03c716d49adec2e8c35b43dd9aab9ecfeaf600cc2aa150a010ab5d307b0"
+    },
+    {
+      "anchor": "log-0121",
+      "startLine": 2446,
+      "endLine": 2455,
+      "title": "Region Level Path — 01/10/2026",
+      "taskId": "log-0121",
+      "eventDate": "2026-10-01",
+      "updatedAt": "2026-10-01",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "47e1c9071e9c4ea7c5337ddc9f03b13d538d62b66696072ecc60d8df3f8ad29f"
+    },
+    {
+      "anchor": "log-0122",
+      "startLine": 2456,
+      "endLine": 2471,
+      "title": "Counting loop 03 → 04 — 01/10/2026",
+      "taskId": "log-0122",
+      "eventDate": "2026-10-01",
+      "updatedAt": "2026-10-01",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "celebration",
+        "asset"
+      ],
+      "ids": [
+        "nf_001",
+        "nf_002"
+      ],
+      "legacy": true,
+      "contentHash": "e1280ea3c1ac92e40df7dcb7bc1d2afbb7e8492ca9384cbcb99809a8cabd31c5"
+    },
+    {
+      "anchor": "log-0123",
+      "startLine": 2472,
+      "endLine": 2487,
+      "title": "Puzzle gate 03F → 04 / 04B — 01/10/2026",
+      "taskId": "log-0123",
+      "eventDate": "2026-10-01",
+      "updatedAt": "2026-10-01",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "auth",
+        "asset"
+      ],
+      "ids": [
+        "nf_003",
+        "nf_004",
+        "nf_007"
+      ],
+      "legacy": true,
+      "contentHash": "179f160d5e40eb63df6c836095f2c7bd31ca35f2ab289d80a6539512fe72969d"
+    },
+    {
+      "anchor": "log-0124",
+      "startLine": 2488,
+      "endLine": 2510,
+      "title": "Founder batch continuation — 01/10/2026",
+      "taskId": "log-0124",
+      "eventDate": "2026-10-01",
+      "updatedAt": "2026-10-01",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "auth",
+        "asset"
+      ],
+      "ids": [
+        "nf_004",
+        "nf_007",
+        "nf_005",
+        "nf_006",
+        "nf_010",
+        "nf_008",
+        "nf_009"
+      ],
+      "legacy": true,
+      "contentHash": "63ef12deddd1a40de05b728dccbdf758d399108a249d7f16f461ccadf13f0ee7"
+    },
+    {
+      "anchor": "log-0125",
+      "startLine": 2511,
+      "endLine": 2530,
+      "title": "05 — Real-history mailbox, 01/10/2026",
+      "taskId": "log-0125",
+      "eventDate": "2026-10-01",
+      "updatedAt": "2026-10-01",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "auth",
+        "asset"
+      ],
+      "ids": [
+        "nf_008"
+      ],
+      "legacy": true,
+      "contentHash": "41e00584a56759706f7e2ce30f6f328a9850993101ef8d95e59ea8b0b9cfebec"
+    },
+    {
+      "anchor": "log-0126",
+      "startLine": 2531,
+      "endLine": 2599,
+      "title": "Delivered baseline — Founder accepted 01/10/2026",
+      "taskId": "log-0126",
+      "eventDate": "2026-10-01",
+      "updatedAt": "2026-10-01",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "auth",
+        "asset"
+      ],
+      "ids": [
+        "nf_008"
+      ],
+      "legacy": true,
+      "contentHash": "4313b7d0ec6d291639bcce9250932ab5a89bcff00199ffafc1dd079b674463de"
+    },
+    {
+      "anchor": "log-0127",
+      "startLine": 2600,
+      "endLine": 2615,
+      "title": "Mobile shell sau nghiệm thu baseline — 04/10/2026",
+      "taskId": "log-0127",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery",
+        "auth"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "8ae0acddecaae7df024c3ff6cd7bbc2cc6e01fce48d7f16d3d181576b6627ddb"
+    },
+    {
+      "anchor": "log-0128",
+      "startLine": 2616,
+      "endLine": 2627,
+      "title": "03B — Đá sỏi nhiều ô trống (05/10/2026)",
+      "taskId": "log-0128",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "gallery"
+      ],
+      "ids": [
+        "nf_008"
+      ],
+      "legacy": true,
+      "contentHash": "590ece44a2c428966a521efccff554e324450e9eb33832cede5aab2ba3a7bca2"
+    },
+    {
+      "anchor": "log-0129",
+      "startLine": 2628,
+      "endLine": 2637,
+      "title": "04 — mừng vượt Rừng lần đầu, 05/10/2026",
+      "taskId": "log-0129",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "celebration"
+      ],
+      "ids": [
+        "nf_010"
+      ],
+      "legacy": true,
+      "contentHash": "0117b6569647da17d42ccf67302e9d3de10c7ea3e7b9a98f3b88f279768e338f"
+    },
+    {
+      "anchor": "log-0130",
+      "startLine": 2638,
+      "endLine": 2647,
+      "title": "08 / 00B — Đăng xuất và đổi Google 05/10/2026",
+      "taskId": "log-0130",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery",
+        "auth"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "ab1febdbc13d6f33ec2cc43da51ce73f8d48db010d073fdc4f8ed7e6ba97ce51"
+    },
+    {
+      "anchor": "log-0131",
+      "startLine": 2648,
+      "endLine": 2661,
+      "title": "Review and runtime distinctions",
+      "taskId": "log-0131",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "e398da4cf1de5e0d2b03dc44afe6c9f5bdae331cdbdcacc044780c337dd0b36a"
+    },
+    {
+      "anchor": "log-0132",
+      "startLine": 2662,
+      "endLine": 2673,
+      "title": "3.B manual catalog delivery — 04/10/2026",
+      "taskId": "log-0132",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "auth"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "2c381e8351a70856742db0cc9a2e70e4f0aacb39721e226a025fff3d9e371402"
+    },
+    {
+      "anchor": "log-0133",
+      "startLine": 2674,
+      "endLine": 2683,
+      "title": "Chọn preset bằng ảnh — 04/10/2026",
+      "taskId": "log-0133",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "c55b18afe3f509fe13601cf187ad784e124697ee190dd597e051ed15a88828b9"
+    },
+    {
+      "anchor": "log-0134",
+      "startLine": 2684,
+      "endLine": 2693,
+      "title": "Admin L1 và gallery cache — 04/10/2026",
+      "taskId": "log-0134",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "014361919be4261e1c31b7ab4d614dce2552fa15ebe90999cc5a60497205adc8"
+    },
+    {
+      "anchor": "log-0135",
+      "startLine": 2694,
+      "endLine": 2703,
+      "title": "Sông — tile runtime/preview sau V3 approved,05/10/2026",
+      "taskId": "log-0135",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "gallery",
+        "auth",
+        "celebration",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "141d986dd9ef987dd7b14580eff23d7da8fca6114bb78bc5a15a59e9d624b7bc"
+    },
+    {
+      "anchor": "log-0136",
+      "startLine": 2704,
+      "endLine": 2711,
+      "title": "Sông — tile v5 đã đạt native seamless,05/10/2026",
+      "taskId": "log-0136",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "ff35084425e76643b3bb307523af4c219cfb739342f06b5fd3566391ef7b23c1"
+    },
+    {
+      "anchor": "log-0137",
+      "startLine": 2712,
+      "endLine": 2725,
+      "title": "Runtime 12 trạm đã nối — 04/10/2026",
+      "taskId": "log-0137",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "c831c5164adfb037141ddd5c9d1cc2dc1b90f649b191583a01c67e492a90a322"
+    },
+    {
+      "anchor": "log-0138",
+      "startLine": 2726,
+      "endLine": 2735,
+      "title": "Invalidation 03D — dãy liên tiếp/ăn mừng, 05/10/2026",
+      "taskId": "log-0138",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "cae191889bdd3c3ee474839fae72b804b6801bf56e4938b80c7a160832dad078"
+    },
+    {
+      "anchor": "log-0139",
+      "startLine": 2736,
+      "endLine": 2745,
+      "title": "Invalidation 03D Sắp xếp số — 05/10/2026",
+      "taskId": "log-0139",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "850b3e62b6022fdaf58f8d4dffc3aef9ac3ad2538cade61bf151893b615466b7"
+    },
+    {
+      "anchor": "log-0140",
+      "startLine": 2746,
+      "endLine": 2755,
+      "title": "Invalidation sau sửa form/game hai phép tính và preview — 04/10/2026",
+      "taskId": "log-0140",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "c020b20add31fc36a74bc0913d804b8202652b715b967eb2a4411b83f53369aa"
+    },
+    {
+      "anchor": "log-0141",
+      "startLine": 2756,
+      "endLine": 2769,
+      "title": "Runtime 12 trạm đã nối — 04/10/2026",
+      "taskId": "log-0141",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [
+        "av_005"
+      ],
+      "legacy": true,
+      "contentHash": "d82db4eaff64ee6c6a723328216470204294c50b11676e4d0e900b06af77878b"
+    },
+    {
+      "anchor": "log-0142",
+      "startLine": 2770,
+      "endLine": 2796,
+      "title": "Payload/API map bản đề xuất lịch sử — endpoint đã được bổ sung ở checkpoint cuối",
+      "taskId": "log-0142",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "auth",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "8e98cdd86035171deefd288d1eb0f03674159b0201a77fa857607810f48a4ef9"
+    },
+    {
+      "anchor": "log-0143",
+      "startLine": 2797,
+      "endLine": 2810,
+      "title": "Bắt đầu triển khai G1/G2 —05/10/2026",
+      "taskId": "log-0143",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "gallery",
+        "auth",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "e97cc15935c6d4e73346e51f49c838887ad518e8bccc42741ecb8f43ac1fa916"
+    },
+    {
+      "anchor": "log-0144",
+      "startLine": 2811,
+      "endLine": 2820,
+      "title": "Checkpoint background cầu ngang —05/10/2026",
+      "taskId": "log-0144",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "a59623d8efcc8af6bb122d09a4bd2b47793f6deef4932bc39882baca9521b9e7"
+    },
+    {
+      "anchor": "log-0145",
+      "startLine": 2821,
+      "endLine": 2838,
+      "title": "Triển khai tiếp sau Founder duyệt V3 —05/10/2026",
+      "taskId": "log-0145",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "gallery",
+        "auth",
+        "celebration",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "6359d1548057970109f8dcf6544ed5038d92981cd67a70ad81bafbc18275e7b8"
+    },
+    {
+      "anchor": "log-0146",
+      "startLine": 2839,
+      "endLine": 2854,
+      "title": "Snapshot API/cache chuẩn bị rollout —05/10/2026",
+      "taskId": "log-0146",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "gallery",
+        "auth",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "396d96d747e1bfce8e30b98f2e70fc4fa94c193d7dd21df99c072ca14c4709f3"
+    },
+    {
+      "anchor": "log-0147",
+      "startLine": 2855,
+      "endLine": 2864,
+      "title": "Sông — lưu/publish map Admin đã có source,05/10/2026",
+      "taskId": "log-0147",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "auth"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "9a3ffce6804514fbad3684769285438b4994758609398ae32aa5e20c9eb9fc8b"
+    },
+    {
+      "anchor": "log-0148",
+      "startLine": 2865,
+      "endLine": 2872,
+      "title": "Sông — preview tiến độ/khung thiết bị và tile v4,05/10/2026",
+      "taskId": "log-0148",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "9a54c8a54b605ad99c2c41499f64b809bf14f2c824c58fe7815e06259a04095f"
+    },
+    {
+      "anchor": "log-0149",
+      "startLine": 2873,
+      "endLine": 2886,
+      "title": "Runtime 12 trạm đã nối — 04/10/2026",
+      "taskId": "log-0149",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "asset"
+      ],
+      "ids": [
+        "av_005"
+      ],
+      "legacy": true,
+      "contentHash": "0c1a5666a03cba9e6cd94c2b8207db137b8a5d7db79eb956d4cc9b1fae3ab26b"
+    },
+    {
+      "anchor": "log-0150",
+      "startLine": 2887,
+      "endLine": 2900,
+      "title": "Runtime entry 3.B — 03O/G04, 04/10/2026",
+      "taskId": "log-0150",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "86f69000dfca38c5f2db0c68223086bacbbaad14d35de10e0a04b2f23dfe6dcf"
+    },
+    {
+      "anchor": "log-0151",
+      "startLine": 2901,
+      "endLine": 2921,
+      "title": "Handoff runtime 3.B — 04/10/2026",
+      "taskId": "log-0151",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "4885b7ff927a41ecaafb12717bba7369256db188abd602f914a0432d0820380f"
+    },
+    {
+      "anchor": "log-0152",
+      "startLine": 2922,
+      "endLine": 2931,
+      "title": "Correction hiện hành 04/10/2026",
+      "taskId": "log-0152",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "74fd43b14371166ba55b4b0f8144fabdf373c52224f47c710cda34828574e394"
+    },
+    {
+      "anchor": "log-0153",
+      "startLine": 2932,
+      "endLine": 2948,
+      "title": "Sông Phép Trừ — checkpoint bắt đầu05/10/2026",
+      "taskId": "log-0153",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "auth",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "bd5d91bc73261373f9c8bd6d13ba56e3b928f365c17ff1bbf9245746544b4f98"
+    },
+    {
+      "anchor": "log-0154",
+      "startLine": 2949,
+      "endLine": 2960,
+      "title": "Triển khai tiếp sau Founder duyệt V3 —05/10/2026",
+      "taskId": "log-0154",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "gallery",
+        "auth",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "0bbb5c2987e211bbd7130009a338d398af2b446bc594914a9d0fc448999c1ea7"
+    },
+    {
+      "anchor": "log-0155",
+      "startLine": 2961,
+      "endLine": 2972,
+      "title": "Snapshot API/cache chuẩn bị rollout —05/10/2026",
+      "taskId": "log-0155",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "gallery",
+        "auth"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "024a41f53b5439721925f8412e021b5fca4b94921e08be821276087234987852"
+    },
+    {
+      "anchor": "log-0156",
+      "startLine": 2973,
+      "endLine": 2984,
+      "title": "Current-screen mockup checkpoint05/10/2026",
+      "taskId": "log-0156",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "0bba2ec195c124c6db21e4b17851fc5631be238f2e15e81117d26cf8926617a8"
+    },
+    {
+      "anchor": "log-0157",
+      "startLine": 2985,
+      "endLine": 2996,
+      "title": "Snapshot bàn giao trước nghiệm thu",
+      "taskId": "log-0157",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "62e53f7b5f3e8ee275bf8854aaa023e94bca3304404643a32889d1a1babed1b8"
+    },
+    {
+      "anchor": "log-0158",
+      "startLine": 2997,
+      "endLine": 3010,
+      "title": "Tiếp tục 05/10/2026",
+      "taskId": "log-0158",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village"
+      ],
+      "ids": [
+        "av_008",
+        "av_015",
+        "av_009",
+        "av_014",
+        "av_016",
+        "av_018"
+      ],
+      "legacy": true,
+      "contentHash": "6636e51577941cd3cddaa599de97b9488b42216b739b8ac60d360627bb9ec982"
+    },
+    {
+      "anchor": "log-0159",
+      "startLine": 3011,
+      "endLine": 3023,
+      "title": "Sửa theo ba ảnh Founder —05/10/2026",
+      "taskId": "log-0159",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery"
+      ],
+      "ids": [
+        "av_001",
+        "av_002"
+      ],
+      "legacy": true,
+      "contentHash": "e57e7c4e8b6132508bd56515c8895913bed18baed7085f0a33049184d465d00c"
+    },
+    {
+      "anchor": "log-0160",
+      "startLine": 3024,
+      "endLine": 3035,
+      "title": "Review mới — nguồn xuất bản Admin và giỏ picnic/tiệc 05/10/2026",
+      "taskId": "log-0160",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "auth"
+      ],
+      "ids": [
+        "av_016",
+        "av_018"
+      ],
+      "legacy": true,
+      "contentHash": "158361a3912b02e19ad44e699e4986ef37f048d87b944d45f7eb178de7e9d6b5"
+    },
+    {
+      "anchor": "log-0161",
+      "startLine": 3036,
+      "endLine": 3045,
+      "title": "Correction hiện hành H/I/K/L và bối cảnh — 04/10/2026",
+      "taskId": "log-0161",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "bd012fb9f99d9fb2b013ba3ea1ba115538a2e47e91593591217eeb51ec87ef68"
+    },
+    {
+      "anchor": "log-0162",
+      "startLine": 3046,
+      "endLine": 3065,
+      "title": "3.B runtime delivery — 04/10/2026, chờ Founder QA",
+      "taskId": "log-0162",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "auth"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "2bed7e6486b55ebb16257480c23f699c47e1e6962eae338b24a75c11ade01505"
+    },
+    {
+      "anchor": "log-0163",
+      "startLine": 3066,
+      "endLine": 3075,
+      "title": "Current 3.B handoff — 04/10/2026",
+      "taskId": "log-0163",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "addition_village",
+        "auth",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "5e788c22f7a1e63f60bc7eae32446828fb9f23b86153c62e171a16d56791a3f4"
+    },
+    {
+      "anchor": "log-0164",
+      "startLine": 3076,
+      "endLine": 3100,
+      "title": "Founder review runtime update — 01/10/2026",
+      "taskId": "log-0164",
+      "eventDate": "2026-10-01",
+      "updatedAt": "2026-10-01",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "auth",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "ff70c40d0388d1629459447ff402d6adbeaa8bbf997b6d348864b8a29b3cbd07"
+    },
+    {
+      "anchor": "log-0165",
+      "startLine": 3101,
+      "endLine": 3110,
+      "title": "Handoff Admin UI và audit — 02/10/2026",
+      "taskId": "log-0165",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "5491c454429887dda78563c41b7f7ced2b2d58fab48a33cd6561b4cd0229458d"
+    },
+    {
+      "anchor": "log-0166",
+      "startLine": 3111,
+      "endLine": 3124,
+      "title": "Phase 2 supplementary mini-games — MG-05 progress (03/10/2026)",
+      "taskId": "log-0166",
+      "eventDate": "2026-10-03",
+      "updatedAt": "2026-10-03",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "aeba2a981e5880fb89efcff534ba7defe6a43a419a1baa3c1ffad2ba098d1f56"
+    },
+    {
+      "anchor": "log-0167",
+      "startLine": 3125,
+      "endLine": 3134,
+      "title": "Handoff mỹ thuật/cast và thư viện mini game — 04/10/2026",
+      "taskId": "log-0167",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery",
+        "performance"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "97459e7a58868e34e1a90b49f38d03937d07756388d925da012d1c2708ce7821"
+    },
+    {
+      "anchor": "log-0168",
+      "startLine": 3135,
+      "endLine": 3172,
+      "title": "Founder review runtime update — 01/10/2026",
+      "taskId": "log-0168",
+      "eventDate": "2026-10-01",
+      "updatedAt": "2026-10-01",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "auth",
+        "asset"
+      ],
+      "ids": [
+        "nf_018",
+        "nf_009"
+      ],
+      "legacy": true,
+      "contentHash": "be336139858373be6d45db1529a49759d06eedc9fe701e726b7176dd5245616e"
+    },
+    {
+      "anchor": "log-0169",
+      "startLine": 3173,
+      "endLine": 3198,
+      "title": "Phase 3.B — runtime catalog delivery 04/10/2026 (manual QA pending)",
+      "taskId": "log-0169",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "6220cf58ff1fa369d00edff33ef7876e0d4df39512674eb7e31c386ea04ed007"
+    },
+    {
+      "anchor": "log-0170",
+      "startLine": 3199,
+      "endLine": 3208,
+      "title": "Phase3 art correction hiện hành — 04/10/2026",
+      "taskId": "log-0170",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "3ca5a9da5172fb50ce20733590d0866c1e3d27a3f8331a90f6f67aba4e92e953"
+    },
+    {
+      "anchor": "log-0171",
+      "startLine": 3209,
+      "endLine": 3220,
+      "title": "Kết quả gate 3.A — 04/10/2026",
+      "taskId": "log-0171",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "bd9c6cf3da0e57bd86dc9abe8c6abf8aa03302cab3dca96e740a8af90d8d6d37"
+    },
+    {
+      "anchor": "log-0172",
+      "startLine": 3221,
+      "endLine": 3230,
+      "title": "Tiếp tục generator-only —04/10/2026",
+      "taskId": "log-0172",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "0af760b37ffc503f2877c932ea9e5257a04c75ecfdb5fde87b54b50bede0ffaf"
+    },
+    {
+      "anchor": "log-0173",
+      "startLine": 3231,
+      "endLine": 3246,
+      "title": "av_005 — asset preparation04/10/2026",
+      "taskId": "log-0173",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [
+        "av_005"
+      ],
+      "legacy": true,
+      "contentHash": "b2e825001f4789ae28f4a399365fa8036fd07fc17c9a1daa6c1b1f47465f129f"
+    },
+    {
+      "anchor": "log-0174",
+      "startLine": 3247,
+      "endLine": 3258,
+      "title": "Cast/context review evidence — 04/10/2026",
+      "taskId": "log-0174",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "a5d7bf9efbce6453ad4b0c048440d33cd425c149bff519c73e2b06a7a5ac1a59"
+    },
+    {
+      "anchor": "log-0175",
+      "startLine": 3259,
+      "endLine": 3268,
+      "title": "Agent review 11 assets chỉnh H/I/K/L — 04/10/2026",
+      "taskId": "log-0175",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "725734bb901ca7f168acccaf43074cb3c4104905ea23309546d3a8d4b0db9784"
+    },
+    {
+      "anchor": "log-0176",
+      "startLine": 3269,
+      "endLine": 3278,
+      "title": "Runtime tile candidate v3 và gate xuất bản —05/10/2026",
+      "taskId": "log-0176",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "9c986e4aafdd89451e8469995a352914dcc2e4ccda04dd37ff0c03f887ceddf1"
+    },
+    {
+      "anchor": "log-0177",
+      "startLine": 3279,
+      "endLine": 3295,
+      "title": "Lịch sử triển khai — generator/cache local trước kho chung",
+      "taskId": "log-0177",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery",
+        "performance",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "a24a428233f463ca3e8482d5506691d7173aba9e50cc996354fdf8238003f89f"
+    },
+    {
+      "anchor": "log-0178",
+      "startLine": 3296,
+      "endLine": 3311,
+      "title": "Sửa theo ảnh Founder — loading & clipping 04/10/2026",
+      "taskId": "log-0178",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery",
+        "performance",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "227b46cbcc2bcd54894695805f71eb571627b30f3119d5ae080b591b509eb8bf"
+    },
+    {
+      "anchor": "log-0179",
+      "startLine": 3312,
+      "endLine": 3325,
+      "title": "Phục hồi Canvas ngoài modal — Founder 04/10/2026",
+      "taskId": "log-0179",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "ed4963a4a1b575e71adfeb9345dbc05cea6d23a4578186fc846eef164e1de002"
+    },
+    {
+      "anchor": "log-0180",
+      "startLine": 3326,
+      "endLine": 3337,
+      "title": "Cache khi cuộn lại — Founder 04/10/2026",
+      "taskId": "log-0180",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery",
+        "performance"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "a767dbd11acae0eb344b042a0492d78ea7c94073f9af64bdc46649fe37e23dea"
+    },
+    {
+      "anchor": "log-0181",
+      "startLine": 3338,
+      "endLine": 3347,
+      "title": "Đảo Làng Phép Cộng — đổi art/backdrop/badge, 04/10/2026",
+      "taskId": "log-0181",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "gallery",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "a6c545e282a1690fb9fe5846a7c2d500be34ba7b7b4f255b337b8d87776f3c76"
+    },
+    {
+      "anchor": "log-0182",
+      "startLine": 3348,
+      "endLine": 3357,
+      "title": "Mobile shell revision — 04/10/2026",
+      "taskId": "log-0182",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "c4e72ea6f916b47b75ff8ad41f86eac1db03f3980825d2e858e938afe77a1f8c"
+    },
+    {
+      "anchor": "log-0183",
+      "startLine": 3358,
+      "endLine": 3367,
+      "title": "Thu card theo phản hồi Founder — 04/10/2026",
+      "taskId": "log-0183",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "6161cc9b1c3ad2f4aeb497b6028a5058b9e694afa702b179855df8b20a2784ba"
+    },
+    {
+      "anchor": "log-0184",
+      "startLine": 3368,
+      "endLine": 3377,
+      "title": "Sửa theo Founder — batch49ảnh xong nhưng card vẫn capture 04/10/2026",
+      "taskId": "log-0184",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "7aa79d3076c43e45e498162448d9bcb71d4b62af87b3f216911fdc93bd1da0f3"
+    },
+    {
+      "anchor": "log-0185",
+      "startLine": 3378,
+      "endLine": 3391,
+      "title": "R2 có ảnh nhưng batch lệch revision — Founder 04/10/2026",
+      "taskId": "log-0185",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery",
+        "performance"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "76a0e3aa8e0b6f04e9e972d4ea89da5410381ce7e86372671f4bea6b65255d52"
+    },
+    {
+      "anchor": "log-0186",
+      "startLine": 3392,
+      "endLine": 3401,
+      "title": "03B — Đá sỏi nhiều ô trống (05/10/2026)",
+      "taskId": "log-0186",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "bb1a10e15d4cc1fcc5de7eccaee40f483c681c0269944ee1a608b03bbc8bf11e"
+    },
+    {
+      "anchor": "log-0187",
+      "startLine": 3402,
+      "endLine": 3411,
+      "title": "Overview theo phản hồi Founder — 05/10/2026",
+      "taskId": "log-0187",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "95d734ace10c59b9c2da0212773d0fda19f5e7ca4cfc1693547238be96691506"
+    },
+    {
+      "anchor": "log-0188",
+      "startLine": 3412,
+      "endLine": 3427,
+      "title": "Kiểm tra và giới hạn",
+      "taskId": "log-0188",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "auth",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "e262bb885a2c87c5561934287c7ae911dd2fb8348b56f79055acc4d6c13f74ac"
+    },
+    {
+      "anchor": "log-0189",
+      "startLine": 3428,
+      "endLine": 3439,
+      "title": "Thẻ đáp án kéo thả hình vuông — Founder 05/10/2026",
+      "taskId": "log-0189",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "8fb7b45b7b34f4608ca6f15382234212851fdc2d9f101b6ecaae6c27addb571c"
+    },
+    {
+      "anchor": "log-0190",
+      "startLine": 3440,
+      "endLine": 3465,
+      "title": "Historical initial delivery status (superseded by DONE)",
+      "taskId": "log-0190",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "asset"
+      ],
+      "ids": [
+        "nf_009"
+      ],
+      "legacy": true,
+      "contentHash": "af95275ebdc967221ad6128415d4143267d9b3bf9ada9be40612358974df1257"
+    },
+    {
+      "anchor": "log-0191",
+      "startLine": 3466,
+      "endLine": 3473,
+      "title": "Historical delivery log — superseded by DONE confirmation",
+      "taskId": "log-0191",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "3658cdba66fd70aa4fc8865a33d0aaaa7ce475e7b0b96247d3cea19c88a0dc88"
+    },
+    {
+      "anchor": "log-0192",
+      "startLine": 3474,
+      "endLine": 3485,
+      "title": "Verification and gate",
+      "taskId": "log-0192",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "asset"
+      ],
+      "ids": [
+        "nf_003"
+      ],
+      "legacy": true,
+      "contentHash": "cb5f1215e9cd49bbb6114a4d8999ebbabc9424cddd2488e677f1647c2b12e358"
+    },
+    {
+      "anchor": "log-0193",
+      "startLine": 3486,
+      "endLine": 3493,
+      "title": "Kiểm chứng triển khai",
+      "taskId": "log-0193",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "performance",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "f9ddfdc9ce9a05f7c717e8c607c79ed02efec067a661e39ea4ce1b7e14a0a24c"
+    },
+    {
+      "anchor": "log-0194",
+      "startLine": 3494,
+      "endLine": 3501,
+      "title": "Kiểm chứng triển khai",
+      "taskId": "log-0194",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "86db2d5ec36b3fc76069e4126d4427f9a8756994d1457a80472fa63c91df8e19"
+    },
+    {
+      "anchor": "log-0195",
+      "startLine": 3502,
+      "endLine": 3511,
+      "title": "Kiểm chứng triển khai",
+      "taskId": "log-0195",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "performance",
+        "asset"
+      ],
+      "ids": [
+        "nf_001",
+        "nf_009",
+        "nf_011",
+        "nf_017",
+        "nf_018",
+        "nf_010"
+      ],
+      "legacy": true,
+      "contentHash": "f84bb4fa29f3778363fefeeeeb698c6d5bf0131366016bc93415ae87f85bc798"
+    },
+    {
+      "anchor": "log-0196",
+      "startLine": 3512,
+      "endLine": 3519,
+      "title": "Kiểm chứng triển khai",
+      "taskId": "log-0196",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "performance",
+        "asset"
+      ],
+      "ids": [
+        "av_019"
+      ],
+      "legacy": true,
+      "contentHash": "60c6685cd7ac7fb265bd6945ade4ded3f55fe0cd93a1b889e9e75620992a08c7"
+    },
+    {
+      "anchor": "log-0197",
+      "startLine": 3520,
+      "endLine": 3525,
+      "title": "Kiểm chứng triển khai",
+      "taskId": "log-0197",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "fddf829c38c103a96d90ed3fd78dd445789e316cec99f577f0d441940c6da1e6"
+    },
+    {
+      "anchor": "log-0198",
+      "startLine": 3526,
+      "endLine": 3531,
+      "title": "Kiểm chứng triển khai",
+      "taskId": "log-0198",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "92f402cd1c2a93d22274a64bad2a9ecfac8d5b73b9ea9676c8f6764071377805"
+    },
+    {
+      "anchor": "log-0199",
+      "startLine": 3532,
+      "endLine": 3539,
+      "title": "Kiểm chứng triển khai",
+      "taskId": "log-0199",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "4c4f3c756ceabc8459479875e23fa144f7b048dbd166a05da0a08bee4832e51f"
+    },
+    {
+      "anchor": "log-0200",
+      "startLine": 3540,
+      "endLine": 3548,
+      "title": "Kiểm chứng triển khai",
+      "taskId": "log-0200",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "75c24ef820bf61455adb2ca161465c6a92ef2c0fa330e240c04218af35aeb2d5"
+    },
+    {
+      "anchor": "log-0201",
+      "startLine": 3549,
+      "endLine": 3556,
+      "title": "Kiểm chứng triển khai",
+      "taskId": "log-0201",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "d41eab9f1e7cdccfc1a95881f98ec6f088e22c60cbc17b3d97096df7ed2cb4e5"
+    },
+    {
+      "anchor": "log-0202",
+      "startLine": 3557,
+      "endLine": 3564,
+      "title": "Kiểm chứng triển khai",
+      "taskId": "log-0202",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "auth"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "092a621c000f5546c30bb0588334e588c4ff9889dd6bbe0f8730f308e8740f22"
+    },
+    {
+      "anchor": "log-0203",
+      "startLine": 3565,
+      "endLine": 3572,
+      "title": "Kiểm chứng triển khai",
+      "taskId": "log-0203",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "auth"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "45d9f5bdb0597f1ae6bf244bfe433116fff4d3cabbb7c324fdc8cad04de2e48f"
+    },
+    {
+      "anchor": "log-0204",
+      "startLine": 3573,
+      "endLine": 3598,
+      "title": "Output đã generate/gắn canonical — 04/10/2026",
+      "taskId": "log-0204",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "97c9b3dd3268042c258ee0601edac8bb13806c98646e11563922010d9b03517b"
+    },
+    {
+      "anchor": "log-0205",
+      "startLine": 3599,
+      "endLine": 3608,
+      "title": "Asset/action hiện tại av_005 — 04/10/2026",
+      "taskId": "log-0205",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "asset"
+      ],
+      "ids": [
+        "av_005",
+        "av_015"
+      ],
+      "legacy": true,
+      "contentHash": "48c1360fccdc15d68d494ab1b786767a83b81c142ba6bb74554f3f1e3ccc08d7"
+    },
+    {
+      "anchor": "log-0206",
+      "startLine": 3609,
+      "endLine": 3618,
+      "title": "Implemented trial interaction delta — 04/10/2026",
+      "taskId": "log-0206",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "5021874be7ffd4941a0915c873cc1acfe74af6826b37b8a9ab0e2c33f41e1629"
+    },
+    {
+      "anchor": "log-0207",
+      "startLine": 3619,
+      "endLine": 3638,
+      "title": "04/10/2026 — Gameplay trial asset delivery",
+      "taskId": "log-0207",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "auth",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "1814d85fbde2964dfbe35339fd2df876b2f3e388445b3725b598f524c2291b31"
+    },
+    {
+      "anchor": "log-0208",
+      "startLine": 3639,
+      "endLine": 3648,
+      "title": "Canonical revisions H/I/K/L — 04/10/2026",
+      "taskId": "log-0208",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "a3161f866e82998a996617612f20cb304a08702db7c3f79f1b3c23e53ad8ca69"
+    },
+    {
+      "anchor": "log-0209",
+      "startLine": 3649,
+      "endLine": 3660,
+      "title": "Làng Phép Cộng — map slice 04/10/2026",
+      "taskId": "log-0209",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village",
+        "asset"
+      ],
+      "ids": [
+        "av_019"
+      ],
+      "legacy": true,
+      "contentHash": "86c5bad26fac6edd46810cbde8ebb0749fa3e38efb1690a669e6d54818168501"
+    },
+    {
+      "anchor": "log-0210",
+      "startLine": 3661,
+      "endLine": 3710,
+      "title": "11. Sửa mỹ thuật H/I/K/L và nền bài học — 04/10/2026",
+      "taskId": "log-0210",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "gallery",
+        "performance",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "b491bd47e65cf599c699199d99ec5935ff79a2632c8f77539a7cb898ae79e1b0"
+    },
+    {
+      "anchor": "log-0211",
+      "startLine": 3711,
+      "endLine": 3726,
+      "title": "Gallery auto persistence và full batch server — 04/10/2026",
+      "taskId": "log-0211",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village",
+        "gallery",
+        "auth",
+        "performance"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "5d8e4ed94278dfc2c13fa42e0b4f30ab77c5278551b1c03cf3072eed95d78fd6"
+    },
+    {
+      "anchor": "log-0212",
+      "startLine": 3727,
+      "endLine": 3819,
+      "title": "Rà soát form 49 mẫu và hai lỗi Founder — 04/10/2026",
+      "taskId": "log-0212",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "gallery"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "ac56a38f145adc6ef6c52c85e9316ea879c98652566e252a69fc7dc56b173e3d"
+    },
+    {
+      "anchor": "log-0213",
+      "startLine": 3820,
+      "endLine": 3839,
+      "title": "Ghi nhận tiến độ và kiểm chứng",
+      "taskId": "log-0213",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "auth",
+        "performance",
+        "asset"
+      ],
+      "ids": [
+        "nf_018"
+      ],
+      "legacy": true,
+      "contentHash": "661db1c69b27c8e0fe5fc7ec7614e8a9fd9b7dafb7a4f864e95ef0d1c491d387"
+    },
+    {
+      "anchor": "log-0214",
+      "startLine": 3840,
+      "endLine": 3847,
+      "title": "Ghi nhận tiến độ và kiểm chứng",
+      "taskId": "log-0214",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "e9059c63d1022f5a77f8843a61d5f12806112f8f30775c07a418575c6f882d84"
+    },
+    {
+      "anchor": "log-0215",
+      "startLine": 3848,
+      "endLine": 3855,
+      "title": "Ghi nhận tiến độ và kiểm chứng",
+      "taskId": "log-0215",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "9cbd451a4efe3d32e357eed8541bbe9cf36c730be6c45c2b689f22b2359a5c3a"
+    },
+    {
+      "anchor": "log-0216",
+      "startLine": 3856,
+      "endLine": 3863,
+      "title": "Ghi nhận tiến độ và kiểm chứng",
+      "taskId": "log-0216",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "asset"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "5c183fb4b8842ff6afefa3c3f35adaf2770fb6c30ecf3c655b5eeceaa4efa4e5"
+    },
+    {
+      "anchor": "log-0217",
+      "startLine": 3864,
+      "endLine": 3882,
+      "title": "Catalog Admin Cộng — evidence local05/10/2026",
+      "taskId": "log-0217",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "legacy_title",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "subtraction_river",
+        "addition_village"
+      ],
+      "ids": [
+        "av_019",
+        "av_001",
+        "av_002",
+        "av_005",
+        "av_009",
+        "av_010",
+        "av_012",
+        "av_008",
+        "av_014",
+        "av_015",
+        "av_016",
+        "av_018"
+      ],
+      "legacy": true,
+      "contentHash": "18b288edfc7502677cd51b3814895d1fa3dea94cc70ca1b8460db41be747f71b"
+    },
+    {
+      "anchor": "log-0218",
+      "startLine": 3883,
+      "endLine": 3890,
+      "title": "Ghi nhận scope/handoff lịch sử",
+      "taskId": "log-0218",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "f81f7ae02df45ea58ed642e1281ceace42d8266c513925dc67236eb2fc6c0dfc"
+    },
+    {
+      "anchor": "log-0219",
+      "startLine": 3891,
+      "endLine": 3898,
+      "title": "Ghi nhận scope/handoff lịch sử",
+      "taskId": "log-0219",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation",
+        "addition_village"
+      ],
+      "ids": [
+        "nf_018"
+      ],
+      "legacy": true,
+      "contentHash": "e95349a3d75484e14f6bdeb524891d3d79e78a4e15e00dec4cacefebaceaaac6"
+    },
+    {
+      "anchor": "log-0220",
+      "startLine": 3899,
+      "endLine": 3906,
+      "title": "Ghi nhận scope/handoff lịch sử",
+      "taskId": "log-0220",
+      "eventDate": null,
+      "updatedAt": null,
+      "dateConfidence": "unknown",
+      "status": "unknown",
+      "decisionStatus": "unknown",
+      "owner": null,
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": true,
+      "contentHash": "a2610cea53c56ee7542877e933bcc5ad099446eae94e0968a7009c8103eaa09b"
+    },
+    {
+      "anchor": "docs-migrated-addition-village-delivery",
+      "startLine": 3907,
+      "endLine": 3997,
+      "title": "Snapshot lịch sử: docs/phases/phase-03-grade1-expansion/addition-village-delivery.md",
+      "taskId": "docs-migrated-addition-village-delivery",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "explicit",
+      "status": "historical",
+      "decisionStatus": "superseded",
+      "owner": "docs/phases/phase-03-grade1-expansion/implementation-plan.md",
+      "features": [
+        "addition_village"
+      ],
+      "ids": [],
+      "legacy": false,
+      "contentHash": "99571ad95df4fb1e01475efc20f53223c678dcdfac274f2fb1c4b18c8990ee78"
+    },
+    {
+      "anchor": "docs-migrated-addition-village-runtime-handoff-2026-10-04",
+      "startLine": 3998,
+      "endLine": 4062,
+      "title": "Snapshot lịch sử: docs/phases/phase-03-grade1-expansion/addition-village-runtime-handoff-2026-10-04.md",
+      "taskId": "docs-migrated-addition-village-runtime-handoff-2026-10-04",
+      "eventDate": "2026-10-04",
+      "updatedAt": "2026-10-04",
+      "dateConfidence": "explicit",
+      "status": "historical",
+      "decisionStatus": "superseded",
+      "owner": "docs/phases/phase-03-grade1-expansion/implementation-plan.md",
+      "features": [
+        "addition_village"
+      ],
+      "ids": [],
+      "legacy": false,
+      "contentHash": "d30f1daa9a601231531ee5a0a8ebddba1be1700bed358169ee417978eb664dad"
+    },
+    {
+      "anchor": "docs-migrated-founder-review-plan",
+      "startLine": 4063,
+      "endLine": 4674,
+      "title": "Snapshot lịch sử: docs/phases/phase-03-grade1-expansion/founder-review-plan.md",
+      "taskId": "docs-migrated-founder-review-plan",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "explicit",
+      "status": "historical",
+      "decisionStatus": "superseded",
+      "owner": "docs/phases/phase-03-grade1-expansion/implementation-plan.md",
+      "features": [
+        "phase3"
+      ],
+      "ids": [],
+      "legacy": false,
+      "contentHash": "825d83448f7e88055cd4583944f833231a5ff01a8e294db42eef06558e6e6a81"
+    },
+    {
+      "anchor": "docs-migrated-implementation-technical-notes",
+      "startLine": 4675,
+      "endLine": 4854,
+      "title": "Snapshot lịch sử: docs/phases/phase-03-grade1-expansion/implementation-technical-notes.md",
+      "taskId": "docs-migrated-implementation-technical-notes",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "explicit",
+      "status": "historical",
+      "decisionStatus": "superseded",
+      "owner": "docs/phases/phase-03-grade1-expansion/implementation-plan.md",
+      "features": [
+        "phase3"
+      ],
+      "ids": [],
+      "legacy": false,
+      "contentHash": "fbde12134203691a2841582ca1ee79c04a961119958dc1375121f3afa96a8582"
+    },
+    {
+      "anchor": "docs-migrated-implementation-plan-2026-10-02",
+      "startLine": 4855,
+      "endLine": 5219,
+      "title": "Snapshot lịch sử: docs/phases/phase-03-grade1-expansion/implementation-plan.md",
+      "taskId": "docs-migrated-implementation-plan-2026-10-02",
+      "eventDate": "2026-10-02",
+      "updatedAt": "2026-10-02",
+      "dateConfidence": "explicit",
+      "status": "historical",
+      "decisionStatus": "superseded",
+      "owner": "docs/phases/phase-03-grade1-expansion/implementation-plan.md",
+      "features": [
+        "phase3"
+      ],
+      "ids": [],
+      "legacy": false,
+      "contentHash": "2d6f5b387d3e8f98fd46f214b2ac994e2a6863cd17ccf8dbf74bfe03ec13231a"
+    },
+    {
+      "anchor": "docs-history-router-AGENTS",
+      "startLine": 5220,
+      "endLine": 5342,
+      "title": "Bản rules/route trước tái tổ chức: router/AGENTS.md",
+      "taskId": "docs-history-router-AGENTS",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "explicit",
+      "status": "historical",
+      "decisionStatus": "superseded",
+      "owner": "AGENTS.md",
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": false,
+      "contentHash": "786787664c41dbd23e381bdbf9a92bd8f078ec9f638eb4d3cf8aa0e3b779f738"
+    },
+    {
+      "anchor": "docs-history-docs-skills-lock",
+      "startLine": 5343,
+      "endLine": 5451,
+      "title": "Bản rules/route trước tái tổ chức: docs/skills-lock.md",
+      "taskId": "docs-history-docs-skills-lock",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "explicit",
+      "status": "historical",
+      "decisionStatus": "superseded",
+      "owner": "AGENTS.md",
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": false,
+      "contentHash": "c4e5f60b949b24430d110efb7c4fb943cff7cdcb3955ca11894850eaeaba0110"
+    },
+    {
+      "anchor": "docs-history-phase-workflow-navigator-SKILL",
+      "startLine": 5452,
+      "endLine": 5526,
+      "title": "Bản rules/route trước tái tổ chức: .agents/skills/phase-workflow-navigator/SKILL.md",
+      "taskId": "docs-history-phase-workflow-navigator-SKILL",
+      "eventDate": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "dateConfidence": "explicit",
+      "status": "historical",
+      "decisionStatus": "superseded",
+      "owner": "AGENTS.md",
+      "features": [
+        "documentation"
+      ],
+      "ids": [],
+      "legacy": false,
+      "contentHash": "a0c0e9c10866e300b28e3ba970408b2b4852096ee9cb09711b07c0253bacc5a9"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # Antigravity Brief — Phase 1 Game UI, Dynamic Components & Animation
 
+Lịch sử triển khai/kiểm chứng xem [Nhật ký dự án](../../CHANGELOG.md); không append log vào đặc tả này.
+
 > **Latest acceptance 01/10/2026:** Founder xác nhận Phase1 DONE, map/closet fixed, baseline 266df0a. Implementation/QA pending trong nhật ký cũ ở file này đã được xác nhận đó thay thế; contracts/provenance vẫn có hiệu lực. Source/provider test evidence giữ riêng, không claim agent đã chạy cloud/browser. Next work [Phase2](../phase-02-admin-platform/README.md).
 
 > **Branding Founder 01/10/2026:** Mọi title/tên game trên UI, gồm 00C Initial Loading, phải là **Vùng đất toán học**; mô tả **Cùng Nene khám phá vùng đất toán tiểu học**. Dùng `GAME_TITLE`/`GAME_DESCRIPTION` chung; HTML/PWA metadata phải khớp. Chữ cũ trong mockup chỉ là tham chiếu, không là runtime copy.
@@ -336,7 +338,7 @@ Google OAuth recovery: a refreshed matching session closes the modal and resumes
 
 ### Regression chuyển scene/view — 01/10/2026
 
-Giữ art/layout Phase1 đã nghiệm thu. Khi `start/restart` cần preload, giữ khung hình Canvas cuối của màn cũ đến khi `create` màn mới dựng xong (hoặc dựng UI retry), chặn thao tác xuyên khung hình giữ và khôi phục input khi sẵn sàng; cached-ready không thêm delay giả. Hai map views `02` reveal incoming trên outgoing còn opaque, chỉ ẩn outgoing sau reveal; reduced-motion đổi ngay. Không fade outgoing về 0 trước khi incoming xuất hiện, không dùng màu clear làm màn chờ và không lấy pixel mockup. Runtime snapshot chỉ tồn tại trong bộ nhớ trong lúc handoff. Xem regression evidence ở [performance report](../phase-02-admin-platform/performance-implementation-report.md#regression-fix-chuyển-sceneview--01102026); Founder visual QA pending.
+Giữ art/layout Phase1 đã nghiệm thu. Khi `start/restart` cần preload, giữ khung hình Canvas cuối của màn cũ đến khi `create` màn mới dựng xong (hoặc dựng UI retry), chặn thao tác xuyên khung hình giữ và khôi phục input khi sẵn sàng; cached-ready không thêm delay giả. Hai map views `02` reveal incoming trên outgoing còn opaque, chỉ ẩn outgoing sau reveal; reduced-motion đổi ngay. Không fade outgoing về 0 trước khi incoming xuất hiện, không dùng màu clear làm màn chờ và không lấy pixel mockup. Runtime snapshot chỉ tồn tại trong bộ nhớ trong lúc handoff. Xem regression evidence ở [performance report](../../CHANGELOG.md#log-0079); Founder visual QA pending.
 
 **Fix Nene đi cùng Bé ở 03B (02/10/2026):** Đổi biểu cảm khi trả lời/gợi ý giữ tọa độ và parent container của Nene; phản hồi của avatar cũng giữ parent. Dòng suối cuộn không làm Nene lệch ra khỏi màn hình khi nhảy. Không đổi asset/ENV/schema; bản production cần build/redeploy Game. Kiểm tra headless `node scripts/check-lesson-loop.cjs`; Founder visual QA pending.
 

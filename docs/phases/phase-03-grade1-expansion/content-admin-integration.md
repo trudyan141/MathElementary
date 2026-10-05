@@ -2,6 +2,8 @@
 
 # Phase 3 — Hợp đồng content, Admin và dữ liệu của bé
 
+Lịch sử triển khai/kiểm chứng xem [Nhật ký dự án](../../CHANGELOG.md); không append log vào đặc tả này.
+
 > **Scope/contract hiện hành — 04/10/2026, sau gate 3.A:** đọc [audit source](catalog-source-audit-2026-10-04.md) và [Founder plan](founder-review-plan-2026-10-03.md). Scope 110 curated nodes (17 seed Rừng +93 mới), 17 preset legacy nâng cấp tương thích ngược +18 hồ sơ H1–M3; thử đủ 33 dạng bài; 03M có layout riêng, tổng dự kiến 20 layout. Gameplay toàn catalog (3.B) → Admin manual create/edit/Canvas playtest (3.C) → mapping từng node (3.D) → từng đảo (3.E). Các bảng 64-row/54 concepts, 03M reuse-only, 03D practice-only hoặc gate toàn bộ mapping đảo trước gameplay bên dưới là baseline lịch sử đã được thay thế ở các điểm này; giữ để truy vết. Không lấy số liệu cũ làm scope mới. Các yêu cầu art/input/animation/version không mâu thuẫn vẫn áp dụng.
 
 **Source thực tế cần xử lý:** form preview hiện static; saved preview chơi được nhưng practice whitelist chưa đủ catalog. Draft create hiện tạo placement, compiler worldId mặc định Forest, history version chưa pin mechanic riêng. BossRun hiện chọn whole level. Không xem các trạng thái đích bên dưới là source đã hoàn thành; xem audit §6–7 để triển khai đúng version và giữ game cũ.
@@ -61,19 +63,7 @@ Admin preview hiển thị schema/range validation errors rõ; child UI chỉ th
 
 Phase 2 integration blockers không chặn soạn docs/fixtures, nhưng chặn nghiệm thu cloud/publish/release liên quan. Migration/ENV/deployment sẽ là task implementation riêng được Founder yêu cầu; khi có thay đổi phải đồng bộ README + SETUP + .env.example, Founder tự nhập secret. Không đọc `.env*` để kiểm tra. Release từng vùng theo prerequisite/review có thể staged; chỉ gọi Phase 3 DONE khi cả 64 và sáu vùng đủ evidence.
 
-## 3.B manual catalog delivery — 04/10/2026
-
-Create/Edit share Phase3Fields and canonical defaults for18 H–M +13 enhancement choices +B10. Actual GAME_TEMPLATES49 choices; legacy17 IDs unchanged. Primitive fields have Vietnamese labels and enum selectors; arrays/manifests have editable JSON with semantic validation. Invalid input stops the old draft Canvas; no silent payload fallback. `/games/new?template=H1` selects a known preset. Inline interactive toggle plays a pinned draft without rewards; saved preview still owns acceptance of exact version/hash/revision, and supports practice v2 for21 mechanics. Existing immutable-mechanic API remains; change to a different mechanic creates a separate blueprint.
-
-New authoring needs no ENV/migration/dependency. Keep local/Vercel keys from existing setup; deploy matching Web/Game revision phase3-v17-catalog-35. Draft placement behavior/source verification/publish exceptions and non-Forest availability remain3.C/3.E work; gameplay delivery has not changed those policies. [Vietnamese handoff/report](reports/phase-3b-manual-handoff-2026-10-04.md).
-
-## Chọn preset bằng ảnh — 04/10/2026
-
-Form Tạo game dùng modal49card, ảnh từ default Phaser scene và mô tả thao tác cụ thể. Virtual rows, một generator Canvas và cache có visual revision/default blueprint; inline preview tạm dừng khi modal mở. Chọn mẫu vẫn đi cùng flow config/validate/preview/save cũ. Không thumbnail job nào được ghi nội dung/attempt/reward. Sửa game hoặc asset/layout/font/default phải invalidate và chụp mới trong cùng lượt sửa; ảnh xuất sẵn phải xuất lại và đổi manifest/cache key. [Owner contract](admin-game-gallery.md). Manual QA pending.
-
-## Admin L1 và gallery cache — 04/10/2026
-
-Runtime `phase3-v20-chibi-manipulatives`, Web/Game đồng bộ. L1 thêm chọn khối mục tiêu trụ/nón và checkbox2–4 khối hiện; compiler chặn thiếu target/trùng/ngoài domain. Dữ liệu cũ không có `solids` vẫn2 loại, replay không làm hỏng domain được chọn. 49preset không tăng, chưa tự publish/map SGK. Gallery giữ ảnh DOM decoded qua virtual scroll, encoded memory/IDB; invalidate theo source/art/default, không theo mount. [Report§11](reports/phase-3b-manual-handoff-2026-10-04.md#11-sửa-mỹ-thuật-hikl-và-nền-bài-học--04102026), Founder QA pending.
+<a id="sông-phép-trừ--founder-duyệt-mini-game-và-manual-admin-05102026"></a>
 
 ## Sông Phép Trừ — Founder duyệt mini game và manual Admin05/10/2026
 

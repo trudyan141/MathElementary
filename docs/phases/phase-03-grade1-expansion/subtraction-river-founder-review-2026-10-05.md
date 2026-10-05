@@ -34,7 +34,7 @@ Cả hai không có số âm hoặc số vượt20. “Qua mốc10” như12−3
 
 ## 2. Căn cứ đã đối chiếu và giới hạn kiểm tra
 
-- [Làng Cộng 12 trạm](addition-village-gameplay-review-2026-10-04.md), [bàn giao runtime](addition-village-runtime-handoff-2026-10-04.md), xác nhận nghiệm thu ở [README Phase 3](README.md).
+- [Làng Cộng 12 trạm](addition-village-gameplay-review-2026-10-04.md), [bàn giao runtime](../../CHANGELOG.md#docs-migrated-addition-village-runtime-handoff-2026-10-04), xác nhận nghiệm thu ở [README Phase 3](README.md).
 - Kiểm `GET http://localhost:3000/api/learning/catalog?regionId=addition_village` ngày05/10: `source=database`, **15 placement published**, boss `av_019` order15/revision `av_019_cms_import_v3`. Source `addition-island.ts` chỉ12 là baseline lịch sử, không phải catalog hiện hành.
 - Ba trạm Admin bổ sung: order12 **Thêm dâu vào xe** (`gm_1791164087332_80h4j`, revision cùng ID + `_v1`, A06/two_ops/cart, 2+3+4); order13 **Giảm bớt hàng trên xe** (`gm_1791153491366_3qe0k_v1`, S05/two_ops/cart, 9−2−3); order14 **Kiểm tra táo trong giỏ** (`gm_1791165091400_l4bal_v1`, S03/two_ops/missing, ô thiếu b, op1−/op2+, journeyVersion2). Đã đọc payload/campaign qua API, chưa chơi Canvas hoặc suy rằng renderer chấm đã đạt parity cho mọi field.
 - Luật mở Sông dùng published placement/campaign/boss hiện hành, không dựa count12/15, ID regex `av_*` hoặc source seed. Các game `gm_*` cũng nằm trong prerequisite/progression hợp lệ.

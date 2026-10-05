@@ -31,7 +31,11 @@
     "check:family-account": "node scripts/check-family-account.cjs",
     "check:region-map-art": "node scripts/check-region-map-art.cjs",
     "check:region-map-snapshot": "pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-region-map-snapshot.ts",
-    "check:region-map-publication": "pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-region-map-publication.ts"
+    "check:region-map-publication": "pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-region-map-publication.ts",
+    "check:docs-log-policy": "node scripts/check-doc-log-policy.cjs",
+    "docs:log": "node scripts/read-doc-log.cjs",
+    "check:docs-log-reader": "node scripts/check-doc-log-reader.cjs",
+    "check:docs": "node scripts/check-docs.cjs"
   },
   "workspaces": [
     "apps/*",

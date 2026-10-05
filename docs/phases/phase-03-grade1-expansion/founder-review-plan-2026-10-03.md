@@ -1,5 +1,9 @@
 # Phase 3 — Bản kế hoạch tiếng Việt để Founder góp ý
 
+> Bảng phân bổ 110/19 dưới đây giữ proposal lịch sử và ý tưởng chưa làm. Làng/Sông dùng plan đảo hiện hành 15 trạm; không dùng phân bổ cũ để ghi đè Admin hoặc làm trần số node. [Owner lộ trình](implementation-plan.md).
+
+Lịch sử triển khai/kiểm chứng xem [Nhật ký dự án](../../CHANGELOG.md); không append log vào đặc tả này.
+
 **Cập nhật:** 04/10/2026 — điều chỉnh trình tự theo Founder.  
 **Trạng thái:** Founder đã chốt phạm vi catalog, **110 node**, thử đủ 33 công thức, layout riêng 03M và boss 10 câu. Phần gameplay 3.B đã được code và nối Admin; Founder chưa có thời gian thử từng game/rà art, nên các mục đó giữ trạng thái draft/chờ QA và không được ghi là nghiệm thu. Theo chỉ đạo mới, tiếp tục 3.D/3.E theo từng đảo, bắt đầu từ Làng Phép Cộng; hoàn tất nội dung, bản đồ và mô tả animation của một đảo rồi mới sang đảo kế tiếp.  
 **Phạm vi:** giữ nguyên 17 placement Rừng và 93 placement cho năm đảo mới (boss nằm trong số node). Kế hoạch mới không bắt Founder duyệt toàn bộ catalog trước khi bắt đầu dựng đảo. Founder QA được ghi nhận theo từng đảo hoặc đợt review; trạng thái chưa xem vẫn là `implemented-awaiting-Founder-QA`. Các quyết định nội dung, tương thích blueprint và chất lượng mỹ thuật vẫn phải được xử lý trước khi tuyên bố phát hành.
@@ -8,7 +12,7 @@
 
 > Tài liệu này dành cho Founder review: dùng tiếng Việt thông thường, giải thích điều bé nhìn thấy, thao tác và phản hồi hoạt ảnh. Các chi tiết schema, generator, renderer, kiểm thử và tài sản được để trong các tài liệu kỹ thuật liên kết. Các tên bài/chủ đề SGK trong bảng màn cũ là ý tưởng cần xác minh; chưa xem như mapping SGK đã duyệt.
 
-> **Cập nhật hiện hành sau chỉ đạo Founder 04/10:** các con số 110 node/17 placement Rừng và ý “chưa quyết luật mở đảo” bên dưới là snapshot lịch sử. `nf_018` nâng Rừng hiện tại lên 18 placement; mục tiêu Phase 3 hiện là 111 node. Founder xác nhận làm đảo Phép Cộng tiếp theo sau khi hoàn tất Rừng; vì vậy hồ sơ thường mở Cộng khi xong toàn bộ 18 placement Rừng. Overview xếp Rừng góc trên trái, Cộng kế bên. Gói source/19 placement Cộng và chi tiết reveal hiện hành ở [bàn giao đảo Phép Cộng](addition-village-delivery.md). Các lựa chọn nội dung/curriculum còn lại vẫn là draft và chờ Founder review.
+> **Cập nhật hiện hành sau chỉ đạo Founder 04/10:** các con số 110 node/17 placement Rừng và ý “chưa quyết luật mở đảo” bên dưới là snapshot lịch sử. `nf_018` nâng Rừng hiện tại lên 18 placement; mục tiêu Phase 3 hiện là 111 node. Founder xác nhận làm đảo Phép Cộng tiếp theo sau khi hoàn tất Rừng; vì vậy hồ sơ thường mở Cộng khi xong toàn bộ 18 placement Rừng. Overview xếp Rừng góc trên trái, Cộng kế bên. Gói source/19 placement Cộng và chi tiết reveal hiện hành ở [bàn giao đảo Phép Cộng](../../CHANGELOG.md#docs-migrated-addition-village-delivery). Các lựa chọn nội dung/curriculum còn lại vẫn là draft và chờ Founder review.
 
 ## 1. Tóm tắt phạm vi đã chốt và phần cần audit tiếp
 
@@ -215,7 +219,7 @@ Founder đã chọn **110 node cho sáu đảo**: giữ 17 placement Rừng và 
 | **110 — Founder đã chọn** | 17 | 19 | 19 | 19 | 18 | 18 | Thêm chỗ cho nhiều variant/gameplay trước boss; 17 placement Rừng vẫn giữ nguyên. |
 | **120** | 17 | 21 | 21 | 21 | 20 | 20 | Mức mở rộng; mỗi đảo mới có 19–20 màn thường + boss, cần catalog đủ dày để tránh lặp bài chỉ đổi asset. |
 
-Tất cả số ở bảng là **node map**, đã tính mỗi boss cuối đảo là một node; 10 câu bên trong mỗi boss không cộng vào map. Mức 110 vượt baseline 64 thêm 46 node. 33 công thức brainstorm §2.3 là dạng/recipes cần thử, còn 35 hồ sơ catalog §2.4 là cách chơi/admin profile — hai con số này không cộng với node. Source nội bộ: [Phase 1 handoff — 17 placement Rừng và boss 10 màn](../phase-01-mvp-client/README.md#gameplay-refactor-status-03102026), [Phase 2 handoff — MG-01–07 và Admin](../phase-02-admin-platform/README.md#handoff-hiện-tại--02102026), [chi tiết gameplay 7 game mới](../phase-02-admin-platform/seven-new-mini-games-plan.md). Kịch bản 54 màn cũ ở [bản kế hoạch trước](founder-review-plan.md#phần-5-bảng-đặc-tả-chi-tiết-100-từng-màn-chơi-trong-5-hòn-đảo-mới) chỉ là lịch sử, không phải trần.
+Tất cả số ở bảng là **node map**, đã tính mỗi boss cuối đảo là một node; 10 câu bên trong mỗi boss không cộng vào map. Mức 110 vượt baseline 64 thêm 46 node. 33 công thức brainstorm §2.3 là dạng/recipes cần thử, còn 35 hồ sơ catalog §2.4 là cách chơi/admin profile — hai con số này không cộng với node. Source nội bộ: [Phase 1 handoff — 17 placement Rừng và boss 10 màn](../phase-01-mvp-client/README.md#gameplay-refactor-status-03102026), [Phase 2 handoff — MG-01–07 và Admin](../../CHANGELOG.md#log-0119), [chi tiết gameplay 7 game mới](../phase-02-admin-platform/seven-new-mini-games-plan.md). Kịch bản 54 màn cũ ở [bản kế hoạch trước](../../CHANGELOG.md#doc-moved-1cd55522-phần-5-bảng-đặc-tả-chi-tiết-100-từng-màn-chơi-trong-5-hòn-đảo-mới) chỉ là lịch sử, không phải trần.
 
 ### Map/path của Rừng Số Học là mẫu cho năm đảo mới
 
@@ -433,7 +437,7 @@ Các chi tiết còn để audit xác nhận là số lựa chọn Admin cuối 
 ## 9. Tài liệu liên quan và gate tiếp theo
 
 - Điều phối phase: [README Phase 3](README.md), [phase index](../README.md), [Phase 2 handoff](../phase-02-admin-platform/README.md).
-- Bản 54 kịch bản lịch sử cần đối chiếu, không coi là trần hay mapping đã duyệt: [Founder review plan trước đây](founder-review-plan.md), [bản đồ 64 level](curriculum-level-map.md).
+- Bản 54 kịch bản lịch sử cần đối chiếu, không coi là trần hay mapping đã duyệt: [Founder review plan trước đây](../../CHANGELOG.md#docs-migrated-founder-review-plan), [bản đồ 64 level](curriculum-level-map.md).
 - Kế hoạch Phase 2 cho bảy game và lịch sử triển khai: [seven-new-mini-games-plan.md](../phase-02-admin-platform/seven-new-mini-games-plan.md).
 - Kỹ thuật game/Admin: [nâng cấp mini game và cấu hình Admin](nang-cap-mini-game-va-cau-hinh-admin.md), [contracts mechanic](mechanic-contracts.md), [content/Admin integration](content-admin-integration.md), [verification/release](verification-and-release.md).
 - Gate 3.A hoàn tất audit source: [bảng kiểm kê/coverage/compatibility](catalog-source-audit-2026-10-04.md), [snapshot legacy](legacy-source-baseline-2026-10-04.json). 3.B đã được triển khai trong source nhưng chưa runtime/Founder nghiệm thu; 3.C manual catalog QA còn pending. Theo chỉ đạo Founder 04/10, không chờ thử hết catalog mới bắt đầu 3.D/3.E: làm Làng Phép Cộng trước, hoàn thành source/map/animation package của đảo, rồi lần lượt qua các đảo còn lại. QA chưa thực hiện vẫn phải giữ trạng thái pending và được lên checkpoint/đợt nghiệm thu phù hợp.
@@ -442,8 +446,3 @@ Các chi tiết còn để audit xác nhận là số lựa chọn Admin cuối 
 
 Hướng dẫn dự án yêu cầu thẻ Antigravity Interactive Artifact Plan có `RequestFeedback: true` và `UserFacing: true`. Trong các công cụ khả dụng ở phiên Codex này không có API tạo thẻ Antigravity native. Vì vậy bản này được lưu thành tài liệu review có thể đọc/góp ý theo mục; **không giả lập frontmatter hoặc tuyên bố đã tạo thẻ native**. Nếu Founder cần đúng UI thẻ Antigravity, nội dung có thể đưa vào Artifact Plan khi mở trong môi trường có công cụ native tương ứng.
 
-### Kết quả gate 3.A — 04/10/2026
-
-**Gate 3.A hoàn tất — audit source 04/10/2026:** [catalog-source-audit-2026-10-04.md](catalog-source-audit-2026-10-04.md). Xác minh 17 preset Admin, 14 layout, 13 mechanic, 17 seed Rừng; mapping đủ 33 dạng bài (3 có nền/14 nâng cấp/16 mới). Đích catalog 35 hồ sơ, 20 layout dự kiến gồm 03H–03M; scope 110 node. Khi ghi audit, 3.B chưa triển khai. Handoff hiện tại thay thế câu “gate tiếp theo là 3.B”: gameplay 3.B nay đã có source nhưng QA pending; theo chỉ đạo Founder mới, bắt đầu 3.D/3.E theo từng đảo, trước tiên Làng Phép Cộng.
-
-Các điểm phải xử lý ở 3.B/3.C: edit/save giữ số 0 và payload cũ; story thống nhất routing/replay; questionId/version ghép hình; generator đúng miền số; boss theo câu có phiên bản. Forest legacy không bị thay run/policy/lịch sử. Xem audit §7 để biết bằng chứng và gate phụ trách.

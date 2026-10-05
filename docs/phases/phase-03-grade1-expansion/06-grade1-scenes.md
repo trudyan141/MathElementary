@@ -2,18 +2,20 @@
 
 # Phase 3.6 — Grade 1 Content, Scenes, and Animation
 
-> **Scope/sequence hiện hành 04/10/2026:** gate 3.A source audit đã xong; đang 3.B gameplay/legacy compatibility, sau đó 3.C Admin manual QA, 3.D mapping 110 node, 3.E từng đảo và 3.F tích hợp. Các số 64/54, 03D practice-only, 03M proposal và map-first bên dưới là baseline lịch sử đã được thay thế tại các điểm này. Giữ đầy đủ yêu cầu per-screen art/asset/Founder QA. Source baseline 17 preset/14 layout/13 mechanic; đích 35 hồ sơ draft, thử đủ 33 công thức, H–M sáu layout mới gồm bus riêng. Xem [audit](catalog-source-audit-2026-10-04.md) và [handoff hiện hành](README.md#gate-3b-đang-triển-khai--chặng-nền-tương-thích-04102026).
+Lịch sử triển khai/kiểm chứng xem [Nhật ký dự án](../../CHANGELOG.md); không append log vào đặc tả này.
+
+> **Scope/sequence hiện hành 04/10/2026:** gate 3.A source audit đã xong; đang 3.B gameplay/legacy compatibility, sau đó 3.C Admin manual QA, 3.D mapping 110 node, 3.E từng đảo và 3.F tích hợp. Các số 64/54, 03D practice-only, 03M proposal và map-first bên dưới là baseline lịch sử đã được thay thế tại các điểm này. Giữ đầy đủ yêu cầu per-screen art/asset/Founder QA. Source baseline 17 preset/14 layout/13 mechanic; đích 35 hồ sơ draft, thử đủ 33 công thức, H–M sáu layout mới gồm bus riêng. Xem [audit](catalog-source-audit-2026-10-04.md) và [handoff hiện hành](../../CHANGELOG.md#log-0106).
 
 
 ## Cập nhật review 02/10/2026 — áp dụng cho package này
 
 **Chốt mục tiêu theo Founder 02/10/2026:** Trò chơi bổ trợ bé học toán và tạo hứng thú; không bắt buộc phủ toàn bộ kiến thức lớp 1. Giữ sáu vùng/64 màn, ưu tiên bài đúng toán, vừa sức, dễ chơi và vui. Không thêm mechanic chỉ để lấp khoảng trống SGK; chỉ xác minh nội dung được dùng và các dẫn nguồn thực sự được nêu. Việc đối chiếu toàn bộ sách không còn là điều kiện triển khai. Các bước duyệt thiết kế, asset và Founder chơi thử vẫn giữ.
 
-Đọc [implementation-plan.md](implementation-plan.md), [curriculum-level-map.md](curriculum-level-map.md), [screen-inventory.md](screen-inventory.md), [mechanic-contracts.md](mechanic-contracts.md), [content-admin-integration.md](content-admin-integration.md), [asset-reuse-matrix.md](asset-reuse-matrix.md) và [verification-and-release.md](verification-and-release.md) theo deliverable. Đây là draft review, không approval. 64 dòng/54 concept đã có, nhưng nội dung được chọn/thứ tự chơi/candidate mechanics chưa duyệt; 03.1 chưa complete.
+Đọc [implementation-plan.md](../../CHANGELOG.md#docs-migrated-implementation-plan-2026-10-02), [curriculum-level-map.md](curriculum-level-map.md), [screen-inventory.md](screen-inventory.md), [mechanic-contracts.md](mechanic-contracts.md), [content-admin-integration.md](content-admin-integration.md), [asset-reuse-matrix.md](asset-reuse-matrix.md) và [verification-and-release.md](verification-and-release.md) theo deliverable. Đây là draft review, không approval. 64 dòng/54 concept đã có, nhưng nội dung được chọn/thứ tự chơi/candidate mechanics chưa duyệt; 03.1 chưa complete.
 
 Baseline thực tế: 3 avatar MVP selectable, 9 khóa; action coverage cho selectable set, không tự mở 12. Phone game landscape, portrait là rotate hint/continuity; không generate gameplay portrait mới. autoHints OFF, requirements ON độc lập; voice 3s chỉ khi hints ON; audio default browser theo Founder 02/10, AUDIO-001 OPEN. 03D practice-only, nf_009→03E; Admin bank publish không auto core placement. Xe buýt 03M và cinematic unlock 3.5s còn proposal; core reveal theo contract hiện có. Bản in trước 2026 có thể được áp dụng theo thông báo NXB; xác minh đúng source/bài/trang, không fabricate.
 
-**Update 04/10 theo yêu cầu Founder:** source hiện có 18 placement Rừng và đảo Cộng 19 placement; overview đặt Cộng ở vị trí kế Rừng và mở Cộng sau khi xong đủ Rừng. Đảo gồm five profile A02–A06, BossRun Sư Tử Vàng 10 lượt, background/path riêng, badge táo thưởng, sound chime, reveal một lần/reduced-motion. Detailed state/source QA ở [bàn giao đảo](addition-village-delivery.md). Game/Web typecheck PASS; Founder Canvas/art/modal-thumbnail QA pending; không browser tự động.
+**Update 04/10 theo yêu cầu Founder:** source hiện có 18 placement Rừng và đảo Cộng 19 placement; overview đặt Cộng ở vị trí kế Rừng và mở Cộng sau khi xong đủ Rừng. Đảo gồm five profile A02–A06, BossRun Sư Tử Vàng 10 lượt, background/path riêng, badge táo thưởng, sound chime, reveal một lần/reduced-motion. Detailed state/source QA ở [bàn giao đảo](../../CHANGELOG.md#docs-migrated-addition-village-delivery). Game/Web typecheck PASS; Founder Canvas/art/modal-thumbnail QA pending; không browser tự động.
 
 
 ## Read first

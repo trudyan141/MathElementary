@@ -1,10 +1,10 @@
-> **Theme superseded 02/10/2026:** Founder bác bỏ warm/cream/amber Admin, cho phép thư viện/skill GitHub. Theme hiện hành là slate/indigo, Inter Variable, light/dark; shadcn new-york/Radix trên stack Next14/React18/Tailwind3. [Implementation/evidence](runtime-integration-report.md#theme-shadcn-và-form-validation--02102026). Chỉ bảng màu và component/style được thay; gate nghiệp vụ giữ nguyên.
-
-> **Runtime 02/10/2026:** AUTH/MFA, sandbox/publish gate, upload/OCR/purge worker và exam adapter/run/response đã được triển khai theo yêu cầu Founder. [Source/evidence/hạn chế](runtime-integration-report.md); trạng thái cũ nói “chưa có source/chỉ fixture” được thay bởi cập nhật này. Migration, cấu hình dịch vụ và Founder QA còn pending. Browser audio mặc định; AUDIO-001 vẫn OPEN.
+> **Theme superseded 02/10/2026:** Founder bác bỏ warm/cream/amber Admin, cho phép thư viện/skill GitHub. Theme hiện hành là slate/indigo, Inter Variable, light/dark; shadcn new-york/Radix trên stack Next14/React18/Tailwind3. [Implementation/evidence](../../CHANGELOG.md#log-0078). Chỉ bảng màu và component/style được thay; gate nghiệp vụ giữ nguyên.
 
 # Kế hoạch sửa CSS & tái thiết kế Admin CMS
 
-> Cập nhật: 02/10/2026. Trạng thái: Founder đã yêu cầu triển khai; UI đã code 02/10/2026, chờ manual QA. Xem [báo cáo triển khai](admin-ui-implementation-report.md) và [issues còn mở](open-issues.md). Chưa nghiệm thu toàn Phase 2.
+Lịch sử triển khai/kiểm chứng xem [Nhật ký dự án](../../CHANGELOG.md); không append log vào đặc tả này.
+
+> Cập nhật: 02/10/2026. Trạng thái: Founder đã yêu cầu triển khai; UI đã code 02/10/2026, chờ manual QA. Xem [báo cáo triển khai](../../CHANGELOG.md#log-0077) và [issues còn mở](open-issues.md). Chưa nghiệm thu toàn Phase 2.
 > Phạm vi: Web Admin `apps/web`, gồm sáu phân hệ nghiệp vụ, trang cấu hình audio hiện có, đăng nhập, các trang con và dialog.
 > Antigravity phải đưa nội dung này vào Interactive Artifact Plan với `RequestFeedback: true`, `UserFacing: true` theo Rule 11. File plan không tự thay thế thẻ tương tác hoặc xác nhận phê duyệt của Founder.
 
@@ -207,3 +207,4 @@ Ghi files, commands/checks thực sự chạy, URL server thực sự mở, ph�
 - Skill: dùng local `admin-cms-ui-ux` và đồng bộ router/lock thay yêu cầu skill chưa cài. Đây là điểm xác nhận tài liệu trong lần duyệt bản cuối, không cần thêm package.
 - Không còn câu hỏi sản phẩm bắt buộc để hoàn thiện bản này. Founder xác nhận bản cuối là căn cứ cho Antigravity code A+B; các đợt manual QA giữ theo §5/§7. Integration OCR/R2/audio natural còn mở riêng.
 - Chưa đổi ENV: cập nhật README/SETUP theo quyết định; giữ nguyên `.env.example` do Rule13, ghi rõ không có biến mới. Không cản task UI.
+

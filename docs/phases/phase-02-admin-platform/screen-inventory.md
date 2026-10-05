@@ -1,6 +1,6 @@
-> **Runtime 02/10/2026:** AUTH/MFA, sandbox/publish gate, upload/OCR/purge worker và exam adapter/run/response đã được triển khai theo yêu cầu Founder. [Source/evidence/hạn chế](runtime-integration-report.md); trạng thái cũ nói “chưa có source/chỉ fixture” được thay bởi cập nhật này. Migration, cấu hình dịch vụ và Founder QA còn pending. Browser audio mặc định; AUDIO-001 vẫn OPEN.
-
 # Phase 2 — Screen/state inventory (draft, 01/10/2026)
+
+Lịch sử triển khai/kiểm chứng xem [Nhật ký dự án](../../CHANGELOG.md); không append log vào đặc tả này.
 
 IDs/navigation source là FULL_SCREEN_FLOW; file này owns detailed Phase 2 states. New IDs là đề xuất 2.1, chưa có pages/scenes. ADM-18/ADM-19 tránh client 18/19. State suffix không nhất thiết là scene/route riêng.
 
@@ -64,12 +64,9 @@ Player 02 → 05/exam-inbox → 05A → item gameplay → same Path; all N answe
 
 **03P / MG-04 — 02/10/2026:** runtime/Admin/preview/exam/campaign đã code theo yêu cầu tiếp tục, headless/isolated SQL checks; manual art/audio/input/form/publish/assignment/rig QA pending. MG-01–04 pending, MG-05–07 planned; revision v4-categories.
 
-
 **MG-04 UI sửa theo Founder 02/10/2026:** bản hiện hành là **một rổ chứa toàn bộ vật, ba số chọn trực tiếp**. Hỏi táo rồi cà rốt/loại tiếp theo, giữ nguyên vật và vị trí. Đã bỏ bảng/ô gỗ cạnh/icon trên cùng/marker/paging/arm được mô tả trong handoff đầu. Tạo/Sửa/preview dùng scene03P và form luật mới; scoring/retry/replay/server giữ. Reuse wicker_basket canonical, không generation. Revision hiện `phase2-pinned-v5-category-basket` thayv4; phát hành cần redeploy Web+Game và worker riêng, acceptance cũ chơi thử lại. Không ENV/key/dependency/migration mới, giữ cấu hìnhlocal/Vercel và không cần lấy key mới. Founder visual/audio QA pending; chưa commit/push/deploy. `/games/new` chọn Kiểm kê giỏ quà → Chơi thử; reload preview cũ để nhận runtime mới.
 
-
 **Review tiếp MG-04 (02/10/2026):** Founder yêu cầu giỏ nhỏ hơn và vật rải lung tung nhưng phải nằm trong giỏ. Basket cao420 thay620; seeded scatter trong ellipse lòng giỏ, góc±12°, giữ khoảng cách giữa các silhouette và không cắt qua miệng rổ. Toàn bộ vật vẫn hiện; vị trí không đổi khi chuyển câu. Reuse art, không ENV/key/dependency/migration mới. Runtime hiện `phase2-pinned-v6-category-scatter`; phát hành redeploy Web+Game/worker riêng đồng bộ, acceptance cũ chơi thử lại. Giữ cấu hìnhlocal/Vercel, không cần lấy key mới. Manual visual/audio QA tiếp tục pending, chưa commit/push/deploy.
-
 
 **MG-04 review03/10/2026 — tỷ lệ theo ảnh2:** Founder bác tỷ lệ giỏ420/fruit64; sửa sang giỏ190/fruit84 ở bài mẫu đúng mức DragDropScene, không scale nhỏ cả hai. Trộn vị trí có jitter/xoay, cho phép che nhẹ và nhô qua miệng rổ, sort theo y để vẽ sau–trước; vẫn thấy đủ và giữ vị trí qua câu. Bản này thay ràng buộc ellipse/no-overlap ở review trước. Current revision `phase2-pinned-v7-category-pile`, redeploy Web+Game/worker riêng khi phát hành và refresh preview. Không ENV/key/dependency/migration mới; giữ cấu hìnhlocal/Vercel, không cần lấy key mới. Founder visual/audio QA pending; không commit/push/deploy.
 
@@ -83,3 +80,4 @@ Player 02 → 05/exam-inbox → 05A → item gameplay → same Path; all N answe
 **03R verification update:** production builds and typechecks for Web/Game PASS; local builder and Game preview return HTTP 200. This is not visual/user acceptance; Founder review remains pending.
 
 **03S / MG-07 — 03/10/2026:** `match_picture_sum` now has shared payload/compiler/scoring/replay, Phaser scene, Admin create/edit/OCR review form, Canvas preview, and server attempt/completion validation. Runtime revision `phase2-pinned-v14-picture-sum-layout`; Game/Web typecheck and Founder visual/input/audio/responsive/Admin/OCR/publish QA pending. No new assets, environment variables, dependencies, or database migrations.
+

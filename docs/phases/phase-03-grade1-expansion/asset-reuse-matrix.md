@@ -2,7 +2,7 @@
 
 # Phase 3 — Canonical asset reuse matrix và gap plan
 
-> **Cập nhật runtime Cộng12 trạm04/10/2026:** đã nối source theo yêu cầu làm toàn gói. Xem [bàn giao hiện hành](addition-village-runtime-handoff-2026-10-04.md), shared registry và prompt sidecar cạnh từng PNG; các draft/rejected bên dưới giữ lịch sử. Founder Canvas/art QA và gallery mới pending, không art-approved.
+> **Cập nhật runtime Cộng12 trạm04/10/2026:** đã nối source theo yêu cầu làm toàn gói. Xem [bàn giao hiện hành](../../CHANGELOG.md#docs-migrated-addition-village-runtime-handoff-2026-10-04), shared registry và prompt sidecar cạnh từng PNG; các draft/rejected bên dưới giữ lịch sử. Founder Canvas/art QA và gallery mới pending, không art-approved.
 
 ## Inventory Làng Cộng12 trạm — 04/10/2026
 
@@ -207,20 +207,6 @@ Audit thống kê: 130 shared manifest asset records đọc; 2 records cần pat
 
 Hai shared records `star_glint` và `avatar_frame_default` đang planned, chưa có file; không phải approved runtime gap mặc định. Tra family FX/HUD/avatar_card hiện có để chọn canonical equivalent trước generation. `google_brand` tồn tại dưới public/brand, là brand ngoại lệ hiện có của auth, không game icon mới.
 
-## 04/10/2026 — Gameplay trial asset delivery
-
-D-05/03M đã được Founder giữ scope và yêu cầu layout riêng trong chốt04/10; dòng “chưa authorized” ở baseline02/10 bên trên là lịch sử. Runtime3.B dùng bàn luyện/forest clearing chung trước khi làm art từng đảo. Reuse canonical UI/glyphs/geometry/flat shapes/Nene/chosen avatar và NPC thỏ/Nhím; không crop mockup. Bốn gap ban đầu đã generate bằng built-in image_gen, prompt/provenance bên cạnh, registry status agent-inspected-awaiting-Founder-QA:
-
-| AssetId | File chuẩn | Consumer |
-|---|---|---|
-|phase3_bus|assets/shared/props/phase3/bus-v3.png|03M +boss child bus|
-|phase3_bus_stop|assets/shared/props/phase3/bus-stop-v2.png|03M +boss child bus|
-|phase3_clock_face|assets/shared/props/phase3/clock-face-v1.png|03J +boss child clock|
-|phase3_cube|assets/shared/props/phase3/cube-v1.png|03L +boss child solid/model|
-|phase3_cuboid|assets/shared/props/phase3/cuboid-v2.png|03L +boss child solid/position|
-
-Bus v1/v2 retained, canonical bus points v3 after Founder feedback; cuboid v1 retained, canonical points v2; no approved older family overwritten. Raw alpha preserved and inspected, corner alpha0. Soft generator edge/halo still needs actual Canvas review. Detailed report links all consumers and manual art checks; no island backgrounds generated in this gate.
-
 ## 03M — Sửa trạm và hành khách theo Founder, 04/10/2026
 
 **Trạng thái:** đã sửa source/asset, chờ Founder thử trực tiếp trong Admin; chưa nghiệm thu Canvas/touch.
@@ -251,12 +237,3 @@ J3 bỏ đĩa xanh làm biểu tượng hoạt động. Ba đồng hồ treo tr�
 
 [Report§9](reports/phase-3b-manual-handoff-2026-10-04.md#9-rà-soát-mỹ-thuậtbối-cảnh-sau-founder-góp-ý) ghi từng nhóm game đã rà, lý do reuse, asset mới, animation/audio thực tế và manual checklist. Cả26 ID mới và revision trạm trong lượt này đều chờ Founder QA.
 
-## Canonical revisions H/I/K/L — 04/10/2026
-
-H1/H2: `phase3_counting_plate_peach`, `phase3_counting_plate_mint`, `phase3_counting_stick` mới + reuse `phase3_bundle_tie`,10 instance que/bó. I1–I3: `phase3_measure_rod` mới +reuse thước. K: `phase3_calendar_board` v2 +`phase3_calendar_cell` mới. L: cube/cuboid v2 +cylinder/cone v1; reused cùng ID qua L1–L3/B10. H/I/J1/J2/K/L/variants/B10 dùng `phase3_learning_meadow`; garden có bàn chỉ J3 đồ ăn. [11 file/prompt/consumer§11.1](reports/phase-3b-manual-handoff-2026-10-04.md#111-assets-canonical-đã-generate-và-gắn-code). 8 ID mới/3 revision, Founder QA pending.
-
-## Làng Phép Cộng — map slice 04/10/2026
-
-Reuse landmark `island_addition_village`, ảnh grayscale khóa, lock/cloud, HUD, signs, sparkle/glow, actor của bé, Nene, digits/math signs, canonical fruit and boss assets. New environment asset `assets/phase-03/addition-village-path-tile.png` (opaque 1774×887) được sinh độc lập để giữ trail dưới và negative space giữa; sidecar/prompt nằm cạnh file, consumer/path/revision trong `asset-manifest.json`. `WorldMapScene` preload theo vùng, scale giữ aspect ratio theo chiều cao và tái chế 2–3 panel. Gameplay và BossRun đảo Cộng dùng cùng backdrop nhằm giữ identity môi trường, không thêm PNG trùng.
-
-Map tile đã được agent nhìn ở kích thước đầy đủ và có contour nâu kiểu storybook; pixel seam/scroll, readability trên thiết bị và chất lượng khi phủ token/node còn chờ Founder Canvas QA. Boss `av_019` có thêm badge táo vàng isolated RGBA (`assets/phase-03/addition-badge-v1.png`) thay vì dùng nhầm Forest badge; sidecar/prompt riêng, hiển thị ở VictoryScene. Cả hai asset status `generated-awaiting-Founder-QA`; không đánh dấu accepted. Chime ba nốt tạo bằng Web Audio hiện có, không có sound file mới/ENV.

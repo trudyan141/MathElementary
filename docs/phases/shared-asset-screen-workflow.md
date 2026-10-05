@@ -81,13 +81,13 @@ Mỗi screen row cần: screen/view, reused/new asset IDs, art review, code stat
    - Kiểm tra preview ít nhất 3 tile đặt ngang liền nhau ở đúng tỉ lệ, từng layer và bản ghép; không lộ đường nối, đổi cao độ, màu/alpha hay méo cảnh. Prompt ghi “seamless” hoặc file tồn tại chưa đủ để coi là đạt.
    - Sidecar/manifest ghi trục lặp ngang, kích thước tile, anchor/điểm nối, consumers và evidence review. Kiểm tra path dài hơn 2–3 chu kỳ tile cùng trường hợp thêm placement; nền phải tiếp tục lặp mà không đổi file/kéo dãn. Founder manual QA theo quy tắc browser hiện hành.
 
-## Đồng bộ ảnh modal chọn mini game — Founder 04/10/2026
+## Đồng bộ ảnh modal chọn mini game
 
-Mỗi thay đổi art, layout, scene/mechanic/UI, frame/animation, font hoặc mẫu cấu hình phải cập nhật ảnh đại diện bị ảnh hưởng trong cùng lượt sửa. Ảnh phải được chụp từ scene thật, đủ nền/props/nhân vật và đúng cấu hình mẫu. Không giữ snapshot cũ khi gameplay đã đổi. Cơ chế hiện tại tự hash source/public asset/font và đối chiếu blueprint, bỏ cache cũ rồi capture mới khi card xuất hiện; nếu dùng ảnh xuất sẵn sau này phải xuất lại, đổi manifest/cache key và ghi evidence. Kiểm ảnh đúng/mới nằm trong checklist manual; chưa Founder review thì trạng thái pending. Không tự mở browser để chụp/test khi chưa có quyền. [Contract và triển khai](phase-03-grade1-expansion/admin-game-gallery.md).
+[Gallery contract](phase-03-grade1-expansion/admin-game-gallery.md) là owner duy nhất của capture/cache/batch/retry/retention. Thay scene/art/font/default phải invalidate revision và kiểm ảnh theo contract; mở modal/card không tự capture. Nút retry một card và full batch/resume là các thao tác được contract cho phép. Kiểm ảnh thật/Founder QA không được thay bằng test mock; không tự browser nếu chưa được phép.
 
 ## Bàn và cache gallery theo bối cảnh — Founder 04/10/2026
 
-Không thêm bàn vào game số/phép tính/đo/lịch/hình khối chỉ vì có background bàn. Bàn dùng khi hoạt động có đồ ăn/đồ uống hoặc được Founder duyệt rõ; còn lại chọn/generate nền đúng bối cảnh, giữ đẹp và dễ đọc. Đồ dùng phải nhận ra vật thật: lịch là giấy lịch, khay đếm theo mẫu đĩa đã duyệt, que/bó dễ đếm. Thumbnail hoàn tất phải cache qua scroll/card remount; source/art/default đổi thì invalidate và chụp mới.
+Không thêm bàn vào game số/phép tính/đo/lịch/hình khối chỉ vì có background bàn. Bàn dùng khi hoạt động có đồ ăn/đồ uống hoặc được Founder duyệt rõ; còn lại chọn/generate nền đúng bối cảnh, giữ đẹp và dễ đọc. Đồ dùng phải nhận ra vật thật: lịch là giấy lịch, khay đếm theo mẫu đĩa đã duyệt, que/bó dễ đếm. Thumbnail/cache/invalidation theo gallery contract, không quy định cơ chế capture riêng ở workflow art.
 
 **Founder 05/10/2026 — hình dáng path và bước nhảy riêng theo đảo:** Mỗi đảo được có đường đi, khoảng cách trạm và nhịp cao độ/bước nhảy riêng để đa dạng theo địa hình. Dùng chung component node, bảng tên, font, hit area và quy cách Chibi (AGENTS §22); không áp bước ngang260px của Rừng cho tất cả đảo. Làng Cộng dùng cấu hình290px riêng; giữ seamless background, panel recycling, culling và catalog Admin đã publish.
 
@@ -107,3 +107,11 @@ Hai nền là chuẩn trực tiếp về camera panorama ngang, tỷ lệ cảnh
 ### Concept Sông cập nhật — sông lớn và cầu ngang, Founder05/10/2026
 
 Cảnh chính là con sông lớn; cây cầu chạy ngang phần dưới thay lối đất men bờ. Runtime đặt node trên mặt cầu và cho avatar/Nene di chuyển trên đó, dùng nguyên component node/bảng tên/hit area chuẩn. Mặt cầu phải đủ khoảng trống cho bảng dưới node và chân actor; lan can/trụ không che chúng. Cầu tiếp tục qua hai mép tile, nhịp ván/trụ/lan can và nước nối seamless, không bake hai đầu cầu, node hay nhân vật. Kiểm layout/hop theo mặt cầu bằng Admin preview trước publish; không ép dùng nhịp cao độ draft cũ nếu làm node nằm ngoài cầu. Thay đổi chỉ ở map path, không đổi ba background gameplay gần,15 trạm, kiến thức, mini game hoặc luật mở đảo. Đây là concept theo góp ý, chưa có ảnh mới/texture runtime/Canvas nghiệm thu.
+
+## Version asset sau khi Founder chốt
+
+Đối với cùng asset/vai trò/bối cảnh, chỉ giữ version mới nhất **đã được Founder chốt** cùng prompt sau khi chuyển các consumer sang bản đó. Không dùng số version lớn nhất thay bằng chứng duyệt; bản mockup/concept được duyệt không tự thành runtime texture được duyệt. Giữ asset/plan chưa triển khai còn trong scope; PNG nguồn, WebP dẫn xuất, atlas/frame cần cho cùng version không phải bản cũ phải bỏ.
+
+Trong task thay asset: ghi bản Founder chốt và assetId/hash; kiểm loader/texture key, registry/manifest, reference docs, Admin preview/blueprint/gallery và offline/revision có consumer; cập nhật mọi consumer có thể chuyển đúng bối cảnh, thông tin prompt riêng còn cần và visual invalidation theo contract gallery; sau kiểm xóa cặp ảnh/prompt bản cũ đã được thay thế trong phạm vi. Chỉ giữ provenance gọn của lần thay tại CHANGELOG, không giữ toàn kho version cũ trong project hoặc chép mọi prompt cũ vào log. Không cần hỏi lại quyền dọn các bản obsolete đã được xác minh trong task Founder chốt bản thay thế.
+
+Nếu immutable revision, retry/chấm điểm hoặc consumer khác thật sự cần chính xác file cũ và chưa chuyển được an toàn, báo Founder consumer/ID/version và phương án hoặc ngoại lệ giữ có phạm vi. Không viết lại lịch sử hoặc xóa làm hỏng consumer; không dùng một reference chưa cập nhật làm lý do giữ cũ vô hạn. Cleanup kho cũ hiện hữu phải lập danh sách đối chiếu để Founder xác nhận. Không tự xóa R2/gallery generations; retention gallery theo contract riêng.

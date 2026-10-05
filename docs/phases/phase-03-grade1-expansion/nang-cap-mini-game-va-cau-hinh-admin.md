@@ -234,7 +234,7 @@ Kiểm bằng mã cho việc đọc/chấm/lưu dữ liệu; bạn chơi thử �
 
 Tệp này là nơi đọc mô tả nâng cấp bằng tiếng Việt. Các mã và chi tiết triển khai được tra riêng khi viết chức năng:
 
-- [Kế hoạch giai đoạn 3](implementation-plan.md): mục tiêu, 64 màn và các bước bạn được xem để duyệt.
+- [Kế hoạch giai đoạn 3](../../CHANGELOG.md#docs-migrated-implementation-plan-2026-10-02): mục tiêu, 64 màn và các bước bạn được xem để duyệt.
 - [Chi tiết thao tác và cách chấm](mechanic-contracts.md): từng kiểu chơi, phản hồi, hình học và điều kiện nhận đáp án.
 - [Chi tiết quản trị và dữ liệu](content-admin-integration.md): phiên bản bài, vị trí đường chơi, lượt chơi, lưu kết quả và phát hành.
 - [Bảng màn chơi](curriculum-level-map.md): danh sách 64 màn và 54 kịch bản bổ sung.

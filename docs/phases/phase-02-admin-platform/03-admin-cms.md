@@ -1,6 +1,6 @@
-> **Runtime 02/10/2026:** Quyền Admin được xác thực trực tiếp qua Google OAuth + `ADMIN_EMAILS`. Toàn bộ cơ chế mã OTP/MFA nội bộ đã BÃI BỎ HOÀN TOÀN theo chỉ đạo của Founder để tối ưu trải nghiệm và loại bỏ lỗi cản trở khi lưu nháp. Sandbox/publish gate, upload/OCR/purge worker và exam adapter/run/response đã được triển khai. [Source/evidence/hạn chế](runtime-integration-report.md).
-
 # Phase 2.3 — Versioned backend & Admin implementation
+
+Lịch sử triển khai/kiểm chứng xem [Nhật ký dự án](../../CHANGELOG.md); không append log vào đặc tả này.
 
 ## Read first
 
@@ -21,7 +21,6 @@ Approved [plan](implementation-plan.md) §§2–7, [inventory](screen-inventory.
 - [x] **API Route kiểm tra phiên Admin:** Hoàn thành `apps/web/src/app/api/admin/session/route.ts`.
 - [x] **Kiểm tra kiểu dữ liệu:** `pnpm --filter @math-for-kids/web typecheck` đạt **100% PASS**.
 - [x] **Sẵn sàng chuyển sang Gói 2.3B:** Manual bank, Catalog dynamic API & Phaser Review Canvas.
-
 
 ## 2.3B — Manual bank/catalog/preview
 
@@ -52,7 +51,6 @@ Approved [plan](implementation-plan.md) §§2–7, [inventory](screen-inventory.
 
 README phase ghi từng subgate, actual scripts/migrations/routes/results và config/host limitations. README/.env.example cập nhật khi runtime tạo scripts/env. Giữ Phase 3 five-region content/new mechanics deferred.
 
-
 ### Form tạo game dễ hiểu — 02/10/2026
 
 - Picker tìm theo tên/nhóm, cuộn tối đa 320px: hiện 17 mẫu biên soạn thuộc 13 mechanic runtime. Con số trên giao diện được tính trực tiếp từ `GAME_TEMPLATES` (tổng mẫu) và số mechanic duy nhất trong registry; không hardcode. Phase 3 không tự mở.
@@ -67,7 +65,6 @@ README phase ghi từng subgate, actual scripts/migrations/routes/results và co
 - Draft gửi qua `PREVIEW_START` theo session nonce/origin đã xác thực; session bootstrap đọc GAME_ORIGIN từ server. Static preview khóa thao tác game và không chấp nhận proof, không lưu local/cloud data. Lỗi compile giữ thông báo và config hợp lệ cuối cùng.
 - Lỗi create trả code hữu ích cho schema thiếu, catalog/seed lệch và placement conflict; không gửi SQL detail hoặc secret về trình duyệt. `ADMIN_SCHEMA_OUT_OF_DATE` yêu cầu `pnpm --filter @math-for-kids/web db:migrate`; catalog drift cần migration rồi `pnpm --filter @math-for-kids/web db:seed:phase2` trên môi trường Founder chọn.
 - Không thêm ENV, migration hay dependency cho preview. GAME_ORIGIN, migration gameplay và seed hiện có được tái sử dụng. Source check không thay thế Founder manual UI/Canvas QA.
-
 
 ### Theme shadcn và form validation — 02/10/2026
 
@@ -93,3 +90,4 @@ A06/S05 hai phép tính dùng ba vùng ngang riêng: khay lấy thêm bên trái
 Kiểm tra: `pnpm check:teacher-forms` render cả 49 form trong Node, compile default, kiểm lesson sessions/đáp án, chỉnh biểu thức/token/tuần/trạm/boss và metadata; kiểm 6.094 cấu hình hai phép tính cùng các bước chuyển vật. `pnpm check:template-gallery` và Web/Game typecheck PASS. Không browser/ENV/DB/R2 thật trong kiểm tra. Fingerprint source Game/shared-types tự làm hết hiệu lực bộ ảnh gallery cũ; batch hiện có cần chụp lại đủ canonical catalog. **Ảnh WebP thực tế, Canvas/mobile/touch/voice và Founder manual QA pending.**
 
 Không thêm ENV/key/service/dependency/migration. Local và Vercel dùng cấu hình hiện có; phát hành đồng bộ Web/Game khi được Founder cho phép.
+

@@ -1,0 +1,43 @@
+# Tài liệu dự án — đọc theo công việc
+
+Bắt đầu bằng [AGENTS](../AGENTS.md) và [router](../router/AGENTS.md). [Documentation policy](documentation-policy.md) sở hữu quy trình đọc/ghi/gộp/xóa. Mỗi nội dung có owner bên dưới; tiến độ/evidence/approval/pending chỉ ghi tại [CHANGELOG](CHANGELOG.md).
+
+## Tìm nhanh
+
+```sh
+pnpm docs:log -- --feature documentation
+pnpm docs:log -- --feature subtraction_river --limit 3
+pnpm docs:log -- --id sr_001 --metadata
+pnpm docs:log -- --feature gallery --since 2026-10-01
+pnpm docs:log -- --feature performance --history
+pnpm check:docs
+```
+
+Helper chỉ xuất mục khớp; open task/active decision có thể vượt limit/ngày. Legacy dates/status chưa xác minh: đối chiếu owner. Excerpt bị cắt phải đọc tiếp đúng range khi cần evidence. Index metadata tự sinh, kiểm hash; không đọc toàn JSON/CHANGELOG mặc định. Log cũ không liên quan hoặc superseded không nằm tuyến đọc thường.
+
+Số trạm trong plan/log chỉ là snapshot hoặc mục tiêu thiết kế; cần catalog hiện tại thì kiểm nguồn Admin/database theo [quy trình](documentation-policy.md#dữ-liệu-admin-động-và-số-trạm). Founder giao bằng lời bình thường; xem [ví dụ tiếp Phase 3 có sơ đồ](documentation-policy.md#ví-dụ-lệnh-kiểm-tra-và-làm-tiếp-phase-3).
+
+## Owner theo nội dung
+
+| Công việc | Owner chính | Đọc bổ sung khi bị tác động |
+|---|---|---|
+| Scope/kiến trúc | [MASTER_PLAN](MASTER_PLAN.md), đúng heading | [Phase router](phases/README.md), owner domain |
+| Screen/flow | [FULL_SCREEN_FLOW](FULL_SCREEN_FLOW.md), đúng ID | screen-inventory/package phase |
+| Art và version | [Shared workflow](phases/shared-asset-screen-workflow.md), [art bible](art-bible.md) | canonical registry/manifest và prompt đúng asset |
+| Admin/game/revision/OCR/cache | [Admin integration](phases/phase-03-grade1-expansion/content-admin-integration.md) | [mechanic contracts](phases/phase-03-grade1-expansion/mechanic-contracts.md), Phase2 package |
+| Gallery | [Gallery contract](phases/phase-03-grade1-expansion/admin-game-gallery.md) | preview/client shared runtime và storage evidence |
+| Chinh phục đảo | [Celebration](phases/phase-03-grade1-expansion/island-clear-celebration.md) | [cast](phases/phase-03-grade1-expansion/npc-island-cast.md), plan đảo |
+| Replay | [Practice engine](architecture/universal-practice-engine.md) | mechanic/validator, immutable history |
+| Làng Cộng | [Gameplay plan](phases/phase-03-grade1-expansion/addition-village-gameplay-review-2026-10-04.md) | Admin actual placement/revision, không dùng snapshot 12/19 |
+| Sông Trừ | [Plan 15 trạm](phases/phase-03-grade1-expansion/subtraction-river-founder-review-2026-10-05.md) | [delivery](phases/phase-03-grade1-expansion/subtraction-river-delivery.md), [art/audio](phases/phase-03-grade1-expansion/subtraction-river-art-and-audio.md) |
+| Hiệu năng/mobile | [Client performance](architecture/client-performance.md) | [fullscreen review](phases/mobile-fullscreen-review-2026-10-04.md), JSON evidence và log |
+| Auth/config/deploy | [SETUP](../SETUP_AND_DEPLOYMENT.md), đúng phần | FULL_SCREEN_FLOW auth/profile, code/API và log auth |
+| Skill/version/license | [skills-lock](skills-lock.md) | provenance JSON và skill đúng task |
+
+## Tài liệu phase và phần chưa làm
+
+[Phase index](phases/README.md) → README phase đích → package đúng gate. Future ideas/level mapping/prompt chưa triển khai vẫn giữ, đọc khi thực hiện đúng màn; không xóa chỉ vì chưa import code. Phase3 [implementation-plan](phases/phase-03-grade1-expansion/implementation-plan.md) định tuyến scope hiện hành; plan mở rộng/catalog audit giữ ideas/mechanic và nguồn.
+
+## Nguồn đã gộp và bằng chứng kiểm kê
+
+[Migration map](documentation-migration-map.json) ánh xạ từng nguồn/heading cũ sang owner hoặc log, hash và bản backup ngoài tuyến đọc. [Inventory baseline](documentation-reorganization-inventory-2026-10-05.csv) và [plan đã duyệt](documentation-reorganization-founder-review-2026-10-05.md) chỉ đọc khi audit docs. Các đường dẫn nguồn lịch sử trong log là provenance, không yêu cầu file cũ vẫn tồn tại. Không đọc toàn bản lịch sử để làm feature mới.

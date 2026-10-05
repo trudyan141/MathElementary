@@ -1,5 +1,7 @@
 # Forms & Inputs
 
+Lịch sử triển khai/kiểm chứng xem [Nhật ký dự án](../../../../docs/CHANGELOG.md); không append log vào đặc tả này.
+
 ## Contents
 
 - Forms use FieldGroup + Field
@@ -147,7 +149,7 @@ Combine with `Field` for labelled toggle groups:
 </Field>
 ```
 
-> **Note:** `defaultValue` and `type`/`multiple` props differ between base and radix. See [base-vs-radix.md](./base-vs-radix.md#togglegroup).
+> **Note:** `defaultValue` and `type`/`multiple` props differ between base and radix. See [base-vs-radix.md](base-vs-radix.md#togglegroup).
 
 ---
 

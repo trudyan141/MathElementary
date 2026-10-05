@@ -1,5 +1,7 @@
 # shadcn CLI Reference
 
+Lịch sử triển khai/kiểm chứng xem [Nhật ký dự án](../../../docs/CHANGELOG.md); không append log vào đặc tả này.
+
 Configuration is read from `components.json`.
 
 > **IMPORTANT:** Always run commands using the project's package runner: `npx shadcn@latest`, `pnpm dlx shadcn@latest`, or `bunx --bun shadcn@latest`. Check `packageManager` from project context to choose the right one. Examples below use `npx shadcn@latest` but substitute the correct runner for the project.
@@ -125,7 +127,7 @@ npx shadcn@latest add button --diff globals.css
 
 #### Smart Merge from Upstream
 
-See [Updating Components in SKILL.md](./SKILL.md#updating-components) for the full workflow.
+See [Updating Components in SKILL.md](SKILL.md#updating-components) for the full workflow.
 
 ### `search` — Search registries
 
@@ -244,7 +246,7 @@ npx shadcn@latest build [registry] [options]
 Builds `registry.json` into individual JSON files for distribution. Default input: `./registry.json`, default output: `./public/r`.
 
 For authoring rules, `include`, item definitions, `registryDependencies`, and
-GitHub registry behavior, see [registry.md](./registry.md).
+GitHub registry behavior, see [registry.md](registry.md).
 
 | Flag              | Short | Description       | Default      |
 | ----------------- | ----- | ----------------- | ------------ |
@@ -284,7 +286,7 @@ Three ways to specify a preset via `--preset`:
 Ask the user first: **overwrite**, **merge**, or **skip** existing components?
 
 - **Overwrite / Re-install** → `npx shadcn@latest apply --preset <code>`. Overwrites all detected component files with the new preset styles. Use when the user hasn't customized components.
-- **Merge** → `npx shadcn@latest init --preset <code> --force --no-reinstall`, then run `npx shadcn@latest info` to get the list of installed components and use the [smart merge workflow](./SKILL.md#updating-components) to update them one by one, preserving local changes. Use when the user has customized components.
+- **Merge** → `npx shadcn@latest init --preset <code> --force --no-reinstall`, then run `npx shadcn@latest info` to get the list of installed components and use the [smart merge workflow](SKILL.md#updating-components) to update them one by one, preserving local changes. Use when the user has customized components.
 - **Skip** → `npx shadcn@latest init --preset <code> --force --no-reinstall`. Only updates config and CSS variables, leaves existing components as-is.
 
 Always run preset commands inside the user's project directory. `apply` only works in an existing project with a `components.json` file. The CLI automatically preserves the current base (`base` vs `radix`) from `components.json`. If you must use a scratch/temp directory (e.g. for `--dry-run` comparisons), pass `--base <current-base>` explicitly — preset codes do not encode the base.

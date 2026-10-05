@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "approvedOn": "2026-10-05",
+  "backup": "/tmp/math-doc-reorganization-2026-10-05/asset-cleanup-approved",
+  "deleted": [
+    {
+      "image": "apps/game/public/assets/shared/props/closet/cat_headband-v1.png",
+      "prompt": "apps/game/public/assets/shared/props/closet/cat_headband-v1.prompt.md",
+      "replacement": "apps/game/public/assets/shared/props/closet/cat_headband-v2.png",
+      "sha256": "83415824ae512e8275fd10972beda53ec7b4cc9bdd3ebe7d3c7de8defdaf3dd1"
+    },
+    {
+      "image": "apps/game/public/assets/shared/props/game/number-stone-v1.png",
+      "prompt": "apps/game/public/assets/shared/props/game/number-stone-v1.prompt.md",
+      "replacement": "apps/game/public/assets/shared/props/game/number-stone-v2.png",
+      "sha256": "22af8c367f9e00112511cfefc7363e909c427c1e8cae7d0ae9cfe783022cc722"
+    },
+    {
+      "image": "apps/game/public/assets/shared/props/game/orchard-cart-body-v1.png",
+      "prompt": "apps/game/public/assets/shared/props/game/orchard-cart-body-v1.prompt.md",
+      "replacement": "apps/game/public/assets/shared/props/game/orchard-cart-body-v2.png",
+      "sha256": "2a506462675c92f80d622543fbd4570cb0ff4a1adba1b644fdcce3deda77af9c"
+    },
+    {
+      "image": "apps/game/public/assets/shared/props/phase3/bus-v1.png",
+      "prompt": "apps/game/public/assets/shared/props/phase3/bus-v1.prompt.md",
+      "replacement": "apps/game/public/assets/shared/props/phase3/bus-v3.png",
+      "sha256": "a41e19c2684fe3127802e6d16926ed5b9928a353ec217e3cf3bb7dd57c43c5af"
+    },
+    {
+      "image": "apps/game/public/assets/shared/props/phase3/bus-v2.png",
+      "prompt": "apps/game/public/assets/shared/props/phase3/bus-v2.prompt.md",
+      "replacement": "apps/game/public/assets/shared/props/phase3/bus-v3.png",
+      "sha256": "bcacdc011238a8e9c33e829f760a9ec1d449047b978fc79295e98cc71648eceb"
+    },
+    {
+      "image": "apps/game/public/assets/shared/props/phase3/bus-stop-v1.png",
+      "prompt": "apps/game/public/assets/shared/props/phase3/bus-stop-v1.prompt.md",
+      "replacement": "apps/game/public/assets/shared/props/phase3/bus-stop-v2.png",
+      "sha256": "6fa24dc967af8f8191737fdc5dac93b9038606e66bf6031632d75d4eb08fd1f2"
+    },
+    {
+      "image": "apps/game/public/assets/shared/props/phase3/calendar-board-v1.png",
+      "prompt": "apps/game/public/assets/shared/props/phase3/calendar-board-v1.prompt.md",
+      "replacement": "apps/game/public/assets/shared/props/phase3/calendar-board-v2.png",
+      "sha256": "cc33f79ff8c6ae44cca07894719ff21a23a9d795da7cda1ac80bf67901e586e5"
+    },
+    {
+      "image": "apps/game/public/assets/shared/props/phase3/cube-v1.png",
+      "prompt": "apps/game/public/assets/shared/props/phase3/cube-v1.prompt.md",
+      "replacement": "apps/game/public/assets/shared/props/phase3/cube-v2.png",
+      "sha256": "e980b3bb678c2700f07610a0b0e090a62d1d3977928ad8a5d0ecd3b862e8cbcd"
+    },
+    {
+      "image": "apps/game/public/assets/shared/props/phase3/cuboid-v1.png",
+      "prompt": "apps/game/public/assets/shared/props/phase3/cuboid-v1.prompt.md",
+      "replacement": "apps/game/public/assets/shared/props/phase3/cuboid-v2.png",
+      "sha256": "376d9b3c43232aaa319c64d9501210f7da49b4b053a2f7244fea9ef2e4a299a3"
+    },
+    {
+      "image": "apps/game/public/assets/shared/props/settings/audio-speaker-v1.png",
+      "prompt": "apps/game/public/assets/shared/props/settings/audio-speaker-v1.prompt.md",
+      "replacement": "apps/game/public/assets/shared/props/settings/audio-speaker-v2.png",
+      "sha256": "e4912805a8bcd4340a9c28cf3f5810cd640aa4d23ab15459d381a208c2b34de3"
+    },
+    {
+      "image": "apps/game/public/assets/shared/props/settings/toggle-track-v1.png",
+      "prompt": "apps/game/public/assets/shared/props/settings/toggle-track-v1.prompt.md",
+      "replacement": "apps/game/public/assets/shared/props/settings/toggle-track-v2.png",
+      "sha256": "5c3b661eac033d5f459debd8a643953f8d079a9a53e2d693f0ae1224adbd10e4"
+    },
+    {
+      "image": "apps/game/public/assets/shared/props/status/offline-mail-v1.png",
+      "prompt": "apps/game/public/assets/shared/props/status/offline-mail-v1.prompt.md",
+      "replacement": "apps/game/public/assets/shared/props/status/offline-mail-v2.png",
+      "sha256": "1e1caeedd8c612286da93948c4ea2b26ebbcdd2e6302b649930db0fb26aeede1"
+    },
+    {
+      "image": "docs/phases/phase-03-grade1-expansion/mockups/p3-sr-bridge-background-v2.png",
+      "prompt": "docs/phases/phase-03-grade1-expansion/mockups/p3-sr-bridge-background-v2.prompt.md",
+      "replacement": "docs/phases/phase-03-grade1-expansion/mockups/p3-sr-bridge-background-v3.png",
+      "sha256": "f50a677665f9e57603131eb95b037341cb987f67dd40893cc2c6ce30e3da7d61"
+    }
+  ],
+  "held": [
+    "apps/game/public/assets/phase-03/subtraction-river-path-tile-v1.png",
+    "apps/game/public/assets/phase-03/subtraction-river-path-tile-v2.png",
+    "apps/game/public/assets/phase-03/subtraction-river-path-tile-v3.png",
+    "apps/game/public/assets/phase-03/subtraction-river-path-tile-v4.png",
+    "apps/game/public/assets/shared/characters/island-npcs/npc_castle_turtle-generated-v1.png",
+    "apps/game/public/assets/shared/characters/island-npcs/npc_city_panda-generated-v1.png",
+    "apps/game/public/assets/shared/characters/island-npcs/npc_mountain_alpaca-generated-v1.png",
+    "apps/game/public/assets/shared/characters/island-npcs/npc_river_duck-generated-v1.png",
+    "apps/game/public/assets/shared/characters/island-npcs/npc_river_otter-generated-v1.png",
+    "apps/game/public/assets/shared/characters/island-npcs/npc_village_cat-generated-v1.png"
+  ]
+}

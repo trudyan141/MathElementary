@@ -4,7 +4,7 @@
 
 > 05/10/2026 — Bổ sung action: `orchard_cart_body` v2 + `orchard_cart_wheel` cho av_008/av_015; `white_rabbit_carry_tray` cho av_009. Prompt chính xác ở sidecar shared cùng tên. PNG copy nguyên từ generator. Reuse `puzzle_gate_leaf` cho cổng tiệc và `phase3_bundle_tie` cho nơ, không generate trùng canonical. Hai draft body edit còn halo đã loại; alpha residue của bản chọn ghi edgeValidation, chưa art-approved.
 
-> **Cập nhật runtime Cộng12 trạm04/10/2026:** đã nối source theo yêu cầu làm toàn gói. Xem [bàn giao hiện hành](addition-village-runtime-handoff-2026-10-04.md), shared registry và prompt sidecar cạnh từng PNG; các draft/rejected bên dưới giữ lịch sử. Founder Canvas/art QA và gallery mới pending, không art-approved.
+> **Cập nhật runtime Cộng12 trạm04/10/2026:** đã nối source theo yêu cầu làm toàn gói. Xem [bàn giao hiện hành](../../CHANGELOG.md#docs-migrated-addition-village-runtime-handoff-2026-10-04), shared registry và prompt sidecar cạnh từng PNG; các draft/rejected bên dưới giữ lịch sử. Founder Canvas/art QA và gallery mới pending, không art-approved.
 
 ## Làng Cộng12 trạm — asset gap mẫu av_005, Founder xác nhận04/10/2026
 
@@ -19,10 +19,9 @@ Các asset cho cân/khay mười/bánh/picnic/cổng/khóa vỡ còn planned; kh
 
 **Chốt mục tiêu theo Founder 02/10/2026:** Trò chơi bổ trợ bé học toán và tạo hứng thú; không bắt buộc phủ toàn bộ kiến thức lớp 1. Giữ sáu vùng/64 màn, ưu tiên bài đúng toán, vừa sức, dễ chơi và vui. Không thêm mechanic chỉ để lấp khoảng trống SGK; chỉ xác minh nội dung được dùng và các dẫn nguồn thực sự được nêu. Việc đối chiếu toàn bộ sách không còn là điều kiện triển khai. Các bước duyệt thiết kế, asset và Founder chơi thử vẫn giữ.
 
-Đọc [implementation-plan.md](implementation-plan.md), [curriculum-level-map.md](curriculum-level-map.md), [screen-inventory.md](screen-inventory.md), [mechanic-contracts.md](mechanic-contracts.md), [content-admin-integration.md](content-admin-integration.md), [asset-reuse-matrix.md](asset-reuse-matrix.md) và [verification-and-release.md](verification-and-release.md) theo deliverable. Đây là draft review, không approval. 64 dòng/54 concept đã có, nhưng nội dung được chọn/thứ tự chơi/candidate mechanics chưa duyệt; 03.1 chưa complete.
+Đọc [implementation-plan.md](../../CHANGELOG.md#docs-migrated-implementation-plan-2026-10-02), [curriculum-level-map.md](curriculum-level-map.md), [screen-inventory.md](screen-inventory.md), [mechanic-contracts.md](mechanic-contracts.md), [content-admin-integration.md](content-admin-integration.md), [asset-reuse-matrix.md](asset-reuse-matrix.md) và [verification-and-release.md](verification-and-release.md) theo deliverable. Đây là draft review, không approval. 64 dòng/54 concept đã có, nhưng nội dung được chọn/thứ tự chơi/candidate mechanics chưa duyệt; 03.1 chưa complete.
 
 Baseline thực tế: 3 avatar MVP selectable, 9 khóa; action coverage cho selectable set, không tự mở 12. Phone game landscape, portrait là rotate hint/continuity; không generate gameplay portrait mới. autoHints OFF, requirements ON độc lập; voice 3s chỉ khi hints ON; audio default browser theo Founder 02/10, AUDIO-001 OPEN. 03D practice-only, nf_009→03E; Admin bank publish không auto core placement. Xe buýt 03M và cinematic unlock 3.5s còn proposal; core reveal theo contract hiện có. Bản in trước 2026 có thể được áp dụng theo thông báo NXB; xác minh đúng source/bài/trang, không fabricate.
-
 
 This file is the canonical prompt source for Phase 3 art. Use it only after Phase 3.1 screens/flow, Phase 3.2 animation contract, and Phase 3.3 mockups are approved. If a mockup, screen ID, animation or consumer changes, update the animation contract, prompt, and manifest before generating replacement art.
 
@@ -253,32 +252,11 @@ Reuse correctness is governed by [shared workflow](../shared-asset-screen-workfl
 - `phase3_food_cake`, `phase3_food_icecream`, `phase3_food_chocolate`, `phase3_food_breakfast`, `phase3_clock_rack`: J3 three clocks on rack above a real table meal. Old breakfast payload still valid; new trial default is afternoon cake.
 - [10 NPC +5boss canonical cast and actual pose timing](npc-island-cast.md). Registry `island_npcs` / `island_bosses`, source specs in `packages/shared-types/src/island-cast.ts`. NPC production resizing preserves ratio/alpha; original generated files kept. Boss4poses are runtime texture frames from actual generated character sheets, not mockup crops.
 
-Status: asset/source inspected, code integrated, Founder art/Canvas QA pending. New island story backgrounds, boss arena/progress props and needed story action frames must still follow per-screen gap/design/generation/manual review; this cast delivery does not accept five island screens.
-
 ## Founder art correction — 04/10/2026
 
 Thay hai board gỗ H1/H2 bằng dĩa sứ đào/mint có lòng trống lớn; que đếm cùng một mẫu đẹp, bó đúng mười sprite que +dây mint, tăng kích thước đủ đếm. Que đo mới có mép thẳng/đầu tròn/không số. Lịch dùng trang giấy thật và ô giấy, không board/thẻ gỗ. Tạo lại cube/cuboid, bổ sung cylinder/cone theo yêu cầu, optional Admin không tự map curriculum. Nền meadow không bàn cho bài số/phép tính/đo/lịch/khối; giữ bàn cho hoạt động ăn/uống thực sự. Asset độc lập, alpha rõ, zero text; giữ canonical avatar, seed legacy và audit registry.11 jobs:2dĩa +queđếm +queđo +lịch +ôlịch +4khối +meadow; exact prompts ghi sidecar khi delivery. Founder đã yêu cầu replacement; ảnh modal phải invalidate/capture mới.
 
-### Output đã generate/gắn canonical — 04/10/2026
-
-11 output hoàn tất; prompt nguyên văn/provenance trong sidecar cạnh PNG. Không crop mockup, không sửa ảnh bằng Python.
-
-| ID | Runtime file trong shared | Consumer |
-|---|---|---|
-| `phase3_counting_plate_peach` | `props/phase3/counting-plate-peach-v1.png` | 03H, 03GPlus |
-| `phase3_counting_plate_mint` | `props/phase3/counting-plate-mint-v1.png` | 03H, 03GPlus |
-| `phase3_counting_stick` | `props/phase3/counting-stick-v1.png` | 03H, 03GPlus |
-| `phase3_measure_rod` | `props/phase3/measure-rod-v1.png` | 03I, 03GPlus |
-| `phase3_calendar_board` | `props/phase3/calendar-board-v2.png` | 03K, 03GPlus |
-| `phase3_calendar_cell` | `props/phase3/calendar-cell-v1.png` | 03K, 03GPlus |
-| `phase3_cube` | `props/phase3/cube-v2.png` | 03L, 03GPlus |
-| `phase3_cuboid` | `props/phase3/cuboid-v2.png` | 03L, 03GPlus |
-| `phase3_cylinder` | `props/phase3/cylinder-v1.png` | 03L, 03GPlus |
-| `phase3_cone` | `props/phase3/cone-v1.png` | 03L, 03GPlus |
-| `phase3_learning_meadow` | `backgrounds/phase3/learning-meadow-v1.png` | 03H, 03I, 03J, 03K, 03L, 03EPlus, 03GPlus |
-
-Agent inspect/frame/alpha và typecheck PASS; Founder art/Canvas QA pending. Canonical lịch/cube/cuboid v2 giữ v1 cũ.
-
 ### Concept Sông cập nhật — sông lớn và cầu ngang, Founder05/10/2026
 
 Cảnh chính là con sông lớn; cây cầu chạy ngang phần dưới thay lối đất men bờ. Runtime đặt node trên mặt cầu và cho avatar/Nene di chuyển trên đó, dùng nguyên component node/bảng tên/hit area chuẩn. Mặt cầu phải đủ khoảng trống cho bảng dưới node và chân actor; lan can/trụ không che chúng. Cầu tiếp tục qua hai mép tile, nhịp ván/trụ/lan can và nước nối seamless, không bake hai đầu cầu, node hay nhân vật. Kiểm layout/hop theo mặt cầu bằng Admin preview trước publish; không ép dùng nhịp cao độ draft cũ nếu làm node nằm ngoài cầu. Thay đổi chỉ ở map path, không đổi ba background gameplay gần,15 trạm, kiến thức, mini game hoặc luật mở đảo. Đây là concept theo góp ý, chưa có ảnh mới/texture runtime/Canvas nghiệm thu.
+

@@ -2,6 +2,8 @@
 
 # Phase 3 — Hợp đồng mechanic để review
 
+Lịch sử triển khai/kiểm chứng xem [Nhật ký dự án](../../CHANGELOG.md); không append log vào đặc tả này.
+
 > **Scope/contract hiện hành — 04/10/2026, sau gate 3.A:** đọc [audit source](catalog-source-audit-2026-10-04.md) và [Founder plan](founder-review-plan-2026-10-03.md). Scope 110 curated nodes (17 seed Rừng +93 mới), 17 preset legacy nâng cấp tương thích ngược +18 hồ sơ H1–M3; thử đủ 33 dạng bài; 03M có layout riêng, tổng dự kiến 20 layout. Gameplay toàn catalog (3.B) → Admin manual create/edit/Canvas playtest (3.C) → mapping từng node (3.D) → từng đảo (3.E). Các bảng 64-row/54 concepts, 03M reuse-only, 03D practice-only hoặc gate toàn bộ mapping đảo trước gameplay bên dưới là baseline lịch sử đã được thay thế ở các điểm này; giữ để truy vết. Không lấy số liệu cũ làm scope mới. Các yêu cầu art/input/animation/version không mâu thuẫn vẫn áp dụng.
 
 
@@ -48,20 +50,6 @@ Mỗi candidate cần positive/negative fixtures, boundary values, duplicate inp
 Boss 03G mới lấy steps từ compiled child questions, mỗi step giữ mechanic/payload/version và objective reference. Không lấy câu bất kỳ từ toàn Lớp 1 để lấp boss cuối nếu prerequisites chưa học. Subquestion hoàn thành không tự grant level completion; award phải dựa run proof đủ step. Wrong feedback không xóa step đã đúng, retry chỉ sai giữ snapshot.
 
 Practice generator chỉ công bố khi có property checks: constraints theo SGK, mọi bước/answer hợp lệ, options có nghiệm, props đủ đúng quantities/geometry, question text tương ứng data, determinism theo seed + generatorVersion. Không có generator an toàn thì không mở Chơi mới cho template đó; không random tự do rồi tin isValid.
-
-## 3.B runtime delivery — 04/10/2026, chờ Founder QA
-
-Nguồn mới: `packages/shared-types/src/phase3-games.ts` (profile/default/schema/semantics/questions/PRNG recipes), `Phase3GamesScene.ts` (runtime), `phase3-fields.tsx` (authoring), [report tiếng Việt](reports/phase-3b-manual-handoff-2026-10-04.md) (cách thử/cấu hình/giới hạn). Các đề xuất/baseline bên trên giữ lịch sử; contract chạy thật ở source và report này. Founder cho phép triển khai liên tiếp trước manual QA trong lúc đi ngủ.
-
-- 18 H1–M3 có schemaVersion1 và profile/mode khớp mechanic. Sáu screen03H–03M, bus layout riêng. Range target0–99, arithmetic0–20, giờ1–12, tháng28–31 ngày, bus1–5 trạm/capacity≤20; không chứng nhận SGK mapping.
-- 13 preset tăng cường A02–A06/S02–S06/G01/G02/G07 dùng task_variant, scene `03EPlus` (adapter bảng luyện). Boss B10 dùng review_manifest, scene `03GPlus`; 10 phần tử phải biên dịch thành đúng10 câu. Snapshot câu từ profile con có questionIndex; không tham chiếu live mutable game. Forest whole-level BossRun giữ riêng.
-- IDs mới `levelId:p3:suffix`. Core questions dùng cùng compiler trên server/client/scoring. Retry seed/IDs giữ nguyên; completed outcomes tạo slots đã đặt; invalid/future recipes fallback blueprint gốc. PRNG v2 cho new families; descriptorv1 giữ recipe cũ. Exam practice của họ mới cũng rebuild bằng v2 từ runId; six existing matching/counting recipes giữ v1.
-- Count answer mode bật bằng countVersion2/countModechoose; ít hơn bật compareVersion2/sideTargetmin; giảm dần bật sortVersion2/orderdesc. Không diễn giải field opaque legacy thành mode mới nếu thiếu version opt-in. Composite trace giữ optional markingMode đã duyệt.
-- L3 cells canonical sorted; model answer là tập vị trí. G07 answer là chuỗi mảnh, sau đó có một câu đếm số mảnh; không đánh đồng với đếm hình ghép lớn ở03O. Operator b>0 tránh hai dấu đúng; operatorTarget +/− explicit. A06/S05 hai câu nên boss phải chọn câu con nếu dùng chúng.
-- Work state theo question ID, không theo render object: resize dựng lại không mất thao tác. Drag có threshold8px physical và suppress tap để không cộng thêm vật khi thả sai. Tap là phương án tương đương cho dựng/đo/xếp/ghép. Hit area mở rộng theo display ratio; overlap/phone layout vẫn cần manual QA.
-- Feedback kết thúc qua FeedbackSequence; không advance từ idle loop. Bus wrong giữ trạm/khách; đúng mới rời trạm. Estimate khóa số trước lộ thước, dùng cùng tỷ lệ vật trước/sau; đúng/sai được chấm trên số đã khóa. Không cấp thưởng trong pinned draft preview.
-
-Source implementation không phải bằng chứng cloud/animation/mobile đã pass; acceptance theo report và Founder feedback.
 
 ## Delta 03M sau Founder thử — 04/10/2026
 

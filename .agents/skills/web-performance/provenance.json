@@ -24,5 +24,10 @@
       "path": "references/RUM.md",
       "sha256": "a2bdf660ecb23098afbadfb83254d39cef10c0da82938225f61271bad3f81b19"
     }
-  ]
+  ],
+  "localDocumentationPatch": {
+    "reason": "Resolve references to optional sibling core-web-vitals not installed in this workspace via pinned upstream URL",
+    "file": "SKILL.md",
+    "currentSha256": "569f5ff62f3cfe22ccc9d7a0c74843815719dfcae3e0b6a9f633bd3e3bec1d25"
+  }
 }

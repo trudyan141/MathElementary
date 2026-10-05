@@ -1,12 +1,14 @@
 # Chat & Messaging
 
+Lịch sử triển khai/kiểm chứng xem [Nhật ký dự án](../../../../docs/CHANGELOG.md); không append log vào đặc tả này.
+
 Components for conversation and chat UI. Compose these instead of hand-rolling
 bubbles, scroll containers, dividers, or attachment cards.
 
 Install: `npx shadcn@latest add message-scroller message bubble attachment marker`
 
 The same component names and props ship for both `base` and `radix`; only
-composition differs (`render` vs `asChild`). See [base-vs-radix.md](./base-vs-radix.md).
+composition differs (`render` vs `asChild`). See [base-vs-radix.md](base-vs-radix.md).
 
 ## Contents
 
@@ -237,7 +239,7 @@ const scrollToEndScript = `(function () {
 
 For a "thinking…" indicator while the model generates, apply the `shimmer`
 utility to text. Don't author a custom keyframe animation. See
-[styling.md](./styling.md).
+[styling.md](styling.md).
 
 ---
 
