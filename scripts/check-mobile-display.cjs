@@ -93,6 +93,7 @@ function harness({ apple = false, mobile = true, preview = false } = {}) {
   viewport.syncMobileViewport();
   assert.equal(h.styles.get('--game-viewport-height'), '300px');
   assert.equal(h.styles.get('--game-viewport-top'), '12px');
+  h.modes.get('(display-mode: standalone)').matches=true;viewport.syncMobileViewport();assert(h.classes.has('game-pwa-landscape'));h.window.innerWidth=390;h.window.innerHeight=844;viewport.syncMobileViewport();assert(!h.classes.has('game-pwa-landscape'));h.window.innerWidth=844;h.window.innerHeight=390;
   h.window.visualViewport.scale = 2; viewport.syncMobileViewport();
   assert.equal(h.styles.get('--game-viewport-height'), '390px', 'Pinch zoom must not resize the game into a smaller logical world');
   box = { clientWidth: 390, clientHeight: 750 };

@@ -1,3 +1,5 @@
+import { claimSceneTextures, trimUnusedSceneTextures } from '../services/textureBudget';
+import { queueMissingImages } from './loadingAssets';
 import { resumeRegion } from '../models/regionPath';
 import { SELECTABLE_AVATAR_IDS,LOCKED_AVATARS,isSelectableAvatar } from '../../../../packages/shared-types/src/avatars';
 import { prefersReducedMotion } from '../services/preferences';
@@ -62,6 +64,7 @@ export class CharacterSelectScene extends Phaser.Scene {
     badge?:Phaser.GameObjects.Image;
   }> = new Map();
 
+  private rosterRoot?:Phaser.GameObjects.Container;private rosterWidth=0;
   private creating=false;private rosterBusy=false;private rosterMessage='';
   private page=0;private reduced=false;private starting=false;private poseGeneration=0;private greetingId='';private heroBlink?:Phaser.Time.TimerEvent;
   private readonly heroes:HeroOption[]=[
@@ -91,7 +94,7 @@ export class CharacterSelectScene extends Phaser.Scene {
       this.creating = data?.newProfile === true;
       this.rosterMessage = '';
     }
-    this.rosterBusy = false;
+    this.rosterBusy = false;this.rosterRoot=undefined;this.rosterWidth=0;
 
     // Đảm bảo dọn sạch URL nếu còn sót query params từ auth callback
     if (typeof window !== 'undefined' && window.location.search) {
@@ -107,48 +110,32 @@ export class CharacterSelectScene extends Phaser.Scene {
     }
   }
   preload(): void {
-    loadShared(this,['icon_star','chibi_star_sparkle','cta_play_plate',...SELECTABLE_AVATAR_IDS.flatMap(id=>[id+'_blink',id+'_greet'])]);
-    // 1. Tải nền đồi xanh hoa dại Màn 01
-    if (!this.textures.exists('01_meadow_hill')) {
-      this.load.image('01_meadow_hill', 'assets/phase1/backgrounds/01/meadow-hill.png');
-    }
-
-    // 2. Tải khung thẻ và UI plates
-    if (!this.textures.exists('wooden_sign')) {
-      this.load.image('wooden_sign', 'assets/shared/props/ui/wooden-sign.png');
-    }
-    if (!this.textures.exists('avatar_card_default')) {
-      this.load.image('avatar_card_default', 'assets/shared/props/ui/avatar-card-default.png');
-    }
-    if (!this.textures.exists('avatar_card_selected')) {
-      this.load.image('avatar_card_selected', 'assets/shared/props/ui/avatar-card-selected.png');
-    }
-    if (!this.textures.exists('avatar_card_locked')) {
-      this.load.image('avatar_card_locked', 'assets/shared/props/ui/avatar-card-locked.png');
-    }
-    if (!this.textures.exists('name_input_plate')) {
-      this.load.image('name_input_plate', 'assets/shared/props/ui/name-input-plate.png');
-    }
-    if (!this.textures.exists('name_suggestion_pill')) {
-      this.load.image('name_suggestion_pill', 'assets/shared/props/ui/name-suggestion-pill.png');
-    }
-    if (!this.textures.exists('cta_green_plate')) {
-      this.load.image('cta_green_plate', 'assets/shared/props/ui/cta-green-plate.png');
-    }
-    if (!this.textures.exists('close_button')) {
-      this.load.image('close_button', 'assets/shared/props/ui/close-button.png');
-    }
-
-    // 3. Tải 3 nhân vật Chibi cốt lõi
-    if (!this.textures.exists('chibi_bo_superman')) {
-      this.load.image('chibi_bo_superman', 'assets/shared/characters/heroes/bo/bo-idle.png');
-    }
-    if (!this.textures.exists('chibi_miu_cat')) {
-      this.load.image('chibi_miu_cat', 'assets/shared/characters/heroes/miu/miu-idle.png');
-    }
-    if (!this.textures.exists('chibi_dino')) {
-      this.load.image('chibi_dino', 'assets/shared/characters/heroes/dino/dino-idle.png');
-    }
+    const saved = gameApi.getSavedProfiles();
+    const rosterOnly = saved.length > 0 && !this.creating;
+    const shared = rosterOnly
+      ? ['cta_play_plate', ...new Set(saved.map(profile => profile.chosenAvatarId + '_blink'))]
+      : ['icon_star','chibi_star_sparkle','cta_play_plate',...SELECTABLE_AVATAR_IDS.flatMap(id=>[id+'_blink',id+'_greet'])];
+    const images = [
+      {key:'01_meadow_hill',url:'assets/phase1/backgrounds/01/meadow-hill.png'},
+      {key:'wooden_sign',url:'assets/shared/props/ui/wooden-sign.png'},
+      {key:'avatar_card_default',url:'assets/shared/props/ui/avatar-card-default.png'},
+      {key:'close_button',url:'assets/shared/props/ui/close-button.png'},
+      ...(!rosterOnly ? [
+        {key:'avatar_card_selected',url:'assets/shared/props/ui/avatar-card-selected.png'},
+        {key:'avatar_card_locked',url:'assets/shared/props/ui/avatar-card-locked.png'},
+        {key:'name_input_plate',url:'assets/shared/props/ui/name-input-plate.png'},
+        {key:'name_suggestion_pill',url:'assets/shared/props/ui/name-suggestion-pill.png'},
+        {key:'cta_green_plate',url:'assets/shared/props/ui/cta-green-plate.png'},
+        {key:'chibi_bo_superman',url:'assets/shared/characters/heroes/bo/bo-idle.png'},
+        {key:'chibi_miu_cat',url:'assets/shared/characters/heroes/miu/miu-idle.png'},
+        {key:'chibi_dino',url:'assets/shared/characters/heroes/dino/dino-idle.png'},
+      ] : []),
+    ];
+    // Preserve this screen's cache hits before releasing stopped gameplay textures.
+    claimSceneTextures(this, [...shared, ...images.map(image=>image.key)]);
+    trimUnusedSceneTextures(this.game, [...shared, ...images.map(image=>image.key)]);
+    loadShared(this, shared);
+    queueMissingImages(this, images);
   }
 
   create(): void {
@@ -803,13 +790,23 @@ export class CharacterSelectScene extends Phaser.Scene {
     if (this.ctaButtonContainer) this.ctaButtonContainer.setX(width / 2);
   }
 
-  private restartRoster(){if(!this.rosterBusy)this.scene.restart({newProfile:false});}
+  private restartRoster(){
+    // Safari toolbar/viewport updates may emit resize without changing game dimensions.
+    // Never restart/preload a saved-profile screen in response to those events.
+    if(!this.sys.isActive())return;
+    this.updateBackgroundSize();
+    const width=this.scale.width;
+    const safeX=Math.round(Math.max(90,Math.min(220,(width-1920)*.15+90)));
+    this.backButtonContainer?.setPosition(safeX,110);
+    if(this.rosterRoot){this.rosterRoot.x=(width-this.rosterWidth)/2;}
+  }
   private drawRoster(){
     const {width}=this.scale,cx=width/2,profiles=gameApi.getSavedProfiles();
     if (profiles.length === 0) {
       this.scene.restart({newProfile:true});
       return;
     }
+    const previous=new Set(this.children.list);this.rosterWidth=width;
     this.add.text(cx,190,'CÙNG BẠN CHƠI TIẾP',{fontFamily:'Nunito',fontSize:'44px',fontStyle:'bold',color:'#5C3D2E'}).setOrigin(.5);
     profiles.forEach((p,index)=>{const x=cx+(index-(profiles.length-1)/2)*420;
       this.add.image(x,500,'avatar_card_default').setDisplaySize(370,510);
@@ -823,6 +820,8 @@ ${p.totalAcorns} hạt sồi`,{fontFamily:'Nunito',fontSize:'25px',color:'#5C3D2
     const guests=gameApi.getImportCandidates();if(guests.length)gameButton(this,290,110,'Bạn trên máy',()=>this.chooseImport(),this.reduced,320);
     this.add.text(cx,1030,this.rosterMessage||(profiles.length>=3?'Đã đủ 3 bạn. Xóa một bạn để thêm nhé.':'Mỗi bạn có một hành trình riêng.'),{fontFamily:'Nunito',fontSize:'25px',color:'#5C3D2E',align:'center'}).setOrigin(.5);
     gameButton(this,width-230,110,'Thêm bạn chơi',()=>{if(this.rosterBusy)return;if(profiles.length>=3){this.rosterMessage='Đã đủ 3 bạn. Xóa một bạn để thêm nhé.';this.scene.restart({newProfile:false});return;}this.scene.restart({newProfile:true});},this.reduced,320).setAlpha(profiles.length>=3?.5:1);
+    const objects=this.children.list.filter(object=>!previous.has(object));
+    this.rosterRoot=this.add.container(0,0,objects);
   }
   private chooseImport(){
     if(this.rosterBusy)return;this.rosterBusy=true;const generation=this.poseGeneration;const {width,height}=this.scale;
