@@ -105,6 +105,7 @@ class SoundSynthesizer {
 
     osc.connect(gain);
     gain.connect(ctx.destination);
+    osc.onended = () => { try { osc.disconnect(); gain.disconnect(); } catch {} };
 
     osc.start(now);
     osc.stop(now + 0.09);
@@ -152,6 +153,7 @@ class SoundSynthesizer {
 
       osc.connect(gain);
       gain.connect(ctx.destination);
+      osc.onended = () => { try { osc.disconnect(); gain.disconnect(); } catch {} };
 
       osc.start(start);
       osc.stop(start + 0.26);
@@ -177,6 +179,7 @@ class SoundSynthesizer {
 
     osc.connect(gain);
     gain.connect(ctx.destination);
+    osc.onended = () => { try { osc.disconnect(); gain.disconnect(); } catch {} };
 
     osc.start(now);
     osc.stop(now + 0.23);
@@ -204,6 +207,7 @@ class SoundSynthesizer {
 
       osc.connect(gain);
       gain.connect(ctx.destination);
+      osc.onended = () => { try { osc.disconnect(); gain.disconnect(); } catch {} };
 
       osc.start(start);
       osc.stop(start + 0.42);

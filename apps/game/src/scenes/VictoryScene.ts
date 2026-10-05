@@ -1,4 +1,4 @@
-import {newPractice} from '../services/practiceSession';
+import { newPractice } from '../services/practiceSession';
 import { prefersReducedMotion } from '../services/preferences';
 import Phaser from 'phaser';
 import manifest from '../../public/assets/shared/asset-manifest.json';
@@ -7,7 +7,15 @@ import { getActiveCatalog, ADDITION_PATH_CATALOG, blueprintForLevel, layoutPath,
 import { gameApi } from '../services/api';
 import { soundService } from '../services/audio';
 import { HERO_IDS, loadShared, art, framedArt, gameButton, numberDisplay } from '../ui/gameplayArt';
+
 const CHEST = manifest.families.reward_chest.assets.reward_chest_opening;
+const CHEST_ANCHORS: [number, number][] = [
+  [0.5265, 0.8915],
+  [0.4825, 0.8899],
+  [0.5311, 0.8485],
+  [0.4976, 0.8525]
+];
+
 /** 04: actual result -> sequential stars -> chest -> reward -> replay or map. */
 export class VictoryScene extends Phaser.Scene {
   private result?: LevelResult;
@@ -15,163 +23,569 @@ export class VictoryScene extends Phaser.Scene {
   private leaving = false;
   private chest!: Phaser.GameObjects.Sprite;
   private stars: Phaser.GameObjects.Image[] = [];
-  private actors: Phaser.GameObjects.Image[] = [];
+  private actors: (Phaser.GameObjects.Image | Phaser.GameObjects.Sprite)[] = [];
   private sequenceFinished = false;
   private rewardCount?: Phaser.GameObjects.Container;
+  private targetAcornIcon?: Phaser.GameObjects.Image;
+  private actionButtons: Phaser.GameObjects.Container[] = [];
   private badge?: Phaser.GameObjects.Image;
+
   constructor() { super('VictoryScene'); }
+
   init(data: { result?: LevelResult } = {}) {
     this.result = data.result || this.registry.get('last-level-result');
-    if(this.result&&/^av_\d{3}$/.test(this.result.levelId)&&!this.result.practice&&this.result.contentVersionId===undefined){const event=gameApi.getHistory().find(event=>event.levelId===this.result!.levelId&&(event.runId||event.eventId)===this.result!.runId);this.result={...this.result,contentVersionId:event?.contentVersionId??null};}
-    this.leaving = false; this.sequenceFinished = false; this.stars = []; this.actors = []; this.badge=undefined;
+    if (this.result && /^av_\d{3}$/.test(this.result.levelId) && !this.result.practice && this.result.contentVersionId === undefined) {
+      const event = gameApi.getHistory().find(e => e.levelId === this.result!.levelId && (e.runId || e.eventId) === this.result!.runId);
+      this.result = { ...this.result, contentVersionId: event?.contentVersionId ?? null };
+    }
+    this.leaving = false;
+    this.sequenceFinished = false;
+    this.stars = [];
+    this.actors = [];
+    this.actionButtons = [];
+    this.badge = undefined;
     this.reduced = prefersReducedMotion();
-    if (!this.result || this.result.childId !== gameApi.getProfile().childId || this.result.chosenAvatarId !== gameApi.getChosenAvatarId() || !HERO_IDS.includes(this.result.chosenAvatarId as typeof HERO_IDS[number]) ||
-      !Number.isInteger(this.result.stars) || this.result.stars < 0 || this.result.stars > 3 || !Number.isInteger(this.result.acorns) || this.result.acorns < 0 ||
-      !blueprintForLevel(this.result.levelId,this.result.practice,this.result.contentVersionId)) this.result = undefined;
+
+    if (!this.result || this.result.childId !== gameApi.getProfile().childId ||
+      this.result.chosenAvatarId !== gameApi.getChosenAvatarId() ||
+      !HERO_IDS.includes(this.result.chosenAvatarId as typeof HERO_IDS[number]) ||
+      !Number.isInteger(this.result.stars) || this.result.stars < 0 || this.result.stars > 3 ||
+      !Number.isInteger(this.result.acorns) || this.result.acorns < 0 ||
+      !blueprintForLevel(this.result.levelId, this.result.practice, this.result.contentVersionId)) {
+      this.result = undefined;
+    }
   }
+
   preload() {
-    loadShared(this, ['loading_forest_clearing', 'wooden_sign', 'icon_star', 'icon_acorn', 'number_glyphs',
+    loadShared(this, [
+      'loading_forest_clearing', 'wooden_sign', 'icon_star', 'icon_acorn', 'number_glyphs',
       'cta_play_plate', 'close_button', 'chibi_star_sparkle', 'leaf_particle', 'reward_chest_opening', 'nene_idle', 'nene_wave',
-      ...(this.result?.levelId==='nf_010'&&this.result.firstCompletion?['forest_badge']:[]),
-      ...(this.result?.levelId==='av_019'?['arithmetic_festival_bg','boss_addition_lion','addition_delivery_wave']:[]),
-      ...(this.result ? [this.result.chosenAvatarId, this.result.chosenAvatarId + '_celebrate'] : [])]);
-    if(this.result?.levelId==='av_019'&&this.result.firstCompletion&&!this.textures.exists('addition_badge'))this.load.image('addition_badge','assets/phase-03/addition-badge-v1.png');
-    if(this.result&&blueprintForLevel(this.result.levelId,this.result.practice,this.result.contentVersionId)?.blueprint.worldId==='addition_village'&&!this.textures.exists('phase3_addition_village_bg'))this.load.image('phase3_addition_village_bg','assets/phase-03/addition-village-path-tile.png');
+      ...(this.result?.levelId === 'nf_010' && this.result.firstCompletion ? ['forest_badge'] : []),
+      ...(this.result?.levelId === 'av_019' ? ['arithmetic_festival_bg', 'boss_addition_lion', 'addition_delivery_wave'] : []),
+      ...(this.result ? [this.result.chosenAvatarId, this.result.chosenAvatarId + '_celebrate'] : [])
+    ]);
+
+    if (this.result?.levelId === 'av_019' && this.result.firstCompletion && !this.textures.exists('addition_badge')) {
+      this.load.image('addition_badge', 'assets/phase-03/addition-badge-v1.png');
+    }
+    if (this.result && blueprintForLevel(this.result.levelId, this.result.practice, this.result.contentVersionId)?.blueprint.worldId === 'addition_village' && !this.textures.exists('phase3_addition_village_bg')) {
+      this.load.image('phase3_addition_village_bg', 'assets/phase-03/addition-village-path-tile.png');
+    }
   }
+
   create() {
-    if (!this.result) { this.scene.start('WorldMapScene', { view: 'region-level-path' }); return; }
-    const required = ['reward_chest_opening','loading_forest_clearing','wooden_sign','icon_star','icon_acorn','number_glyphs',
-      'cta_play_plate','close_button','chibi_star_sparkle','leaf_particle','nene_idle','nene_wave',this.result.chosenAvatarId,this.result.chosenAvatarId+'_celebrate'];
-    if(this.result.levelId==='nf_010'&&this.result.firstCompletion)required.push('forest_badge');
-    if(this.result.levelId==='av_019'){required.push('arithmetic_festival_bg','boss_addition_lion','addition_delivery_wave');if(this.result.firstCompletion)required.push('addition_badge');}
-    if(blueprintForLevel(this.result.levelId,this.result.practice,this.result.contentVersionId)?.blueprint.worldId==='addition_village')required.push('phase3_addition_village_bg');
+    if (!this.result) {
+      this.scene.start('WorldMapScene', { view: 'region-level-path' });
+      return;
+    }
+
+    const required = [
+      'reward_chest_opening', 'loading_forest_clearing', 'wooden_sign', 'icon_star', 'icon_acorn', 'number_glyphs',
+      'cta_play_plate', 'close_button', 'chibi_star_sparkle', 'leaf_particle', 'nene_idle', 'nene_wave',
+      this.result.chosenAvatarId, this.result.chosenAvatarId + '_celebrate'
+    ];
+    if (this.result.levelId === 'nf_010' && this.result.firstCompletion) required.push('forest_badge');
+    if (this.result.levelId === 'av_019') {
+      required.push('arithmetic_festival_bg', 'boss_addition_lion', 'addition_delivery_wave');
+      if (this.result.firstCompletion) required.push('addition_badge');
+    }
+    if (blueprintForLevel(this.result.levelId, this.result.practice, this.result.contentVersionId)?.blueprint.worldId === 'addition_village') {
+      required.push('phase3_addition_village_bg');
+    }
+
     if (required.some(key => !this.textures.exists(key))) {
-      this.add.text(this.scale.width / 2, this.scale.height / 2, 'Chưa tải đủ quà. Chạm để thử lại nhé.', { fontFamily: 'Nunito', fontSize: '36px', color: '#5C3D2E' }).setOrigin(.5);
+      this.add.text(this.scale.width / 2, this.scale.height / 2, 'Chưa tải đủ quà. Chạm để thử lại nhé.', {
+        fontFamily: 'Nunito', fontSize: '36px', color: '#5C3D2E'
+      }).setOrigin(0.5);
       this.add.zone(this.scale.width / 2, this.scale.height / 2, 750, 180).setInteractive().on('pointerup', () => this.scene.restart({ result: this.result }));
       return;
     }
+
     this.draw();
     this.scale.on('resize', this.onResize, this);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.scale.off('resize', this.onResize, this); soundService.stopVoice(); });
-    if (this.reduced) this.finishSequence(); else this.startSequence();
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off('resize', this.onResize, this);
+      soundService.stopVoice();
+    });
+
+    if (this.reduced) this.finishSequence();
+    else this.startSequence();
   }
+
   private draw() {
     const { width, height } = this.scale;
-    const isAddition=blueprintForLevel(this.result!.levelId,this.result!.practice,this.result!.contentVersionId)?.blueprint.worldId==='addition_village';
-    const background = this.add.image(width / 2, height / 2, this.result!.levelId==='av_019'?'arithmetic_festival_bg':isAddition?'phase3_addition_village_bg':'loading_forest_clearing');
+    const isAddition = blueprintForLevel(this.result!.levelId, this.result!.practice, this.result!.contentVersionId)?.blueprint.worldId === 'addition_village';
+
+    // 1. Background (Depth 0)
+    const bgKey = this.result!.levelId === 'av_019' ? 'arithmetic_festival_bg' : isAddition ? 'phase3_addition_village_bg' : 'loading_forest_clearing';
+    const background = this.add.image(width / 2, height / 2, bgKey).setDepth(0);
     background.setScale(Math.max(width / background.width, height / background.height));
-    art(this, width / 2, 160, 'wooden_sign', 220).setDisplaySize(710, 220);
-    this.add.text(width / 2, 155, 'HOAN HÔ CON!', { fontFamily: "'Baloo 2', Nunito, sans-serif", fontSize: '60px', fontStyle: 'bold', color: '#FFF8EE', stroke: '#5C3D2E', strokeThickness: 5, padding: { top: 10, bottom: 10 } }).setOrigin(.5);
-    const safeX = Math.round(Math.max(90, Math.min(220, (width - 1920) * .15 + 90)));
-    const close = this.add.container(safeX, 110);
+
+    // 2. Wooden Sign & Title (Depth 10-11)
+    art(this, width / 2, 140, 'wooden_sign', 200).setDisplaySize(710, 200).setDepth(10);
+    this.add.text(width / 2, 135, 'HOAN HÔ CON!', {
+      fontFamily: "'Baloo 2', Nunito, sans-serif",
+      fontSize: '56px',
+      fontStyle: 'bold',
+      color: '#FFF8EE',
+      stroke: '#5C3D2E',
+      strokeThickness: 5,
+      padding: { top: 8, bottom: 8 }
+    }).setOrigin(0.5).setDepth(11);
+
+    // 3. Global Close Button (Depth 40, Rule 12 standard placement)
+    const safeX = Math.round(Math.max(90, Math.min(220, (width - 1920) * 0.15 + 90)));
+    const close = this.add.container(safeX, 110).setDepth(40);
     close.add(this.add.image(0, 0, 'close_button').setDisplaySize(76, 76));
     close.setSize(100, 100).setInteractive({ useHandCursor: true }).on('pointerup', () => this.continueToMap());
-    if (this.result!.acorns === 5) this.add.text(width/2,height*.38,'Con học rất chăm chỉ!\nThưởng 5 hạt sồi động viên con nhé.',{fontFamily:'Nunito',fontSize:'30px',color:'#5C3D2E',align:'center'}).setOrigin(.5);
-    else if(this.result!.acorns===0&&(!this.result!.practice||this.result!.campaignReplay))this.add.text(width/2,height*.38,'Rương kho báu còn đang ngủ.\nCùng chơi tiếp để đánh thức rương nhé!',{fontFamily:'Nunito',fontSize:'30px',color:'#5C3D2E',align:'center'}).setOrigin(.5);
-    else if (this.result!.practice&&!this.result!.campaignReplay) this.add.text(width/2,height*.38,'Bài luyện đã hoàn thành!\nTiến trình và quà của hành trình được giữ nguyên.',{fontFamily:'Nunito',fontSize:'30px',color:'#5C3D2E',align:'center'}).setOrigin(.5);
-    this.stars = Array.from({ length: this.result!.stars }, (_, index) => art(this, width / 2 + (index - (this.result!.stars - 1) / 2) * 160, height * .36, 'icon_star', index === 1 ? 145 : 115).setVisible(false));
+
+    // 4. Stars (Depth 15, positioned cleanly under the sign)
+    this.stars = Array.from({ length: this.result!.stars }, (_, index) => {
+      const star = art(this, width / 2 + (index - (this.result!.stars - 1) / 2) * 150, Math.round(height * 0.28), 'icon_star', index === 1 ? 135 : 110);
+      star.setDepth(15).setVisible(false);
+      return star;
+    });
+
+    // 5. Congratulation / Encouragement Message (Depth 15, well-spaced)
+    let message = '';
+    if (this.result!.acorns === 5) {
+      message = 'Con học rất chăm chỉ!\nThưởng 5 hạt sồi động viên con nhé.';
+    } else if (this.result!.acorns === 0 && (!this.result!.practice || this.result!.campaignReplay)) {
+      message = 'Rương kho báu còn đang ngủ.\nCùng chơi tiếp để đánh thức rương nhé!';
+    } else if (this.result!.practice && !this.result!.campaignReplay) {
+      message = 'Bài luyện đã hoàn thành!\nTiến trình và quà của hành trình được giữ nguyên.';
+    }
+    if (message) {
+      this.add.text(width / 2, Math.round(height * 0.38), message, {
+        fontFamily: 'Nunito, sans-serif',
+        fontSize: '28px',
+        color: '#5C3D2E',
+        align: 'center',
+        stroke: '#FFF8EE',
+        strokeThickness: 3,
+        wordWrap: { width: 750 }
+      }).setOrigin(0.5).setDepth(15);
+    }
+
+    // 6. Chest Sprite (Depth 20)
     const texture = this.textures.get('reward_chest_opening');
-    Object.entries(CHEST.frames).forEach(([key, frame]) => { if (!texture.has(key)) texture.add(key, 0, frame.x, frame.y, frame.width, frame.height); });
-    this.chest = this.add.sprite(width / 2, height * .76, 'reward_chest_opening', '0').setScale(.72);
+    Object.entries(CHEST.frames).forEach(([key, frame]) => {
+      if (!texture.has(key)) texture.add(key, 0, frame.x, frame.y, frame.width, frame.height);
+    });
+
+    this.chest = this.add.sprite(width / 2, Math.round(height * 0.74), 'reward_chest_opening', '0').setScale(0.72).setDepth(20);
     this.anchorChest(0);
-    this.chest.on('animationupdate', (_animation: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) => this.anchorChest(Number(frame.textureFrame)));
-    if (!this.anims.exists('reward-chest-open-v1')) this.anims.create({ key: 'reward-chest-open-v1', frames: ['0','1','2','3'].map(frame=>({key:'reward_chest_opening',frame})), frameRate: 7, repeat: 0 });
-    this.actors = [art(this, width * .20, height * .78, this.result!.chosenAvatarId + '_celebrate', 315).setOrigin(.5, 1),
-      art(this, width * .80, height * .78, 'nene_wave', 210).setOrigin(.5, 1)];
-    if(this.result!.levelId==='av_019'){framedArt(this,width*.66,height*.69,'boss_addition_lion','celebrate',230).setOrigin(.5,1);framedArt(this,width*.35,height*.95,'addition_delivery_wave','cat',150).setOrigin(.5,1);framedArt(this,width*.65,height*.95,'addition_delivery_wave','puppy',150).setOrigin(.5,1);}
-    art(this, width / 2 - 76, height * .83, 'icon_acorn', 48);
-    if(this.result!.levelId==='nf_010'&&this.result!.firstCompletion&&!this.sequenceFinished)this.badge=art(this,width/2,height*.60,'forest_badge',115).setVisible(false);
-    if(this.result!.levelId==='av_019'&&this.result!.firstCompletion&&!this.sequenceFinished)this.badge=art(this,width/2,height*.60,'addition_badge',130).setVisible(false);
-    this.rewardCount = numberDisplay(this, width / 2 + 30, height * .83, this.sequenceFinished ? this.result!.acorns : 0, 51);
+    this.chest.on('animationupdate', (_animation: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) => {
+      this.anchorChest(Number(frame.textureFrame));
+    });
+
+    if (!this.anims.exists('reward-chest-open-v1')) {
+      this.anims.create({
+        key: 'reward-chest-open-v1',
+        frames: ['0', '1', '2', '3'].map(frame => ({ key: 'reward_chest_opening', frame })),
+        frameRate: 14,
+        repeat: 0
+      });
+    }
+
+    // 7. Actors (Depth 20)
+    this.actors = [
+      art(this, width * 0.20, Math.round(height * 0.78), this.result!.chosenAvatarId + '_celebrate', 315).setOrigin(0.5, 1).setDepth(20),
+      art(this, width * 0.80, Math.round(height * 0.78), 'nene_wave', 210).setOrigin(0.5, 1).setDepth(20)
+    ];
+
+    if (this.result!.levelId === 'av_019') {
+      framedArt(this, width * 0.66, Math.round(height * 0.69), 'boss_addition_lion', 'celebrate', 230).setOrigin(0.5, 1).setDepth(20);
+      framedArt(this, width * 0.35, Math.round(height * 0.95), 'addition_delivery_wave', 'cat', 150).setOrigin(0.5, 1).setDepth(20);
+      framedArt(this, width * 0.65, Math.round(height * 0.95), 'addition_delivery_wave', 'puppy', 150).setOrigin(0.5, 1).setDepth(20);
+    }
+
+    // 8. Stone Mound Acorn Target & Counter (Depth 25)
+    this.targetAcornIcon = art(this, width / 2 - 50, Math.round(height * 0.84), 'icon_acorn', 48).setDepth(25);
+    this.rewardCount = numberDisplay(this, width / 2 + 30, Math.round(height * 0.84), this.sequenceFinished ? this.result!.acorns : 0, 51).setDepth(25);
+
+    // 9. Badges if first completion (Depth 35)
+    if (this.result!.levelId === 'nf_010' && this.result!.firstCompletion && !this.sequenceFinished) {
+      this.badge = art(this, width / 2, Math.round(height * 0.60), 'forest_badge', 115).setDepth(35).setVisible(false);
+    }
+    if (this.result!.levelId === 'av_019' && this.result!.firstCompletion && !this.sequenceFinished) {
+      this.badge = art(this, width / 2, Math.round(height * 0.60), 'addition_badge', 130).setDepth(35).setVisible(false);
+    }
+
+    // 10. Action Buttons (Depth 30, pre-created to avoid CPU frame drops at sequence end)
+    this.actionButtons = [];
+    const continueBtn = gameButton(this, width / 2 + 170, height - 90, 'Tiếp tục', () => this.continueToMap(), this.reduced);
+    const replayLabel = (this.result!.playsDone || 0) < (this.result!.playsRequired || 1) ? 'Chơi lượt tiếp' : 'Chơi lại';
+    const replayBtn = gameButton(this, width / 2 - 170, height - 90, replayLabel, () => this.replay(), this.reduced);
+    continueBtn.setDepth(30);
+    replayBtn.setDepth(30);
+
+    if (!this.sequenceFinished && !this.reduced) {
+      continueBtn.setVisible(false).setAlpha(0);
+      replayBtn.setVisible(false).setAlpha(0);
+    }
+    this.actionButtons = [continueBtn, replayBtn];
   }
+
   private anchorChest(frame: number) {
-    const anchor = CHEST.frameFootAnchors[frame] || CHEST.frameFootAnchors[0];
+    const anchor = CHEST_ANCHORS[frame] || CHEST_ANCHORS[0];
     this.chest.setOrigin(anchor[0], anchor[1]);
   }
+
   private startSequence() {
-    if(this.result!.acorns===0){this.time.delayedCall(350,()=>this.finishSequence());return;}
+    if (this.result!.acorns === 0) {
+      this.time.delayedCall(400, () => this.finishSequence());
+      return;
+    }
+
+    // 1. Sequential Stars with Pop Sound & Sparkle
     this.stars.forEach((star, index) => {
       const sx = star.scaleX, sy = star.scaleY;
       star.setVisible(true).setScale(0);
-      this.tweens.add({ targets: star, scaleX: sx, scaleY: sy, duration: 230, delay: index * 220, ease: 'Back.easeOut',
-        onComplete: () => { soundService.playPop(); this.sparkle(star.x, star.y); } });
+      this.tweens.add({
+        targets: star,
+        scaleX: sx,
+        scaleY: sy,
+        duration: 230,
+        delay: index * 200,
+        ease: 'Back.easeOut',
+        onComplete: () => {
+          soundService.playPop();
+          this.sparkle(star.x, star.y);
+        }
+      });
     });
-    this.time.delayedCall(this.stars.length * 220 + 220, () => {
+
+    const starWaitTime = this.stars.length > 0 ? this.stars.length * 200 + 150 : 200;
+
+    this.time.delayedCall(starWaitTime, () => {
       if (this.leaving) return;
-      this.chest.play('reward-chest-open-v1'); soundService.playFanfare();
-      this.actors.forEach(actor => this.tweens.add({ targets: actor, y: actor.y - 25, duration: 220, yoyo: true, ease: 'Sine.easeOut' }));
-      this.time.delayedCall(550, () => this.flyReward());
+
+      // 2. Anticipation squash & tactile rumble on closed chest
+      this.tweens.add({
+        targets: this.chest,
+        scaleX: 0.76,
+        scaleY: 0.67,
+        angle: -2.5,
+        duration: 90,
+        yoyo: true,
+        repeat: 1,
+        ease: 'Sine.easeInOut',
+        onComplete: () => {
+          if (this.leaving) return;
+          this.chest.setAngle(0);
+
+          // 3. Snappy 14 FPS open animation (~214ms)
+          this.chest.play('reward-chest-open-v1');
+          soundService.playFanfare();
+
+          // Golden sparkle fountain erupting from chest
+          this.burstChestSparkles(this.chest.x, this.chest.y - 45);
+
+          // Actors cheer & jump
+          this.actors.forEach(actor => {
+            if (actor.active) {
+              this.tweens.add({
+                targets: actor,
+                y: actor.y - 28,
+                duration: 220,
+                yoyo: true,
+                ease: 'Sine.easeOut'
+              });
+            }
+          });
+
+          // 4. Elastic settling bounce when lid hits fully open
+          this.time.delayedCall(220, () => {
+            if (this.leaving) return;
+            this.tweens.add({
+              targets: this.chest,
+              scaleX: 0.72,
+              scaleY: 0.72,
+              duration: 200,
+              ease: 'Back.easeOut'
+            });
+
+            // 5. Parabolic fountain flight of acorns
+            this.flyReward();
+          });
+        }
+      });
     });
   }
+
+  private burstChestSparkles(x: number, y: number) {
+    if (this.reduced || this.leaving) return;
+    for (let i = 0; i < 6; i++) {
+      const angle = Phaser.Math.FloatBetween(-Math.PI * 0.85, -Math.PI * 0.15);
+      const dist = Phaser.Math.Between(40, 95);
+      const targetX = x + Math.cos(angle) * dist;
+      const targetY = y + Math.sin(angle) * dist;
+      const sp = art(this, x, y, 'chibi_star_sparkle', Phaser.Math.Between(24, 36)).setDepth(35);
+      sp.setScale(0);
+      this.tweens.add({
+        targets: sp,
+        x: targetX,
+        y: targetY,
+        scaleX: 1,
+        scaleY: 1,
+        alpha: { from: 1, to: 0 },
+        duration: Phaser.Math.Between(450, 650),
+        ease: 'Cubic.easeOut',
+        onComplete: () => sp.destroy()
+      });
+    }
+  }
+
   private flyReward() {
     if (this.leaving) return;
-    if (this.result!.acorns > 0) {
-      for (let index = 0; index < Math.min(8,this.result!.acorns); index++) {
-        const acorn = art(this, this.scale.width / 2 + (index - 1.5) * 30, this.scale.height * .61, 'icon_acorn', 42);
-        this.tweens.add({ targets: acorn, x: this.scale.width / 2 - 76, y: this.scale.height * .83, duration: 430,
-          delay: index * 70, ease: 'Sine.easeInOut', onComplete: () => acorn.destroy() });
-      }
+    const totalAcorns = this.result?.acorns ?? 0;
+    if (totalAcorns <= 0) {
+      this.time.delayedCall(300, () => this.flyBadgeThenFinish());
+      return;
     }
-    this.time.delayedCall(this.result!.acorns > 0 ? 1000 : 0, () => this.flyBadgeThenFinish());
+
+    const startBaseX = this.scale.width / 2;
+    const startBaseY = this.chest.y - 50;
+    const targetX = this.scale.width / 2 - 50;
+    const targetY = Math.round(this.scale.height * 0.84);
+    const countToFly = Math.min(8, totalAcorns);
+    let collected = 0;
+
+    for (let index = 0; index < countToFly; index++) {
+      this.time.delayedCall(index * 95, () => {
+        if (this.leaving || !this.chest.active) return;
+        const startX = startBaseX + (index - (countToFly - 1) / 2) * 22;
+        const startY = startBaseY + Phaser.Math.Between(-10, 5);
+        const peakX = startX + (targetX - startX) * 0.35 + (index % 2 === 0 ? -18 : 18);
+        const peakY = this.scale.height * 0.46 - (index * 6);
+
+        const acorn = art(this, startX, startY, 'icon_acorn', 44).setDepth(30);
+        acorn.setScale(0);
+
+        // Pop up scale
+        this.tweens.add({
+          targets: acorn,
+          scaleX: 44 / acorn.height,
+          scaleY: 44 / acorn.height,
+          duration: 120,
+          ease: 'Back.easeOut'
+        });
+
+        // Rotation wobble
+        this.tweens.add({
+          targets: acorn,
+          angle: (index % 2 === 0 ? 1 : -1) * 22,
+          duration: 460,
+          ease: 'Sine.easeInOut'
+        });
+
+        // Silky smooth Quadratic Bezier trajectory (60 FPS on mobile Canvas 2D)
+        const tObj = { t: 0 };
+        this.tweens.add({
+          targets: tObj,
+          t: 1,
+          duration: 460,
+          ease: 'Sine.easeIn',
+          onUpdate: () => {
+            if (!acorn.active) return;
+            const t = tObj.t;
+            const inv = 1 - t;
+            acorn.x = inv * inv * startX + 2 * inv * t * peakX + t * t * targetX;
+            acorn.y = inv * inv * startY + 2 * inv * t * peakY + t * t * targetY;
+          },
+          onComplete: () => {
+            if (!acorn.active) return;
+            acorn.destroy();
+            collected++;
+            const displayValue = Math.min(totalAcorns, Math.round((collected / countToFly) * totalAcorns));
+            this.updateRewardCount(displayValue);
+            this.punchTargetAcorn();
+            soundService.playPop();
+            this.sparkle(targetX, targetY);
+
+            if (collected >= countToFly) {
+              this.time.delayedCall(350, () => this.flyBadgeThenFinish());
+            }
+          }
+        });
+      });
+    }
   }
-  private flyBadgeThenFinish(){
-    if(this.leaving)return;
-    if(!this.badge){this.finishSequence();return;}
-    const badge=this.badge,targetX=this.scale.width*.20,targetY=this.scale.height*.64,sx=badge.scaleX,sy=badge.scaleY;
-    badge.setVisible(true);
-    if(this.reduced){badge.setPosition(targetX,targetY).setScale(sx*.42,sy*.42);this.badge=undefined;this.finishSequence();return;}
-    this.tweens.add({targets:badge,x:targetX,y:targetY,scaleX:sx*.12,scaleY:sy*.12,alpha:0,angle:360,duration:900,ease:'Cubic.easeInOut',onComplete:()=>{
-      if(this.leaving)return;badge.destroy();this.badge=undefined;this.sparkle(targetX,targetY);
-      const hero=this.actors[0];if(hero?.active)this.tweens.add({targets:hero,y:hero.y-24,duration:170,yoyo:true,ease:'Back.easeOut'});
+
+  private punchTargetAcorn() {
+    if (!this.targetAcornIcon?.active) return;
+    const baseScale = 48 / this.targetAcornIcon.height;
+    this.targetAcornIcon.setScale(baseScale * 1.25);
+    this.tweens.add({
+      targets: this.targetAcornIcon,
+      scaleX: baseScale,
+      scaleY: baseScale,
+      duration: 130,
+      ease: 'Back.easeOut'
+    });
+  }
+
+  private updateRewardCount(value: number) {
+    if (this.leaving) return;
+    const x = this.scale.width / 2 + 30;
+    const y = Math.round(this.scale.height * 0.84);
+    this.rewardCount?.destroy();
+    this.rewardCount = numberDisplay(this, x, y, value, 51).setDepth(25);
+    this.rewardCount.setScale(1.22);
+    this.tweens.add({
+      targets: this.rewardCount,
+      scaleX: 1,
+      scaleY: 1,
+      duration: 130,
+      ease: 'Back.easeOut'
+    });
+  }
+
+  private flyBadgeThenFinish() {
+    if (this.leaving) return;
+    if (!this.badge) {
       this.finishSequence();
-    }});
+      return;
+    }
+    const badge = this.badge;
+    const targetX = this.scale.width * 0.20;
+    const targetY = this.scale.height * 0.64;
+    const sx = badge.scaleX;
+    const sy = badge.scaleY;
+
+    badge.setVisible(true).setDepth(35);
+    if (this.reduced) {
+      badge.setPosition(targetX, targetY).setScale(sx * 0.42, sy * 0.42);
+      this.badge = undefined;
+      this.finishSequence();
+      return;
+    }
+
+    this.tweens.add({
+      targets: badge,
+      x: targetX,
+      y: targetY,
+      scaleX: sx * 0.12,
+      scaleY: sy * 0.12,
+      alpha: 0,
+      angle: 360,
+      duration: 850,
+      ease: 'Cubic.easeInOut',
+      onComplete: () => {
+        if (this.leaving) return;
+        badge.destroy();
+        this.badge = undefined;
+        this.sparkle(targetX, targetY);
+        const hero = this.actors[0];
+        if (hero?.active) {
+          this.tweens.add({ targets: hero, y: hero.y - 24, duration: 170, yoyo: true, ease: 'Back.easeOut' });
+        }
+        this.finishSequence();
+      }
+    });
   }
+
   private finishSequence() {
     if (this.leaving || this.sequenceFinished) return;
     this.sequenceFinished = true;
     this.stars.forEach(star => star.setVisible(true));
-    if(this.result!.acorns>0){this.chest.stop().setFrame('3');this.anchorChest(3);}else{this.chest.stop().setFrame('0');this.anchorChest(0);}
-    this.rewardCount?.destroy();
-    this.rewardCount = numberDisplay(this, this.scale.width / 2 + 30, this.scale.height * .83, this.result!.acorns, 51);
-    this.actors.forEach(actor => actor.destroy());
-    this.actors = [art(this, this.scale.width * .20, this.scale.height * .78, this.result!.chosenAvatarId, 315).setOrigin(.5, 1),
-      art(this, this.scale.width * .80, this.scale.height * .78, 'nene_idle', 210).setOrigin(.5, 1)];
-    gameButton(this, this.scale.width / 2 + 170, this.scale.height - 90, 'Tiếp tục', () => this.continueToMap(), this.reduced);
-    gameButton(this, this.scale.width / 2 - 170, this.scale.height - 90, (this.result!.playsDone||0)<(this.result!.playsRequired||1)?'Chơi lượt tiếp':'Chơi lại', () => this.replay(), this.reduced);
+
+    if (this.result!.acorns > 0) {
+      this.chest.stop().setFrame('3');
+      this.anchorChest(3);
+    } else {
+      this.chest.stop().setFrame('0');
+      this.anchorChest(0);
+    }
+
+    this.updateRewardCount(this.result!.acorns);
+
+    // Transition actors to calm/idle pose cleanly
+    if (this.actors.length >= 2) {
+      this.actors.forEach(actor => actor.destroy());
+      this.actors = [
+        art(this, this.scale.width * 0.20, Math.round(this.scale.height * 0.78), this.result!.chosenAvatarId, 315).setOrigin(0.5, 1).setDepth(20),
+        art(this, this.scale.width * 0.80, Math.round(this.scale.height * 0.78), 'nene_idle', 210).setOrigin(0.5, 1).setDepth(20)
+      ];
+    }
+
+    // Smoothly reveal pre-created action buttons without UI freezing
+    this.actionButtons.forEach(btn => {
+      btn.setVisible(true).setAlpha(0).setScale(0.85);
+      this.tweens.add({
+        targets: btn,
+        alpha: 1,
+        scaleX: 1,
+        scaleY: 1,
+        duration: 240,
+        ease: 'Back.easeOut'
+      });
+    });
   }
+
   private sparkle(x: number, y: number) {
     if (this.reduced || this.leaving) return;
-    const star = art(this, x + 45, y - 42, 'chibi_star_sparkle', 30);
-    this.tweens.add({ targets: star, alpha: 0, duration: 420, onComplete: () => star.destroy() });
+    const star = art(this, x + 35, y - 30, 'chibi_star_sparkle', 32).setDepth(35);
+    this.tweens.add({
+      targets: star,
+      alpha: 0,
+      scale: 0.5,
+      duration: 380,
+      ease: 'Sine.easeOut',
+      onComplete: () => star.destroy()
+    });
   }
+
   private continueToMap() {
-    if (this.leaving) return; this.leaving = true;
-    const levels = layoutPath(blueprintForLevel(this.result!.levelId,this.result!.practice,this.result!.contentVersionId)?.blueprint.worldId==='addition_village'?ADDITION_PATH_CATALOG:getActiveCatalog(), this.scale.height), profile = gameApi.getProfile();
+    if (this.leaving) return;
+    this.leaving = true;
+    const levels = layoutPath(
+      blueprintForLevel(this.result!.levelId, this.result!.practice, this.result!.contentVersionId)?.blueprint.worldId === 'addition_village'
+        ? ADDITION_PATH_CATALOG
+        : getActiveCatalog(),
+      this.scale.height
+    );
+    const profile = gameApi.getProfile();
     const next = levels.find(level => levelAccess(levels, level.levelId, profile.completedLevels, profile.isFastTrackEnabled) === 'available')
-      || levels.find(level => level.levelId === this.result?.levelId) || levels[0];
-    const regionId=blueprintForLevel(this.result!.levelId,this.result!.practice,this.result!.contentVersionId)?.blueprint.worldId||'number_forest';
-    this.registry.set('region-path-focus:'+regionId+':'+profile.childId, { levelId: next.levelId });
+      || levels.find(level => level.levelId === this.result?.levelId)
+      || levels[0];
+    const regionId = blueprintForLevel(this.result!.levelId, this.result!.practice, this.result!.contentVersionId)?.blueprint.worldId || 'number_forest';
+    this.registry.set('region-path-focus:' + regionId + ':' + profile.childId, { levelId: next.levelId });
     this.scene.start('WorldMapScene', { view: 'region-level-path', regionId });
   }
+
   private replay() {
     if (this.leaving || !this.result || !this.sequenceFinished) return;
     const target = 'Gameplay' + this.result.screenId + 'Scene';
     if (this.scene.manager.keys[target]) {
       try {
-        if(this.result.screenId==='BossRun'){this.leaving=true;this.scene.start(target,{levelId:this.result.levelId});return;}
-        const source=blueprintForLevel(this.result.levelId,this.result.practice,this.result.contentVersionId);
-        const removed=/^av_\d{3}$/.test(this.result.levelId)&&!ADDITION_PATH_CATALOG.some(level=>level.levelId===this.result!.levelId);
-        const practice=newPractice(this.result.levelId,removed?source?.blueprint:undefined);
-        this.leaving = true; this.scene.start(target, { practice, levelId: this.result.levelId,campaignReplay:true });
+        if (this.result.screenId === 'BossRun') {
+          this.leaving = true;
+          this.scene.start(target, { levelId: this.result.levelId });
+          return;
+        }
+        const source = blueprintForLevel(this.result.levelId, this.result.practice, this.result.contentVersionId);
+        const removed = /^av_\d{3}$/.test(this.result.levelId) && !ADDITION_PATH_CATALOG.some(level => level.levelId === this.result!.levelId);
+        const practice = newPractice(this.result.levelId, removed ? source?.blueprint : undefined);
+        this.leaving = true;
+        this.scene.start(target, { practice, levelId: this.result.levelId, campaignReplay: true });
       } catch {
-        this.add.text(this.scale.width/2,this.scale.height-210,'Chưa lưu được bài luyện. Cha mẹ kiểm tra bộ nhớ nhé.',{fontFamily:'Nunito',fontSize:'24px',color:'#5C3D2E'}).setOrigin(.5);
+        this.add.text(this.scale.width / 2, this.scale.height - 210, 'Chưa lưu được bài luyện. Cha mẹ kiểm tra bộ nhớ nhé.', {
+          fontFamily: 'Nunito', fontSize: '24px', color: '#5C3D2E'
+        }).setOrigin(0.5);
       }
     }
   }
+
   private onResize() {
     const finished = this.sequenceFinished;
-    this.tweens.killAll(); this.time.removeAllEvents(); this.children.removeAll(true);
-    this.draw(); this.sequenceFinished = false;
-    if (finished || this.reduced) this.finishSequence(); else this.startSequence();
+    this.tweens.killAll();
+    this.time.removeAllEvents();
+    this.children.removeAll(true);
+    this.draw();
+    this.sequenceFinished = false;
+    if (finished || this.reduced) this.finishSequence();
+    else this.startSequence();
   }
 }
