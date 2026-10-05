@@ -6,6 +6,15 @@
 
 Mỗi thay đổi ghi một lần: ngày, phạm vi, việc đã làm, evidence/checks thực tế, phần QA còn pending và bước kế tiếp. Gộp cùng task, sửa mục đang làm; kiểm trùng trước khi thêm. README/SETUP/plan/contract giữ hướng dẫn và đặc tả hiện hành, chỉ liên kết tới nhật ký; provenance/prompt/asset hash vẫn ở sidecar/manifest.
 
+<a id="changelog-index-merge-repair-2026-10-06"></a>
+<!-- log-meta: {"taskId":"changelog-index-merge-repair-2026-10-06","features":["documentation"],"ids":[],"eventDate":"2026-10-06","updatedAt":"2026-10-06","status":"closed","decisionStatus":"unknown","owner":"docs/documentation-policy.md"} -->
+
+## Sửa index sau merge main vào develop — 06/10/2026
+
+Founder yêu cầu compare nhanh main/develop và xử lý changelog-index trước, tìm giải pháp giảm conflict khi chuyển feature/bugfix. Checkout develop sạch khi bắt đầu; Git không có unmerged entries, nhưng index trong commit develop29b2015 chứa conflict markers và JSON parse lỗi dòng4. Main0ce3b31 index hợp lệ236 entries; develop chứa toàn bộ main và có2 commit riêng. CHANGELOG develop giữ nội dung Sông mới hơn; không lấy index main đè lên dữ liệu develop. Helper sinh lại index từ CHANGELOG hiện hành, loại conflict markers, giữ source-of-truth. Không sửa source gameplay hoặc merge/commit/push/stage.
+
+Kiểm `pnpm docs:log -- --check`, `pnpm check:docs-log-reader`, `pnpm check:docs`, `pnpm check:docs-log-policy` và `git diff --check` PASS sau rebuild. Bàn giao working tree CHANGELOG + index. Founder đồng ý áp dụng cache index không track sau khi làm rõ cách tự sinh trên từng nhánh. Đã thêm ignore, bỏ index khỏi Git tracking bằng git rm --cached (giữ cache trên máy); check:docs tự rebuild rồi strict verify, query giữ auto rebuild, --check giữ strict read-only. README/SETUP/policy/navigator đồng bộ hướng dẫn. Regression bổ sung missing/corrupt/merge markers, đổi nhánh hai chiều/line ranges và invalid source vẫn fail. Không commit/push hoặc đổi nhánh/merge. Khi còn nhánh cũ track index, cần đưa thay đổi bỏ tracking này sang nhánh đó; việc merge lần chuyển đổi có thể báo modify/delete, giải quyết bằng giữ trạng thái untracked rồi sinh cache lại. Sau khi cả nhánh nhận thay đổi, index không còn là đầu vào Git merge. Feature/bugfix dùng branch và worktree riêng; conflict nội dung cùng dòng vẫn cần giải quyết có chủ đích. Kiểm triển khai PASS: docs-log-reader, docs, docs-log-policy; chạy actual check:docs với cache bị xóa (mô phỏng clean checkout), stale và conflict-markers đều tự repair rồi --check strict PASS. git check-ignore xác nhận cache ignored; diff --check working/staged PASS. Chỉ deletion khỏi tracking đang staged do git rm --cached; các sửa file còn working tree, chưa commit/push.
+
 <a id="boss-grey-screen-2026-10-06"></a>
 <!-- log-meta: {"taskId":"boss-grey-screen-2026-10-06","features":["gameplay_bugfix","addition_village","number_forest","practice"],"ids":["av_019","BossRun"],"eventDate":"2026-10-06","updatedAt":"2026-10-06","status":"open","decisionStatus":"none","owner":"docs/architecture/universal-practice-engine.md"} -->
 

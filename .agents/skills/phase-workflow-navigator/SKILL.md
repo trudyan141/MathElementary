@@ -18,6 +18,6 @@ Use [AGENTS](../../../AGENTS.md) for rules, [router](../../../router/AGENTS.md) 
 
 ## Write and hand off
 
-Edit the owner for specifications; log changes/checks/manual QA/pending/next once in CHANGELOG with explicit task metadata. README/index routes, SETUP config guidance, ENV template only actual ENV delta. Follow [documentation policy](../../../docs/documentation-policy.md); run `pnpm check:docs` and `pnpm check:docs-log-policy` after changes, rebuild log index.
+Edit the owner for specifications; log changes/checks/manual QA/pending/next once in CHANGELOG with explicit task metadata. README/index routes, SETUP config guidance, ENV template only actual ENV delta. Follow [documentation policy](../../../docs/documentation-policy.md); run `pnpm check:docs` and `pnpm check:docs-log-policy` after changes. Queries/check:docs automatically rebuild the ignored local index cache from the current branch’s CHANGELOG; do not track or merge the generated index.
 
 Asset version cleanup after Founder selects a replacement follows AGENTS§24 and the shared workflow. Admin games/maps use published immutable revisions, never an independent source fallback. Gallery maintenance reads its current owner; no copied old capture policy in this skill. No autonomous browser, secret reads or Git mutations.

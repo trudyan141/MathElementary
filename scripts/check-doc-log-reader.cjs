@@ -15,6 +15,14 @@ try{
  assert.equal(getIndex(text,file).rebuilt,true);assert.equal(getIndex(text,file,true).rebuilt,false);
  assert.throws(()=>getIndex(text+'changed',file,true),/stale/);assert.equal(getIndex(text+'changed',file).rebuilt,true);
  const corrupt=JSON.parse(fs.readFileSync(file));corrupt.entries[0].startLine=900;fs.writeFileSync(file,JSON.stringify(corrupt));assert.throws(()=>getIndex(text+'changed',file,true),/corrupt/);
+ assert.equal(getIndex(text+'changed',file).rebuilt,true);assert.equal(getIndex(text+'changed',file,true).rebuilt,false);
+ const branchText=entry('feature-only',{eventDate:'2026-10-06',status:'open'},'new feature')+text;
+ getIndex(branchText,file);assert.deepEqual(getIndex(branchText,file,true).index,parse(branchText));
+ getIndex(text,file);assert.deepEqual(getIndex(text,file,true).index,parse(text),'Switching back drops unrelated branch entries and restores line ranges');
+ fs.writeFileSync(file,'<<<<<<< HEAD\n{}\n=======\n{}\n>>>>>>> branch\n');
+ assert.equal(getIndex(text,file).rebuilt,true);assert.deepEqual(getIndex(text,file,true).index,parse(text),'Historical merge markers in cache are regenerated');
+ fs.rmSync(file);assert.equal(getIndex(text,file).rebuilt,true,'Clean checkout has no cache');
+ assert.throws(()=>getIndex(text+'<a id="recent"></a>',file),/Duplicate/,'Invalid source is never repaired or hidden');
  const long=entry('long',{eventDate:'2026-10-05',status:'closed'},Array.from({length:250},(_,i)=>i===180?'sr_001 regression':'evidence '+i).join('\n'));
  const excerpt=select(parse(long),long,{id:'sr_001',maxLines:12}).entries[0];assert.equal(excerpt.truncated,true);assert(excerpt.excerpt.includes('sr_001'));assert(excerpt.excerpt.split('\n').length<=12);
 }finally{fs.rmSync(dir,{recursive:true,force:true});}

@@ -35,6 +35,12 @@ const cleanup=JSON.parse(fs.readFileSync(path.join(root,'docs/asset-version-clea
 for(const item of cleanup.deleted){for(const file of [item.image,item.prompt])if(fs.existsSync(path.join(root,file)))errors.push(`Approved obsolete asset still exists: ${file}`);if(!fs.existsSync(path.join(root,item.replacement)))errors.push(`Missing retained replacement: ${item.replacement}`);}
 for(const file of cleanup.held)if(!fs.existsSync(path.join(root,file)))errors.push(`Held dependency removed: ${file}`);
 const agents=bodies.get(path.join(root,'AGENTS.md'));for(let n=1;n<=26;n++)if(!new RegExp(`(?:^|\\n)(?:## )?${n}\\. `).test(agents))errors.push(`Missing AGENTS rule ${n}`);
-try{getIndex(fs.readFileSync(path.join(root,'docs/CHANGELOG.md'),'utf8'),path.join(root,'docs/changelog-index.json'),true);}catch(e){errors.push(e.message);}
+try{
+ const text=fs.readFileSync(path.join(root,'docs/CHANGELOG.md'),'utf8'),file=path.join(root,'docs/changelog-index.json');
+ // Local/CI cache is not tracked: rebuild for clean checkout or branch switch,
+ // then strictly verify the generated file. Invalid source metadata still fails.
+ getIndex(text,file);
+ getIndex(text,file,true);
+}catch(e){errors.push(e.message);}
 for(const f of ['docs/README.md','docs/documentation-policy.md','router/AGENTS.md','.agents/skills/phase-workflow-navigator/SKILL.md'])if(!fs.readFileSync(path.join(root,f),'utf8').includes('docs:log'))errors.push(`Missing task log route: ${f}`);
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log(`PASS: ${files.length} Markdown paths/anchors, ${migration.sources.length} source coverage mappings, AGENTS 1–26 and fresh metadata index. No actual ENV files read.`);

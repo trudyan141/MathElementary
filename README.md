@@ -522,7 +522,7 @@ Admin biên soạn map Sông ở `/curriculum/maps/subtraction_river`; draft lay
 
 ## Tra cứu tài liệu theo task
 
-[Docs index](docs/README.md) dẫn tới owner; `pnpm docs:log -- --feature <feature>` hoặc `--id <ID>` đọc đúng log liên quan, `--metadata` xem vị trí trước khi mở evidence dài. `pnpm docs:log -- --build` sinh metadata index, `pnpm check:docs` kiểm tài liệu và freshness; `pnpm check:docs-log-reader` kiểm query. Không đọc toàn nhật ký/prompt/skill mặc định. Hướng dẫn chi tiết tại [documentation policy](docs/documentation-policy.md).
+[Docs index](docs/README.md) dẫn tới owner; `pnpm docs:log -- --feature <feature>` hoặc `--id <ID>` đọc đúng log liên quan, `--metadata` xem vị trí trước khi mở evidence dài. Index là cache local/CI không lưu trong Git; query trên và `pnpm check:docs` tự sinh/cập nhật theo CHANGELOG của nhánh hiện tại rồi kiểm tài liệu; `pnpm check:docs-log-reader` kiểm query. Không đọc toàn nhật ký/prompt/skill mặc định. Hướng dẫn chi tiết tại [documentation policy](docs/documentation-policy.md).
 
 Quy trình AI đọc theo task và ví dụ tiếp Phase 3: [documentation policy](docs/documentation-policy.md#ví-dụ-lệnh-kiểm-tra-và-làm-tiếp-phase-3). `pnpm check:docs` kiểm rules AGENTS 1–26; khi cần số trạm hiện tại phải đối chiếu nguồn Admin/database, không lấy log/plan làm catalog live.
 

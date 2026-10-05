@@ -14,6 +14,9 @@ out/
 .cache/
 .vercel/
 
+# Generated from the current branch's CHANGELOG; rebuilt by docs:log/check:docs.
+/docs/changelog-index.json
+
 # Persistent speech worker local dependencies/model snapshots
 services/voice-worker/.venv/
 services/voice-worker/models/
