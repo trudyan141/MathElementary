@@ -1,25 +1,36 @@
 # Sông Phép Trừ — kế hoạch chi tiết để Founder review
 
-Ngày 05/10/2026. **Trạng thái: đề xuất thiết kế, chờ Founder góp ý/duyệt; chưa triển khai, tạo asset hoặc publish Admin.** Làng Phép Cộng đã được Founder nghiệm thu; Founder cập nhật tuyến Admin hiện tại **15 trạm**, đã xác nhận bằng catalog API local; không mở lại nghiệm thu đảo đó. Plan này đề xuất đảo tiếp theo, không tuyên bố toàn Phase 3 hoàn tất.
+Ngày 05/10/2026. **Trạng thái sau Founder review: đã duyệt15 trạm, ba mini game mới + ba extension, concept/cast/popup và luật mở đảo; phạm vi số tăng dần trong10→đến20 cũng đã được Founder chốt. Chưa triển khai, tạo asset hoặc publish Admin.** Làng Phép Cộng đã được Founder nghiệm thu; Founder cập nhật tuyến Admin hiện tại **15 trạm**, đã xác nhận bằng catalog API local; không mở lại nghiệm thu đảo đó. Plan này đề xuất đảo tiếp theo, không tuyên bố toàn Phase 3 hoàn tất.
 
 Môi trường hiện không cung cấp công cụ Antigravity Interactive Artifact Plan native có `RequestFeedback: true` và `UserFacing: true`. Đây là tài liệu review tiếng Việt mở trong editor để Founder đọc/góp ý; không giả lập artifact hoặc trạng thái approval. Khi sửa theo comment, chỉ sửa phần được góp ý và giữ nguyên các phần còn lại.
 
-## 1. Phương án đề nghị và những gì cần duyệt
+## 1. Phương án đã duyệt và mục còn cần làm rõ
 
-Đề nghị **15 trạm: 14 màn thường + 1 boss có đúng 10 câu**, chia ba chặng bờ sông. Khoảng 11 kiểu hoạt động được xen kẽ; không dựng 15 scene mới hoặc một dãy màn chỉ khác số. Câu chuyện: **bé và Nene cùng Vịt Vàng, Rái Cá chuyển đồ qua bến, chia quà và giúp Hải Ly Bến Nước chuẩn bị ngày hội**. Phép trừ gắn với một lượng ban đầu, phần rời đi và lượng còn lại nhìn thấy rõ.
+Founder đã chốt **15 trạm: 14 màn thường + 1 boss có đúng 10 câu**, chia ba chặng bờ sông. Khoảng 11 kiểu hoạt động được xen kẽ; không dựng 15 scene mới hoặc một dãy màn chỉ khác số. Câu chuyện: **bé và Nene cùng Vịt Vàng, Rái Cá chuyển đồ qua bến, chia quà và giúp Hải Ly Bến Nước chuẩn bị ngày hội**. Phép trừ gắn với một lượng ban đầu, phần rời đi và lượng còn lại nhìn thấy rõ.
 
 Có thể kế thừa kỹ thuật Làng Cộng: kéo thẻ/đồ vật, một container trước–sau, tia số, cân, hai chuyến, chuyển cảnh, feedback và boss. Tuy nhiên phép trừ cần minh họa **bớt đi**, không chỉ thay dấu: đồ đã giao phải rời nhóm đang đếm, không sinh lại giữa hai bước; nhảy lùi thật; phép trừ không giao hoán; mọi bước đều không âm. Không dùng thùng/giỏ đầy lên khi đề hỏi lượng giảm.
 
-| Hạng mục | Đề nghị Founder duyệt | Nếu cần phương án khác |
+| Hạng mục | Quyết định sau Founder review | Ghi chú / phần còn mở |
 |---|---|---|
-| Quy mô | 15 trạm, boss nằm trong 15 | Mốc 19 trạm trong Master Plan là phân bổ cũ; chỉ tăng khi có trải nghiệm/mục tiêu hữu ích, không thêm 7 bản lặp để đủ chỉ tiêu. |
-| Miền số | 6 trạm đầu trong 10; trạm 7–11 mở đến 20; không số âm | Có thể giữ toàn đảo trong 10 trước, mở 11–20 như bản nâng cấp sau. Các màn mới12–14 được điều chỉnh miền theo lựa chọn này. |
-| Mở đảo | Hoàn thành tuyến Cộng hiện hành và boss đạt điều kiện campaign đã publish; reward/progression đã xác nhận | Giữ quyền vượt cấp hiện có của cha mẹ, nhưng chỉ cho đảo đã triển khai/publish; không thêm Unlock All. |
-| Gameplay mới | Ba mini game mới ở12–14 + ba extension ở5/8/10 | Các màn này là extension mới cần prototype/review; có thể thay bằng biến thể trừ trực quan đã có nếu Founder muốn giảm scope. |
-| Art | Một map tile seamless và ba nền gameplay gần, cast Vịt/Rái Cá/Hải Ly hiện có | Không reuse nền vườn Cộng làm bờ sông; có thể giảm còn hai nền gameplay nếu bố cục/perspective vẫn hợp lý. |
-| Mừng chinh phục | Hải Ly vỗ tay bằng frame thật; popup về overview | Không tự mở Hình/Đo/Thời gian khi các đảo đó chưa rollout. |
+| Quy mô | **Đã chốt15 trạm**, boss nằm trong15 | Thay phân bổ19 cũ cho Sông; không thêm màn để bù chỉ tiêu. |
+| Miền số | **Đã chốt tăng dần: trong10 → đến20** | Trạm1–6 trong10;7–11 mở dần đến20 (trạm10 vẫn trong10 theo mẫu);12 giữ trong10;13–14 đến20; boss theo pool/range đã duyệt. Default và replay Admin giữ range từng trạm. |
+| Mở đảo | **Đã duyệt hai đường**: progression bình thường, hoặc cha mẹ đã đăng nhập Google chủ động mở ngay lúc tạo nhân vật | Đảo phải xây xong/released/publish; bé chưa qua màn vẫn được cha mẹ cho mở. Không tự đánh dấu completed/trao thưởng; quyền theo childId. |
+| Gameplay mới | **Đã duyệt** ba mini game mới12–14 và ba extension5/8/10 | Bắt buộc có mẫu/cấu hình/preview trong Admin để Founder manual check; không tự thay bằng game đơn giản hơn. Asset/runtime vẫn qua review từng màn. |
+| Art | **Đã duyệt** bờ sông–bến chia quà–bến Hải Ly, một map tile seamless và ba nền gameplay gần; cast Vịt/Rái Cá/Hải Ly | Giữ concept đã duyệt; không tự giảm nền hoặc đổi cast. Mockup/asset cụ thể vẫn cần review. |
+| Mừng chinh phục | **Đã duyệt** Hải Ly vỗ tay bằng frame thật; popup về overview | Không tự mở Hình/Đo/Thời gian khi các đảo đó chưa rollout. |
 
 **Quy mô toàn Phase 3:** Làng Cộng hiện **15 placement published** theo API local, không phải12 source cũ. Nếu chốt Trừ15 và giữ các đảo còn lại19/18/18 thì tổng là `18 + 15 + 15 + 19 + 18 + 18 = 103`. Đây chỉ là hệ quả đề xuất, **chưa phải tổng được duyệt**. Không tự đổi các đảo khác hoặc bù node theo mốc110/111 lịch sử. Số lượng phải lấy Admin ở thời điểm rollout, không hardcode vào renderer/unlock.
+
+### 1.1 Giải thích và quyết định đã chốt: “trong10 → đến20”
+
+Đây là **giới hạn các số/lượng đồ vật trong bài**, không phải số trạm, số câu hay số tuổi. Số trạm đã chốt15 ở cả hai lựa chọn.
+
+| Lựa chọn | Bé sẽ chơi gì | Ảnh hưởng đến15 trạm |
+|---|---|---|
+| **Tăng dần từ trong10 lên đến20 — Founder đã chọn** | Đầu đảo có8 quả, tặng3, còn5 (`8−3=5`). Sau đó có14 quả, giao3, còn11 (`14−3=11`); bài hai bến có16 kiện, giao4 còn12, giao3 nữa còn9. | Giữ ví dụ trạm7/8/11/13/14 đến20 như plan. Có khay nhóm10 để đếm dễ; trạm12 vớt lá vẫn trong10. Không bắt mọi màn sau đều dùng số lớn. |
+| **Toàn đảo trong10 khi ra mắt — phương án so sánh, không chọn** | Mọi lượng ban đầu/kết quả/mốc trung gian đều0–10: thay14−3 bằng9−3; thay16−4−3 bằng10−3−2. | Vẫn15 trạm và tất cả kiểu chơi đã duyệt, chỉ đổi default/range và đề replay; không bỏ mini game mới. |
+
+Cả hai không có số âm hoặc số vượt20. “Qua mốc10” như12−3=9 được minh họa bằng từng vật; không tự dạy thuật toán mượn chục. Phần replay phải theo range Admin của từng trạm, không tự sinh bài đến20 khi Founder chọn toàn đảo trong10. Sau giải thích, Founder đã chọn **tăng dần: đầu đảo trong10, sau đến20** qua câu trả lời trong chat05/10. Giữ range riêng từng màn như bảng; triển khai default/replay và validator trong Admin/client theo range đó. Chưa publish hoặc thêm dữ liệu trong lượt update docs này.
 
 ## 2. Căn cứ đã đối chiếu và giới hạn kiểm tra
 
@@ -48,13 +59,16 @@ Có thể kế thừa kỹ thuật Làng Cộng: kéo thẻ/đồ vật, một c
 
 - Bé đã hoàn thành Cộng trước rollout Sông: đủ điều kiện vẫn mở Sông khi region released; reveal Sông chỉ một lần, không chúc mừng Cộng hồi tố.
 - Replay/practice boss Cộng không tạo reward/unlock mới. Điều kiện đã đạt trước đó vẫn được tôn trọng.
-- Quyền vượt cấp có sẵn: giữ semantics hiện hành, không sửa cấu hình cha mẹ; quyền này không bypass release/publish. Reveal là chuyển trạng thái available, không giả nhận huy hiệu hoàn thành.
+- **Quyền cha mẹ đã duyệt:** cha mẹ đã đăng nhập Google, phiên hợp lệ và đúng chủ hồ sơ, được chọn mở các đảo **đã xây xong/released/publish ngay khi tạo nhân vật**, dù bé chưa qua bất kỳ màn nào. Giữ khả năng đổi Vượt cấp trong Cài đặt gia đình về sau. Không mặc định bật chỉ vì đăng nhập; lựa chọn theo từng childId, không mở ké hồ sơ khác.
+- “Đảo đã xong” ở đây là **dự án đã hoàn thiện và publish đảo**, không yêu cầu bé đã hoàn thành đảo. Guest/chưa đăng nhập hoặc phiên không đúng chủ không có quyền tự đổi gate. Backend kiểm quyền/progression, không chỉ mở UI client.
+- Mở bằng quyền cha mẹ chỉ thay availability; không ghi completedLevels, không thưởng/sao/huy hiệu, không hiện popup chinh phục. Đảo chưa triển khai/publish vẫn khóa. Source hiện có Vượt cấp ở Cài đặt gia đình; chưa thấy lựa chọn này ở CharacterSelectScene, nên gói triển khai phải bổ sung hoặc nối lựa chọn trong flow tạo hồ sơ, không claim đã có sẵn tại bước tạo nhân vật.
 - Mỗi childId có tiến độ, region đang đứng, scroll/focus và marker riêng. Đổi bé không dùng catalog focus/marker của bé trước.
 - Mất mạng: snapshot từng tải từ Admin đã publish còn dùng được theo policy hiện hành; chưa có snapshot thì chờ/thử lại hữu hạn. Không lấy source catalog làm nội dung thay thế. Trạng thái API rỗng/hidden/deleted phải được tôn trọng khi nhận được.
 - Resize, pause/resume, giảm chuyển động, audio lỗi: finalize reveal một lần, trả input; reduced motion hiện trạng thái available tĩnh. Marker chỉ chốt khi sequence hoàn tất hoặc kết thúc bằng đường phục hồi an toàn.
 
 ```mermaid
 flowchart TD
+  P[Cha mẹ Google đúng chủ chọn mở đảo lúc tạo hồ sơ] --> E
   A[Boss Cộng đạt điều kiện campaign] --> B[Lưu tiến độ và trao thưởng một lần]
   B --> C[Popup chinh phục Cộng nếu lần đầu]
   C --> D[Bé bấm về overview]
@@ -112,7 +126,7 @@ Overview giữ hàng trên **Rừng → Cộng → Trừ**, hàng dưới Hình 
 
 Trong cả ba nền: bảng yêu cầu phía trên trong lòng giấy thật; sân thao tác giữa; avatar/Nene ở vùng riêng; NPC cạnh đạo cụ; khay đáp án dưới nhưng không sát mép; không để chữ/nhân vật che số lượng. Nền dùng góc nhìn gần thống nhất với props, không lấy background path xa làm sân thao tác.
 
-## 5. Danh sách 15 trạm đề nghị
+## 5. Danh sách15 trạm đã chốt — miền số tăng dần trong10→đến20
 
 `sr_001–sr_015` là **ID đề xuất**, phải kiểm trùng Kho Admin trước khi cấp; số thứ tự không suy ra boss. Kho thực tế có game phù hợp thì dùng ID/revision đó và chỉ tạo placement, không tạo bản trùng. Mẫu legacy subtraction không gọi là S01 vì catalog hiện chỉ xác nhận S02–S06.
 
@@ -271,7 +285,7 @@ Hoàn thành Sông không đồng nghĩa mở mọi đảo còn lại. Region k�
 
 | Gate | Công việc và kết quả review được | Điều kiện qua gate |
 |---|---|---|
-| G0 — duyệt plan | Founder chốt15/miền số/unlock/các extension; cập nhật đúng mục comment | Chưa sinh asset/code/publish khi plan chưa duyệt. |
+| G0 — review cập nhật | **Cả năm mục đã chốt**, gồm miền số tăng dần trong10→đến20; giữ default/replay range riêng từng trạm | Lượt này chỉ update docs theo comment. Gate lựa chọn thiết kế đã qua; mockup/asset/manual QA vẫn theo quy trình, không hỏi duyệt lại năm mục. |
 | G1 — kiểm baseline/performance | Đối chiếu báo cáo lag iPhone12, tránh nhân rộng feedback sồi nặng; inventory toàn consumers Trừ, kiểm Kho Admin live/payload | Phân biệt kiểm tĩnh với Founder QA thiết bị; không tự browser hoặc đọc ENV. |
 | G2 — mockup/flow | Overview reveal, path đại diện và các layout delta desktop/mobile landscape; sidecar theo prompt book | Founder duyệt bố cục, thao tác, vùng chữ/actor và art direction. |
 | G3 — map | Admin editor/config draft/revision/preview trước, publish theo phạm vi duyệt; client đọc snapshot/API; reuse landmark/node/UI; chỉ generate tile/action còn thiếu của map; review → code overview/path/cache/progression → chạy server | Founder manual nghiệm thu map/reveal/scroll/resize trước gameplay kế. |
@@ -283,7 +297,7 @@ Thứ tự G4 linh hoạt về asset dùng chung: inventory toàn đảo trướ
 
 ## 11. Checklist nghiệm thu Founder
 
-- Mở Sông đúng sau Cộng, không trước boss/không trong practice, reveal một lần từng bé; bé cũ được mở khi rollout mà không chúc mừng hồi tố.
+- Progression bình thường mở Sông sau Cộng; cha mẹ Google đúng chủ có thể mở đảo đã released/publish ngay khi tạo nhân vật chưa qua màn. Guest/phiên sai chủ không đổi quyền; không đánh dấu completed/thưởng do mở sớm. Reveal một lần từng bé; bé cũ được mở khi rollout mà không chúc mừng hồi tố.
 - Trạm đủ15, boss rõ metadata; bảng tên dưới node không lệch mobile; nền nối không seam/méo; scroll/hop/focus/close dùng được.
 - Mỗi màn đồ vật đúng a,b,c và còn lại; không ảnh trang trí gây nhầm lượng; kết quả0/20 và bài qua10 được kiểm theo cấu hình.
 - Mỗi màn chơi lần đầu, sai rồi sửa, retry chỉ câu sai, replay đề mới, reload/offline/resume giữ đúng revision/seed/childId.
@@ -292,15 +306,15 @@ Thứ tự G4 linh hoạt về asset dùng chung: inventory toàn đảo trướ
 - Admin Tạo/Sửa/OCR/preview/client parity; published revision/API đúng; gallery lưu WebP mới và server confirm. Thiếu ảnh hiện lỗi rõ, mount/scroll không tự capture.
 - iPhone12 không tái hiện đơ lúc nhận sồi hoặc chuyển màn. Chỉ Founder manual/trace thật mới kết luận hiệu năng; chưa đặt nhãn “60FPS đã đạt” bằng test tĩnh.
 
-## 12. Những quyết định còn mở cho Founder
+## 12. Kết quả Founder review05/10/2026
 
-1. Chốt **15 trạm** thay phân bổ19 cũ cho Sông?
-2. Chốt học **trong10 → đến20** như bảng, hay toàn đảo trong10 ở lần ra mắt?
-3. Giữ luật **Cộng hoàn thành tuyến/boss + Sông đã publish** để mở Sông, với quyền vượt cấp hiện có?
-4. Duyệt **ba mini game mới** Vớt lá / Chuyển lô gỗ / Chọn nhánh giao hàng và ba extension ghép đơn / cân bằng / thuyền hai bến? Có thể chọn một mini game mới làm prototype đầu tiên rồi quyết định hai kiểu còn lại; không thêm mechanic chỉ để tăng số màn.
-5. Duyệt concept **bờ sông–bến chia quà–bến Hải Ly**, cast canonical Vịt/Rái Cá/Hải Ly và popup về overview?
+1. **Đã chốt15 trạm** như plan:14 thường+boss10 câu, thay phân bổ19 cũ của Sông.
+2. **Đã chốt tăng dần trong10→đến20** sau giải thích ở§1.1: đầu đảo8−3, sau14−3/16−4−3; range riêng từng màn, không số âm hoặc lượng vượt20. Cả default và replay trong Admin/client phải theo cấu hình này.
+3. **Đã chốt quyền mở đảo:** progression bình thường vẫn giữ; cha mẹ đăng nhập Google đúng chủ được mở đảo đã hoàn thiện/publish ngay khi tạo nhân vật dù chưa qua màn, theo lựa chọn riêng từng bé. Không auto-enable vì login, không trao thưởng/đánh dấu hoàn thành khi mở bằng quyền cha mẹ.
+4. **Đã duyệt cả ba mini game mới và ba extension.** Founder phải tìm thấy mẫu trong Kho Admin, chọn/configure Tạo–Sửa/OCR, chơi preview cùng runtime và manual check trước publish. Quy tắc đã có ở [AGENTS.md§20](../../../AGENTS.md#20-admin-là-nguồn-chuẩn-cho-game-mới--founder-05102026); đã bổ sung checklist chi tiết trong [contract Admin](content-admin-integration.md#sông-phép-trừ--founder-duyệt-mini-game-và-manual-admin-05102026) và handoff Sông. Approval ý tưởng không là evidence đã thêm mẫu/instance hoặc đã manual QA.
+5. **Đã duyệt concept/cast/popup:** bờ sông–bến chia quà–bến Hải Ly, Vịt Vàng/Rái Cá/Hải Ly canonical, popup CTA về overview. Giữ nguyên toàn bộ kịch bản/asset/animation/audio/checklist khác không thuộc comment.
 
-Khuyến nghị duyệt khung trên, sau đó review mockup/map trước từng màn. Không cần chọn API/ENV/provider mới để review thiết kế.
+Lượt này chỉ cập nhật plan/docs/rules. Không code/generate/publish. Mockup/asset và từng màn vẫn theo gate review hiện hành; không hỏi duyệt lại15 trạm/các kiểu chơi/concept đã chốt.
 
 ## 13. Tài liệu thi công liên kết
 

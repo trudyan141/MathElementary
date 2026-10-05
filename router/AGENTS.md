@@ -103,3 +103,9 @@ Toàn bộ các hòn đảo trong game (Rừng Số Học, Làng Phép Cộng, S
 - Font chữ chuẩn: `'Baloo 2', 'Fredoka', sans-serif`, cỡ 17px, màu `#FFF8EE`, viền `#5C3D2E` 3px, wordWrap 174, căn giữa `(0.5, 0.5)`. Container: `[glow, disc, numberText, plate, label, badge, lock, hit]`.
 - **Đường đi & Bước nhảy riêng theo đảo:** Mỗi map được có hình dáng path, khoảng cách ngang, nhịp cao độ và quỹ đạo/bước nhảy phù hợp địa hình riêng. Không ép mọi đảo dùng bước ngang 260px hay đường đi của Rừng. Runtime hiện dùng `layoutPath(catalog, height, regionId)` và `REGION_PATH_CONFIGS`: Rừng giữ bước ngang 260px; Làng Phép Cộng dùng 290px và nhịp cao độ riêng. Có thể bổ sung layout riêng khi cần, nhưng phải giữ nguyên chuẩn node/bảng tên/font/hit area và các cơ chế scroll, culling, focus, chuyển view an toàn. Xem chi tiết tại [AGENTS.md §22](../AGENTS.md#22-node-đồng-nhất-đường-đi-đa-dạng-theo-từng-đảo--founder-05102026).
 
+
+## Review Sông và manual Admin — Founder05/10/2026
+
+Founder chốt15 trạm Sông, ba mini game mới+ba extension và concept/cast/popup; miền số tăng dần trong10→đến20 đã chốt. Rule Admin-first đã cóAGENTS§20: bổ sung mẫu/mode nhìn thấy trong thư viện/config Tạo–Sửa/OCR và preview cùng runtime để Founder manual check trước publish; evidence IDs/revisions/parity/gallery/QA. Xem [contract Admin](../docs/phases/phase-03-grade1-expansion/content-admin-integration.md#sông-phép-trừ--founder-duyệt-mini-game-và-manual-admin-05102026).
+
+Cha mẹ Google đúng chủ được chọn mở đảo đã hoàn thiện/released/publish ngay trong flow tạo nhân vật dù bé chưa qua màn, quyền riêng từng childId/backend validate; không auto-enable vì login, không reward/completed giả, guest/sai chủ không đổi quyền. Normal progression vẫn giữ, chưa rollout vẫn khóa. Chỉ update docs ở lượt review; không suy approval này thành runtime đã triển khai/QA.

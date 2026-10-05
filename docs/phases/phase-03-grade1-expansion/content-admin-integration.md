@@ -1,4 +1,4 @@
-> **Sông Phép Trừ — plan review05/10/2026:** [plan Founder](subtraction-river-founder-review-2026-10-05.md), [art/audio](subtraction-river-art-and-audio.md), [handoff Admin/map/API](subtraction-river-delivery.md). Đề xuất15 trạm và3 mechanic mới, chưa duyệt/triển khai. Làng Cộng hiện15 placement published theo API local;12 là baseline cũ. Map/game tạo và publish trong Admin trước, client hiện snapshot Admin rồi API fresh thay dữ liệu tạm. Các bảng phân bổ lịch sử phía dưới không cấp quyền mở Sông hoặc tạo catalog source riêng.
+> **Sông Phép Trừ — plan review05/10/2026:** [plan Founder](subtraction-river-founder-review-2026-10-05.md), [art/audio](subtraction-river-art-and-audio.md), [handoff Admin/map/API](subtraction-river-delivery.md). Founder đã chốt15 trạm, ba mini game mới + ba extension, concept/cast/popup và quyền cha mẹ Google mở đảo đã hoàn thiện/publish ngay khi tạo nhân vật; đã chốt phạm vi số tăng dần trong10→đến20. Chưa triển khai Sông. Làng Cộng hiện15 placement published theo API local;12 là baseline cũ. Map/game tạo và publish trong Admin trước, client hiện snapshot Admin rồi API fresh thay dữ liệu tạm. Các bảng phân bổ lịch sử phía dưới không cấp quyền mở Sông hoặc tạo catalog source riêng.
 
 # Phase 3 — Hợp đồng content, Admin và dữ liệu của bé
 
@@ -74,3 +74,15 @@ Form Tạo game dùng modal49card, ảnh từ default Phaser scene và mô tả 
 ## Admin L1 và gallery cache — 04/10/2026
 
 Runtime `phase3-v20-chibi-manipulatives`, Web/Game đồng bộ. L1 thêm chọn khối mục tiêu trụ/nón và checkbox2–4 khối hiện; compiler chặn thiếu target/trùng/ngoài domain. Dữ liệu cũ không có `solids` vẫn2 loại, replay không làm hỏng domain được chọn. 49preset không tăng, chưa tự publish/map SGK. Gallery giữ ảnh DOM decoded qua virtual scroll, encoded memory/IDB; invalidate theo source/art/default, không theo mount. [Report§11](reports/phase-3b-manual-handoff-2026-10-04.md#11-sửa-mỹ-thuật-hikl-và-nền-bài-học--04102026), Founder QA pending.
+
+## Sông Phép Trừ — Founder duyệt mini game và manual Admin05/10/2026
+
+Founder đã duyệt ba mini game mới (Vớt lá, Chuyển lô gỗ, Chọn nhánh giao hàng) và ba extension (Ghép đơn phần còn, Lấy bớt cân bằng, Thuyền hai bến). Quy tắc Admin-first đã có tại [AGENTS.md§20](../../../AGENTS.md#20-admin-là-nguồn-chuẩn-cho-game-mới--founder-05102026); bổ sung checklist cụ thể để Founder tự kiểm trong Admin:
+
+1. Mỗi loại mới có thẻ/mã mẫu và mô tả thao tác trong thư viện, default hợp lệ, ảnh gameplay thật theo gallery contract. Extension có mode/config riêng nhìn thấy trong form, không chỉ nhánh source ẩn.
+2. Tạo/Sửa/OCR review hỗ trợ đầy đủ cấu hình số lượng, range/replay, phần lấy đi/ô thiếu, nhóm/lô, nhánh/đơn hàng, campaign/boss/lớp/vùng/kỹ năng theo mechanic. Không tự OCR đoán dữ kiện không chắc; Admin review cấu hình trước lưu.
+3. Draft/config preview và saved preview chạy cùng compiler/runtime/asset với client; Founder thử đúng/sai/undo/chuyển bước/retry/replay/mute/giảm chuyển động, đọc lỗi validator rõ. Preview không sửa tiến độ/thưởng bé.
+4. Tạo instance trong Kho Admin, lưu ID/immutable revision, preview/manual accept rồi publish + placement/map revision theo scope được duyệt; API client trả đúng revision. Không chỉ thêm source hoặc nhập draft rồi gọi là xong.
+5. Mọi update scene/asset/font/default phải invalidate gallery revision, giữ batch/resume/repair/retention, ảnh saved WebP được server confirm. Ghi evidence ID/revision/parity/regression và Founder QA, không claim chụp/duyệt ảnh nếu chưa làm.
+
+Chưa triển khai sáu loại/mode trong lượt docs; việc Founder duyệt ý tưởng không thay thế manual Admin/Canvas QA. Founder đã chốt tăng dần trong10→đến20; default/replay trong Admin phải giữ đúng range từng trạm. Cha mẹ Google đúng chủ được chọn mở đảo đã hoàn thiện/released/publish ngay khi tạo nhân vật; không cần bé qua màn trước, không thay completed/reward, guest không tự đổi quyền.

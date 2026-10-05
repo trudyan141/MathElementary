@@ -1,0 +1,36 @@
+{
+  "date": "2026-10-05",
+  "scope": "Anonymous HTTP probes; no browser or Google consent completed",
+  "origin": "https://math-lands.vercel.app",
+  "session": {
+    "status": 200,
+    "anonymousSessionNull": true
+  },
+  "health": {
+    "status": 200
+  },
+  "oauthStart": [
+    {
+      "userAgent": "desktop Chrome",
+      "status": 200,
+      "googleHost": "accounts.google.com",
+      "redirectURI": "https://math-lands.vercel.app/api/auth/callback/google",
+      "stateCookieIssued": true
+    },
+    {
+      "userAgent": "iPhone Safari",
+      "status": 200,
+      "googleHost": "accounts.google.com",
+      "redirectURI": "https://math-lands.vercel.app/api/auth/callback/google",
+      "stateCookieIssued": true
+    }
+  ],
+  "deployedApiBase": "empty; same-origin /api proxy",
+  "notVerified": [
+    "actual mobile origin/browser",
+    "cookie acceptance and callback on physical iPhone",
+    "first-ever Google account creation",
+    "Google Console audience configuration"
+  ],
+  "secretsStored": false
+}

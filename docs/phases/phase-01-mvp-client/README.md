@@ -217,3 +217,7 @@ File gameplay/model: `apps/game/src/scenes/NumberLineScene.ts`, `apps/game/src/s
 ## 04 — mừng vượt Rừng lần đầu, 05/10/2026
 
 Sau thưởng nf_010, popup Thần Rừng vỗ tay chúc mừng vượt Rừng Số Học, kêu gọi khám phá Vương Quốc Lớp1; nút Về bản đồ thế giới xem Làng Phép Cộng mở theo tiến độ. Reuse Victory reward, không đổi thưởng/10 rounds. Popup chỉ first clear của từng bé, replay/preview/resize không lặp. Contract shared Phase1/3: [island-clear-celebration.md](../phase-03-grade1-expansion/island-clear-celebration.md). Actual Canvas/audio QA pending.
+
+## 08 / 00B — Đăng xuất và đổi Google 05/10/2026
+
+Founder yêu cầu bổ sung đường đăng xuất/đăng nhập Google khác. Đã triển khai Cài đặt → ĐĂNG XUẤT → 00B → Google chọn account; không gộp gia đình, không xóa hồ sơ/queue. Reuse canonical panel/buttons/hero, không sửa game Admin. Xem [handoff và kiểm thử](../../reports/family-account-switch-2026-10-05.md). Implementation kiểm bằng regression/typecheck; logout/cookie thật, bố cục mobile và ảnh gallery theo fingerprint mới chờ Founder manual QA. Không thay acceptance baseline/đảo.

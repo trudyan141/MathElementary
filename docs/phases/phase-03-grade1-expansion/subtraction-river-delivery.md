@@ -1,6 +1,6 @@
 # Sông Phép Trừ — handoff Admin, map, runtime và kiểm tra
 
-05/10/2026 — **proposal-only**, chưa source change/migration/publish/asset generation. Owner trải nghiệm/scope: [plan Founder](subtraction-river-founder-review-2026-10-05.md); owner art: [art/audio](subtraction-river-art-and-audio.md). Giữ Làng Cộng đã nghiệm thu và mọi chỉnh sửa Admin, không bootstrap lại baseline source.
+05/10/2026 — **Cả năm mục Founder review đã chốt:**15 trạm, ba mini game+ba extension, concept/cast/popup và quyền cha mẹ Google mở đảo từ lúc tạo hồ sơ đã chốt; miền số tăng dần trong10→đến20 đã chốt. Chưa source change/migration/publish/asset generation. Owner trải nghiệm/scope: [plan Founder](subtraction-river-founder-review-2026-10-05.md); owner art: [art/audio](subtraction-river-art-and-audio.md). Giữ Làng Cộng đã nghiệm thu và mọi chỉnh sửa Admin, không bootstrap lại baseline source.
 
 ## 1. Evidence catalog Admin hiện hành
 
@@ -91,7 +91,7 @@ Có thể mở rộng endpoint catalog hiện có trả map snapshot, hoặc th�
 |14 | river_delivery_routes (new candidate) | Answer routeId theo remainder, branch spline/node order seed, compiler/forms/runtime mới. |
 |15 | Boss published manifest | Reuse boss pipeline, pool/câu/reward/clap riêng Sông. |
 
-Ba keys mới là candidate, không tự cấp screen ID trước kiểm registry/layout. Sau Founder duyệt: enum/types/server compiler/Tạo–Sửa/OCR/gallery registry/default/replay/scene routing/Admin preview chung client; không chỉ code Canvas và để Admin không tạo được. Blueprint instance **tạo Admin trước client consume**, code capability có thể bổ sung để preview rồi publish nội dung sau gate.
+Ba keys mới là candidate, không tự cấp screen ID trước kiểm registry/layout. Founder đã duyệt cả ba loại và ba extension; khi triển khai cần enum/types/server compiler/Tạo–Sửa/OCR/gallery registry/default/replay/scene routing/Admin preview chung client; không chỉ code Canvas và để Admin không tạo được. Blueprint instance **tạo Admin trước client consume**, code capability có thể bổ sung để preview rồi publish nội dung sau gate.
 
 ## 6. Validate và retry/replay
 
@@ -119,4 +119,11 @@ Các lệnh dưới đây là **kế hoạch**, chưa chạy trong lượt docs.
 
 Mỗi màn ghi Admin blueprint ID+immutable revision+placement/map revision, assetId/files/revisions, default/compiler/forms/OCR/preview/client parity, seeded math/regression evidence, server URL nếu đã chạy, ảnh gallery revision/server confirm, Founder QA và next allowed screen. Không gọi draft/source/table này là published hoặc accepted.
 
-**Hiện tại:** Founder đã yêu cầu plan và sửa căn cứ Làng Cộng15, yêu cầu Admin-first cả map và snapshot→API overwrite, muốn mini game mới. Đã xác minh15 qua API local; đề xuất Sông15/ba mechanic mới và map editor mới chờ review. Chưa code/asset/migration/Admin writes/publish/browser/commit/push. Tiếp theo chỉ review plan/mocks theo scope được duyệt; lưu ý work package hiệu năng iPhone12 trong phase README trước rollout.
+**Hiện tại:** Founder đã yêu cầu plan và sửa căn cứ Làng Cộng15, yêu cầu Admin-first cả map và snapshot→API overwrite, muốn mini game mới. Đã xác minh15 qua API local; Founder đã chốt Sông15/ba mechanic mới+ba extension/concept/cast/popup và quyền cha mẹ Google mở ngay lúc tạo nhân vật; miền số tăng dần trong10→đến20 đã chốt, editor/map mockup chi tiết vẫn qua review. Chưa code/asset/migration/Admin writes/publish/browser/commit/push. Tiếp theo chỉ review plan/mocks theo scope được duyệt; lưu ý work package hiệu năng iPhone12 trong phase README trước rollout.
+
+### Bổ sung theo comment Founder — quyền mở ngay và manual Admin
+
+- Child-profile API hiện nhận isFastTrackEnabled và Cài đặt gia đình kiểm fresh matching parent session; CharacterSelectScene chưa thấy control fast-track. Khi triển khai cần nối lựa chọn cha mẹ Google ngay flow tạo hồ sơ, giữ auth ownership/backend validation. Không chỉ giữ toggle ở Cài đặt rồi claim đáp ứng “ngay khi tạo”.
+- Điều kiện availability đề nghị: `regionReleasedAndPublished && (normalProgressionSatisfied || verifiedParentEnabledFastTrackForChild)`. Không dùng fast-track từ input guest không xác minh, không tự ghi completed/reward. Cache/SWR không được bypass release/publish hoặc ownership.
+- Manual Admin cho cả sáu loại/mode theo [checklist canonical](content-admin-integration.md#sông-phép-trừ--founder-duyệt-mini-game-và-manual-admin-05102026). Checks cần thêm quyền tạo hồ sơ của parent/guest/sai chủ, isolate nhiều bé, chưa qua màn nhưng vào đảo released được, đảo unreleased vẫn khóa, API/cache thống nhất.
+- Chỉ cập nhật docs ở lượt này; approval ý tưởng khác runtime implementation/QA. Range/default/replay áp dụng lựa chọn Founder đã chốt: nhập môn trong10, sau tăng đến20; không số âm hoặc vượt20.

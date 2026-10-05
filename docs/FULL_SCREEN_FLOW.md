@@ -529,12 +529,18 @@ Boss cuối đảo hoàn thành lần đầu → trao sao/sồi/huy hiệu như 
 
 ## Sông Phép Trừ — flow đề xuất cho Founder review05/10/2026
 
-**Proposal, chưa triển khai/approval.** [Plan tiếng Việt](phases/phase-03-grade1-expansion/subtraction-river-founder-review-2026-10-05.md) và [handoff](phases/phase-03-grade1-expansion/subtraction-river-delivery.md) sở hữu chi tiết. Làng Cộng hiện15 published placement API local (boss av_019 order15), không hardcode count12/ID av_* làm prerequisite.
+**Founder đã duyệt15 trạm/ba mini game+ba extension/concept/cast/popup và luật mở; miền số tăng dần trong10→đến20 đã chốt, chưa triển khai Sông.** [Plan tiếng Việt](phases/phase-03-grade1-expansion/subtraction-river-founder-review-2026-10-05.md) và [handoff](phases/phase-03-grade1-expansion/subtraction-river-delivery.md) sở hữu chi tiết. Làng Cộng hiện15 published placement API local (boss av_019 order15), không hardcode count12/ID av_* làm prerequisite.
 
 - Admin tạo map draft + game blueprint/revision → preview cùng runtime → publish map revision/placements theo scope duyệt → client mới tải. Editor/API versioned map là delta mới cần xây, chưa có native page ID được cấp.
 - Cộng đạt campaign/progression và boss, reward confirmed → popup Cộng firstCompletion nếu hợp lệ → CTA02/world-overview → reveal Sông một lần **khi Sông released/published** → bé chạm →02/region-level-path/subtraction_river.
+- Cha mẹ đăng nhập Google đúng chủ chọn mở sớm trong flow tạo nhân vật → backend lưu quyền theo childId → overview cho vào đảo đã hoàn thiện/released/publish dù chưa qua màn. Guest/phiên sai chủ không đổi quyền; không auto-enable, không ghi completed/award/popup do mở bằng quyền cha mẹ. Giữ toggle Cài đặt gia đình; cần nối control tạo hồ sơ, chưa claim đã có.
+- Cả ba mechanic mới và ba extension có mẫu/mode trong Kho Admin/Tạo–Sửa/OCR/preview để Founder manual check theo contract Admin trước publish.
 - Path hiện snapshot Admin đã publish từ cache, revalidate nền; fresh API thay map/layout/catalog gồm game thêm/reorder/hidden/deleted/empty; chờ fade hoàn tất hoặc recovery deadline, kiểm scene/region epoch. Không fallback Rừng/source Sông.
-- Đề xuất15 trạm:1–11 reuse/extend minh họa trừ;12 vớt lá selection/removal;13 chọn lô gỗ/crane;14 route-choice giao phần còn;15 boss Hải Ly10 câu. Scene IDs cho ba layout mới chỉ cấp sau duyệt inventory/mockup, chưa chiếm ID03T trở đi tùy tiện.
+- Đã chốt15 trạm:1–11 reuse/extend minh họa trừ;12 vớt lá selection/removal;13 chọn lô gỗ/crane;14 route-choice giao phần còn;15 boss Hải Ly10 câu. Scene IDs cho ba layout mới chỉ cấp sau duyệt inventory/mockup, chưa chiếm ID03T trở đi tùy tiện.
 - Gameplay →04/04B → retry chỉ câu sai cùng seed/revision hoặc replay theo campaign policy; current catalog thay không đổi attempt pinned. Practice-only không reward/unlock, replay campaign giữ Admin config.
 - Boss Sông đạt/award firstCompletion thật → shared Canvas popup/Hải Ly clap→ CTA overview; không lặp theo resize/revision, không preview/gallery/practice/replay hồi tố. Không tự mở vùng kế chưa triển khai/publish.
 - Founder manual map/Canvas/mobile/audio/gallery pending; không autonomous browser/ENV.
+
+## 08 → 00B — Đăng xuất / đổi tài khoản Google (Founder 05/10/2026)
+
+Màn 08 có ĐĂNG XUẤT cho tài khoản gia đình đang lưu/đã nhận diện; request đóng phiên hiện tại qua Better Auth, khóa thao tác lặp/Back trong lúc chờ. Chỉ sau `success:true`: bỏ registry session/profile, chuyển active scope về guest và mở 00B. Roster, hồ sơ, history và queue chưa sync giữ theo owner/childId. Lỗi/timeout giữ trạng thái và cho thử lại. 00B mở Google với `prompt=select_account`, hỗ trợ chọn/thêm account của Google; gia đình mới dùng flow tạo nhân vật hiện có, không gộp với gia đình cũ. Đây là UI tài khoản, không sửa game/default/Admin content. [Implementation/manual QA](reports/family-account-switch-2026-10-05.md).

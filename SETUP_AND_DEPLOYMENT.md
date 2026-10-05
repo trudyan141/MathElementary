@@ -950,3 +950,9 @@ Mở rộng cấu hình Admin A03 (Phép cộng thiếu số) và S03 (Phép tr�
 **Local/Vercel:** không ENV/key/schema/migration/dependency mới; deploy Game/Web theo flow hiện có rồi refresh Admin/client. Trong Admin chọn A03/S03 → Hai bước → nhập ba số, hai dấu và ô trống → preview → lưu revision/publish theo quyền hiện có. Mẫu một bước và revision cũ giữ tương thích.
 
 **Fix bấm đáp án một lần — Founder 05/10/2026:** Thẻ đáp án ArithmeticAdventureBoard trước đây chỉ chọn thẻ khi tap và chờ tap ô trống; gây cảm giác đơ ở9−□+2=7. Thẻ đáp án nay tap một lần gửi vào luồng chấm, giữ canAnswer/animation gate và kéo thả; pointerout hủy tap, release không có press không nộp lại. Thao tác chọn/chuyển quả vẫn giữ riêng. Preview Admin/client cùng runtime; không đổi blueprint/revision/placement/đáp án, ENV/key. Visual fingerprint invalidation; ảnh gallery và Canvas thực tế Founder QA pending, không browser capture. Deploy Game/Web theo flow hiện có, reload preview để nhận code mới.
+
+## Đăng xuất / đổi Google trong game — 05/10/2026
+
+Bản đồ → Cài đặt (bánh răng) → **ĐĂNG XUẤT** → màn Google → chọn tài khoản khác hoặc thêm tài khoản ở Google. POST Better Auth `/api/auth/sign-out` phải xác nhận thành công trước khi chuyển guest; giữ hồ sơ và bài chưa sync theo từng gia đình. Sign-in yêu cầu bộ chọn account; auth request có timeout 12s. Không gộp hai Google vào cùng gia đình. [Handoff và Founder QA](docs/reports/family-account-switch-2026-10-05.md).
+
+Không thêm ENV, key, service, dependency hay migration. Local giữ Vite `/api` proxy; Vercel Game giữ same-origin rewrite hiện có. Dùng cấu hình Google OAuth/Neon/Better Auth đã hướng dẫn, không cần lấy key mới; không đặt secret vào Game. Redeploy Game để nhận thay đổi, Web API `/api/auth/sign-out` đã thuộc Better Auth route hiện có. Kiểm `pnpm check:family-account`, Game typecheck và gallery contract; Google/mobile/logout thật cùng ảnh gallery sau fingerprint mới vẫn Founder manual QA pending.

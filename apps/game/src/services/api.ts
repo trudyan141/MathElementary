@@ -159,7 +159,12 @@ export class GameApiService {
   getSavedProfiles(){return this.roster?.list()||[];}
   getProfileOwner(){return this.roster?.parentId||this.activeProfile.parentId;}
   selectProfile(childId:string){if(!this.roster)throw new Error(this.rosterError||'Bộ nhớ chưa sẵn sàng.');this.advanceProfileGeneration();this.saveLocalProfile(this.roster.select(childId));this.syncStatus='local';this.cloudHistoryReady=this.loadCloudHistory();void this.flushPendingAttempts();return this.activeProfile;}
-  enterGuest(){if(!this.roster)return;this.advanceProfileGeneration();this.roster.scope(GUEST_PARENT_ID);this.activeProfile=this.getDefaultProfile();this.syncStatus='local';}
+  enterGuest(){
+    this.advanceProfileGeneration();this.roster?.scope(GUEST_PARENT_ID);
+    // Detach the active account without replacing any saved child or pending event.
+    this.activeProfile=this.getDefaultProfile();this.syncStatus='local';
+    try{localStorage.setItem(STORAGE_KEY_PROFILE,JSON.stringify(this.activeProfile));}catch{}
+  }
   async loadFamilyRoster(parentId:string,signal?:AbortSignal){
     this.advanceProfileGeneration();const generation=this.profileGeneration;
     const response=await fetch(apiUrl('/api/child-profiles'),{credentials:'include',signal});if(!response.ok)throw new Error('Chưa tải được các bạn chơi.');const body=await response.json();

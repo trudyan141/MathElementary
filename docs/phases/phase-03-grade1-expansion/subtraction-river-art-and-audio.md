@@ -1,6 +1,6 @@
 # Sông Phép Trừ — map, mockup, asset/action và âm thanh
 
-05/10/2026 — **planned, chờ Founder duyệt**. Owner quyết định: [plan Founder](subtraction-river-founder-review-2026-10-05.md). Đây là inventory/prompt hướng thi công, không asset đã generate hoặc đã art-approved. Đọc [shared workflow](../shared-asset-screen-workflow.md), Art Bible và prompt book Phase3 trước generation. Không crop mockup, không tạo toàn bộ art trước code từng màn.
+05/10/2026 — **Concept/cast/popup và15 trạm/ba mini game mới đã được Founder duyệt; mockup/asset cụ thể vẫn planned/chờ review, miền số tăng dần trong10→đến20 đã chốt**. Owner quyết định: [plan Founder](subtraction-river-founder-review-2026-10-05.md). Đây là inventory/prompt hướng thi công, không asset đã generate hoặc đã art-approved. Đọc [shared workflow](../shared-asset-screen-workflow.md), Art Bible và prompt book Phase3 trước generation. Không crop mockup, không tạo toàn bộ art trước code từng màn.
 
 ## 1. Phạm vi và hướng mỹ thuật
 

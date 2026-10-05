@@ -343,6 +343,7 @@ Dữ liệu nguồn: `docs/seed-levels-phase1.json` — 100% nội dung SGK "K�
 
 ### Màn 08 — Cấu Hình Tài Khoản Gia Đình *(Family Settings)*
 - **Đối tượng:** Cha mẹ quản lý an toàn.
+- **Delta 05/10/2026:** ĐĂNG XUẤT server-confirmed → 00B, Google hiện bộ chọn account/thêm account. Giữ profiles/queue theo từng gia đình; lỗi/timeout không báo thành công. Cài đặt reuse canonical panel/plate; Founder mobile/cookie QA pending. [Handoff](../../reports/family-account-switch-2026-10-05.md).
 - **Luồng vào (Entry):** Mở từ khu vực phụ huynh hoặc menu cài đặt bảo mật.
 - **Luồng ra (Exit):** Bấm lưu / đóng $\rightarrow$ Quay lại màn trước đó.
 - **Nội dung hiển thị:** Bảng gỗ giấy da mộc mạc; quản lý tên và hồ sơ bé; công tắc gạt gỗ: Chế độ Vượt cấp (Fast-track) cho phép mở nhanh các level nếu bé đã thành thạo; chính sách bảo vệ quyền riêng tư tuyệt đối cho trẻ em.
