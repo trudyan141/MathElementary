@@ -56,6 +56,8 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
   type: Phaser.CANVAS,
   parent: 'game-container',
   backgroundColor: '#2b1810',
+  // DevTools can enable touch after desktop boot; register both input sources now.
+  input: { mouse: true, touch: { capture: true } },
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,

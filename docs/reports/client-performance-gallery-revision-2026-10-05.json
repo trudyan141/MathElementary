@@ -1,0 +1,10 @@
+{
+  "date": "2026-10-05",
+  "runtimeRevision": "phase3-v24-client-performance",
+  "visualRevision": "7df12e7bdd77accccfade728",
+  "canonicalImages": 49,
+  "captured": false,
+  "uploaded": false,
+  "founderManualQa": "pending",
+  "method": "same createVisualRevision used by dev gallery APIs; allowlisted source/public assets only"
+}

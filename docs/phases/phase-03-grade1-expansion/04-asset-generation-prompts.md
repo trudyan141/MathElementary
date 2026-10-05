@@ -1,3 +1,5 @@
+> **Sông Phép Trừ — plan review05/10/2026:** [plan Founder](subtraction-river-founder-review-2026-10-05.md), [art/audio](subtraction-river-art-and-audio.md), [handoff Admin/map/API](subtraction-river-delivery.md). Đề xuất15 trạm và3 mechanic mới, chưa duyệt/triển khai. Làng Cộng hiện15 placement published theo API local;12 là baseline cũ. Map/game tạo và publish trong Admin trước, client hiện snapshot Admin rồi API fresh thay dữ liệu tạm. Các bảng phân bổ lịch sử phía dưới không cấp quyền mở Sông hoặc tạo catalog source riêng.
+
 # Phase 3.4 — Production Asset Prompt Book (Shared Families, Per Screen)
 
 > 05/10/2026 — Bổ sung action: `orchard_cart_body` v2 + `orchard_cart_wheel` cho av_008/av_015; `white_rabbit_carry_tray` cho av_009. Prompt chính xác ở sidecar shared cùng tên. PNG copy nguyên từ generator. Reuse `puzzle_gate_leaf` cho cổng tiệc và `phase3_bundle_tie` cho nơ, không generate trùng canonical. Hai draft body edit còn halo đã loại; alpha residue của bản chọn ghi edgeValidation, chưa art-approved.

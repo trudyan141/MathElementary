@@ -26,7 +26,30 @@ function load(file) {
 const {gameApi}=load(root+'/apps/game/src/services/api.ts');
 const {WorldMapScene} = load(root + '/apps/game/src/scenes/WorldMapScene.ts');
 const {CharacterSelectScene} = load(root + '/apps/game/src/scenes/CharacterSelectScene.ts');
-const {resumeRegion, resolveFocus, layoutPath, ADDITION_PATH_CATALOG, FOREST_CATALOG} = load(root + '/apps/game/src/models/regionPath.ts');
+const {resumeRegion, resolveFocus, layoutPath, pathWidth, setDynamicCatalog, ADDITION_PATH_CATALOG, FOREST_CATALOG} = load(root + '/apps/game/src/models/regionPath.ts');
+// Entering Addition from overview must use its route before async revalidation.
+{
+ const catalog=ADDITION_PATH_CATALOG;
+ const forest=layoutPath(catalog,1080,'number_forest');
+ const addition=layoutPath(catalog,1080,'addition_village');
+ assert.equal(addition[0].x,270);assert.equal(addition[1].x-addition[0].x,290);
+ assert.notEqual(addition[0].y,forest[0].y);
+ assert.equal(pathWidth(addition,'addition_village'),addition.at(-1).x+300);
+ for(const height of [720,1080,1440]){
+  const resized=layoutPath(catalog,height,'addition_village');
+  assert.equal(resized[1].x,addition[1].x);assert.equal(resized[0].y,680*height/1080);
+ }
+ const map=new WorldMapScene();
+ Object.assign(map,{scale:{height:1080},registry:{set(){}},isAdditionIslandUnlocked:()=>true,refreshCatalogAndPath(){},ensureView(){}});
+ const original=gameApi.getCachedLearningCatalog;
+ gameApi.getCachedLearningCatalog=()=>catalog;
+ soundStub.stopVoice=()=>{};
+ try{map.transitionToRegionPath('addition_village');
+  assert.equal(map.forestLevels[0].x,270);assert.equal(map.forestLevels[1].x,560);
+  assert.equal(map.forestLevels[0].y,680);
+ }finally{gameApi.getCachedLearningCatalog=original;setDynamicCatalog(FOREST_CATALOG);}
+ console.log('PASS: Addition entry uses independent route geometry; region tail and resize preserve spacing.');
+}
 class MapObject {
   constructor(x=0,y=0) {Object.assign(this,{x,y,scaleX:.4,scaleY:.4,active:true,list:[]});}
   setDepth(){return this;}

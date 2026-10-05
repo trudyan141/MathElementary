@@ -1,0 +1,10 @@
+{
+  "assetId": "island_clear_applause",
+  "path": "assets/shared/audio/sfx/island-clear-v1.wav",
+  "durationMs": 3200,
+  "version": "1.0.0",
+  "generator": "original procedural synthesizer",
+  "consumers": [
+    "VictoryScene/island-clear-modal"
+  ]
+}

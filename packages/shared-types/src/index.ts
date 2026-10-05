@@ -96,6 +96,7 @@ export interface SessionSummaryReport {
 
 // 5. Cấu trúc Blueprint 10 Màn Chơi Tạo Sẵn Rừng Số Học (Phase 1 MVP)
 export interface PrebuiltLevelBlueprint {
+  gradeLevel?: number; // Published Admin grade; historical Grade 1 seeds omit it.
   campaignConfig?: import('./gameplay-policy').GameplayPolicy;
   contentVersionId?: string;
   difficultyRank?: number;

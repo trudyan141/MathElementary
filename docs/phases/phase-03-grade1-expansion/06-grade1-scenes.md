@@ -1,3 +1,5 @@
+> **Sông Phép Trừ — plan review05/10/2026:** [plan Founder](subtraction-river-founder-review-2026-10-05.md), [art/audio](subtraction-river-art-and-audio.md), [handoff Admin/map/API](subtraction-river-delivery.md). Đề xuất15 trạm và3 mechanic mới, chưa duyệt/triển khai. Làng Cộng hiện15 placement published theo API local;12 là baseline cũ. Map/game tạo và publish trong Admin trước, client hiện snapshot Admin rồi API fresh thay dữ liệu tạm. Các bảng phân bổ lịch sử phía dưới không cấp quyền mở Sông hoặc tạo catalog source riêng.
+
 # Phase 3.6 — Grade 1 Content, Scenes, and Animation
 
 > **Scope/sequence hiện hành 04/10/2026:** gate 3.A source audit đã xong; đang 3.B gameplay/legacy compatibility, sau đó 3.C Admin manual QA, 3.D mapping 110 node, 3.E từng đảo và 3.F tích hợp. Các số 64/54, 03D practice-only, 03M proposal và map-first bên dưới là baseline lịch sử đã được thay thế tại các điểm này. Giữ đầy đủ yêu cầu per-screen art/asset/Founder QA. Source baseline 17 preset/14 layout/13 mechanic; đích 35 hồ sơ draft, thử đủ 33 công thức, H–M sáu layout mới gồm bus riêng. Xem [audit](catalog-source-audit-2026-10-04.md) và [handoff hiện hành](README.md#gate-3b-đang-triển-khai--chặng-nền-tương-thích-04102026).
@@ -62,3 +64,11 @@ Do not expand Grades 2–5 in this package. Phase 3 completion means the agreed 
 ## Handoff gameplay after overnight request — 04/10/2026
 
 Founder authorized completing all remaining3.B gameplay before manual review. [Report](reports/phase-3b-manual-handoff-2026-10-04.md) is the current implementation handoff:49 Admin choices,35 core profiles,22 scene keys,18 H–M modes and33 exercise routes available to try. New gameplay/shared schema/Admin source and canonical assets delivered; Web/Game typecheck pass. All screens remain implemented-awaiting-Founder-QA. Current next action is Founder manual config/QA and fixes; do not infer approval to build islands, publish trials or allocate110 nodes from this delivery.
+
+## Đường đi riêng theo đảo — Founder 05/10/2026
+
+Mỗi đảo được có hình dáng path, khoảng cách trạm, nhịp cao độ và bước nhảy riêng để đa dạng theo địa hình. Chỉ component node, bảng tên dưới node `(0,80)`, kích thước, typography, hit area và quy cách mỹ thuật phải đồng nhất theo AGENTS §22. Không ép toàn bộ map dùng bước ngang 260px của Rừng.
+
+Làng Phép Cộng hiện dùng `REGION_PATH_CONFIGS.addition_village`: trạm đầu x=270, bước ngang290px, nhịp y ở canvas cao1080 là `[680,620,710,580,670,590,460,580,470,360,690,580,700]`, lặp theo catalog và co theo chiều cao; đuôi cuộn300px. `layoutPath(catalog,height,regionId)` và `pathWidth(levels,regionId)` cùng chọn cấu hình vùng khi vào đảo, resize hoặc revalidate catalog. Bé vẫn nhảy tới đúng tọa độ node bằng hop component chung, có reduced motion. Giữ catalog/revision/placement Admin hiện hành; sửa đường đi không thay nội dung game hay đáp án.
+
+Reuse toàn bộ asset hiện có; không ENV, key, schema hoặc migration mới. Founder manual QA hình dáng đường đi, khoảng cách, cuộn cuối tuyến, resize và bước nhảy còn pending. Gallery fingerprint tự invalidation theo source Game; không tự browser capture.

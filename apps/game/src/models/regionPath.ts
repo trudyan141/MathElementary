@@ -26,15 +26,41 @@ export const FOREST_CATALOG: PathCatalogEntry[] = seed.levels.filter(level => le
   isBoss: bossMetadata[level.levelId] === true,
 }));
 export const ADDITION_PATH_CATALOG: PathCatalogEntry[] = ADDITION_CATALOG;
-const HEIGHT_PATTERN = [780, 700, 790, 680, 590, 670, 570, 660, 560, 490];
-export function layoutPath(catalog: readonly PathCatalogEntry[], height: number): LevelStepData[] {
+export interface RegionPathConfig {
+  firstX: number;
+  spacingX: number;
+  heightPattern: number[];
+  tailBuffer?: number;
+}
+
+export const REGION_PATH_CONFIGS: Record<string, RegionPathConfig> = {
+  number_forest: {
+    firstX: 260,
+    spacingX: 260,
+    heightPattern: [780, 700, 790, 680, 590, 670, 570, 660, 560, 490],
+    tailBuffer: 280
+  },
+  addition_village: {
+    firstX: 270,
+    spacingX: 290,
+    heightPattern: [680, 620, 710, 580, 670, 590, 460, 580, 470, 360, 690, 580, 700],
+    tailBuffer: 300
+  }
+};
+
+export function layoutPath(catalog: readonly PathCatalogEntry[], height: number, regionId: string = 'number_forest'): LevelStepData[] {
+  const config = REGION_PATH_CONFIGS[regionId] || REGION_PATH_CONFIGS.number_forest;
+  const pattern = config.heightPattern;
   return [...catalog].sort((a, b) => a.order - b.order).map((level, index) => ({
-    ...level, x: index === 0 ? 260 : 240 + index * 260,
-    y: HEIGHT_PATTERN[index % HEIGHT_PATTERN.length] * height / 1080,
+    ...level,
+    x: index === 0 ? config.firstX : config.firstX + index * config.spacingX,
+    y: pattern[index % pattern.length] * height / 1080,
   }));
 }
-export function pathWidth(levels: readonly LevelStepData[]): number {
-  return Math.max(560, ...levels.map(level => level.x + 280));
+export function pathWidth(levels: readonly LevelStepData[], regionId: string = 'number_forest'): number {
+  const config = REGION_PATH_CONFIGS[regionId] || REGION_PATH_CONFIGS.number_forest;
+  const tail = config.tailBuffer ?? 280;
+  return Math.max(560, ...levels.map(level => level.x + tail));
 }
 export function levelAccess(levels: readonly LevelStepData[], levelId: string,
   completed: readonly string[], fastTrack = false): LevelAccess {
@@ -89,6 +115,7 @@ export function setDynamicCatalog(catalog: PathCatalogEntry[], fullLevels?: any[
     for(const [id] of dynamicBlueprints)if(id.startsWith('av_'))dynamicBlueprints.delete(id);
     for (const lvl of fullLevels) {
       const blueprint = {
+        gradeLevel: lvl.gradeLevel,
         levelId: lvl.levelId,
         contentVersionId: lvl.contentVersionId,
         order: lvl.order,

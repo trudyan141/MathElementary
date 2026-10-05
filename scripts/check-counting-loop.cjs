@@ -6,6 +6,7 @@ let uuid=0,practiceSeed=1000;
 const soundStub={settings:{music:.35,effects:.7,voice:.8,reducedMotion:false},setVolume(c,v){this.settings[c]=Math.max(0,Math.min(1,v));},setReducedMotion(v){this.settings.reducedMotion=v;storage.set('math_kids_audio_settings',JSON.stringify(this.settings));},playPop(){},playCorrectChime(){},playFanfare(){},playSoftRetry(){},speakPrompt(){},prepareVoice(){},stopVoice(){}};
 let fetchHandler=async()=>({ok:false});
 const navigatorStub={onLine:true};
+const documentStub={hidden:false};
 const windowStub={location:{port:'5174',search:'',origin:'http://localhost:5174'},addEventListener(){},matchMedia(){return {matches:false}},speechSynthesis:{cancel(){}}};
 class Object2D {
  constructor(x=0,y=0,key='',frame){Object.assign(this,{x,y,key,frame,width:256,height:256,scaleX:1,scaleY:1,list:[],handlers:{},active:true,alpha:1,visible:true});if(frame&&textures.get(key).frames[frame]){this.width=textures.get(key).frames[frame].width;this.height=textures.get(key).frames[frame].height;}}
@@ -24,11 +25,11 @@ class Object2D {
 }
 const textureStore=new Map();
 const textures={exists:()=>true,get(key){if(!textureStore.has(key))textureStore.set(key,{frames:{},has(n){return n in this.frames;},add(n,_source,x,y,width,height){this.frames[n]={x,y,width,height};}});return textureStore.get(key);}};
-const phaser={Math:{Between:(a,b)=>Math.round((a+b)/2),Clamp:(v,min,max)=>Math.max(min,Math.min(max,v))},Scene:class {},Scenes:{Events:{SHUTDOWN:'shutdown'}}};
+const phaser={Math:{Between:(a,b)=>Math.round((a+b)/2),FloatBetween:(a,b)=>(a+b)/2,Clamp:(v,min,max)=>Math.max(min,Math.min(max,v))},Scene:class {},Scenes:{Events:{SHUTDOWN:'shutdown'}}};
 function load(file){if(cache.has(file))return cache.get(file);if(file.endsWith('.json'))return JSON.parse(fs.readFileSync(file,'utf8'));
  const source=ts.transpileModule(fs.readFileSync(file,'utf8').replaceAll('import.meta.env', '({ DEV: false, PROD: false, VITE_API_BASE_URL: "" })'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
  const module={exports:{}};cache.set(file,module.exports);const req=(id)=>{if(id==='phaser')return phaser;if(id==='@math-for-kids/shared-types')return load(path.join(root,'packages/shared-types/src/index.ts'));if(id.endsWith('/services/audio'))return {soundService:soundStub};const dest=path.resolve(path.dirname(file),id);return load(dest.endsWith('.json')?dest:dest+'.ts');};
- vm.runInNewContext(source,{module,exports:module.exports,require:req,window:windowStub,navigator:navigatorStub,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},fetch:(...args)=>fetchHandler(...args),AbortController,URL,URLSearchParams,crypto:{randomUUID:()=>`test-run-${++uuid}`,getRandomValues:array=>{array[0]=++practiceSeed;return array;}},Date,console},{filename:file});return module.exports;}
+ vm.runInNewContext(source,{module,exports:module.exports,require:req,window:windowStub,document:documentStub,navigator:navigatorStub,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},fetch:(...args)=>fetchHandler(...args),AbortController,URL,URLSearchParams,crypto:{randomUUID:()=>`test-run-${++uuid}`,getRandomValues:array=>{array[0]=++practiceSeed;return array;}},Date,console,structuredClone,performance,setTimeout,clearTimeout},{filename:file});return module.exports;}
 const model=load(path.join(root,'apps/game/src/models/tapCount.ts'));
 const catalog=load(path.join(root,'apps/game/src/models/regionPath.ts'));
 const {gameApi}=load(path.join(root,'apps/game/src/services/api.ts'));
@@ -44,6 +45,7 @@ function fixture(klass,data,scenePlugin={},assetAudit=false){const scene=new kla
  for(const t of [...timers]){if(t.done||t.removed||t.loop||t.delay>=3000)continue;t.done=true;progress=true;t.callback();}
  if(!progress)return;}throw Error('Feedback did not settle');};
  return {scene,timers,tweens,objects,shutdown,removedListeners,flushFeedback,dispatchInput:(event,p)=>inputHandlers[event]?.forEach(fn=>fn(p))};}
+if (require.main === module) {
 for(const id of ['nf_001','nf_002']){const round=new model.TapCountRound(catalog.blueprintForLevel(id).blueprint);assert.equal(round.tap(-1).accepted,false);assert.equal(round.tap(round.target).accepted,false);for(let i=0;i<round.target;i++){assert.equal(round.tap(i).accepted,true);assert.equal(round.tap(i).accepted,false);}assert.equal(round.counted.size,id==='nf_001'?4:7);}
 assert.throws(()=>new model.TapCountRound({...catalog.blueprintForLevel('nf_001').blueprint,deterministicValidation:{expectedAnswer:99}}));
 for(const [index,heroId]of ['chibi_bo_superman','chibi_miu_cat','chibi_dino'].entries()){
@@ -61,4 +63,6 @@ let wrongHero=fixture(VictoryScene,{result:{...registry.get('last-level-result')
 const before=gameApi.getProfile().totalAcorns;assert.throws(()=>gameApi.recordLevelCompletion('nf_009',-1,30));assert.equal(gameApi.getProfile().totalAcorns,before);
 console.log('PASS: four/seven tokens, duplicate taps, invalid blueprint, three hero continuity, result transition, next-level focus, replay reward idempotence, direct locked entry, invalid reward/result.');
 
-module.exports={load,fixture,root,gameApi,started,registry,windowStub,navigatorStub,soundStub,setFetchHandler:(fn)=>{fetchHandler=fn;}};
+}
+
+module.exports={load,fixture,root,gameApi,started,registry,windowStub,navigatorStub,documentStub,soundStub,setFetchHandler:(fn)=>{fetchHandler=fn;}};

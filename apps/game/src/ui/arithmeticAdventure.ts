@@ -4,31 +4,34 @@ import {art,framedArt,mathSign,numberDisplay} from './gameplayArt';
 import {soundService} from '../services/audio';
 import type {LessonAnswer} from '../models/lessonSession';
 import type {FeedbackSequence} from './feedbackSequence';
-export const ARITHMETIC_ART=['nene_carry_basket','addition_delivery_wave','arithmetic_market_bg','arithmetic_festival_bg','arithmetic_orchard_bg','orchard_cart','orchard_cart_body','orchard_cart_wheel','phase3_bundle_tie','orchard_supply_tray','orchard_ten_frame','orchard_picnic_table','wicker_basket','berry','carrot','life_square_cookie','white_rabbit_npc','white_rabbit_receive','white_rabbit_carry_tray','orchard_party_arch','puzzle_gate_leaf','orchard_cookie_box','npc_village_cat','npc_village_puppy','boss_addition_lion','number_stone','forest_stream','balance_base','balance_beam','balance_pan','chibi_soft_glow'];
+export const ARITHMETIC_ART=['fruit_transfer_arrow','nene_carry_basket','addition_delivery_wave','arithmetic_market_bg','arithmetic_festival_bg','arithmetic_orchard_bg','orchard_cart','orchard_cart_body','orchard_cart_wheel','phase3_bundle_tie','orchard_supply_tray','orchard_ten_frame','orchard_picnic_table','wicker_basket','berry','carrot','life_square_cookie','white_rabbit_npc','white_rabbit_receive','white_rabbit_carry_tray','orchard_party_arch','puzzle_gate_leaf','orchard_cookie_box','npc_village_cat','npc_village_puppy','boss_addition_lion','number_stone','forest_stream','balance_base','balance_beam','balance_pan','chibi_soft_glow'];
 export function arithmeticBackground(d:Record<string,any>){return ['cart','picnic','festival'].includes(d.activity)?'arithmetic_festival_bg':['delivery','compare','balance'].includes(d.activity)||d.prop==='cart'?'arithmetic_market_bg':'arithmetic_orchard_bg';}
-export function isBasketIllustration(d:Record<string,any>){return ['missing','balance'].includes(d.activity)&&d.op1!=='-'&&d.answerSlot!=='result'&&d.mode!=='two_ops';}
+export function isTwoStepMissing(d:Record<string,any>){return d.mode==='two_ops'&&d.activity==='missing'&&['A03','S03'].includes(d.profile);}
+export function isBasketIllustration(d:Record<string,any>){return isTwoStepMissing(d)|| ['missing','balance'].includes(d.activity)&&d.op1!=='-'&&d.answerSlot!=='result'&&d.mode!=='two_ops';}
 /** Load the assets used by this run, including both journey stops and feedback poses. */
 export function arithmeticArtForData(d:Record<string,any>):string[]{
  if(d.adventureVersion!==2)return [];
  const keys=new Set([arithmeticBackground(d),'chibi_soft_glow',d.tokenAsset||'tree_apple']);
  const add=(...items:string[])=>items.forEach(key=>keys.add(key));
+ if(!['stones','compare','delivery','recipe'].includes(d.activity)&&!isBasketIllustration(d))add('fruit_transfer_arrow');
  if(d.activity!=='stones')add('number_tile');
  if(d.activity==='stones')add('number_stone','forest_stream');
  else if(d.activity==='compare')add('balance_base','balance_beam','balance_pan','wicker_basket');
  else if(d.activity==='delivery')add('orchard_supply_tray','wicker_basket','npc_village_cat','npc_village_puppy','addition_delivery_wave');
  else if(d.activity==='recipe')add('orchard_picnic_table','orchard_supply_tray','orchard_cookie_box','white_rabbit_receive','white_rabbit_carry_tray');
  else if(isBasketIllustration(d))add('wicker_basket');
- else {add('orchard_supply_tray','wicker_basket');if(d.activity==='harvest'&&d.prop!=='cart')add('nene_carry_basket');if(d.activity==='missing'||d.activity==='balance')add('white_rabbit_npc','white_rabbit_receive');if(d.activity==='balance')add('balance_base','balance_beam','nene_carry_basket','phase3_bundle_tie');if(d.prop==='cart'||d.activity==='cart'){if(d.mode==='two_ops'&&d.journeyVersion!==3)add('orchard_cart');else add('orchard_cart_body','orchard_cart_wheel');}if(['picnic','festival'].includes(d.activity)){add('orchard_picnic_table');}if(d.activity==='festival'){add('orchard_party_arch','boss_addition_lion');if(d.journeyVersion===3)add('puzzle_gate_leaf');}}
- if(d.mode==='two_ops'&&d.journeyVersion!==3)add('chibi_soft_glow','orchard_cart');
+ else {add('orchard_supply_tray','wicker_basket');if(d.activity==='harvest'&&d.prop!=='cart')add('nene_carry_basket');if(d.activity==='missing'||d.activity==='balance')add('white_rabbit_npc','white_rabbit_receive');if(d.activity==='balance')add('balance_base','balance_beam','nene_carry_basket','phase3_bundle_tie');if(d.prop==='cart'||d.activity==='cart'){if(d.mode==='two_ops'&&d.journeyVersion!==3&&!isTwoStepMissing(d))add('orchard_cart');else add('orchard_cart_body','orchard_cart_wheel');}if(['picnic','festival'].includes(d.activity)){add('orchard_picnic_table');}if(d.activity==='festival'){add('orchard_party_arch','boss_addition_lion');if(d.journeyVersion===3)add('puzzle_gate_leaf');}}
+ if(d.mode==='two_ops'&&d.journeyVersion!==3&&!isTwoStepMissing(d))add('chibi_soft_glow','orchard_cart');
  if(d.journeyVersion===3){add('number_tile');if(['picnic','festival'].includes(d.activity))add('orchard_ten_frame');}
  if(!isBasketIllustration(d)&&(Number(d.resultMax)>10||Number(d.result)>10||d.prop==='cart'||d.activity==='cart'))add('orchard_ten_frame');
  return [...keys];
 }
-export type ArithmeticWork={moves:Set<number>;extra:Set<number>;delivered:Set<number>;tenPulse?:boolean;recipePresented?:boolean;missingIllustrated?:boolean};
+export type ArithmeticWork={moves:Set<number>;extra:Set<number>;delivered:Set<number>;tenPulse?:boolean;recipePresented?:boolean;missingIllustrated?:boolean;transferCueReveal?:boolean};
 type Options={scene:Phaser.Scene;board:Phaser.GameObjects.Container;data:Record<string,any>;work:ArithmeticWork;choices:LessonAnswer[];expected:LessonAnswer;reduced:boolean;locked:()=>boolean;answer:(v:LessonAnswer,orderIndex?:number)=>void;redraw:()=>void;manipulated:()=>void;register:(c:Phaser.GameObjects.Container)=>void};
 /** Props express the same quantities that the compiler scores. Work survives wrong answers and resize. */
 export class ArithmeticAdventureBoard{
  private selected?:Phaser.GameObjects.Container;
+ private activeTransferCue?:Phaser.GameObjects.Container;
  private cartWheels:Phaser.GameObjects.Image[]=[];
  private beam?:Phaser.GameObjects.Image;private pans:Phaser.GameObjects.Container[]=[];private main?:Phaser.GameObjects.Container;private goal?:Phaser.GameObjects.Container;private slot?:Phaser.GameObjects.Container;
  private cookieBox?:Phaser.GameObjects.Image;private cookieGroups:Phaser.GameObjects.Container[]=[];private rabbit?:Phaser.GameObjects.Image;private festivalActor?:Phaser.GameObjects.Image;private partyArch?:Phaser.GameObjects.Image;private partyLights:Phaser.GameObjects.Image[]=[];private partyGates:Phaser.GameObjects.Image[]=[];private moving=false;private orderIndex?:number;private deliveryActors=new Map<number,Phaser.GameObjects.Image>();private deliveryTargets=new Map<number,Phaser.GameObjects.Container>();private deliveryResults=new Map<number,Phaser.GameObjects.Container>();
@@ -75,7 +78,7 @@ export class ArithmeticAdventureBoard{
  }
  private formula(parent:Phaser.GameObjects.Container,value:string,compact=false){const p=/^(\d+)([+-])(\d+)$/.exec(value);if(!p)return;const offset=compact?48:68,height=compact?40:48;this.digit(parent,Number(p[1]),-offset,0,height);parent.add(mathSign(this.o.scene,0,0,p[2],compact?34:40));this.digit(parent,Number(p[3]),offset,0,height);}
  private hitSize(w:number,h:number){const ratio=Math.max(.15,this.o.scene.game.canvas.clientWidth/this.o.scene.scale.width)*this.o.board.scaleX;return {w:Math.max(w,64/ratio),h:Math.max(h,88/ratio)};}
- private gesture(token:Phaser.GameObjects.Container,target:Phaser.GameObjects.Container,commit:()=>void,w=170,h=130){
+ private gesture(token:Phaser.GameObjects.Container,target:Phaser.GameObjects.Container,commit:()=>void,w=170,h=130,tapToCommit=false){
   type Destination={target:Phaser.GameObjects.Container;commit:()=>void};
   const destinations=(token.getData('destinations')||[]) as Destination[];
   const drop=()=>{if(this.blocked())return;this.selected=undefined;token.setScale(1);this.o.manipulated();commit();};
@@ -93,22 +96,49 @@ export class ArithmeticAdventureBoard{
    const snap=Math.min(49,49/this.o.board.scaleX);
    const destination=destinations.find(({target})=>{const local=target.getWorldTransformMatrix().applyInverse(transform.tx,transform.ty);return Math.abs(local.x)<=target.width/2+snap&&Math.abs(local.y)<=target.height/2+snap;});
    destination?.commit();restore();});
-  token.on('pointerup',(p:Phaser.Input.Pointer)=>{token.setScale(1);if(down===p.id&&!dragged&&!this.blocked()){this.selected?.setScale(1);this.selected=token;token.setScale(1.06);}down=undefined;});
+  token.on('pointerout',()=>{down=undefined;token.setScale(1);});
+  token.on('pointerup',(p:Phaser.Input.Pointer)=>{token.setScale(1);const tap=down===p.id&&!dragged&&!this.blocked();down=undefined;if(tap){if(tapToCommit){shadow.setVisible(false);drop();return;}this.selected?.setScale(1);this.selected=token;token.setScale(1.06);}});
  }
  private answerCards(target=this.slot){if(!target)return;this.o.choices.forEach((value,i)=>{const c=this.group((i-(this.o.choices.length-1)/2)*280,885);const numeric=typeof value==='number'||['>','<','='].includes(String(value)),size=numeric?145:this.o.data.activity==='recipe'?200:235;c.add(art(this.o.scene,0,0,'number_tile',size).setDisplaySize(size,size));
    if(typeof value==='number')this.digit(c,value,0,0,72);else if(['>','<','='].includes(value))c.add(mathSign(this.o.scene,0,0,value,72));else this.formula(c,String(value),this.o.data.activity==='recipe');
-   this.o.register(c);this.gesture(c,target,()=>this.o.answer(value),size,size);
+   this.o.register(c);this.gesture(c,target,()=>this.o.answer(value),size,size,true);
   });}
  private move(token:Phaser.GameObjects.Container,target:Phaser.GameObjects.Container,action:()=>void,landing?:{x:number;y:number}){
-  if(this.blocked()||!token.active)return;this.moving=true;token.disableInteractive();action();soundService.playPop();
-  const finish=()=>{this.moving=false;if(this.o.board.active&&this.o.scene.sys.isActive())this.o.redraw();};
+  if(this.blocked()||!token.active)return;this.moving=true;token.disableInteractive();
+  const cue=this.activeTransferCue;
+  const d=this.o.data,w=this.o.work,journey=d.mode==='two_ops'&&d.journeyVersion!==3;
+  const before=journey?arithmeticJourneyState(d,w.moves):undefined;
+  action();soundService.playPop();
+  const after=journey?arithmeticJourneyState(d,w.moves):undefined;
+  const complete=Boolean(cue&&(before?after!.done||after!.phase!==before.phase:w.moves.size===d.b));
+  const redraw=()=>{this.moving=false;if(this.o.board.active&&this.o.scene.sys.isActive())this.o.redraw();};
+  const finish=()=>{
+   if(!complete||!cue?.active||this.o.reduced){redraw();return;}
+   w.transferCueReveal=Boolean(after&&!after.done);
+   this.o.scene.tweens.add({targets:cue,alpha:0,scale:.8,duration:180,ease:'Sine.easeIn',onComplete:redraw,onStop:()=>{this.moving=false;}});
+  };
   if(this.o.reduced){finish();return;}
   const world=this.o.board.getWorldTransformMatrix().transformPoint(landing?.x??target.x,landing?.y??target.y-60),point=token.parentContainer?.getWorldTransformMatrix().applyInverse(world.x,world.y)??world;
   this.o.scene.tweens.add({targets:token,x:point.x,y:point.y,scale: .7,duration:210,ease:'Sine.easeInOut',onComplete:finish,onStop:()=>{this.moving=false;}});
  }
  private source(amount:number,used:Set<number>,target:Phaser.GameObjects.Container,offset=0){
   this.prop('orchard_supply_tray',-435,605,180);
+  if(used.size<amount)this.transferCue(-435,target.x,480,amount);
   for(let i=0;i<amount;i++)if(!used.has(offset+i)){const c=this.group(-560+(i%3)*125,540+Math.floor(i/3)*100);c.add(art(this.o.scene,0,0,this.o.data.tokenAsset||'tree_apple',78));this.gesture(c,target,()=>{const cart=this.o.data.prop==='cart'||this.o.data.activity==='cart',point=cart?this.cartFruitPoint(used.size,amount,1):undefined;this.move(c,target,()=>used.add(offset+i),point?{x:target.x+point.x,y:target.y+point.y}:undefined);},105,110);}
+ }
+ private transferCue(fromX:number,toX:number,y:number,amount:number){
+  const midpoint=(fromX+toX)/2;
+  const cue=this.group(this.o.data.journeyVersion===3&&Math.abs(midpoint)<150?-150:midpoint,y).setData('transferDirection',toX>fromX?'right':'left');
+  cue.add(art(this.o.scene,0,0,'fruit_transfer_arrow',36).setFlipX(toX<fromX));
+  this.digit(cue,amount,-28,-55,46);
+  cue.setData('transferAmount',amount);
+  cue.add(art(this.o.scene,30,-55,this.o.data.tokenAsset||'tree_apple',46));
+  this.activeTransferCue=cue;
+  if(this.o.work.transferCueReveal){
+   this.o.work.transferCueReveal=false;
+   if(!this.o.reduced){cue.setAlpha(0).setScale(.85);this.o.scene.tweens.add({targets:cue,alpha:1,scale:1,duration:220,ease:'Back.easeOut'});}
+  }
+  return cue;
  }
  render(){const d=this.o.data;
   if(d.activity==='stones'){this.stones();return;}
@@ -116,6 +146,7 @@ export class ArithmeticAdventureBoard{
   if(d.activity==='delivery'){this.delivery();return;}
   if(d.activity==='recipe'){this.recipe();return;}
   this.expression();
+  if(isTwoStepMissing(d)){this.illustrateTwoStepMissing();return;}
   if(d.mode==='two_ops'&&d.journeyVersion!==3){this.legacyJourney();return;}
   if(d.activity==='missing'||d.activity==='balance'){if(d.answerSlot==='result')this.harvest();else this.missing();return;}
   this.harvest();
@@ -174,6 +205,37 @@ export class ArithmeticAdventureBoard{
   const amount=Math.max(5,Number(this.o.expected)),nextExtra=Array.from({length:amount},(_,i)=>i).find(i=>!w.extra.has(i)),page=Math.floor((nextExtra??0)/5);
   for(let i=page*5;i<Math.min(amount,page*5+5);i++)if(!w.extra.has(i)){const c=this.group(-220+(i%5)*110,435);c.add(art(this.o.scene,0,0,d.tokenAsset,63));if(i===nextExtra)this.gesture(c,this.main,()=>this.move(c,this.main!,()=>w.extra.add(i)),100,105);}
   if(d.activity!=='balance')this.rabbit=this.prop('white_rabbit_npc',540,805,200).setOrigin(.5,1);this.answerCards();
+ }
+ private illustrateTwoStepMissing(){
+  const d=this.o.data,w=this.o.work;
+  const basket=this.basket(0,620,0,d.result>10||d.a>10?270:245);this.main=basket;
+  let fruit=this.o.scene.add.container(0,0);basket.add(fruit);
+  const size=Math.max(d.a,d.op1==='+'?d.a+d.b:d.a-d.b,d.result)>10?46:63;
+  const point=(i:number,count:number)=>({x:(i%5-(Math.min(5,count)-1)/2)*size*1.12,y:-75+Math.floor(i/5)*size*.94});
+  const show=(count:number)=>{fruit.destroy();fruit=this.o.scene.add.container(0,0);basket.add(fruit);for(let i=0;i<count;i++){const p=point(i,count);fruit.add(art(this.o.scene,p.x,p.y,d.tokenAsset||'tree_apple',size));}basket.setData('illustratedCount',count);};
+  show(w.missingIllustrated?d.result:d.a);
+  const run=()=>{
+   if(this.blocked())return;this.moving=true;w.missingIllustrated=false;show(d.a);
+   const alive=()=>basket.active&&this.o.board.active&&this.o.scene.sys.isActive();
+   const stop=()=>{this.moving=false;};
+   const finish=()=>{if(!alive()){stop();return;}show(d.result);w.missingIllustrated=true;stop();};
+   if(this.o.reduced){finish();return;}
+   let count=d.a;
+   const step=(phase:number,index=0)=>{
+    if(!alive()){stop();return;}
+    if(phase===2){finish();return;}
+    const amount=phase===0?d.b:d.c,op=phase===0?d.op1:d.op2;
+    basket.setData('illustratedStep',phase+1);
+    if(index===amount){this.o.scene.tweens.add({targets:basket,alpha:1,duration:500,onComplete:()=>step(phase+1),onStop:stop});return;}
+    const next=count+(op==='+'?1:-1),p=point(op==='+'?count:count-1,op==='+'?next:count);
+    if(op==='-')show(next);
+    const token=art(this.o.scene,p.x,op==='+'?-240:p.y,d.tokenAsset||'tree_apple',size);basket.add(token);
+    this.o.scene.tweens.add({targets:token,y:op==='+'?p.y:-240,x:op==='+'?p.x:p.x+100,alpha:op==='+'?1:0,duration:350,ease:'Sine.easeInOut',onComplete:()=>{token.destroy();if(!alive()){stop();return;}count=next;show(count);soundService.playPop();step(phase,index+1);},onStop:stop});
+   };
+   this.o.scene.tweens.add({targets:basket,alpha:1,duration:800,onComplete:()=>step(0),onStop:stop});
+  };
+  const hit=this.hitSize(510,310);basket.setSize(hit.w,hit.h).setInteractive({useHandCursor:true}).on('pointerup',()=>{if(!this.blocked())run();});
+  this.answerCards();if(!w.missingIllustrated)run();
  }
  private illustrateMissing(){
   const d=this.o.data,w=this.o.work,initial=d.answerSlot==='a'?d.b:d.a,added=Number(this.o.expected);
@@ -300,16 +362,14 @@ export class ArithmeticAdventureBoard{
    for(let i=0;i<count;i++){
     const row=Math.floor(i/5),columns=Math.min(5,count-row*5),x=(i%5-(columns-1)/2)*(size+5)+(parent===this.main&&!picnic?-30:0),y=-32+(row-(rows-1)/2)*(size+3);
     const token=this.o.scene.add.container(x,y);parent.add(token);token.setData('journeyFruit',true);token.add(art(this.o.scene,0,0,d.tokenAsset||'tree_apple',size));
-    // One highlighted item is movable at a time so expanded mobile hit areas
-    // cannot steal touches from neighbouring objects. All quantities stay visible.
-    if(interactive&&i===count-1){const glow=art(this.o.scene,0,0,'chibi_soft_glow',size*1.8).setAlpha(.55);token.addAt(glow,0);this.gesture(token,state.op==='+'?this.main!:recipient,()=>this.move(token,state.op==='+'?this.main!:recipient,interactive),100,110);}
+    // Every fruit can be picked; commit counts one transfer, independent of its index.
+    if(interactive)this.gesture(token,state.op==='+'?this.main!:recipient,()=>this.move(token,state.op==='+'?this.main!:recipient,interactive),size+8,size+8);
    }
   };
   pile(supply,!picnic&&state.op==='-'?state.gifted:state.supply,state.op==='+'&&!state.done?()=>w.moves.add(state.phase*100+state.completed):undefined);
   pile(this.main,state.current,state.op==='-'&&!state.done?()=>w.moves.add(state.phase*100+state.completed):undefined);
   if(picnic)pile(recipient,state.gifted);
-  // Matching operation sprites connect the physical direction with the equation.
-  if(!state.done){const cue=this.group(!picnic||state.op==='+'?-240:240,500);cue.add(mathSign(this.o.scene,0,0,state.op,48));this.digit(cue,state.phase+1,0,-65,38);}
+  if(!state.done)this.transferCue(state.op==='+'?supply.x:this.main.x,state.op==='+'?this.main.x:recipient.x,500,state.amount);
   if(state.done)this.answerCards();
  }
 
@@ -360,7 +420,7 @@ export class ArithmeticAdventureBoard{
    if(d.activity==='missing'||d.activity==='balance'){if(this.o.reduced)this.main?.setVisible(false);else if(this.main)feedback?.tween({targets:this.main,x:x-35,y:y-75,alpha:0,duration:450,ease:'Sine.easeInOut'});}
   }
   if(this.main&&(d.activity==='harvest'&&d.prop!=='cart'||d.activity==='balance'&&!isBasketIllustration(d))){const p=this.o.board.getWorldTransformMatrix().applyInverse(nene.x,nene.y),gift=this.group(p.x-36,p.y-81);for(let i=0;i<d.result;i++)gift.add(art(this.o.scene,(i%5-2)*22,Math.floor(i/5)*16,d.tokenAsset||'tree_apple',22));if(d.activity==='balance')gift.add(art(this.o.scene,0,45,'phase3_bundle_tie',32));if(this.o.reduced)this.main.setVisible(false);else feedback?.tween({targets:this.main,x:p.x-35,y:p.y-75,alpha:0,duration:450});}
-  if(this.main&&(d.prop==='cart'||d.activity==='cart')&&!this.o.reduced){
+  if(this.main&&(d.prop==='cart'||d.activity==='cart')&&!isTwoStepMissing(d)&&!this.o.reduced){
    feedback?.tween({targets:this.cartWheels,angle:360,duration:750,delay:220,ease:'Quad.easeIn'});
    feedback?.tween({targets:this.main,x:this.main.x+340,alpha:0,duration:750,delay:220,ease:'Quad.easeIn'});
   }

@@ -1,6 +1,16 @@
-# Làng Phép Cộng — bản runtime 12 trạm để Founder kiểm
+# Làng Phép Cộng — runtime 12 trạm, Founder đã nghiệm thu
 
-## Phạm vi và trạng thái hiện hành
+## Founder nghiệm thu Làng Phép Cộng — 05/10/2026
+
+Founder xác nhận trong chat rằng **Làng Phép Cộng đã OK và đã manual test**. Ghi nhận gói đảo Cộng của Phase 3 là **accepted-by-Founder**, tuyến 12 trạm (11 thường + boss 10 vòng). Xác nhận này thay các dòng chờ nghiệm thu Làng Cộng trong handoff trước; không phải xác nhận đã hoàn tất toàn bộ sáu đảo, QA toàn catalog Admin, ảnh gallery/R2 hay kiểm seam PNG bằng công cụ. Giữ nguyên ID, published revision/placement và lịch sử đã thống nhất; lượt tài liệu này không sửa nội dung Admin hoặc source gameplay.
+
+Founder đồng thời báo client hơi giật/lag/đơ trên **iPhone 12**, rõ nhất lúc nhận quả sồi sau màn chơi. Đây là work package hiệu năng mới trên baseline đã nghiệm thu. **Ưu tiên điều tra và review phương án tối ưu trước khi tiếp tục đảo kế tiếp**; không tự mở Sông Phép Trừ hay coi hiệu năng mobile đã đạt.
+
+- [Báo cáo và phương án cho Founder](../../reports/client-performance-founder-review-2026-10-05.md).
+- [Handoff kỹ thuật riêng cho AI thực thi](../../reports/client-performance-ai-handoff-2026-10-05.md).
+- Nghiệm thu dựa trên lời xác nhận của Founder; chưa có trace/FPS/iOS version/URL bản test được gửi trong lượt này. Các checklist chi tiết cũ giữ để truy vết, không được dùng để phủ nhận nghiệm thu của Founder hoặc tự suy thành log đã test từng case.
+
+## Snapshot bàn giao trước nghiệm thu
 
 Founder đã xác nhận **12 trạm** theo bản [review chi tiết](addition-village-gameplay-review-2026-10-04.md), sau đó yêu cầu làm hết gói và không dừng ở gate từng màn. Source hiện kích hoạt `addition-illustrated-v3`; 11 trạm thường và boss đã nối gameplay, map, replay, retry, validator và asset thật. Các đoạn draft/v2/19 trạm trong bàn giao trước là lịch sử, không phải catalog hiện hành. **Chưa nghiệm thu Canvas, art, âm thanh, touch hay ảnh gallery.** Không đánh dấu toàn Phase 3 hoàn tất.
 
@@ -70,7 +80,7 @@ Default tạo mới A02–A06 dùng board minh họa; A06 mới có hai đáp á
 
 Server dev hiện có: [Game](http://localhost:5174), [Admin](http://localhost:3000/games/new). Refresh Game/Workspace Web để nhận source và visual revision mới. Deploy khi Founder yêu cầu cần đưa cả Game/shared assets và Web/shared compiler lên cùng bản theo hướng dẫn hiện có; không key mới cần cấp.
 
-## Checklist Founder manual còn pending
+## Checklist của snapshot trước nghiệm thu — giữ lịch sử
 
 1. Hồ sơ thường đủ18 Rừng và hồ sơ Vượt cấp: reveal, thoại trung tính, chạm bỏ qua, đóng/reload giữa reveal, marker một lần theo child, đổi reduced motion giữa animation.
 2. Chọn từng avatar: vào đủ11 trạm + boss, đúng identity, close/back đúng vùng, không nhân đôi Nene, unlock/focus/scroll giữ theo hồ sơ.

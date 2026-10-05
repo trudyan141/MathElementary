@@ -1,0 +1,28 @@
+{
+  "repository": "addyosmani/web-quality-skills",
+  "commit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+  "upstreamPath": "skills/performance",
+  "installedAt": "2026-10-05",
+  "license": "MIT",
+  "githubStarsAtAudit": 2879,
+  "installMethod": "skill-installer --method download; no git operations",
+  "codexCopy": "/Users/trunglk/.codex/skills/web-performance",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "c122223ac43e86421958e18623979942c21b642951e2e3736dcb63eff13587c3"
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "b0c220185d88c61f7770eb127d8facf86c86d2dd1fd82b86e15a4965a0137265"
+    },
+    {
+      "path": "references/MEASUREMENT.md",
+      "sha256": "128f6f20c6c8fb55fcccd8b259cf680811022cf262dc55b03e9d623bcb555a99"
+    },
+    {
+      "path": "references/RUM.md",
+      "sha256": "a2bdf660ecb23098afbadfb83254d39cef10c0da82938225f61271bad3f81b19"
+    }
+  ]
+}

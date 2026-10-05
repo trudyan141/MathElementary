@@ -94,3 +94,12 @@ Game mới phải tạo blueprint/revision trong Admin trước; client lấy re
 ## Tải đảo mới — Founder 05/10/2026
 
 Áp dụng AGENTS§21: snapshot Admin đã publish hiện ngay → prefetch/SWR nền, TTL/dedupe/timeout, cold-cache chờ/thử lại không đơ. Đồng bộ cờ vùng active cho Admin Tạo/Sửa/OCR khi Founder mở đảo; không đổi unlock của bé. Không dùng catalog source riêng cho đảo mới.
+
+## 22. Node đồng nhất, đường đi đa dạng theo từng đảo — Founder 05/10/2026
+
+Toàn bộ các hòn đảo trong game (Rừng Số Học, Làng Phép Cộng, Sông Phép Trừ...) BẮT BUỘC phải dùng chung cấu trúc component node, bố cục bên trong node và quy cách mỹ thuật; hình dáng đường đi, tọa độ trạm và bước nhảy được phép khác nhau theo từng đảo để tạo sự đa dạng:
+- Bảng tên gỗ của trạm chơi (`wooden_sign`) BẮT BUỘC đặt cố định **ngay bên dưới** node tròn tại tọa độ tương đối `(x = 0, y = 80)`. TUYỆT ĐỐI CẤM dời sang bên hông hay đặt lệch trên bất kỳ thiết bị nào (kể cả mobile iPhone hay desktop).
+- Kích thước bảng tên chuẩn Chibi: rộng 188px, cao 46px (hoặc `Math.max(46, label.height + 12)`). TUYỆT ĐỐI CẤM phóng to khung bảng to đùng (130px) làm thô giao diện.
+- Font chữ chuẩn: `'Baloo 2', 'Fredoka', sans-serif`, cỡ 17px, màu `#FFF8EE`, viền `#5C3D2E` 3px, wordWrap 174, căn giữa `(0.5, 0.5)`. Container: `[glow, disc, numberText, plate, label, badge, lock, hit]`.
+- **Đường đi & Bước nhảy riêng theo đảo:** Mỗi map được có hình dáng path, khoảng cách ngang, nhịp cao độ và quỹ đạo/bước nhảy phù hợp địa hình riêng. Không ép mọi đảo dùng bước ngang 260px hay đường đi của Rừng. Runtime hiện dùng `layoutPath(catalog, height, regionId)` và `REGION_PATH_CONFIGS`: Rừng giữ bước ngang 260px; Làng Phép Cộng dùng 290px và nhịp cao độ riêng. Có thể bổ sung layout riêng khi cần, nhưng phải giữ nguyên chuẩn node/bảng tên/font/hit area và các cơ chế scroll, culling, focus, chuyển view an toàn. Xem chi tiết tại [AGENTS.md §22](../AGENTS.md#22-node-đồng-nhất-đường-đi-đa-dạng-theo-từng-đảo--founder-05102026).
+

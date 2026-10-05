@@ -1,12 +1,8 @@
 // Exercise actual authoring, pinned model and scene completion without browser/ENV.
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),{Module}=require('node:module');
-// Reuse fixture definitions only; legacy counting assertions target an older reward policy.
-const harnessPath=path.join(__dirname,'check-counting-loop.cjs');
-const harness=new Module(harnessPath,module);harness.filename=harnessPath;harness.paths=module.paths;
-const definitions=fs.readFileSync(harnessPath,'utf8').split("for(const id of ['nf_001','nf_002'])")[0].replace('Date,console}', 'Date,console,structuredClone}');
-harness._compile(definitions+'\nmodule.exports={load,fixture,root,gameApi,soundStub};',harnessPath);
-const {load,fixture,root,gameApi,soundStub}=harness.exports;
+// The fixture module no longer executes legacy counting tests on import.
+const {load,fixture,root,gameApi,soundStub}=require('./check-counting-loop.cjs');
 const {compileContent,scoreContent}=load(root+'/packages/shared-types/src/content-runtime.ts');
 const {setPinned,pinned}=load(root+'/apps/game/src/services/pinnedRuntime.ts');
 const {SortingEggsScene}=load(root+'/apps/game/src/scenes/SortingEggsScene.ts');

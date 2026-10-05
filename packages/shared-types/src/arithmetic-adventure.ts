@@ -33,6 +33,7 @@ export function compileArithmeticAdventure(id:string,raw:Record<string,any>):Ari
   const formula=`${a}${op1}${b}`;
   return [question('1',formula,[formula,`${a}${op1==='+'?'-':'+'}${b}`,`${a}${op1}${b===20?b-1:b+1}`],`Có ${a} chiếc bánh, ${word(op1)} ${b} chiếc. Con gắn phép tính đúng lên bàn nhé.`)];
  }
+ if(double&&['A03','S03'].includes(d.profile)&&(activity!=='missing'||d.journeyVersion===3))throw Error('Bài thiếu số hai bước dùng một giỏ và một ô trống');
  if(double&&d.journeyVersion===3){
   if(op1!=='+'||op2!=='+')throw Error('Hành trình hai chuyến mới chỉ dùng hai lần thêm quả');
   // One authored round, two independently scored stops; the second keeps the first load.
@@ -43,7 +44,7 @@ export function compileArithmeticAdventure(id:string,raw:Record<string,any>):Ari
  }
  const expected=answerSlot==='result'?result:base[answerSlot];
  const itemName=({tree_apple:'quả táo',berry:'quả dâu',carrot:'củ cà rốt',life_square_cookie:'chiếc bánh'} as Record<string,string>)[d.tokenAsset||'tree_apple']||'đồ vật';
- const prompt=double?`${['picnic','festival'].includes(activity)?'Bàn giữa':'Xe'} có ${a} ${itemName}. ${op1==='+'?`Lấy thêm ${b} từ khay trái`:`${['picnic','festival'].includes(activity)?'Tặng':'Chuyển'} ${b} ${['picnic','festival'].includes(activity)?'vào giỏ phải':'từ xe vào khay trái'}`}, rồi ${op2==='+'?`lấy thêm ${c} từ khay trái`:`${['picnic','festival'].includes(activity)?'tặng':'chuyển'} ${c} ${['picnic','festival'].includes(activity)?'vào giỏ phải':'từ xe vào khay trái'}`}. Con chuyển từng vật, rồi điền ${answerSlot==='result'?'kết quả':'số còn thiếu'} nhé.`:
+ const prompt=double&&['A03','S03'].includes(d.profile)?`Con xem cùng một giỏ thay đổi hai bước: ${op1==='+'?'thêm':'bớt'} rồi ${op2==='+'?'thêm':'bớt'}. Điền số còn thiếu trong biểu thức. Chạm giỏ để xem lại.`:double?`${['picnic','festival'].includes(activity)?'Bàn giữa':'Xe'} có ${a} ${itemName}. ${op1==='+'?`Lấy thêm ${b} từ khay trái`:`${['picnic','festival'].includes(activity)?'Tặng':'Chuyển'} ${b} ${['picnic','festival'].includes(activity)?'vào giỏ phải':'từ xe vào khay trái'}`}, rồi ${op2==='+'?`lấy thêm ${c} từ khay trái`:`${['picnic','festival'].includes(activity)?'tặng':'chuyển'} ${c} ${['picnic','festival'].includes(activity)?'vào giỏ phải':'từ xe vào khay trái'}`}. Con chuyển từng vật, rồi điền ${answerSlot==='result'?'kết quả':'số còn thiếu'} nhé.`:
  activity==='stones'?`Từ đá số ${a}, con ${op1==='+'?'tiến':'lùi'} ${b} bước. Đặt đá để qua suối nhé.`:
  ['missing','balance'].includes(activity)&&op1==='+'&&answerSlot!=='result'&&!double?`Cùng một giỏ: lúc đầu có ${answerSlot==='a'?b:a} ${itemName}, sau đó có ${result}. Con xem giỏ thay đổi rồi điền số vừa thêm nhé. Chạm giỏ để xem lại.`:
  d.prop==='cart'&&op1==='+'?`Khay một có ${a} ${itemName}. Con kéo thêm ${b} vào xe; quả sẽ nằm ở khay hai. Con đếm cả hai khay rồi điền tổng nhé.`:

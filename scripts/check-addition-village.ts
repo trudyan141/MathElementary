@@ -119,7 +119,8 @@ const helpers={art:(_scene:any,x:number,y:number,key:string,h:number)=>draw(x,y,
 const {ArithmeticAdventureBoard,arithmeticArtForData}=model('apps/game/src/ui/arithmeticAdventure.ts',{'phaser':PhaserAdapter,'./gameplayArt':helpers,'../services/audio':{soundService:{playPop(){},playMaterial(){},speakPrompt(){},playAdditionChime(){}}}});
 for(const levels of [ADDITION_DRAFT_V3_LEVELS,ILLUSTRATED_V2_ADDITION_LEVELS])for(const level of levels.filter(level=>!level.isBoss))for(const question of compileArithmeticAdventure(level.levelId,level.gameplayData)){
  allowed=new Set(arithmeticArtForData(question.data));['number_socket','number_glyphs','math_signs','cta_play_plate'].forEach(key=>allowed.add(key));
- const work={moves:new Set<number>(),extra:new Set<number>(),delivered:new Set<number>()},board=new Node(),scene={scale:{width:1920,height:1080},game:{canvas:{clientWidth:960}},sys:{isActive:()=>true},input:{setDraggable(){}},add:{container:(x:number,y:number)=>new Node(x,y),text:(x:number,y:number,text:string)=>new Node(x,y).setData('text',text)},tweens:{add(config:any){for(const target of Array.isArray(config.targets)?config.targets:[config.targets])for(const key of ['x','y','t','angle'])if(typeof config[key]==='number')target[key]=config[key];config.onUpdate?.();config.onComplete?.();return {};},killTweensOf(){}}};
+ const tweenLog:any[]=[];
+ const work={moves:new Set<number>(),extra:new Set<number>(),delivered:new Set<number>()},board=new Node(),scene={scale:{width:1920,height:1080},game:{canvas:{clientWidth:960}},sys:{isActive:()=>true},input:{setDraggable(){}},add:{container:(x:number,y:number)=>new Node(x,y),text:(x:number,y:number,text:string)=>new Node(x,y).setData('text',text)},tweens:{add(config:any){tweenLog.push(config);for(const target of Array.isArray(config.targets)?config.targets:[config.targets])for(const key of ['x','y','t','angle'])if(typeof config[key]==='number')target[key]=config[key];config.onUpdate?.();config.onComplete?.();return {};},killTweensOf(){}}};
  const cards:any[]=[];
  const adventure=new ArithmeticAdventureBoard({scene,board,data:question.data,work,choices:question.options,expected:question.expected,reduced:true,locked:()=>false,answer(){},redraw(){},manipulated(){},register(c:any){cards.push(c);}});
  adventure.render();
@@ -162,11 +163,22 @@ for(const levels of [ADDITION_DRAFT_V3_LEVELS,ILLUSTRATED_V2_ADDITION_LEVELS])fo
    const render=()=>{const root=new Node();game=new ArithmeticAdventureBoard({scene,board:root,data,work,choices:compiled[0].options,expected:compiled[0].expected,reduced:false,locked:()=>false,answer(){},redraw(){},manipulated(){},register(){}});game.render();load=game.main;assert(!root.list.some((node:any)=>node.list.some((image:any)=>image.getData('assetKey')==='wicker_basket')),'Two-operation cart has no right basket');return root;};
    for(let step=0;step<3;step++){
     const root=render();assert(!game.canAnswer(compiled[0].expected));
-    const token=root.list.flatMap((node:any)=>node.list).find((node:any)=>node.getData('destinations'));
+    const state=model('apps/game/src/ui/arithmeticJourney.ts').arithmeticJourneyState(data,work.moves);
+    const activeFruit=root.list.flatMap((node:any)=>node.list).filter((node:any)=>node.getData('journeyFruit')&&node.getData('destinations'));
+    assert.equal(activeFruit.length,state.op==='+'?state.supply:state.current,'Every fruit in the source prop can be picked');
+    const cue=root.list.find((node:any)=>node.getData('transferDirection'));
+    assert.equal(cue.getData('transferDirection'),state.op==='+'?'right':'left');
+    assert(cue.list.some((node:any)=>node.getData('assetKey')==='fruit_transfer_arrow'),'Cue uses canonical arrow');
+    assert(cue.list.some((node:any)=>node.getData('assetKey')===(data.tokenAsset||'tree_apple')),'Cue shows actual transfer object');
+    assert.equal(cue.getData('transferAmount'),state.amount,'Cue shows current operand, not step index or remaining count');
+    assert(cue.list.some((node:any)=>node.getData('numberValue')===state.amount),'Quantity appears before fruit');
+    const token=activeFruit[step%activeFruit.length];
     assert(token,'Each addition/subtraction exposes a playable fruit');
     const destination=token.getData('destinations')[0].target,world=destination.getWorldTransformMatrix().transformPoint(0,0),local=token.parentContainer.getWorldTransformMatrix().applyInverse(world.x,world.y);
     token.handlers.dragstart[0]();token.handlers.drag[0]({},local.x,local.y);token.handlers.dragend[0]();
     assert.equal(work.moves.size,step+1,'Child coordinates support drag across both operations');
+    const fades=tweenLog.filter((t:any)=>t.targets===cue&&t.alpha===0);
+    assert.equal(fades.length,state.completed+1===state.amount?1:0,'Cue fades only after the required final fruit lands');
    }
    render();assert(game.canAnswer(compiled[0].expected));
    const fruit=load.list.filter((node:any)=>node.getData('journeyFruit'));assert.equal(fruit.length,data.result,'Final fruit quantity agrees with two-operation result');
@@ -353,8 +365,8 @@ assert(!validAdditionBossSelection([repeated,same,...context.blueprints.filter((
 console.log('Actual boss model and shared server contract agree; reject mixed revisions and adjacent repeats.');
 
 import {additionMapLayout} from '../apps/game/src/models/additionMapLayout';
-for(const ratio of [.15,.195,.25,.44,.5,.75,1]){const layout=additionMapLayout(ratio);assert(layout.fontSize*ratio>=14);assert(layout.labelContentWidth>0);if(layout.compact){assert(layout.spacing>layout.discSize+layout.labelWidth);assert(layout.labelX-layout.labelWidth/2>layout.discSize/2);assert(layout.tail>layout.labelX+layout.labelWidth/2);}}
-console.log('Addition map reflow: physical type size and nonoverlapping horizontal label/node geometry passed.');
+for(const ratio of [.15,.195,.25,.44,.5,.75,1]){const layout=additionMapLayout(ratio);assert.equal(layout.compact,false);assert.equal(layout.labelX,0);assert.equal(layout.labelY,80);assert.equal(layout.labelWidth,188);assert.equal(layout.discSize,115);assert(layout.labelContentWidth>0);}
+console.log('Addition map: shared node presentation, independent route spacing.');
 
 // Exercise shared Phase 3 socket feedback on the real scene handler.
 const {EnhancedTasksScene:SocketFeedbackScene}=model('apps/game/src/scenes/Phase3GamesScene.ts',{
@@ -375,3 +387,36 @@ for(const expected of [7,'<','+']){
  assert(holds.includes(1100),'Shared socket keeps result visible before advancing');
 }
 console.log('Accepted socket number/sign and observation hold checks passed.');
+
+// Authored two-step missing-number boards use one basket and one answer socket.
+for(const profile of ['A03','S03'])for(const [op1,op2] of [['+','+'],['-','-'],['+','-'],['-','+']])for(const answerSlot of ['a','b','c','result'])for(const reduced of [false,true]){
+ const data={schemaVersion:1,profile,adventureVersion:2,mode:'two_ops',activity:'missing',journeyVersion:2,a:9,b:4,c:2,op1,op2,answerSlot,tokenAsset:'tree_apple',resultMin:0,resultMax:20};
+ const compiled=compileContent('two-step-missing','task_variant',data),q=compileArithmeticAdventure('two-step-missing',data)[0];
+ assert.equal(compiled.questions[0].expected,q.expected);
+ assert.equal(compiled.questions.length,1);
+ allowed=new Set(arithmeticArtForData(q.data));['number_socket','number_glyphs','math_signs','cta_play_plate'].forEach(key=>allowed.add(key));
+ const board=new Node(),work:any={moves:new Set(),extra:new Set(),delivered:new Set()},queue:any[]=[],counts:number[]=[];
+ const scene:any={scale:{width:1920,height:1080},game:{canvas:{clientWidth:960}},sys:{isActive:()=>true},input:{setDraggable(){}},add:{container:(x:number,y:number)=>new Node(x,y),text:(x:number,y:number,text:string)=>new Node(x,y).setData('text',text)},tweens:{add(c:any){queue.push(c);return {};},killTweensOf(){}}};
+ const submitted:any[]=[];
+ const make=()=>new ArithmeticAdventureBoard({scene,board,data:q.data,work,choices:q.options,expected:q.expected,reduced,locked:()=>false,answer(v:any){submitted.push(v);},redraw(){},manipulated(){},register(){}});
+ const game:any=make();game.render();
+ const basket=game.main;assert.equal(board.list.filter((n:any)=>n.list.some((c:any)=>c.getData('assetKey')==='wicker_basket')).length,1);
+ assert.equal(board.list.filter((n:any)=>n.list.some((c:any)=>c.getData('assetKey')==='number_socket')).length,1);
+ if(!reduced){assert.equal(basket.getData('illustratedCount'),9);assert(!game.canAnswer(q.expected));}
+ let guard=60;
+ while(queue.length&&guard--){const c=queue.shift();assert(!game.canAnswer(q.expected),'Answers wait until both steps settle');c.onComplete?.();counts.push(basket.getData('illustratedCount'));}
+ assert(guard>0,'Animation terminates');assert.equal(basket.getData('illustratedCount'),q.data.result);assert(game.canAnswer(q.expected));
+ assert(game.canAnswer(q.options.find((v:any)=>v!==q.expected)),'Wrong choices reach scoring after illustration');
+ const card=board.list.find((n:any)=>n.list.some((c:any)=>c.getData('numberValue')===q.expected)&&n.getData('destinations'));
+ card.handlers.pointerdown[0]({id:7});card.handlers.pointerup[0]({id:7});
+ assert.deepEqual(submitted,[q.expected],'A single answer-card tap submits without tapping socket');
+ card.handlers.pointerup[0]({id:7});assert.equal(submitted.length,1,'Release without a fresh press does not submit twice');
+ card.handlers.pointerdown[0]({id:7});card.handlers.pointerout[0]();card.handlers.pointerup[0]({id:7});assert.equal(submitted.length,1,'Leaving card cancels tap');
+ const intermediate=op1==='+'?13:5;
+ if(!reduced){assert(counts.includes(intermediate),'First step settles before second step');assert(counts.every(n=>n>=0&&n<=20));}
+ const restored:any=make();restored.render();assert.equal(queue.length,0,'Completed illustration survives resize/wrong answer');assert.equal(restored.main.getData('illustratedCount'),q.data.result);
+ restored.main.handlers.pointerup[0]();if(!reduced){assert(!restored.canAnswer(q.expected));assert(queue.length>0,'Basket tap replays both steps');}
+ const rand=rng(71);for(let i=0;i<20;i++){const practice=randomArithmeticAdventure(data,(min,max)=>min+Math.floor(rand()*(max-min+1)));const next=compileContent('practice-missing','task_variant',practice);assert.equal(next.questions.length,1);assert.equal(next.blueprint.gameplayData.answerSlot,answerSlot);}
+}
+assert.throws(()=>compileContent('negative-step','task_variant',{schemaVersion:1,profile:'A03',adventureVersion:2,mode:'two_ops',activity:'missing',a:1,b:2,c:3,op1:'-',op2:'+',answerSlot:'b'}));
+console.log('PASS: two-step missing basket ++/--/+-/-+, all four blank positions, one socket, animation/gates/replay/resize/reduced motion, practice and negative intermediate validation.');

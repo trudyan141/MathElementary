@@ -69,3 +69,11 @@ Mỗi trạm dùng số thứ tự placement, tên bảng gỗ, trạng thái kh
 5. Gửi ảnh/video hoặc comment theo node/art/motion; giữ checklist art/runtime/UX ở `pending` cho đến khi xử lý xong.
 
 **Chưa làm trong gói này:** sửa blueprint 17 game Forest theo góp ý sau manual QA; tạo mockup ảnh màn hình; thay đổi luật mở các đảo Trừ/Hình/Đo/Thời gian; nạp 19 placement Addition vào database production. Catalog runtime fallback chạy được khi database trống, còn publish DB là thao tác tích hợp riêng.
+
+## Đường đi riêng theo đảo — Founder 05/10/2026
+
+Mỗi đảo được có hình dáng path, khoảng cách trạm, nhịp cao độ và bước nhảy riêng để đa dạng theo địa hình. Chỉ component node, bảng tên dưới node `(0,80)`, kích thước, typography, hit area và quy cách mỹ thuật phải đồng nhất theo AGENTS §22. Không ép toàn bộ map dùng bước ngang 260px của Rừng.
+
+Làng Phép Cộng hiện dùng `REGION_PATH_CONFIGS.addition_village`: trạm đầu x=270, bước ngang290px, nhịp y ở canvas cao1080 là `[680,620,710,580,670,590,460,580,470,360,690,580,700]`, lặp theo catalog và co theo chiều cao; đuôi cuộn300px. `layoutPath(catalog,height,regionId)` và `pathWidth(levels,regionId)` cùng chọn cấu hình vùng khi vào đảo, resize hoặc revalidate catalog. Bé vẫn nhảy tới đúng tọa độ node bằng hop component chung, có reduced motion. Giữ catalog/revision/placement Admin hiện hành; sửa đường đi không thay nội dung game hay đáp án.
+
+Reuse toàn bộ asset hiện có; không ENV, key, schema hoặc migration mới. Founder manual QA hình dáng đường đi, khoảng cách, cuộn cuối tuyến, resize và bước nhảy còn pending. Gallery fingerprint tự invalidation theo source Game; không tự browser capture.

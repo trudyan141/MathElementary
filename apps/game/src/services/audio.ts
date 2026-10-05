@@ -111,6 +111,28 @@ class SoundSynthesizer {
     osc.stop(now + 0.09);
   }
 
+  /** Generated soft applause, owned by the modal; mute/volume/scene teardown are immediate. */
+  playIslandApplause(buffer?: AudioBuffer): SceneSound {
+    const ctx=this.getContext();let source:AudioBufferSourceNode|undefined,gain:GainNode|undefined,offset=0,started=0,ended=false;
+    const detach=()=>{if(source){source.onended=null;try{source.stop();}catch{}source.disconnect();source=undefined;}gain?.disconnect();gain=undefined;};
+    const sound:SceneSound={
+      stop:()=>{ended=true;detach();this.sceneSounds.delete(sound);},
+      pause:()=>{if(source&&ctx)offset+=ctx.currentTime-started;detach();},
+      resume:()=>{
+        if(ended||source)return;
+        if(!ctx||!buffer||offset>=buffer.duration||this.isMuted||!this.settings.effects){sound.stop();return;}
+        // Unsupported/failed audio decoding must never interrupt the reward modal.
+        try {
+          started=ctx.currentTime;source=ctx.createBufferSource();source.buffer=buffer;gain=ctx.createGain();
+          gain.gain.value=this.settings.effects*.65;source.connect(gain);gain.connect(ctx.destination);
+          source.onended=()=>sound.stop();source.start(0,offset);
+        } catch { sound.stop(); }
+      },
+      refreshVolume:()=>{if(gain&&ctx)gain.gain.setValueAtTime(this.settings.effects*.65,ctx.currentTime);},
+    };
+    this.sceneSounds.add(sound);sound.resume();return sound;
+  }
+
   /** A short warm bell cue for opening Làng Phép Cộng; never starts background audio. */
   playAdditionChime() {
     if (this.isMuted || !this.settings.effects) return;

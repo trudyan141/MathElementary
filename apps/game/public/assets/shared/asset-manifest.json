@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "version": "1.0.0",
   "phase": "shared",
-  "updatedAt": "2026-10-04",
+  "updatedAt": "2026-10-05",
   "families": {
     "author_chibi": {
       "familyId": "author_chibi",
@@ -7308,6 +7308,152 @@
             "maxColoredAlpha": 8,
             "review": "PNG unchanged; alpha is not declared 100% clean; Founder visual QA pending"
           }
+        },
+        "fruit_transfer_arrow": {
+          "assetId": "fruit_transfer_arrow",
+          "path": "assets/shared/props/game/fruit-transfer-arrow-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 129,
+              "y": 56,
+              "width": 1914,
+              "height": 613
+            }
+          },
+          "consumers": [
+            "03EPlus",
+            "03GPlus",
+            "Admin/A06",
+            "Admin/S05"
+          ],
+          "phases": [
+            3
+          ],
+          "generator": "built-in image_gen",
+          "version": "1.0.0",
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "promptSidecar": "assets/shared/props/game/fruit-transfer-arrow-v1.prompt.md",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    "island_celebration": {
+      "familyId": "island_celebration",
+      "description": "island celebration",
+      "consumers": [
+        "VictoryScene/island-clear-modal"
+      ],
+      "phases": [
+        1,
+        3
+      ],
+      "assets": {
+        "island_celebration_panel": {
+          "assetId": "island_celebration_panel",
+          "path": "assets/shared/props/ui/island-celebration-panel-v1.png",
+          "dimensions": "1610x977",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 14,
+              "y": 10,
+              "width": 1583,
+              "height": 929
+            }
+          },
+          "consumers": [
+            "VictoryScene/island-clear-modal"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a1066b-df40-71d2-9a28-a9a992f1651e/exec-0128a685-4d3b-40fc-8240-42123f0dc87a.png",
+          "promptSidecar": "assets/shared/props/ui/island-celebration-panel-v1.prompt.md"
+        },
+        "forest_spirit_clap": {
+          "assetId": "forest_spirit_clap",
+          "path": "assets/shared/characters/boss/forest-spirit-clap-v1.png",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "open": {
+              "x": 355,
+              "y": 2,
+              "width": 504,
+              "height": 701
+            },
+            "closed": {
+              "x": 1348,
+              "y": 2,
+              "width": 472,
+              "height": 702
+            }
+          },
+          "consumers": [
+            "VictoryScene/island-clear-modal"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a1066b-df40-71d2-9a28-a9a992f1651e/exec-c95403ab-658d-4bf2-9b81-f3c014ec27eb.png",
+          "promptSidecar": "assets/shared/characters/boss/forest-spirit-clap-v1.prompt.md"
+        },
+        "boss_addition_lion_clap": {
+          "assetId": "boss_addition_lion_clap",
+          "path": "assets/shared/characters/island-bosses/boss-addition-lion-clap-v1.png",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "open": {
+              "x": 145,
+              "y": 12,
+              "width": 637,
+              "height": 863
+            },
+            "closed": {
+              "x": 953,
+              "y": 12,
+              "width": 639,
+              "height": 863
+            }
+          },
+          "consumers": [
+            "VictoryScene/island-clear-modal"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a1066b-df40-71d2-9a28-a9a992f1651e/exec-ba0ea5fb-1b0f-4bb7-992f-85f19f29611b.png",
+          "promptSidecar": "assets/shared/characters/island-bosses/boss-addition-lion-clap-v1.prompt.md"
         }
       }
     }

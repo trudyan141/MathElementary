@@ -6,7 +6,7 @@ const { PGlite } = require('../apps/web/node_modules/@electric-sql/pglite');
 function load(file, globals = {}, replacements = {}) {
  const module = { exports: {} };
  const source = ts.transpileModule(fs.readFileSync(file,'utf8'), {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText;
- vm.runInNewContext(source, {module,exports:module.exports,require:id=>replacements[id] ?? require('../apps/web/node_modules/'+id),console,Response,AbortController,Buffer,URL,URLSearchParams,...globals}, {filename:file});
+ vm.runInNewContext(source, {module,exports:module.exports,require:id=>replacements[id] ?? require('../apps/web/node_modules/'+id),console,Response,AbortController,Buffer,URL,URLSearchParams,structuredClone,...globals}, {filename:file});
  return module.exports;
 }
 async function run() {
@@ -72,24 +72,24 @@ async function run() {
  assert.equal(await switchedAward, false); assert.equal(gameApi.getProfile().childId, 'cache-child-c');
  console.log('PASS: confirmed exam wallet reconciles only unchanged active owner/child, never rolls back an intervening local edit or switches a child.');
  const { ExamLevelPathScene } = harness.load(harness.root + '/apps/game/src/scenes/ExamLevelPathScene.ts');
+ // Current exam runtime compiles immutable payloads and obtains a server run first.
+ const { openExamItem } = harness.load(harness.root + '/apps/game/src/services/examRuntime.ts');
  let campaignLaunches = 0;
- const unavailableScene = { scene: { get: () => ({}), start: () => campaignLaunches++ } };
- for (const mechanicType of ['tap_count', 'compare_balance', 'unsupported'])
-  ExamLevelPathScene.prototype.handleNodeClick.call(unavailableScene, 0, { mechanicType });
- assert.equal(campaignLaunches, 0, 'Unimplemented exam adapters cannot launch campaign defaults or rewards');
- for (const [mechanicType, expected] of Object.entries({tap_count:'Gameplay03Scene',compare_balance:'Gameplay03CScene',drag_drop:'Gameplay03AScene',number_line:'Gameplay03BScene',missing_number:'Gameplay03EScene',sort:'Gameplay03DScene',puzzle_gate:'Gameplay03FScene',boss_review:'Gameplay03GScene'})) {
-  let launched;
-  const item = { mechanicType, itemId: 'pinned-item' };
-  const exam = { items: [item], assignmentId: 'assignment' };
-  const adapter = { exam, scene: { get: () => ({ acceptsExamContext: true }), start: (key, data) => { launched = { key, data }; } } };
-  ExamLevelPathScene.prototype.handleNodeClick.call(adapter, 0, item);
-  assert.equal(launched.key, expected); assert.equal(launched.data.examContext.itemData, item); assert.equal(launched.data.examContext.exam, exam);
- }
-
- console.log('PASS: assigned exam cannot fall through to campaign defaults when its pinned-item/run adapter is unavailable.');
+ const unavailableScene = { sys:{isActive:()=>true}, scene: { start: () => campaignLaunches++ } };
+ await assert.rejects(openExamItem(unavailableScene, {assignmentId:'assignment',items:[{blueprintId:'invalid',mechanicType:'unsupported',gameplayPayload:{}}]}, 0));
+ assert.equal(campaignLaunches, 0, 'Invalid immutable exam payload cannot launch campaign defaults');
+ const guarded = { busy:false,isExamCompleted:false,completedIndices:new Set([0]),requiredIndices:new Set([0,1]),currentIndex:1,moveActors(){campaignLaunches++;} };
+ await ExamLevelPathScene.prototype.handleNodeClick.call(guarded,0,{});
+ await ExamLevelPathScene.prototype.handleNodeClick.call(guarded,2,{});
+ assert.equal(campaignLaunches,0,'Completed and non-required exam nodes cannot enter gameplay');
+ await ExamLevelPathScene.prototype.handleNodeClick.call(guarded,1,{});
+ assert.equal(campaignLaunches,1);assert.equal(guarded.busy,true);
+ await ExamLevelPathScene.prototype.handleNodeClick.call(guarded,1,{});
+ assert.equal(campaignLaunches,1,'Busy exam node ignores duplicate clicks');
+ console.log('PASS: immutable unsupported payload fails closed; exam node gates prevent duplicate/completed/non-required launches.');
 
  let requests=0, mode=200;
- const api=load('apps/web/src/lib/admin-query.tsx',{fetch:async(_url,init)=>{assert.equal(init.credentials,'include');assert.equal(init.cache,'no-store');requests++;return new Response(JSON.stringify(mode===200?{value:7}:{error:'denied'}),{status:mode});}});
+ const api=load('apps/web/src/lib/admin-query.tsx',{fetch:async(_url,init)=>{assert.equal(init.credentials,'include');assert.equal(init.cache,'no-store');requests++;return new Response(JSON.stringify(mode===200?{value:7}:{error:'denied'}),{status:mode});}}, {'@/src/components/ui/button':{Button:()=>null},'@/src/components/admin/ui':{Notice:()=>null,LoadingSkeleton:()=>null}});
  const client=new QueryClient({defaultOptions:{queries:{staleTime:60_000,retry:false,gcTime:Infinity}}});
  const query={queryKey:api.adminKeys.resource('owner-a','/api/admin/games?status=published'),queryFn:({signal})=>api.adminRequest('/api/admin/games?status=published',{signal})};
  await Promise.all([client.fetchQuery(query),client.fetchQuery(query)]);await client.fetchQuery(query);assert.equal(requests,1);
@@ -120,9 +120,13 @@ async function run() {
  const pagination=load('apps/web/src/lib/admin-pagination.ts');
  const replacements={
   'next/server':{NextResponse:{json:(body,options)=>({status:options?.status||200,json:async()=>body})}},
-  '@/src/lib/admin-auth':{getAdminSession:async()=>({userId:'test-admin'}),recordAdminAudit:async()=>{}},
+  '@/src/lib/admin-auth':{getAdminSession:async()=>({userId:'test-admin'}),adminDenied:async()=>false,recordAdminAudit:async()=>{}},
   '@/src/lib/access':{validOrigin:()=>true},
   '@/src/lib/admin-pagination':pagination,
+  '@/src/lib/content':{},
+  '@/src/lib/addition-admin-catalog':{ensureAdditionAdminCatalog:async()=>[]},
+  '@/src/lib/game-placement':load('apps/web/src/lib/game-placement.ts'),
+  '../../../../../../../packages/shared-types/src/gameplay-policy':harness.load(harness.root+'/packages/shared-types/src/gameplay-policy.ts'),
   '@/src/lib/pool':{pool:{query:async(text,values)=>pg.query(text,values)}},
  };
  replacements['../../../../lib/admin-auth']=replacements['@/src/lib/admin-auth'];
@@ -145,6 +149,12 @@ async function run() {
  CREATE TABLE game_child_profiles(child_id text PRIMARY KEY,parent_id text,profile jsonb,updated_at timestamptz);
  INSERT INTO game_child_profiles SELECT 'child'||i,'parent'||((i-1)/3),jsonb_build_object('nickname','Child'||i,'chosenAvatarId','chibi_miu_cat','totalAcorns',0,'acorns',999,'totalStars',3,'completedLevels',jsonb_build_array('nf_001')),'2026-10-01 00:00:00.123456+00' FROM generate_series(1,36) i;
  INSERT INTO game_exams SELECT 'exam'||i,'Exam'||i,null,1,'draft',null,'2026-10-01 00:00:00.123456' FROM generate_series(1,31) i;`);
+ await pg.exec(`ALTER TABLE game_blueprint_versions ADD COLUMN grade_level int DEFAULT 1;
+ ALTER TABLE game_level_placements ADD COLUMN region_id text DEFAULT 'number_forest';
+ CREATE TABLE game_curriculum_nodes(node_id text,region_id text,grade_level int,target_skill_id text,topic_number int,skill_name_vi text);
+ ALTER TABLE admin_ingestion_jobs ADD COLUMN synthetic boolean DEFAULT false;
+ ALTER TABLE admin_ingestion_jobs ADD COLUMN error_code text;
+ CREATE TABLE admin_source_objects(job_id text,verified_absent_at timestamptz);`);
  for(const [name,field,id,count] of [['games','games','blueprintId',123],['documents','jobs','job_id',31],['users','families','parentId',12],['exams','exams','exam_id',32]]){
   let cursor='',ids=[];
   do{const page=await get(name,'limit=10&summary=1'+(cursor?'&cursor='+encodeURIComponent(cursor):''));assert.ok(page[field].length<=10);

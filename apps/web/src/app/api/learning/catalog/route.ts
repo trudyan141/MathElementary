@@ -35,6 +35,7 @@ export async function GET(request: NextRequest) {
           b.lifecycle_status AS "status",
           v.version_number AS "version",
           v.version_id AS "contentVersionId",
+          v.grade_level AS "gradeLevel",
           v.name_vi AS "nameVi",
           v.cognitive_level AS "cognitiveLevel",
           v.cognitive_label_vi AS "cognitiveLabelVi",

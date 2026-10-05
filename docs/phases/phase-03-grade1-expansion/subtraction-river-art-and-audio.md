@@ -1,0 +1,101 @@
+# Sông Phép Trừ — map, mockup, asset/action và âm thanh
+
+05/10/2026 — **planned, chờ Founder duyệt**. Owner quyết định: [plan Founder](subtraction-river-founder-review-2026-10-05.md). Đây là inventory/prompt hướng thi công, không asset đã generate hoặc đã art-approved. Đọc [shared workflow](../shared-asset-screen-workflow.md), Art Bible và prompt book Phase3 trước generation. Không crop mockup, không tạo toàn bộ art trước code từng màn.
+
+## 1. Phạm vi và hướng mỹ thuật
+
+15 placement đề xuất:14 thường+boss10 câu. Map path khác Cộng: lối đất men bờ sông, uốn chậm, nước mint/xanh trời, lau sậy và cầu ở hậu cảnh. Gameplay dùng bờ sông gần, bến chia quà, bến Hải Ly; không copy nền vườn hoặc dùng xe quả làm thuyền. Giữ Chibi Storybook đầu lớn, vật liệu matte, pastel ấm, viền #5C3D2E; không3D/plastic/black outline/neon/text bake. Bé chọn avatar nào thì đúng avatar đó trên mọi view.
+
+**Admin sở hữu map:** asset tile/nền được đăng ký canonical, Admin chọn bằng assetId và lưu map draft/immutable revision; preview và publish trước client load. Source không chứa catalog/tọa độ Sông độc lập thay Admin. ID mới bên dưới là proposal, kiểm trùng registry trước tạo; file/version do review quyết định.
+
+## 2. Inventory toàn đảo trước generation
+
+| Family / assetId | Evidence hiện có hoặc gap | Consumers | Quyết định thi công |
+|---|---|---|---|
+| region_subtraction_river_landmark | PNG Phase1 `props/nature/island-subtraction-river.png`, grayscale derivative đã có | overview locked/available/reveal | Reuse qua canonical alias thực tế; kiểm registry/scale trước code, không sửa identity. |
+| close_button, wooden_sign, node/disc/lock/badge/number sprites | Shared registry/node baseline Rừng/Cộng | overview/path/toàn gameplay | Reuse đúng file; không generate UI Sông riêng. |
+| selected avatar + Nene action families | Ba selectable avatar baseline và Nene | mọi màn/view/result | Kiểm action idle/hop/celebrate/think cho cả3, chỉ sinh action thiếu giữ identity. |
+| npc_river_duck | Shared `characters/island-npcs/npc_river_duck-v2.png` và sidecar |2/4/8/9/11/12 | Model reuse; action receive/wave/hold-net còn phải audit. |
+| npc_river_otter | Shared `characters/island-npcs/npc_river_otter-v2.png` và sidecar |2/3/5/7/8/9/10/11/14 | Model reuse; take/carry/boat-guide còn gap. |
+| boss_subtraction_beaver | Shared boss four poses idle/blink/encourage/celebrate |11/13/15/popup | Reuse bốn pose cho đúng vai trò; clap/action chuyển gỗ chưa xác nhận có. |
+| subtraction_river_path_tile (proposal) | Chưa thấy path tile chuyên dụng trong inventory hiện tại |02/path Sông | Generate một tile ngang seamless, node/actor riêng. |
+| river_bank_gameplay_bg (proposal) | Gap nền gần riêng Sông |1–4/12 | Generate sau mockup approved. |
+| river_dock_gameplay_bg (proposal) | Gap nền sân bến |5–8 | Generate khi tới màn5; reuse qua8. |
+| river_beaver_gameplay_bg (proposal) | Gap bến boss |9–11/13–15 | Generate khi tới màn9; không background boss riêng nếu layout hợp. |
+| number_stone, number_tile/glyph/socket | Shared existing |1 và đáp án mọi màn | Reuse; số/câu phép tính runtime, không bake. |
+| wicker_basket, tree_apple, berry, life_square_cookie | Shared existing |2–11 tùy loại vật | Reuse khi đúng perspective/scale; apple là một quả, không gọi sprite đó là giỏ đầy. |
+| orchard_supply_tray, orchard_ten_frame, cân | Shared existing |2/5–8/11 | Inspect lòng khay/vùng đếm và context; tạo variant bến chỉ nếu cần. |
+| river_boat_body, river_cargo_piece, river_dock_tray (proposal) | Gap phù hợp hoạt động thuyền |10/14; kiện có thể reuse11 | Body trống, kiện rời, origin thống nhất; không bake quantity/actor. |
+| river_leaf_token, river_hand_net, river_net_selected_overlay (proposal) | Gap mini game mới |12 | Lá riêng một đơn vị, vợt/cán tách khi action cần; overlay không text. |
+| river_log_unit, river_raft_body, river_crane_parts (proposal) | Gap mini game mới |13 | Từng thanh một đơn vị; bè trống và cần có pivot thân/cánh; không giả thanh bằng bó bake. |
+| river_branch_dock, river_route_marker (proposal) | Gap mini game route-choice |14 | Bến/đơn riêng, đường do runtime từ map gameplay payload; không chứa đáp án số. |
+| island celebration panel/fx/audio | Shared panel và `island-clear-v1.wav` có thật |15/popup | Reuse; Hải Ly clap giữ identity, không reuse sheet clap Sư Tử. |
+| badge_subtraction_river_earned (proposal/kiểm registry) | Cần kiểm badge family trước sinh |04/07/popup | Tạo chỉ nếu chưa có canonical phù hợp, không trao bằng client tự phát. |
+
+Inventory căn cứ registry và đường dẫn file; **chưa visual inspect từng PNG** trong lượt plan. “Có file” không bảo đảm perspective/alpha/animation hợp cảnh; gate art phải inspect thực tế trước chọn reuse. `assets/phase1/` ở root không tồn tại; kho hiện là `apps/game/public/assets/phase1/`. Không có folder mockup Phase3 hiện tại: sẽ tạo khi gate mockup được duyệt, chưa claim đã có ảnh.
+
+## 3. Các mockup cần review, không phải runtime assets
+
+| View/layout delta | Sidecar dự kiến sau approval | Những gì Founder cần xem |
+|---|---|---|
+|02/reveal/subtraction_river | mockups/p3-sr-overview-reveal.prompt.md | Trước/sau unlock, focus current, không đảo nhấp nhô/cửa nhỏ, không auto enter. |
+|02/path/subtraction_river | mockups/p3-sr-path.prompt.md | Một viewport3–4 node, đường tiếp tục qua mép, node/bảng bên dưới/close chuẩn, scroll rõ, avatar đơn. |
+|03EPlus subtraction illustrations | mockups/p3-sr-illustrated-subtraction.prompt.md | Container trước–sau, hai nhóm đã giao/còn, trường result/operand, câu hai bước. |
+|03C compare subtraction delta | mockups/p3-sr-compare.prompt.md | Hai khay lượng trừ độc lập, cân ban đầu ngang, sign không che vật. |
+|Delivery/matching delta | mockups/p3-sr-match-orders.prompt.md | Hai giỏ và hai đơn không mơ hồ, vùng drop toàn prop, response mỗi cặp. |
+|Mini game vớt lá mới | mockups/p3-sr-leaf-removal.prompt.md | Selected/unselected/undo/confirm, lượng nước còn, vùng tap lớn, không timer. |
+|Mini game lô gỗ mới | mockups/p3-sr-log-batches.prompt.md | Lô có từng thanh rõ, crane pivot, lựa chọn tổ hợp trước confirm. |
+|Mini game nhánh sông mới | mockups/p3-sr-delivery-routes.prompt.md | Ba route/dock, đơn hình+số, kết quả chưa reveal, tuyến boat không giao cắt chữ. |
+|Boss/popup Sông | mockups/p3-sr-boss-celebration.prompt.md | Boss10 câu, progress không che đồ, clap/action đúng, CTA về overview. |
+
+Mỗi layout có desktop/tablet landscape và mobile landscape nếu reflow khác, thêm portrait rotate-state kế thừa. Sidecar ghi tọa độ safe-content, chỗ actor/props/answer/requirement, responsive crop, state start/input/correct/wrong/retry/complete, reduced motion và exact file references. Không tạo15 mockup full-screen nếu trùng layout.
+
+## 4. Prompt tạo asset độc lập sau gate duyệt
+
+Các prompt sau là **spec đề nghị**, trước chạy phải thêm approved mockup path, exact canonical reference, kích thước/consumer/version ở sidecar. Nếu mockup chưa approved thì không chạy. Chỉ reference PNG asset thật để giữ identity, không crop/tách pixels mockup.
+
+### P-SR-MAP — tile đường Sông
+
+Vẽ nền2D Chibi Storybook ngang1920×1080, pastel matte, viền nâu chocolate#5C3D2E. Lối đất rộng uốn nhẹ men theo bờ sông xanh mint, lau thấp, đá bo tròn, cây xa; khoảng trống cho node trong dải chơi đã duyệt. **Horizontal seamless**: trái/phải khớp tuyệt đối cao độ/màu/nước/bờ/cây, phong cảnh lặp không có điểm đầu/cuối. Không avatar/Nene/NPC/boss/node/biển số/khóa/UI/text. Không bake cầu chặn ngang toàn lối. Không3D/gloss/neon/black outline/watermark. Background không alpha; layered foreground chỉ tách nếu animation thật cần và đã duyệt. Kiểm seam bằng ghép lặp cho QA, không kéo ảnh rộng ra tổng path.
+
+### P-SR-BANK / DOCK / BEAVER — ba nền gần
+
+Canvas1920×1080 phù hợp game landscape, perspective hơi từ trên xuống thống nhất canonical props. BANK: đất rộng tiền cảnh, nước ở trung cảnh, vùng đá nhảy rõ. DOCK: sân bến khô rộng đủ hai khay/cân, gỗ thấp phía sau không che vật. BEAVER: sân bến rộng, mặt nước chứa thuyền gần hoặc bè vừa đếm, khung trời/giấy yêu cầu có safe content. Chừa vùng trên cho paper yêu cầu, dưới cho answer tray, hai góc cho actor đã duyệt. Không props tương tác/NPC/câu trả lời/text/lock/UI bake vào nền. Pastel ấm, chocolate outline, không shadow nặng/3D. Chỉ generate nền hiện tại cần, reuse cho consumers cùng context.
+
+### P-SR-BOAT — boat/cargo/dock family
+
+Thuyền gỗ Chibi rỗng, nhìn hơi từ trên xuống đúng nền, thân thấp không che kiện; silhouette bo tròn, bên trong đủ slot quan sát tới20 đơn vị khi grouped. Một kiện gỗ nhỏ là một sprite rời đơn vị, khay bến rỗng cùng perspective. Từng file transparent alpha sạch, không quantity/glyph/actor/text bake. Origin/pivot/thông số lòng chứa ghi rõ. Không dùng xe quả/cắt thuyền từ mockup; không auto sinh action chèo nếu story không cần.
+
+### P-SR-ACTIONS — Vịt/Rái Cá/Hải Ly
+
+Reference exact model canonical. Sinh action cần cho current screen: Vịt nhận/vẫy/cầm vợt; Rái Cá lấy đồ/carry/guide ở bến; Hải Ly guide crane/clap. Cùng mặt, màu khăn/áo, hình cơ thể; mỗi frame canvas/baseline/scale/pivot giống nhau. Clap đề nghị4–6 frame bàn tay mở→khép→mở, duration nhẹ; sheet idle không gọi là clap. Không bake đồ mà runtime đếm vào actor. Transparent sạch, chống halo, không crop mockup. Frame count chốt theo story/art review, không sinh cả action pack của đảo trước.
+
+### P-SR-LEAF / LOG / ROUTE — family ba mini game mới
+
+LEAF: một lá tròn mềm nhìn mặt trên, một vợt gỗ đan nhẹ với vùng lòng rỗng, pose nhấc có khớp tay/actor nếu cần. LOG: một thanh gỗ bo tròn rõ một đơn vị, bè rỗng, crane phần thân/cánh/dây riêng với pivot đúng. ROUTE: bến giao rỗng/cọc marker trung tính, đơn hàng không chữ số bake; đường/số/quantity do runtime. Mỗi PNG alpha, viền#5C3D2E, matte pastel; tránh các nhóm bake trông không đếm được. Reuse boat/cargo nếu đúng scale/perspective. Các scene keys mới chưa cấp nên sidecar dùng consumer proposal rõ, chuyển sang canonical screen ID sau approval.
+
+## 5. Hợp đồng kỹ thuật art và animation
+
+- Runtime Canvas2D Phaser4.2.1 pinned. Không icon HTML/SVG/font icon; sprite math glyph theo chuẩn dự án, captions Việt theo override Founder.
+- PNG/atlas khi hợp family; alpha sạch, sidecar exact prompt/ref/provenance/hash/revision, manifest consumer và trạng thái planned/generated/reviewed/accepted tách rõ.
+- Nền tile O(1) panels, giữ tỉ lệ, kiểm mép lặp; water overlay tối đa một effect nhẹ trong viewport, không texture động full-screen.
+- Actor preload theo selected avatar/current NPC/boss; ba avatar action coverage, không load9 khóa. Chỉ một idle timer/blink per actor, shutdown dọn timer/tween/audio.
+- Chạm/kéo≥64×88px; close theo tọa độ chuẩn; node zone chuẩn. Bảo đảm kích thước chạm thực tế sau FIT qua Founder mobile QA; canvas pixels không tự chứng minh dễ dùng.
+- Câu/text trong lòng paper thật, measured wrap+stroke+padding, không đè nhân vật/props, không thu nhỏ cả block theo câu dài. Artwork có content-rect rõ.
+- Feedback completion loại idle loops, deadline phục hồi hữu hạn, idempotent; giảm chuyển động không có jump/fireworks, mute không chặn CTA.
+
+## 6. Audio inventory và voice theo instance
+
+| Nhóm | Reuse/gap | Consumer và hạn chế |
+|---|---|---|
+|tap/wood/snap/correct/soft_retry/stone-step | Tra manifest/loader thực tế trước bổ sung |1–15, không harsh buzzer, một cue/câu. |
+|island-clear-v1.wav | File shared có thật | Popup Sông, stop khi scene rời, không voice trùng reward. |
+|water-ripple, paddle/boat, wooden-cargo, crane nhẹ | Proposed gaps nếu kho chưa có |1/10/12–14, finite, không audio dài. |
+|river ambience | Proposed một loop nhẹ | Path/gameplay khi settings cho phép; chỉ một loop và dừng scene. |
+|voice Việt theo template/số runtime | Audit voice cache/provider đang dùng | Không hardcode9−4 trong replay đã sinh8−3; narration hủy khi đổi câu, idle nhắc3s chỉ hints ON. |
+
+Không chọn thêm provider/key/service trong plan này. Nếu thi công cần ENV mới thì cập nhật README/.env.example/SETUP bằng write-only patch theo rule, Founder tự nhập giá trị; tuyệt đối không đọc ENV. Voice generation/caching phải kế thừa policy audio đang có và không block gameplay khi offline.
+
+## 7. Gate kiểm art và evidence
+
+Inventory toàn family → mockup review → current-screen asset gaps generation → alpha/pivot/frame/seam/quantity/content-rect inspect → register canonical → Admin preview/client code → checks/server → Founder manual art/touch/audio/mobile → accept màn rồi màn tiếp. Chụp gallery **gameplay default thật** qua flow backend full batch/resume hoặc Thử lại ảnh được Founder chủ động kích hoạt; persisted WebP/server confirm, không mockup thumbnails. Chưa có quyền browser/capture ở lượt plan, toàn bộ visual/audio/gallery thực tế **pending**.

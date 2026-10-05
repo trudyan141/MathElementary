@@ -6,7 +6,11 @@ import { type LevelResult } from '../models/tapCount';
 import { getActiveCatalog, ADDITION_PATH_CATALOG, blueprintForLevel, layoutPath, levelAccess } from '../models/regionPath';
 import { gameApi } from '../services/api';
 import { soundService } from '../services/audio';
-import { HERO_IDS, loadShared, art, framedArt, gameButton, numberDisplay } from '../ui/gameplayArt';
+import { HERO_IDS, loadShared, art, framedArt, gameButton, numberDisplay, setNumberDisplayValue, contentFrame } from '../ui/gameplayArt';
+import {isPreviewWindow} from '../services/pinnedRuntime';
+import {islandCelebrationFor,isIslandBossLevel,celebrationSeen,claimCelebration,type IslandCelebration} from '../models/islandCelebration';
+import {IslandCelebrationModal} from '../ui/islandCelebrationModal';
+import celebrationSound from '../../public/assets/shared/audio/sfx/celebration-sound-manifest.json';
 
 const CHEST = manifest.families.reward_chest.assets.reward_chest_opening;
 const CHEST_ANCHORS: [number, number][] = [
@@ -28,7 +32,24 @@ export class VictoryScene extends Phaser.Scene {
   private rewardCount?: Phaser.GameObjects.Container;
   private targetAcornIcon?: Phaser.GameObjects.Image;
   private actionButtons: Phaser.GameObjects.Container[] = [];
+  private acornPool: Phaser.GameObjects.Image[] = [];
+  private sparklePool: Phaser.GameObjects.Image[] = [];
+  private rewardElapsed = 0;
+  private displayedReward = -1;
+  private presentationEpoch = 0;
+  private pendingResize = false;
+  private presentationReady = false;
+  private markStage(stage: string) { this.game?.events.emit('rewardstage', { stage }); }
+  private backgroundKey() {
+    return this.result?.levelId === 'av_019' ? 'arithmetic_festival_bg'
+      : this.result && blueprintForLevel(this.result.levelId, this.result.practice, this.result.contentVersionId)?.blueprint.worldId === 'addition_village'
+        ? 'phase3_addition_village_bg' : 'loading_forest_clearing';
+  }
   private badge?: Phaser.GameObjects.Image;
+  private celebration?:IslandCelebration;
+  private celebrationActive=false;
+  private celebrationVoiceStarted=false;
+  private celebrationModal?:IslandCelebrationModal;
 
   constructor() { super('VictoryScene'); }
 
@@ -43,8 +64,13 @@ export class VictoryScene extends Phaser.Scene {
     this.stars = [];
     this.actors = [];
     this.actionButtons = [];
+    this.acornPool = []; this.sparklePool = []; this.rewardElapsed = 0; this.displayedReward = -1; this.pendingResize = false; this.presentationReady = false;
     this.badge = undefined;
     this.reduced = prefersReducedMotion();
+    this.celebration=undefined;
+    this.celebrationActive=false;
+    this.celebrationVoiceStarted=false;
+    this.celebrationModal=undefined;
 
     if (!this.result || this.result.childId !== gameApi.getProfile().childId ||
       this.result.chosenAvatarId !== gameApi.getChosenAvatarId() ||
@@ -54,21 +80,31 @@ export class VictoryScene extends Phaser.Scene {
       !blueprintForLevel(this.result.levelId, this.result.practice, this.result.contentVersionId)) {
       this.result = undefined;
     }
+    if(this.result&&!isPreviewWindow()){
+      const mapped=blueprintForLevel(this.result.levelId,this.result.practice,this.result.contentVersionId);
+      const boss=mapped?isIslandBossLevel(mapped.blueprint,getActiveCatalog().some(entry=>entry.levelId===this.result!.levelId&&entry.isBoss)):false;
+      this.celebration=islandCelebrationFor(this.result,mapped?.blueprint,boss,gameApi.getProfile().childId);
+      if(this.celebration&&celebrationSeen(this.celebration))this.celebration=undefined;
+    }
   }
 
   preload() {
+    if(this.celebration){
+      loadShared(this,['island_celebration_panel',this.celebration.clapAsset||this.celebration.bossAsset]);
+      if(!this.cache.audio.exists(celebrationSound.assetId))this.load.audio(celebrationSound.assetId,'/'+celebrationSound.path);
+    }
     loadShared(this, [
-      'loading_forest_clearing', 'wooden_sign', 'icon_star', 'icon_acorn', 'number_glyphs',
-      'cta_play_plate', 'close_button', 'chibi_star_sparkle', 'leaf_particle', 'reward_chest_opening', 'nene_idle', 'nene_wave',
+      ...(this.backgroundKey() === 'phase3_addition_village_bg' ? [] : [this.backgroundKey()]), 'wooden_sign', 'icon_star', 'icon_acorn', 'number_glyphs',
+      'cta_play_plate', 'close_button', 'chibi_star_sparkle', 'reward_chest_opening', 'nene_idle', 'nene_wave',
       ...(this.result?.levelId === 'nf_010' && this.result.firstCompletion ? ['forest_badge'] : []),
-      ...(this.result?.levelId === 'av_019' ? ['arithmetic_festival_bg', 'boss_addition_lion', 'addition_delivery_wave'] : []),
+      ...(this.result?.levelId === 'av_019' ? ['boss_addition_lion', 'addition_delivery_wave'] : []),
       ...(this.result ? [this.result.chosenAvatarId, this.result.chosenAvatarId + '_celebrate'] : [])
     ]);
 
     if (this.result?.levelId === 'av_019' && this.result.firstCompletion && !this.textures.exists('addition_badge')) {
       this.load.image('addition_badge', 'assets/phase-03/addition-badge-v1.png');
     }
-    if (this.result && blueprintForLevel(this.result.levelId, this.result.practice, this.result.contentVersionId)?.blueprint.worldId === 'addition_village' && !this.textures.exists('phase3_addition_village_bg')) {
+    if (this.backgroundKey() === 'phase3_addition_village_bg' && !this.textures.exists('phase3_addition_village_bg')) {
       this.load.image('phase3_addition_village_bg', 'assets/phase-03/addition-village-path-tile.png');
     }
   }
@@ -80,17 +116,15 @@ export class VictoryScene extends Phaser.Scene {
     }
 
     const required = [
-      'reward_chest_opening', 'loading_forest_clearing', 'wooden_sign', 'icon_star', 'icon_acorn', 'number_glyphs',
-      'cta_play_plate', 'close_button', 'chibi_star_sparkle', 'leaf_particle', 'nene_idle', 'nene_wave',
+      'reward_chest_opening', this.backgroundKey(), 'wooden_sign', 'icon_star', 'icon_acorn', 'number_glyphs',
+      'cta_play_plate', 'close_button', 'chibi_star_sparkle', 'nene_idle', 'nene_wave',
       this.result.chosenAvatarId, this.result.chosenAvatarId + '_celebrate'
     ];
     if (this.result.levelId === 'nf_010' && this.result.firstCompletion) required.push('forest_badge');
+    if(this.celebration)required.push('island_celebration_panel',this.celebration.clapAsset||this.celebration.bossAsset);
     if (this.result.levelId === 'av_019') {
       required.push('arithmetic_festival_bg', 'boss_addition_lion', 'addition_delivery_wave');
       if (this.result.firstCompletion) required.push('addition_badge');
-    }
-    if (blueprintForLevel(this.result.levelId, this.result.practice, this.result.contentVersionId)?.blueprint.worldId === 'addition_village') {
-      required.push('phase3_addition_village_bg');
     }
 
     if (required.some(key => !this.textures.exists(key))) {
@@ -104,8 +138,16 @@ export class VictoryScene extends Phaser.Scene {
     this.draw();
     this.scale.on('resize', this.onResize, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.celebrationModal?.destroy();this.celebrationModal=undefined;
       this.scale.off('resize', this.onResize, this);
+      this.leaving = true; this.markStage('shutdown');
       soundService.stopVoice();
+    });
+    this.events.on(Phaser.Scenes.Events.PAUSE,this.pauseCelebration,this);
+    this.events.on(Phaser.Scenes.Events.RESUME,this.resumeCelebration,this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{
+      this.events.off(Phaser.Scenes.Events.PAUSE,this.pauseCelebration,this);
+      this.events.off(Phaser.Scenes.Events.RESUME,this.resumeCelebration,this);
     });
 
     if (this.reduced) this.finishSequence();
@@ -113,11 +155,11 @@ export class VictoryScene extends Phaser.Scene {
   }
 
   private draw() {
+    this.presentationEpoch++;
     const { width, height } = this.scale;
-    const isAddition = blueprintForLevel(this.result!.levelId, this.result!.practice, this.result!.contentVersionId)?.blueprint.worldId === 'addition_village';
 
     // 1. Background (Depth 0)
-    const bgKey = this.result!.levelId === 'av_019' ? 'arithmetic_festival_bg' : isAddition ? 'phase3_addition_village_bg' : 'loading_forest_clearing';
+    const bgKey = this.backgroundKey();
     const background = this.add.image(width / 2, height / 2, bgKey).setDepth(0);
     background.setScale(Math.max(width / background.width, height / background.height));
 
@@ -202,7 +244,12 @@ export class VictoryScene extends Phaser.Scene {
 
     // 8. Stone Mound Acorn Target & Counter (Depth 25)
     this.targetAcornIcon = art(this, width / 2 - 50, Math.round(height * 0.84), 'icon_acorn', 48).setDepth(25);
-    this.rewardCount = numberDisplay(this, width / 2 + 30, Math.round(height * 0.84), this.sequenceFinished ? this.result!.acorns : 0, 51).setDepth(25);
+    this.rewardCount = numberDisplay(this, width / 2 + 30, Math.round(height * 0.84), this.result!.acorns, 51).setDepth(25);
+
+    this.displayedReward = -1;
+    setNumberDisplayValue(this, this.rewardCount, this.sequenceFinished ? this.result!.acorns : 0, 51);
+    this.acornPool = Array.from({ length: Math.min(8, this.result!.acorns) }, () => art(this, 0, 0, 'icon_acorn', 44).setDepth(30).setVisible(false));
+    this.sparklePool = Array.from({ length: this.reduced ? 0 : 10 }, () => art(this, 0, 0, 'chibi_star_sparkle', 32).setDepth(35).setVisible(false));
 
     // 9. Badges if first completion (Depth 35)
     if (this.result!.levelId === 'nf_010' && this.result!.firstCompletion && !this.sequenceFinished) {
@@ -225,6 +272,7 @@ export class VictoryScene extends Phaser.Scene {
       replayBtn.setVisible(false).setAlpha(0);
     }
     this.actionButtons = [continueBtn, replayBtn];
+    this.presentationReady = true;
   }
 
   private anchorChest(frame: number) {
@@ -232,9 +280,31 @@ export class VictoryScene extends Phaser.Scene {
     this.chest.setOrigin(anchor[0], anchor[1]);
   }
 
+  private tween(config: Phaser.Types.Tweens.TweenBuilderConfig) {
+    const epoch = this.presentationEpoch;
+    const complete = config.onComplete;
+    const update = config.onUpdate;
+    return this.tweens.add({ ...config,
+      onComplete: complete ? (...args: Parameters<NonNullable<typeof complete>>) => {
+        if (!this.leaving && epoch === this.presentationEpoch) complete.apply(config.callbackScope ?? this, args);
+      } : undefined,
+      onUpdate: update ? (...args: Parameters<NonNullable<typeof update>>) => {
+        if (!this.leaving && epoch === this.presentationEpoch) update.apply(config.callbackScope ?? this, args);
+      } : undefined,
+    });
+  }
+
+  private later(delay: number, callback: () => void) {
+    const epoch = this.presentationEpoch;
+    return this.time.delayedCall(delay, () => {
+      if (epoch === this.presentationEpoch && !this.leaving && !this.sequenceFinished) callback();
+    });
+  }
+
   private startSequence() {
+    this.markStage('stars');
     if (this.result!.acorns === 0) {
-      this.time.delayedCall(400, () => this.finishSequence());
+      this.later(400, () => this.finishSequence());
       return;
     }
 
@@ -242,7 +312,7 @@ export class VictoryScene extends Phaser.Scene {
     this.stars.forEach((star, index) => {
       const sx = star.scaleX, sy = star.scaleY;
       star.setVisible(true).setScale(0);
-      this.tweens.add({
+      this.tween({
         targets: star,
         scaleX: sx,
         scaleY: sy,
@@ -258,11 +328,11 @@ export class VictoryScene extends Phaser.Scene {
 
     const starWaitTime = this.stars.length > 0 ? this.stars.length * 200 + 150 : 200;
 
-    this.time.delayedCall(starWaitTime, () => {
+    this.later(starWaitTime, () => {
       if (this.leaving) return;
 
       // 2. Anticipation squash & tactile rumble on closed chest
-      this.tweens.add({
+      this.tween({
         targets: this.chest,
         scaleX: 0.76,
         scaleY: 0.67,
@@ -275,6 +345,7 @@ export class VictoryScene extends Phaser.Scene {
           if (this.leaving) return;
           this.chest.setAngle(0);
 
+          this.markStage('chest');
           // 3. Snappy 14 FPS open animation (~214ms)
           this.chest.play('reward-chest-open-v1');
           soundService.playFanfare();
@@ -285,7 +356,7 @@ export class VictoryScene extends Phaser.Scene {
           // Actors cheer & jump
           this.actors.forEach(actor => {
             if (actor.active) {
-              this.tweens.add({
+              this.tween({
                 targets: actor,
                 y: actor.y - 28,
                 duration: 220,
@@ -296,9 +367,9 @@ export class VictoryScene extends Phaser.Scene {
           });
 
           // 4. Elastic settling bounce when lid hits fully open
-          this.time.delayedCall(220, () => {
+          this.later(220, () => {
             if (this.leaving) return;
-            this.tweens.add({
+            this.tween({
               targets: this.chest,
               scaleX: 0.72,
               scaleY: 0.72,
@@ -315,33 +386,36 @@ export class VictoryScene extends Phaser.Scene {
   }
 
   private burstChestSparkles(x: number, y: number) {
-    if (this.reduced || this.leaving) return;
+    if (this.reduced || this.leaving || this.sequenceFinished) return;
     for (let i = 0; i < 6; i++) {
       const angle = Phaser.Math.FloatBetween(-Math.PI * 0.85, -Math.PI * 0.15);
       const dist = Phaser.Math.Between(40, 95);
       const targetX = x + Math.cos(angle) * dist;
       const targetY = y + Math.sin(angle) * dist;
-      const sp = art(this, x, y, 'chibi_star_sparkle', Phaser.Math.Between(24, 36)).setDepth(35);
-      sp.setScale(0);
-      this.tweens.add({
+      const sp = this.sparklePool.find(item => !item.visible);
+      if (!sp) break;
+      const targetScale = Phaser.Math.Between(24, 36) / sp.height;
+      sp.setPosition(x, y).setVisible(true).setAlpha(1).setScale(0).setAngle(0);
+      this.tween({
         targets: sp,
         x: targetX,
         y: targetY,
-        scaleX: 1,
-        scaleY: 1,
+        scaleX: targetScale,
+        scaleY: targetScale,
         alpha: { from: 1, to: 0 },
         duration: Phaser.Math.Between(450, 650),
         ease: 'Cubic.easeOut',
-        onComplete: () => sp.destroy()
+        onComplete: () => sp.setVisible(false)
       });
     }
   }
 
   private flyReward() {
     if (this.leaving) return;
+    this.markStage('flight');
     const totalAcorns = this.result?.acorns ?? 0;
     if (totalAcorns <= 0) {
-      this.time.delayedCall(300, () => this.flyBadgeThenFinish());
+      this.later(300, () => this.flyBadgeThenFinish());
       return;
     }
 
@@ -353,18 +427,18 @@ export class VictoryScene extends Phaser.Scene {
     let collected = 0;
 
     for (let index = 0; index < countToFly; index++) {
-      this.time.delayedCall(index * 95, () => {
+      this.later(index * 95, () => {
         if (this.leaving || !this.chest.active) return;
         const startX = startBaseX + (index - (countToFly - 1) / 2) * 22;
         const startY = startBaseY + Phaser.Math.Between(-10, 5);
         const peakX = startX + (targetX - startX) * 0.35 + (index % 2 === 0 ? -18 : 18);
         const peakY = this.scale.height * 0.46 - (index * 6);
 
-        const acorn = art(this, startX, startY, 'icon_acorn', 44).setDepth(30);
-        acorn.setScale(0);
+        const acorn = this.acornPool[index];
+        acorn.setPosition(startX, startY).setVisible(true).setAlpha(1).setAngle(0).setScale(0);
 
         // Pop up scale
-        this.tweens.add({
+        this.tween({
           targets: acorn,
           scaleX: 44 / acorn.height,
           scaleY: 44 / acorn.height,
@@ -373,7 +447,7 @@ export class VictoryScene extends Phaser.Scene {
         });
 
         // Rotation wobble
-        this.tweens.add({
+        this.tween({
           targets: acorn,
           angle: (index % 2 === 0 ? 1 : -1) * 22,
           duration: 460,
@@ -382,21 +456,21 @@ export class VictoryScene extends Phaser.Scene {
 
         // Silky smooth Quadratic Bezier trajectory (60 FPS on mobile Canvas 2D)
         const tObj = { t: 0 };
-        this.tweens.add({
+        this.tween({
           targets: tObj,
           t: 1,
           duration: 460,
           ease: 'Sine.easeIn',
           onUpdate: () => {
-            if (!acorn.active) return;
+            if (!acorn.active || !acorn.visible || this.sequenceFinished) return;
             const t = tObj.t;
             const inv = 1 - t;
             acorn.x = inv * inv * startX + 2 * inv * t * peakX + t * t * targetX;
             acorn.y = inv * inv * startY + 2 * inv * t * peakY + t * t * targetY;
           },
           onComplete: () => {
-            if (!acorn.active) return;
-            acorn.destroy();
+            if (!acorn.active || !acorn.visible || this.sequenceFinished) return;
+            acorn.setVisible(false);
             collected++;
             const displayValue = Math.min(totalAcorns, Math.round((collected / countToFly) * totalAcorns));
             this.updateRewardCount(displayValue);
@@ -405,7 +479,7 @@ export class VictoryScene extends Phaser.Scene {
             this.sparkle(targetX, targetY);
 
             if (collected >= countToFly) {
-              this.time.delayedCall(350, () => this.flyBadgeThenFinish());
+              this.later(350, () => this.flyBadgeThenFinish());
             }
           }
         });
@@ -416,8 +490,9 @@ export class VictoryScene extends Phaser.Scene {
   private punchTargetAcorn() {
     if (!this.targetAcornIcon?.active) return;
     const baseScale = 48 / this.targetAcornIcon.height;
+    this.tweens.killTweensOf(this.targetAcornIcon);
     this.targetAcornIcon.setScale(baseScale * 1.25);
-    this.tweens.add({
+    this.tween({
       targets: this.targetAcornIcon,
       scaleX: baseScale,
       scaleY: baseScale,
@@ -428,12 +503,12 @@ export class VictoryScene extends Phaser.Scene {
 
   private updateRewardCount(value: number) {
     if (this.leaving) return;
-    const x = this.scale.width / 2 + 30;
-    const y = Math.round(this.scale.height * 0.84);
-    this.rewardCount?.destroy();
-    this.rewardCount = numberDisplay(this, x, y, value, 51).setDepth(25);
+    if (!this.rewardCount || this.displayedReward === value) return;
+    this.displayedReward = value;
+    setNumberDisplayValue(this, this.rewardCount, value, 51);
+    this.tweens.killTweensOf(this.rewardCount);
     this.rewardCount.setScale(1.22);
-    this.tweens.add({
+    this.tween({
       targets: this.rewardCount,
       scaleX: 1,
       scaleY: 1,
@@ -462,7 +537,7 @@ export class VictoryScene extends Phaser.Scene {
       return;
     }
 
-    this.tweens.add({
+    this.tween({
       targets: badge,
       x: targetX,
       y: targetY,
@@ -479,7 +554,7 @@ export class VictoryScene extends Phaser.Scene {
         this.sparkle(targetX, targetY);
         const hero = this.actors[0];
         if (hero?.active) {
-          this.tweens.add({ targets: hero, y: hero.y - 24, duration: 170, yoyo: true, ease: 'Back.easeOut' });
+          this.tween({ targets: hero, y: hero.y - 24, duration: 170, yoyo: true, ease: 'Back.easeOut' });
         }
         this.finishSequence();
       }
@@ -488,8 +563,13 @@ export class VictoryScene extends Phaser.Scene {
 
   private finishSequence() {
     if (this.leaving || this.sequenceFinished) return;
-    this.sequenceFinished = true;
-    this.stars.forEach(star => star.setVisible(true));
+    this.sequenceFinished = true; this.presentationEpoch++;
+    this.tweens.killAll(); this.time.removeAllEvents();
+    this.acornPool.forEach(item => item.setVisible(false));
+    this.sparklePool.forEach(item => item.setVisible(false));
+    this.badge?.setVisible(false);
+    this.markStage('controls-ready');
+    this.stars.forEach((star, index) => star.setVisible(true).setScale((index === 1 ? 135 : 110) / star.height));
 
     if (this.result!.acorns > 0) {
       this.chest.stop().setFrame('3');
@@ -499,21 +579,22 @@ export class VictoryScene extends Phaser.Scene {
       this.anchorChest(0);
     }
 
+    this.chest.setScale(.72).setAngle(0);
     this.updateRewardCount(this.result!.acorns);
 
     // Transition actors to calm/idle pose cleanly
     if (this.actors.length >= 2) {
-      this.actors.forEach(actor => actor.destroy());
-      this.actors = [
-        art(this, this.scale.width * 0.20, Math.round(this.scale.height * 0.78), this.result!.chosenAvatarId, 315).setOrigin(0.5, 1).setDepth(20),
-        art(this, this.scale.width * 0.80, Math.round(this.scale.height * 0.78), 'nene_idle', 210).setOrigin(0.5, 1).setDepth(20)
-      ];
+      [this.result!.chosenAvatarId, 'nene_idle'].forEach((key, index) => {
+        const actor = this.actors[index];
+        actor.setTexture(key, contentFrame(this, key)).setScale((index === 0 ? 315 : 210) / actor.height)
+          .setPosition(this.scale.width * (index === 0 ? .20 : .80), Math.round(this.scale.height * .78));
+      });
     }
 
     // Smoothly reveal pre-created action buttons without UI freezing
     this.actionButtons.forEach(btn => {
-      btn.setVisible(true).setAlpha(0).setScale(0.85);
-      this.tweens.add({
+      btn.setVisible(true).setAlpha(1).setScale(0.85);
+      this.tween({
         targets: btn,
         alpha: 1,
         scaleX: 1,
@@ -522,18 +603,37 @@ export class VictoryScene extends Phaser.Scene {
         ease: 'Back.easeOut'
       });
     });
+    if(this.celebration&&(this.celebrationActive||!celebrationSeen(this.celebration))){
+      this.actionButtons.forEach(button=>button.setVisible(false).disableInteractive());
+      const announce=!this.celebrationActive;
+      this.celebrationModal=new IslandCelebrationModal(this,this.celebration,this.reduced,()=>this.continueCelebration(),announce,!this.celebrationVoiceStarted,()=>{this.celebrationVoiceStarted=true;});
+      if(announce)claimCelebration(this.celebration);
+      this.celebrationActive=true;
+    }
+  }
+
+  private pauseCelebration(){this.celebrationModal?.pause();}
+  private resumeCelebration(){this.celebrationModal?.resume();}
+  private continueCelebration(){
+    if(this.leaving||!this.celebrationActive)return;
+    this.leaving=true;this.celebrationModal?.destroy();this.celebrationModal=undefined;
+    soundService.stopVoice();
+    this.scene.start('WorldMapScene',{view:'world-overview',regionId:this.celebration!.regionId});
   }
 
   private sparkle(x: number, y: number) {
-    if (this.reduced || this.leaving) return;
-    const star = art(this, x + 35, y - 30, 'chibi_star_sparkle', 32).setDepth(35);
-    this.tweens.add({
+    if (this.reduced || this.leaving || this.sequenceFinished) return;
+    const star = this.sparklePool.find(item => !item.visible);
+    if (!star) return;
+    const baseScale = 32 / star.height;
+    star.setPosition(x + 35, y - 30).setScale(baseScale).setVisible(true).setAlpha(1).setAngle(0);
+    this.tween({
       targets: star,
       alpha: 0,
-      scale: 0.5,
+      scale: baseScale * .5,
       duration: 380,
       ease: 'Sine.easeOut',
-      onComplete: () => star.destroy()
+      onComplete: () => star.setVisible(false)
     });
   }
 
@@ -578,14 +678,24 @@ export class VictoryScene extends Phaser.Scene {
     }
   }
 
+  update(_time: number, delta: number) {
+    if (this.leaving || !this.result || !this.presentationReady || (typeof document !== 'undefined' && document.hidden)) return;
+    if (this.pendingResize) { this.pendingResize = false; this.onResize(); return; }
+    if (this.sequenceFinished) return;
+    this.rewardElapsed += delta;
+    // Scene update pauses with Phaser; hidden tabs never consume the active-time deadline.
+    if (this.rewardElapsed >= 6000) this.finishSequence();
+  }
+
   private onResize() {
-    const finished = this.sequenceFinished;
-    this.tweens.killAll();
-    this.time.removeAllEvents();
+    if (this.leaving) return;
+    if ((typeof document !== 'undefined' && document.hidden) || this.sys?.isPaused?.() || this.sys?.isSleeping?.()) { this.pendingResize = true; return; }
+    this.celebrationModal?.destroy(); this.celebrationModal = undefined;
+    this.tweens.killAll(); this.time.removeAllEvents();
     this.children.removeAll(true);
-    this.draw();
     this.sequenceFinished = false;
-    if (finished || this.reduced) this.finishSequence();
-    else this.startSequence();
+    this.draw();
+    // Finish presentation instead of replaying audio/rewards on viewport changes.
+    this.finishSequence();
   }
 }

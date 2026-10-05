@@ -88,3 +88,5 @@ Mỗi thay đổi art, layout, scene/mechanic/UI, frame/animation, font hoặc m
 ## Bàn và cache gallery theo bối cảnh — Founder 04/10/2026
 
 Không thêm bàn vào game số/phép tính/đo/lịch/hình khối chỉ vì có background bàn. Bàn dùng khi hoạt động có đồ ăn/đồ uống hoặc được Founder duyệt rõ; còn lại chọn/generate nền đúng bối cảnh, giữ đẹp và dễ đọc. Đồ dùng phải nhận ra vật thật: lịch là giấy lịch, khay đếm theo mẫu đĩa đã duyệt, que/bó dễ đếm. Thumbnail hoàn tất phải cache qua scroll/card remount; source/art/default đổi thì invalidate và chụp mới.
+
+**Founder 05/10/2026 — hình dáng path và bước nhảy riêng theo đảo:** Mỗi đảo được có đường đi, khoảng cách trạm và nhịp cao độ/bước nhảy riêng để đa dạng theo địa hình. Dùng chung component node, bảng tên, font, hit area và quy cách Chibi (AGENTS §22); không áp bước ngang260px của Rừng cho tất cả đảo. Làng Cộng dùng cấu hình290px riêng; giữ seamless background, panel recycling, culling và catalog Admin đã publish.

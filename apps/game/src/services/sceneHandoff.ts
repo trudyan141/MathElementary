@@ -12,6 +12,7 @@ export function installSceneHandoff(game: Phaser.Game): void {
   let epoch = 0, started = 0;
   let ready: (() => void) | undefined;
   let firstRender: (() => void) | undefined;
+  let deadline: ReturnType<typeof setTimeout> | undefined;
   let keyboardEnabled: boolean | undefined;
 
   const positionSnapshot = () => {
@@ -24,6 +25,7 @@ export function installSceneHandoff(game: Phaser.Game): void {
   };
 
   const release = () => {
+    if (deadline !== undefined) clearTimeout(deadline); deadline = undefined;
     const locked = !!held || !!firstRender;
     if (ready) target?.events.off('create', ready);
     target?.events.off('destroy', release);
@@ -45,6 +47,19 @@ export function installSceneHandoff(game: Phaser.Game): void {
 
   const hold = (destination: Phaser.Scene) => {
     epoch++;
+    if (deadline !== undefined) clearTimeout(deadline);
+    const deadlineEpoch = epoch;
+    const recover = () => {
+      if (epoch !== deadlineEpoch) return;
+      if (document.hidden || destination.sys?.isPaused?.() || destination.sys?.isSleeping?.()) {
+        deadline = setTimeout(recover, 40000); return;
+      }
+      const key = target?.sys?.settings.key;
+      release();
+      game.events.emit('scenehandofftimeout', { key, durationMs: performance.now() - started });
+    };
+    // Longer than the bounded loader retry; never leave pointer input locked forever.
+    deadline = setTimeout(recover, 40000);
     if (firstRender) game.events.off('postrender', firstRender);
     firstRender = undefined;
     started = performance.now();
@@ -76,6 +91,7 @@ export function installSceneHandoff(game: Phaser.Game): void {
       const currentEpoch = epoch, key = target?.sys?.settings.key;
       firstRender = () => {
         if (epoch !== currentEpoch) return;
+        if (deadline !== undefined) clearTimeout(deadline); deadline = undefined;
         held?.remove();
         if (held) held.width = held.height = 0;
         held = undefined;

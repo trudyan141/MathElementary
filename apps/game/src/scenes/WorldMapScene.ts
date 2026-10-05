@@ -1,4 +1,3 @@
-import {additionMapLayout} from '../models/additionMapLayout';
 import {additionReveal,ADDITION_REVEAL_ART} from '../ui/additionReveal';
 import { GAME_TITLE } from '../../../../packages/shared-types/src/branding';
 import { prefetchMapView } from '../services/mapPrefetch';
@@ -59,7 +58,6 @@ export class WorldMapScene extends Phaser.Scene {
   private currentLevelId: string = 'nf_001';
   private selectedRegionId = 'number_forest';
   private resumeFromProfile = false;
-  private additionPathRatio=0;private additionPathHeight=0;
   private finishAdditionReveal?:()=>void;
   private completedLevels: string[] = [];
 
@@ -270,7 +268,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.reducedMotion = prefersReducedMotion();
     const cached=gameApi.getCachedLearningCatalog(this.selectedRegionId);
     setDynamicCatalog(cached.length?cached.map(level=>({levelId:level.levelId,order:level.order,nameVi:level.nameVi,isBoss:Boolean(level.isBoss)})):this.selectedRegionId==='addition_village'?[]:FOREST_CATALOG,cached.length?cached:this.selectedRegionId==='addition_village'?[]:seed.levels);
-    this.forestLevels = layoutPath(getActiveCatalog(),this.scale.height);
+    this.forestLevels = layoutPath(getActiveCatalog(), this.scale.height, this.selectedRegionId);
 
     // 1. Đồng bộ thông tin nhân vật từ hồ sơ bé (Character Continuity Guarantee)
     const profile = gameApi.getProfile();
@@ -361,7 +359,7 @@ export class WorldMapScene extends Phaser.Scene {
         soundService.speakPrompt('Chưa tải đủ hình. Bé chạm lại để thử nhé.'); return;
       }
       if (view === 'region-level-path') {
-        this.forestLevels = layoutPath(getActiveCatalog(), this.scale.height);
+        this.forestLevels = layoutPath(getActiveCatalog(), this.scale.height, this.selectedRegionId);
       }
       this.buildView(view); done();
     };
@@ -391,7 +389,7 @@ export class WorldMapScene extends Phaser.Scene {
             isBoss: Boolean(lvl.isBoss),
           }));
           setDynamicCatalog(catalog, levels);
-          this.forestLevels = layoutPath(getActiveCatalog(), this.scale.height);
+          this.forestLevels = layoutPath(getActiveCatalog(), this.scale.height, this.selectedRegionId);
           if (this.currentView === 'region-level-path' && this.builtViews.has('region-level-path')) {
             this.cancelPathMotion();
             this.tweens.killTweensOf(this.pathContainer.list);
@@ -767,7 +765,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.pathBuiltForRegion = this.selectedRegionId;
     this.pathNotice?.destroy();
     const { width, height } = this.scale;
-    if(this.selectedRegionId==='addition_village'){const layout=additionMapLayout(this.game.canvas.clientWidth/width);this.additionPathRatio=layout.ratio;this.additionPathHeight=height;this.forestLevels=this.forestLevels.map((step,index)=>({...step,x:layout.firstX+index*layout.spacing}));this.pathWidth=Math.max(width,...this.forestLevels.map(step=>step.x))+layout.tail;}else this.pathWidth = pathWidth(this.forestLevels);
+    this.pathWidth = pathWidth(this.forestLevels, this.selectedRegionId);
     const backgroundKey = this.selectedRegionId === 'addition_village' ? '02_addition_village_path_bg' : '02_forest_path_panoramic_bg';
     const background = this.textures.get(backgroundKey).getSourceImage();
     // Keep the source ratio; recycle a fixed 2–3 panel pool as the child pans.
@@ -866,7 +864,6 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   private createLevelNode(level: LevelStepData): void {
-    const addition=this.selectedRegionId==='addition_village',layout=additionMapLayout(this.game.canvas.clientWidth/this.scale.width);
     const container = this.add.container(level.x, level.y);
     const glow = this.add.image(0, 0, 'chibi_soft_glow').setDisplaySize(148, 148).setAlpha(.22);
     const disc = this.add.image(0, 0, 'path_step_node').setDisplaySize(115, 115);
@@ -875,17 +872,15 @@ export class WorldMapScene extends Phaser.Scene {
       color: '#FFFFFF', stroke: '#5C3D2E', strokeThickness: 4,
       padding: { top: 3, bottom: 3 }
     }).setOrigin(.5);
-    const plate = (addition?art(this,layout.labelX,layout.labelY,'wooden_sign',130):this.add.image(0,80,'wooden_sign')).setDisplaySize(addition?layout.labelWidth:188, addition?130:46);
-    const label = this.add.text(addition?layout.labelX:0, addition?layout.labelY:80, level.nameVi, {
-      fontFamily: "'Baloo 2', 'Fredoka', sans-serif", fontSize: addition?layout.fontSize+'px':'17px', color: '#FFF8EE',
-      stroke: '#5C3D2E', strokeThickness: 3, align: 'center', wordWrap: { width: addition?layout.labelContentWidth:174 },
+    const label = this.add.text(0, 80, level.nameVi, {
+      fontFamily: "'Baloo 2', 'Fredoka', sans-serif", fontSize: '17px', color: '#FFF8EE',
+      stroke: '#5C3D2E', strokeThickness: 3, align: 'center', wordWrap: { width: 174 },
       padding: { top: 4, bottom: 4 }
     }).setOrigin(.5);
-    if(addition)plate.setDisplaySize(layout.labelWidth,Math.max(130,label.height+40));
+    const plate = this.add.image(0, 80, 'wooden_sign').setDisplaySize(188, Math.max(46, label.height + 12));
     const badge = this.add.image(40, -35, 'icon_star').setDisplaySize(28, 28);
     const lock = this.add.image(30, 5, 'wooden_lock_small').setDisplaySize(40, 40);
-    const displayRatio=Math.max(.15,this.game.canvas.clientWidth/this.scale.width);
-    const hit = this.add.zone(0, 14, addition?Math.max(170,64/displayRatio):170, addition?Math.max(170,88/displayRatio):170).setData('pathLevelId', level.levelId);
+    const hit = this.add.zone(0, 14, 170, 170).setData('pathLevelId', level.levelId);
     container.add([glow, disc, numberText, plate, label, badge, lock, hit]);
 
     if (level.isBoss) container.add(this.add.image(22, 0, 'boss_flag_marker').setOrigin(.86, .97).setDisplaySize(58, 75));
@@ -1099,7 +1094,7 @@ export class WorldMapScene extends Phaser.Scene {
     const cached=gameApi.getCachedLearningCatalog(regionId);
     setDynamicCatalog(cached.length?cached.map(level=>({levelId:level.levelId,order:level.order,nameVi:level.nameVi,isBoss:Boolean(level.isBoss)})):regionId==='addition_village'?[]:FOREST_CATALOG,cached.length?cached:regionId==='addition_village'?[]:seed.levels);
     void this.refreshCatalogAndPath();
-    this.forestLevels = layoutPath(getActiveCatalog(), this.scale.height);
+    this.forestLevels = layoutPath(getActiveCatalog(), this.scale.height, this.selectedRegionId);
     soundService.stopVoice();
     this.ensureView('region-level-path', () => {
       this.currentView = 'region-level-path'; this.savePathFocus(); this.startPathIdle();
@@ -1357,20 +1352,6 @@ export class WorldMapScene extends Phaser.Scene {
     // Cập nhật vị trí các hòn đảo theo tỉ lệ màn hình
     this.regionGroups.forEach(({ group, region }) => group.setPosition(width * region.relX, height * region.relY));
 
-    if(this.selectedRegionId==='addition_village'&&this.builtViews.has('region-level-path')){
-      const ratio=additionMapLayout(this.game.canvas.clientWidth/width).ratio;
-      if(Math.abs(ratio-this.additionPathRatio)>.01||height!==this.additionPathHeight){
-        this.cancelPathMotion();this.stopLooking();
-        const objects:Phaser.GameObjects.GameObject[]=[];const visit=(object:Phaser.GameObjects.GameObject)=>{objects.push(object);if(object instanceof Phaser.GameObjects.Container)object.list.forEach(visit);};visit(this.pathContainer);this.tweens.getTweensOf(objects).forEach(tween=>tween.stop());
-        this.input.off('pointerdown',this.onPathPointerDown,this);this.input.off('pointermove',this.onPathPointerMove,this);this.input.off('pointerup',this.onPathPointerUp,this);this.input.off('pointerupoutside',this.onPathPointerOutside,this);window.removeEventListener('blur',this.onPathBlur);
-        this.registry.set('region-path-focus:'+this.selectedRegionId+':'+gameApi.getProfile().childId,{levelId:this.currentLevelId});
-        this.pathContainer.removeAll(true);
-        this.gameTexts = this.gameTexts.filter(text => text.active);
-        this.levelNodes.clear();
-        this.forestLevels=layoutPath(getActiveCatalog(),height);
-        this.createForestPathView();
-      }
-    }
     // Cập nhật scroll bounds cho Path
     if (this.builtViews.has('region-level-path')) {
       this.maxScrollX = 0;
@@ -1409,7 +1390,7 @@ export class WorldMapScene extends Phaser.Scene {
     }
 
     // 2. Viewport Culling cho Level Nodes (Chỉ render node trong tầm nhìn, Draw Call = 0 cho node khuất)
-    const buffer = this.selectedRegionId==='addition_village'?Math.max(400,additionMapLayout(this.game.canvas.clientWidth/this.scale.width).tail):400;
+    const buffer = 400;
     const cullLeft = -scrollX - buffer;
     const cullRight = -scrollX + screenW + buffer;
 

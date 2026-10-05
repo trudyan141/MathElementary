@@ -11,12 +11,13 @@ let copies = 0, paints = 0;
 const buffers = [];
 const context = { save() {}, restore() {}, setTransform() {}, drawImage() { paints++; } };
 const body = { appendChild(node) { node.parentNode = this; }, removeChild(node) { node.parentNode = undefined; } };
-const document = { addEventListener() {}, removeEventListener() {}, createElement() {
+const document = { body, addEventListener() {}, removeEventListener() {}, createElement() {
   const buffer = { width: 0, height: 0, style: {}, setAttribute() {}, remove() { this.parentNode = undefined; }, getContext: () => ({ drawImage() { copies++; } }) };
   buffers.push(buffer); return buffer;
 } };
 const window = { addEventListener() {}, removeEventListener() {} };
-vm.runInNewContext(source, { module: moduleStub, exports: moduleStub.exports, document, window, performance });
+vm.runInNewContext(source, { module: moduleStub, exports: moduleStub.exports, document, window, performance, setTimeout: callback=>{const id=++nextTimer;deadlineTimers.set(id,callback);return id;},clearTimeout:id=>deadlineTimers.delete(id) });
+const deadlineTimers = new Map(); let nextTimer = 0;
 const queue = [];
 const game = {
   canvas: { width: 1920, height: 1080, getContext: () => context, getBoundingClientRect: () => ({left:0,top:0,width:1920,height:1080}) },
@@ -77,6 +78,11 @@ retry.events.emit('create'); game.events.emit('prerender'); game.events.emit('po
 // Overlay launch has no snapshot or input side effects.
 const copyCount = copies; map.scene.launch('pause');
 assert.equal(copies, copyCount); assert.equal(game.input.enabled, true);
+map.scene.start('closet');
+let recover=[...deadlineTimers.values()].at(-1);document.hidden=true;recover();assert.equal(game.input.enabled,false,'Hidden tab keeps the handoff pending');
+document.hidden=false;recover=[...deadlineTimers.values()].at(-1);recover();assert.equal(game.input.enabled,true,'Abnormal handoff eventually releases input');assert.equal(buffers.at(-1).width,0);
+map.scene.start('closet');const stale=[...deadlineTimers.values()].at(-1);closet.scene.start('retry');stale();assert.equal(game.input.enabled,false,'Old timeout cannot unlock a newer redirect');
+retry.events.emit('create');game.events.emit('postrender');assert.equal(game.input.enabled,true);
 map.scene.start('closet'); game.events.emit('destroy');
 assert.equal(game.input.enabled, true);
 assert.equal(game.events.listenerCount('postrender'), 0);
@@ -94,7 +100,7 @@ function view() { return {
 }; }
 for (const reducedMotion of [false, true]) {
   const outgoing = view(), incoming = view(); let tween, finished = 0;
-  const scene = { input: { enabled: true }, reducedMotion, tweens: { add(config) { tween = config; } } };
+  const scene = { input: { enabled: true }, reducedMotion, tweens: { add(config) { tween = config; return {remove(){}}; } }, time:{delayedCall(){return {remove(){}};}} };
   WorldMapScene.prototype.revealMapView.call(scene, outgoing, incoming, () => finished++);
   if (!reducedMotion) {
     assert.equal(outgoing.visible, true); assert.equal(outgoing.alpha, 1);

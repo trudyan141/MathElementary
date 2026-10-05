@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { claimSceneTextures } from '../services/textureBudget';
 
 export interface ImageAsset { key: string; url: string }
 
@@ -42,6 +43,7 @@ export function missingImages(scene: Phaser.Scene, assets: readonly ImageAsset[]
 }
 
 export function queueMissingImages(scene: Phaser.Scene, assets: readonly ImageAsset[]): number {
+  claimSceneTextures(scene, assets.map(asset => asset.key));
   const missing = missingImages(scene, assets);
   for (const { key, url } of missing) scene.load.image(key, url);
   return missing.length;

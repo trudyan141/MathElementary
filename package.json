@@ -25,7 +25,8 @@
     "check:admin-style": "node scripts/check-admin-style.cjs",
     "check:template-gallery": "node scripts/check-template-gallery.cjs",
     "check:addition-village": "pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-addition-village.ts",
-    "check:teacher-forms": "node scripts/check-teacher-forms.cjs"
+    "check:teacher-forms": "node scripts/check-teacher-forms.cjs",
+    "check:client-performance": "node scripts/check-client-performance.cjs"
   },
   "workspaces": [
     "apps/*",

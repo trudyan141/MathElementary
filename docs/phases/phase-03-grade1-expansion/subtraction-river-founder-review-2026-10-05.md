@@ -1,0 +1,311 @@
+# Sông Phép Trừ — kế hoạch chi tiết để Founder review
+
+Ngày 05/10/2026. **Trạng thái: đề xuất thiết kế, chờ Founder góp ý/duyệt; chưa triển khai, tạo asset hoặc publish Admin.** Làng Phép Cộng đã được Founder nghiệm thu; Founder cập nhật tuyến Admin hiện tại **15 trạm**, đã xác nhận bằng catalog API local; không mở lại nghiệm thu đảo đó. Plan này đề xuất đảo tiếp theo, không tuyên bố toàn Phase 3 hoàn tất.
+
+Môi trường hiện không cung cấp công cụ Antigravity Interactive Artifact Plan native có `RequestFeedback: true` và `UserFacing: true`. Đây là tài liệu review tiếng Việt mở trong editor để Founder đọc/góp ý; không giả lập artifact hoặc trạng thái approval. Khi sửa theo comment, chỉ sửa phần được góp ý và giữ nguyên các phần còn lại.
+
+## 1. Phương án đề nghị và những gì cần duyệt
+
+Đề nghị **15 trạm: 14 màn thường + 1 boss có đúng 10 câu**, chia ba chặng bờ sông. Khoảng 11 kiểu hoạt động được xen kẽ; không dựng 15 scene mới hoặc một dãy màn chỉ khác số. Câu chuyện: **bé và Nene cùng Vịt Vàng, Rái Cá chuyển đồ qua bến, chia quà và giúp Hải Ly Bến Nước chuẩn bị ngày hội**. Phép trừ gắn với một lượng ban đầu, phần rời đi và lượng còn lại nhìn thấy rõ.
+
+Có thể kế thừa kỹ thuật Làng Cộng: kéo thẻ/đồ vật, một container trước–sau, tia số, cân, hai chuyến, chuyển cảnh, feedback và boss. Tuy nhiên phép trừ cần minh họa **bớt đi**, không chỉ thay dấu: đồ đã giao phải rời nhóm đang đếm, không sinh lại giữa hai bước; nhảy lùi thật; phép trừ không giao hoán; mọi bước đều không âm. Không dùng thùng/giỏ đầy lên khi đề hỏi lượng giảm.
+
+| Hạng mục | Đề nghị Founder duyệt | Nếu cần phương án khác |
+|---|---|---|
+| Quy mô | 15 trạm, boss nằm trong 15 | Mốc 19 trạm trong Master Plan là phân bổ cũ; chỉ tăng khi có trải nghiệm/mục tiêu hữu ích, không thêm 7 bản lặp để đủ chỉ tiêu. |
+| Miền số | 6 trạm đầu trong 10; trạm 7–11 mở đến 20; không số âm | Có thể giữ toàn đảo trong 10 trước, mở 11–20 như bản nâng cấp sau. Các màn mới12–14 được điều chỉnh miền theo lựa chọn này. |
+| Mở đảo | Hoàn thành tuyến Cộng hiện hành và boss đạt điều kiện campaign đã publish; reward/progression đã xác nhận | Giữ quyền vượt cấp hiện có của cha mẹ, nhưng chỉ cho đảo đã triển khai/publish; không thêm Unlock All. |
+| Gameplay mới | Ba mini game mới ở12–14 + ba extension ở5/8/10 | Các màn này là extension mới cần prototype/review; có thể thay bằng biến thể trừ trực quan đã có nếu Founder muốn giảm scope. |
+| Art | Một map tile seamless và ba nền gameplay gần, cast Vịt/Rái Cá/Hải Ly hiện có | Không reuse nền vườn Cộng làm bờ sông; có thể giảm còn hai nền gameplay nếu bố cục/perspective vẫn hợp lý. |
+| Mừng chinh phục | Hải Ly vỗ tay bằng frame thật; popup về overview | Không tự mở Hình/Đo/Thời gian khi các đảo đó chưa rollout. |
+
+**Quy mô toàn Phase 3:** Làng Cộng hiện **15 placement published** theo API local, không phải12 source cũ. Nếu chốt Trừ15 và giữ các đảo còn lại19/18/18 thì tổng là `18 + 15 + 15 + 19 + 18 + 18 = 103`. Đây chỉ là hệ quả đề xuất, **chưa phải tổng được duyệt**. Không tự đổi các đảo khác hoặc bù node theo mốc110/111 lịch sử. Số lượng phải lấy Admin ở thời điểm rollout, không hardcode vào renderer/unlock.
+
+## 2. Căn cứ đã đối chiếu và giới hạn kiểm tra
+
+- [Làng Cộng 12 trạm](addition-village-gameplay-review-2026-10-04.md), [bàn giao runtime](addition-village-runtime-handoff-2026-10-04.md), xác nhận nghiệm thu ở [README Phase 3](README.md).
+- Kiểm `GET http://localhost:3000/api/learning/catalog?regionId=addition_village` ngày05/10: `source=database`, **15 placement published**, boss `av_019` order15/revision `av_019_cms_import_v3`. Source `addition-island.ts` chỉ12 là baseline lịch sử, không phải catalog hiện hành.
+- Ba trạm Admin bổ sung: order12 **Thêm dâu vào xe** (`gm_1791164087332_80h4j`, revision cùng ID + `_v1`, A06/two_ops/cart, 2+3+4); order13 **Giảm bớt hàng trên xe** (`gm_1791153491366_3qe0k_v1`, S05/two_ops/cart, 9−2−3); order14 **Kiểm tra táo trong giỏ** (`gm_1791165091400_l4bal_v1`, S03/two_ops/missing, ô thiếu b, op1−/op2+, journeyVersion2). Đã đọc payload/campaign qua API, chưa chơi Canvas hoặc suy rằng renderer chấm đã đạt parity cho mọi field.
+- Luật mở Sông dùng published placement/campaign/boss hiện hành, không dựa count12/15, ID regex `av_*` hoặc source seed. Các game `gm_*` cũng nằm trong prerequisite/progression hợp lệ.
+- Kho profile hiện có **S02 Nhảy lùi**, **S03 Trừ thiếu số**, **S04 Chọn phép trừ theo tranh**, **S05 Trừ hai bước**, **S06 Chọn dấu cộng/trừ**, legacy `subtraction`/`nf_006`, và các layout cân/ghép nhóm. Có compiler/profile chưa đồng nghĩa có minh họa/action đạt yêu cầu ở đảo mới.
+- `WorldMapScene` hiện chỉ bật Rừng/Cộng, background/path/cache còn các nhánh riêng cho Cộng và fallback Rừng. Source chưa có slice Trừ hoàn chỉnh; phải tổng quát hóa theo region, tránh vào Trừ nhưng nhận catalog/nền Rừng.
+- Registry có Vịt Vàng `npc_river_duck`, Rái Cá `npc_river_otter`, Hải Ly `boss_subtraction_beaver`; boss hiện có idle/blink/encourage/celebrate, **chưa có evidence frame vỗ tay**. Landmark Sông có file Phase 1; chưa thấy map tile Sông hoặc bộ nền gameplay Sông chuyên dụng.
+- Đã kiểm API local đọc catalog/payload do backend Admin phục vụ, không đọc ENV, không query DB trực tiếp hoặc mở browser. Đây là evidence publish **local**; chưa kiểm Admin UI có session, Canvas, production API hoặc tiến độ từng bé. Gate trước rollout vẫn phải ghi snapshot/version/placement thực tế của môi trường phát hành.
+- Các ví dụ dưới đây đúng về toán, là bài luyện bổ trợ; không gán trang/chủ đề SGK chưa kiểm. Chỉ dùng KNTT theo nguồn dự án; đối chiếu sách áp dụng khi dẫn bài/trang hoặc chọn nội dung còn chưa chắc. Không bắt Founder chờ audit toàn SGK để review ý tưởng.
+
+## 3. Flow mở Sông sau Làng Cộng
+
+### 3.1 Bé hoàn thành Làng Cộng lần đầu
+
+1. Bé hoàn thành boss Cộng đang chơi đúng published revision; hệ thống chấm, lưu và trao thưởng theo campaign hiện hành, chống trao trùng.
+2. Popup chinh phục Cộng hiện theo cờ firstCompletion thật và marker bền từng bé/lớp/đảo. Giữ trải nghiệm Cộng đã duyệt, không thêm popup trùng.
+3. Bé bấm nút về **bản đồ thế giới**, không trở về đường Cộng. Overview dùng tiến độ đã xác nhận, prefetch catalog Trừ.
+4. Nếu Sông đã rollout và có published placements hợp lệ: landmark Sông chuyển từ xám/khóa sang màu. Đề nghị reveal khoảng **3 giây** kế thừa Cộng: mây tản, khóa overlay mở/tan, vài sparkle và âm chime. Không có cửa nhỏ mới hoặc đảo nhấp nhô; chỉ đảo bé đang đứng có hiệu ứng current.
+5. Không tự đưa bé vào Sông. Bé chạm Sông → fade view → đường Sông hiện từ snapshot Admin đã publish → focus trạm đầu còn mở → bé chạm trạm để nhảy tới và chơi.
+6. Nếu Sông chưa rollout/không có catalog hợp lệ: giữ trạng thái chưa mở, không phát reveal giả và không khóa Canvas. Lần sau overview kiểm lại rollout/progression.
+
+### 3.2 Những trường hợp đặc biệt
+
+- Bé đã hoàn thành Cộng trước rollout Sông: đủ điều kiện vẫn mở Sông khi region released; reveal Sông chỉ một lần, không chúc mừng Cộng hồi tố.
+- Replay/practice boss Cộng không tạo reward/unlock mới. Điều kiện đã đạt trước đó vẫn được tôn trọng.
+- Quyền vượt cấp có sẵn: giữ semantics hiện hành, không sửa cấu hình cha mẹ; quyền này không bypass release/publish. Reveal là chuyển trạng thái available, không giả nhận huy hiệu hoàn thành.
+- Mỗi childId có tiến độ, region đang đứng, scroll/focus và marker riêng. Đổi bé không dùng catalog focus/marker của bé trước.
+- Mất mạng: snapshot từng tải từ Admin đã publish còn dùng được theo policy hiện hành; chưa có snapshot thì chờ/thử lại hữu hạn. Không lấy source catalog làm nội dung thay thế. Trạng thái API rỗng/hidden/deleted phải được tôn trọng khi nhận được.
+- Resize, pause/resume, giảm chuyển động, audio lỗi: finalize reveal một lần, trả input; reduced motion hiện trạng thái available tĩnh. Marker chỉ chốt khi sequence hoàn tất hoặc kết thúc bằng đường phục hồi an toàn.
+
+```mermaid
+flowchart TD
+  A[Boss Cộng đạt điều kiện campaign] --> B[Lưu tiến độ và trao thưởng một lần]
+  B --> C[Popup chinh phục Cộng nếu lần đầu]
+  C --> D[Bé bấm về overview]
+  D --> E{Sông đã rollout và publish hợp lệ?}
+  E -->|Chưa| F[Giữ chưa mở, bé vẫn dùng được bản đồ]
+  E -->|Có| G[Reveal Sông một lần hoặc trạng thái tĩnh]
+  G --> H[Bé chạm Sông]
+  H --> I[Đường Sông từ snapshot Admin, revalidate nền]
+  I --> J[Trạm thường, kết quả, retry câu sai]
+  J --> K[Boss Hải Ly 10 câu]
+  K --> L[Thưởng và popup chinh phục Sông lần đầu]
+  L --> M[Về overview, chỉ mở vùng kế đã rollout theo progression]
+```
+
+## 4. Bản đồ Sông và bố cục các màn
+
+### 4.0 Admin tạo map trước, client tải map sau
+
+Đây là yêu cầu Founder cập nhật trong lượt review: **map và nội dung Sông đều phải có trong Admin trước khi client load**. Admin có cấu hình map versioned gồm background canonical, layout đường/tọa độ và nhịp hop, placements theo thứ tự, boss/prerequisite/rollout. Nút preview dùng đúng cấu hình ấy, sau review mới publish revision map và game/placement liên quan. Source client chỉ chứa engine/layout renderer và registry asset, không sở hữu một map/catalog Sông riêng.
+
+Hiện source có region metadata/placement editor nhưng chưa tìm thấy editor map + immutable map revision. Plan vì vậy bổ sung gói **Admin cấu hình bản đồ vùng**; không giả rằng màn này/API map đã có. Cho phép nhập số lượng/tọa độ trạm từ placements, chọn tile/nền và preset đường, preview/focus/node/hop, validate safe area rồi publish. Artwork vẫn là asset generator độc lập; “tạo map Admin” là lưu/publish cấu hình dùng asset đó, không vẽ background bằng ảnh mockup.
+
+Client có thể hiện **snapshot Admin đã publish** tạm trong memory/local storage để vào map nhanh; nếu cần snapshot đóng gói lần đầu thì chỉ export từ revision Admin đã publish, có provenance/revision/expiry, không source viết tay. API gọi xong **thay snapshot tạm bằng response mới hợp lệ**, cả map/layout/thứ tự/game mới/ẩn/xóa. Empty catalog có hiệu lực và phải xóa trạm tạm, không fallback làm sống lại. Response lỗi/network timeout khác response rỗng: giữ snapshot hợp lệ theo policy và có retry rõ. TTL30s, timeout8s, dedupe theo vùng; giới hạn cache, kiểm child/scene/region/request epoch.
+
+Khi map đang fade/hop, nhận API thì xếp pending update, đợi fade hoàn tất hoặc deadline phục hồi hữu hạn rồi apply atomically, trả input và focus đúng node còn hợp lệ. Không ghi đè run gameplay đã bắt đầu: run giữ immutable revision cũ để chấm/retry, chỉ map/catalog hiện hành nhận bản mới. Chi tiết payload/API đề xuất ở [handoff](subtraction-river-delivery.md), chưa triển khai.
+
+### 4.1 Overview và đường đi là hai view riêng
+
+Overview giữ hàng trên **Rừng → Cộng → Trừ**, hàng dưới Hình → Đo → Thời gian. Reuse landmark canonical Sông, lock rời và biểu tượng trạng thái hiện có. Không đặt node gameplay trên overview.
+
+Đường Sông là lối đất men theo bờ uốn nhẹ, có đá và một cầu nhỏ ở phong cảnh, không phải dãy node đặt trong nước. Chỉ một cặp avatar đúng `chosenAvatarId` + Nene đứng/di chuyển ở node hiện hành. Node dùng đúng component Rừng/Cộng; không thêm icon thuyền/rổ/cá lên node hoặc landmark nhiệm vụ theo từng trạm. Cảnh nước và lau sậy tạo khác biệt; nhiệm vụ đặc thù thể hiện trong gameplay.
+
+| Chặng | Trạm | Cảm giác cảnh | Vai trò học |
+|---|---|---|---|
+| Bến đầu nguồn | 1–4 | Bờ cỏ sáng, nước mint/xanh dịu, bến gỗ nhỏ | Nhảy lùi, lấy bớt, đếm phần đã đi, ghép phép trừ. |
+| Bến chia quà | 5–8 | Bờ rộng, khay/quầy giao đồ trong gameplay | Chọn lượng còn, cân hai nhóm, trừ đến 20, lấy bớt cho bằng nhau. |
+| Khúc sông Hải Ly | 9–15 | Dòng nước êm, gỗ/đá mềm, sân bến ngày hội | Cộng/trừ theo hành động, hai lần bớt, boss tổng hợp. |
+
+**Map chỉ cần một nền tile seamless ngang** dùng xuyên tuyến, không tạo 15 background. Bố cục chặng thể hiện bằng nhịp đường và nhiệm vụ; không ghép ba ảnh không khớp mép. Hai mép tile phải khớp nước/bờ/lau sậy, không bake node/chữ/avatar vào ảnh. Runtime recycling 2–3 panels O(1), giữ tỉ lệ, culling trạm ngoài viewport. Không kéo một ảnh rộng ra toàn path.
+
+Đề nghị nhịp đường Sông khoảng 280–310px mỗi bước, cao độ uốn chậm thay vì zigzag gắt; tham số sẽ chốt qua mockup và manual QA, không coi đây là tọa độ đã duyệt. Avatar nhảy dọc lối bờ, không bơi hoặc rơi xuống nước khi sai.
+
+### 4.2 Chuẩn node và điều khiển phải giữ
+
+- Bảng gỗ dưới node `(0,80)`, rộng188, cao `max(46, label.height+12)`; label17px Baloo2/Fredoka, màu kem, stroke nâu3, wrap174, căn giữa. Container `[glow, disc, numberText, plate, label, badge, lock, hit]`; zone `(0,14,170,170)`. Không đổi bảng sang cạnh node trên mobile.
+- Close gỗ góc trái trên: `safeX = round(max(90,min(220,(width-1920)*0.15+90)))`, `safeY=110`, visual76×76; vùng chạm đáp ứng cả chuẩn close và touch chung, không bị HUD đè.
+- Gameplay landscape desktop/tablet/mobile; portrait dùng rotate-state giữ tiến độ. Không ép toàn sân nhỏ lại chỉ để giữ bố cục desktop.
+- Yêu cầu ngắn bằng tiếng Việt và phép tính vẫn hiện để chơi khi mute; autoHints OFF, requirements ON. Voice nhắc sau3s chỉ khi bật hints.
+
+### 4.3 Ba nền gameplay được đề nghị
+
+1. **Bờ sông gần** — trạm1–4: đất tiền cảnh rộng, nước ở trung cảnh, vùng đá bước nhìn rõ; trời/cây xa nhẹ. Không để rễ/lau che các vị trí đáp án.
+2. **Bến chia quà** — trạm5–8: mặt sân khô có chỗ đặt khay/cân/giỏ, bến nước phía sau. Các props thao tác là asset rời, không bake vào nền.
+3. **Bến Hải Ly** — trạm9–15: vùng rộng đặt thuyền hoặc hai điểm giao hàng; sân boss dùng cùng nền, chỉ đổi props/cast. Không biến boss thành màn đánh nhau.
+
+Trong cả ba nền: bảng yêu cầu phía trên trong lòng giấy thật; sân thao tác giữa; avatar/Nene ở vùng riêng; NPC cạnh đạo cụ; khay đáp án dưới nhưng không sát mép; không để chữ/nhân vật che số lượng. Nền dùng góc nhìn gần thống nhất với props, không lấy background path xa làm sân thao tác.
+
+## 5. Danh sách 15 trạm đề nghị
+
+`sr_001–sr_015` là **ID đề xuất**, phải kiểm trùng Kho Admin trước khi cấp; số thứ tự không suy ra boss. Kho thực tế có game phù hợp thì dùng ID/revision đó và chỉ tạo placement, không tạo bản trùng. Mẫu legacy subtraction không gọi là S01 vì catalog hiện chỉ xác nhận S02–S06.
+
+| Trạm | Tên cho bé | Mini game/căn cứ | Ví dụ | Mức và nền |
+|---|---|---|---|---|
+| 1 | Lùi về bến cỏ | S02 — nhảy lùi, kế thừa đá của av_001 | 7−3=4 | Chiếc lá; bờ sông |
+| 2 | Quà cho Vịt Vàng | Legacy subtraction/nf_006, kéo bớt đồ | 8−3=5 | Chiếc lá; bờ sông |
+| 3 | Rái Cá đã mang mấy quả? | S03 thiếu phần lấy đi; cùng container trước–sau | 7−□=4, □=3 | Chiếc lá; bờ sông |
+| 4 | Kể chuyện ở bến | S04 tranh–phép trừ, kế thừa recipe | 6−2=4 | Chiếc lá; bờ sông |
+| 5 | Giao giỏ còn lại | Extension ghép lượng còn với đơn hàng | 9−4=5; 7−3=4 | Chiếc lá; bến chia quà |
+| 6 | Hai khay sau khi chia | Cân/compare_expression, thêm hỗ trợ hai vế trừ | 8−3 > 7−4 | Cành cây; bến chia quà |
+| 7 | Khay táo của Rái Cá | S03 thiếu kết quả, khay nhóm mười | 14−3=11 | Cành cây; bến chia quà |
+| 8 | Lấy bớt cho bằng nhau | Extension cân bằng chủ động theo phép trừ | 12−□=9, □=3 | Cành cây; bến chia quà |
+| 9 | Chuyến nào thêm, chuyến nào bớt? | S06 — chọn dấu theo hành động | 8−3=5 và 5+2=7 | Cành cây; bến Hải Ly |
+| 10 | Thuyền qua hai bến | S05/extension journey hai bước trừ | 10−3=7; 7−2=5 | Ngôi sao; bến Hải Ly |
+| 11 | Chia quà ngày hội | S05 hai bước, bài đến20 | 16−4=12; 12−3=9 | Ngôi sao; bến Hải Ly |
+| 12 | Vớt lá trên sông | **Mini game mới**: chọn/lấy bớt vật trên mặt nước bằng vợt | 9−4=5 | Cành cây; bờ sông |
+| 13 | Hải Ly chuyển gỗ khỏi bè | **Mini game mới**: chọn lô gỗ cần lấy đi rồi chuyển bằng cần gỗ | 15−5=10 | Ngôi sao; bến Hải Ly |
+| 14 | Chọn nhánh sông giao hàng | **Mini game mới**: tính phần còn và chọn nhánh theo đơn hình | 12−5=7, đi bến cần7 | Ngôi sao; bến Hải Ly |
+| 15 | Ngày hội Hải Ly | Boss manifest published, đúng10 câu | Tổng hợp các kiểu1–14 | Ngôi sao; bến Hải Ly |
+
+Mức Chiếc lá/Cành cây/Ngôi sao là mục tiêu nhận thức, không phạt bé vì tốc độ thao tác. Phần thưởng và số lượt chơi giữ policy campaign hiện hành, chỉ chốt tham số khi kiểm Admin; không tự đặt giá thưởng mới.
+
+## 6. Kịch bản chi tiết từng màn
+
+### Trạm 1 — Lùi về bến cỏ
+
+Bé/Nene đứng ở đá7. Bảng ngắn “Từ7, lùi3 bước”. Ba đá đáp án3/4/5 xáo vị trí ở khay; bé kéo đá4 vào điểm kết thúc đang thiếu hoặc chạm chọn rồi chạm đích. Chưa nhảy tới đáp án trước khi bé trả lời. Đúng: nhảy qua6 →5 →4 về bờ; mỗi lần đáp đá nén nhẹ/gợn nước nhỏ, tiếng bước đá mềm; phép tính hoàn tất sau sequence. Sai: đá về khay, Nene nghĩ/động viên, avatar vẫn ở đá7, không rơi nước.
+
+Replay: `0 ≤ b ≤ a ≤10`, điểm cuối không âm, tránh bước0 ở mẫu nhập môn; đáp án và vị trí xáo có seed. Tia số có thứ tự nhất quán, hướng lùi thật về số nhỏ, không đảo ý nghĩa theo vị trí camera. Dùng number_stone/chữ số/action avatar canonical; bờ suối Rừng chỉ reuse nếu đúng góc nhìn và palette.
+
+### Trạm 2 — Quà cho Vịt Vàng
+
+Rái Cá có8 quả trên khay, Vịt cần3 quả. Bé kéo đúng3 quả sang toàn vùng giỏ giao; các quả chuyển sang nhóm “đã tặng”, không còn nằm trong nhóm “còn lại”. Bé bấm xác nhận lượng giao bằng control sprite rồi điền thẻ5 vào “Còn lại”; không hiện total tự chạy làm lộ đáp án. Chạm chọn/chạm đích hỗ trợ thay kéo. Nếu giao thừa, bé có thể lấy trở lại trước xác nhận; thao tác ra ngoài không tính sai toán.
+
+Đúng: Vịt nhận giỏ/vẫy bằng pose thật, avatar vui, pop/chime nhẹ. Sai lượng hoặc thẻ: khay rung nhẹ, Nene động viên; giữ đồ để bé sửa, không tự phát đáp án. Miền `1 ≤ b ≤ a ≤10`, có biến thể tặng hết để kết quả0 sau khi bé hiểu thao tác. Nhóm0 hiện khay rỗng rõ ràng, thẻ0 là đáp án hợp lệ.
+
+### Trạm 3 — Rái Cá đã mang mấy quả?
+
+Cùng một giỏ ban đầu7 quả, giữ khoảng1s; Rái Cá lấy3 quả sang giỏ giao ngoài vùng đếm, giỏ đầu còn4. Bé điền số phần đã lấy vào `7−□=4`. Chạm giỏ để xem lại cùng diễn biến, không tạo thêm giỏ kết quả thứ hai khiến bé nhầm tổng hai giỏ. Khi câu hỏi là đếm số lấy đi, minh họa hành động là dữ kiện chủ đích, không phải auto-hint.
+
+Đúng: Rái Cá đưa giỏ, Vịt gật/vẫy; sai: giữ cảnh cuối và cho xem lại. Miền trong10. Animation lấy từng quả~300ms, tổng sequence hữu hạn; reduced motion hiện hai mốc7→4 trong cùng vùng kèm nhóm đã giao3, cho trả lời ngay. S03 phải cấu hình đúng ô thiếu `b`, compiler/chấm không đọc nhầm kết quả4.
+
+### Trạm 4 — Kể chuyện ở bến
+
+Vịt chuẩn bị6 bánh, mang2 bánh cho bạn, còn4. Bé xem diễn biến rồi kéo **thẻ phép tính** khớp tranh vào bảng gỗ: `6−2=4`, `6+2=8`, `6−4=2` được xáo. Cả6−2 và6−4 đều cho một đẳng thức đúng nhưng chỉ câu đầu khớp “đã mang2”, nên prompt/tranh phải phân biệt phần rời đi rõ ràng.
+
+Bánh đi khỏi khay sang giỏ nhận; Vịt vui khi ghép đúng, sai thẻ về khay không làm mất dữ kiện. Kế thừa av_009/S04, không dùng compiler mặc định đặt đáp án đúng đầu. Miền≤10, số ít đủ lớn để đếm; props bánh reuse đúng perspective.
+
+### Trạm 5 — Giao giỏ còn lại (extension được đề xuất)
+
+Hai giỏ cùng loại quả đặt xa nhau: giỏA ban đầu9, đã giao4, còn5; giỏB ban đầu7, đã giao3, còn4. Hai đơn hàng số5 và4 nằm trên bảng bến. Bé xem trước–sau từng giỏ rồi kéo giỏ còn lại vào đúng đơn; giỏ lớn di chuyển cả container, không kéo từng quả để ghép đơn. Hai kết quả phải khác nhau trong câu ghép để không mơ hồ.
+
+Đúng từng cặp: bảng gật/snap, NPC nhận đúng giỏ; hết hai cặp thì celebration chung. Sai: giỏ về vị trí, đơn còn trống; lưu đúng response key từng cặp để retry chỉ cặp sai. Dùng hành vi match_groups/delivery đã có nhưng **cần compiler/schema ghép phép trừ**, không nhận rằng mẫu ghép tổng đã hỗ trợ. Đây là hoạt động mới, chưa đề nghị scene ID mới; prototype quyết định có cần layout riêng.
+
+### Trạm 6 — Hai khay sau khi chia
+
+Cân có hai khay: trái8 quả bớt3, phải7 quả bớt4. Bé quan sát lượng còn từng khay rồi kéo dấu `>`, `<`, `=` vào ô giữa hai phép trừ. Cân bắt đầu ngang, chỉ nghiêng đúng hướng **sau trả lời đúng**, không cân sẵn làm lộ đáp án; bằng nhau vẫn ngang. Sai thì cân giữ ngang và Nene động viên.
+
+Kế thừa av_012/cân03C; cần hai vế độc lập với op trừ, không ép schema cộng `a+b`/`b+c`. Miền trong10 trước; replay gồm cả trái lớn, phải lớn, bằng nhau. Khay/đồ thật khớp mọi toán hạng, kết quả không âm. Chime gỗ nhẹ, không tiếng còi sai.
+
+### Trạm 7 — Khay táo của Rái Cá
+
+Khay nhóm mười có10 táo và khay phụ4 táo; Rái Cá giao3 táo từ nhóm lẻ, còn11. Bé kéo phần giao theo yêu cầu, giữ10+1 còn lại nhìn rõ rồi điền kết quả của14−3. Đi từ bớt ở nhóm lẻ đến bớt qua mốc10 bằng **đếm vật cụ thể**, không đưa thuật toán mượn/đổi chục tự phát.
+
+Mẫu đầu `11 ≤ a ≤20`, `1 ≤ b ≤ a−10` để phần còn≥10; biến thể qua10 chỉ bật sau Founder review, không lén sinh trong replay mẫu đầu. Dùng orchard_ten_frame nếu trung tính/đúng perspective; nếu art gắn context vườn, tạo một variant khay bến chung rồi reuse cho7/8/11. Khay mỗi ô đúng một vật, không vẽ nhiều quả mơ hồ dưới cùng một sprite.
+
+### Trạm 8 — Lấy bớt cho bằng nhau (extension được đề xuất)
+
+Rái Cá có12 quả, Vịt có9. Bé chuyển từng quả từ nhóm12 sang giỏ giao **tách khỏi hai khay cân** cho đến khi còn9, sau đó điền3 vào `12−□=9`. Không đưa quả sang khay9 vì như vậy khay thứ hai tăng lên và phép toán đổi nghĩa. Có thể trả quả về trước xác nhận, không khóa khi nhấc nhầm.
+
+Cân đứng ngang trong thời gian trả lời; chỉ xác nhận cân bằng sau đáp án đúng. Đúng: hai bạn gật/vẫy; sai: giữ bố cục cho đếm lại. Replay tạo target<initial≤20, phần lấy vừa sức; không lộ counter3 khi bé còn phải trả lời. Kế thừa av_014 nhưng là **lấy bớt**, cần kiểm compiler/response và art hành động riêng.
+
+### Trạm 9 — Chuyến nào thêm, chuyến nào bớt?
+
+Hai câu ngắn liên tiếp trên bến: giỏ8 chuyển3 ra ngoài còn5, bé chọn dấu trừ vào `8 □ 3 =5`; rồi giỏ5 nhận2 thành7, bé chọn dấu cộng vào `5 □ 2 =7`. Lúc này hỏi **dấu**, không hỏi kết quả, nên số cuối được hiển thị có chủ đích. Tránh dùng số0 hoặc dữ kiện khiến cả dấu cùng đúng.
+
+S06 có trong kho; chỉ reuse engine cộng cho câu thêm đúng cảnh, không đổi identity NPC. Câu2 giữ trạng thái5 từ câu1, replay có thể đổi thứ tự thêm/bớt nhưng tất cả mốc0–20, mỗi câu chỉ một dấu hợp lệ. Sai chỉ trả thẻ dấu, không tua lại cả màn; response riêng mỗi câu. Âm chuyển vào/out khác nhau nhẹ nhưng không là dấu hiệu duy nhất khi mute.
+
+### Trạm 10 — Thuyền qua hai bến (extension journey)
+
+Thuyền có10 kiện nhỏ. Tới bến1, bé chuyển3 kiện lên khay bờ, điền7. Giữ nguyên7 kiện trên thuyền, thuyền đi tới bến2, bé chuyển2 kiện, điền5. Chỉ đi tới bến2 sau feedback/đáp án bước1 hoàn tất; không reset thành10 hoặc dùng đáp án sai của bé làm trạng thái thực tế bước2.
+
+Có hai response toán thật `10−3=7`, `7−2=5`. Sai bước1 cho sửa cùng instance; lần đầu sai vẫn giữ để đánh giá. Trượt tay ngoài bến không tính sai. Cảnh thuyền ở trung cảnh đủ gần đếm, kéo kiện ra khay không che avatar. **Không cho avatar tự bơi hoặc dùng xe quả làm thuyền**. Cần boat body góc nhìn phù hợp và Rái Cá đưa/nhận kiện bằng pose thật; nếu chưa đạt art, dùng khay giao hai bến trên mặt sân để giữ mục tiêu toán, Founder duyệt thay đổi.
+
+Miền a≤10, b+c≤a. Thuyền di chuyển hữu hạn~650ms, tiếng mái chèo/nước nhỏ; reduced motion đổi mốc bến bằng fade nhẹ hoặc tĩnh, giữ cả state lẫn response.
+
+### Trạm 11 — Chia quà ngày hội
+
+Hải Ly chuẩn bị16 bánh: giao4 cho Vịt còn12, rồi giao3 cho Rái Cá còn9. Bé trực tiếp chuyển vật/nhóm đã được yêu cầu, điền lượng còn sau **mỗi** lượt. Hai vùng người nhận đặt ngoài khay còn lại, không che nội dung. Giữ nhóm mười để nhìn được16; sự bớt qua10 minh họa bằng vật, không ép kỹ thuật mới chưa duyệt.
+
+Kế thừa two-stage picnic/festival và S05; không cần thêm màn puzzle cổng chỉ để kéo dài. Sau câu2 đúng, Hải Ly mở hoạt động ngày hội bằng pose vui, hai bạn vẫy. Replay `11 ≤a≤20`, b,c>0 và b+c≤a; có cấu hình giới hạn lượng kéo/nhóm để mobile không phải kéo16 lần. Compiler chấm cả hai câu, câu2 dùng lượng thật sau bước1.
+
+### Trạm 12 — Vớt lá trên sông (mini game mới)
+
+Một đoạn nước nông trong khung chơi có9 lá nổi thành nhóm rõ ràng; Vịt muốn bé vớt4 lá để dọn mặt nước, không bắt cá hay làm đau con vật. Bé chạm từng lá để đưa vào vợt, có thể bỏ chọn trước xác nhận. Lá chỉ trôi/bập bềnh rất nhẹ trong vùng riêng, không có timer hoặc vật chạy khiến bé khó chạm. Bấm vợt để nhấc nhóm đã chọn lên khay bờ; số lá trên nước giảm thật, rồi bé điền5 vào9−4.
+
+Đây là **selection/removal mechanic mới trên mặt nước**, khác kéo quả vào giỏ: lựa chọn nhiều vật → xác nhận một lần → vợt nhấc phần đã chọn → trả lời lượng còn. Có state chọn/chưa chọn và undo trước confirm, vợt thật/lá/gợn nước rời. Lấy quá/thiếu không được tự sửa thành4; feedback nhẹ để bé chỉnh, chấm response số lượng và lượng còn theo contract đã review. Không hiện counter đáp án còn lại. Mẫu a≤10, b≤a, có0 còn lại; replay xáo vị trí trong vùng đếm rõ không overlap. Reduced motion lá tĩnh/vợt pose tĩnh, không đợi hiệu ứng nước. Đề nghị mechanic key mới `river_leaf_removal`; ID scene chỉ cấp sau mockup để không trùng scene hiện có.
+
+### Trạm 13 — Hải Ly chuyển gỗ khỏi bè (mini game mới)
+
+Bè có15 thanh gỗ xếp rõ thành3 nhóm5. Bến cần lấy đi5 thanh; bé chọn một lô gồm5 thanh, điều khiển cần gỗ một nút để chuyển lô đó lên bờ, rồi đếm10 thanh còn lại và điền15−5=10. Nhóm vẫn hiển thị **từng thanh**, không một sprite bó gỗ mơ hồ mà khai là5. Bài cao hơn có các lô2/3/5 và yêu cầu lấy đúng tổng, chọn nhiều lô trước confirm; không có phân số/cân nặng/physics khó hoặc rút thanh làm bè sập.
+
+Đây là **batch subtraction bằng lựa chọn lô**, khác kéo từng quả: giảm thao tác nhưng giữ ý nghĩa một nhóm nhiều đơn vị; vùng chọn cả lô đủ lớn, lô được outline bằng sprite riêng, cần/bè là props thật. Sai tổ hợp trả input và cho sửa, không đánh giá theo tốc độ; đúng cần chuyển lô hữu hạn, Hải Ly pose carry/guide thật, rồi phần còn hiện đúng. Mẫu ra mắt 15−5, replay a≤20 và b≤a, các lô khớp lượng vật; không tự cho phép combination khó khi chưa review. Đề nghị key `river_log_batches`, schema nhóm, validation tập lô đã chọn và result riêng. Nếu art cần chuyển gỗ chưa đạt thì chưa qua gate màn, không giả action bằng shake.
+
+### Trạm 14 — Chọn nhánh sông giao hàng (mini game mới)
+
+Thuyền có12 kiện, giao5 ở bến xuất phát; phần còn sẽ phải đến đúng bến yêu cầu7 kiện. Bản đồ **nhỏ trong gameplay** có3 nhánh/bến, bảng đơn hàng bằng hình+thẻ số6/7/8 xáo vị trí. Bé tính12−5 rồi chạm nhánh có đơn7. Chỉ khi chọn đúng thuyền mới đi dọc tuyến đã chọn, không chạy tới bến đúng trước để lộ đáp án. Sai: thuyền đứng an toàn ở ngã rẽ, Rái Cá động viên, cho chọn lại; không va đập/chìm thuyền.
+
+Đây là **route-choice dựa trên phần còn**, không phải map progression hoặc màn number line: tương tác nhánh đường/bến, thuyền theo spline, đáp án là ID bến gắn quantity. Thuyền/đồ còn nhìn rõ, đơn7 không biểu diễn bằng7 NPC hay7 nhân vật. Replay sinh phép trừ không âm≤20 và3 đơn khác nhau, một route đúng; vị trí đơn/tuyến xáo theo seed nhưng không tự thay đường map canonical. Key mới đề nghị `river_delivery_routes`; Canvas Admin preview/client dùng cùng layout. Reduced motion thuyền chuyển đến bến đúng bằng state tĩnh; không khóa input khi spline tween bị resize.
+
+### Trạm 15 — Ngày hội Hải Ly (boss)
+
+Boss là **Hải Ly Bến Nước**, canonical `boss_subtraction_beaver`; đứng trong vùng riêng bên sân, không thay avatar/Nene. 10 câu lấy từ các blueprint published đã duyệt của1–14, phủ các family cốt lõi và luân phiên nhóm mới theo seed; không thể phủ cả11 family trong10 câu; không để hai câu cùng family liên tiếp khi có lựa chọn. Boss dùng câu một bước cho các lượt từ trạm9–11 hoặc gói một lượt có contract riêng, để tổng đúng10 **câu chấm**, không âm thầm biến10 màn nguồn thành13–15 câu.
+
+Boss là ngày hội kiểm đồ còn lại, không đánh nhau/HP/đếm ngược ép bé. Thanh tiến độ bằng vật phẩm canonical, không gọi mỗi token là phần thưởng wallet. Đúng: Hải Ly celebrate, một nhịp vỗ tay nếu có frame thật; sai: encourage, “Mình thử lại nhé”, không red X hay tiếng buzzer. Chấm và ghi lần đầu, retry chỉ câu sai; điều kiện hoàn thành/nhận thưởng giữ campaign đã publish, không tự invent ngưỡng khác.
+
+Manifest lưu source ID + immutable revision + instance/seed từng câu. Update/hide game sau khi bắt đầu không đổi đáp án run đang chơi. Nếu pool chưa đủ hoặc blueprint không hỗ trợ: không publish boss, báo lỗi rõ trong Admin; không tự lấp bằng game Rừng/Cộng hoặc crash Canvas. Replay boss tạo đề mới, phân biệt replay campaign theo campaignConfig Admin với practice-only không reward/unlock; không tự xóa policy replay thưởng hiện có của Admin.
+
+## 7. Animation và phản hồi đúng/chưa đúng
+
+| Trạng thái | Bé nhìn thấy | Âm thanh | Thời gian đề nghị và đường phục hồi |
+|---|---|---|---|
+| Vào màn | Fade nhẹ, đạo cụ đúng lượng ban đầu, avatar/Nene đúng hồ sơ | Một voice yêu cầu ngắn sau gesture nếu audio được phép | Fade300–450ms; không chờ voice để mở input. |
+| Đứng chờ | Pose idle/blink nhẹ của actor hiện có; nước gần như tĩnh | Không phát voice lặp khi hints OFF | Không để idle loop nằm trong completion gate. |
+| Chạm/kéo | Vật nổi với bóng rời, squash/stretch, đích đủ lớn | Tick gỗ/pop nhẹ | Squash~120ms; snap<50px trong vùng drop hợp lệ. |
+| Đúng một câu | Vật settle, avatar celebrate, Nene vui, NPC/boss pose phù hợp | Chime ngắn, lời khen luân phiên | ~0.8–1.4s với câu đơn; chốt result hold hữu hạn rồi next. |
+| Chưa đúng | Vật rung nhẹ/trả về khay, Nene think/encourage; không mất dữ kiện | soft_retry; “Mình thử lại nhé” | ~0.4–0.7s; trả input ngay sau feedback. |
+| Hoàn thành màn | Celebration chung rồi04/04B theo kết quả thật | Khen ngắn, âm reward theo hệ thống hiện hành | Không spawn sồi/sao dày đặc; gate finite, reward idempotent. |
+| Kéo ra ngoài | Vật về vị trí an toàn, không gọi là sai toán | Không cần âm sai | Không ghi answer/mistake. |
+| Hints ON, idle3s | Nhắc thao tác nhẹ, không chỉ thẳng đáp án | Voice Việt ngắn; hủy khi đổi câu | OFF phải dọn timer/tween/cue ngay; mute không bật hint. |
+| Reduced motion | Pose vui/động viên tĩnh, không nhảy/pháo hoa | Theo mute/effects | Vẫn snap/đổi state/chấm/next; không mất completion. |
+
+Các timing là mục tiêu thiết kế, không bằng chứng đã test. Dùng frame/action thật cho cầm/đưa/chèo/vỗ tay; không gọi rung ảnh đứng là animation hành động. Ba avatar selectable phải có action phù hợp, không hardcode Bé Bo. Nếu âm lỗi, texture lỗi hoặc tween bị destroy khi resize: phục hồi state hữu hạn, báo lỗi/retry thích hợp, không Canvas đơ và không phát thưởng hai lần.
+
+## 8. Sound và voice cần chuẩn bị
+
+- Reuse correct/retry/tap/step/chime/island-clear thực tế trong kho sau kiểm manifest; không tạo cả bộ sound mới chỉ vì đổi đảo.
+- Mới nếu kho thiếu: nước gợn chân đá, kiện gỗ đặt lên bến, thuyền lướt/mái chèo, nước ambient rất nhỏ. Ambient dùng một loop ngắn, không preload audio dài hoặc phát nhiều loop chồng nhau.
+- Voice riêng theo **template nhiệm vụ + số liệu của instance**: “Từ7, lùi3 bước nhé”; “Tặng bạn3 quả, còn mấy quả?”; “Rái Cá đã mang đi mấy quả?”; “Chọn phép trừ đúng với tranh”; “Lấy bớt để hai khay bằng nhau”; “Thuyền còn mấy kiện sau bến này?”. Không hardcode giọng nói câu mẫu vào replay số mới.
+- Khi autoHints OFF, narration hành động/câu chuyện và nút nghe lại vẫn theo policy audio hiện hành; chỉ nhắc idle3s phụ thuộc hints ON. Muted play vẫn hiểu bằng caption/đồ vật.
+- Khen: “Con làm tốt lắm”, “Hoan hô con”; động viên: “Mình cùng thử lại nhé”. Không “thua cuộc”, giọng gắt hoặc buzzer.
+- WebAudio unlock bằng thao tác người dùng; decode/cache bounded, một narration hoạt động, hủy voice cũ khi đổi câu/scene; không chờ TTS/network. Mute/effects/pause giữ đúng lựa chọn của bé. Chưa chọn provider/key mới; plan không thay ENV.
+
+## 9. Kết quả, chơi lại và chúc mừng đảo
+
+04/04B giữ reward/assessment ba mức, nút chơi lại và **LÀM LẠI CÂU SAI** theo flow hiện hành. Chơi lại sinh practiceBlueprint mới cho cả game Admin trong cùng miền/kỹ năng, ghi seed/version/revision. Phân biệt practice-only không reward/unlock/quest với replay campaign theo cấu hình Admin (API hiện có reward replay); không thay policy thưởng đã duyệt chỉ vì thêm đảo. Retry giữ đúng bài và dữ kiện của lần sai, chỉ câu sai, không lấy revision mới đã sửa sau đó.
+
+Sau boss Sông **hoàn thành lần đầu và đã trao thưởng**, popup Canvas khung gỗ/giấy kem dùng shared island celebration panel, Hải Ly đúng identity **vỗ tay bằng frame thật**, avatar đúng hồ sơ. Lời chúc đề nghị: “Con đã chinh phục Dòng Sông Phép Trừ trong Vương Quốc Lớp1!”. Một CTA lớn về world-overview để xem tiến độ đảo kế; không quay lại path. Marker bền theo childId+lớp+region, không reset khi revision Admin đổi; không xuất hiện trong preview/gallery, practice, retry chưa đạt hoặc boss đã hoàn thành trước rollout.
+
+Sparkle/pháo hoa sprite ít, thời gian hữu hạn, nằm ngoài chữ/boss/nút. Reduced motion pose vui tĩnh; mute không khóa CTA. Các vùng chữ đo sau wrap trong **lòng giấy thật**, chừa stroke/padding, không scale nhỏ cả block để cố nhét câu dài. Rollout metadata Sông đã có tên/boss cơ bản, nhưng phải nối published boss/placement và frame clap trước bật tính năng.
+
+Hoàn thành Sông không đồng nghĩa mở mọi đảo còn lại. Region kế chỉ available khi progression đã duyệt và runtime/catalog published đã rollout. Quy tắc prerequisite Hình/Đo/Thời gian chưa được plan này tự chốt.
+
+## 10. Thứ tự thực hiện sau khi Founder duyệt
+
+| Gate | Công việc và kết quả review được | Điều kiện qua gate |
+|---|---|---|
+| G0 — duyệt plan | Founder chốt15/miền số/unlock/các extension; cập nhật đúng mục comment | Chưa sinh asset/code/publish khi plan chưa duyệt. |
+| G1 — kiểm baseline/performance | Đối chiếu báo cáo lag iPhone12, tránh nhân rộng feedback sồi nặng; inventory toàn consumers Trừ, kiểm Kho Admin live/payload | Phân biệt kiểm tĩnh với Founder QA thiết bị; không tự browser hoặc đọc ENV. |
+| G2 — mockup/flow | Overview reveal, path đại diện và các layout delta desktop/mobile landscape; sidecar theo prompt book | Founder duyệt bố cục, thao tác, vùng chữ/actor và art direction. |
+| G3 — map | Admin editor/config draft/revision/preview trước, publish theo phạm vi duyệt; client đọc snapshot/API; reuse landmark/node/UI; chỉ generate tile/action còn thiếu của map; review → code overview/path/cache/progression → chạy server | Founder manual nghiệm thu map/reveal/scroll/resize trước gameplay kế. |
+| G4 — màn1, rồi2…14 | Với mỗi màn: tra Admin và canonical assets → tạo/configure blueprint **trong Kho Admin trước**, draft immutable revision → asset gaps màn đó → code shared runtime → Admin preview/compiler/forms/replay → Founder QA → publish/place theo phạm vi đã duyệt | Hoàn chỉnh từng màn và Founder accept trước màn tiếp; không tạo toàn bộ art trước code. |
+| G5 — boss/popup | Publish manifest đúng10 câu/pool revision, Hải Ly clap, firstCompletion/reward/unlock và history | Founder manual đúng/sai/retry/mute/reduced motion/ba bé; không duplicate reward/popups. |
+| G6 — gallery/rollout | Revision invalidation, ảnh WebP từ gameplay default thật, server xác nhận index/count; rollout region active/placements/prefetch | Kiểm tĩnh + gallery contract + Founder mobile/audio/gallery/API QA; không gọi mock test là R2 thật. |
+
+Thứ tự G4 linh hoạt về asset dùng chung: inventory toàn đảo trước, mỗi family sinh một lần ở màn đầu cần nó; màn sau reuse đúng canonical ID/file. Các màn còn lại ở trạng thái planned, không cần generate sẵn.
+
+## 11. Checklist nghiệm thu Founder
+
+- Mở Sông đúng sau Cộng, không trước boss/không trong practice, reveal một lần từng bé; bé cũ được mở khi rollout mà không chúc mừng hồi tố.
+- Trạm đủ15, boss rõ metadata; bảng tên dưới node không lệch mobile; nền nối không seam/méo; scroll/hop/focus/close dùng được.
+- Mỗi màn đồ vật đúng a,b,c và còn lại; không ảnh trang trí gây nhầm lượng; kết quả0/20 và bài qua10 được kiểm theo cấu hình.
+- Mỗi màn chơi lần đầu, sai rồi sửa, retry chỉ câu sai, replay đề mới, reload/offline/resume giữ đúng revision/seed/childId.
+- Drag/chạm thay thế, full prop hitbox, không chấm sai do trượt tay; text trong lòng giấy, cỡ đọc thật trên iPhone12, desktop/tablet/mobile landscape; portrait giữ state.
+- Animation đúng identity/action; reduced motion/mute/pause không khóa input; chúc mừng/thưởng một lần, CTA luôn dùng được.
+- Admin Tạo/Sửa/OCR/preview/client parity; published revision/API đúng; gallery lưu WebP mới và server confirm. Thiếu ảnh hiện lỗi rõ, mount/scroll không tự capture.
+- iPhone12 không tái hiện đơ lúc nhận sồi hoặc chuyển màn. Chỉ Founder manual/trace thật mới kết luận hiệu năng; chưa đặt nhãn “60FPS đã đạt” bằng test tĩnh.
+
+## 12. Những quyết định còn mở cho Founder
+
+1. Chốt **15 trạm** thay phân bổ19 cũ cho Sông?
+2. Chốt học **trong10 → đến20** như bảng, hay toàn đảo trong10 ở lần ra mắt?
+3. Giữ luật **Cộng hoàn thành tuyến/boss + Sông đã publish** để mở Sông, với quyền vượt cấp hiện có?
+4. Duyệt **ba mini game mới** Vớt lá / Chuyển lô gỗ / Chọn nhánh giao hàng và ba extension ghép đơn / cân bằng / thuyền hai bến? Có thể chọn một mini game mới làm prototype đầu tiên rồi quyết định hai kiểu còn lại; không thêm mechanic chỉ để tăng số màn.
+5. Duyệt concept **bờ sông–bến chia quà–bến Hải Ly**, cast canonical Vịt/Rái Cá/Hải Ly và popup về overview?
+
+Khuyến nghị duyệt khung trên, sau đó review mockup/map trước từng màn. Không cần chọn API/ENV/provider mới để review thiết kế.
+
+## 13. Tài liệu thi công liên kết
+
+- [Bản đồ, mockup, asset/prompt và audio](subtraction-river-art-and-audio.md).
+- [Handoff Admin, runtime, dữ liệu và kiểm tra](subtraction-river-delivery.md).
+- [Hợp đồng shared asset](../shared-asset-screen-workflow.md), [gallery](admin-game-gallery.md), [chinh phục đảo](island-clear-celebration.md).
+
+Các tài liệu kỹ thuật phải bám quyết định trong plan này; không thay thế bản Founder review và không biến đề xuất thành approval.

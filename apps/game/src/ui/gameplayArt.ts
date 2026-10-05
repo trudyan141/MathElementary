@@ -49,6 +49,20 @@ export function numberDisplay(scene: Phaser.Scene, x: number, y: number, value: 
   digits.forEach((val, index) => container.add(singleDigit(scene, (index - (digits.length - 1) / 2) * spacing, 0, val, height)));
   return container;
 }
+/** Reuse preallocated glyphs; allocate maximum digits before the reward animation. */
+export function setNumberDisplayValue(scene: Phaser.Scene, container: Phaser.GameObjects.Container, value: number, height: number) {
+  const digits = String(Math.max(0, Math.floor(value))).split('');
+  while (container.list.length < digits.length) container.add(singleDigit(scene, 0, 0, '0', height));
+  container.list.forEach((object, index) => {
+    const image = object as Phaser.GameObjects.Image;
+    image.setVisible(index < digits.length);
+    if (index >= digits.length) return;
+    const frame = assets.number_glyphs.frames?.[digits[index]];
+    const texture = scene.textures.get('number_glyphs');
+    if (frame && !texture.has(digits[index])) texture.add(digits[index], 0, frame.x, frame.y, frame.width, frame.height);
+    image.setFrame(digits[index]).setScale(height / image.height).setX((index - (digits.length - 1) / 2) * height * .7);
+  });
+}
 export function digit(scene: Phaser.Scene, x: number, y: number, number: number, height: number): Phaser.GameObjects.Image | Phaser.GameObjects.Container {
   const numStr = String(Math.max(0, Math.floor(number)));
   if (numStr.length > 1) {

@@ -40,7 +40,7 @@ export function phase3Default(profile:string):Record<string,any>{
 }
 export function compilePhase3(id:string,mechanic:string,raw:Record<string,any>){
  const d=JSON.parse(JSON.stringify(raw)) as Record<string,any>;if(d.schemaVersion!==1)throw Error('Phase 3 cần schemaVersion 1');
- const profile=PHASE3_PROFILES.find(p=>p[0]===d.profile&&p[2]===mechanic);if(!profile||d.mode!==profile[3]&&!(d.adventureVersion===2&&['A06','S05'].includes(d.profile)&&d.mode==='two_ops'))throw Error('Profile / chế độ không khớp mechanic');
+ const profile=PHASE3_PROFILES.find(p=>p[0]===d.profile&&p[2]===mechanic);if(!profile||d.mode!==profile[3]&&!(d.adventureVersion===2&&['A03','S03','A06','S05'].includes(d.profile)&&d.mode==='two_ops'))throw Error('Profile / chế độ không khớp mechanic');
  if(mechanic==='task_variant'&&d.adventureVersion===2)return {data:d,questions:compileArithmeticAdventure(id,d),screenId:PHASE3_SCREENS[mechanic]};
  const qs:Phase3Question[]=[];const q=(expected:string|number,options:(string|number)[],prompt:string,data=d,suffix=String(qs.length+1))=>{if(!options.includes(expected)||new Set(options).size!==options.length)throw Error('Lựa chọn đáp án không hợp lệ');qs.push({id:id+':p3:'+suffix,expected,options,prompt,data});};
  if(mechanic==='place_value'){

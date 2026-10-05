@@ -1,0 +1,130 @@
+{
+  "date": "2026-10-05",
+  "endpoint": "/api/learning/catalog?regionId=addition_village",
+  "source": "database",
+  "catalogCount": 15,
+  "unchangedPayloadHash": "8f8f085fec491390384f16d05c7dd20a97b180dfe4efa9f5cae00e2ff7bba935",
+  "unchangedDuringImplementation": true,
+  "levels": [
+    {
+      "levelId": "av_001",
+      "order": 1,
+      "isBoss": false,
+      "revision": "av_001_cms_import_v3",
+      "mechanicType": "task_variant",
+      "payloadHash": "8e3e580a448ae544003ffdda7b6eeeaddea91c04a8dcc843b839f912a29bc74b"
+    },
+    {
+      "levelId": "av_002",
+      "order": 2,
+      "isBoss": false,
+      "revision": "av_002_cms_import_v3",
+      "mechanicType": "task_variant",
+      "payloadHash": "41390a0c5ce32919c1eb2d9045093213df172c435519bda2fb47e1c682e73d68"
+    },
+    {
+      "levelId": "av_005",
+      "order": 3,
+      "isBoss": false,
+      "revision": "av_005_cms_import_v3",
+      "mechanicType": "task_variant",
+      "payloadHash": "18ac71811b6007df46d9f88f731e62078220a02b253a8fda62e58b0176b1761b"
+    },
+    {
+      "levelId": "av_009",
+      "order": 4,
+      "isBoss": false,
+      "revision": "av_009_cms_import_v3",
+      "mechanicType": "task_variant",
+      "payloadHash": "4fb8933b690aa378006468006464389910891d1de5f033503c59aaa96f6b8ec9"
+    },
+    {
+      "levelId": "av_010",
+      "order": 5,
+      "isBoss": false,
+      "revision": "av_010_cms_import_v3",
+      "mechanicType": "task_variant",
+      "payloadHash": "7a097dee243d82bde258629d34efea032f7b8f5831fe79609ba73e60ef6317cc"
+    },
+    {
+      "levelId": "av_012",
+      "order": 6,
+      "isBoss": false,
+      "revision": "av_012_cms_import_v3",
+      "mechanicType": "task_variant",
+      "payloadHash": "d204310ab9f9f96330c286e9f52b928171819d9d207872971cff3b3541d82413"
+    },
+    {
+      "levelId": "av_008",
+      "order": 7,
+      "isBoss": false,
+      "revision": "av_008_cms_import_v3",
+      "mechanicType": "task_variant",
+      "payloadHash": "6ff18d1d6e9601015b8095c1e4ced74ae2a3e3f9b606a746ea08fa47f9bc1959"
+    },
+    {
+      "levelId": "av_014",
+      "order": 8,
+      "isBoss": false,
+      "revision": "av_014_cms_import_v3",
+      "mechanicType": "task_variant",
+      "payloadHash": "74369b58c37276c38b9e8aa8a0ac602debd3da441dc442103b9d09fc3297bb29"
+    },
+    {
+      "levelId": "av_015",
+      "order": 9,
+      "isBoss": false,
+      "revision": "av_015_cms_import_v3",
+      "mechanicType": "task_variant",
+      "payloadHash": "f830f0c6fbd7a68212945b6acb3ce7d50b0ec85bcd36478c623e0d4f6448e13f"
+    },
+    {
+      "levelId": "av_016",
+      "order": 10,
+      "isBoss": false,
+      "revision": "av_016_cms_import_v3",
+      "mechanicType": "task_variant",
+      "payloadHash": "bf41796e89d773fd1b8026d51f1a07ba96bc4af7fd1742a6d407afbe314e899d"
+    },
+    {
+      "levelId": "av_018",
+      "order": 11,
+      "isBoss": false,
+      "revision": "av_018_cms_import_v3",
+      "mechanicType": "task_variant",
+      "payloadHash": "739725f18e0e30d9d53537d491cacfa73382d261a974edbe25fcc96a5197d10b"
+    },
+    {
+      "levelId": "gm_1791164087332_80h4j",
+      "order": 12,
+      "isBoss": false,
+      "revision": "gm_1791164087332_80h4j_v1",
+      "mechanicType": "task_variant",
+      "payloadHash": "2b44b82a8fb13ea590689d04f99925d1dbda21bd5715de9a374a6ab9848df125"
+    },
+    {
+      "levelId": "gm_1791153491366_3qe0k",
+      "order": 13,
+      "isBoss": false,
+      "revision": "gm_1791153491366_3qe0k_v1",
+      "mechanicType": "task_variant",
+      "payloadHash": "73dd7b2a85e7ac33a6958d029e2650c906d5bc710c7a3e6c7b783f71329aef01"
+    },
+    {
+      "levelId": "gm_1791165091400_l4bal",
+      "order": 14,
+      "isBoss": false,
+      "revision": "gm_1791165091400_l4bal_v1",
+      "mechanicType": "task_variant",
+      "payloadHash": "8bbaa3840e9f495f4910f3a5a896662b915c43f874178ab4c2806cc32bd36d2e"
+    },
+    {
+      "levelId": "av_019",
+      "order": 15,
+      "isBoss": true,
+      "revision": "av_019_cms_import_v3",
+      "mechanicType": "task_variant",
+      "payloadHash": "cae76631cb303eccd2dffabe5fc680b4944855d2d727005d46f7f1d5036c456f"
+    }
+  ]
+}

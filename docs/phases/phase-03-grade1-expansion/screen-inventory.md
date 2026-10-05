@@ -1,3 +1,5 @@
+> **Sông Phép Trừ — plan review05/10/2026:** [plan Founder](subtraction-river-founder-review-2026-10-05.md), [art/audio](subtraction-river-art-and-audio.md), [handoff Admin/map/API](subtraction-river-delivery.md). Đề xuất15 trạm và3 mechanic mới, chưa duyệt/triển khai. Làng Cộng hiện15 placement published theo API local;12 là baseline cũ. Map/game tạo và publish trong Admin trước, client hiện snapshot Admin rồi API fresh thay dữ liệu tạm. Các bảng phân bổ lịch sử phía dưới không cấp quyền mở Sông hoặc tạo catalog source riêng.
+
 # Phase 3 — Screen/state inventory để review
 
 ## Runtime 12 trạm đã nối — 04/10/2026

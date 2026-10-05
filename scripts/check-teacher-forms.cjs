@@ -53,3 +53,22 @@ for(const op1 of ['+','-'])for(const op2 of ['+','-'])for(let a=0;a<=20;a++)for(
 }
 assert(JOURNEY_LAYOUT.mainX-JOURNEY_LAYOUT.supplyX>JOURNEY_LAYOUT.maxPropWidth);assert(JOURNEY_LAYOUT.giftX-JOURNEY_LAYOUT.mainX>JOURNEY_LAYOUT.maxPropWidth);
 console.log('PASS: pinned legacy lesson sessions match compiler answers; '+runs+' two-operation journeys preserve current/gift quantities and separate prop bounds.');
+
+for(const profile of ['A03','S03']){
+ let draft={...phase.phase3Default(profile),retainedExtension:'keep'};
+ draft=edit(profile,draft,'TeacherSelect','Số bước của bài thiếu số',p=>p.onChange('two'));
+ assert.equal(draft.mode,'two_ops');assert.equal(draft.activity,'missing');
+ for(const [op1,op2] of [['+','+'],['-','-'],['+','-'],['-','+']])for(const answerSlot of ['a','b','c','result']){
+  let value={...draft,a:8,b:2,c:1};
+  value=edit(profile,value,'TeacherEquation','Phép tính bé nhìn thấy',p=>p.onOperatorChange('op1',op1));
+  value=edit(profile,value,'TeacherEquation','Phép tính bé nhìn thấy',p=>p.onOperatorChange('op2',op2));
+  value=edit(profile,value,'TeacherSelect','Bé điền vào ô nào?',p=>p.onChange(answerSlot));
+  const saved=p3.phase3Payload(profile,{[profile]:JSON.stringify(value)}),compiled=phase.compilePhase3('missing-two','task_variant',saved);
+  assert.equal(compiled.questions.length,1);assert.equal(saved.retainedExtension,'keep');assert.equal(saved.answerSlot,answerSlot);
+  const first=op1==='+'?10:6,result=op2==='+'?first+1:first-1;
+  assert.equal(compiled.questions[0].expected,answerSlot==='result'?result:value[answerSlot]);
+ }
+ const single=edit(profile,{...draft,answerSlot:'c'},'TeacherSelect','Số bước của bài thiếu số',p=>p.onChange('one'));
+ assert.equal(single.answerSlot,'b');assert.equal(single.mode,profile==='S03'?'missing_sub':'missing_add');
+}
+console.log('PASS: missing-number one/two-step Admin controls, all operators/blank slots and saved metadata.');

@@ -1,0 +1,243 @@
+{
+  "date": "2026-10-05",
+  "method": "PNG IHDR dimensions; decoded RGBA estimate width*height*4, not measured RAM/GPU residency",
+  "runtimeMeasured": false,
+  "canonicalShared": {
+    "pngFiles": 201,
+    "totalFileBytes": 201864725,
+    "totalRgbaBytesEstimate": 1010858592,
+    "largest": [
+      {
+        "path": "assets/shared/props/settings/toggle-knob-v1.png",
+        "width": 1305,
+        "height": 1206,
+        "fileBytes": 1034586,
+        "rgbaBytesEstimate": 6295320
+      },
+      {
+        "path": "assets/shared/characters/heroes/dino/dino-encourage-v1.png",
+        "width": 956,
+        "height": 1646,
+        "fileBytes": 1207116,
+        "rgbaBytesEstimate": 6294304
+      },
+      {
+        "path": "assets/shared/characters/heroes/dino/dino-think-v1.png",
+        "width": 956,
+        "height": 1646,
+        "fileBytes": 1197005,
+        "rgbaBytesEstimate": 6294304
+      },
+      {
+        "path": "assets/shared/characters/heroes/bo/bo-jump-land-v1.png",
+        "width": 1774,
+        "height": 887,
+        "fileBytes": 1014412,
+        "rgbaBytesEstimate": 6294152
+      },
+      {
+        "path": "assets/shared/characters/heroes/miu/miu-jump-land-v1.png",
+        "width": 1774,
+        "height": 887,
+        "fileBytes": 962042,
+        "rgbaBytesEstimate": 6294152
+      },
+      {
+        "path": "assets/shared/characters/heroes/dino/dino-jump-land-v1.png",
+        "width": 1774,
+        "height": 887,
+        "fileBytes": 1011696,
+        "rgbaBytesEstimate": 6294152
+      },
+      {
+        "path": "assets/shared/characters/heroes/bo/bo-blink-v1.png",
+        "width": 1774,
+        "height": 887,
+        "fileBytes": 984339,
+        "rgbaBytesEstimate": 6294152
+      },
+      {
+        "path": "assets/shared/characters/heroes/bo/bo-greet-v1.png",
+        "width": 1774,
+        "height": 887,
+        "fileBytes": 1125561,
+        "rgbaBytesEstimate": 6294152
+      },
+      {
+        "path": "assets/shared/characters/heroes/miu/miu-blink-v1.png",
+        "width": 1774,
+        "height": 887,
+        "fileBytes": 1014363,
+        "rgbaBytesEstimate": 6294152
+      },
+      {
+        "path": "assets/shared/characters/heroes/miu/miu-greet-v1.png",
+        "width": 1774,
+        "height": 887,
+        "fileBytes": 1005916,
+        "rgbaBytesEstimate": 6294152
+      },
+      {
+        "path": "assets/shared/characters/heroes/dino/dino-blink-v1.png",
+        "width": 1774,
+        "height": 887,
+        "fileBytes": 947795,
+        "rgbaBytesEstimate": 6294152
+      },
+      {
+        "path": "assets/shared/characters/heroes/dino/dino-greet-v1.png",
+        "width": 1774,
+        "height": 887,
+        "fileBytes": 1001336,
+        "rgbaBytesEstimate": 6294152
+      }
+    ]
+  },
+  "victoryBoForestDeclared": {
+    "assets": [
+      {
+        "key": "loading_forest_clearing",
+        "path": "assets/shared/backgrounds/forest-clearing/loading-clearing-v1.png",
+        "width": 1672,
+        "height": 941,
+        "fileBytes": 1948670,
+        "rgbaBytesEstimate": 6293408
+      },
+      {
+        "key": "wooden_sign",
+        "path": "assets/shared/props/ui/wooden-sign.png",
+        "width": 1376,
+        "height": 768,
+        "fileBytes": 869519,
+        "rgbaBytesEstimate": 4227072
+      },
+      {
+        "key": "icon_star",
+        "path": "assets/shared/props/ui/icon-star.png",
+        "width": 128,
+        "height": 128,
+        "fileBytes": 15735,
+        "rgbaBytesEstimate": 65536
+      },
+      {
+        "key": "icon_acorn",
+        "path": "assets/shared/props/ui/icon-acorn.png",
+        "width": 128,
+        "height": 128,
+        "fileBytes": 20140,
+        "rgbaBytesEstimate": 65536
+      },
+      {
+        "key": "number_glyphs",
+        "path": "assets/shared/props/ui/number-glyphs-v1.png",
+        "width": 1983,
+        "height": 793,
+        "fileBytes": 997389,
+        "rgbaBytesEstimate": 6290076
+      },
+      {
+        "key": "cta_play_plate",
+        "path": "assets/shared/props/ui/cta-play-plate.png",
+        "width": 1264,
+        "height": 848,
+        "fileBytes": 707467,
+        "rgbaBytesEstimate": 4287488
+      },
+      {
+        "key": "close_button",
+        "path": "assets/shared/props/ui/close-button.png",
+        "width": 128,
+        "height": 128,
+        "fileBytes": 1444,
+        "rgbaBytesEstimate": 65536
+      },
+      {
+        "key": "chibi_star_sparkle",
+        "path": "assets/shared/fx/chibi-star-sparkle.png",
+        "width": 128,
+        "height": 128,
+        "fileBytes": 1081,
+        "rgbaBytesEstimate": 65536
+      },
+      {
+        "key": "leaf_particle",
+        "path": "assets/shared/fx/leaf-particle.png",
+        "width": 1024,
+        "height": 1024,
+        "fileBytes": 413329,
+        "rgbaBytesEstimate": 4194304
+      },
+      {
+        "key": "reward_chest_opening",
+        "path": "assets/shared/props/reward/chest-opening-v1.png",
+        "width": 1254,
+        "height": 1254,
+        "fileBytes": 1225148,
+        "rgbaBytesEstimate": 6290064
+      },
+      {
+        "key": "nene_idle",
+        "path": "assets/shared/characters/nene/nene-idle.png",
+        "width": 1024,
+        "height": 1024,
+        "fileBytes": 699421,
+        "rgbaBytesEstimate": 4194304
+      },
+      {
+        "key": "nene_wave",
+        "path": "assets/shared/characters/nene/nene-wave.png",
+        "width": 1024,
+        "height": 1024,
+        "fileBytes": 763903,
+        "rgbaBytesEstimate": 4194304
+      },
+      {
+        "key": "chibi_bo_superman",
+        "path": "assets/shared/characters/heroes/bo/bo-idle.png",
+        "width": 204,
+        "height": 317,
+        "fileBytes": 108409,
+        "rgbaBytesEstimate": 258672
+      },
+      {
+        "key": "chibi_bo_superman_celebrate",
+        "path": "assets/shared/characters/heroes/bo/bo-celebrate-v1.png",
+        "width": 1254,
+        "height": 1254,
+        "fileBytes": 931035,
+        "rgbaBytesEstimate": 6290064
+      }
+    ],
+    "rgbaBytesEstimate": 46781900
+  },
+  "sourceHashes": [
+    {
+      "path": "apps/game/src/scenes/VictoryScene.ts",
+      "sha256": "01c137a2b56ed5fba50af054b1cd9bccfb55930b111d356e8616626599c5819c"
+    },
+    {
+      "path": "apps/game/src/services/textureBudget.ts",
+      "sha256": "c539d131135f170ddfb7fc3eb7fea3f0a3f362f0874037b5ae4c0d35dd4a4e38"
+    },
+    {
+      "path": "apps/game/src/services/mobileViewport.ts",
+      "sha256": "bb6a46dabce9f5f876413fe9fdd1b274a94849c5f728186e029b920557550e56"
+    },
+    {
+      "path": "apps/game/src/services/performanceProbe.ts",
+      "sha256": "cc2f3aef690a8da5c8c42633ebe847820f6082557587bd44d4e250bdbe53ad4b"
+    },
+    {
+      "path": "apps/game/src/services/sceneHandoff.ts",
+      "sha256": "159aa9928b423ed9a05c3d6b20898e87803e6b23d2734b461f87803ef2dd1b11"
+    },
+    {
+      "path": "apps/game/offline-cache-plugin.mjs",
+      "sha256": "623ce7062f5a8fcf3970d3082d8e9486bd51dcf98a3287c1a0246437c2212c4c"
+    },
+    {
+      "path": "apps/game/asset-optimization-plugin.mjs",
+      "sha256": "46808afaddfa397f9f24d340d0629e06d0ba24d0812d18da09d0f1584da4057a"
+    }
+  ]
+}

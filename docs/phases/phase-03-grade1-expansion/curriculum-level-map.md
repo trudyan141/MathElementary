@@ -1,3 +1,5 @@
+> **Sông Phép Trừ — plan review05/10/2026:** [plan Founder](subtraction-river-founder-review-2026-10-05.md), [art/audio](subtraction-river-art-and-audio.md), [handoff Admin/map/API](subtraction-river-delivery.md). Đề xuất15 trạm và3 mechanic mới, chưa duyệt/triển khai. Làng Cộng hiện15 placement published theo API local;12 là baseline cũ. Map/game tạo và publish trong Admin trước, client hiện snapshot Admin rồi API fresh thay dữ liệu tạm. Các bảng phân bổ lịch sử phía dưới không cấp quyền mở Sông hoặc tạo catalog source riêng.
+
 # Phase 3 — Curriculum level map: 64 dòng planning
 
 > Draft 02/10/2026 — **64 dòng không đồng nghĩa curriculum approved**. 10 seed đã accepted về runtime; các bài mới cần kiểm đúng toán và phù hợp độ tuổi; không yêu cầu bao quát toàn bộ SGK. 54 planning keys chưa là DB ID. Boss đã nằm trong tổng, không thêm sáu level.
