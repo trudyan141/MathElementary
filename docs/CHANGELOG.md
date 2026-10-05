@@ -6,6 +6,19 @@
 
 Mỗi thay đổi ghi một lần: ngày, phạm vi, việc đã làm, evidence/checks thực tế, phần QA còn pending và bước kế tiếp. Gộp cùng task, sửa mục đang làm; kiểm trùng trước khi thêm. README/SETUP/plan/contract giữ hướng dẫn và đặc tả hiện hành, chỉ liên kết tới nhật ký; provenance/prompt/asset hash vẫn ở sidecar/manifest.
 
+<a id="boss-grey-screen-2026-10-06"></a>
+<!-- log-meta: {"taskId":"boss-grey-screen-2026-10-06","features":["gameplay_bugfix","addition_village","number_forest","practice"],"ids":["av_019","BossRun"],"eventDate":"2026-10-06","updatedAt":"2026-10-06","status":"open","decisionStatus":"none","owner":"docs/architecture/universal-practice-engine.md"} -->
+
+## Boss Làng màn xám khi chuyển vòng/vào lại — 06/10/2026
+
+Founder báo iPhone12 đang chơi boss Làng thì màn xám, không thao tác; mở lại boss vẫn lỗi, màn khác bình thường. Xác định lỗi source tái hiện bằng lifecycle Phaser4.2.1: ForestBossRunScene có saved context introSeen chuyển runCurrentRound ngay trong create; requestPractice kiểm isActive() trong CREATING=false, tự cancel mà không callback/chuyển scene. Coordinator không vẽ nền ở nhánh này nên Canvas trống. Saved context không có activeRun tiếp tục đi vào cùng nhánh khi reload. Đây là lỗi đã tái hiện bằng harness, chưa có trace thiết bị thật để loại trừ nguyên nhân khác trên iPhone.
+
+Sửa shared practiceSession: CREATING chờ sự kiện create sau RUNNING; shutdown/thay request/cancel dọn listener để không chạy callback cũ. RUNNING giữ hành vi trực tiếp; paused/history-yield giữ cơ chế cũ. Không xóa profile/boss progress, không đổi payload/compiler/campaign, không tạo revision Admin mới vì sửa lifecycle runtime. Thay import Phaser type thành runtime để dùng constant chuẩn; test adapter dùng CREATING4 khớp engine cài đặt. Regression mới gọi actual boss coordinator/service cho Làng/Rừng, continuation sau vòng hoàn thành và readBossRun từ storage, giữ completed/pinned revision, once/shutdown/replacement và failure callback.
+
+API công khai local `/api/learning/catalog?regionId=addition_village` đọc06/10 xác nhận boss av_019, immutable revision av_019_cms_import_v3, mechanic task_variant, rounds10/plays1. Không ghi Admin/API/DB hoặc đọc ENV. Fix dùng chung service gameplay, không đổi layout/art/default hay nội dung nên không invalidate ảnh gallery hoặc publish lại blueprint; form/compiler/preview cùng runtime giữ nguyên.
+
+Kiểm chứng: `node scripts/check-boss-continuation.cjs`, `pnpm typecheck`, `pnpm check:addition-village`, `pnpm check:gameplay-bugs`, `pnpm check:template-gallery` PASS. `node scripts/check-practice.cjs` và `pnpm build:game` PASS. `pnpm check:docs`, `pnpm check:docs-log-policy` và `git diff --check` PASS; docs index đã rebuild. Founder manual iPhone12 chuyển hết các vòng, vào lại phiên đang chơi và hoàn thành boss/reward còn pending. Chỉ sửa working tree, chưa commit/push/deploy; cần triển khai bản Game sửa rồi Founder xác nhận trên thiết bị.
+
 <a id="log-nene-newton-2026-10-05"></a>
 <!-- log-meta: {"taskId":"log-nene-newton-2026-10-05","features":["landing","nene_newton","asset"],"ids":["00A","left_inner"],"eventDate":"2026-10-05","updatedAt":"2026-10-05","status":"open","decisionStatus":"active","owner":"docs/phases/phase-01-mvp-client/mockups/00A_home_landing.prompt.md"} -->
 

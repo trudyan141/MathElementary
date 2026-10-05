@@ -27,7 +27,7 @@ class Object2D {
 }
 const textureStore=new Map();
 const textures={exists:()=>true,get(key){if(!textureStore.has(key))textureStore.set(key,{frames:{},has(n){return n in this.frames;},add(n,_source,x,y,width,height){this.frames[n]={x,y,width,height};}});return textureStore.get(key);}};
-const phaser={Math:{Between:(a,b)=>Math.round((a+b)/2),FloatBetween:(a,b)=>(a+b)/2,Clamp:(v,min,max)=>Math.max(min,Math.min(max,v))},Scene:class {},Scenes:{Events:{SHUTDOWN:'shutdown'}}};
+const phaser={Math:{Between:(a,b)=>Math.round((a+b)/2),FloatBetween:(a,b)=>(a+b)/2,Clamp:(v,min,max)=>Math.max(min,Math.min(max,v))},Scene:class {},Scenes:{CREATING:4,Events:{SHUTDOWN:'shutdown'}}};
 function load(file){if(cache.has(file))return cache.get(file);if(file.endsWith('.json'))return JSON.parse(fs.readFileSync(file,'utf8'));
  const source=ts.transpileModule(fs.readFileSync(file,'utf8').replaceAll('import.meta.env', '({ DEV: false, PROD: false, VITE_API_BASE_URL: "" })'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
  const module={exports:{}};cache.set(file,module.exports);const req=(id)=>{if(id==='phaser')return phaser;if(id==='@math-for-kids/shared-types')return load(path.join(root,'packages/shared-types/src/index.ts'));if(id.endsWith('/services/audio'))return {soundService:soundStub};const dest=path.resolve(path.dirname(file),id);return load(dest.endsWith('.json')?dest:dest+'.ts');};

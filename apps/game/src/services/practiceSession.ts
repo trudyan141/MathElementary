@@ -1,4 +1,4 @@
-import type Phaser from 'phaser';
+import Phaser from 'phaser';
 import {blueprintForLevel} from '../models/regionPath';
 import {isPractice,type PracticeDescriptor} from '../../../../packages/shared-types/src/practice';
 import {gameApi} from './api';
@@ -44,7 +44,7 @@ const requests=new WeakMap<Phaser.Scene,()=>void>();
 export function requestPractice(scene:Phaser.Scene,levelId:string,ready:(p:PracticeDescriptor)=>void,failed:()=>void,base?:{contentVersionId?:string}){
  requests.get(scene)?.();let stopped=false,timer:ReturnType<typeof setTimeout>|undefined;
  const steps=preparePractice(levelId,base);
- const cancel=()=>{stopped=true;if(timer)clearTimeout(timer);scene.events.off('shutdown',cancel);if(requests.get(scene)===cancel)requests.delete(scene);};
+ const cancel=()=>{stopped=true;if(timer)clearTimeout(timer);scene.events.off('shutdown',cancel);scene.events.off('create',run);if(requests.get(scene)===cancel)requests.delete(scene);};
  requests.set(scene,cancel);scene.events.once('shutdown',cancel);
  const run=()=>{
   if(stopped)return;
@@ -52,5 +52,9 @@ export function requestPractice(scene:Phaser.Scene,levelId:string,ready:(p:Pract
   if(!scene.sys.isActive()){cancel();return;}
   try{const next=steps.next();if(next.done){cancel();ready(next.value);}else timer=setTimeout(run,16);}catch{cancel();failed();}
  };
- run();return cancel;
+ // Phaser only becomes RUNNING after create() returns. Boss continuation calls
+ // us during create(); cancelling there leaves its empty coordinator on screen.
+ if(scene.sys.settings?.status===Phaser.Scenes.CREATING)scene.events.once('create',run);
+ else run();
+ return cancel;
 }

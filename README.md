@@ -1,5 +1,7 @@
 # 🌲 Vùng đất toán học
 
+Boss Rừng/Làng tiếp tục phiên đã lưu: yêu cầu tạo câu trong lifecycle `create()` chờ sự kiện Phaser `create` (scene đã RUNNING), có hủy khi shutdown hoặc thay yêu cầu. Kiểm tra hồi quy offline bằng `node scripts/check-boss-continuation.cjs`; sau triển khai Game, kiểm thủ công trên iPhone việc chuyển vòng và tắt/mở lại boss. Chi tiết tại [nhật ký](docs/CHANGELOG.md#boss-grey-screen-2026-10-06).
+
 [Nhật ký dự án duy nhất](docs/CHANGELOG.md) · [Quy tắc tài liệu](docs/documentation-policy.md)
 > ⚡ **HƯỚNG DẪN CẤU HÌNH, THIẾT LẬP DB & DEPLOY NHANH:** Xem ngay tài liệu tinh gọn tại 👉 [**SETUP_AND_DEPLOYMENT.md**](SETUP_AND_DEPLOYMENT.md) (Hướng dẫn ENV, kết nối Neon Postgres, chạy local dev và deploy Vercel 2 projects).
 
