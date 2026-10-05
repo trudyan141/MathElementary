@@ -1,6 +1,7 @@
 'use client';
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
+import {useSavedAdminFilters} from './use-saved-admin-filters';
 import {CheckCircle2,ChevronDown,Gamepad2,ImageIcon,Loader2,RotateCcw} from 'lucide-react';
 import {Modal,Notice} from './ui';
 import {Button} from '@/src/components/ui/button';
@@ -42,8 +43,15 @@ function ThumbnailSkeleton({active}:{active:boolean}){
   <span className="flex items-center gap-2 text-xs text-muted-foreground">{active&&<Loader2 className="size-3 animate-spin"/>}{active?'Đang tạo ảnh mẫu…':'Đang tải ảnh mẫu…'}</span>
  </div>;
 }
+const GALLERY_FILTER_DEFAULTS={search:'',category:'all'};
+function normalizeGalleryFilters(raw:unknown){
+ const data=raw&&typeof raw==='object'?raw as Record<string,unknown>:{};
+ const categories=new Set(GAME_TEMPLATES.map(templateCategory));
+ return {search:typeof data.search==='string'?data.search:'',category:typeof data.category==='string'&&categories.has(data.category)?data.category:'all'};
+}
 function Gallery({selectedId,onSelect,onClose}:{selectedId:string;onSelect:(template:GameTemplate)=>void;onClose:()=>void}){
- const [search,setSearch]=useState(''),[category,setCategory]=useState('all');
+ const filters=useSavedAdminFilters('game-template-gallery',GALLERY_FILTER_DEFAULTS,normalizeGalleryFilters);
+ const {search,category}=filters.value;
  const [images,setImages]=useState<Record<string,string>>({}),[failed,setFailed]=useState<Record<string,boolean>>({});
  const [status,setStatus]=useState('Đang tải ảnh game đã lưu…'),[tone,setTone]=useState<'loading'|'ready'|'error'>('loading'),[activeId,setActiveId]=useState<string>();
  const [storageInfo,setStorageInfo]=useState<GalleryStorageInfo>();
@@ -96,8 +104,8 @@ function Gallery({selectedId,onSelect,onClose}:{selectedId:string;onSelect:(temp
   <div className="flex min-h-0 flex-1 flex-col gap-3" onChange={e=>e.stopPropagation()}>
    <p className="shrink-0 text-sm text-muted-foreground">Mã mẫu (A02, number-line…) xác định loại mini game. Mã màn (nf_008, av_001…) xác định bài trên đảo. Gõ một trong hai mã để đối chiếu plan; các màn tham chiếu bên dưới lấy từ catalog gốc.</p>
    <FieldGroup className="grid shrink-0 gap-3 sm:grid-cols-[minmax(0,1fr)_240px]">
-    <Field><FieldLabel htmlFor="template-gallery-search">Tìm theo tên, mã mẫu hoặc mã màn</FieldLabel><Input autoFocus id="template-gallery-search" placeholder="A02, nf_008, av_001, kéo thả…" value={search} onChange={e=>setSearch(e.target.value)}/></Field>
-    <Field><FieldLabel htmlFor="template-gallery-category">Nhóm kiến thức</FieldLabel><select id="template-gallery-category" className="h-9 rounded-md border border-input bg-background px-3 text-sm" value={category} onChange={e=>setCategory(e.target.value)}><option value="all">Tất cả nhóm</option>{categories.map(group=><option key={group}>{group}</option>)}</select></Field>
+    <Field><FieldLabel htmlFor="template-gallery-search">Tìm theo tên, mã mẫu hoặc mã màn</FieldLabel><Input autoFocus id="template-gallery-search" placeholder="A02, nf_008, av_001, kéo thả…" value={search} onChange={e=>filters.update({search:e.target.value})}/></Field>
+    <Field><FieldLabel htmlFor="template-gallery-category">Nhóm kiến thức</FieldLabel><select id="template-gallery-category" className="h-9 rounded-md border border-input bg-background px-3 text-sm" value={category} onChange={e=>filters.update({category:e.target.value})}><option value="all">Tất cả nhóm</option>{categories.map(group=><option key={group}>{group}</option>)}</select></Field>
    </FieldGroup>
    <div className="flex shrink-0 items-center justify-between gap-3">
     <p className="text-sm text-muted-foreground">{filtered.length} mẫu <span className="hidden sm:inline">· {loaded} ảnh có sẵn</span></p>

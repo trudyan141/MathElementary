@@ -169,9 +169,11 @@ Replay: `0 ≤ b ≤ a ≤10`, điểm cuối không âm, tránh bước0 ở m�
 
 ### Trạm 2 — Quà cho Vịt Vàng
 
-Rái Cá có8 quả trên khay, Vịt cần3 quả. Bé kéo đúng3 quả sang toàn vùng giỏ giao; các quả chuyển sang nhóm “đã tặng”, không còn nằm trong nhóm “còn lại”. Bé bấm xác nhận lượng giao bằng control sprite rồi điền thẻ5 vào “Còn lại”; không hiện total tự chạy làm lộ đáp án. Chạm chọn/chạm đích hỗ trợ thay kéo. Nếu giao thừa, bé có thể lấy trở lại trước xác nhận; thao tác ra ngoài không tính sai toán.
+Founder sửa06/10/2026: màn này phải đơn giản cho bé Lớp1. Một rổ có8 táo bên trái; bên phải chỉ có Vịt Vàng đang cầm rổ nhỏ. Không Rái Cá hoặc rổ nhận khổng lồ; không bước xác nhận lượng giao, không cho giao thừa/lấy lại rồi bấm dấu bằng.
 
-Đúng: Vịt nhận giỏ/vẫy bằng pose thật, avatar vui, pop/chime nhẹ. Sai lượng hoặc thẻ: khay rung nhẹ, Nene động viên; giữ đồ để bé sửa, không tự phát đáp án. Miền `1 ≤ b ≤ a ≤10`, có biến thể tặng hết để kết quả0 sau khi bé hiểu thao tác. Nhóm0 hiện khay rỗng rõ ràng, thẻ0 là đáp án hợp lệ.
+Bé chạm một quả để tự bay sang rổ Vịt, hoặc kéo quả vào cả vùng rổ nhỏ. Mỗi lần chỉ chuyển một quả, có pop nhẹ; quả đã tặng rời khỏi rổ ban đầu. Tặng đủ3 thì tự dừng, hiện thẻ đáp án và câu ngắn “Còn lại mấy quả táo?”. Bé chọn5; phép tính hoàn tất8−3=5 sau khi trả lời đúng. Sai thẻ: động viên dịu, giữ5 táo còn lại và3 táo đã tặng để bé đếm lại; drop ngoài không tính sai toán.
+
+Miền1≤b≤a≤10, có biến thể tặng hết còn0. Không hiển thị tổng còn lại trước đáp án, không thêm xác nhận/đơn hàng/lượt chấm phụ. Giữ avatar đã chọn và Nene chung; receiver Vịt cầm rổ là pose canonical mới, rổ trống không bake táo/số, táo runtime. Reduced motion đặt quả sang rổ tức thời; resize/retry giữ đúng lượng đã tặng. Bản lịch sử hai bước giữ riêng qua immutable revision, default mới dùng deliveryVersion2 và chỉ chấm kết quả trừ.
 
 ### Trạm 3 — Rái Cá đã mang mấy quả?
 
@@ -181,9 +183,11 @@ Cùng một giỏ ban đầu7 quả, giữ khoảng1s; Rái Cá lấy3 quả san
 
 ### Trạm 4 — Kể chuyện ở bến
 
-Vịt chuẩn bị6 bánh, mang2 bánh cho bạn, còn4. Bé xem diễn biến rồi kéo **thẻ phép tính** khớp tranh vào bảng gỗ: `6−2=4`, `6+2=8`, `6−4=2` được xáo. Cả6−2 và6−4 đều cho một đẳng thức đúng nhưng chỉ câu đầu khớp “đã mang2”, nên prompt/tranh phải phân biệt phần rời đi rõ ràng.
+Vịt và Rái Cá cùng kích thước nhỏ, cao ngang bé chơi (200px trong canvas chuẩn), đứng cùng hàng và đều cầm rổ trên tay. Chỉ boss mới được phóng lớn. Vịt cầm rổ có đủ6 bánh ngay từ đầu, giữ khoảng1s để bé thấy rõ. Sau đó2 bánh lần lượt đi khỏi rổ Vịt sang rổ Rái Cá đang cầm, rổ Vịt còn4. Bé xem diễn biến rồi kéo **thẻ phép tính** khớp tranh vào bảng gỗ: `6−2=4`, `6+2=8`, `6−4=2` được xáo. Cả6−2 và6−4 đều cho một đẳng thức đúng nhưng chỉ câu đầu khớp “đã mang2”, nên prompt/tranh phải phân biệt phần rời đi rõ ràng.
 
-Bánh đi khỏi khay sang giỏ nhận; Vịt vui khi ghép đúng, sai thẻ về khay không làm mất dữ kiện. Kế thừa av_009/S04, không dùng compiler mặc định đặt đáp án đúng đầu. Miền≤10, số ít đủ lớn để đếm; props bánh reuse đúng perspective.
+Bánh đi khỏi rổ Vịt đang cầm sang rổ nhận; chạm rổ Vịt để xem lại, không để6 bánh trên khay tách rời nhân vật; Vịt vui khi ghép đúng, sai thẻ về khay không làm mất dữ kiện. Kế thừa av_009/S04, không dùng compiler mặc định đặt đáp án đúng đầu. Miền≤10, số ít đủ lớn để đếm; props bánh reuse đúng perspective.
+
+Các trạm5–15 dưới đây giữ đề xuất đã review để đối chiếu; bộ draft theo yêu cầu đa dạng gameplay hiện xem [report từng game](reports/subtraction-river-drafts-2026-10-06.md). Không dùng bảng này làm catalog client.
 
 ### Trạm 5 — Giao giỏ còn lại (extension được đề xuất)
 

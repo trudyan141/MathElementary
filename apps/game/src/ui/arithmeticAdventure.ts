@@ -9,12 +9,14 @@ import type {FeedbackSequence} from './feedbackSequence';
 export const ARITHMETIC_ART=['fruit_transfer_arrow','nene_carry_basket','addition_delivery_wave','arithmetic_market_bg','arithmetic_festival_bg','arithmetic_orchard_bg','orchard_cart','orchard_cart_body','orchard_cart_wheel','phase3_bundle_tie','orchard_supply_tray','orchard_ten_frame','orchard_picnic_table','wicker_basket','berry','carrot','life_square_cookie','white_rabbit_npc','white_rabbit_receive','white_rabbit_carry_tray','orchard_party_arch','puzzle_gate_leaf','orchard_cookie_box','npc_village_cat','npc_village_puppy','boss_addition_lion','number_stone','forest_stream','balance_base','balance_beam','balance_pan','chibi_soft_glow'];
 export function arithmeticBackground(d:Record<string,any>){return ['cart','picnic','festival'].includes(d.activity)?'arithmetic_festival_bg':['delivery','compare','balance'].includes(d.activity)||d.prop==='cart'?'arithmetic_market_bg':'arithmetic_orchard_bg';}
 export function isTwoStepMissing(d:Record<string,any>){return d.mode==='two_ops'&&d.activity==='missing'&&['A03','S03'].includes(d.profile);}
-export function isBasketIllustration(d:Record<string,any>){return isTwoStepMissing(d)|| ['missing','balance'].includes(d.activity)&&d.op1!=='-'&&d.answerSlot!=='result'&&d.mode!=='two_ops';}
+export function isBasketIllustration(d:Record<string,any>){return ['river_take','river_story'].includes(d.illustrationContext)||isTwoStepMissing(d)|| ['missing','balance'].includes(d.activity)&&d.op1!=='-'&&d.answerSlot!=='result'&&d.mode!=='two_ops';}
 /** Load the assets used by this run, including both journey stops and feedback poses. */
 export function arithmeticArtForData(d:Record<string,any>):string[]{
  if(d.adventureVersion!==2)return [];
  const keys=new Set([arithmeticBackground(d),'chibi_soft_glow',d.tokenAsset||'tree_apple']);
  const add=(...items:string[])=>items.forEach(key=>keys.add(key));
+ if(d.illustrationContext==='river_story'){add('wicker_basket','wooden_sign','number_tile',...([2,3,4].includes(d.storyVersion)?['npc_river_duck_hold_basket',[3,4].includes(d.storyVersion)?'npc_river_otter_hold_basket':'npc_river_otter']:['orchard_supply_tray','npc_river_duck']));return [...keys];}
+ if(d.illustrationContext==='river_take'){add('wicker_basket','npc_river_otter_hold_apple_basket','number_tile');return [...keys];}
  if(!['stones','compare','delivery','recipe'].includes(d.activity)&&!isBasketIllustration(d))add('fruit_transfer_arrow');
  if(d.activity!=='stones')add('number_tile');
  if(d.activity==='stones')add('number_stone','forest_stream');
@@ -78,13 +80,14 @@ export class ArithmeticAdventureBoard{
   parts.forEach((v,i)=>{const x=(i-(parts.length-1)/2)*spacing;if(fields[i]===d.answerSlot)this.slot=this.target(x,equationY,160,140);else if(typeof v==='number')this.digit(row,v,x);else row.add(mathSign(this.o.scene,x,0,v,53));});
   if(d.journeyVersion===3){const marker=this.group(0,410);for(let i=0;i<2;i++){marker.add(art(this.o.scene,i*90-45,0,'number_tile',64).setAlpha(i===d.stage?1:.4));this.digit(marker,i+1,i*90-45,0,32);}}
  }
- private formula(parent:Phaser.GameObjects.Container,value:string,compact=false){const p=/^(\d+)([+-])(\d+)$/.exec(value);if(!p)return;const offset=compact?48:68,height=compact?40:48;this.digit(parent,Number(p[1]),-offset,0,height);parent.add(mathSign(this.o.scene,0,0,p[2],compact?34:40));this.digit(parent,Number(p[3]),offset,0,height);}
+ private formula(parent:Phaser.GameObjects.Container,value:string,compact=false){const full=/^(\d+)([+-])(\d+)=(\d+)$/.exec(value);if(full){const parts:(string|number)[]=[Number(full[1]),full[2],Number(full[3]),'=',Number(full[4])];parts.forEach((v,i)=>{if(typeof v==='number')this.digit(parent,v,(i-2)*52,0,46);else parent.add(mathSign(this.o.scene,(i-2)*52,0,v,38));});return;}const p=/^(\d+)([+-])(\d+)$/.exec(value);if(!p)return;const offset=compact?48:68,height=compact?40:48;this.digit(parent,Number(p[1]),-offset,0,height);parent.add(mathSign(this.o.scene,0,0,p[2],compact?34:40));this.digit(parent,Number(p[3]),offset,0,height);}
  private hitSize(w:number,h:number){const ratio=Math.max(.15,this.o.scene.game.canvas.clientWidth/this.o.scene.scale.width)*this.o.board.scaleX;return {w:Math.max(w,64/ratio),h:Math.max(h,88/ratio)};}
- private gesture(token:Phaser.GameObjects.Container,target:Phaser.GameObjects.Container,commit:()=>void,w=170,h=130,tapToCommit=false){
+ private gesture(token:Phaser.GameObjects.Container,target:Phaser.GameObjects.Container,commit:()=>void,w=170,h=130,tapToCommit=false,landing?:()=>{x:number;y:number}){
   type Destination={target:Phaser.GameObjects.Container;commit:()=>void};
   const destinations=(token.getData('destinations')||[]) as Destination[];
   const drop=()=>{if(this.blocked()||this.gestureFlight)return;this.selected=undefined;token.setScale(1);this.gestureFlight=true;
-   flyToTarget(this.o.scene,token,target,this.o.reduced,()=>{this.gestureFlight=false;if(this.blocked())return;this.o.manipulated();commit();},()=>{this.gestureFlight=false;});};
+   const point=landing?.(),world=point?this.o.board.getWorldTransformMatrix().transformPoint(point.x,point.y):undefined;
+   flyToTarget(this.o.scene,token,target,this.o.reduced,()=>{this.gestureFlight=false;if(this.blocked())return;this.o.manipulated();commit();},()=>{this.gestureFlight=false;},world?{x:world.x,y:world.y,arc:true}:undefined);};
   destinations.push({target,commit:drop});token.setData('destinations',destinations);
   target.on('pointerup',()=>{if(!this.blocked()&&this.selected===token)drop();});
   if(destinations.length>1)return;
@@ -101,9 +104,9 @@ export class ArithmeticAdventureBoard{
   token.on('pointerout',()=>{down=undefined;token.setScale(1);});
   token.on('pointerup',(p:Phaser.Input.Pointer)=>{token.setScale(1);const tap=down===p.id&&!dragged&&!this.blocked();down=undefined;if(tap){if(tapToCommit||destinations.length===1){shadow.setVisible(false);drop();return;}this.selected?.setScale(1);this.selected=token;token.setScale(1.06);}});
  }
- private answerCards(target=this.slot){if(!target)return;this.o.choices.forEach((value,i)=>{const c=this.group((i-(this.o.choices.length-1)/2)*280,885);const numeric=typeof value==='number'||['>','<','='].includes(String(value)),size=numeric?145:this.o.data.activity==='recipe'?200:235;c.add(art(this.o.scene,0,0,'number_tile',size).setDisplaySize(size,size));
+ private answerCards(target=this.slot){if(!target)return;const story=this.o.data.illustrationContext==='river_story';this.o.choices.forEach((value,i)=>{const c=this.group((i-(this.o.choices.length-1)/2)*(story?360:280),885);const numeric=typeof value==='number'||['>','<','='].includes(String(value)),size=numeric?145:this.o.data.activity==='recipe'?200:235;c.add(art(this.o.scene,0,0,story?'wooden_sign':'number_tile',size).setDisplaySize(story?320:size,story?150:size));
    if(typeof value==='number')this.digit(c,value,0,0,72);else if(['>','<','='].includes(value))c.add(mathSign(this.o.scene,0,0,value,72));else this.formula(c,String(value),this.o.data.activity==='recipe');
-   this.o.register(c);this.gesture(c,target,()=>this.o.answer(value),size,size,true);
+   this.o.register(c);this.gesture(c,target,()=>{if(story&&value===this.o.expected)c.setVisible(false);this.o.answer(value);},story?320:size,story?160:size,true);
   });}
  private move(token:Phaser.GameObjects.Container,target:Phaser.GameObjects.Container,action:()=>void,landing?:{x:number;y:number}){
   if(this.blocked()||!token.active)return;this.moving=true;token.disableInteractive();
@@ -146,8 +149,10 @@ export class ArithmeticAdventureBoard{
   if(d.activity==='stones'){this.stones();return;}
   if(d.activity==='compare'){this.compare();return;}
   if(d.activity==='delivery'){this.delivery();return;}
+  if(d.illustrationContext==='river_story'){this.slot=this.group(0,310);this.slot.add(art(this.o.scene,0,0,'wooden_sign',180).setDisplaySize(430,180));const hit=this.hitSize(430,190);this.slot.setSize(hit.w,hit.h).setInteractive({useHandCursor:true});this.illustrateRiverTake();return;}
   if(d.activity==='recipe'){this.recipe();return;}
   this.expression();
+  if(d.illustrationContext==='river_take'){this.illustrateRiverTake();return;}
   if(isTwoStepMissing(d)){this.illustrateTwoStepMissing();return;}
   if(d.mode==='two_ops'&&d.journeyVersion!==3){this.legacyJourney();return;}
   if(d.activity==='missing'||d.activity==='balance'){if(d.answerSlot==='result')this.harvest();else this.missing();return;}
@@ -239,6 +244,68 @@ export class ArithmeticAdventureBoard{
   const hit=this.hitSize(510,310);basket.setSize(hit.w,hit.h).setInteractive({useHandCursor:true}).on('pointerup',()=>{if(!this.blocked())run();});
   this.answerCards();if(!w.missingIllustrated)run();
  }
+ private illustrateRiverTake(){
+  const d=this.o.data,w=this.o.work,story=d.illustrationContext==='river_story',held=story&&[2,3,4].includes(d.storyVersion),paired=held&&[3,4].includes(d.storyVersion),small=d.storyVersion===4,take=d.illustrationContext==='river_take';
+  if(held)this.prop('npc_river_duck_hold_basket',-430,small?600:500,small?220:560).setData('riverOwner',true);
+  const basket=story?this.group(held?-430:-240,small?643:620):this.basket(-240,620,0,220);this.main=basket;
+  if(story&&!held)basket.add(art(this.o.scene,0,35,'orchard_supply_tray',280).setData('trayArt',true));
+  if(paired){this.prop('npc_river_otter_hold_basket',430,small?600:500,small?220:560).setData('riverReceiver',true);}else if(held){this.prop('npc_river_otter',480,580,300).setOrigin(.5,1);}else if(take)this.prop('npc_river_otter_hold_apple_basket',425,600,220).setData('riverReceiver',true);else this.prop('npc_river_duck',480,580,300).setOrigin(.5,1);
+  const recipient=take?this.group(425,625):paired?this.group(430,small?643:580):this.basket(425,640,0,140);recipient.setData('riverRecipient',true);
+  const basketFront=take?framedArt(this.o.scene,425,647.68,'npc_river_otter_hold_apple_basket','basket_front',33.27):undefined;if(basketFront)this.o.board.add(basketFront);
+  let sourceFruit=this.o.scene.add.container(0,0),giftFruit=this.o.scene.add.container(0,0);basket.add(sourceFruit);recipient.add(giftFruit);
+  let count=w.missingIllustrated?d.result:d.a,shownCards=false,ended=false;
+  const tokenSize=small?(d.a<=6?28:22):held?(d.a<=6?50:36):story?60:80;
+  const heldColumns=small?3:d.a<=6?3:5;
+  const point=(i:number,total:number)=>held?{x:(i%heldColumns-(Math.min(heldColumns,total)-1)/2)*(tokenSize+(small?1:4)),y:-Math.floor(i/heldColumns)*(tokenSize+3)}:story?{x:(i-(total-1)/2)*62,y:20}:{x:(i%4-(Math.min(4,total)-1)/2)*90,y:-65+Math.floor(i/4)*75};
+  // One landing layout is shared by the flight and settled tokens: no scale jump.
+  const giftPoint=(i:number,total:number)=>{const columns=Math.min(take?5:small?3:5,Math.max(1,total));return {x:(i%columns-(columns-1)/2)*(take?Math.min(80,220/Math.max(1,columns-1)):paired?tokenSize+(small?1:4):27),y:take?-Math.floor(i/columns)*72:paired?-Math.floor(i/columns)*(tokenSize+3):-40+Math.floor(i/columns)*28};};
+  if(take){
+   // Each source apple is interactive. Completion depends on committed transfers,
+   // so resize/wrong answers retain the exact source and receiver quantities.
+   if(w.missingIllustrated&&w.moves.size===0)for(let i=0;i<d.b;i++)w.moves.add(i);
+   const complete=w.moves.size===d.b;w.missingIllustrated=complete;
+   const hit=this.hitSize(300,180);recipient.setSize(hit.w,hit.h).setInteractive({useHandCursor:true});
+   basket.setData('illustratedCount',d.a-w.moves.size);recipient.setData('illustratedCount',w.moves.size);
+   for(let id=0;id<d.a;id++){
+    if(w.moves.has(id)){const p=giftPoint([...w.moves].indexOf(id),d.b);giftFruit.add(art(this.o.scene,p.x,p.y,d.tokenAsset,80));continue;}
+    const p=point(id,d.a),token=this.group(basket.x+p.x,basket.y+p.y);token.add(art(this.o.scene,0,0,d.tokenAsset,80));
+    if(complete)continue;
+    this.gesture(token,recipient,()=>{if(w.moves.has(id)||w.moves.size>=d.b)return;w.moves.add(id);w.missingIllustrated=w.moves.size===d.b;soundService.playPop();this.o.redraw();},100,110,true,()=>{const p=giftPoint(w.moves.size,d.b);return {x:recipient.x+p.x,y:recipient.y+p.y};});
+   }
+   if(basketFront)this.o.board.bringToTop(basketFront);
+   if(complete)this.answerCards();
+   return;
+  }
+  const show=(remaining:number,delivered=d.a-remaining)=>{
+   sourceFruit.destroy();giftFruit.destroy();sourceFruit=this.o.scene.add.container(0,0);giftFruit=this.o.scene.add.container(0,0);basket.add(sourceFruit);recipient.add(giftFruit);
+   for(let i=0;i<remaining;i++){const p=point(i,remaining);sourceFruit.add(art(this.o.scene,p.x,p.y,d.tokenAsset,tokenSize));}
+   for(let i=0;i<delivered;i++){const p=giftPoint(i,d.b);giftFruit.add(art(this.o.scene,p.x,p.y,d.tokenAsset,take||paired?tokenSize:36));}
+   basket.setData('illustratedCount',remaining);recipient.setData('illustratedCount',delivered);
+  };
+  const alive=()=>basket.active&&this.o.board.active&&this.o.scene.sys.isActive();
+  const cards=()=>{if(!shownCards){shownCards=true;this.answerCards();}};
+  const run=()=>{
+   if(this.blocked())return;ended=false;this.moving=true;w.missingIllustrated=false;count=d.a;show(count);
+   const finish=()=>{if(ended||!alive())return;ended=true;deadline.remove();count=d.result;show(count);w.missingIllustrated=true;this.moving=false;cards();};
+   const deadline=this.o.scene.time.delayedCall(1500+d.b*520,finish);
+   const step=()=>{
+    if(ended||!alive())return;if(count===d.result){finish();return;}
+    const p=point(count-1,count);show(--count,d.a-count-1);
+    const token=art(this.o.scene,basket.x+p.x,basket.y+p.y,d.tokenAsset,tokenSize);this.o.board.add(token);if(basketFront)this.o.board.bringToTop(basketFront);
+    const landing=giftPoint(d.a-count-1,d.b),finishFlight=()=>{token.destroy();if(!alive()||ended)return;show(count);soundService.playPop();step();},stopFlight=()=>{token.destroy();finish();};
+    if(take){
+     const x=recipient.x+landing.x,y=recipient.y+landing.y,apex=Math.min(token.y,y)-110;
+     this.o.scene.tweens.add({targets:token,x:(token.x+x)/2,y:apex,duration:240,ease:'Sine.easeOut',onComplete:()=>{if(!alive()||ended){token.destroy();return;}this.o.scene.tweens.add({targets:token,x,y,duration:240,ease:'Sine.easeIn',onComplete:finishFlight,onStop:stopFlight});},onStop:stopFlight});
+    }else this.o.scene.tweens.add({targets:token,x:recipient.x+landing.x,y:recipient.y+landing.y,scale:token.scaleX*(paired?1:.6),duration:300,ease:'Sine.easeInOut',onComplete:finishFlight,onStop:stopFlight});
+   };
+   if(this.o.reduced){finish();return;}
+   const intro=this.o.scene.time.delayedCall(1000,step);
+   basket.once('destroy',()=>{intro.remove();deadline.remove();ended=true;});
+  };
+  show(count);const hit=this.hitSize(560,360);basket.setSize(hit.w,hit.h).setInteractive({useHandCursor:true}).on('pointerup',()=>run());
+  if(w.missingIllustrated)cards();else run();
+ }
+
  private illustrateMissing(){
   const d=this.o.data,w=this.o.work,initial=d.answerSlot==='a'?d.b:d.a,added=Number(this.o.expected);
   const basket=this.group(w.missingIllustrated?265:-265,620);this.main=basket;
@@ -397,8 +464,9 @@ export class ArithmeticAdventureBoard{
 
   if(this.slot&&typeof this.o.expected==='string'&&['>','<','=','+','-'].includes(this.o.expected))this.slot.add(mathSign(this.o.scene,0,0,this.o.expected,64));
   if(this.slot)feedback?.delay(1100,()=>{});
+  if(d.illustrationContext==='river_story'&&this.slot&&typeof this.o.expected==='string')this.formula(this.slot,this.o.expected,true);
   if(this.slot&&typeof this.o.expected==='number')this.slot.add(numberDisplay(this.o.scene,0,0,this.o.expected,d.activity==='recipe'?42:64));
-  if(d.activity==='recipe'&&this.slot&&typeof this.o.expected==='string'){
+  if(d.activity==='recipe'&&d.illustrationContext!=='river_story'&&this.slot&&typeof this.o.expected==='string'){
    const expression=this.o.scene.add.container(0,-30);this.formula(expression,this.o.expected,true);this.slot.add(expression);
    this.slot.add(mathSign(this.o.scene,-34,36,'=',34));this.slot.add(numberDisplay(this.o.scene,26,36,d.result,42));
   }

@@ -27,6 +27,7 @@ export const PHASE3_DESCRIPTIONS:Record<string,string>={
  L3:'Nhìn mô hình bên trái, đặt các khối vào lưới để dựng giống mẫu.',
  M1:'Đưa từng bạn chờ ở trạm lên cửa trống, đếm số bạn trên xe rồi chọn đáp án.',
  M2:'Kéo đủ số bạn trên xe xuống trạm, đếm khách còn lại rồi cho xe đi tiếp.',
+ M4:'Khách xuống cầu bến rồi khách chờ lên thuyền. Bé đếm khách còn lại; thuyền rời cảng với tiếng nước và sóng bắn.',
  M3:'Qua nhiều trạm: khách xuống trước, khách chờ lên sau; bé tính số còn lại từng trạm.',
  A02:'Kéo đá đáp án vào chỗ còn thiếu; bé và Nene nhảy qua suối sau câu đúng.',
  A03:'Xem giỏ thêm hoặc bớt quả rồi điền một số còn thiếu. Chọn một bước hoặc hai bước ++, −−, +−, −+; chạm giỏ để xem lại.',
@@ -41,13 +42,21 @@ export const PHASE3_DESCRIPTIONS:Record<string,string>={
  G01:'Nghe tên hình rồi chọn hình tròn, vuông, tam giác hoặc chữ nhật.',
  G02:'Đưa từng hình vào khay cùng loại, lần lượt hoàn thành các nhóm.',
  G07:'Kéo/chọn các mảnh giống tranh mẫu, ghép xong rồi đếm số mảnh hình.',
+ R01:'Chạm chọn các lá để bớt, chạm lại hoàn tác; dấu bằng xác nhận số còn lại.',
+ R02:'Chạm cả bè gỗ để bớt một nhóm khúc gỗ. Chọn nhiều bè rồi xác nhận số còn lại.',
+ R03:'Hái bớt táo để trên cây còn đúng lượng được hỏi; tự tìm số quả cần hái.',
+ R04:'Xem lá rời hai bến, so sánh hai lượng còn lại bằng >, < hoặc =.',
+ R05:'Xem quả rơi xuống hoặc được thêm vào, chọn dấu trừ hoặc cộng để mở cổng.',
+ R06:'Xem tất cả lá trôi đi hoặc không bớt lá nào; làm quen phép trừ với số 0.',
+ R07:'Xem gỗ trôi đi rồi chọn một trong ba cầu theo số gỗ còn lại.',
+ R08:'Khay mười ô giữ từng quả trong một ô; lấy bớt rồi chọn số còn lại, các ô trống giúp nhìn lượng đã bớt.',
  B10:'Thử thách đúng mười câu; trộn game phù hợp và chọn một trong năm boss dễ thương.',
 };
 export function templateDescription(t:GameTemplate){return PHASE3_DESCRIPTIONS[t.id]||t.description;}
 export function templateCategory(t:GameTemplate){
  if(/^H/.test(t.id))return 'Số và thứ tự';if(/^I/.test(t.id))return 'Đo lường';
  if(/^[JK]/.test(t.id))return 'Thời gian';if(/^[LG]/.test(t.id))return 'Hình học';
- if(/^[ASM]/.test(t.id))return t.id==='A05'?'So sánh':'Cộng và trừ';
+ if(/^[ASMR]/.test(t.id))return t.id==='A05'?'So sánh':'Cộng và trừ';
  if(t.id==='B10')return 'Tổng hợp';return t.group==='Phép tính'?'Cộng và trừ':t.group;
 }
 export function templateBlueprint(t:GameTemplate){return {levelId:'template-'+t.id,mechanicType:t.mechanic,gameplayData:builderPayload(t.id,{...DEFAULT_BUILDER_VALUES}),questionPromptVi:'',nameVi:t.name};}

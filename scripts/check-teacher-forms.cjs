@@ -22,7 +22,7 @@ for(const template of builder.GAME_TEMPLATES){
  assert(html.includes('input')||html.includes('select')||html.includes('button'),template.id+' must have an authoring control');
  assert(!/textarea|adventureVersion|schemaVersion|answerSlot|layoutSeed|Seed |Cấu hình JSON|secondA|tokenAsset/.test(html),template.id+' exposes internals');
 }
-assert.equal(builder.GAME_TEMPLATES.length,49);
+assert.equal(builder.GAME_TEMPLATES.length,58);
 function nodes(node){if(!node||typeof node!=='object')return [];const result=[node];for(const child of React.Children.toArray(node.props?.children))result.push(...nodes(child));return result;}
 function edit(profile,data,type,label,action){let next;const tree=p3.Phase3TeacherEditor({profile,data,onChange:d=>next=d});const control=nodes(tree).find(n=>n.type===controls[type]&&(!label||n.props.label===label));assert(control,profile+' missing '+label);action(control.props);assert(next);return next;}
 let d=phase.phase3Default('A06');d.retainedExtension='keep';d=edit('A06',d,'TeacherEquation','Phép tính bé nhìn thấy',p=>p.onChange('a',4));assert.equal(d.a,4);assert.equal(d.retainedExtension,'keep');const staged=phase.compilePhase3('test','task_variant',d).questions;assert.equal(staged.length,2);assert.equal(staged[0].expected,7);assert.equal(staged[1].expected,11);
@@ -36,12 +36,18 @@ for(const [op1,op2] of [['+','+'],['-','-'],['+','-'],['-','+']]){
 d=edit('A06',{...d,op1:'-',op2:'-'},'TeacherSelect','Cách chơi hai bước',p=>p.onChange('staged'));assert.equal(d.journeyVersion,3);assert.equal(d.op1,'+');assert.equal(d.op2,'+');assert.equal(d.answerSlot,'result');assert.equal(d.retainedExtension,'keep');
 
 d=phase.phase3Default('K2');d=edit('K2',d,'TeacherNumber','Tuần thứ mấy trong tháng?',p=>p.onChange(4));assert.equal(d.weekIndex,3);
+d=phase.phase3Default('M4');assert.equal(d.transport,'boat');
+d=edit('M4',d,'TeacherNumber','Số bạn xuống thuyền',p=>p.onChange(3));
+assert.equal(d.stops[0].off,3);const cruise=phase.compilePhase3('boat','bus_trip',d);assert.equal(cruise.questions[0].expected,5);assert.match(cruise.questions[0].prompt,/Thuyền đang có 7 bạn/);assert.match(cruise.questions[0].prompt,/Trên thuyền/);
+assert.throws(()=>phase.compilePhase3('boat','bus_trip',{...d,transport:'bus'}));assert.throws(()=>phase.compilePhase3('boat','bus_trip',{...d,maxPassengers:11}));
+assert.throws(()=>phase.compilePhase3('bus','bus_trip',{...phase.phase3Default('M2'),transport:'boat'}));
+for(let i=0;i<50;i++){const randomized=phase.randomPhase3('bus_trip',d,(min,max)=>min+(i%(max-min+1)));assert.equal(randomized.transport,'boat');const qs=phase.compilePhase3('boat','bus_trip',randomized).questions;assert(qs.every(q=>q.expected>=0&&q.expected<=10));}
 d=phase.phase3Default('M3');d=edit('M3',d,'TeacherNumber','Số bạn xuống xe',p=>p.onChange(1));assert.equal(d.stops[0].off,1);assert.equal(phase.compilePhase3('test','bus_trip',d).questions.length,2);
 d=phase.phase3Default('B10');let next;const tree=p3.Phase3TeacherEditor({profile:'B10',data:d,onChange:x=>next=x});const child=nodes(tree).find(n=>n.type===p3.Phase3TeacherEditor);child.props.onChange({...child.props.data,a:4});assert.equal(next.questions[0].a,4);assert.equal(next.questions[1].a,d.questions[1].a);assert.equal(phase.compilePhase3('test','review_manifest',next).questions.length,10);
 // Persisted Phase 3 data is edited as-is, including versions and opaque keys.
 const persisted={...phase.phase3Default('A03'),extra:{saved:true},journeyVersion:3};const payload=p3.phase3Payload('A03',{A03:JSON.stringify({...persisted,a:4})});assert.equal(payload.journeyVersion,3);assert.equal(payload.extra.saved,true);
 const numbered=builder.builderPayload('number-line',builder.DEFAULT_BUILDER_VALUES);const compiledNumbered=runtime.compileContent('admin-number-line','number_line',numbered);const numberedSession=new LessonSession('admin-number-line',undefined,undefined,true,0,compiledNumbered.blueprint);assert.equal(numberedSession.current.expected,4);assert.equal(numberedSession.current.data.sequence.join(','),'2,3,,5,6');assert.equal(numberedSession.answer(4).correct,true);
-console.log('PASS: 49 teacher forms rendered without JSON/seed/internal keys; arithmetic, assets, one-based weeks, bus stops, boss edits and saved metadata verified.');
+console.log('PASS: 58 teacher forms rendered without JSON/seed/internal keys; arithmetic, assets, one-based weeks, bus stops, boss edits and saved metadata verified.');
 
 const {arithmeticJourneyState,JOURNEY_LAYOUT}=load(root+'/apps/game/src/ui/arithmeticJourney.ts');
 let runs=0;
@@ -100,3 +106,51 @@ for(const payload of [{initialCount:0,removeCount:0},{initialCount:8,removeCount
 assert.throws(()=>runtime.compileContent('bad-gift','drag_drop',{initialCount:8,removeCount:3,deliveryContext:'unknown'}));
 const oldSub=runtime.compileContent('old-sub','drag_drop',{initialCount:8,removeCount:3});assert.equal(oldSub.questions.length,1);assert.equal(oldSub.questions[0].expected,5);
 console.log('PASS: river gift form round-trip, 55 quantity/undo/confirm/remainder/retry states; classic subtraction unchanged.');
+// Founder simplification: new mode has one answer and auto-reveals choices after b gifts.
+assert.equal(riverPayload.deliveryVersion,2);
+for(let a=1;a<=10;a++)for(let b=1;b<=a;b++){
+ const compiled=runtime.compileContent('simple-gift','drag_drop',{deliveryContext:'river_gift',deliveryVersion:2,initialCount:a,removeCount:b});
+ assert.equal(compiled.questions.length,1);assert.equal(compiled.questions[0].expected,a-b);
+ const session=new LessonSession('simple-gift',undefined,undefined,true,0,compiled.blueprint);
+ assert(!session.answer(a-b).accepted);for(let i=0;i<b;i++)assert(session.move(i));
+ assert(!session.move(b),'Cannot gift more than requested');
+ const wrong=session.current.options.find(v=>v!==a-b);assert(session.answer(wrong).accepted);assert.equal(session.moved.size,b);
+ assert(session.answer(a-b).finished);
+}
+console.log('PASS: 55 simple gifts have one remainder answer, finite b transfers and wrong-answer retention; historical v1 remains two questions.');
+
+let riverTake=phase.phase3Default('S03');riverTake=edit('S03',riverTake,'TeacherSelect','Cách minh họa phép trừ',p=>p.onChange('river_take'));
+assert.equal(riverTake.answerSlot,'b');assert.equal(riverTake.operandMax,10);assert.equal(riverTake.op1,'-');
+for(let a=1;a<=10;a++)for(let b=1;b<=a;b++){
+ const data={...riverTake,a,b},q=phase.compilePhase3('take','task_variant',data).questions;assert.equal(q.length,1);assert.equal(q[0].expected,b);assert.equal(q[0].data.result,a-b);
+}
+assert.throws(()=>phase.compilePhase3('take','task_variant',{...riverTake,a:11,b:3}));
+assert.throws(()=>phase.compilePhase3('take','task_variant',{...riverTake,a:7,b:0}));
+assert.throws(()=>phase.compilePhase3('take','task_variant',{...riverTake,a:7,b:3,answerSlot:'result'}));
+console.log('PASS: visible S03 river observation config, 55 missing-b answers and quantity/slot guards.');
+
+let riverStory=phase.phase3Default('S04');riverStory=edit('S04',riverStory,'TeacherSelect','Cách kể chuyện phép trừ',p=>p.onChange('river_story'));
+assert.equal(riverStory.mode,'expression_sub');assert.equal(riverStory.tokenAsset,'life_square_cookie');
+for(let a=1;a<=10;a++)for(let b=1;b<=a;b++){
+ const data={...riverStory,a,b},q=phase.compilePhase3('story','task_variant',data).questions[0];
+ assert.equal(q.expected,`${a}-${b}=${a-b}`);assert.equal(new Set(q.options).size,3);assert(q.options.includes(q.expected));
+ const bp=runtime.compileContent('story','task_variant',data).blueprint;
+ const session=new LessonSession('story',undefined,undefined,true,0,bp);assert(session.current.options.includes(q.expected));
+ assert(session.answer(q.options.find(v=>v!==q.expected)).accepted);assert(!session.finished);assert(session.answer(q.expected).correct);
+}
+assert.throws(()=>phase.compilePhase3('story','task_variant',{...riverStory,a:11,b:2}));
+assert.throws(()=>phase.compilePhase3('story','task_variant',{...riverStory,b:0}));
+assert.throws(()=>phase.compilePhase3('story','task_variant',{...riverStory,op1:'+'}));
+const legacyStory=phase.compilePhase3('old','task_variant',phase.phase3Default('S04')).questions[0];assert(!String(legacyStory.expected).includes('='));
+console.log('PASS: S04 visible river-story form, 55 unique story equations, wrong retention and legacy expression parity.');
+
+assert.equal(riverStory.storyVersion,4);assert(phase.compilePhase3('held','task_variant',riverStory).questions[0].prompt.includes('Chạm rổ'));
+assert.throws(()=>phase.compilePhase3('held','task_variant',{...riverStory,storyVersion:5}));
+console.log('PASS: paired-basket version3 explicit authoring, prompt and version guards.');
+
+let tray=edit('R08',phase.phase3Default('R08'),'TeacherSelect','Miền số của khay quả',p=>p.onChange('20'));
+assert.equal(tray.maxQuantity,20);assert.equal(tray.a,14);assert.equal(tray.b,3);
+const savedTray=p3.phase3Payload('R08',{R08:JSON.stringify(tray)});assert.equal(phase.compilePhase3('tray','task_variant',savedTray).questions[0].expected,11);
+let groups=edit('R02',phase.phase3Default('R02'),'TeacherNumber','Bè 1: số khúc gỗ',p=>p.onChange(3));assert.equal(JSON.stringify(groups.groups),JSON.stringify([3,2,2,2]));assert.equal(groups.a,9);assert.equal(phase.compilePhase3('groups','task_variant',groups).questions[0].expected,5);
+assert.equal(phase.compilePhase3('harvest','task_variant',phase.phase3Default('R03')).questions[0].expected,3);
+console.log('PASS: visible R08 max20 saved round-trip, R02 group quantity conservation, R03 removed-amount grading.');

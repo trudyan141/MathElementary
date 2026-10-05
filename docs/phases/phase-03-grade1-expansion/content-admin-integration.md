@@ -76,3 +76,17 @@ Founder đã duyệt ba mini game mới (Vớt lá, Chuyển lô gỗ, Chọn nh
 5. Mọi update scene/asset/font/default phải invalidate gallery revision, giữ batch/resume/repair/retention, ảnh saved WebP được server confirm. Ghi evidence ID/revision/parity/regression và Founder QA, không claim chụp/duyệt ảnh nếu chưa làm.
 
 Chưa triển khai sáu loại/mode trong lượt docs; việc Founder duyệt ý tưởng không thay thế manual Admin/Canvas QA. Founder đã chốt tăng dần trong10→đến20; default/replay trong Admin phải giữ đúng range từng trạm. Cha mẹ Google đúng chủ được chọn mở đảo đã hoàn thiện/released/publish ngay khi tạo nhân vật; không cần bé qua màn trước, không thay completed/reward, guest không tự đổi quyền.
+
+### Bộ bản nháp đa dạng để review cùng lượt
+
+Theo yêu cầu Founder dựng tất cả draft trước manual feedback, R01–R08 có card/default/form Tạo–Sửa/OCR/compiler và cùng runtime preview/client; M2/M3 reuse bus, B10 tổng hợp đúng10 câu. Template không tự tạo placement hoặc publish nội dung. R08 có miền10/20 non-borrow; kỹ năng trong20 chưa đối chiếu SGK phải còn gate publish. S04 storyVersion4 opt-in NPC nhỏ cầm rổ, metadata-only không nâng historical version. Thứ tự nối tiếp ở form tạo phải lấy cả game nháp từ Admin đúng lớp/vùng, giữ số người biên soạn đã nhập khi request về muộn. [Report review](reports/subtraction-river-drafts-2026-10-06.md) có mapping instance Admin và diễn giải từng thao tác; trạng thái/evidence tập trung ở [nhật ký](../../CHANGELOG.md#subtraction-river-current-handoff).
+
+## Đổi thứ tự placement trong form Sửa
+
+Form Sửa dùng chung cho mọi mechanic nạp `blueprint.pathOrder`/`placementId` từ API chi tiết (cùng ordinal theo lớp/vùng với Kho/Admin/Game). Trường số nguyên≥1 là thao tác explicit; chỉ gửi `orderIndex` khi khác thứ tự đã nạp. Bỏ trống/không sửa giữ nguyên placement. Khi lưu, backend serialize bằng lock placement trước blueprint, giữ transaction với immutable revision; chuyển màn tới ordinal yêu cầu, chèn giữa các peers cùng lớp/vùng và cập nhật những slot liên quan qua số âm tạm để tránh UNIQUE conflict. Giữ ID, is_boss, prerequisite policy và revision lịch sử; các lớp khác giữ thứ tự tương đối. Số vượt cuối clamp về cuối. Không tự thêm placement cho bank chưa gắn, không tự phục hồi deleted/hidden hoặc publish. Nhiều placement cho một blueprint cần editor theo placement; đổi lớp/vùng cùng thao tác reorder bị từ chối rõ để tránh chuyển tuyến ngoài ý muốn. Game chưa có placement hiển thị hướng dẫn thay vì tự gắn lên tuyến.
+
+Gate debug/test/manual theo AGENTS§27/8; evidence ở [nhật ký](../../CHANGELOG.md#admin-edit-station-order-2026-10-06).
+
+## Ghi nhớ bộ lọc và tìm kiếm Admin
+
+`useSavedAdminFilters` lưu view preference localStorage theo namespace v1 + Admin userId + view, không là nguồn nội dung/catalog. Kho game nhớ grade/region/skill/status; thư viện mini game nhớ search/category, dùng chung cho các form có picker. Khôi phục sau mount, tách tài khoản, persist ngay khi người dùng đổi để navigation không mất lựa chọn; dữ liệu lỗi/storage bị chặn fallback an toàn. Sau curriculum load thành công, bỏ vùng/kỹ năng không thuộc metadata hiện hành, không xóa lựa chọn chỉ vì query đang tải/lỗi. Đổi lớp/vùng reset đúng các trường phụ thuộc; Làm mới dữ liệu không reset preference. Không thêm ô search vào Kho khi chưa có cơ chế tìm kiếm; chỉ nhớ search ở view hiện có. Không lưu cursor, blueprint, auth data hoặc thay đổi gallery capture/batch/retention. Founder manual QA và permission debug theo AGENTS§27; evidence ở nhật ký.

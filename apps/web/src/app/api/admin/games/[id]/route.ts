@@ -1,4 +1,4 @@
-import { removeGamePlacements } from '@/src/lib/game-placement';
+import { removeGamePlacements, ORDERED_PLACEMENTS_CTE, setGamePlacementOrder, PlacementOrderError } from '@/src/lib/game-placement';
 import { randomUUID } from 'node:crypto';
 import { loadVersion, compileContent } from '@/src/lib/content';
 import { NextRequest, NextResponse } from 'next/server';
@@ -28,7 +28,10 @@ export async function GET(
 
   try {
     const blueprintRes = await pool.query(
-      `SELECT 
+      `WITH ${ORDERED_PLACEMENTS_CTE}
+       SELECT 
+        p.display_order AS "pathOrder",
+        p.placement_id AS "placementId",
         b.blueprint_id AS "blueprintId",
         b.region_id AS "regionId",
         r.name_vi AS "regionNameVi",
@@ -40,6 +43,8 @@ export async function GET(
         b.updated_at AS "updatedAt"
        FROM game_blueprints b
        LEFT JOIN game_region_catalogs r ON b.region_id = r.region_id
+       LEFT JOIN LATERAL (SELECT display_order,placement_id FROM ordered_placements
+         WHERE blueprint_id=b.blueprint_id ORDER BY display_order,placement_id LIMIT 1) p ON true
        WHERE b.blueprint_id = $1`,
       [blueprintId]
     );
@@ -199,6 +204,9 @@ export async function PUT(
   const blueprintId = params.id;
   try {
     const body = await request.json();
+    if(body.orderIndex!==undefined && (!Number.isSafeInteger(body.orderIndex)||body.orderIndex<1)) {
+      return NextResponse.json({error:'Thứ tự trạm phải là số nguyên từ 1 trở lên.'},{status:400});
+    }
     let {
       curriculumNodeId,
       regionId,
@@ -215,6 +223,7 @@ export async function PUT(
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
+      await client.query('LOCK TABLE game_level_placements IN SHARE ROW EXCLUSIVE MODE');
       const bRes = await client.query('SELECT * FROM game_blueprints WHERE blueprint_id=$1 FOR UPDATE', [blueprintId]);
       const blueprint = bRes.rows[0];
       if (!blueprint || blueprint.lifecycle_status === 'deleted') {
@@ -224,6 +233,8 @@ export async function PUT(
 
       const gradeLevel=body.gradeLevel ?? (await loadVersion(client,blueprint.active_version_id)).grade_level;
       if(!Number.isInteger(gradeLevel)||gradeLevel<1||gradeLevel>5){await client.query('ROLLBACK');return NextResponse.json({error:'Chọn lớp từ 1 đến 5.'},{status:400});}
+      const oldGradeLevel=(await loadVersion(client,blueprint.active_version_id)).grade_level;
+      if(body.orderIndex!==undefined && (gradeLevel!==oldGradeLevel || (regionId && regionId!==blueprint.region_id))){await client.query('ROLLBACK');return NextResponse.json({error:'Đổi thứ tự trong lớp/vùng hiện tại; chuyển placement sang lớp/vùng khác cần thao tác riêng.'},{status:400});}
       const mechanicType = blueprint.mechanic_type;
       const effectiveRegionId = regionId || blueprint.region_id;
 
@@ -326,6 +337,7 @@ export async function PUT(
         [newVersionId, effectiveRegionId, nextStatus, blueprintId]
       );
 
+      const pathOrder=body.orderIndex!==undefined?await setGamePlacementOrder(client,blueprintId,effectiveRegionId,gradeLevel,body.orderIndex):undefined;
       await client.query('COMMIT');
 
       await recordAdminAudit(
@@ -333,14 +345,15 @@ export async function PUT(
         'UPDATE_GAME_CONTENT',
         'game_blueprint',
         blueprintId,
-        { versionId: newVersionId, versionNumber: nextVer, nameVi }
+        { versionId: newVersionId, versionNumber: nextVer, nameVi, pathOrder }
       );
 
       return NextResponse.json({
         success: true,
         blueprintId,
         versionId: newVersionId,
-        versionNumber: nextVer
+        versionNumber: nextVer,
+        pathOrder
       });
     } catch (err) {
       await client.query('ROLLBACK');
@@ -349,6 +362,7 @@ export async function PUT(
       client.release();
     }
   } catch (error) {
+    if(error instanceof PlacementOrderError)return NextResponse.json({error:error.message},{status:400});
     console.error('[AdminGamesAPI] Update game failed:', error);
     return NextResponse.json({ error: (error as Error).message || 'Failed to update game' }, { status: 500 });
   }

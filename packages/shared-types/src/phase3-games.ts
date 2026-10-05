@@ -1,3 +1,4 @@
+import {RIVER_PROFILES,riverDefault,compileRiver,randomRiver} from './river-games';
 import {ISLAND_BOSSES,CLOCK_ACTIVITY_ASSETS} from './island-cast';
 import {compileArithmeticAdventure,randomArithmeticAdventure} from './arithmetic-adventure';
 /** Opt-in Phase 3 contracts. No legacy payload is reinterpreted. */
@@ -9,10 +10,11 @@ export const PHASE3_PROFILES=[
  ['J1','Đọc giờ đúng','clock_hour','read'],['J2','Đặt kim giờ','clock_hour','set'],['J3','Ghép hoạt động với giờ','clock_hour','activity'],
  ['K1','Dải thứ trong tuần','calendar_day','week'],['K2','Tìm ngày trên lịch','calendar_day','lookup'],['K3','Hôm qua và ngày mai','calendar_day','relative'],
  ['L1','Nhận dạng hình khối','spatial_blocks','solid'],['L2','Đặt vật theo vị trí','spatial_blocks','position'],['L3','Xây mô hình khối','spatial_blocks','build'],
- ['M1','Xe buýt đón khách','bus_trip','boarding'],['M2','Xe buýt trả khách','bus_trip','exit'],['M3','Xe buýt nhiều trạm','bus_trip','route'],
+ ['M1','Xe buýt đón khách','bus_trip','boarding'],['M2','Xe buýt trả khách','bus_trip','exit'],['M3','Xe buýt nhiều trạm','bus_trip','route'],['M4','Thuyền cập cảng','bus_trip','route'],
  ['A02','Nhảy tiến trên tia số','task_variant','jump_add'],['A03','Phép cộng thiếu số','task_variant','missing_add'],['A04','Chọn phép tính đúng','task_variant','expression_add'],['A05','So sánh hai phép tính','task_variant','compare_expression'],['A06','Biểu thức hai phép tính','task_variant','two_add'],
  ['S02','Nhảy lùi trên tia số','task_variant','jump_sub'],['S03','Phép trừ thiếu số','task_variant','missing_sub'],['S04','Chọn phép trừ theo tranh','task_variant','expression_sub'],['S05','Trừ qua hai bước','task_variant','two_sub'],['S06','Chọn dấu cộng hoặc trừ','task_variant','operator'],
  ['G01','Nghe tên và chọn hình','task_variant','shape_name'],['G02','Phân loại hình vào khay','task_variant','shape_sort'],['G07','Ghép tranh rồi đếm hình','task_variant','shape_build'],
+ ...RIVER_PROFILES,
  ['B10','Boss đúng 10 câu','review_manifest','review'],
 ] as const;
 export type Phase3Question={id:string;expected:string|number;options:(string|number)[];prompt:string;data:Record<string,any>};
@@ -24,12 +26,14 @@ export const SOLID_IDS=Object.keys(SOLID_ASSETS);
 export const SHAPE_NAMES:Record<string,string>={circle:'hình tròn',square:'hình vuông',triangle:'hình tam giác',rectangle:'hình chữ nhật',cube:'khối lập phương',cuboid:'khối hộp chữ nhật',cylinder:'khối trụ',cone:'khối nón'};
 export const WEEK_NAMES=['thứ hai','thứ ba','thứ tư','thứ năm','thứ sáu','thứ bảy','chủ nhật'];
 export function phase3Default(profile:string):Record<string,any>{
+ if(RIVER_PROFILES.some(p=>p[0]===profile))return riverDefault(profile);
  const p=PHASE3_PROFILES.find(x=>x[0]===profile);if(!p)throw Error('Hồ sơ game chưa hỗ trợ');const mode=p[3],base={schemaVersion:1,profile,mode};
  if(p[2]==='place_value')return {...base,target:23,direction:'bundle',start:20,columns:5,rows:2,missing:3};
  if(p[2]==='measure_length')return {...base,length:mode==='compare'?5:6,lengths:[3,7,5],task:'longest',rulerMax:10,objectAsset:'math_rope_segment'};
  if(p[2]==='clock_hour')return {...base,hour:mode==='activity'?3:7,activityAsset:mode==='activity'?'phase3_food_cake':'phase3_food_breakfast',activityVi:mode==='activity'?'ăn bánh':'ăn sáng'};
  if(p[2]==='calendar_day')return {...base,weekday:2,day:15,daysInMonth:30,firstWeekday:0,direction:'tomorrow',task:mode==='lookup'?'dateAtWeekday':'missing',weekIndex:2,relativeKind:'weekday'};
  if(p[2]==='spatial_blocks')return {...base,solid:'cube',relation:'left',task:'recognize',cells:[0,1,3],objectAsset:'tree_apple'};
+ if(profile==='M4')return {...base,transport:'boat',initial:7,stops:[{off:2,on:1}],maxPassengers:10};
  if(p[2]==='bus_trip')return {...base,initial:mode==='boarding'?2:7,stops:mode==='boarding'?[{off:0,on:3}]:mode==='exit'?[{off:2,on:0}]:[{off:2,on:1},{off:1,on:3}],maxPassengers:20};
  if(p[2]==='review_manifest')return {...base,bossActorAssetId:ISLAND_BOSSES[0].assetId,questions:[{mode:'jump_add',a:1,b:1},{mode:'jump_add',a:2,b:1},{mode:'missing_add',a:2,b:2,missing:'result'},{mode:'missing_add',a:3,b:2,missing:'operand'},{mode:'missing_sub',a:6,b:2,missing:'result'},{mode:'expression_add',a:3,b:3},{mode:'expression_sub',a:8,b:3},{mode:'operator',a:4,b:3},{mode:'compare_expression',a:4,b:3,c:2},{mode:'compare_expression',a:6,b:4,c:3}]};
  if(/^A0[2-6]$|^S0[2-5]$/.test(profile)){
@@ -41,6 +45,7 @@ export function phase3Default(profile:string):Record<string,any>{
 export function compilePhase3(id:string,mechanic:string,raw:Record<string,any>){
  const d=JSON.parse(JSON.stringify(raw)) as Record<string,any>;if(d.schemaVersion!==1)throw Error('Phase 3 cần schemaVersion 1');
  const profile=PHASE3_PROFILES.find(p=>p[0]===d.profile&&p[2]===mechanic);if(!profile||d.mode!==profile[3]&&!(d.adventureVersion===2&&['A03','S03','A06','S05'].includes(d.profile)&&d.mode==='two_ops'))throw Error('Profile / chế độ không khớp mechanic');
+ if(mechanic==='task_variant'&&d.riverVersion===1)return {data:d,questions:compileRiver(id,d),screenId:PHASE3_SCREENS[mechanic]};
  if(mechanic==='task_variant'&&d.adventureVersion===2)return {data:d,questions:compileArithmeticAdventure(id,d),screenId:PHASE3_SCREENS[mechanic]};
  const qs:Phase3Question[]=[];const q=(expected:string|number,options:(string|number)[],prompt:string,data=d,suffix=String(qs.length+1))=>{if(!options.includes(expected)||new Set(options).size!==options.length)throw Error('Lựa chọn đáp án không hợp lệ');qs.push({id:id+':p3:'+suffix,expected,options,prompt,data});};
  if(mechanic==='place_value'){
@@ -66,7 +71,9 @@ export function compilePhase3(id:string,mechanic:string,raw:Record<string,any>){
   else if(d.mode==='position'){if(!['left','right','above','below','front','behind'].includes(d.relation))throw Error('Vị trí không hỗ trợ');if(d.objectAsset!=='tree_apple')throw Error('Đạo cụ vị trí không hỗ trợ');q(d.relation,['left','right','above','below','front','behind'],`Con đặt quả táo ${({left:'bên trái',right:'bên phải',above:'ở trên',below:'ở dưới',front:'phía trước',behind:'phía sau'} as Record<string,string>)[d.relation]} chiếc hộp nhé.`);}
   else{const cells=list(d.cells,1,6,'Ô mô hình').map(v=>num(v,0,8,'Ô')).sort((a,b)=>a-b);if(new Set(cells).size!==cells.length)throw Error('Ô khối không trùng');d.cells=cells;q(cells.join(','),Array.from({length:512},(_,mask)=>Array.from({length:9},(_,i)=>i).filter(i=>mask&(1<<i)).join(',')),'Con dựng các khối theo mô hình bên cạnh nhé.',{...d,cells});}
  }else if(mechanic==='bus_trip'){
-  const max=num(d.maxPassengers,5,20,'Sức chứa');let n=num(d.initial,0,max,'Khách ban đầu');const stops=list(d.stops,1,5,'Trạm');stops.forEach((stop,i)=>{if(!stop||typeof stop!=='object')throw Error('Trạm không hợp lệ');const before=n,off=num(stop.off,0,n,'Khách xuống'),on=num(stop.on,0,max,'Khách lên');if(d.mode==='boarding'&&off!==0||d.mode==='exit'&&on!==0)throw Error('Trạm không khớp chế độ');n=n-off+on;if(n>max)throw Error('Xe vượt sức chứa');q(n,choices(n,max),`Xe đang có ${before} bạn. ${off?`${off} bạn xuống. `:''}${on?`${on} bạn lên. `:''}Trên xe còn bao nhiêu bạn?`,{...d,before,off,on,stopIndex:i});});
+  if(d.profile==='M4'&&d.transport!=='boat'||d.profile!=='M4'&&d.transport!==undefined)throw Error('Phương tiện không khớp mẫu');
+  const vehicle=d.transport==='boat'?'Thuyền':'Xe',aboard=d.transport==='boat'?'thuyền':'xe';
+  const max=num(d.maxPassengers,5,d.transport==='boat'?10:20,'Sức chứa');let n=num(d.initial,0,max,'Khách ban đầu');const stops=list(d.stops,1,5,'Trạm');stops.forEach((stop,i)=>{if(!stop||typeof stop!=='object')throw Error('Trạm không hợp lệ');const before=n,off=num(stop.off,0,n,'Khách xuống'),on=num(stop.on,0,max,'Khách lên');if(d.mode==='boarding'&&off!==0||d.mode==='exit'&&on!==0)throw Error('Trạm không khớp chế độ');n=n-off+on;if(n>max)throw Error(vehicle+' vượt sức chứa');q(n,choices(n,max),`${vehicle} đang có ${before} bạn. ${off?`${off} bạn xuống. `:''}${on?`${on} bạn lên. `:''}Trên ${aboard} còn bao nhiêu bạn?`,{...d,before,off,on,stopIndex:i});});
  }else if(mechanic==='task_variant'||mechanic==='review_manifest'){
   if(mechanic==='review_manifest'&&d.bossActorAssetId!==undefined&&!ISLAND_BOSSES.some(b=>b.assetId===d.bossActorAssetId))throw Error('Nhân vật boss không hỗ trợ');
   const tasks=mechanic==='review_manifest'?list(d.questions,10,10,'Boss'): [d];
@@ -93,6 +100,7 @@ export function compilePhase3(id:string,mechanic:string,raw:Record<string,any>){
 }
 /** Finite deterministic recipes; caller recompiles and falls back to original on invalid authoring. */
 export function randomPhase3(mechanic:string,data:Record<string,any>,int:(min:number,max:number)=>number){
+ if(mechanic==='task_variant'&&data.riverVersion===1)return randomRiver(data,int);
  if(mechanic==='task_variant'&&data.adventureVersion===2)return randomArithmeticAdventure(data,int);
  const d=JSON.parse(JSON.stringify(data));
  if(mechanic==='place_value'){d.target=int(10,99);if(d.mode==='bundle'){d.layoutSeed=int(0,0xffffffff);d.distractorCount=int(0,4);}if(d.mode==='grid'){d.start=int(0,99-d.columns*d.rows);d.missing=int(0,d.columns*d.rows-1);}}

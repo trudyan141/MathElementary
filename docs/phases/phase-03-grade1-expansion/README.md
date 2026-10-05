@@ -42,7 +42,7 @@ Phase 3 mở rộng kho gameplay, Admin và năm đảo. Khung đề xuất lị
 |---:|---|---|---|---:|---|
 | 1 | Rừng Số Học | Count, recognize numbers, compare quantities | Verify in adopted edition | 18 | 17 seed games + boss; thêm xe buýt `nf_018` |
 | 2 | Làng Phép Cộng | Luyện tập bổ trợ phép cộng trong phạm vi 20 | Exact textbook alignment not claimed | 19 | 18 placement A02–A06 + BossRun `av_019`; source implemented, Founder QA pending |
-| 3 | Dòng Sông Phép Trừ | Phép trừ trong10→đến20 theo Founder chốt05/10 | Verify in adopted edition khi dẫn bài/trang | 15 |14 thường+boss10 câu; ba mini game mới+ba extension đã duyệt, chưa triển khai |
+| 3 | Dòng Sông Phép Trừ | Phép trừ trong10→đến20 theo Founder chốt05/10 | Verify in adopted edition khi dẫn bài/trang | 15 |14 thường+boss10 câu; Bộ review R01–R08/M2/M3/S04 và boss; gate publish/release theo handoff |
 | 4 | Thành Phố Hình Khối | Recognize plane shapes, simple solids and spatial relations | Verify in adopted edition | 19 | Thêm 19 node gồm boss; mapping chốt ở 3.D |
 | 5 | Đỉnh Núi Đo Lường | Compare/estimate/measure using units taught in adopted edition | Verify in adopted edition | 18 | Thêm 18 node gồm boss; mapping chốt ở 3.D |
 | 6 | Lâu Đài Thời Gian | Read exact-hour times; weekdays/calendar only as taught | Verify in adopted edition | 18 | Thêm 18 node gồm boss; mapping chốt ở 3.D |

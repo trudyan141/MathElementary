@@ -84,3 +84,58 @@ S02/nhảy lùi minh họa (`adventureVersion:2`, `activity:stones`) cho phép o
 `drag_drop` với `deliveryContext: river_gift`, `initialCount:a`, `removeCount:b` yêu cầu1≤b≤a≤10. Compiler tạo `<levelId>:gift` (đáp án b, lựa chọn0..a để chấm cả lượng giao sai) và `<levelId>:answer` (a−b); mỗi attempt giữ revision/seed riêng. Form `subtraction` Tạo/Sửa/OCR có Bối cảnh kéo bớt; round-trip giữ mode, chuyển về classic xóa deliveryContext, metadata-only không làm mất dữ liệu. Thiếu mode giữ một câu và miền lịch sử0..10.
 
 Trước xác nhận: từng quả thuộc đúng một nhóm, chuyển hai chiều không giới hạn ở b, drop ngoài trả về vị trí cũ và không chấm; chạm chọn/chạm cả giỏ hoặc kéo, keyboard1..9/0 chuyển quả và Enter xác nhận. Xác nhận sai giữ lượng/đồ, không skip kể cả policy không lặp ngay. Đúng lượng giữ nhóm đã tặng, khóa transfer và chấm số còn lại; sai kết quả giữ hai nhóm. Retry riêng câu còn lại dựng lại b quả đã tặng từ blueprint pinned; redraw/resize giữ session, cancel/pause/shutdown gỡ listener. Replay v3 có55 rank, hai response compiler/API cùng semantics; practiceExpected hỗ trợ cả hai ID.
+
+#### Default đơn giản cho Lớp1 — deliveryVersion2
+
+Founder06/10/2026 thay default hai bước bằng `deliveryContext:river_gift,deliveryVersion:2`: compiler chỉ có `<levelId>:answer` (a−b), session kind remove/moves b. Mỗi tap tự bay hoặc drag sang vùng rổ Vịt, tối đa b; đủ b khóa chuyển và tự hiện options, không có gift response/nút xác nhận/undo/overdelivery. Sai kết quả giữ moved; redraw/resize/retry giữ lượng; đáp án số0 hợp lệ. Sau đúng mới hoàn tất phương trình. Version absent/1 giữ contract hai bước lịch sử ở trên; Admin form giữ payload khi metadata-only, có nút nâng mode explicit tạo revision mới. Exact-space vẫn55 rank nhưng fingerprint phân biệt version2, API/practiceExpected dùng revision pinned.
+
+V2 dùng npc_river_duck_hold_apple_basket: Vịt240px cầm rổ dài, source basket190px, táo80px giữ cùng cỡ trên nguồn/bay/đã nhận. Mỗi chuyến chạm/kéo hạ đúng vị trí đặt theo số đã giao, bay cong hai chặng240ms, thành trước rổ là frame riêng của sprite runtime để che phần dưới quả. Không đổi pose rổ bánh S04 hoặc legacy v1.
+
+Gameplay và hoạt cảnh Lớp1: ưu tiên một thao tác trực quan mỗi lúc, props/nhân vật đúng vai trò và dễ thương, giọng ngắn nói đúng việc cần làm. Không thêm nút xác nhận, bước chấm phụ hay đơn hàng/undo nếu không cần cho kỹ năng toán của màn; xác định riêng lúc minh họa và lúc chọn đáp án. Đây là yêu cầu Founder06/10/2026 từ review trạm2.
+
+### S03 chạm/kéo táo cho Rái Cá — opt-in river_take
+
+`adventureVersion:2,profile:S03,activity:missing,mode:missing_sub,illustrationContext:river_take,answerSlot:b,op1:-,operandMax:10,tokenAsset:tree_apple` giới hạn1≤b≤a≤10. Một câu đáp án b trong `a−□=a−b`, không chấm remainder; compiler từ chối mode/slot/dấu sai, practice fingerprint riêng và55 rank. Tạo/Sửa/OCR manual review có selector minh họa; metadata-only giữ payload, mode classic/revision lịch sử không đổi.
+
+Một rổ nguồn cùng vị trí trước–sau; bé chạm hoặc kéo từng quả, quả bay cong hai chặng240ms vào rổ đang cầm của canonical Rái Cá220px. Rổ nguồn220px, táo80px giữ cùng cỡ nguồn/bay/đã giao; pose riêng npc_river_otter_hold_apple_basket có frame basket_front che phần dưới token, không dùng rổ dưới chân. Trong chuyến bay, nguồn + đã giao + quả bay = a. Chỉ mở thẻ số khi đã chuyển đủ b quả; sai giữ nhóm đã chuyển, redraw/resize giữ ID từng quả trong work.moves, không tự chuyển táo. Reduced motion chuyển ngay khi thao tác, vẫn chờ đủ b mới mở thẻ; flight có deadline hữu hạn và destroy/shutdown hủy callback. Form Tạo/Sửa/OCR nêu rõ chạm hoặc kéo, prompt không còn yêu cầu chạm rổ xem lại. Reuse táo/rổ/Rái Cá canonical, không lấy pixel mockup. Pose cầm rổ táo rộng đã được tạo từ actor canonical; Canvas/mobile/alpha và feedback nhận còn Founder manual gate. Preview Admin và client cùng ArithmeticAdventureBoard, gallery revision tự invalidation; actual WebP/Canvas/mobile QA theo gate.
+
+### S04 câu chuyện Vịt mang bánh — opt-in river_story
+
+`adventureVersion:2,profile:S04,mode:expression_sub,activity:recipe,illustrationContext:river_story,op1:-,operandMax:10,tokenAsset:life_square_cookie` có1 câu với expected full equation `a-b=r`, với r=a−b, miền1≤b≤a≤10. Thẻ đúng, phép cộng a+b, và phép trừ a−result=b phân biệt lượng rời đi; khi b=result thay thẻ trừ thứ ba bằng b±1 để tránh duplicate. Mỗi lần chỉ3 thẻ unique, đáp án theo câu chuyện, không theo tính đúng của đẳng thức nói chung. Session shuffle deterministic giữ retry; exact-space55 rank, fingerprint context riêng, legacy S04/recipe không có context giữ expected biểu thức cũ.
+
+Form chung Tạo/Sửa/OCR manual review có selector **Cách kể chuyện phép trừ**, đặt số/bánh/giới hạn; compiler kiểm profile/mode/context/quantity/token/op, metadata-only không mất mode. Runtime dùng chung finite observer với S03 nhưng khay bánh và canonical Vịt/rổ nhỏ riêng, không dựng rổ kết quả thứ hai. Intro1s, bay300ms/chiếc, mở cards sau hết lượng; reduced motion cuối ngay, chạm khay replay, sai giữ lượng/redraw. Thẻ gỗ320×150, hit tối thiểu theo display ratio, năm glyph46px/symbol38px và spacing52 nằm trong phần giữa; slot430×180. Chạm auto snap hoặc drag/outside-return reuse gesture helper; đúng đi qua feedback chung và hiện đẳng thức, không thêm câu chấm hoặc nút xác nhận. Reuse canonical props/token/NPC/wooden sign; gallery source fingerprint invalidate, không dùng mockup crop. Canvas/mobile/giọng/pose nhận bánh và actual thumbnail theo Founder gate, source tests không thay manual QA.
+
+#### Vịt sở hữu bánh ngay từ đầu — storyVersion2
+
+Default selector đặt `storyVersion:2`, Sửa v1 có nút nâng explicit **Đổi sang Vịt cầm rổ bánh**; payload/revision lịch sử không nâng ngầm. V2 bỏ khay nguồn, reuse `npc_river_duck_hold_basket` với bánh runtime trong rổ đang cầm; giữ a chiếc1s rồi chuyển từng chiếc sang rổ riêng cạnh canonical Rái Cá. Nguồn thuộc Vịt ở trái, người nhận ở phải, còn a−b tại cùng rổ Vịt. Bánh nằm trên layer actor để không bị rổ baked che, default6 có2 hàng3 chiếc50px; miền7–10 dùng2 hàng5 chiếc36px. Chạm rổ để xem lại, giữ gate/options/sai/reduced/finite sequence như v1; expected/domain55 không đổi, fingerprint phân biệt2. Form/preview/client dùng cùng version, gallery invalidation trong lượt sửa. Không asset mới/crop; source tests kiểm actor-owner/layer/count, khả năng đếm/mobile/pose và actual gallery Founder manual QA pending.
+
+#### Hai bạn cùng cầm rổ — storyVersion3
+
+Default mới storyVersion3, form Sửa nâng explicit **Đổi sang hai bạn cầm rổ**; v1/v2 giữ renderer và lịch sử. Vịt/Rái Cá cùng chiều cao560 và baseline, đặt trái/phải ngoài vùng bảng phép tính. Rái Cá dùng canonical action mới `npc_river_otter_hold_basket`, có rổ trống trong pose; không thêm rổ dưới chân. Bánh runtime overlay nằm trên rổ của từng actor; nhận bánh cùng cỡ nguồn, quantity/gate/options/practice55 giữ nguyên, fingerprint riêng3. Asset giữ identity Rái Cá v2, generate độc lập bằng built-in imagegen từ canonical actor/duck-held pose, không mockup crop. Art/Canvas/mobile/actual gallery theo Founder manual gate.
+
+#### NPC nhỏ, bánh dễ đếm — storyVersion4
+
+Vịt/Rái Cá cùng220px (tăng nhẹ từ200), bánh mặc định6 chiếc28px thay18, ba cột và hai hàng; miền7–10 dùng22px/ba cột. Hai rổ cùng cỡ token, flight và settled dùng cùng vị trí hạ xuống. Khi đáp án đúng snap vào slot, ẩn thẻ nhỏ và vẽ đẳng thức trên bảng lớn, tránh hai khung gỗ lồng nhau. Blueprint/history/grade/campaign/placement không đổi; shared runtime Admin/client, gallery live fingerprint invalidates. Không chạy debug/checks khi Founder chưa cho phép; Canvas/mobile/actual WebP pending.
+
+## R01–R08 — hoạt động phép trừ opt-in Admin
+
+`task_variant`, `riverVersion:1`, `profile:R01…R08`, mode tương ứng trong `river-games.ts`. a1…10,b0…a; R08 có `maxQuantity:10|20`, trên10 chỉ cho phép trừ không nhớ (đơn vị a≥đơn vị b). Compiler tính lại result, reject version/mode/range không hợp lệ. Không tự chuyển historical adventure/story.
+
+| Profile | Dữ liệu bổ sung | Response và gate |
+|---|---|---|
+|R01|Không|Confirm số còn theo lượng lá chọn thật; undo|
+|R02|groups2–5 nhóm, mỗi nhóm1–3, sum=a; b phải là subset sum|Confirm a−tổng khúc trong nhóm chọn, không đếm số bè; visual trôi480ms/quay về320ms, hitbox cố định; reduced cập nhật ngay; không star trên phương trình|
+|R03|result=a−b là lượng cần giữ|Confirm lượng hái thật b, slot b giấu đáp án|
+|R04|secondA/B độc lập trong10|Dấu so sánh hai remainder, chờ cả hai minh họa|
+|R05|operatorTarget ±,b>0,result≤10|Dấu theo thêm/bớt, chờ minh họa|
+|R06|zeroCase all/none; b=a/0|Số0 hoặc a sau minh họa|
+|R07|Không|Chọn cầu theo remainder, chờ minh họa|
+|R08|maxQuantity10/20|Chọn đúng lượng b trước khi chọn remainder; undo/chuyển khay giữ state|
+
+Replay PRNG/exact rank cùng miền compiler, finite enumeration; R04 identity chứa cả hai vế, R02 giữ groups, R08 fingerprint chứa maxQuantity. Không ghi correct answer thay cho amount bé thao tác. Wrong giữ state, destroy dọn deadline/timer; reduced motion bỏ chuyển động và mở answer gate. Shared form Tạo/Sửa/OCR, catalog default và gallery live fingerprint cùng runtime preview/client. Asset cây trống `river_apple_tree` để táo là token runtime; mọi template mới vẫn cần Founder Canvas/mobile QA. Chi tiết review/link Admin ở [report](reports/subtraction-river-drafts-2026-10-06.md), evidence ở [nhật ký](../../CHANGELOG.md#subtraction-river-current-handoff).
+
+## M4 — Thuyền cập cảng
+
+`bus_trip`, `profile:M4`, `mode:route`, `transport:boat`; sức chứa5–10, ban đầu0–sức chứa,1–5 bến. Mỗi bến trừ khách xuống rồi cộng khách lên, không âm/vượt sức chứa. Một response cuối bến; chỉ mở lựa chọn khi hoàn tất off+on thao tác, dùng số khách thực tế còn trên boong để chấm. Default7−2+1=6; muốn chỉ trừ đặt on0. M1/M2/M3 không nhận transport và giữ renderer/miền lịch sử. PRNG/exact giữ boat, fingerprint chứa phương tiện khi opt-in; retry dựng state theo revision pinned.
+
+Mẫu riêng có trong gallery/form Tạo–Sửa/OCR; không là reskin ẩn. Reuse canonical NPC nhỏ135px, UI/glyph/avatar; boat/harbor/pier/water-splash là raster độc lập trong shared registry. Bến có glyph số lượng và canonical fruit_transfer_arrow xoay xuống/lên, y470 phía trên vùng NPC để không đè đầu khách. Khách lên/xuống đi qua ba waypoint cầu bến (210ms/chặng), idle bob4px/1400ms, correct departure1150ms với5 splash hữu hạn450ms và audio scene-owned. Không wheel dust trong nhánh boat. Reduced motion bỏ walk/bob/splash, fade nhẹ lúc kết thúc; pause/resume/shutdown quản lý âm thanh. Canvas/art/audio/mobile và WebP gallery hiện hành cần Founder manual QA. Không tự debug nếu thiếu quyền theo AGENTS§27.

@@ -1,3 +1,4 @@
+import {RiverBoard,RIVER_ART,type RiverWork} from '../ui/riverGames';
 import Phaser from 'phaser';
 import {ArithmeticAdventureBoard,isBasketIllustration,arithmeticArtForData,arithmeticBackground,type ArithmeticWork} from '../ui/arithmeticAdventure';
 import {LessonScene} from './LessonScene';
@@ -9,14 +10,16 @@ import {islandBoss} from '../ui/islandBoss';
 import type {LessonAnswer} from '../models/lessonSession';
 
 type Work={tens:number;units:number;transferred:Set<number>;cells:Set<number>;pieces:string[];aligned:boolean;estimate?:number;hour:number;week:number;done:boolean;jumps:number;busOff?:Set<number>;busPage?:number;busWaitingPage?:number;busBoardedSeats?:Map<number,number>;busCrew?:string[];busArrivals?:string[]};
+const BOAT_ART=['fruit_transfer_arrow','phase3_harbor','phase3_cruise_boat','phase3_harbor_pier','phase3_water_splash'];
 const REQUIRED=['number_tile','number_socket','math_rope_segment','math_rope_joint','icon_star','shape_circle','shape_triangle','shape_square','shape_rectangle','tree_apple','icon_acorn'];
 /** Six family layouts, plus opt-in boards for legacy exercise extensions and ten-question review. */
 class Phase3GamesScene extends LessonScene{
+ private riverBoard?:RiverBoard;private riverWork=new Map<string,RiverWork>();
  private arithmeticBoard?:ArithmeticAdventureBoard;private arithmeticWork=new Map<string,ArithmeticWork>();
  private bossActor?:Phaser.GameObjects.Sprite;private busSound?:SceneSound;private work=new Map<string,Work>();private activeWork!:Work;private workingId='';private manipulationLocked=false;private submitted?:LessonAnswer;private currentData:Record<string,any>={};
  protected board!:Phaser.GameObjects.Container;private hourHand?:Phaser.GameObjects.Container;private feedbackTargets:Phaser.GameObjects.Container[]=[];
  constructor(screen:string,extra:string[]=[]){super(screen,'', [...REQUIRED,...extra,screen==='03M'?'phase3_bus_road':'phase3_learning_meadow',...(screen==='03J'?['phase3_learning_garden']:[])]);}
- init(data:Parameters<LessonScene['init']>[0]={}){this.work.clear();this.arithmeticWork.clear();this.arithmeticBoard=undefined;this.workingId='';this.manipulationLocked=false;this.submitted=undefined;this.bossActor=undefined;super.init(data);}
+ init(data:Parameters<LessonScene['init']>[0]={}){this.work.clear();this.riverWork.clear();this.riverBoard=undefined;this.arithmeticWork.clear();this.arithmeticBoard=undefined;this.workingId='';this.manipulationLocked=false;this.submitted=undefined;this.bossActor=undefined;super.init(data);}
  create(){
   super.create();const pause=()=>this.busSound?.pause(),resume=()=>this.busSound?.resume(),stop=()=>{this.busSound?.stop();this.busSound=undefined;};
   this.events.on('pause',pause);this.events.on('resume',resume);this.events.on('sleep',pause);this.events.on('wake',resume);
@@ -26,7 +29,7 @@ class Phase3GamesScene extends LessonScene{
  protected draw(){super.draw();this.positionArithmeticActors();}
  private positionArithmeticActors(){this.arithmeticBoard?.positionActors(this.hero,this.nene);}
  protected extraArt(){
-  const arithmetic=[...new Set(this.session.questions.flatMap(q=>arithmeticArtForData(q.data)))];
+  const arithmetic=[...new Set(this.session.questions.flatMap(q=>q.data.transport==='boat'?BOAT_ART:q.data.riverVersion===1?RIVER_ART:arithmeticArtForData(q.data)))];
 
   if(this.level.mechanicType!=='review_manifest')return arithmetic;
   const needed=new Set<string>([...arithmetic,islandBossAsset(this.level.gameplayData.bossActorAssetId)]),families=new Set(this.session.questions.map(q=>q.data.familyMechanic||q.kind));
@@ -34,8 +37,8 @@ class Phase3GamesScene extends LessonScene{
   for(const family of families)for(const key of assets[String(family)]||[])needed.add(key);
   return [...needed];
  }
- protected backgroundArtKey(){if(this.session.current.data.adventureVersion===2)return arithmeticBackground(this.session.current.data);if(this.level.worldId==='addition_village')return 'phase3_addition_village_bg';const q=this.session.current,d=q.data,kind=d.familyMechanic||q.kind;if(kind==='bus_trip')return 'phase3_bus_road';const activity=String(d.activityAsset||''),food=d.mode==='activity'&&(CLOCK_FOOD_ASSETS.some(asset=>asset===activity)||['life_round_plate','life_square_cookie','tree_apple'].includes(activity)||String(d.activityVi).includes('sáng'));return kind==='clock_hour'&&food?'phase3_learning_garden':'phase3_learning_meadow';}
- private manipulationSound(){const kind=this.currentData.familyMechanic||this.session.current.kind;if(kind==='place_value'||kind==='measure_length'||kind==='spatial_blocks')soundService.playMaterial('wood');else if(kind==='calendar_day')soundService.playMaterial('paper');else if(kind==='clock_hour')soundService.playMaterial('clock');else if(kind==='bus_trip')soundService.playMaterial('step');else soundService.playPop();}
+ protected backgroundArtKey(){if(this.session.current.data.transport==='boat')return 'phase3_harbor';if(this.session.current.data.riverVersion===1)return 'arithmetic_orchard_bg';if(this.session.current.data.adventureVersion===2)return arithmeticBackground(this.session.current.data);if(this.level.worldId==='addition_village')return 'phase3_addition_village_bg';const q=this.session.current,d=q.data,kind=d.familyMechanic||q.kind;if(kind==='bus_trip')return 'phase3_bus_road';const activity=String(d.activityAsset||''),food=d.mode==='activity'&&(CLOCK_FOOD_ASSETS.some(asset=>asset===activity)||['life_round_plate','life_square_cookie','tree_apple'].includes(activity)||String(d.activityVi).includes('sáng'));return kind==='clock_hour'&&food?'phase3_learning_garden':'phase3_learning_meadow';}
+ private manipulationSound(){const kind=this.currentData.familyMechanic||this.session.current.kind;if(kind==='place_value'||kind==='measure_length'||kind==='spatial_blocks')soundService.playMaterial('wood');else if(kind==='calendar_day')soundService.playMaterial('paper');else if(kind==='clock_hour')soundService.playMaterial('clock');else if(kind==='bus_trip')soundService.playMaterial(this.currentData.transport==='boat'?'water':'step');else soundService.playPop();}
  protected renderQuestion(){
   this.input.dragDistanceThreshold=Math.ceil(8/Math.max(.2,this.game.canvas.clientWidth/this.scale.width));this.input.dragTimeThreshold=0;
   const q=this.session.current,d=q.data as Record<string,any>,kind=d.familyMechanic||q.kind;
@@ -48,8 +51,9 @@ class Phase3GamesScene extends LessonScene{
   this.currentData=d;this.workingId=q.id;this.manipulationLocked=false;this.submitted=undefined;this.feedbackTargets=[];
   this.activeWork=this.work.get(q.id)||{tens:0,units:0,transferred:new Set(),cells:new Set(),pieces:[],aligned:false,hour:12,week:0,done:false,jumps:0};this.work.set(q.id,this.activeWork);
   this.board=this.add.container(0,0);this.stage.add(this.board);
-  this.arithmeticBoard=undefined;
-  if(d.adventureVersion===2){
+  this.arithmeticBoard=undefined;this.riverBoard=undefined;
+  if(d.riverVersion===1){const work=this.riverWork.get(q.id)||{selected:new Set<number>(),page:0,illustrated:false};this.riverWork.set(q.id,work);this.riverBoard=new RiverBoard({scene:this,board:this.board,data:d,work,choices:q.options,expected:q.expected,reduced:this.reduced,locked:()=>this.manipulationLocked||this.settled,answer:value=>this.answer(value),redraw:()=>this.rerender(),manipulated:()=>this.resetHint(),register:option=>this.options.push(option)});this.riverBoard.render();}
+  else if(d.adventureVersion===2){
    const key=d.activity==='delivery'?this.level.levelId+':delivery':q.id;
    const work=this.arithmeticWork.get(key)||{moves:new Set<number>(),extra:new Set<number>(),delivered:new Set<number>()};this.arithmeticWork.set(key,work);
    this.arithmeticBoard=new ArithmeticAdventureBoard({scene:this,board:this.board,data:d,work,choices:q.options,expected:q.expected,reduced:this.reduced,locked:()=>this.manipulationLocked||this.settled,answer:(value,orderIndex)=>{if(orderIndex!==undefined){const index=this.session.active.findIndex((question,i)=>i>=this.session.index&&question.data.orderIndex===orderIndex);if(index<0)return;[this.session.active[this.session.index],this.session.active[index]]=[this.session.active[index],this.session.active[this.session.index]];this.currentData=this.session.current.data;this.workingId=this.session.current.id;}this.answer(value);},redraw:()=>this.rerender(),manipulated:()=>this.resetHint(),register:option=>this.options.push(option)});this.arithmeticBoard.render();
@@ -61,7 +65,7 @@ class Phase3GamesScene extends LessonScene{
   else if(kind==='calendar_day')this.calendar(d);
   else if(kind==='spatial_blocks')this.spatial(d);
   else this.variant(d);
-  if(this.level.mechanicType==='review_manifest'){this.board.add(numberDisplay(this,500,265,this.session.index+1,40));this.board.add(numberDisplay(this,590,265,10,40));this.bossActor=islandBoss(this,islandBossAsset(this.level.gameplayData.bossActorAssetId),this.scale.width/2-110,365,140,this.reduced);this.board.add(this.bossActor);}
+  if(this.level.mechanicType==='review_manifest'){this.board.add(numberDisplay(this,500,265,this.session.index+1,40));this.board.add(numberDisplay(this,590,265,10,40));this.bossActor=islandBoss(this,islandBossAsset(this.level.gameplayData.bossActorAssetId),this.scale.width/2-(this.level.worldId==='subtraction_river'?180:110),this.level.worldId==='subtraction_river'?730:365,this.level.worldId==='subtraction_river'?320:140,this.reduced);this.board.add(this.bossActor);}
  }
  private rerender(){if(this.manipulationLocked||this.settled)return;this.board.destroy();this.options=[];this.renderQuestion();this.resetActorPoses();this.positionArithmeticActors();}
  private label(text:string,x:number,y:number,size=30){const t=this.add.text(x,y,text,{fontFamily:'Nunito',fontSize:`${size}px`,fontStyle:'bold',color:'#5C3D2E',align:'center',wordWrap:{width:380}}).setOrigin(.5);this.board.add(t);return t;}
@@ -77,7 +81,7 @@ class Phase3GamesScene extends LessonScene{
  private choose(values=this.session.current.options,y=850){values.forEach((value,i)=>{const n=values.length,cols=Math.min(4,n),row=Math.floor(i/cols),col=i%cols,c=this.choice(value,(col-(Math.min(cols,n-row*cols)-1)/2)*250,y+row*165);if(typeof value==='string'&&!['>','<','='].includes(value)){if(['+','-'].includes(value))c.add(mathSign(this,0,0,value,64));else if(SHAPE_NAMES[value])c.add(art(this,0,0,SOLID_ASSETS[value]||'shape_'+value,85));else this.formula(value,c);}
    this.board.add(c);});}
  private formula(text:string,parent:Phaser.GameObjects.Container){const m=/^(\d+)([+-])(\d+)$/.exec(text);if(m){parent.add(numberDisplay(this,-58,0,Number(m[1]),40));parent.add(mathSign(this,0,0,m[2],35));parent.add(numberDisplay(this,58,0,Number(m[3]),40));}}
- protected answer(value:LessonAnswer){if(this.manipulationLocked)return;if(this.arithmeticBoard&&!this.arithmeticBoard.canAnswer(value))return;const q=this.session.current,d=q.data as Record<string,any>,w=this.activeWork,kind=d.familyMechanic||q.kind;
+ protected answer(value:LessonAnswer){if(this.manipulationLocked)return;if(this.riverBoard&&!this.riverBoard.canAnswer(value))return;if(this.arithmeticBoard&&!this.arithmeticBoard.canAnswer(value))return;const q=this.session.current,d=q.data as Record<string,any>,w=this.activeWork,kind=d.familyMechanic||q.kind;
   if(kind==='bus_trip'&&w.transferred.size<d.off+d.on)return;
   if(kind==='bus_trip'){
    const seated=this.busSeats(d,w).filter((id):id is number=>id!==null).length;
@@ -98,15 +102,16 @@ class Phase3GamesScene extends LessonScene{
   if(d.mode==='shape_build'&&w.pieces.join(',')!==value)return;
   if(kind==='spatial_blocks'&&d.mode==='position'){const spots:Record<string,[number,number]>={left:[-370,550],right:[370,550],above:[0,340],below:[0,780],front:[-180,700],behind:[180,420]},point=spots[String(value)];if(point){const placed=this.token('tree_apple',point[0],point[1],90);if(value==='behind')this.board.sendToBack(placed);}}
   this.submitted=value;const before=this.session.index;super.answer(value);if(this.session.index!==before||this.session.outcomes.has(this.workingId)){this.manipulationLocked=true;this.board.list.forEach(o=>{const go=o as Phaser.GameObjects.GameObject&{disableInteractive?:()=>unknown};go.disableInteractive?.();});}}
- protected afterAnswer(correct:boolean){if(correct&&!this.arithmeticBoard){
+ protected afterAnswer(correct:boolean){this.riverBoard?.feedback(correct);if(correct&&!this.arithmeticBoard){
   const q=this.session.active[this.session.index-1],value=q?.expected,d=this.currentData;
   const sockets=this.board.list.filter(object=>object.getData('answerSocket')) as Phaser.GameObjects.Image[];
   for(const socket of sockets){const h=Math.min(62,socket.displayHeight*.55);if(d.mode==='week'&&typeof value==='number'){const label=this.label(WEEK_NAMES[value],socket.x,socket.y,28);label.setWordWrapWidth(socket.displayWidth*.7);}else if(typeof value==='number')this.digits(value,socket.x,socket.y,h);else if(typeof value==='string'&&['>','<','=','+','-'].includes(value))this.board.add(mathSign(this,socket.x,socket.y,value,h));}
   const destination=this.board.list.find(object=>object.getData('answerValue')===value) as Phaser.GameObjects.Container|undefined;
   if(destination&&d.mode==='position')destination.add(art(this,0,0,'tree_apple',70));
   if(sockets.length||destination)this.feedback?.delay(1100,()=>{});
- }if(correct&&this.arithmeticBoard&&(this.currentData.activity==='harvest'&&this.currentData.prop!=='cart'||this.currentData.activity==='balance'&&!isBasketIllustration(this.currentData)))this.setNenePose('nene_carry_basket');this.arithmeticBoard?.feedback(correct,this.feedback,this.hero,this.nene);if(this.bossActor?.scene){this.bossActor.stop();this.bossActor.setData('feedbackPose',correct?'celebrate':'encourage');const oldFrame=this.bossActor.frame.name,pose=correct?'celebrate':'encourage';if(this.reduced)this.bossActor.setFrame(pose);else{const ghost=framedArt(this,this.bossActor.x,this.bossActor.y,this.bossActor.texture.key,String(oldFrame),140).setOrigin(.5,1);this.board.add(ghost);this.bossActor.setFrame(pose).setAlpha(0);this.feedback?.tween({targets:this.bossActor,alpha:1,duration:180});this.feedback?.tween({targets:ghost,alpha:0,duration:180,onComplete:()=>ghost.destroy()});}}if(correct){if(!this.reduced&&this.feedbackTargets.length)this.feedback?.tween({targets:this.feedbackTargets,scaleX:1.07,scaleY:.94,duration:180,yoyo:true,ease:'Back.easeOut'});if(!this.arithmeticBoard)this.token('icon_star',0,345,75);if((this.currentData.familyMechanic||this.level.mechanicType)==='bus_trip'&&this.feedbackTargets[0])this.departBus(this.feedbackTargets[0]); }else{if(this.activeWork.estimate!==undefined){this.activeWork.estimate=undefined;this.activeWork.aligned=false;}if(!this.reduced)this.feedback?.tween({targets:this.board,x:8,duration:80,yoyo:true,repeat:2});} }
+ }if(correct&&this.arithmeticBoard&&(this.currentData.activity==='harvest'&&this.currentData.prop!=='cart'||this.currentData.activity==='balance'&&!isBasketIllustration(this.currentData)))this.setNenePose('nene_carry_basket');this.arithmeticBoard?.feedback(correct,this.feedback,this.hero,this.nene);if(this.bossActor?.scene){this.bossActor.stop();this.bossActor.setData('feedbackPose',correct?'celebrate':'encourage');const oldFrame=this.bossActor.frame.name,pose=correct?'celebrate':'encourage';if(this.reduced)this.bossActor.setFrame(pose);else{const ghost=framedArt(this,this.bossActor.x,this.bossActor.y,this.bossActor.texture.key,String(oldFrame),this.level.worldId==='subtraction_river'?320:140).setOrigin(.5,1);this.board.add(ghost);this.bossActor.setFrame(pose).setAlpha(0);this.feedback?.tween({targets:this.bossActor,alpha:1,duration:180});this.feedback?.tween({targets:ghost,alpha:0,duration:180,onComplete:()=>ghost.destroy()});}}if(correct){if(!this.reduced&&this.feedbackTargets.length)this.feedback?.tween({targets:this.feedbackTargets,scaleX:1.07,scaleY:.94,duration:180,yoyo:true,ease:'Back.easeOut'});if(!this.arithmeticBoard&&this.currentData.profile!=='R02')this.token('icon_star',0,345,75);if((this.currentData.familyMechanic||this.level.mechanicType)==='bus_trip'&&this.feedbackTargets[0])this.departBus(this.feedbackTargets[0]); }else{if(this.activeWork.estimate!==undefined){this.activeWork.estimate=undefined;this.activeWork.aligned=false;}if(!this.reduced)this.feedback?.tween({targets:this.board,x:8,duration:80,yoyo:true,repeat:2});} }
  private departBus(bus:Phaser.GameObjects.Container){
+  if(this.currentData.transport==='boat'){this.departBoat(bus);return;}
   if(this.reduced){this.feedback?.tween({targets:bus,alpha:0,duration:160,delay:350});return;}
   this.feedback?.delay(350,()=>{
    this.busSound?.stop();this.busSound=soundService.playBusDeparture(1150);
@@ -121,6 +126,31 @@ class Phase3GamesScene extends LessonScene{
    }
   });
  }
+ private departBoat(boat:Phaser.GameObjects.Container){
+  boat.getData('floatTween')?.remove();
+  if(this.reduced){this.feedback?.tween({targets:boat,alpha:0,duration:160,delay:350});return;}
+  this.feedback?.delay(350,()=>{
+   this.busSound?.stop();this.busSound=soundService.playBoatDeparture(1150);
+   this.feedback?.tween({targets:boat,x:this.scale.width/2+690,y:boat.y-8,duration:1150,ease:'Sine.easeIn',onComplete:()=>{this.busSound?.stop();this.busSound=undefined;}});
+  });
+  for(let burst=0;burst<5;burst++)this.feedback?.delay(380+burst*165,()=>{
+   if(this.reduced||!boat.scene)return;
+   const splash=art(this,boat.x-490,boat.y+140,'phase3_water_splash',55).setAlpha(.8);
+   this.board.add(splash);this.board.sendToBack(splash);
+   const scale=splash.scaleX;this.feedback?.tween({targets:splash,x:splash.x-80,y:splash.y+10,scaleX:scale*1.45,scaleY:scale*1.15,alpha:0,duration:450,ease:'Sine.easeOut',onComplete:()=>splash.destroy()});
+  });
+ }
+ private walkGangway(actor:Phaser.GameObjects.Container,x:number,y:number,leaving:boolean){
+  if(this.reduced){this.rerender();return;}
+  this.manipulationLocked=true;let finished=false;
+  const finish=()=>{if(finished)return;finished=true;this.manipulationLocked=false;if(actor.scene)this.rerender();};
+  const points=leaving?[{x:-330,y:555},{x:-440,y:610},{x,y}]:[{x:-440,y:610},{x:-330,y:555},{x,y}];
+  let step=0;const next=()=>{
+   if(finished||!actor.scene)return;
+   const point=points[step++];if(!point){finish();return;}
+   this.tweens.add({targets:actor,...point,duration:210,ease:'Sine.easeInOut',onComplete:next,onStop:finish});
+  };next();
+ }
  private draggable(c:Phaser.GameObjects.Container,drop:(x:number,y:number)=>boolean){
   const ox=c.x,oy=c.y;if(!c.input)this.hit(c,130,140,()=>{});this.input.setDraggable(c);c.on('dragstart',()=>c.setData('skipTap',true));c.on('drag',(_p:Phaser.Input.Pointer,x:number,y:number)=>{if(!this.manipulationLocked){c.setPosition(x,y);c.setDepth(20);}});c.on('dragend',()=>{c.setDepth(0);if(this.manipulationLocked){c.setPosition(ox,oy);return;}if(!drop(c.x,c.y)){soundService.playSoftRetry();if(this.reduced)c.setPosition(ox,oy);else this.tweens.add({targets:c,x:ox,y:oy,duration:180,ease:'Back.easeOut'});}else this.manipulationSound();});return c;
  }
@@ -132,9 +162,10 @@ class Phase3GamesScene extends LessonScene{
  }
  private bus(d:Record<string,any>){
   const w=this.activeWork,offIds=w.busOff||(w.busOff=new Set<number>()),boardedSeats=w.busBoardedSeats||(w.busBoardedSeats=new Map<number,number>());
-  const busX=280,busY=560,busWidth=1180,scale=busWidth/2172;
+  const boat=d.transport==='boat',aboard=boat?'thuyền':'xe';
+  const busX=280,busY=boat?610:560,busWidth=1180,scale=busWidth/2172;
   const windowCenters=[208,419,630,840,1051,1262,1473,1683];
-  const seatPoint=(slot:number)=>({x:busX+(windowCenters[slot%8]-1086)*scale,y:busY+(264-362)*scale});
+  const seatPoint=(slot:number)=>boat?{x:busX-460+(slot%8)*100,y:555}:{x:busX+(windowCenters[slot%8]-1086)*scale,y:busY+(264-362)*scale};
   const offDone=offIds.size,onDone=[...Array(d.on).keys()].filter(i=>w.transferred.has(d.off+i)).length;
   if(!w.busCrew){
    const previous=this.session.active[this.session.index-1],prev=previous&&this.work.get(previous.id);
@@ -149,40 +180,45 @@ class Phase3GamesScene extends LessonScene{
   const seats=this.busSeats(d,w);
   const highest=Math.max(d.before,...seats.map((id,i)=>id===null?0:i+1)),pages=Math.max(1,Math.ceil(highest/8));
   w.busPage=Math.min(w.busPage||0,pages-1);const page=w.busPage;
-  this.token('phase3_bus_stop',-600,560,430);
-  this.label('Trạm',-600,310,27);this.digits(d.stopIndex+1,-600,355,46);
-  this.label('Xuống',-715,780,26);this.label('Lên',-485,780,26);
-  if(d.off)this.digits(d.off,-715,580,42);if(d.on)this.digits(d.on,-485,580,42);
-  this.label(d.before+' bạn trên xe lúc đến',busX,335,29);
+  this.token(boat?'phase3_harbor_pier':'phase3_bus_stop',boat?-540:-600,boat?680:560,boat?260:430);
+  this.label(boat?'Bến cảng':'Trạm',-600,310,27);this.digits(d.stopIndex+1,-600,355,46);
+  this.label('Xuống',-715,boat?750:780,26);this.label('Lên',-485,boat?750:780,26);
+  if(boat){
+   // Direction/quantity cues sit above the passenger silhouettes, outside the pier decorations.
+   this.digits(d.off,-760,470,42);this.token('fruit_transfer_arrow',-680,470,25).setAngle(90);
+   this.digits(d.on,-525,470,42);this.token('fruit_transfer_arrow',-445,470,25).setAngle(-90);
+  }else {if(d.off)this.digits(d.off,-715,580,42);if(d.on)this.digits(d.on,-485,580,42);}
+  this.label(d.before+' bạn trên '+aboard+' lúc đến',busX,335,29);
   const allOff=offDone===d.off,complete=offDone+onDone===d.off+d.on;
-  this.label(complete?'Con đếm lại các bạn trên xe nhé.':allOff?'Kéo bạn đang chờ lên ô cửa trống.':'Kéo các bạn trên xe xuống khu mũi tên xuống.',busX,790,27);
+  this.label(complete?`Con đếm lại các bạn trên ${aboard} nhé.`:allOff?(boat?'Đưa bạn chờ qua cầu lên thuyền.':'Kéo bạn đang chờ lên ô cửa trống.'):(boat?'Đưa các bạn xuống bến cảng.':'Kéo các bạn trên xe xuống khu mũi tên xuống.'),busX,790,27);
   const bus=this.add.container(busX,busY);this.board.add(bus);this.feedbackTargets.push(bus);
   // Interior -> portraits -> foreground shell. Alpha window openings show one large face per seat.
-  for(let slot=0;slot<8;slot++){const p=seatPoint(slot),interior=art(this,p.x-busX,p.y-busY,'shape_rectangle',110).setDisplaySize(103,110).setTint(0xc8e8df);bus.add(interior);}
+  if(boat)bus.add(art(this,0,0,'phase3_cruise_boat',350));
+  else for(let slot=0;slot<8;slot++){const p=seatPoint(slot),interior=art(this,p.x-busX,p.y-busY,'shape_rectangle',110).setDisplaySize(103,110).setTint(0xc8e8df);bus.add(interior);}
   const passenger=(id:number,x:number,y:number,seated:boolean,parent:Phaser.GameObjects.Container)=>{
    const c=this.add.container(x,y),key=npcFor(id);
-   const image=seated?framedArt(this,0,0,key,'bus_portrait',105):art(this,0,0,key,135);
-   if(seated)image.setScale(96/image.width);c.add(image);parent.add(c);return c;
+   const image=seated&&!boat?framedArt(this,0,0,key,'bus_portrait',105):art(this,0,0,key,135);
+   if(seated&&!boat)image.setScale(96/image.width);c.add(image);parent.add(c);return c;
   };
   const transfer=(c:Phaser.GameObjects.Container,id:number,leaving:boolean,destination?:number)=>{
    if(complete||this.manipulationLocked)return false;
    if(leaving&&(!allOff&&!offIds.has(id))){w.transferred.add(offDone);offIds.add(id);}
    else if(!leaving&&allOff&&!w.transferred.has(d.off+id-d.before))w.transferred.add(d.off+id-d.before);
    else return false;
-   let target={x:offDone===0?-765:-665,y:685};
+   let target={x:offDone===0?-765:-665,y:boat?610:685};
    if(!leaving){const free=destination!==undefined&&seats[destination]===null?destination:seats.indexOf(null);boardedSeats.set(id,free);w.busPage=Math.floor(free/8);target=seatPoint(free);}
    else {const next=seats.findIndex((person,index)=>person!==null&&!offIds.has(person)&&index!==id);if(offDone+1<d.off&&next>=0)w.busPage=Math.floor(next/8);}
    // Detach the moving actor from the vehicle without jumping to parent-local coordinates.
-   if(c.parentContainer===bus){const x=c.x+busX,y=c.y+busY;this.board.add(c);c.setPosition(x,y);}
+   if(c.parentContainer===bus){const x=c.x+bus.x,y=c.y+bus.y;this.board.add(c);c.setPosition(x,y);}
    c.removeAll(true);c.add(art(this,0,0,npcFor(id),135));this.board.bringToTop(c);
-   soundService.playMaterial('step');this.moveAndRedraw(c,()=>{},target.x,target.y);return true;
+   soundService.playMaterial(boat?'water':'step');if(boat){bus.getData('floatTween')?.remove();this.walkGangway(c,target.x,target.y,leaving);}else this.moveAndRedraw(c,()=>{},target.x,target.y);return true;
   };
   const interactivePassenger=(c:Phaser.GameObjects.Container,id:number,leaving:boolean)=>{
    this.hit(c,105,125,()=>transfer(c,id,leaving));this.input.setDraggable(c);
    const home={x:c.x,y:c.y,parent:c.parentContainer};let grabX=0,grabY=0;
    c.on('dragstart',(p:Phaser.Input.Pointer)=>{
     c.setData('skipTap',true);if(this.manipulationLocked)return;
-    const x=c.x+(c.parentContainer===bus?busX:0),y=c.y+(c.parentContainer===bus?busY:0);
+    const x=c.x+(c.parentContainer===bus?bus.x:0),y=c.y+(c.parentContainer===bus?bus.y:0);
     this.board.add(c);c.setPosition(x,y).setScale(1);this.board.bringToTop(c);
     c.removeAll(true);c.add(art(this,0,0,npcFor(id),135));
     grabX=p.worldX-this.stage.x-x;grabY=p.worldY-y;
@@ -204,13 +240,14 @@ class Phase3GamesScene extends LessonScene{
    const p=seatPoint(slot),c=passenger(id,p.x-busX,p.y-busY,true,bus);
    if(!allOff&&!complete)interactivePassenger(c,id,true);
   }
-  bus.add(art(this,0,0,'phase3_bus',724*scale));
+  if(!boat)bus.add(art(this,0,0,'phase3_bus',724*scale));
+  else if(!this.reduced){const floatTween=this.tweens.add({targets:bus,y:busY+4,duration:1400,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});bus.setData('floatTween',floatTween);bus.once('destroy',()=>floatTween.remove());}
   // Waiting children stand on the mint platform; alighted children stay on the peach platform.
-  [...offIds].slice(-2).forEach((id,i)=>passenger(id,-765+i*100,685,false,this.board));
+  [...offIds].slice(-2).forEach((id,i)=>passenger(id,-765+i*100,boat?610:685,false,this.board));
   const waiting=[...Array(d.on).keys()].filter(i=>!w.transferred.has(d.off+i)),waitingPages=Math.max(1,Math.ceil(waiting.length/2));
   w.busWaitingPage=Math.min(w.busWaitingPage||0,waitingPages-1);
   waiting.slice(w.busWaitingPage*2,w.busWaitingPage*2+2).forEach((i,slot)=>{
-   const c=passenger(d.before+i,-535+slot*100,685,false,this.board);if(allOff&&!complete)interactivePassenger(c,d.before+i,false);
+   const c=passenger(d.before+i,-535+slot*100,boat?610:685,false,this.board);if(allOff&&!complete)interactivePassenger(c,d.before+i,false);
   });
   if(offDone>2)this.label(offDone+' bạn đã xuống',-715,830,23);
   if(waitingPages>1){this.button(busX,990,'Bạn chờ tiếp',()=>{w.busWaitingPage=((w.busWaitingPage||0)+1)%waitingPages;this.rerender();},230);}

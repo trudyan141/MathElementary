@@ -3,7 +3,8 @@
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/src/components/ui/tooltip";
 import { Button } from "@/src/components/ui/button";
 import { TwoPlayMigration } from "@/src/components/admin/two-play-migration";
-import { useState } from "react";
+import { useState,useEffect } from "react";
+import {useSavedAdminFilters} from "@/src/components/admin/use-saved-admin-filters";
 import Link from "next/link";
 import { Gamepad2, Plus, Play, Trash2, RefreshCw, Crown, Sparkles, Filter, Pencil, Eye, EyeOff } from "lucide-react";
 import {
@@ -37,14 +38,24 @@ type Game = {
   versionNumber?: number;
 };
 
+const BANK_FILTER_DEFAULTS={grade:'',region:'',skill:'',status:''};
+function normalizeBankFilters(raw:unknown){
+  const data=raw&&typeof raw==='object'?raw as Record<string,unknown>:{};
+  const grade=typeof data.grade==='string'&&/^[1-5]$/.test(data.grade)?data.grade:'';
+  return {grade,region:grade&&typeof data.region==='string'?data.region:'',skill:grade&&typeof data.skill==='string'?data.skill:'',status:typeof data.status==='string'&&['published','hidden','draft','deleted'].includes(data.status)?data.status:''};
+}
+
 export default function GameBank() {
-  const [grade, setGrade] = useState("");
-  const [skill, setSkill] = useState("");
-  const [region, setRegion] = useState("");
+  const filters=useSavedAdminFilters("game-bank",BANK_FILTER_DEFAULTS,normalizeBankFilters);
+  const {grade,skill,region,status}=filters.value;
   const curriculum = useAdminQuery<{regions:{region_id:string;name_vi:string;grade_level:number}[];curriculumNodes:{node_id:string;grade_level:number;region_id:string;target_skill_id:string;skill_name_vi:string}[]}>("/api/admin/curriculum");
   const regions = curriculum.data?.regions.filter(r=>String(r.grade_level)===grade) || [];
   const skills = curriculum.data?.curriculumNodes.filter(n=>String(n.grade_level)===grade && (!region || n.region_id===region)) || [];
-  const [status, setStatus] = useState("");
+  useEffect(()=>{
+    if(!filters.ready||!curriculum.data)return;
+    if(region&&!regions.some(r=>r.region_id===region)){filters.update({region:'',skill:''});return;}
+    if(skill&&!skills.some(n=>n.target_skill_id===skill))filters.update({skill:''});
+  },[filters.ready,curriculum.data,grade,region,skill]);
   const [message, setMessage] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<Game | null>(null);
   const [actionError, setActionError] = useState("");
@@ -144,7 +155,7 @@ export default function GameBank() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="text-xs font-medium">Lớp</label>
-            <select aria-label="Lọc lớp" className="w-full rounded-lg border border-input bg-background p-2" value={grade} onChange={e=>{setGrade(e.target.value);setRegion("");setSkill("");}}><option value="">Tất cả lớp</option>{[1,2,3,4,5].map(g=><option key={g} value={g}>Lớp {g}</option>)}</select>
+            <select aria-label="Lọc lớp" className="w-full rounded-lg border border-input bg-background p-2" value={grade} onChange={e=>{filters.update({grade:e.target.value,region:'',skill:''});}}><option value="">Tất cả lớp</option>{[1,2,3,4,5].map(g=><option key={g} value={g}>Lớp {g}</option>)}</select>
           </div>
           <div>
             <label className="text-xs font-medium text-muted-foreground block mb-1.5">
@@ -154,7 +165,7 @@ export default function GameBank() {
               aria-label="Lọc vùng đất"
               disabled={!grade}
               value={region}
-              onChange={(e) => {setRegion(e.target.value);setSkill("");}}
+              onChange={(e) => {filters.update({region:e.target.value,skill:''});}}
               className="w-full rounded-xl border border-border/80 bg-background px-3 py-2 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="">{!grade ? "Chọn lớp trước" : regions.length ? "Tất cả vùng đất của lớp" : "Lớp này chưa có vùng đất"}</option>
@@ -167,7 +178,7 @@ export default function GameBank() {
           </div>
           <div>
             <label className="text-xs font-medium">Kỹ năng</label>
-            <select aria-label="Lọc kỹ năng" disabled={!grade} className="w-full rounded-lg border border-input bg-background p-2" value={skill} onChange={e=>setSkill(e.target.value)}><option value="">{grade ? "Tất cả kỹ năng" : "Chọn lớp trước"}</option>{skills.map(n=><option key={n.node_id} value={n.target_skill_id}>{n.skill_name_vi}</option>)}</select>
+            <select aria-label="Lọc kỹ năng" disabled={!grade} className="w-full rounded-lg border border-input bg-background p-2" value={skill} onChange={e=>filters.update({skill:e.target.value})}><option value="">{grade ? "Tất cả kỹ năng" : "Chọn lớp trước"}</option>{skills.map(n=><option key={n.node_id} value={n.target_skill_id}>{n.skill_name_vi}</option>)}</select>
           </div>
           <div>
             <label className="text-xs font-medium text-muted-foreground block mb-1.5">
@@ -175,7 +186,7 @@ export default function GameBank() {
             </label>
             <select
               value={status}
-              onChange={(e) => setStatus(e.target.value)}
+              onChange={(e) => filters.update({status:e.target.value})}
               className="w-full rounded-xl border border-border/80 bg-background px-3 py-2 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="">Tất cả trạng thái</option>
@@ -188,7 +199,7 @@ export default function GameBank() {
         </div>
       </div>
 
-      {query.isPending ? (
+      {!filters.ready || query.isPending ? (
         <LoadingSkeleton label="Đang tải danh mục màn chơi…" />
       ) : query.isError ? null : !query.data?.games.length ? (
         <EmptyState

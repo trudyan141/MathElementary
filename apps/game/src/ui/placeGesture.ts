@@ -3,7 +3,7 @@ import {propOverlap} from './dropGeometry';
 import {flyToTarget} from './flyToTarget';
 const activePointers=new WeakMap<object,object>();
 /** A single destination: tap flies, or drag until the useful token edge meets the prop. */
-export function placeGesture(scene:Phaser.Scene,token:Phaser.GameObjects.Container,target:Phaser.GameObjects.Container,place:()=>boolean,reduced:boolean,dropArea?:{width:number;height:number;onDrag?:(p:Phaser.Input.Pointer)=>void}){
+export function placeGesture(scene:Phaser.Scene,token:Phaser.GameObjects.Container,target:Phaser.GameObjects.Container,place:()=>boolean,reduced:boolean,dropArea?:{width:number;height:number;onDrag?:(p:Phaser.Input.Pointer)=>void;landing?:()=>{x:number;y:number;arc?:boolean}}){
  const home={x:token.x,y:token.y};let drag:{id:number;x:number;y:number;dx:number;dy:number;moved:boolean}|undefined,flying=false;
  const width=dropArea?.width||240,height=dropArea?.height||210;
  const inside=()=>propOverlap(token,target,width,height,120,140);
@@ -14,7 +14,7 @@ export function placeGesture(scene:Phaser.Scene,token:Phaser.GameObjects.Contain
   flying=true;activePointers.set(target,token);
   flyToTarget(scene,token,target,reduced,()=>{
    unlock();if(place()){if(token.active)token.disableInteractive().setVisible(false);if(!reduced&&target.active)scene.tweens.add({targets:target,scaleX:1.05,scaleY:.95,duration:120,yoyo:true});}else restore();
-  },unlock);
+  },unlock,dropArea?.landing?.());
  };
  token.setSize(190,190).setInteractive({useHandCursor:true}).on('pointerdown',(p:Phaser.Input.Pointer)=>{if(drag||flying||activePointers.has(target)||!token.visible)return;activePointers.set(target,token);scene.tweens.killTweensOf(token);drag={id:p.id,x:p.x,y:p.y,dx:token.x-p.x,dy:token.y-p.y,moved:false};if(!reduced)token.setScale(1.05);});
  const move=(p:Phaser.Input.Pointer)=>{if(!drag||drag.id!==p.id)return;if(Math.hypot(p.x-drag.x,p.y-drag.y)*scene.scale.displaySize.width/scene.scale.width>8)drag.moved=true;if(drag.moved){token.setPosition(p.x+drag.dx,p.y+drag.dy);target.setAlpha(inside()?.8:1);dropArea?.onDrag?.(p);}};

@@ -31,6 +31,10 @@ for(const b of levels){
  for(const rank of new Set([0n,space.size/2n,space.size-1n]))verify(b,rank);
  console.log('EXACT',b.levelId,b.contentVersionId||'source','count='+space.size.toString(),'fullyChecked='+limit);
 }
+const harbor=compileContent('harbor-exact','bus_trip',phase3Default('M4')).blueprint;
+const harborDomain=exactPracticeSpace(harbor);assert.equal(harborDomain.size,506n);
+for(const rank of [0n,253n,505n]){const v=verify(harbor,rank);assert.equal(v.gameplayData.transport,'boat');}
+assert.notEqual(harborDomain.id,exactPracticeSpace(compileContent('harbor-exact','bus_trip',{...phase3Default('M3'),maxPassengers:10,stops:[{off:2,on:1}]}).blueprint).id);
 // Compiler-legal boundaries outside the old PRNG operand/passenger/day windows are included.
 const arithmetic=compileContent('full-arithmetic','task_variant',{...phase3Default('A02'),adventureVersion:2,activity:'harvest',a:1,b:1,op1:'+',mode:'jump_add',resultMin:0,resultMax:20}).blueprint;
 assert.equal(exactPracticeSpace(arithmetic).size,231n);assert.notEqual(exactPracticeSpace(arithmetic).rank(compileContent('full-arithmetic','task_variant',{...arithmetic.gameplayData,a:20,b:0}).blueprint),undefined);
@@ -90,3 +94,32 @@ const giftSpace=exactPracticeSpace(riverGift);assert.equal(giftSpace.size,55n);
 for(let rank=0n;rank<giftSpace.size;rank++){verify(riverGift,rank);const v=giftSpace.at(rank);assert(v.gameplayData.removeCount>=1&&v.gameplayData.removeCount<=v.gameplayData.initialCount);assert.equal(compileContent(v.levelId,v.mechanicType,v.gameplayData).questions.length,2);}
 assert.equal(exactPracticeSpace(compileContent('legacy-gift','drag_drop',{initialCount:8,removeCount:3}).blueprint).size,66n);
 console.log('PASS: all 55 river gift ranks rebuild and grade both questions; legacy domain retains 66.');
+const simpleGift=compileContent('simple-gift-exact','drag_drop',{deliveryContext:'river_gift',deliveryVersion:2,initialCount:8,removeCount:3}).blueprint;
+const simpleSpace=exactPracticeSpace(simpleGift);assert.equal(simpleSpace.size,55n);assert.notEqual(simpleSpace.id,giftSpace.id);
+for(let rank=0n;rank<55n;rank++){verify(simpleGift,rank);assert.equal(compileContent(simpleGift.levelId,'drag_drop',simpleSpace.at(rank).gameplayData).questions.length,1);}
+console.log('PASS: 55 single-question gift ranks and grading; two-question revision semantics preserved.');
+
+const riverTake=compileContent('river-take-exact','task_variant',{...phase3Default('S03'),illustrationContext:'river_take',activity:'missing',answerSlot:'b',op1:'-',operandMax:10,a:7,b:3}).blueprint;
+assert.equal(exactPracticeSpace(riverTake).size,55n);for(let rank=0n;rank<55n;rank++)verify(riverTake,rank);
+console.log('PASS: 55 river observation ranks and missing-b API grading.');
+
+const riverStory=compileContent('river-story-exact','task_variant',{...phase3Default('S04'),illustrationContext:'river_story',activity:'recipe',op1:'-',operandMax:10,tokenAsset:'life_square_cookie',a:6,b:2}).blueprint;
+assert.equal(exactPracticeSpace(riverStory).size,55n);for(let rank=0n;rank<55n;rank++)verify(riverStory,rank);
+console.log('PASS: 55 river-story ranks, unique full-equation options and API grading.');
+
+const heldStory=compileContent('held-story-exact','task_variant',{...riverStory.gameplayData,storyVersion:2}).blueprint;
+assert.notEqual(exactPracticeSpace(heldStory).id,exactPracticeSpace(riverStory).id);assert.equal(exactPracticeSpace(heldStory).size,55n);for(let rank=0n;rank<55n;rank++)verify(heldStory,rank);
+console.log('PASS: held-basket v2 55 ranks/API grading and distinct historical fingerprint.');
+
+const pairedStory=compileContent('paired-story-exact','task_variant',{...heldStory.gameplayData,storyVersion:3}).blueprint;
+assert.notEqual(exactPracticeSpace(pairedStory).id,exactPracticeSpace(heldStory).id);assert.equal(exactPracticeSpace(pairedStory).size,55n);for(let rank=0n;rank<55n;rank++)verify(pairedStory,rank);
+console.log('PASS: paired-basket v3 55 ranks/API grading and distinct historical fingerprint.');
+
+const smallStory=compileContent('small-story','task_variant',{...pairedStory.gameplayData,storyVersion:4}).blueprint;
+assert.notEqual(exactPracticeSpace(smallStory).id,exactPracticeSpace(pairedStory).id);for(let rank=0n;rank<55n;rank++)verify(smallStory,rank);
+const tray20=compileContent('tray20','task_variant',{...phase3Default('R08'),maxQuantity:20,a:14,b:3}).blueprint,traySpace=exactPracticeSpace(tray20);
+let trayOracle=0;for(let a=1;a<=20;a++)for(let b=0;b<=a;b++)if(a<=10||a%10>=b%10)trayOracle++;
+assert.equal(Number(traySpace.size),trayOracle);for(let rank=0n;rank<traySpace.size;rank++){const v=verify(tray20,rank),{a,b}=v.gameplayData;assert(a<=10||a%10>=b%10);}
+assert.throws(()=>compileContent('tray20','task_variant',{...tray20.gameplayData,a:14,b:6}));
+assert.notEqual(traySpace.id,exactPracticeSpace(compileContent('tray20','task_variant',phase3Default('R08')).blueprint).id);
+console.log('PASS: small NPC v4 historical fingerprint and full non-borrow 20 domain/API grading.');

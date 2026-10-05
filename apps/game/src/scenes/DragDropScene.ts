@@ -1,5 +1,5 @@
 import { LessonScene } from './LessonScene';
-import { art,numberDisplay,mathSign } from '../ui/gameplayArt';
+import { art,framedArt,numberDisplay,mathSign } from '../ui/gameplayArt';
 import { placeGesture } from '../ui/placeGesture';
 import { propOverlap } from '../ui/dropGeometry';
 import type Phaser from 'phaser';
@@ -7,10 +7,10 @@ import { soundService } from '../services/audio';
 export class DragDropScene extends LessonScene {
  private moveHomes=new Map<number,{x:number;y:number}>();private moveActions=new Map<number,()=>void>();private selectedMove?:number;private riverConfirm?:()=>void;private riverFeedbackTargets:Phaser.GameObjects.Container[]=[];
  constructor(){super('03A','nf_005',['wicker_basket','white_rabbit_npc','tree_apple','carrot']);}
- protected extraArt(){return this.level?.gameplayData.deliveryContext==='river_gift'?['npc_river_duck','npc_river_otter']:[];}
+ protected extraArt(){return this.level?.gameplayData.deliveryContext==='river_gift'?(this.level.gameplayData.deliveryVersion===2?['npc_river_duck_hold_apple_basket']:['npc_river_duck','npc_river_otter']):[];}
  protected renderQuestion(){
   this.riverConfirm=undefined;this.riverFeedbackTargets=[];
-  if(this.session.current.data.deliveryContext==='river_gift'){this.renderRiverGift();return;}
+  if(this.session.current.data.deliveryContext==='river_gift'){if(this.session.current.data.deliveryVersion===2)this.renderSimpleGift();else this.renderRiverGift();return;}
   this.moveHomes.clear();this.moveActions.clear();this.selectedMove=undefined;const q=this.session.current,d=q.data,cx=this.scale.width/2,remove=q.kind==='remove',initial=Number(d.initialCount),change=q.moves,key=remove?'carrot':'tree_apple';
   const target=this.add.container(cx+340,520);
   target.add(art(this,0,0,remove?'white_rabbit_npc':'wicker_basket',remove?350:190));
@@ -35,12 +35,45 @@ export class DragDropScene extends LessonScene {
   this.refreshNumbers();
  }
  protected interactionKey(e:KeyboardEvent){
-  if(this.session.current.data.deliveryContext==='river_gift'){
+  if(this.session.current.data.deliveryContext==='river_gift'&&this.session.current.data.deliveryVersion!==2){
    if(this.session.current.kind==='river-remainder')return false;
    if(e.key==='Enter'){this.riverConfirm?.();return true;}
    const id=e.key==='0'?9:Number(e.key)-1;this.moveActions.get(id)?.();return true;
   }if(this.session.moved.size>=this.session.current.moves)return false;const index=Number(e.key)-1;if(this.moveActions.has(index)&&!this.session.moved.has(index))this.selectedMove=index;if(e.key==='Enter'&&this.selectedMove!==undefined){this.moveActions.get(this.selectedMove)?.();this.selectedMove=undefined;}return true;}
  protected hintPoint(){if(this.session.moved.size>=this.session.current.moves)return super.hintPoint();const index=[...this.moveActions.keys()].find(i=>!this.session.moved.has(i));return index===undefined?super.hintPoint():this.moveHomes.get(index)!;}
+
+ private renderSimpleGift(){
+  const q=this.session.current,cx=this.scale.width/2,initial=Number(q.data.initialCount);
+  this.moveHomes.clear();this.moveActions.clear();this.selectedMove=undefined;
+  const source=this.add.container(cx-340,660);source.add(art(this,0,25,'wicker_basket',190));
+  // Held-basket pose contains no fruit: all apples stay individually countable runtime objects.
+  const duck=this.add.container(cx+440,705);duck.add(art(this,0,0,'npc_river_duck_hold_apple_basket',240));
+  framedArt(this,duck.x,duck.y+66.88,'npc_river_duck_hold_apple_basket','basket_front',26.09).setDepth(1);
+  const target=this.add.container(duck.x,duck.y+43.16);
+  const receiverCols=Math.min(5,q.moves),receiverSize=80,receiverSpacing=Math.min(80,250/Math.max(1,receiverCols-1));
+  const placed=(index:number)=>({x:target.x+(index%receiverCols-(receiverCols-1)/2)*receiverSpacing,y:target.y-Math.floor(index/receiverCols)*72});
+  const addPlaced=(index:number)=>{const p=placed(index);this.add.container(p.x,p.y).add(art(this,0,0,'tree_apple',receiverSize));};
+  const remainingTokens:Phaser.GameObjects.Container[]=[];
+  const enableAnswers=()=>{
+   if(this.session.moved.size!==q.moves||this.options.length)return;
+   remainingTokens.forEach(token=>token.disableInteractive());this.moveActions.clear();
+   q.options.forEach((value,index)=>this.choice(value,cx+(index-(q.options.length-1)/2)*230,925));
+   this.resetHint();
+   if(q.prompt!=='Còn lại mấy quả táo?'){q.prompt='Còn lại mấy quả táo?';this.refreshQuestionPrompt();}
+  };
+  for(let id=0;id<initial;id++){
+   if(this.session.moved.has(id)){addPlaced([...this.session.moved].indexOf(id));continue;}
+   const token=this.add.container(source.x+(id%4-1.5)*90,600+Math.floor(id/4)*85);token.add(art(this,0,0,'tree_apple',80));remainingTokens.push(token);this.moveHomes.set(id,{x:token.x,y:token.y});
+   const gesture=placeGesture(this,token,target,()=>{
+    if(this.busy||!this.session.move(id))return false;
+    addPlaced(this.session.moved.size-1);soundService.playPop();enableAnswers();this.resetHint();return true;
+   },this.reduced,{width:320,height:180,landing:()=>({...placed(this.session.moved.size),arc:true})});
+   this.moveActions.set(id,()=>gesture.commit());
+  }
+  this.riverFeedbackTargets=[source,duck];
+  this.stage.add([numberDisplay(this,-180,275,initial,75),mathSign(this,-40,275,'-',65),numberDisplay(this,100,275,q.moves,75),mathSign(this,235,275,'=',65)]);
+  enableAnswers();
+ }
 
  private renderRiverGift(){
   const q=this.session.current,cx=this.scale.width/2,initial=Number(q.data.initialCount),giving=q.kind==='river-gift';
@@ -92,7 +125,9 @@ export class DragDropScene extends LessonScene {
   this.stage.add([numberDisplay(this,-160,275,initial,70),mathSign(this,0,275,'-',60),numberDisplay(this,160,275,Number(q.data.removeCount),70)]);
  }
  protected afterAnswer(correct:boolean){
-  if(this.session.questions[0]?.data.deliveryContext!=='river_gift'||correct||this.reduced)return;
+  if(this.session.questions[0]?.data.deliveryContext!=='river_gift')return;
+  if(correct&&this.session.questions[0].data.deliveryVersion===2)this.stage.add(numberDisplay(this,375,275,Number(this.session.questions[0].expected),75));
+  if(correct||this.reduced)return;
   // Gentle feedback never empties either group or supplies the remainder.
   this.feedback?.tween({targets:this.riverFeedbackTargets,x:'+=8',duration:90,yoyo:true,repeat:1});
  }

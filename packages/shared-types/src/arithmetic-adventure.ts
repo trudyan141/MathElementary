@@ -11,8 +11,11 @@ export function compileArithmeticAdventure(id:string,raw:Record<string,any>):Ari
  const activity=d.activity as ArithmeticActivity;if(!ARITHMETIC_ACTIVITIES.includes(activity))throw Error('Bối cảnh mini game chưa hỗ trợ');
  if(d.tokenAsset!==undefined&&!['tree_apple','berry','carrot','life_square_cookie'].includes(d.tokenAsset))throw Error('Vật đếm chưa hỗ trợ');
  // Optional introductory stone domain; legacy payloads retain the 0–20 domain.
- const operandMax=activity==='stones'&&d.operandMax!==undefined?integer(d.operandMax,'Số lớn nhất trên đường đá',1,20):20;
+ const river=d.illustrationContext==='river_take',story=d.illustrationContext==='river_story';
+ if(d.illustrationContext!==undefined&&!((river&&d.profile==='S03'&&activity==='missing'&&d.mode==='missing_sub'&&d.answerSlot==='b')||(story&&d.profile==='S04'&&activity==='recipe'&&d.mode==='expression_sub'&&d.tokenAsset==='life_square_cookie')))throw Error('Minh họa Sông cần đúng profile, bối cảnh và chế độ');
+ const operandMax=(activity==='stones'||river||story)&&d.operandMax!==undefined?integer(d.operandMax,'Số lớn nhất trên đường đá',1,20):20;
  const a=integer(d.a,'Số đầu',0,operandMax),b=integer(d.b,'Số thứ hai',0,operandMax),op1=operation(d.op1??(String(d.mode).includes('sub')?'-':'+'));
+ if((river||story)&&(op1!=='-'||a<1||b<1||a>10))throw Error('Minh họa Sông: 1 ≤ số lấy ≤ số đầu ≤ 10');
  const first=integer(arithmeticResult(a,op1,b),'Kết quả phép tính đầu');
  const double=d.mode==='two_ops';const c=double?integer(d.c,'Số thứ ba'):Number(d.c??0),op2=double?operation(d.op2):'+';
  const result=double?integer(arithmeticResult(first,op2,c),'Kết quả biểu thức'):first;
@@ -31,6 +34,12 @@ export function compileArithmeticAdventure(id:string,raw:Record<string,any>):Ari
   const secondA=integer(d.secondA,'Giỏ phải: nhóm đầu'),secondB=integer(d.secondB,'Giỏ phải: nhóm thêm'),right=integer(secondA+secondB,'Tổng giỏ phải');
   return [question('1',result>right?'>':result<right?'<':'=',['>','<','='],`Con so giỏ ${a} thêm ${b} với giỏ ${secondA} thêm ${secondB}, rồi đặt dấu nhé.`,{...base,secondA,secondB,right})];
  }
+ if(story){
+  if(d.storyVersion!==undefined&&![1,2,3,4].includes(d.storyVersion))throw Error('Phiên bản kể chuyện chưa hỗ trợ');
+  const formula=`${a}-${b}=${result}`;
+  const choices=[formula,`${a}+${b}=${a+b}`,result===b?`${a}-${b===a?b-1:b+1}=${a-(b===a?b-1:b+1)}`:`${a}-${result}=${b}`];
+  return [question('1',formula,choices,[2,3,4].includes(d.storyVersion)?`Vịt có ${a} chiếc bánh, tặng bạn ${b} chiếc. Con chọn phép trừ đúng nhé. Chạm rổ để xem lại.`:`Vịt có ${a} chiếc bánh, mang đi ${b} chiếc. Con chọn phép trừ đúng nhé. Chạm khay để xem lại.`)];
+ }
  if(activity==='recipe'){
   const formula=`${a}${op1}${b}`;
   return [question('1',formula,[formula,`${a}${op1==='+'?'-':'+'}${b}`,`${a}${op1}${b===20?b-1:b+1}`],`Có ${a} chiếc bánh, ${word(op1)} ${b} chiếc. Con gắn phép tính đúng lên bàn nhé.`)];
@@ -47,6 +56,7 @@ export function compileArithmeticAdventure(id:string,raw:Record<string,any>):Ari
  const expected=answerSlot==='result'?result:base[answerSlot];
  const itemName=({tree_apple:'quả táo',berry:'quả dâu',carrot:'củ cà rốt',life_square_cookie:'chiếc bánh'} as Record<string,string>)[d.tokenAsset||'tree_apple']||'đồ vật';
  const prompt=double&&['A03','S03'].includes(d.profile)?`Con xem cùng một giỏ thay đổi hai bước: ${op1==='+'?'thêm':'bớt'} rồi ${op2==='+'?'thêm':'bớt'}. Điền số còn thiếu trong biểu thức. Chạm giỏ để xem lại.`:double?`${['picnic','festival'].includes(activity)?'Bàn giữa':'Xe'} có ${a} ${itemName}. ${op1==='+'?`Lấy thêm ${b} từ khay trái`:`${['picnic','festival'].includes(activity)?'Tặng':'Chuyển'} ${b} ${['picnic','festival'].includes(activity)?'vào giỏ phải':'từ xe vào khay trái'}`}, rồi ${op2==='+'?`lấy thêm ${c} từ khay trái`:`${['picnic','festival'].includes(activity)?'tặng':'chuyển'} ${c} ${['picnic','festival'].includes(activity)?'vào giỏ phải':'từ xe vào khay trái'}`}. Con chuyển từng vật, rồi điền ${answerSlot==='result'?'kết quả':'số còn thiếu'} nhé.`:
+ river?'Con chạm hoặc kéo táo vào rổ Rái Cá, rồi chọn số quả đã mang đi nhé.':
  activity==='stones'?`Từ đá số ${a}, con ${op1==='+'?'tiến':'lùi'} ${b} bước. Đặt đá để qua suối nhé.`:
  ['missing','balance'].includes(activity)&&op1==='+'&&answerSlot!=='result'&&!double?`Cùng một giỏ: lúc đầu có ${answerSlot==='a'?b:a} ${itemName}, sau đó có ${result}. Con xem giỏ thay đổi rồi điền số vừa thêm nhé. Chạm giỏ để xem lại.`:
  d.prop==='cart'&&op1==='+'?`Khay một có ${a} ${itemName}. Con kéo thêm ${b} vào xe; quả sẽ nằm ở khay hai. Con đếm cả hai khay rồi điền tổng nhé.`:

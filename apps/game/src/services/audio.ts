@@ -57,19 +57,21 @@ class SoundSynthesizer {
   }
 
   /** Short material cues, synthesized locally; no network or asset download. */
-  playMaterial(kind:'wood'|'paper'|'clock'|'step') {
+  playMaterial(kind:'wood'|'paper'|'clock'|'step'|'water') {
     if(this.isMuted||!this.settings.effects)return;
     const ctx=this.getContext();if(!ctx)return;
     const now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();
-    const pitch={wood:330,paper:720,clock:1150,step:210}[kind],duration=kind==='paper'?.13:.07;
+    const pitch={wood:330,paper:720,clock:1150,step:210,water:540}[kind],duration=kind==='water'?.24:kind==='paper'?.13:.07;
     osc.type=kind==='wood'?'triangle':'sine';osc.frequency.setValueAtTime(pitch,now);osc.frequency.exponentialRampToValueAtTime(pitch*.65,now+duration);
     gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.09*this.settings.effects,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
     osc.connect(gain);gain.connect(ctx.destination);osc.onended=()=>{osc.disconnect();gain.disconnect();};osc.start(now);osc.stop(now+duration+.01);
   }
 
   /** Soft toy-engine acceleration; explicitly owned and stopped by its scene. */
-  playBusDeparture(durationMs=1150):SceneSound {
-    const ctx=this.getContext();let remaining=durationMs,started=0,nodes:OscillatorNode[]=[],gain:GainNode|undefined,filter:BiquadFilterNode|undefined,ended=false;
+  playBusDeparture(durationMs=1150):SceneSound {return this.playDeparture(false,durationMs);}
+  playBoatDeparture(durationMs=1150):SceneSound {return this.playDeparture(true,durationMs);}
+  private playDeparture(boat:boolean,durationMs:number):SceneSound {
+    const ctx=this.getContext();let remaining=durationMs,started=0,nodes:AudioScheduledSourceNode[]=[],gain:GainNode|undefined,filter:BiquadFilterNode|undefined,ended=false;
     const detach=()=>{for(const node of nodes){node.onended=null;try{node.stop();}catch{}node.disconnect();}nodes=[];gain?.disconnect();filter?.disconnect();gain=undefined;filter=undefined;};
     const sound:SceneSound={
       stop:()=>{if(ended)return;ended=true;remaining=0;detach();this.sceneSounds.delete(sound);},
@@ -77,10 +79,16 @@ class SoundSynthesizer {
       resume:()=>{
         if(ended||nodes.length||!ctx||remaining<=0||this.isMuted||!this.settings.effects){if(!ctx||remaining<=0||this.isMuted||!this.settings.effects)sound.stop();return;}
         started=ctx.currentTime;const seconds=remaining/1000;
-        gain=ctx.createGain();filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=450;
+        gain=ctx.createGain();filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=boat?1200:450;
         gain.gain.setValueAtTime(.0001,started);gain.gain.linearRampToValueAtTime(.065*this.settings.effects,started+.06);gain.gain.exponentialRampToValueAtTime(.0001,started+seconds);
         filter.connect(gain);gain.connect(ctx.destination);
-        nodes=[1,2].map(harmonic=>{const node=ctx.createOscillator();node.type='triangle';node.frequency.setValueAtTime(65*harmonic,started);node.frequency.linearRampToValueAtTime(135*harmonic,started+seconds*.65);node.connect(filter!);node.start(started);node.stop(started+seconds+.02);return node;});
+        nodes=[1,2].map(harmonic=>{const node=ctx.createOscillator();node.type=boat?'sine':'triangle';node.frequency.setValueAtTime((boat?90:65)*harmonic,started);node.frequency.linearRampToValueAtTime((boat?110:135)*harmonic,started+seconds*.65);node.connect(filter!);node.start(started);node.stop(started+seconds+.02);return node;});
+        if(boat){
+          const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*seconds),ctx.sampleRate),samples=buffer.getChannelData(0);
+          let wave=0;for(let i=0;i<samples.length;i++){wave=(wave+(Math.random()*2-1)*.16)*.9;samples[i]=wave;}
+          const wash=ctx.createBufferSource();wash.buffer=buffer;wash.connect(filter);wash.start(started);wash.stop(started+seconds);nodes.push(wash);
+          const horn=ctx.createOscillator();horn.type='sine';horn.frequency.value=330;horn.connect(filter);horn.start(started);horn.stop(started+Math.min(.22,seconds));nodes.push(horn);
+        }
         nodes[0].onended=()=>sound.stop();
       },
       refreshVolume:()=>{if(gain&&ctx)gain.gain.setValueAtTime(.065*this.settings.effects,ctx.currentTime);},

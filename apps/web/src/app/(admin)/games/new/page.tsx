@@ -169,18 +169,18 @@ export default function NewGamePage() {
   useEffect(() => {
     if (!grade || !region) {setOrderIndex("");setCurrentMaxOrder(0);return;}
     let isMounted = true;
-    fetch(`/api/learning/catalog?regionId=${region}`)
+    fetch(`/api/admin/games?regionId=${encodeURIComponent(region)}&gradeLevel=${grade}&summary=1`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (!isMounted || !data?.levels) return;
-        const maxOrd = data.levels.reduce(
-          (max: number, lvl: { order?: number; orderIndex?: number }) =>
-            Math.max(max, lvl.order || lvl.orderIndex || 0),
+        if (!isMounted || !data?.games) return;
+        const maxOrd = data.games.reduce(
+          (max: number, lvl: { pathOrder?: number }) =>
+            Math.max(max, lvl.pathOrder || 0),
           0
         );
-        const next = maxOrd > 0 ? maxOrd + 1 : data.levels.length + 1;
+        const next = maxOrd > 0 ? maxOrd + 1 : data.games.length + 1;
         setCurrentMaxOrder(next - 1);
-        setOrderIndex((prev) => (prev === "" || typeof prev === "number" ? next : prev));
+        setOrderIndex((prev) => (prev === "" ? next : prev));
       })
       .catch(() => {});
     return () => {
@@ -490,12 +490,13 @@ export default function NewGamePage() {
 
             <div className="space-y-1.5">
               <div className="flex items-center gap-1.5">
-                <label className="text-xs font-semibold text-foreground block">
+                <label htmlFor="game-station-order" className="text-xs font-semibold text-foreground block">
                   Thứ tự trạm trên bản đồ
                 </label>
                 <Help text={`Thứ tự trạm (Màn số mấy) trên đường mòn. Hiện tại vùng này có ${currentMaxOrder} trạm. Nếu chọn số đã tồn tại, hệ thống sẽ tự động chèn vào và dời các trạm sau lên 1 nấc.`} />
               </div>
               <input
+                id="game-station-order"
                 type="number"
                 min={1}
                 max={99}

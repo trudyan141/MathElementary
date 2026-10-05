@@ -87,7 +87,8 @@ export function compileContent(id:string,mechanic:string,payload:unknown,prompt=
   validation={expectedAnswer:n,operation:add!==undefined?'addition':'subtraction',isValid:true};screenId='03A';
   if(d.deliveryContext!==undefined){
    if(d.deliveryContext!=='river_gift'||add!==undefined||initial<1||remove<1)fail('Invalid river gift quantities or context');
-   q(remove,Array.from({length:initial+1},(_,i)=>i),'gift');q(n,choices(n));
+   if(d.deliveryVersion!==undefined&&d.deliveryVersion!==1&&d.deliveryVersion!==2)fail('Invalid river gift version');
+   if(d.deliveryVersion!==2)q(remove,Array.from({length:initial+1},(_,i)=>i),'gift');q(n,choices(n));
    validation={...validation,answers:Object.fromEntries(questions.map(q=>[q.id,q.expected]))};
    prompt=`Rái Cá có ${initial} quả táo. Con tặng Vịt ${remove} quả rồi tìm số còn lại nhé.`;
   }else q(n,choices(n));break;

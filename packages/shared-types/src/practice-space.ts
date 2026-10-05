@@ -1,3 +1,4 @@
+import {riverDomain} from './river-games';
 import type {PrebuiltLevelBlueprint} from './index';
 import {compileContent,numberLineOptions} from './content-runtime';
 import {compileArithmeticAdventure} from './arithmetic-adventure';
@@ -49,7 +50,7 @@ export function exactPracticeSpace(base:PrebuiltLevelBlueprint):PracticeSpace{
   const river=m==='drag_drop'&&d.deliveryContext==='river_gift';
   space=pair(river?1:0,10,river?1:0,10,(a,b)=>sub?b<=a:a+b<=10);
   read=data=>story?[data.bearPears,data.hedgehogPears]:[data.initialCount,sub?data.removeCount:data.addCount];
-  write=(data,[a,b])=>{if(story){data.bearPears=a;data.hedgehogPears=b;data.narrative=`Gấu có ${a} quả lê, Nhím có ${b} quả lê.`;}else{data.initialCount=a;if(sub){data.removeCount=b;delete data.addCount;}else{data.addCount=b;delete data.removeCount;}delete data.formula;delete data.correctNumber;}};config=[m,story,sub,space.size.toString()];if(river)config.push('river_gift');
+  write=(data,[a,b])=>{if(story){data.bearPears=a;data.hedgehogPears=b;data.narrative=`Gấu có ${a} quả lê, Nhím có ${b} quả lê.`;}else{data.initialCount=a;if(sub){data.removeCount=b;delete data.addCount;}else{data.addCount=b;delete data.removeCount;}delete data.formula;delete data.correctNumber;}};config=[m,story,sub,space.size.toString()];if(river){config.push('river_gift');if(d.deliveryVersion===2)config.push(2);}
  }else if(m==='compare_balance'){
   const groups=typeof d.leftItemsCount==='number';space=pair(0,10,0,10,(a,b)=>!groups||a!==b);read=data=>groups?[data.leftItemsCount,data.rightItemsCount]:[data.leftValue,data.rightValue];
   write=(data,[a,b])=>{if(groups){data.leftItemsCount=a;data.rightItemsCount=b;}else{data.leftValue=a;data.rightValue=b;}delete data.expectedAnswer;};config=[m,groups];
@@ -81,7 +82,9 @@ export function exactPracticeSpace(base:PrebuiltLevelBlueprint):PracticeSpace{
   const max=d.maxPassengers,stops=d.stops.length;
   const options=(n:number)=>{const result:{off:number;on:number}[]=[];for(let off=0;off<=(d.mode==='boarding'?0:n);off++){const capacity=max-(n-off);for(let on=0;on<=(d.mode==='exit'?0:capacity);on++)result.push({off,on});}return result;};
   const starts=Array.from({length:max+1},(_,i)=>i),tails=starts.map(n=>paths(n,stops,options,(n,s)=>n-s.off+s.on,n=>String(n)));
-  space={size:tails.reduce((n,s)=>n+s.size,0n),at:r=>{for(let i=0;i<starts.length;i++){if(r<tails[i].size)return [starts[i],tails[i].at(r)];r-=tails[i].size;}throw Error('Practice rank out of range');},rank:v=>{const i=starts.indexOf(v[0]);if(i<0)return;const r=tails[i].rank(v[1]);return r===undefined?undefined:tails.slice(0,i).reduce((n,s)=>n+s.size,0n)+r;}};read=data=>[data.initial,data.stops.map((s:any)=>({off:s.off,on:s.on}))];write=(data,[n,s])=>{data.initial=n;data.stops=s;};config=[m,max,stops,d.mode];
+  space={size:tails.reduce((n,s)=>n+s.size,0n),at:r=>{for(let i=0;i<starts.length;i++){if(r<tails[i].size)return [starts[i],tails[i].at(r)];r-=tails[i].size;}throw Error('Practice rank out of range');},rank:v=>{const i=starts.indexOf(v[0]);if(i<0)return;const r=tails[i].rank(v[1]);return r===undefined?undefined:tails.slice(0,i).reduce((n,s)=>n+s.size,0n)+r;}};read=data=>[data.initial,data.stops.map((s:any)=>({off:s.off,on:s.on}))];write=(data,[n,s])=>{data.initial=n;data.stops=s;};config=[m,max,stops,d.mode,...(d.transport?[d.transport]:[])];
+ }else if(m==='task_variant'&&d.riverVersion===1){
+  const names=d.profile==='R04'?['a','b','secondA','secondB']:['a','b'];space=values(riverDomain(d));read=data=>names.map(n=>data[n]);write=(data,x)=>names.forEach((n,i)=>data[n]=x[i]);config=[m,d.profile,d.mode,d.riverVersion,d.operatorTarget,d.zeroCase,d.groups,d.maxQuantity,space.size.toString()];
  }else if(m==='task_variant'&&d.adventureVersion===2){
   const double=d.mode==='two_ops',delivery=d.activity==='delivery',compare=d.activity==='compare',min=Number(d.resultMin??0),max=Number(d.resultMax??20),names=delivery?['orders']:['a','b',...(double?['c']:[]),...(compare?['secondA','secondB']:[])];
   const expressionRows:number[][]=[];
@@ -95,7 +98,9 @@ export function exactPracticeSpace(base:PrebuiltLevelBlueprint):PracticeSpace{
    space=product([values(expressionRows),pair(0,20,0,20,(a,b)=>a+b<=Math.min(20,max))]);read=data=>[[data.a,data.b,...(double?[data.c]:[])],[data.secondA,data.secondB]];write=(data,x)=>{[data.a,data.b]=x[0];if(double)data.c=x[0][2];[data.secondA,data.secondB]=x[1];};
   }else{space=values(expressionRows);read=data=>names.map(n=>data[n]);write=(data,x)=>names.forEach((n,i)=>data[n]=x[i]);}
   config=[m,d.profile,d.mode,d.activity,d.op1,d.op2,d.answerSlot,min,max,names,space.size.toString()];
-  if(d.activity==='stones'&&d.operandMax!==undefined)config.push(d.operandMax);
+  if((d.activity==='stones'||['river_take','river_story'].includes(d.illustrationContext))&&d.operandMax!==undefined)config.push(d.operandMax);
+  if(['river_take','river_story'].includes(d.illustrationContext))config.push(d.illustrationContext);
+  if(d.illustrationContext==='river_story'&&[2,3,4].includes(d.storyVersion))config.push(d.storyVersion);
  }else if(m==='task_variant'){
   if(String(d.mode).startsWith('shape')){const shapes=d.shapes||['circle','square','triangle'];if(d.mode==='shape_sort'){config=[m,d.mode,shapes];}else if(d.mode==='shape_build'){space=product(d.assembly.map(()=>values(shapes)));read=data=>data.assembly;write=(data,x)=>data.assembly=x;config=[m,d.mode,shapes,d.assembly.length];}else{fields(['targetShape'],[values(shapes)]);config=[m,d.mode,shapes];}}
   else{const sub=String(d.mode).includes('sub'),rows:number[][]=[];for(let a=0;a<=20;a++)for(let b=0;b<=20;b++)for(let c=0;c<=(String(d.mode).includes('two')||d.mode==='compare_expression'?20:0);c++){try{compileContent(id,m,{...d,a,b,c});rows.push(String(d.mode).includes('two')||d.mode==='compare_expression'?[a,b,c]:[a,b]);}catch{}}
@@ -159,7 +164,8 @@ export function taskIdentity(level:PrebuiltLevelBlueprint):unknown[]{
  else if(m==='bus_trip'){context=d.mode;value=typeof d.stopIndex==='number'?[d.before,d.off,d.on]:[d.initial,d.stops.map((s:any)=>[s.off,s.on])];}
  else if(m==='task_variant'){
   context=[d.mode,d.activity,d.op1,d.op2,d.answerSlot,d.missing,d.operatorTarget];
-  if(d.adventureVersion===2)value=d.activity==='delivery'?d.orders.map((r:any)=>[r.a,r.b]):[d.a,d.b,...(d.mode==='two_ops'&&d.stage===undefined?[d.c]:[]),...(d.activity==='compare'?[d.secondA,d.secondB]:[])];
+  if(d.riverVersion===1){context=[d.mode,d.riverVersion,d.operatorTarget,d.zeroCase,d.profile==='R02'?d.groups:null];value=[d.a,d.b,...(d.profile==='R04'?[d.secondA,d.secondB]:[])];}
+  else if(d.adventureVersion===2)value=d.activity==='delivery'?d.orders.map((r:any)=>[r.a,r.b]):[d.a,d.b,...(d.mode==='two_ops'&&d.stage===undefined?[d.c]:[]),...(d.activity==='compare'?[d.secondA,d.secondB]:[])];
   else if(String(d.mode).startsWith('shape'))value=d.mode==='shape_count'?d.assembly.length:d.mode==='shape_build'?d.assembly:d.mode==='shape_sort'?d.shapes:d.targetShape;
   else value=[d.a,d.b,...((String(d.mode).includes('two')&&d.stage===undefined)||d.mode==='compare_expression'?[d.c]:[])];
  }else if(m==='place_value'){context=[d.mode,d.direction,d.mode==='grid'?d.columns:null,d.mode==='grid'?d.rows:null];value=d.mode==='build'?d.target:d.mode==='grid'?[d.start,d.missing]:null;}

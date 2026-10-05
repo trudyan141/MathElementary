@@ -85,6 +85,8 @@ type GameDetailResponse = {
     status: string;
     activeVersionId: string;
     sourceType: string;
+    pathOrder: number | null;
+    placementId: string | null;
   };
   versions: {
     versionId: string;
@@ -163,6 +165,7 @@ export default function EditGamePage() {
   const [values, setValues] = useState<BuilderValues>({ ...DEFAULT_BUILDER_VALUES });
   const [originalPayload,setOriginalPayload]=useState<Record<string,unknown>>({});
   const [originalTemplateId,setOriginalTemplateId]=useState('');
+  const [orderIndex,setOrderIndex]=useState<number | "">("");
   const [region, setRegion] = useState("number_forest");
   const [grade, setGrade] = useState(1);
   const [nodeId, setNodeId] = useState("");
@@ -190,6 +193,7 @@ export default function EditGamePage() {
       gameQuery.data.versions?.[0];
     if (!bp || !activeVer) return;
 
+    setOrderIndex(bp.pathOrder ?? "");
     setGrade(activeVer.gradeLevel || 1);
     setRegion(bp.regionId || "number_forest");
     metadata.reset({
@@ -291,6 +295,7 @@ export default function EditGamePage() {
     }
 
     if (!grade || !region) {setError("Chọn lớp rồi chọn vùng đất trước khi lưu.");return;}
+    if(orderIndex!=="" && (!Number.isSafeInteger(orderIndex)||orderIndex<1)){setError('Thứ tự trạm phải là số nguyên từ 1 trở lên.');return;}
     setSaving(true);
     setError("");
     setErrorCode("");
@@ -309,6 +314,7 @@ export default function EditGamePage() {
             gradeLevel: grade,
             curriculumNodeId: nodeId || undefined,
             gameplayData: payload,
+            ...(orderIndex!=="" && orderIndex!==gameQuery.data?.blueprint.pathOrder ? {orderIndex} : {}),
           }),
         },
       });
@@ -457,6 +463,19 @@ export default function EditGamePage() {
                 </select>
               </div>
             </div>
+
+            <Field>
+              <FieldLabel htmlFor="game-station-order">Thứ tự trạm trên bản đồ</FieldLabel>
+              <Input id="game-station-order" type="number" min={1} step={1} value={orderIndex}
+                disabled={!gameQuery.data?.blueprint.placementId || saving}
+                onChange={e=>{setOrderIndex(e.target.value===""?"":Number(e.target.value));change();}}
+                aria-describedby="game-station-order-help" />
+              <p id="game-station-order-help" className="text-sm text-muted-foreground">
+                {gameQuery.data?.blueprint.placementId
+                  ? 'Nhập vị trí mới trong lớp và vùng hiện tại. Các trạm liên quan tự dời; vượt cuối tuyến sẽ đưa màn về cuối. Để trống để giữ nguyên thứ tự.'
+                  : 'Màn chưa được gắn vào bản đồ. Gắn placement trước khi đổi thứ tự.'}
+              </p>
+            </Field>
 
             <div className="pt-3">
               <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center mb-2.5">

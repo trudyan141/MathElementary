@@ -886,6 +886,30 @@
           "promptSidecar": "assets/shared/props/fruit/apple-counted-v1.prompt.md",
           "tool": "built-in image_gen",
           "reviewEvidence": "Agent inspected canonical identity, silhouette and alpha 01/10/2026; runtime Founder QA pending"
+        },
+        "river_apple_tree": {
+          "assetId": "river_apple_tree",
+          "path": "assets/shared/props/nature/river-apple-tree-v1.png",
+          "status": "review-required",
+          "dimensions": "1254x1254",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "promptSidecar": "assets/shared/props/nature/river-apple-tree-v1.prompt.md",
+          "consumers": [
+            "03EPlus/R03",
+            "03EPlus/R05",
+            "03GPlus"
+          ],
+          "frames": {
+            "content": {
+              "x": 36,
+              "y": 43,
+              "width": 1202,
+              "height": 1211
+            }
+          }
         }
       }
     },
@@ -6403,6 +6427,110 @@
           "generator": "built-in image_gen",
           "promptSidecar": "assets/shared/backgrounds/phase3/learning-meadow-v1.prompt.md",
           "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-8eba7056-ec15-480d-893f-98b2d239a06b.png"
+        },
+        "phase3_cruise_boat": {
+          "assetId": "phase3_cruise_boat",
+          "path": "assets/shared/props/phase3/boat-v1.png",
+          "version": "1.0.0",
+          "alpha": true,
+          "dimensions": "2167x725",
+          "frames": {
+            "content": {
+              "x": 14,
+              "y": 23,
+              "width": 2139,
+              "height": 678
+            }
+          },
+          "consumers": [
+            "03M",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/phase3/boat-v1.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a10cf7-cb76-7e40-9d90-692f01f050dc/exec-b152b8fa-93df-4f8d-a4b4-05dacb97e138.png"
+        },
+        "phase3_harbor": {
+          "assetId": "phase3_harbor",
+          "path": "assets/shared/backgrounds/phase3/harbor-v1.png",
+          "version": "1.0.0",
+          "alpha": false,
+          "dimensions": "1672x941",
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 0,
+              "width": 1672,
+              "height": 941
+            }
+          },
+          "consumers": [
+            "03M",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/backgrounds/phase3/harbor-v1.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a10cf7-cb76-7e40-9d90-692f01f050dc/exec-8d8ca7b0-2cc3-4f43-8df4-fb17a3cc2f84.png"
+        },
+        "phase3_harbor_pier": {
+          "assetId": "phase3_harbor_pier",
+          "path": "assets/shared/props/phase3/pier-v1.png",
+          "version": "1.0.0",
+          "alpha": true,
+          "dimensions": "1774x887",
+          "frames": {
+            "content": {
+              "x": 25,
+              "y": 20,
+              "width": 1749,
+              "height": 867
+            }
+          },
+          "consumers": [
+            "03M",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/phase3/pier-v1.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a10cf7-cb76-7e40-9d90-692f01f050dc/exec-afaf75f3-e970-4f70-8e2b-50e5e94e51a5.png"
+        },
+        "phase3_water_splash": {
+          "assetId": "phase3_water_splash",
+          "path": "assets/shared/props/phase3/splash-v1.png",
+          "version": "1.0.0",
+          "alpha": true,
+          "dimensions": "1774x887",
+          "frames": {
+            "content": {
+              "x": 25,
+              "y": 113,
+              "width": 1701,
+              "height": 717
+            }
+          },
+          "consumers": [
+            "03M",
+            "03GPlus"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/phase3/splash-v1.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a10cf7-cb76-7e40-9d90-692f01f050dc/exec-c6a3556c-edce-484a-99c7-cd011a019569.png"
         }
       },
       "consumers": [
@@ -6818,6 +6946,123 @@
             "maxColoredAlpha": 5,
             "review": "PNG unchanged; low-alpha residue is not declared 100% clean; Founder visual QA pending"
           }
+        },
+        "npc_river_duck_hold_basket": {
+          "assetId": "npc_river_duck_hold_basket",
+          "path": "assets/shared/characters/island-npcs/npc-river-duck-hold-basket-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1024x1536",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 44,
+              "y": 1,
+              "width": 935,
+              "height": 1520
+            }
+          },
+          "consumers": [
+            "03A/river_gift-v2",
+            "03EPlus/S04/river_story-v2-v3"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Vịt Vàng cầm rổ nhỏ",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a10cf7-cb76-7e40-9d90-692f01f050dc/exec-275fe589-3bd1-4769-889a-eeedbda79db0.png",
+          "promptSidecar": "assets/shared/characters/island-npcs/npc-river-duck-hold-basket-v1.prompt.md"
+        },
+        "npc_river_otter_hold_basket": {
+          "assetId": "npc_river_otter_hold_basket",
+          "path": "assets/shared/characters/island-npcs/npc-river-otter-hold-basket-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1024x1536",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 30,
+              "width": 1023,
+              "height": 1442
+            }
+          },
+          "consumers": [
+            "03EPlus/S04/river_story-v3"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Rái Cá cầm rổ",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a10cf7-cb76-7e40-9d90-692f01f050dc/exec-b623f9f4-c6e7-4ed3-950e-b6f4938c524d.png",
+          "promptSidecar": "assets/shared/characters/island-npcs/npc-river-otter-hold-basket-v1.prompt.md"
+        },
+        "npc_river_otter_hold_apple_basket": {
+          "assetId": "npc_river_otter_hold_apple_basket",
+          "path": "assets/shared/characters/island-npcs/npc-river-otter-hold-apple-basket-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1536x1024",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 95,
+              "y": 14,
+              "width": 1346,
+              "height": 992
+            },
+            "basket_front": {
+              "x": 200,
+              "y": 650,
+              "width": 1130,
+              "height": 150
+            }
+          },
+          "consumers": [
+            "03EPlus/S03/river_take"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Rái Cá cầm rổ táo rộng",
+          "status": "generated-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a10cf7-cb76-7e40-9d90-692f01f050dc/exec-ca986c3e-f865-486c-a3c8-9e9e929df931.png",
+          "promptSidecar": "assets/shared/characters/island-npcs/npc-river-otter-hold-apple-basket-v1.prompt.md"
+        },
+        "npc_river_duck_hold_apple_basket": {
+          "assetId": "npc_river_duck_hold_apple_basket",
+          "path": "assets/shared/characters/island-npcs/npc-river-duck-hold-apple-basket-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1536x1024",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 13,
+              "y": 7,
+              "width": 1510,
+              "height": 1012
+            },
+            "basket_front": {
+              "x": 150,
+              "y": 740,
+              "width": 1240,
+              "height": 110
+            }
+          },
+          "consumers": [
+            "03A/river_gift-v2"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Vịt Vàng cầm rổ táo dài",
+          "status": "generated-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a10cf7-cb76-7e40-9d90-692f01f050dc/exec-e7c28101-0069-4242-9c08-fc027e195b80.png",
+          "promptSidecar": "assets/shared/characters/island-npcs/npc-river-duck-hold-apple-basket-v1.prompt.md"
         }
       }
     },
@@ -7326,7 +7571,9 @@
             "03EPlus",
             "03GPlus",
             "Admin/A06",
-            "Admin/S05"
+            "Admin/S05",
+            "03M",
+            "Admin/M4"
           ],
           "phases": [
             3

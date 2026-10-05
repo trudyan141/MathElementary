@@ -8,7 +8,7 @@ Catalog game phải đọc từ Admin/API hiện hành; ID/revision/order và ev
 
 Flow bắt buộc: **asset canonical → Admin map draft/preview/revision publish + game revision/placements publish → client load snapshot Admin → API fresh áp lên snapshot**. Không tạo catalog Sông hardcode riêng để chơi tạm. Client source chỉ engine/capability/asset registry và rendering preset không chứa tuyến nội dung độc lập.
 
-Hiện `game_region_catalogs` có region metadata, game immutable versions/placements có sẵn; chưa tìm thấy map editor/versioned map payload. Phải bổ sung Admin map authoring trước đưa đảo vào client:
+Admin hiện có region metadata, game immutable versions/placements và editor map/versioned payload. Hợp đồng authoring trước đưa đảo vào client:
 
 - Chọn lớp/vùng, canonical background/path tile, layout preset hoặc điều chỉnh tọa độ theo node placement, hop/scroll parameters trong giới hạn safe.
 - Danh sách node lấy **placements hiện hành** gồm gm_*; thêm/sửa/reorder qua Admin, đánh dấu boss rõ, prerequisite theo placement ID. Không cấp ID trùng/source-only.
@@ -48,7 +48,7 @@ Hiện `game_region_catalogs` có region metadata, game immutable versions/place
 | Nhóm trạm | Capability đề nghị | Mức reuse thực tế |
 |---|---|---|
 |1 | S02 jump_sub + stones | Profile có; minh họa/path/input/action cần kiểm và mở rộng. |
-|2/3/4/7 | subtraction/S03/S04 | Trạm2 opt-in deliveryContext:river_gift trong mẫu subtraction: hai câu lượng giao/remainder, undo/confirm và55 rank replay. Các trạm3/4/7 adapt riêng theo gate. |
+|2/3/4/7 | subtraction/S03/S04 | Trạm2 opt-in deliveryContext:river_gift trong mẫu subtraction: default deliveryVersion2 một câu remainder, chạm tự tặng/kéo đủ b và55 rank replay; version1 giữ riêng lịch sử. Trạm3 opt-in S03 illustrationContext:river_take: một rổ trước–sau, chạm/kéo táo vào rổ Rái Cá đang cầm, slot b,55 rank và cùng runtime preview/client. Trạm4 opt-in S04 illustrationContext:river_story: quan sát bánh rời khay rồi chọn/kéo thẻ đẳng thức,55 rank và cùng runtime. Trạm7 adapt riêng theo gate. |
 |5 | Ghép đơn phần còn | match_groups/delivery có nguồn, **schema subtraction orders chưa xác nhận**. |
 |6/8 | Compare subtraction / remove-to-balance | Cân có nguồn, hai op− independent/chấm ô thiếu cần extension. |
 |9 | S06 operator | Có profile, câu dữ kiện rõ và mỗi dấu một đáp án; không0 ambiguity. |
@@ -107,4 +107,12 @@ Tham chiếu lịch sử: tìm đúng feature/ID bằng `pnpm docs:log -- --hist
 
 ### Capability trạm2 và gate mỹ thuật
 
-Mẫu Admin `subtraction` có mode **Quà cho Vịt Vàng** với compiler/form Tạo–Sửa/OCR và runtime preview/client chung, tham chiếu [contract](mechanic-contracts.md#kéo-quà-sông--legacy-subtraction-opt-in). Instance bắt buộc lưu Kho Admin/immutable revision và placement. Capability hiện reuse táo/giỏ đan và hai actor canonical, không generate khi mockup nền gần/action chưa approved. Giỏ đan baseline chưa thay thế nghiệm thu khay nguồn/bờ sông/pose Vịt nhận và vẫy trong plan; đây là gate art cần hoàn tất trước gọi màn Sông hoàn thiện. Không advance trạm3 trước review trạm2. Ảnh gallery cũ invalidation qua live visual fingerprint khi source/shared-types đổi; chụp/upload và kiểm ảnh thật theo contract gallery, không dùng ảnh giao diện Admin làm thumbnail.
+Mẫu Admin `subtraction` có mode **Quà cho Vịt Vàng** với compiler/form Tạo–Sửa/OCR và runtime preview/client chung, tham chiếu [contract](mechanic-contracts.md#kéo-quà-sông--legacy-subtraction-opt-in). Instance bắt buộc lưu Kho Admin/immutable revision và placement. Capability mới reuse táo/giỏ đan nguồn và pose Vịt cầm rổ nhỏ `npc_river_duck_hold_basket`, generate độc lập theo chỉ đạo sửa cụ thể06/10; bỏ Rái Cá và rổ lớn thứ hai. Nền baseline và pose nhận quà chưa thay thế nghiệm thu bờ sông/Canvas; đây là gate art cần hoàn tất trước gọi màn Sông hoàn thiện. Không advance trạm3 trước review trạm2. Ảnh gallery cũ invalidation qua live visual fingerprint khi source/shared-types đổi; chụp/upload và kiểm ảnh thật theo contract gallery, không dùng ảnh giao diện Admin làm thumbnail.
+
+## Bộ review nhiều game theo chỉ đạo Founder
+
+Founder yêu cầu triển khai tất cả bản nháp rồi manual góp ý từng game, thay gate chờ nghiệm thu mỗi trạm trước khi dựng trạm tiếp trong lượt này. Blueprint Admin vẫn là nguồn chuẩn; không publish bản nháp khi chưa được Founder duyệt. Quy mô giữ15 placements,14 thường và boss10 câu. Trạm1–3 giữ nội dung đã xuất bản; S04 có version4 NPC nhỏ cầm rổ, version cũ giữ lịch sử. Các trạm còn lại dùng M2/M3 và R01–R08 thay nhóm ý tưởng lặp tặng quà. Mapping ID/revision/current order cùng diễn giải hành động cho Founder ở [report review](reports/subtraction-river-drafts-2026-10-06.md); evidence/lần lưu/kiểm chỉ ghi tại [nhật ký](../../CHANGELOG.md#subtraction-river-current-handoff). Bảng candidate §5 giữ để đối chiếu đề xuất lịch sử, không dùng như catalog hiện hành.
+
+R08 miền20 chỉ dùng non-borrow, ví dụ14−3; không sinh14−6. Kỹ năng `sub_no_borrow_20` thuộc node Admin riêng, chưa đối chiếu ấn bản SGK nên còn gate trước publish. Gallery visual revision bao gồm source/default/manifest mới, ảnh WebP thật vẫn cần batch/repair và manual kiểm. Boss Sông dùng identity Hải Ly đồng nhất trong gameplay và campaign; map/release/popup/clap cần gate rollout riêng.
+
+NPC thường trong mini game Sông hướng tới160–200px, ngang Nene hoặc nhỉnh hơn một chút; boss được lớn hơn. Quà cho Vịt Vàng v2 dùng Vịt200px/rổ nguồn240px, token nguồn80px và receiver22/17px neo theo pose cầm rổ. Art nhỏ không làm nhỏ hitbox; cần Founder kiểm lại lượng/tỷ lệ trên thiết bị thật.
