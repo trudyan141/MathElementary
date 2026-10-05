@@ -1,3 +1,4 @@
+import {publishedGameplayPolicy} from '../../../../packages/shared-types/src/gameplay-policy';
 import {PHASE3_SCREENS} from '../../../../packages/shared-types/src/phase3-games';
 import {LIFE_SCREEN_ID} from '../../../../packages/shared-types/src/count-life-shapes';
 import {CATEGORY_SCREEN_ID} from '../../../../packages/shared-types/src/count-category';
@@ -102,7 +103,7 @@ export function hopPoint(start: { x: number; y: number }, end: { x: number; y: n
 const dynamicBlueprints = new Map<string, any>();
 const bossBlueprintSnapshots = new Map<string, any>();
 const publishedVersions = new Map<string, any>();
-try{const saved=JSON.parse(localStorage.getItem('math_published_addition_versions')||'[]');if(Array.isArray(saved))for(const level of saved)if(level?.worldId==='addition_village'&&typeof level.contentVersionId==='string')publishedVersions.set(level.contentVersionId,level);}catch{}
+try{const saved=JSON.parse(localStorage.getItem('math_published_addition_versions')||'[]');if(Array.isArray(saved))for(const level of saved)if(['number_forest','addition_village'].includes(level?.worldId)&&typeof level.contentVersionId==='string')publishedVersions.set(level.contentVersionId,level);}catch{}
 
 let dynamicCatalog: PathCatalogEntry[] | undefined;
 
@@ -112,7 +113,8 @@ export function clearBossBlueprintSnapshots(levels:readonly any[]){for(const lev
 export function setDynamicCatalog(catalog: PathCatalogEntry[], fullLevels?: any[]) {
   dynamicCatalog = catalog;
   if (fullLevels) {
-    for(const [id] of dynamicBlueprints)if(id.startsWith('av_'))dynamicBlueprints.delete(id);
+    // Current catalog controls visibility; historical revisions live separately.
+    dynamicBlueprints.clear();
     for (const lvl of fullLevels) {
       const blueprint = {
         gradeLevel: lvl.gradeLevel,
@@ -132,13 +134,14 @@ export function setDynamicCatalog(catalog: PathCatalogEntry[], fullLevels?: any[
         gameplayData: lvl.gameplayData || {},
         deterministicValidation: lvl.deterministicValidation || {},
         starThresholds: lvl.starThresholds || { threeStarTimeSec: 45, maxMistakesForThreeStars: 0 },
-        campaignConfig:lvl.campaignConfig,
+        campaignConfig:publishedGameplayPolicy(lvl.campaignConfig,Boolean(lvl.isBoss)),
         difficultyRank:lvl.difficultyRank||lvl.order
       };
       dynamicBlueprints.set(lvl.levelId, blueprint);
+      if(!lvl.isBoss)gameApi.reconcileCampaignPolicy(lvl.levelId,blueprint.campaignConfig);
       if(lvl.contentVersionId)publishedVersions.set(lvl.contentVersionId,blueprint);
     }
-    try{localStorage.setItem('math_published_addition_versions',JSON.stringify([...publishedVersions.values()].filter(level=>level.worldId==='addition_village')));}catch{}
+    try{localStorage.setItem('math_published_addition_versions',JSON.stringify([...publishedVersions.values()].filter(level=>['number_forest','addition_village'].includes(level.worldId))));}catch{}
   }
 }
 
@@ -156,11 +159,11 @@ export function blueprintForLevel(levelId: string, practice?:PracticeDescriptor,
     const old=[...gameApi.getHistory()].filter(e=>e.levelId===levelId&&e.practice?.seed===practice.seed&&e.practice.version===practice.version).sort((a,b)=>b.timestamp-a.timestamp)[0];
     contentVersionId=old?old.contentVersionId??null:practice.version===1?null:'addition-illustrated-v2:'+levelId;
   }
-  const explicitRevision=/^av_\d{3}$/.test(levelId)&&(contentVersionId!==undefined||practice?.contentVersionId!==undefined);
+  const explicitRevision=(/^av_\d{3}$/.test(levelId)||typeof contentVersionId==='string'||typeof practice?.contentVersionId==='string')&&(contentVersionId!==undefined||practice?.contentVersionId!==undefined);
   const version=contentVersionId!==undefined?contentVersionId:practice?.contentVersionId;
   const snapshot=bossBlueprintSnapshots.get(levelId),matchingSnapshot=!explicitRevision||snapshot?.contentVersionId===(version??undefined);
   const dynamic=explicitRevision?publishedVersions.get(version||''):dynamicBlueprints.get(levelId),matchingDynamic=explicitRevision&&dynamic?.levelId===levelId&&dynamic?.contentVersionId===version;
-  const blueprint = (matchingSnapshot?snapshot:undefined) || (explicitRevision?(matchingDynamic?dynamic:additionBlueprintForVersion(levelId,version??undefined)):dynamicBlueprints.get(levelId) || (!/^av_\d{3}$/.test(levelId)?seed.levels.find(level => level.levelId === levelId):undefined));
+  const blueprint = (matchingSnapshot?snapshot:undefined) || (explicitRevision?(matchingDynamic?dynamic:/^av_\d{3}$/.test(levelId)?additionBlueprintForVersion(levelId,version??undefined):undefined):dynamicBlueprints.get(levelId) || (!/^av_\d{3}$/.test(levelId)?seed.levels.find(level => level.levelId === levelId):undefined));
   if (!blueprint) return undefined;
   const screens: Record<string, string> = { ...PHASE3_SCREENS,tap_count: '03', drag_drop: '03A', number_line: '03B', compare_balance: '03C', sort: '03D', puzzle_gate: '03F', boss_review: '03G',select_extreme:EXTREME_SCREEN_ID,count_composite:COMPOSITE_SCREEN_ID,count_by_category:CATEGORY_SCREEN_ID,count_life_shapes:LIFE_SCREEN_ID,match_groups:'03R',match_picture_sum:'03S' };
   const isStory=blueprint.mechanicType==='compare_balance'&&typeof blueprint.gameplayData?.bearPears==='number'&&typeof blueprint.gameplayData?.hedgehogPears==='number'&&typeof blueprint.gameplayData?.narrative==='string';

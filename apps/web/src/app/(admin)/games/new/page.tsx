@@ -153,6 +153,7 @@ export default function NewGamePage() {
     isValid: boolean;
     error?: string;
     questionCount?: number;
+    practiceWarning?: string;
   } | null>(null);
 
   const metadata = useForm<{ name: string; prompt: string; level: number }>({
@@ -532,7 +533,7 @@ export default function NewGamePage() {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3 p-4 rounded-xl border border-border/70 bg-muted/20">
-            <div className="space-y-1.5"><label className="text-xs font-semibold">Số lượt cần hoàn thành</label><input type="number" min={isBoss?1:3} max={10} value={campaignConfig.playsRequired} onChange={e=>{setCampaignConfig({...campaignConfig,playsRequired:Number(e.target.value)});change();}} className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm" /></div>
+            <div className="space-y-1.5"><label className="text-xs font-semibold">Số lượt cần hoàn thành</label><input type="number" min={isBoss?1:2} max={10} value={campaignConfig.playsRequired} onChange={e=>{setCampaignConfig({...campaignConfig,playsRequired:Number(e.target.value)});change();}} className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm" /></div>
             <div className="space-y-1.5"><label className="text-xs font-semibold">Sồi thưởng lần đầu</label><input type="number" min={0} max={999} value={campaignConfig.reward.acorns} onChange={e=>{setCampaignConfig({...campaignConfig,reward:{...campaignConfig.reward,acorns:Number(e.target.value)}});change();}} className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm" /></div>
             <div className="space-y-1.5"><label className="text-xs font-semibold">Sao thưởng lần đầu</label><input type="number" min={0} max={3} value={campaignConfig.reward.stars} onChange={e=>{setCampaignConfig({...campaignConfig,reward:{...campaignConfig.reward,stars:Number(e.target.value)}});change();}} className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm" /></div>
             <div className="space-y-1.5"><label className="text-xs font-semibold">Sồi khi chơi lại hoàn tất</label><input type="number" min={0} max={999} value={isBoss?(campaignConfig.boss?.replayAcorns??campaignConfig.replay.acorns):campaignConfig.replay.acorns} onChange={e=>{const acorns=Number(e.target.value);setCampaignConfig({...campaignConfig,replay:{...campaignConfig.replay,acorns},...(isBoss?{boss:{...(campaignConfig.boss||DEFAULT_FOREST_BOSS_POLICY.boss!),replayAcorns:acorns}}:{})});change();}} className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm" /></div>
@@ -613,7 +614,7 @@ export default function NewGamePage() {
           {validation && (
             <Notice tone={validation.isValid ? "success" : "error"}>
               {validation.isValid
-                ? `✓ Luật và đáp án hoàn toàn hợp lệ${validation.questionCount ? ` (${validation.questionCount} lượt chơi)` : ""}. Sẵn sàng lưu bản nháp!`
+                ? `✓ Luật và đáp án hoàn toàn hợp lệ${validation.questionCount ? ` (${validation.questionCount} câu hỏi)` : ""}. ${validation.practiceWarning || 'Sẵn sàng lưu bản nháp!'}`
                 : builderError(validation.error || "Kiểm tra lại số liệu đã nhập.")}
             </Notice>
           )}

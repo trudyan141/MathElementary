@@ -191,8 +191,8 @@ class Phase3GamesScene extends LessonScene{
    c.on('dragend',()=>{
     if(this.manipulationLocked)return;
     const emptySlots=seats.map((person,index)=>person===null&&Math.floor(index/8)===page?index:-1).filter(index=>index>=0);
-    const destination=emptySlots.filter(index=>{const p=seatPoint(index);return Math.abs(c.x-p.x)<70&&Math.abs(c.y-p.y)<100;}).sort((a,b)=>Math.abs(c.x-seatPoint(a).x)-Math.abs(c.x-seatPoint(b).x))[0];
-    const dropOK=leaving?c.x>-835&&c.x<-605&&c.y>585&&c.y<780:destination!==undefined&&allOff;
+    const destination=emptySlots.filter(index=>{const p=seatPoint(index);return Math.abs(c.x-p.x)<=125&&Math.abs(c.y-p.y)<=165;}).sort((a,b)=>Math.abs(c.x-seatPoint(a).x)-Math.abs(c.x-seatPoint(b).x))[0];
+    const dropOK=leaving?c.x>=-890&&c.x<=-550&&c.y>=520&&c.y<=845:destination!==undefined&&allOff;
     if(dropOK&&transfer(c,id,leaving,destination))return;
     const x=home.x+(home.parent===bus?busX:0),y=home.y+(home.parent===bus?busY:0);
     soundService.playSoftRetry();const restore=()=>{if(c.scene){this.rerender();}};

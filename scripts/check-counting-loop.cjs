@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const ts=require('../apps/game/node_modules/typescript');
 const root=path.resolve(__dirname,'..'),storage=new Map(),cache=new Map(),started=[];
 let uuid=0,practiceSeed=1000;
-const soundStub={settings:{music:.35,effects:.7,voice:.8,reducedMotion:false},setVolume(c,v){this.settings[c]=Math.max(0,Math.min(1,v));},setReducedMotion(v){this.settings.reducedMotion=v;storage.set('math_kids_audio_settings',JSON.stringify(this.settings));},playPop(){},playCorrectChime(){},playFanfare(){},playSoftRetry(){},speakPrompt(){},prepareVoice(){},stopVoice(){}};
+const soundStub={settings:{music:.35,effects:.7,voice:.8,reducedMotion:false},setVolume(c,v){this.settings[c]=Math.max(0,Math.min(1,v));},setReducedMotion(v){this.settings.reducedMotion=v;storage.set('math_kids_audio_settings',JSON.stringify(this.settings));},playPop(){},playCorrectChime(){},playFanfare(){},playSoftRetry(){},speakPrompt(){},speakHint(){},replayQuestion(){},prepareVoice(){},stopVoice(){}};
 let fetchHandler=async()=>({ok:false});
 const navigatorStub={onLine:true};
 const documentStub={hidden:false};
@@ -18,7 +18,9 @@ class Object2D {
  get parentContainer(){return this.parent;}
  removeAll(destroy=false){const old=this.list;this.list=[];if(destroy)old.forEach(item=>item.destroy());return this;}
  addAt(item,index){item.parent=this;this.list.splice(index,0,item);return this;}
- destroy(){this.active=false;if(this.parent)this.parent.list=this.parent.list.filter(i=>i!==this);}
+ once(event,fn){return this.on(event,fn);}off(event,fn){if(this.handlers[event]===fn)delete this.handlers[event];return this;}
+ getWorldTransformMatrix(){let tx=this.x,ty=this.y,sx=this.scaleX,sy=this.scaleY;for(let p=this.parent;p;p=p.parent){tx=p.x+tx*p.scaleX;ty=p.y+ty*p.scaleY;sx*=p.scaleX;sy*=p.scaleY;}return {tx,ty,transformPoint:(x,y)=>({x:tx+x*sx,y:ty+y*sy}),applyInverse:(x,y)=>({x:(x-tx)/sx,y:(y-ty)/sy})};}
+ destroy(){this.handlers.destroy?.();this.active=false;if(this.parent)this.parent.list=this.parent.list.filter(i=>i!==this);}
  setPosition(x,y){this.x=x;this.y=y;return this;}setX(x){this.x=x;return this;}setY(y){this.y=y;return this;}setTexture(key,frame){this.key=key;this.frame=frame;return this;}setAngle(v){this.angle=v;return this;}setStroke(){return this;}setShadow(){return this;}
  setTint(value){this.tint=value;return this;}
  setFrame(f){this.frame=f;return this;}play(){return this;}stop(){return this;}

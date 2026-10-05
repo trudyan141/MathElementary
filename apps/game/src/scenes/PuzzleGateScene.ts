@@ -1,3 +1,4 @@
+import {nearestDrop,propOverlap} from '../ui/dropGeometry';
 import { pinned, finishPinned, leavePinned } from '../services/pinnedRuntime';
 import {FeedbackSequence} from '../ui/feedbackSequence';
 import {levelRequirements} from '../ui/levelRequirements';
@@ -20,7 +21,7 @@ import {saveBossRun,type BossRunContext} from '../models/bossRun';
 import {advanceCampaignPlay} from '../services/campaignFlow';
 import {bossPresentationAssets,drawBossRoundMarker} from '../ui/bossRoundMarker';
 
-const KEYS = [...PAUSE_ASSETS,...VISUAL_HELP_ASSETS,'level_requirements_frame','loading_forest_clearing','number_glyphs', 'puzzle_gate_leaf', ...SHAPES.flatMap(s => ['socket_' + s, 'shape_' + s]),
+const KEYS = [...PAUSE_ASSETS,...VISUAL_HELP_ASSETS,'audio_speaker','level_requirements_frame','loading_forest_clearing','number_glyphs', 'puzzle_gate_leaf', ...SHAPES.flatMap(s => ['socket_' + s, 'shape_' + s]),
   'nene_idle', 'nene_wave', 'nene_think', 'chibi_star_sparkle', 'close_button', 'cta_play_plate', 'caption_hint_mark', 'wooden_sign'];
 const WORDS: Record<FlatShape, string> = { circle: 'Hình tròn', square: 'Hình vuông', triangle: 'Hình tam giác', rectangle: 'Hình chữ nhật' };
 export class PuzzleGateScene extends Phaser.Scene {
@@ -55,7 +56,7 @@ export class PuzzleGateScene extends Phaser.Scene {
   private bossContext?:BossRunContext;
   private campaignReplay=false;
   constructor() { super('Gameplay03FScene'); }
-  init(data: { practice?:PracticeDescriptor; levelId?: string; retryQuestionIds?: string[];remediationQuestId?:string;bossContext?:BossRunContext;runId?:string;campaignReplay?:boolean } = {}) {
+  init(data: { practice?:PracticeDescriptor; levelId?: string; retryQuestionIds?: string[];remediationQuestId?:string;bossContext?:BossRunContext;runId?:string;campaignReplay?:boolean;contentVersionId?:string|null } = {}) {
     this.remediationQuestId=undefined;this.answerHint=undefined;this.answerReveal=undefined;this.error = ''; this.elapsed = 0; this.lastAnswerElapsed = 0; this.hints = 0; this.settled = false; this.selected = undefined; this.activeDrag = undefined; this.focusedSlot = 0;
     this.tokens.clear(); this.targets.clear(); this.homes.clear(); this.doors = [];
     this.heroId = gameApi.getChosenAvatarId(); this.runId = data.runId||safeUUID();
@@ -66,7 +67,7 @@ export class PuzzleGateScene extends Phaser.Scene {
     this.campaignReplay=data.campaignReplay===true;
     if(this.practice)try{savePractice(this.practice,data.retryQuestionIds);}catch{this.error='Chưa lưu được bài luyện.';return;}
     if(data.practice&&!isPractice(data.practice,data.levelId||'nf_003')){this.error='Bài luyện chưa đọc được.';return;}
-    const mapped = blueprintForLevel(data.levelId || 'nf_003',this.practice);
+    const mapped = blueprintForLevel(data.levelId || 'nf_003',this.practice,data.contentVersionId??(!this.practice&&data.retryQuestionIds?gameApi.getHistory().filter(e=>e.levelId===data.levelId&&data.retryQuestionIds!.includes(e.questionId)).sort((a,b)=>b.timestamp-a.timestamp)[0]?.contentVersionId:undefined));
     if (!mapped || mapped.screenId !== '03F' || !HERO_IDS.includes(this.heroId as typeof HERO_IDS[number])) { this.error = 'Hành trình chưa sẵn sàng.'; return; }
     if (!this.bossContext&&!isLevelUnlocked(mapped.blueprint.levelId, 1080)) { this.error = 'Con hoàn thành trạm trước nhé.'; return; }
     if(data.remediationQuestId&&this.practice){this.error='Bài luyện không dùng thư nhiệm vụ.';return;}
@@ -155,14 +156,14 @@ export class PuzzleGateScene extends Phaser.Scene {
     if (Math.hypot(p.x - drag.startX, p.y - drag.startY) * this.scale.displaySize.width / this.scale.width > 8) drag.moved = true;
     if (!drag.moved) return;
     const token = this.tokens.get(drag.shape)!; token.x = Math.max(110, Math.min(this.scale.width - 110, p.x + drag.dx)); token.y = Math.max(230, Math.min(970, p.y + drag.dy));
-    this.targets.forEach((view, id) => { const point = this.targetPoint(id); view.setScale(!this.reduced && !this.round.filled.has(id) && this.round.mapping[id] === 'shape_' + drag.shape && Math.hypot(token.x - point.x, token.y - point.y) < 50 ? 1.06 : 1); });
+    this.targets.forEach((view, id) => { const point = this.targetPoint(id); view.setScale(!this.reduced && !this.round.filled.has(id) && propOverlap(token,view,210,210,140,140) ? 1.06 : 1); });
   }
   private release(p: Phaser.Input.Pointer) {
     const drag = this.activeDrag; if (!drag || drag.id !== p.id) return;
     this.activeDrag = undefined; this.targets.forEach(t => t.setScale(1));
     if (drag.moved) {
       const token = this.tokens.get(drag.shape)!;
-      const target = this.round.slots.find(id => { const point = this.targetPoint(id); return Math.hypot(token.x - point.x, token.y - point.y) < 50; });
+      const target = nearestDrop(token,this.round.slots,id=>this.targets.get(id)!,id=>!this.round.filled.has(id),210,210,140,140);
       if (target) this.place(drag.shape, target); else this.returnHome(drag.shape);
       this.selected = undefined;
     }
@@ -227,7 +228,7 @@ export class PuzzleGateScene extends Phaser.Scene {
     this.visualCue?.destroy();this.hintFlash?.stop();this.hintFlash=undefined;
     this.hint?.remove(); this.tokens.forEach(token=>{token.setAlpha(1);});this.targets.forEach(target=>{target.setAlpha(1);});if(!gamePreference('autoHints'))return;this.hint = this.time.delayedCall(3000, () => {
       if (!gamePreference('autoHints') || this.settled || this.activeDrag) return;
-      this.hints++; soundService.speakPrompt(this.level.questionPromptVi);
+      this.hints++; soundService.speakHint(this.level.questionPromptVi);
       const id = this.round.slots.find(s => !this.round.filled.has(s)); if (!id) return;
       const token = this.tokens.get(this.round.mapping[id].replace('shape_', '') as FlatShape)!;this.visualCue=visualHint(this,token.x,token.y);if(needsVisualVoice())this.poseNene('nene_quiet_help');
       if (!this.reduced) this.hintFlash=this.tweens.add({ targets: [token, this.targets.get(id)!], alpha: .65, duration: 300, yoyo: true, repeat: 1 });
@@ -246,7 +247,7 @@ export class PuzzleGateScene extends Phaser.Scene {
       chosenAvatarId: this.heroId, timeSpentMs: Math.round(this.elapsed), correctCount: this.round.activeSlots.length - wrong.length,
       totalQuestions: this.round.activeSlots.length, stars, acorns,
       firstCompletion: !wrong.length && first&&playsDone>=playsRequired,playsDone,playsRequired, incorrectQuestionIds: wrong,campaignReplay:this.campaignReplay };
-    if(this.practice)try{savePractice(this.practice,wrong);}catch{/* Keep the original persisted seed even when storage fills. */}
+    if(this.practice)try{savePractice(this.practice,wrong,true);}catch{/* Keep the original persisted seed even when storage fills. */}
     this.registry.set('last-level-result', result);
     this.hero.destroy(); this.hero = art(this, this.scale.width * .14, this.scale.height - 85, wrong.length ? this.heroId : this.heroId + '_celebrate', 285).setOrigin(.5, 1);
     this.feedback=new FeedbackSequence(this,()=>{if(this.bossContext&&!wrong.length){const context={...this.bossContext,activeRun:undefined,completed:[...this.bossContext.completed,{levelId:this.level.levelId,runId:this.runId}]};saveBossRun(context);this.scene.start('GameplayBossRunScene',{context});return;}if(!wrong.length&&!this.remediationQuestId&&(!this.practice||this.campaignReplay)&&advanceCampaignPlay(this,this.level.levelId,'03F',playsDone,playsRequired))return;this.scene.start(wrong.length?'SummaryRetryScene':'VictoryScene',{result});},this.reduced);

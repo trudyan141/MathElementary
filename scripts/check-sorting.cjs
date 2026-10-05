@@ -9,6 +9,9 @@ const {SortingEggsScene}=load(root+'/apps/game/src/scenes/SortingEggsScene.ts');
 const {practiceBlueprint}=load(root+'/packages/shared-types/src/practice.ts');
 const builder=load(root+'/apps/web/src/lib/game-builder.ts');
 const normal=value=>JSON.parse(JSON.stringify(value));
+// Settle only the token flight; leave reward/actor feedback for its existing gate assertions.
+function place(f,value,index){const accepted=f.scene.place(value,index);const flight=f.tweens.findLast(t=>t.duration===260&&!t.done&&t.targets===f.scene.tokens.get(value));if(flight){flight.done=true;flight.onComplete();}return accepted&&value===f.scene.round.sequence[index];}
+
 // Reproduce the original failure: campaign-default IDs are invalid for an Admin draft.
 const original=compileContent('admin-original','sort',{sequence:[2,3,4,5,6]});
 const {recordPinned}=load(root+'/apps/game/src/services/pinnedRuntime.ts');
@@ -30,12 +33,12 @@ for(const heroId of ['chibi_bo_superman','chibi_miu_cat','chibi_dino'])for(const
  assert.equal(f.scene.error,'');assert.equal(f.scene.round.levelId,compiled.blueprint.levelId);
  assert.equal(f.scene.round.order,order);
  assert(!f.objects.some(o=>o.key==='number_glyphs'&&o.parent?.parent&&o.parent.y===80),'No ordinal number underneath nest');
- if(wrongFirst)assert.equal(f.scene.place(sequence[1],0),false);
- assert.equal(f.scene.place(sequence[0],0),true);
- const recorded=normal(pinned().answers);const occupiedToken=f.scene.tokens.get(sequence[1]);occupiedToken.setPosition(0,0);assert.equal(f.scene.place(sequence[1],0),false);assert.deepEqual(normal(pinned().answers),recorded,'Filled slots cannot add attempts');assert(f.tweens.some(t=>t.targets===occupiedToken&&t.x===f.scene.homes.get(sequence[1]).x),'Drop on occupied nest returns egg home');
+ if(wrongFirst)assert.equal(place(f,sequence[1],0),false);
+ assert.equal(place(f,sequence[0],0),true);
+ const recorded=normal(pinned().answers);const occupiedToken=f.scene.tokens.get(sequence[1]);occupiedToken.setPosition(0,0);assert.equal(place(f,sequence[1],0),false);assert.deepEqual(normal(pinned().answers),recorded,'Filled slots cannot add attempts');assert(f.tweens.some(t=>t.targets===occupiedToken&&t.x===f.scene.homes.get(sequence[1]).x),'Drop on occupied nest returns egg home');
  f.scene.resize();assert.equal(f.scene.round.filled.size,1);
  // Fill remaining nests out of order; every slot must submit its canonical ID.
- for(let i=length-1;i>=1;i--)assert.equal(f.scene.place(sequence[i],i),true);
+ for(let i=length-1;i>=1;i--)assert.equal(place(f,sequence[i],i),true);
  assert.equal(f.scene.hero.key,heroId+'_celebrate');assert.equal(f.scene.nene.key,'nene_wave');
  const hops=f.tweens.filter(t=>t.targets===f.scene.hero||t.targets===f.scene.nene);assert.equal(hops.length,2);assert(hops.every(t=>t.y===f.scene.scale.height-155&&t.repeat===1&&t.yoyo));
  f.timers.find(t=>t.delay===900).callback();assert.equal(submitted,undefined,'Cannot submit before both celebration hops settle');const actor=f.scene.hero;f.scene.resize();assert.equal(f.scene.hero,actor,'Resize preserves active celebration gate');
@@ -54,7 +57,7 @@ const reduced=compileContent('reduced-sort','sort',{sequence:[2,3]});
 for(const changeMidway of [false,true]){
  soundStub.setReducedMotion(!changeMidway);let sent=false;
  setPinned({mode:'preview',blueprint:reduced.blueprint,heroId:'chibi_miu_cat',versionId:'v',answers:{},startedAt:0,finish:async()=>{sent=true;}});
- const f=fixture(SortingEggsScene,{});f.scene.place(2,0);f.scene.place(3,1);
+ const f=fixture(SortingEggsScene,{});place(f,2,0);place(f,3,1);
  if(changeMidway){soundStub.setReducedMotion(true);f.scene.applyReducedMotion();}else assert(!f.tweens.some(t=>t.targets===f.scene.hero||t.targets===f.scene.nene),'Reduced motion uses happy poses without hopping');
  assert.equal(f.scene.hero.key,'chibi_miu_cat_celebrate');f.flushFeedback();assert(sent,'Reduced motion must not freeze completion');f.shutdown.forEach(fn=>fn());setPinned(undefined);
 }

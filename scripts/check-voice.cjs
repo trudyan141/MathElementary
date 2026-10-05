@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{EventEmitter}=require('node:events');
 const ts=require('../apps/web/node_modules/typescript'),{PGlite}=require('../apps/web/node_modules/@electric-sql/pglite');
-function load(file,imports={},globals={}){const module={exports:{}};const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;vm.runInNewContext(code,{module,exports:module.exports,require:id=>imports[id]||require(id),console,Response,Headers,AbortController,setTimeout,clearTimeout,URL,URLSearchParams,performance,...globals});return module.exports;}
+function load(file,imports={},globals={}){const module={exports:{}};const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;vm.runInNewContext(code,{module,exports:module.exports,require:id=>imports[id]||(id==='./pinnedRuntime'?{pinned:()=>undefined,isPreviewWindow:()=>false}:require(id)),console,Response,Headers,AbortController,setTimeout,clearTimeout,URL,URLSearchParams,performance,...globals});return module.exports;}
 (async()=>{
  const types=load('packages/shared-types/src/voice.ts');const defaults=types.DEFAULT_VOICE_POLICY;
  assert.equal(types.normalizeVoiceText('  2 + ? = 5.  '),'2 cộng dấu hỏi bằng 5.');assert.equal(types.normalizeVoiceText('Có bao nhiêu quả táo?'),'Có bao nhiêu quả táo?');
@@ -14,10 +14,14 @@ function load(file,imports={},globals={}){const module={exports:{}};const code=t
  const waiting=new Map(),sources=[];let decodes=0;
  class Context { constructor(){this.state='running';this.sampleRate=48000;this.currentTime=0;this.destination={};} createGain(){return {gain:{value:0},connect(){},disconnect(){}};}createBuffer(){return {};}createBufferSource(){const source={connect(){},disconnect(){},start(){this.started=true;},stop(){this.stopped=true;}};sources.push(source);return source;}async decodeAudioData(){decodes++;return {length:32,numberOfChannels:1};} }
  const audioVoice={config:types.DEFAULT_VOICE_CONFIG,refresh:async()=>{},browserVoice:()=>undefined,prepare:text=>new Promise(resolve=>waiting.set(text,resolve))};
- const {soundService}=load('apps/game/src/services/audio.ts',{'./voiceClient':{voiceClient:audioVoice},'./browserTts':{initVoice:async()=>{},speak:()=>false,unlockTTS:()=>{},stopTTS:()=>{}},'../../../../packages/shared-types/src/voice':types},{localStorage:{getItem:()=>null,setItem(){}},window:{AudioContext:Context,speechSynthesis:{cancel(){}}},setInterval:()=>1});
+ const {soundService}=load('apps/game/src/services/audio.ts',{'./pinnedRuntime':{pinned:()=>undefined,isPreviewWindow:()=>false},'./voiceClient':{voiceClient:audioVoice},'./browserTts':{initVoice:async()=>{},speak:()=>false,unlockTTS:()=>{},stopTTS:()=>{}},'../../../../packages/shared-types/src/voice':types},{localStorage:{getItem:()=>null,setItem(){}},window:{AudioContext:Context,speechSynthesis:{cancel(){}}},setInterval:()=>1});
  soundService.unlock();soundService.speakPrompt('old');soundService.speakPrompt('new');const voice={data:new ArrayBuffer(64),provider:'vieneu',config:types.DEFAULT_VOICE_CONFIG};waiting.get('new')(voice);await new Promise(setImmediate);assert.equal(sources.filter(v=>v.started).length,2);
  waiting.get('old')(voice);await new Promise(setImmediate);assert.equal(sources.filter(v=>v.started).length,2,'Stale request must not start old narration');
  soundService.stopVoice();assert(sources.at(-1).stopped);soundService.speakPrompt('repeat');waiting.get('repeat')(voice);await new Promise(setImmediate);assert.equal(decodes,1,'Reuse decoded buffer');
+ soundService.replayQuestion('current question');assert(waiting.has('current question'));soundService.speakHint('idle hint');assert(!waiting.has('idle hint'),'Idle hint cannot interrupt manual replay');
+ soundService.stopVoice();soundService.speakHint('next hint');assert(waiting.has('next hint'),'Leaving question clears priority');
+ soundService.toggleMute();soundService.replayQuestion('muted replay');assert(!waiting.has('muted replay'));soundService.toggleMute();soundService.setVolume('voice',0);soundService.replayQuestion('voice-zero replay');assert(!waiting.has('voice-zero replay'));soundService.setVolume('voice',.8);
+ console.log('PASS: replay respects family mute/voice zero and manual question priority over idle hints.');
  console.log('PASS: WebAudio gesture unlock, stale out-of-order narration cancellation, stop and decoded buffer reuse.');
  const origins=load('apps/web/src/lib/origin-policy.ts',{}, {process:{env:{GAME_ORIGIN:'https://game.example.test'}}});
  class NextResponse extends Response {static next(){return new NextResponse(null);}static json(value,init={}){return new NextResponse(JSON.stringify(value),init);}}
@@ -44,16 +48,16 @@ function load(file,imports={},globals={}){const module={exports:{}};const code=t
  const count=await pg.query('SELECT COUNT(*)::int AS n FROM admin_audit_logs');assert.equal(count.rows[0].n,4);await pg.close();
  console.log('PASS: PostgreSQL draft/publish/rollback, immutable revisions, concurrency conflict, retired transition window, atomic audit.');
  const {installTextureBudget}=load('apps/game/src/services/textureBudget.ts');
- const sceneEvents=()=>{const loader=new EventEmitter();loader.isLoading=()=>false;return {load:loader,children:{list:[]},sys:{isActive:()=>false,isPaused:()=>false,isSleeping:()=>false}};};
+ const sceneEvents=()=>{const loader=new EventEmitter();loader.isLoading=()=>false;return {events:new EventEmitter(),load:loader,children:{list:[]},sys:{isActive:()=>false,isPaused:()=>false,isSleeping:()=>false}};};
  const sceneA=sceneEvents(),sceneB=sceneEvents(),textureKeys=new Map(),removed=[];
- const game={scene:{scenes:[sceneA,sceneB]},events:new EventEmitter(),textures:{getTextureKeys:()=>[...textureKeys.keys()],exists:k=>textureKeys.has(k),get:k=>({source:[{width:10,height:10}]}),remove:k=>{removed.push(k);textureKeys.delete(k);}}};
+ const game={anims:{getAnimsFromTexture:()=>[]},scene:{scenes:[sceneA,sceneB]},events:new EventEmitter(),textures:{getTextureKeys:()=>[...textureKeys.keys()],exists:k=>textureKeys.has(k),get:k=>({source:[{width:10,height:10}]}),remove:k=>{removed.push(k);textureKeys.delete(k);}}};
  installTextureBudget(game,1);textureKeys.set('02_world_overview_bg',true);textureKeys.set('shared-hero',true);
  sceneA.load.emit('addfile','02_world_overview_bg','image',sceneA.load,{url:'assets/media/hash.webp'});sceneA.load.emit('addfile','shared-hero','image',sceneA.load,{url:'assets/shared/hero.png'});
  sceneA.sys.isPaused=()=>true;game.events.emit('scenehandoffready');game.events.emit('postrender');assert.equal(removed.length,0,'Paused scene keeps its assets');
  sceneA.sys.isPaused=()=>false;sceneB.load.isLoading=()=>true;sceneB.load.emit('addfile','02_world_overview_bg','image',sceneB.load,{url:'assets/media/hash.webp'});
- game.events.emit('scenehandoffready');game.events.emit('postrender');assert.equal(removed.length,0,'Destination loading pins textures');
- sceneB.load.isLoading=()=>false;game.events.emit('scenehandoffready');game.events.emit('postrender');assert.deepEqual(removed,['02_world_overview_bg']);assert(textureKeys.has('shared-hero'),'Never evict shared hero');game.events.emit('destroy');
- console.log('PASS: texture eviction respects paused/destination consumers and retains shared hero after pressure.');
+ game.events.emit('scenehandoffready');game.events.emit('postrender');assert.deepEqual(removed,['shared-hero'],'Only destination assets are pinned; unused shared art may be evicted');assert(textureKeys.has('02_world_overview_bg'));
+ sceneB.load.isLoading=()=>false;game.events.emit('scenehandoffready');game.events.emit('postrender');assert.deepEqual(removed,['shared-hero','02_world_overview_bg']);assert(!textureKeys.has('shared-hero'),'Unused shared art is not permanently pinned');game.events.emit('destroy');
+ console.log('PASS: texture eviction respects paused/destination consumers and evicts unclaimed shared art after pressure.');
  let probeClock=0;const probeWindow={location:{search:'?perf=1'}};
  const originalCreate=function(data){assert.equal(data,'payload');probeClock+=5;};
  const diagnosticScene={sys:{settings:{key:'map'}},load:new EventEmitter(),children:{length:2},create:originalCreate};

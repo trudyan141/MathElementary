@@ -1,3 +1,4 @@
+import {publishedGameplayPolicy} from '../../../../packages/shared-types/src/gameplay-policy';
 import {additionBlueprintForVersion,ADDITION_LEVELS,LEGACY_ADDITION_LEVELS,ILLUSTRATED_V2_ADDITION_LEVELS} from '../../../../packages/shared-types/src/addition-island';
 import {pool} from './pool';
 import {compileVersion} from './content';
@@ -21,7 +22,7 @@ export async function publishedMapLevel(levelId:string,versionId:unknown){
     ORDER BY p.display_order LIMIT 1`,[levelId,versionId??null]);
   const row=rows.rows[0];if(!row)return;
   let level;
-  try{level=compileVersion(row).blueprint;}catch{return;}
+  try{level=compileVersion(row).blueprint;level.campaignConfig=publishedGameplayPolicy(level.campaignConfig,Boolean(row.is_boss));}catch{return;}
   Object.assign(level,{levelId:row.blueprint_id,worldId:row.region_id,order:row.display_order,contentVersionId:row.version_id,starThresholds:row.star_thresholds,isBoss:Boolean(row.is_boss)});
   level.difficultyRank=row.display_order;
   const before=await pool.query(`WITH ${ORDERED_PLACEMENTS_CTE}

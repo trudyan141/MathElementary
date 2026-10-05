@@ -1,8 +1,9 @@
+import type {PracticeDescriptor} from '../../../../packages/shared-types/src/practice';
 import Phaser from 'phaser';
 import type {LevelResult} from '../models/tapCount';
 import {clearBossRun,createBossRun,readBossRun,saveBossRun,type BossRunContext} from '../models/bossRun';
 import {blueprintForLevel,clearBossBlueprintSnapshots,setBossBlueprintSnapshots,setDynamicCatalog,getActiveCatalog} from '../models/regionPath';
-import {newPractice} from '../services/practiceSession';
+import {requestPractice} from '../services/practiceSession';
 import {gameApi} from '../services/api';
 import {safeUUID} from '@math-for-kids/shared-types';
 import {art,framedArt,gameButton,loadShared,numberDisplay} from '../ui/gameplayArt';
@@ -72,7 +73,7 @@ export class ForestBossRunScene extends Phaser.Scene {
     if(index<this.context!.levelIds.length){
       const levelId=this.context!.levelIds[index],mapped=blueprintForLevel(levelId);
       if(!mapped){this.scene.start('WorldMapScene',{view:'region-level-path',regionId:this.regionId()});return;}
-      try{const active=this.context!.activeRun?.levelId===levelId?{...this.context!.activeRun,runId:safeUUID()}:{levelId,runId:safeUUID(),practice:newPractice(levelId)};this.context={...this.context!,activeRun:active};saveBossRun(this.context);this.scene.start('Gameplay'+mapped.screenId+'Scene',{levelId,practice:active.practice,bossContext:this.context,runId:active.runId});}
+      try{const enter=(practice:PracticeDescriptor)=>{const active={levelId,runId:safeUUID(),practice};this.context={...this.context!,activeRun:active};saveBossRun(this.context);this.scene.start('Gameplay'+mapped.screenId+'Scene',{levelId,practice,bossContext:this.context,runId:active.runId});};if(this.context!.activeRun?.levelId===levelId)enter(this.context!.activeRun.practice);else requestPractice(this,levelId,enter,()=>this.scene.start('WorldMapScene',{view:'region-level-path',regionId:this.regionId()}));}
       catch{this.scene.start('WorldMapScene',{view:'region-level-path',regionId:this.regionId()});}
       return;
     }

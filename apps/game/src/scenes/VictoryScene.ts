@@ -1,4 +1,4 @@
-import { newPractice } from '../services/practiceSession';
+import { requestPractice } from '../services/practiceSession';
 import { prefersReducedMotion } from '../services/preferences';
 import Phaser from 'phaser';
 import manifest from '../../public/assets/shared/asset-manifest.json';
@@ -667,9 +667,8 @@ export class VictoryScene extends Phaser.Scene {
         }
         const source = blueprintForLevel(this.result.levelId, this.result.practice, this.result.contentVersionId);
         const removed = /^av_\d{3}$/.test(this.result.levelId) && !ADDITION_PATH_CATALOG.some(level => level.levelId === this.result!.levelId);
-        const practice = newPractice(this.result.levelId, removed ? source?.blueprint : undefined);
         this.leaving = true;
-        this.scene.start(target, { practice, levelId: this.result.levelId, campaignReplay: true });
+        requestPractice(this,this.result.levelId,practice=>this.scene.start(target,{practice,levelId:this.result!.levelId,campaignReplay:true}),()=>{this.leaving=false;this.scene.start('WorldMapScene',{view:'region-level-path'});},removed?source?.blueprint:undefined);
       } catch {
         this.add.text(this.scale.width / 2, this.scale.height - 210, 'Chưa lưu được bài luyện. Cha mẹ kiểm tra bộ nhớ nhé.', {
           fontFamily: 'Nunito', fontSize: '24px', color: '#5C3D2E'

@@ -21,6 +21,7 @@ import { prefersReducedMotion } from '../services/preferences';
  */
 
 import Phaser from 'phaser';
+import {requestPractice,savedPractice} from '../services/practiceSession';
 import { gameApi } from '../services/api';
 import { soundService } from '../services/audio';
 import seed from '../../../../docs/seed-levels-phase1.json';
@@ -909,11 +910,23 @@ export class WorldMapScene extends Phaser.Scene {
     return this.gesture ? Math.hypot(pointer.x - this.gesture.x, pointer.y - this.gesture.y) : 0;
   }
   private dragThreshold(): number { return 10 * this.scale.width / (this.scale.displaySize.width || this.scale.width); }
+  private pathLevelAt(pointer: Phaser.Input.Pointer, objects: Phaser.GameObjects.GameObject[]): string | undefined {
+    // HUD/modal controls own their pointer; decorative actors never participate.
+    if (objects.some(object => object.input?.enabled && !object.getData('pathLevelId'))) return;
+    return [...this.levelNodes.entries()].filter(([, node]) => {
+      if (node.access === 'locked' || !node.container.visible || !node.hit.input?.enabled) return false;
+      const p = node.hit.getWorldTransformMatrix().applyInverse(pointer.x, pointer.y);
+      return Math.abs(p.x) <= 85 && Math.abs(p.y) <= 85;
+    }).sort(([, a], [, b]) => {
+      const ma=a.hit.getWorldTransformMatrix(), mb=b.hit.getWorldTransformMatrix();
+      return Math.hypot(pointer.x-ma.tx,pointer.y-ma.ty)-Math.hypot(pointer.x-mb.tx,pointer.y-mb.ty);
+    })[0]?.[0];
+  }
   private onPathPointerDown(pointer: Phaser.Input.Pointer, objects: Phaser.GameObjects.GameObject[]): void {
     if (this.currentView !== 'region-level-path' || this.isMovingHero || this.gesture || pointer.y < 185) return;
     this.tweens.killTweensOf(this.pathContainer);
     this.gesture = { id: pointer.id, x: pointer.x, y: pointer.y, scroll: this.pathContainer.x, dragged: false,
-      levelId: objects.filter(object=>object.getData('pathLevelId')).sort((a,b)=>{const ca=(a as Phaser.GameObjects.Zone).getWorldTransformMatrix(),cb=(b as Phaser.GameObjects.Zone).getWorldTransformMatrix();return Math.hypot(pointer.x-ca.tx,pointer.y-ca.ty)-Math.hypot(pointer.x-cb.tx,pointer.y-cb.ty);})[0]?.getData('pathLevelId') };
+      levelId: this.pathLevelAt(pointer, objects) };
   }
   private onPathPointerMove(pointer: Phaser.Input.Pointer): void {
     if (!this.gesture || pointer.id !== this.gesture.id || !pointer.isDown) return;
@@ -929,7 +942,7 @@ export class WorldMapScene extends Phaser.Scene {
     const dragged = gesture.dragged || this.gestureDistance(pointer) >= this.dragThreshold();
     this.gesture = undefined; this.isDraggingPath = false;
     this.savePathFocus();
-    const releasedLevel = objects.find(object => object.getData('pathLevelId'))?.getData('pathLevelId');
+    const releasedLevel = this.pathLevelAt(pointer, objects);
     if (!dragged && gesture.levelId && gesture.levelId === releasedLevel) {
       const target = this.forestLevels.find(level => level.levelId === gesture.levelId);
       if (target) this.moveHeroToNode(target);
@@ -954,8 +967,10 @@ export class WorldMapScene extends Phaser.Scene {
     const direction = end.x - start.x;
     // Nene's asymmetric tail must remain on its canonical side; no full-body somersault.
     if(!this.reducedMotion){this.pathPose(this.chosenAvatarKey+'_jump_land','jump');if(direction)this.pathHero.setFlipX(direction<0);}
+    let finished = false;
     const finish = () => {
-      if (epoch !== this.motionEpoch || this.currentView !== 'region-level-path') return;
+      if (finished || epoch !== this.motionEpoch || this.currentView !== 'region-level-path') return;
+      finished = true;
       this.pathActors.setPosition(end.x, end.y);
       this.pathShadow.setY(0).setAlpha(1);
       this.heroBody.setScale(1); this.neneBody.setScale(1);
@@ -965,6 +980,8 @@ export class WorldMapScene extends Phaser.Scene {
       soundService.speakPrompt(`Chúng mình cùng khám phá ${target.nameVi} nhé!`);
       this.openLevel(target);
     };
+    // Recover if a tween is destroyed without invoking its completion callback.
+    this.time.delayedCall(1600, () => { if (this.sys.isActive()) finish(); });
     if (this.reducedMotion) {
       this.pathScrollX = scrollForNode(target.x, this.scale.width, this.pathWidth);
       this.pathContainer.setX(this.pathScrollX); finish(); return;
@@ -1011,19 +1028,21 @@ export class WorldMapScene extends Phaser.Scene {
   private openLevel(level: LevelStepData): void {
     if (this.leavingLevel || levelAccess(this.forestLevels,level.levelId,this.completedLevels,this.fastTrack)==='locked') return;
     const mapped = blueprintForLevel(level.levelId);
-    if (!mapped) return;
-    const request = { ...mapped, levelId: level.levelId, returnView: 'region-level-path', regionId: this.selectedRegionId };
-    const target = `Gameplay${mapped.screenId}Scene`;
-    // One handoff after the hop, including the nf_009 -> 03E approved adapter.
-    if (this.scene.manager.keys[target]) {
-      this.leavingLevel = true;
-      gameApi.updateProfile({ currentWorld: this.selectedRegionId, currentLevel: level.levelId });
-      this.scene.start(target, request);
-    } else {
-      this.game.events.emit('region-level-selected', request);
-      this.pathNotice.setText('Bài chơi đang được chuẩn bị. Con có thể chọn trạm đã mở khác nhé.').setVisible(true);
-    }
+    if (!mapped) { this.pathNotice.setText('Bài chơi chưa tải xong. Con thử chọn lại nhé.').setVisible(true); return; }
+    const played=gameApi.getCampaignPlayCount(level.levelId,mapped.blueprint.campaignConfig);
+    const previous=savedPractice(level.levelId);
+    const repeat=!level.isBoss&&(played>0||this.completedLevels.includes(level.levelId));
+    const enter=(practice?:import('../../../../packages/shared-types/src/practice').PracticeDescriptor)=>{
+      const request={...mapped,...(practice?{practice,campaignReplay:true}:{}),levelId:level.levelId,returnView:'region-level-path',regionId:this.selectedRegionId};
+      const target=`Gameplay${mapped.screenId}Scene`;
+      if(this.scene.manager.keys[target]){this.leavingLevel=true;gameApi.updateProfile({currentWorld:this.selectedRegionId,currentLevel:level.levelId});this.scene.start(target,request);}
+      else{this.leavingLevel=false;this.game.events.emit('region-level-selected',request);this.pathNotice.setText('Bài chơi đang được chuẩn bị. Con có thể chọn trạm đã mở khác nhé.').setVisible(true);}
+    };
+    if(!repeat)enter();
+    else if(previous&&!previous.finished&&previous.practice.contentVersionId===mapped.blueprint.contentVersionId)enter(previous.practice);
+    else{this.leavingLevel=true;requestPractice(this,level.levelId,enter,()=>{this.leavingLevel=false;this.pathNotice.setText('Chưa tạo được đề. Con thử lại nhé.').setVisible(true);},mapped.blueprint);}
   }
+
   private savePathFocus(): void {
     if (!this.builtViews.has('region-level-path')) return;
     this.registry.set('region-path-focus:'+this.selectedRegionId+':'+gameApi.getProfile().childId, { levelId: this.currentLevelId, scrollX: this.pathContainer.x });

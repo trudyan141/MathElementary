@@ -14,6 +14,8 @@
     "validate:seed": "node scripts/validate-seed.cjs",
     "lint": "pnpm -r run lint",
     "typecheck": "pnpm -r run typecheck",
+    "check:practice-exact": "node scripts/check-practice-exact.cjs",
+    "check:gameplay-bugs": "node scripts/check-four-gameplay-bugs.cjs",
     "check:phase1": "node scripts/check-phase1.cjs",
     "check:performance": "node scripts/check-performance.cjs",
     "check:exam-security": "node scripts/check-exam-security.cjs",
@@ -35,7 +37,8 @@
     "check:docs-log-policy": "node scripts/check-doc-log-policy.cjs",
     "docs:log": "node scripts/read-doc-log.cjs",
     "check:docs-log-reader": "node scripts/check-doc-log-reader.cjs",
-    "check:docs": "node scripts/check-docs.cjs"
+    "check:docs": "node scripts/check-docs.cjs",
+    "check:nene-newton": "node scripts/check-nene-newton.cjs"
   },
   "workspaces": [
     "apps/*",

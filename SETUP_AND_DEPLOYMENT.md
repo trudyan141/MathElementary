@@ -403,3 +403,16 @@ Khi sửa docs/rules, chạy `pnpm check:docs-log-policy`. Kết quả test và 
 Chạy từ root với Node theo engines và pnpm đã cài: `pnpm docs:log -- --feature documentation` hoặc `--id sr_001`. Dùng `--limit 3 --max-lines 60` giới hạn kết quả/đoạn; `--metadata` chỉ xem metadata; `--history` mở snapshot lịch sử, `--since YYYY-MM-DD` lọc ngày. Open task/active decision liên quan vẫn được xét ngoài limit/ngày. Legacy date/status chưa xác minh phải kiểm owner. Index thiếu/lỗi thời tự rebuild khi query; chạy `pnpm docs:log -- --build` sau đổi log và `pnpm check:docs` để kiểm. `pnpm check:docs-log-reader` kiểm hành vi helper. Công cụ chỉ xử lý CHANGELOG và index, không cần ENV, API key, DB hoặc deployment mới. [Docs index](docs/README.md).
 
 Quy trình AI đọc theo task và ví dụ tiếp Phase 3: [documentation policy](docs/documentation-policy.md#ví-dụ-lệnh-kiểm-tra-và-làm-tiếp-phase-3). `pnpm check:docs` kiểm rules AGENTS 1–26; khi cần số trạm hiện tại phải đối chiếu nguồn Admin/database, không lấy log/plan làm catalog live.
+
+
+## Gameplay: hai lượt, nghe lại và kéo thả
+
+Game thường mới mặc định hai lượt; boss giữ cấu hình riêng. Chống trùng trên toàn miền biến thể hợp lệ của cấu hình từng mechanic (không giới hạn seed), loa gỗ cạnh bảng đề và thao tác chạm/kéo nhận mép dùng chung runtime Admin preview/client. Xem [hợp đồng gameplay](docs/architecture/universal-practice-engine.md) và [nhật ký]( docs/CHANGELOG.md#four-gameplay-bugs-2026-10-05).
+
+Trong Admin `/games`, dùng **Kiểm tra chuyển trạm Rừng/Làng sang 2 lượt**, đối chiếu preview/payload và danh sách revision, rồi **Áp dụng revision 2 lượt đã duyệt** bằng phiên có quyền author/publish. Catalog thay đổi đồng thời yêu cầu kiểm tra lại. Không seed/reset database để chuyển số lượt. Sau server confirm, kiểm API catalog/profile và tạo lại batch ảnh thư viện hiện hành. `pnpm check:gameplay-bugs` kiểm migration/tiến độ bằng PostgreSQL in-memory; không thực hiện publish live.
+
+Kiểm miền đầy đủ offline: `pnpm check:practice-exact`. Để kiểm cả catalog published hiện hành, lưu JSON từ API công khai `/api/learning/catalog?regionId=number_forest` và `/api/learning/catalog?regionId=addition_village`, rồi chạy `node scripts/check-practice-exact.cjs /đường/dẫn/rừng.json /đường/dẫn/làng.json`. Không cần browser, phiên Admin hay đọc ENV; lệnh chỉ kiểm dữ liệu, không publish. Triển khai Game và Web từ cùng phiên bản shared-types để API nhận descriptor v3 có rank; không sửa descriptor v1/v2 hoặc immutable revision lịch sử.
+
+## Kiểm tra easter egg Nene trên landing
+
+Chạy `pnpm dev:game`, mở URL Vite được terminal báo và chạm quả táo ngay trên đầu Nene. Kiểm động tác tay chạm quả trước khi nâng, quả nằm giữa hai tay, vòng sao/chấm suy nghĩ giữa đầu và kích thước táo bằng lúc trên cây. Thử bấm mép trái/phải/dưới quả (cả khi đang đung đưa), đối chiếu kích thước Nene trước và trong hoạt cảnh (canvas action 370px, chân giữ baseline idle). Kiểm thêm mute, reduced-motion, resize và rời landing giữa chuỗi. `pnpm check:nene-newton` kiểm invariant kích thước/asset và cleanup bằng fixture; quan sát Canvas vẫn cần kiểm thủ công.

@@ -97,3 +97,8 @@ Each gate is mandatory. No Phase 3 animation contract or mockup generation until
 Founder feedback contract 01/10/2026: reuse Phase 1 completion gate; navigation/next question must await finite feedback callbacks plus visible result hold, never an arbitrary short timeout. Reduced motion skips motion but retains result hold; pause/resize must not strand the gate. Comparison scales start neutral and reveal tilt only after a correct choice. Basket drop areas cover the prop; no subtotal that reveals the answer. Canonical asset geometry and selected character remain shared.
 
 
+
+
+## Gameplay: hai lượt, nghe lại và kéo thả
+
+Game thường mới mặc định hai lượt; boss giữ cấu hình riêng. Chống trùng trên toàn miền biến thể hợp lệ của cấu hình từng mechanic (không giới hạn seed), loa gỗ cạnh bảng đề và thao tác chạm/kéo nhận mép dùng chung runtime Admin preview/client. Xem [hợp đồng gameplay](../../architecture/universal-practice-engine.md) và [nhật ký]( ../../CHANGELOG.md#four-gameplay-bugs-2026-10-05).

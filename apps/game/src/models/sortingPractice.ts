@@ -3,14 +3,15 @@ import { blueprintForLevel } from './regionPath';
 /** Supplemental template uses an existing seed sequence; never creates an 11th level. */
 export class SortingPractice {
  readonly levelId:string;
+ readonly blueprint:NonNullable<ReturnType<typeof blueprintForLevel>>["blueprint"];
  readonly sequence:number[];
  readonly order:"asc"|"desc";
  readonly filled=new Set<number>();
  readonly activeSlots:number[];
- constructor(levelId='nf_008',practice?:PracticeDescriptor,retryIds?:string[]){
-  const level=blueprintForLevel(levelId,practice);
+ constructor(levelId='nf_008',practice?:PracticeDescriptor,retryIds?:string[],contentVersionId?:string|null){
+  const level=blueprintForLevel(levelId,practice,contentVersionId);
   if(!level)throw new Error('Level not found');
-  this.levelId=level.blueprint.levelId;
+  this.blueprint=level.blueprint;this.levelId=level.blueprint.levelId;
   const seq=(level.blueprint.gameplayData as any)?.sequence||(level.blueprint.deterministicValidation as any)?.fullSequence;
   if(!Array.isArray(seq))throw new Error('Practice requires a valid sequence');
   this.order=level.blueprint.gameplayData.sortVersion===2&&level.blueprint.gameplayData.order==='desc'?'desc':'asc';this.sequence=[...seq];

@@ -106,6 +106,7 @@ class Node {
  setPosition(x:number,y:number){this.x=x;this.y=y;return this;}setY(y:number){this.y=y;return this;}
  setData(key:string,value:any){this.data[key]=value;return this;}getData(key:string){return this.data[key];}
  on(key:string,fn:Function){(this.handlers[key]??=[]).push(fn);return this;}
+ once(key:string,fn:Function){return this.on(key,fn);}off(key:string,fn:Function){this.handlers[key]=(this.handlers[key]||[]).filter(f=>f!==fn);return this;}
  bringToTop(){return this;}sendToBack(){return this;}
  setTexture(key:string,frame:string){assert(assets[key]?.frames[frame]);return this;}
  getWorldTransformMatrix(){let tx=this.x,ty=this.y,sx=this.scaleX,sy=this.scaleY;for(let parent=this.parentContainer;parent;parent=parent.parentContainer){tx=parent.x+tx*parent.scaleX;ty=parent.y+ty*parent.scaleY;sx*=parent.scaleX;sy*=parent.scaleY;}return {tx,ty,transformPoint:(x:number,y:number)=>({x:tx+x*sx,y:ty+y*sy}),applyInverse:(x:number,y:number)=>({x:(x-tx)/sx,y:(y-ty)/sy})};}
@@ -120,7 +121,7 @@ const {ArithmeticAdventureBoard,arithmeticArtForData}=model('apps/game/src/ui/ar
 for(const levels of [ADDITION_DRAFT_V3_LEVELS,ILLUSTRATED_V2_ADDITION_LEVELS])for(const level of levels.filter(level=>!level.isBoss))for(const question of compileArithmeticAdventure(level.levelId,level.gameplayData)){
  allowed=new Set(arithmeticArtForData(question.data));['number_socket','number_glyphs','math_signs','cta_play_plate'].forEach(key=>allowed.add(key));
  const tweenLog:any[]=[];
- const work={moves:new Set<number>(),extra:new Set<number>(),delivered:new Set<number>()},board=new Node(),scene={scale:{width:1920,height:1080},game:{canvas:{clientWidth:960}},sys:{isActive:()=>true},input:{setDraggable(){}},add:{container:(x:number,y:number)=>new Node(x,y),text:(x:number,y:number,text:string)=>new Node(x,y).setData('text',text)},tweens:{add(config:any){tweenLog.push(config);for(const target of Array.isArray(config.targets)?config.targets:[config.targets])for(const key of ['x','y','t','angle'])if(typeof config[key]==='number')target[key]=config[key];config.onUpdate?.();config.onComplete?.();return {};},killTweensOf(){}}};
+ const work={moves:new Set<number>(),extra:new Set<number>(),delivered:new Set<number>()},board=new Node(),scene={scale:{width:1920,height:1080},game:{canvas:{clientWidth:960}},sys:{isActive:()=>true},events:{once(){},off(){}},time:{delayedCall(){return {remove(){}};}},input:{setDraggable(){}},add:{container:(x:number,y:number)=>new Node(x,y),text:(x:number,y:number,text:string)=>new Node(x,y).setData('text',text)},tweens:{add(config:any){tweenLog.push(config);for(const target of Array.isArray(config.targets)?config.targets:[config.targets])for(const key of ['x','y','t','angle'])if(typeof config[key]==='number')target[key]=config[key];config.onUpdate?.();config.onComplete?.();return {};},killTweensOf(){}}};
  const cards:any[]=[];
  const adventure=new ArithmeticAdventureBoard({scene,board,data:question.data,work,choices:question.options,expected:question.expected,reduced:true,locked:()=>false,answer(){},redraw(){},manipulated(){},register(c:any){cards.push(c);}});
  adventure.render();
@@ -396,7 +397,7 @@ for(const profile of ['A03','S03'])for(const [op1,op2] of [['+','+'],['-','-'],[
  assert.equal(compiled.questions.length,1);
  allowed=new Set(arithmeticArtForData(q.data));['number_socket','number_glyphs','math_signs','cta_play_plate'].forEach(key=>allowed.add(key));
  const board=new Node(),work:any={moves:new Set(),extra:new Set(),delivered:new Set()},queue:any[]=[],counts:number[]=[];
- const scene:any={scale:{width:1920,height:1080},game:{canvas:{clientWidth:960}},sys:{isActive:()=>true},input:{setDraggable(){}},add:{container:(x:number,y:number)=>new Node(x,y),text:(x:number,y:number,text:string)=>new Node(x,y).setData('text',text)},tweens:{add(c:any){queue.push(c);return {};},killTweensOf(){}}};
+ const scene:any={scale:{width:1920,height:1080},game:{canvas:{clientWidth:960}},sys:{isActive:()=>true},events:{once(){},off(){}},time:{delayedCall(){return {remove(){}};}},input:{setDraggable(){}},add:{container:(x:number,y:number)=>new Node(x,y),text:(x:number,y:number,text:string)=>new Node(x,y).setData('text',text)},tweens:{add(c:any){queue.push(c);return {};},killTweensOf(){}}};
  const submitted:any[]=[];
  const make=()=>new ArithmeticAdventureBoard({scene,board,data:q.data,work,choices:q.options,expected:q.expected,reduced,locked:()=>false,answer(v:any){submitted.push(v);},redraw(){},manipulated(){},register(){}});
  const game:any=make();game.render();
@@ -409,6 +410,7 @@ for(const profile of ['A03','S03'])for(const [op1,op2] of [['+','+'],['-','-'],[
  assert(game.canAnswer(q.options.find((v:any)=>v!==q.expected)),'Wrong choices reach scoring after illustration');
  const card=board.list.find((n:any)=>n.list.some((c:any)=>c.getData('numberValue')===q.expected)&&n.getData('destinations'));
  card.handlers.pointerdown[0]({id:7});card.handlers.pointerup[0]({id:7});
+ if(!reduced){const flight=queue.shift();assert(flight&&flight.duration===260,'Tap flies before submitting');flight.onComplete();}
  assert.deepEqual(submitted,[q.expected],'A single answer-card tap submits without tapping socket');
  card.handlers.pointerup[0]({id:7});assert.equal(submitted.length,1,'Release without a fresh press does not submit twice');
  card.handlers.pointerdown[0]({id:7});card.handlers.pointerout[0]();card.handlers.pointerup[0]({id:7});assert.equal(submitted.length,1,'Leaving card cancels tap');

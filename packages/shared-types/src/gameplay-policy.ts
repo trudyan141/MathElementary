@@ -30,7 +30,7 @@ export interface GameplayPolicy {
 
 export const DEFAULT_FOREST_GAMEPLAY_POLICY: GameplayPolicy = {
   version: 2,
-  playsRequired: 3,
+  playsRequired: 2,
   reward: { acorns: 3, stars: 0 },
   replay: { acorns: 1, stars: 0 },
   retry: {
@@ -73,7 +73,7 @@ export function normalizeGameplayPolicy(value: unknown, boss = false): GameplayP
       : fallback;
   const policy: GameplayPolicy = {
     version: DEFAULT_FOREST_GAMEPLAY_POLICY.version,
-    playsRequired: positiveInt(input.playsRequired, defaults.playsRequired, 10, boss ? 1 : 3),
+    playsRequired: positiveInt(input.playsRequired, defaults.playsRequired, 10, boss ? 1 : 2),
     reward: {
       acorns: nonNegativeInt(input.reward?.acorns, defaults.reward.acorns, 999),
       stars: nonNegativeInt(input.reward?.stars, defaults.reward.stars, 3),
@@ -107,4 +107,9 @@ export function normalizeGameplayPolicy(value: unknown, boss = false): GameplayP
     };
   }
   return policy;
+}
+
+/** Already published revisions without a policy retain the legacy three plays until republished. */
+export function publishedGameplayPolicy(value?:Partial<GameplayPolicy>,isBoss=false){
+ return normalizeGameplayPolicy({...value,playsRequired:value?.playsRequired??(isBoss?1:3)},isBoss);
 }

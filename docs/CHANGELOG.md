@@ -6,6 +6,83 @@
 
 Mỗi thay đổi ghi một lần: ngày, phạm vi, việc đã làm, evidence/checks thực tế, phần QA còn pending và bước kế tiếp. Gộp cùng task, sửa mục đang làm; kiểm trùng trước khi thêm. README/SETUP/plan/contract giữ hướng dẫn và đặc tả hiện hành, chỉ liên kết tới nhật ký; provenance/prompt/asset hash vẫn ở sidecar/manifest.
 
+<a id="log-nene-newton-2026-10-05"></a>
+<!-- log-meta: {"taskId":"log-nene-newton-2026-10-05","features":["landing","nene_newton","asset"],"ids":["00A","left_inner"],"eventDate":"2026-10-05","updatedAt":"2026-10-05","status":"open","decisionStatus":"active","owner":"docs/phases/phase-01-mvp-client/mockups/00A_home_landing.prompt.md"} -->
+
+## Nene Newton — tích hợp preview đã duyệt, 05/10/2026
+
+Founder duyệt tích hợp sau preview v3, nhấn mạnh kích thước phải bằng quả trên cây. HomeLandingScene chỉ nối `left_inner` vào NeneNewtonEffect; pure timeline và preloaded PNG/paw/FX/audio nằm trong shared registry, có prompt provenance. Giữ đối tượng táo gốc và kích thước lúc click, container riêng scale=1; vị trí theo tay, foreground paws thể hiện nắm và nâng. Vòng sao/đuôi cloud theo đầu, âm thanh dùng sceneSound chung; cancel khi resize/shutdown, pause theo scene/tab, hỗ trợ reduced-motion. Các quả khác giữ hành vi cũ.
+
+Founder phản hồi hitbox hụt mép và Nene action nhỏ: thay hitbox default bằng rectangle bao thân quả, padding 24px/min88×104 và origin compensation; tạo sau setSize. Tăng canvas action294→350px, giữ baseline chân và vị trí táo trên cây; quả giữ kích thước cũ. Bổ sung domain check mép artwork +20px padding ở ba cỡ quả và action350px. Typecheck/domain PASS; Canvas visual/manual còn pending.
+
+Founder yêu cầu tăng thêm một chút sau lần chỉnh350px: action350→370px (+5,7%), giữ baseline và kích thước táo độc lập. Typecheck/domain kiểm lại PASS; manual visual pending.
+
+Kiểm chứng: game typecheck và build PASS. Domain test kiểm mọi frame ở 1920×1080, 1280×720, 932×430: display dimensions/texture/frame/origin không đổi, không teleport lúc click, cleanup và reduced-motion; PASS. Kiểm regression island-celebration PASS; asset PNG/audio phục vụ qua Vite HTTP 200. Không tự mở browser; Founder manual Canvas QA còn pending tại http://localhost:5174/. Landing không phải gameplay template nên không thay gallery cards. Bước kế tiếp: Founder xem trong game và phản hồi nếu cần chỉnh tư thế/nhịp.
+
+<a id="four-gameplay-bugs-2026-10-05"></a>
+<!-- log-meta: {"taskId":"four-gameplay-bugs-2026-10-05","features":["gameplay_bugfix","practice","addition_village","number_forest","map_input","voice","drag_drop","gallery"],"ids":["02","03D"],"eventDate":"2026-10-05","updatedAt":"2026-10-05","status":"open","decisionStatus":"active","owner":"docs/phases/phase-03-grade1-expansion/four-gameplay-bugs-founder-review-2026-10-05.md"} -->
+
+## Plan 4 lỗi lượt chơi, bấm trạm, nghe lại và kéo thả — Founder 05/10/2026
+
+Founder yêu cầu plan trước khi làm: kiểm trạm Rừng/Làng để lượt tiếp không trùng, giảm 3→2 và default Admin 2; sửa đôi khi bấm trạm không vào (nghi bé/Nene che); thêm nút nghe lại; tổ chim/drag nhận mép và tap có animation tự bay như xe buýt. [Plan review tiếng Việt](phases/phase-03-grade1-expansion/four-gameplay-bugs-founder-review-2026-10-05.md) có trải nghiệm, evidence source, audit live/revision, chống trùng hữu hạn, chuyển tiến độ, asset reuse, gate và QA/docs. Môi trường không có Antigravity artifact native; mở Markdown trong editor, không giả lập artifact flags.
+
+**Founder duyệt cả năm quyết định và yêu cầu làm ngay:** game thường ba lượt → hai/default hai, boss giữ riêng; không trùng khi còn đề trong miền hỗ trợ, hết miền mở vòng tránh đề vừa chơi và báo miền một đề; loa gỗ riêng/giữ mute; một đích chạm vật, nhiều đích chọn vật rồi đích; giữ lượt xác minh/completed/reward/history và publish sau preview/parity/chuyển tiến độ.
+
+**Triển khai source:** default/validator Tạo–Sửa/OCR hai lượt; shared finite task bag theo chữ ký dữ kiện thay seed-only, history theo bé/trạm qua revision, memory fallback; map hit resolver thống nhất down/up, không phụ thuộc actor che, HUD/drag/locked guard và handoff deadline; canonical `audio_speaker` reuse sau kiểm asset (không generation), prompt hiện tại/hidden caption/mute/debounce/idle hint; hitbox edge-overlap và tap-flight có cancellation/reduced motion cho tổ chim, puzzle, single-target drag, ArithmeticAdventure và xe buýt. Retry/chấm giữ immutable revision cho cả hai vùng. Published revision thiếu policy vẫn giữ legacy3 cho tới khi publish revision mới; default2 chỉ dùng cho game mới. API/policy profile reconcile giữ ledger version2, 1/3→1/2 và 2/3→completed, guard thưởng lần đầu. Admin có audit + authenticated transaction clone policy-only revision, kiểm fingerprint/compiler/parity/publish contract và không đổi placement/history.
+
+**Audit live đọc API local nguồn database:** Rừng19 placements =18 thường+1boss; Làng15 =14 thường+1boss. 32 trạm thường (18 explicit3 ở Rừng; Làng3 explicit3 và11 missing legacy default3), không có số lượt đặc biệt khác3. Boss nf_010/av_019 giữ plays1. Tổng này là evidence tại lần đọc, không là số cố định; apply luôn audit lại live. Audit lấy mẫu 2.048 seed của lần đầu chưa đủ yêu cầu; **đã được thay bằng miền đầy đủ ở lượt hoàn thiện bên dưới**, không còn là giới hạn engine hiện hành. Lịch sử guest đầy storage chỉ giữ memory tới reload.
+
+| ID audit | Revision trước rollout | Phạm vi |
+|---|---|---|
+| nf_001 | nf_001_v1 | 3 → 2 |
+| nf_002 | nf_002_v1 | 3 → 2 |
+| nf_003 | nf_003_v1 | 3 → 2 |
+| nf_004 | nf_004_v1 | 3 → 2 |
+| nf_005 | nf_005_v1 | 3 → 2 |
+| nf_006 | nf_006_v1 | 3 → 2 |
+| nf_007 | nf_007_v1 | 3 → 2 |
+| nf_008 | nf_008_v1 | 3 → 2 |
+| nf_009 | nf_009_v1 | 3 → 2 |
+| nf_011 | nf_011_v1 | 3 → 2 |
+| nf_012 | nf_012_v1 | 3 → 2 |
+| nf_013 | nf_013_v1 | 3 → 2 |
+| nf_014 | nf_014_v1 | 3 → 2 |
+| nf_015 | nf_015_v1 | 3 → 2 |
+| nf_016 | nf_016_v1 | 3 → 2 |
+| nf_017 | nf_017_v1 | 3 → 2 |
+| nf_018 | nf_018_v1 | 3 → 2 |
+| gm_1791143232059_lx25t | gm_1791143232059_lx25t_f68e8ed2-2e46-4df1-bf96-78d16f25afa2 | 3 → 2 |
+| nf_010 | nf_010_v1 | Boss giữ riêng |
+| av_001 | av_001_cms_import_v3 | 3 → 2 |
+| av_002 | av_002_cms_import_v3 | 3 → 2 |
+| av_005 | av_005_cms_import_v3 | 3 → 2 |
+| av_009 | av_009_cms_import_v3 | 3 → 2 |
+| av_010 | av_010_cms_import_v3 | 3 → 2 |
+| av_012 | av_012_cms_import_v3 | 3 → 2 |
+| av_008 | av_008_cms_import_v3 | 3 → 2 |
+| av_014 | av_014_cms_import_v3 | 3 → 2 |
+| av_015 | av_015_cms_import_v3 | 3 → 2 |
+| av_016 | av_016_cms_import_v3 | 3 → 2 |
+| av_018 | av_018_cms_import_v3 | 3 → 2 |
+| gm_1791164087332_80h4j | gm_1791164087332_80h4j_v1 | 3 → 2 |
+| gm_1791153491366_3qe0k | gm_1791153491366_3qe0k_v1 | 3 → 2 |
+| gm_1791165091400_l4bal | gm_1791165091400_l4bal_v1 | 3 → 2 |
+| av_019 | av_019_cms_import_v3 | Boss giữ riêng |
+
+**Kiểm chứng:** `pnpm check:gameplay-bugs` PASS (bag/exhaustion/revision/fallback, semantic dedup, hitbox scaled/nearest không auto-solve, map actor/HUD/drag, loa current prompt/hidden/debounce/lifecycle, flight deadline/once/cancel/reduced, PostgreSQL policy-only immutable migration/conflict/idempotency/guards và 1/3/2/3/owner/no duplicate reward). `node scripts/check-sorting.cjs`, `pnpm check:addition-village`, `node scripts/check-admin-replay.cjs`, `pnpm check:teacher-forms`, `pnpm check:template-gallery` PASS. Web typecheck PASS; `node scripts/check-practice.cjs` PASS (2.560 seed, scene practice-only zero currency, legacy summary/retry và cold asset audit). Các fixture được cập nhật theo animation bất đồng bộ và contract practice hiện hành. `pnpm check:docs`, `pnpm check:docs-log-policy` và `git diff --check` PASS; index đã rebuild.
+
+**Rollout còn pending, không tuyên bố đã hoàn thành live:** API ghi Admin trả401 khi không có phiên, chưa có new revision ID/publish thật hoặc xác nhận API hai lượt. Đã hỏi Founder chọn cho phép thao tác phiên Admin qua UI (không browser test) hoặc tự áp dụng nút đã chuẩn bị; chưa nhận phản hồi. Không đọc ENV/cookie/token hay bypass auth. Preview Canvas, desktop/mobile, nghe lại/mute và ảnh gallery thực tế vẫn Founder QA pending; source fingerprint đã invalidate ảnh cũ nhưng chưa capture/upload ảnh mới. Global typecheck gặp5 implicit-any ở file `neneNewton.ts` thuộc công việc khác đang có trong workspace, giữ nguyên không sửa. `pnpm check:voice` PASS, gồm current replay/mute/voice-zero/idle priority và voice config/deadline/cache/publish lifecycle. Fixture texture claims được cập nhật theo contract LRU hiện hành (asset shared không còn consumer được phép evict), không sửa production texture service.
+
+**Founder yêu cầu hoàn thiện một lần phần chống trùng, không giảm yêu cầu:** thay sampled catalog bằng `practice-space.ts` đầy đủ theo cấu hình từng mechanic; rank/unrank BigInt, tổ hợp/hoán vị/đếm nhánh và tích miền boss. Chữ ký bỏ biến cosmetic/unused; boss chỉ tính câu con được chọn. Descriptor v3 giữ decimal rank + immutable revision; v1/v2 không đổi để retry/chấm lịch sử. Permutation prefix lưu gọn, giữ đề đã dùng qua revision, chỉ mở vòng khi thật sự hết miền và tránh đề vừa chơi ở đầu vòng. Scene dùng `requestPractice`, tìm lịch sử trả quyền render mỗi128 ứng viên và hủy callback khi rời scene; miền lớn chọn cực trị đã hết và bị thu hẹp có kiểm bao phủ trực tiếp. Admin validate đếm miền chính xác và báo cấu hình một đề. API kiểm rank/revision, không nhận run trộn đề. Không đổi completed/thưởng/cấu hình số lượt hoặc ghi live trong lượt này.
+
+**Tình trạng khi Founder yêu cầu dừng:** phần exact-domain đã có trong working tree, thay seed sampling bằng rank/BigInt và lịch sử hoán vị gọn. Đã mở thêm các biên compiler cho phép mà PRNG cũ bỏ qua (0, toán hạng lớn, toàn sức chứa xe buýt, ngày/tuần đầy đủ). Miền hiện tại đếm được **640.902 đề của32 trạm thường** từ catalog database Rừng19/Làng15, ID/revision bảng trên giữ nguyên. Audit liệt kê các miền này đã đi hết, nhưng lần đó bộ test tổng dừng vì fixture oracle dùng sai profile; fixture đã sửa. Khi gửi lệnh dừng, tiến trình kiểm đã kết thúc trước đó với exit0: **full audit640.902 đề PASS**. Không chạy tiếp sau yêu cầu stop. Bộ oracle/profile chạy riêng sau sửa fixture PASS (33 profiles, biên toán hạng/xe buýt, miền1.192.052.400, vượt2.048, compact history/revision/cycles/single/future). Sau đó có tinh chỉnh chữ ký câu đếm hình trong boss; bộ oracle/profile riêng sau tinh chỉnh cũng đã kết thúc PASS; full audit trước tinh chỉnh PASS, tinh chỉnh chỉ ảnh hưởng câu boss đếm hình. `pnpm typecheck`, `pnpm check:gameplay-bugs`, `pnpm check:addition-village`, `node scripts/check-practice.cjs`, `node scripts/check-admin-replay.cjs` đã PASS trước tinh chỉnh cuối; không tuyên bố typecheck lại sau đó. Typecheck Nene của task khác hiện đã được sửa, không nhận là thay đổi bugfix này.
+
+**Founder yêu cầu stop do thời gian/phức tạp:** đã dừng công việc; khi thu hồi tiến trình kiểm, các tiến trình đã kết thúc PASS; chưa nghiệm thu phần chống trùng cuối, chưa publish/deploy, chưa new revision hai lượt hoặc ảnh gallery thật. Giữ nguyên working tree để review/tiếp tục khi Founder yêu cầu; không commit/push hoặc hoàn nguyên thay đổi. Manual Canvas/mobile, Admin rollout và typecheck sau tinh chỉnh cuối còn pending. Bản đầu16.914 đề từng PASS thuộc phạm vi hẹp hơn, không dùng làm bằng chứng cho toàn miền hiện tại.
+
+**File chính của task:** shared `gameplay-policy.ts`, `practice.ts`, `practice-space.ts`, `practice-variety.ts`, `remediation.ts`; game models `regionPath.ts`, `journal.ts`, `sortingPractice.ts`, services `api.ts`, `audio.ts`, `practiceSession.ts`, scenes WorldMap/Lesson/TapCount/PuzzleGate/SortingEggs/Phase3Games, shared UI `levelRequirements.ts`, `placeGesture.ts`, `dropGeometry.ts`, `flyToTarget.ts`, `arithmeticAdventure.ts`; Web forms games/new, games list, validate/complete-level routes, `game-store.ts`, `extreme-campaign.ts`, migration service/route/control, `learning-validation.ts`; scene campaign/Victory/ForestBossRun request lifecycle; `scripts/check-practice-exact.cjs`, `package.json` và regression scripts tương ứng. `HomeLandingScene.ts`, `loadingAssets.ts`, Nene Newton code/art/audio là thay đổi khác trong working tree, không đưa vào phạm vi bugfix này.
+
+Owner spec cập nhật [practice engine](architecture/universal-practice-engine.md); root README/SETUP và Phase3 README thêm hướng dẫn, plan Founder review giữ nguyên nội dung đã duyệt. `.env.example` không đổi; không browser test/Git mutation. Bước tiếp theo: authenticated Admin preview/publish, kiểm catalog/profile/revision và server batch gallery, Founder manual QA. Chỉ ghi evidence mới tại mục này.
+
 <a id="dynamic-island-catalog-workflow-2026-10-05"></a>
 <!-- log-meta: {"taskId":"dynamic-island-catalog-workflow-2026-10-05","features":["documentation","addition_village"],"ids":[],"eventDate":"2026-10-05","updatedAt":"2026-10-05","status":"closed","decisionStatus":"active","owner":"docs/documentation-policy.md"} -->
 
@@ -5522,4 +5599,3 @@ Game mới phải tạo blueprint/revision trong Admin trước; client lấy re
 
 Tuân thủ AGENTS§5: feature/script/architecture handoff vào `docs/CHANGELOG.md` (một mục cho task, bỏ trùng); README/package/root README/SETUP chỉ cập nhật hướng dẫn và đặc tả hiện hành. Chỉ sửa `.env.example` nếu biến hoặc note cấu hình ENV đổi thật; không append ngày/revision/progress/checks/no-new-ENV/art/QA/rollout. Template example được kiểm có mục tiêu; không đọc ENV thật/secret. Khi không có ENV delta, giữ file nguyên vẹn.
 <!-- /preserved-source: .agents/skills/phase-workflow-navigator/SKILL.md -->
-

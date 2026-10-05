@@ -6,13 +6,29 @@ import type { ChildProfile, LearningAttemptEvent } from '@math-for-kids/shared-t
 import { pool } from './pool';
 export async function readProfiles(parentId:string):Promise<ChildProfile[]> {
  if(!pool)throw new Error('Database unavailable');
- return (await pool.query('SELECT profile FROM game_child_profiles WHERE parent_id=$1 ORDER BY updated_at,child_id',[parentId])).rows.map(row=>row.profile);
+ const profiles=(await pool.query('SELECT profile FROM game_child_profiles WHERE parent_id=$1 ORDER BY updated_at,child_id',[parentId])).rows.map(row=>row.profile as ChildProfile);
+ return Promise.all(profiles.map(reconcileTwoPlayProgress));
 }
 export async function readProfile(parentId:string, childId?:string):Promise<ChildProfile|null> {
  if(!pool)throw new Error('Database unavailable');
- if(childId)return (await pool.query('SELECT profile FROM game_child_profiles WHERE parent_id=$1 AND child_id=$2',[parentId,childId])).rows[0]?.profile||null;
+ if(childId){const profile=(await pool.query('SELECT profile FROM game_child_profiles WHERE parent_id=$1 AND child_id=$2',[parentId,childId])).rows[0]?.profile;return profile?reconcileTwoPlayProgress(profile):null;}
  // Legacy reads are unambiguous only when there is exactly one slot.
  const profiles=await readProfiles(parentId);return profiles.length===1?profiles[0]:null;
+}
+
+/** Only stored, previously server-verified runs count towards a reduced published policy. */
+async function reconcileTwoPlayProgress(profile:ChildProfile):Promise<ChildProfile>{
+ if(!pool)return profile;
+ const rows=await pool.query(`SELECT r.level_id,array_agg(r.run_id ORDER BY r.run_id) AS runs,v.campaign_config
+   FROM game_level_run_completions r JOIN game_blueprints b ON b.blueprint_id=r.level_id
+   JOIN game_blueprint_versions v ON v.version_id=b.active_version_id
+   WHERE r.child_id=$1 AND r.policy_version=2 AND b.lifecycle_status='published' AND v.grade_level=1
+     AND b.region_id IN ('number_forest','addition_village') AND v.campaign_config->>'playsRequired'='2'
+     AND NOT r.level_id=ANY($2::text[]) AND EXISTS(SELECT 1 FROM game_level_placements p WHERE p.blueprint_id=b.blueprint_id AND NOT p.is_boss)
+   GROUP BY r.level_id,v.campaign_config HAVING count(DISTINCT r.run_id)>=2`,[profile.childId,profile.completedLevels]);
+ let current=profile;
+ for(const row of rows.rows){const policy=row.campaign_config;current=await awardCompletion(profile.parentId,row.level_id,row.runs.at(-1),undefined,profile.childId,[],policy,false);}
+ return current;
 }
 export async function writeProfile(parentId:string,input:Partial<ChildProfile>,create=false) {
  if(!pool)throw new Error('Database unavailable');const client=await pool.connect();
@@ -76,10 +92,10 @@ export async function awardCompletion(parentId: string, levelId: string, runId: 
     const alreadyComplete=profile.completedLevels.includes(levelId),isBoss=bossLevel;
     const policyReward=policy?.reward||{acorns:isBoss?30:3,stars:isBoss?3:0};
     let firstReward=false;
-    if(!questId&&!isBoss&&runCount>=(policy?.playsRequired||3)){
-      const grant=await client.query('INSERT INTO game_campaign_cycle_rewards(child_id,level_id,policy_version,run_id) VALUES($1,$2,$3,$4) ON CONFLICT(child_id,level_id,policy_version) DO NOTHING RETURNING child_id',[profile.childId,levelId,policyVersion,runId]);firstReward=Boolean(grant.rowCount);
+    if(!questId&&!isBoss&&runCount>=(policy?.playsRequired||2)){
+      const grant=await client.query('INSERT INTO game_campaign_cycle_rewards(child_id,level_id,policy_version,run_id) VALUES($1,$2,$3,$4) ON CONFLICT(child_id,level_id,policy_version) DO NOTHING RETURNING child_id',[profile.childId,levelId,policyVersion,runId]);firstReward=Boolean(grant.rowCount)&&!alreadyComplete;
     }else if(!questId&&isBoss&&!alreadyComplete){const grant=await client.query('INSERT INTO game_rewards(child_id,level_id,run_id) VALUES($1,$2,$3) ON CONFLICT(child_id,level_id) DO NOTHING RETURNING child_id',[profile.childId,levelId,runId]);firstReward=Boolean(grant.rowCount);}
-    const required=policy?.playsRequired||3;
+    const required=policy?.playsRequired||2;
     const replayCycleNumber=runCount>required?Math.floor((runCount-required)/required):0;
     const replayCycleComplete=!questId&&!isBoss&&runCount>=required*2&&(runCount-required)%required===0&&insertedRuns.includes(runId);
     const replayGrant=replayCycleComplete?await client.query('INSERT INTO game_campaign_replay_cycles(child_id,level_id,policy_version,cycle_number,run_id) VALUES($1,$2,$3,$4,$5) ON CONFLICT(child_id,level_id,policy_version,cycle_number) DO NOTHING RETURNING child_id',[profile.childId,levelId,policyVersion,replayCycleNumber,runId]):{rowCount:0};

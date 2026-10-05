@@ -6,6 +6,8 @@ import { gameApi,GameApiService } from '../services/api';
 import { LANDING_ASSETS, queueMissingImages } from './loadingAssets';
 import { isMobileDevice, requestMobileFullscreen } from '../services/mobileFullscreen';
 import { mobileDisplayHelpButton } from '../ui/mobileDisplayHelp';
+import { newtonAppleHitArea } from '../models/neneNewton';
+import { NeneNewtonEffect, newtonTreeX } from '../ui/neneNewtonEffect';
 
 /**
  * 00A — Home Landing Scene (Cổng vào thế giới game)
@@ -42,6 +44,8 @@ export class HomeLandingScene extends Phaser.Scene {
   private neneBlinkSprite!: Phaser.GameObjects.Image;
   private neneBlinkTimer?: Phaser.Time.TimerEvent;
   private neneBlinkRestore?: Phaser.Time.TimerEvent;
+  private newtonEffect?: NeneNewtonEffect;
+  private newtonApple?: Phaser.GameObjects.Container;
   private woodenSignContainer!: Phaser.GameObjects.Container;
   private ctaPlayContainer!: Phaser.GameObjects.Container;
   private ctaParentContainer!: Phaser.GameObjects.Container;
@@ -81,6 +85,7 @@ export class HomeLandingScene extends Phaser.Scene {
   }
 
   preload() {
+    if(!this.cache.audio.exists('nene_newton_audio'))this.load.audio('nene_newton_audio','assets/shared/audio/sfx/nene-newton-v1.wav');
     // 00C normally loaded these; direct entry only queues actual cache gaps.
     queueMissingImages(this, LANDING_ASSETS);
     if (!this.textures.exists('tree_apple')) {
@@ -170,6 +175,7 @@ export class HomeLandingScene extends Phaser.Scene {
     // 13. Lắng nghe thay đổi kích thước màn hình Responsive
     this.scale.on('resize', this.handleResize, this);
     this.events.once('shutdown', () => {
+      this.newtonEffect?.cancel();
       this.neneBlinkTimer?.remove();
       this.cancelNeneBlink();
       this.scale.off('resize', this.handleResize, this);
@@ -335,7 +341,7 @@ export class HomeLandingScene extends Phaser.Scene {
   }
 
   private playNeneBlink(): void {
-    if (this.prefersReducedMotion || this.isNeneWaving) return;
+    if (this.prefersReducedMotion || this.isNeneWaving || this.newtonEffect) return;
     this.neneBlinkSprite.setPosition(this.neneSprite.x, this.neneSprite.y)
       .setDisplaySize(this.neneSprite.displayWidth, this.neneSprite.displayHeight)
       .setVisible(true);
@@ -355,7 +361,7 @@ export class HomeLandingScene extends Phaser.Scene {
    * Kích hoạt động tác vẫy tay chào của Nene
    */
   private triggerNeneGreeting() {
-    if (this.isNeneWaving) return;
+    if (this.isNeneWaving || this.newtonEffect) return;
     this.cancelNeneBlink();
     this.isNeneWaving = true;
 
@@ -376,6 +382,7 @@ export class HomeLandingScene extends Phaser.Scene {
 
     // Tự động trở về trạng thái idle sau 2.5 giây
     this.time.delayedCall(2500, () => {
+      if(this.newtonEffect)return;
       this.neneSprite.setTexture('nene_idle');
       this.isNeneWaving = false;
     });
@@ -804,7 +811,8 @@ export class HomeLandingScene extends Phaser.Scene {
     ];
 
     APPLES.forEach((appleData) => {
-      const origX = appleData.x * scaleFactorX;
+      const isNewtonApple=appleData.id==='left_inner';
+      const origX = isNewtonApple?newtonTreeX(screenWidth):appleData.x * scaleFactorX;
       const origY = appleData.y * scaleFactorY;
       const targetGroundY = appleData.groundY * scaleFactorY;
 
@@ -815,20 +823,29 @@ export class HomeLandingScene extends Phaser.Scene {
 
       appleContainer.add(appleImg);
       appleContainer.setAngle(appleData.baseAngle);
-      appleContainer.setSize(68 * scaleFactorX, 72 * scaleFactorY);
-      appleContainer.setInteractive({ useHandCursor: true });
-
+      if (isNewtonApple) {
+        this.newtonApple = appleContainer;
+        const hit = newtonAppleHitArea(appleImg.displayWidth, appleImg.displayHeight);
+        appleContainer.setSize(hit.width, hit.height).setInteractive({
+          useHandCursor: true,
+          hitArea: new Phaser.Geom.Rectangle(hit.x, hit.y, hit.width, hit.height),
+          hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+        });
+      } else {
+        appleContainer.setSize(68 * scaleFactorX, 72 * scaleFactorY);
+        appleContainer.setInteractive({ useHandCursor: true });
+      }
       let hasFallen = false;
 
       // 1. Hover chuột: Rung rinh qua lại vui mắt
       appleContainer.on('pointerover', () => {
-        if (hasFallen || this.prefersReducedMotion) return;
+        if (hasFallen || this.prefersReducedMotion || (isNewtonApple&&this.newtonEffect)) return;
         this.tweens.killTweensOf(appleContainer);
         this.tweens.add({
           targets: appleContainer,
           angle: { from: appleData.baseAngle - 16, to: appleData.baseAngle + 16 },
-          scaleX: 1.15,
-          scaleY: 1.15,
+          scaleX: isNewtonApple ? 1 : 1.15,
+          scaleY: isNewtonApple ? 1 : 1.15,
           duration: 110,
           yoyo: true,
           repeat: 3,
@@ -850,6 +867,21 @@ export class HomeLandingScene extends Phaser.Scene {
 
       // 2. Click: Rơi xuống đất nảy tưng tưng
       appleContainer.on('pointerup', () => {
+        if(isNewtonApple){
+          if(this.newtonEffect)return;
+          hasFallen=true;
+          this.cancelNeneBlink();this.isNeneWaving=false;
+          this.neneSprite.setTexture('nene_idle').setPosition(this.scale.width*.35,this.scale.height*.70).setDisplaySize(310,310);
+          this.newtonEffect=new NeneNewtonEffect(this,this.neneSprite,appleContainer,appleImg,()=>{
+            this.newtonEffect=undefined;hasFallen=false;
+            if(!appleContainer.active)return;
+            const {width,height}=this.scale;
+            appleContainer.setPosition(newtonTreeX(width),383*height/1080).setAngle(appleData.baseAngle).setScale(1).setDepth(6).setAlpha(1);
+            this.neneSprite.setTexture('nene_idle').setPosition(width*.35,height*.70).setDisplaySize(310,310);
+            if(!this.prefersReducedMotion&&this.scene.isActive())this.tweens.add({targets:this.neneSprite,scaleY:this.neneSprite.scaleY*1.03,scaleX:this.neneSprite.scaleX*.98,duration:1600,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
+          });
+          return;
+        }
         if (hasFallen) {
           // Đã rơi dưới đất: Bé chạm tiếp thì tâng lên vui mắt
           soundService.playPop();
@@ -1092,6 +1124,8 @@ export class HomeLandingScene extends Phaser.Scene {
 
   private handleResize() {
     const { width, height } = this.scale;
+    this.newtonEffect?.cancel();
+    this.newtonApple?.setPosition(newtonTreeX(width),383*height/1080);
     this.authorDialogResize?.(width, height);
     if (this.skyLayer) this.skyLayer.setPosition(width / 2, height / 2).setDisplaySize(width, height);
     if (this.farHillsLayer) this.farHillsLayer.setPosition(width / 2, height).setDisplaySize(width, height * 0.58);

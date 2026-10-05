@@ -255,7 +255,7 @@ export class GameApiService {
       try{localStorage.setItem('math_kids_campaign_runs',JSON.stringify(this.campaignRuns));}catch{}
       const required=policy.playsRequired,cycleComplete=runs.length>=required;
       const replayed=isBoss?this.activeProfile.completedLevels.includes(levelId):runs.length>required;
-      const firstCycleComplete=runs.length===required;
+      const firstCycleComplete=!this.activeProfile.completedLevels.includes(levelId)&&runs.length>=required;
       const replayCycleComplete=!isBoss&&runs.length>required&&(runs.length-required)%required===0;
       const rewardStars=isBoss?(replayed?policy.boss?.replayStars??policy.replay.stars:policy.reward.stars):firstCycleComplete?policy.reward.stars:replayCycleComplete?policy.replay.stars:0;
       const rewardAcorns=isBoss?(replayed?policy.boss?.replayAcorns??policy.replay.acorns:policy.reward.acorns):firstCycleComplete?policy.reward.acorns:replayCycleComplete?policy.replay.acorns:0;
@@ -285,6 +285,14 @@ export class GameApiService {
   }
 
   getCampaignPlayCount(levelId:string,policyValue?:GameplayPolicy){const isBoss=levelId==='nf_010'||Boolean(policyValue?.boss),policy=normalizeGameplayPolicy(policyValue,isBoss);return (this.campaignRuns[this.activeProfile.childId+':'+levelId+':v'+policy.version]||[]).length;}
+  reconcileCampaignPolicy(levelId:string,policyValue?:GameplayPolicy){
+    if(pinned()||isPreviewWindow()||!policyValue||policyValue.boss||policyValue.playsRequired!==2||this.activeProfile.completedLevels.includes(levelId))return;
+    const policy=normalizeGameplayPolicy(policyValue);
+    if(this.getCampaignPlayCount(levelId,policy)<2)return;
+    this.activeProfile.completedLevels.push(levelId);
+    this.activeProfile.totalAcorns+=policy.reward.acorns;this.activeProfile.totalStars+=policy.reward.stars;
+    this.activeProfile.updatedAt=new Date().toISOString();this.saveLocalProfile(this.activeProfile);
+  }
   getCampaignPlaysRequired(levelId:string,policy?:GameplayPolicy){return normalizeGameplayPolicy(policy,levelId==='nf_010'||Boolean(policy?.boss)).playsRequired;}
 
   recordBossCompletion(levelId:string,runId:string,bossRuns:BossChildRun[],policyValue?:GameplayPolicy,bossContentVersionId?:string){

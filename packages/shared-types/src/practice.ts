@@ -1,3 +1,4 @@
+import {exactPracticeSpace} from './practice-space';
 import {PHASE3_SCREENS,randomPhase3} from './phase3-games';
 import {validateLife,randomLife,lifeQuestions,lifePrompt} from './count-life-shapes';
 import {validateCategories,randomCategories,categoryQuestions,categoryPrompt} from './count-category';
@@ -9,14 +10,15 @@ import {validateExtremeData,randomExtreme,extremeAnswers,extremePrompt} from './
 import {validateMatchGroups,randomMatchGroups,matchQuestions} from './match-groups';
 import {validatePictureSums,randomPictureSums,pictureSumQuestions,pictureSumsPrompt} from './picture-sums';
 import {compileContent} from './content-runtime';
-export interface PracticeDescriptor {version:1|2;seed:number;levelId:string;contentVersionId?:string}
+export interface PracticeDescriptor {version:1|2|3;seed:number;rank?:string;levelId:string;contentVersionId?:string}
 export const PRACTICE_MECHANICS=[...Object.keys(PHASE3_SCREENS),'tap_count','drag_drop','number_line','compare_balance','sort','puzzle_gate','boss_review','select_extreme','count_composite','count_by_category','count_life_shapes','match_groups','match_picture_sum'] as readonly string[];
 export function isPractice(value:unknown,levelId:string):value is PracticeDescriptor {
  const p=value as PracticeDescriptor|undefined;
- return !!p&&(p.version===1||p.version===2)&&p.levelId===levelId&&Number.isInteger(p.seed)&&p.seed>=0&&p.seed<=0xffffffff&&(p.contentVersionId===undefined||typeof p.contentVersionId==='string'&&p.contentVersionId.length>0&&p.contentVersionId.length<=200);
+ return !!p&&(p.version===1||p.version===2||p.version===3&&typeof p.rank==='string'&&p.rank.length<=200&&/^(0|[1-9]\d*)$/.test(p.rank))&&p.levelId===levelId&&Number.isInteger(p.seed)&&p.seed>=0&&p.seed<=0xffffffff&&(p.contentVersionId===undefined||typeof p.contentVersionId==='string'&&p.contentVersionId.length>0&&p.contentVersionId.length<=200);
 }
 /** The descriptor is the only input. Both client and server rebuild all answers. */
 export function practiceBlueprint(levelId:string,p:PracticeDescriptor,baseBlueprint?:PrebuiltLevelBlueprint):PrebuiltLevelBlueprint {
+ if(p.version===3){if(!isPractice(p,levelId))throw Error('Invalid practice descriptor');const source=baseBlueprint||(/^av_\d{3}$/.test(levelId)?additionBlueprintForVersion(levelId,p.contentVersionId):seedLevels.levels.find(l=>l.levelId===levelId));if(!source)throw Error('Unknown template');return exactPracticeSpace(source as PrebuiltLevelBlueprint).at(BigInt(p.rank!),p.seed);}
  if(p.version===2)return practiceBlueprintV2(levelId,p,baseBlueprint);
  return legacyPracticeBlueprint(levelId,p,baseBlueprint);
 }

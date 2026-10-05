@@ -37,7 +37,7 @@ export function questionIds(levelId: string,base?:PrebuiltLevelBlueprint): strin
 export function validAttempt(event: LearningAttemptEvent, childId: string,base?:PrebuiltLevelBlueprint) {
   if(base?.levelId===event.levelId){
     try{
-      if(base.contentVersionId&&event.contentVersionId!==base.contentVersionId||event.practice&&!isPractice(event.practice,event.levelId))return false;
+      if(base.contentVersionId&&event.contentVersionId!==base.contentVersionId||event.practice&&(!isPractice(event.practice,event.levelId)||event.practice.version===3&&event.practice.contentVersionId!==base.contentVersionId))return false;
       const level=event.practice?practiceBlueprint(event.levelId,event.practice,base):base;
       if(level.mechanicType==='sort'){
         const seq=(level.gameplayData.sequence??level.gameplayData.items??level.deterministicValidation.fullSequence) as unknown;
@@ -54,7 +54,10 @@ export function validAttempt(event: LearningAttemptEvent, childId: string,base?:
     }catch{return false;}
   }
   if(event.practice&&!isPractice(event.practice,event.levelId))return false;
-  const level=staticLevels.find(row=>row.levelId===event.levelId), expected=event.practice?practiceExpected(event.practice,event.questionId):expectedFor(event.levelId,event.questionId);
+  const level=staticLevels.find(row=>row.levelId===event.levelId);
+  if(event.practice?.version===3&&event.practice.contentVersionId!==level?.contentVersionId)return false;
+  let expected:string|number|undefined;
+  try{expected=event.practice?practiceExpected(event.practice,event.questionId):expectedFor(event.levelId,event.questionId);}catch{return false;}
   return Boolean(level && event.childId===childId && typeof event.eventId==='string' && event.eventId.length>0 && event.eventId.length<=180 && expected!==undefined &&
     (event.runId===undefined||typeof event.runId==='string'&&event.runId.length>0&&event.runId.length<=150)&&event.interactionType===level.mechanicType&&
     event.skillId===level.targetSkillId && event.cognitiveLevel===level.cognitiveLevel && typeof event.isCorrect==='boolean' &&
@@ -68,7 +71,7 @@ export function validCompletion(events: LearningAttemptEvent[], levelId: string,
   let effectiveBase=base;
   if(allowPractice&&run.some(event=>event.practice)){
     const descriptor=run[0]?.practice;
-    if(!descriptor||!isPractice(descriptor,levelId)||run.some(event=>!event.practice||event.practice.version!==descriptor.version||event.practice.seed!==descriptor.seed||event.practice.levelId!==levelId))return false;
+    if(!descriptor||!isPractice(descriptor,levelId)||run.some(event=>!event.practice||event.practice.version!==descriptor.version||event.practice.seed!==descriptor.seed||event.practice.rank!==descriptor.rank||event.practice.contentVersionId!==descriptor.contentVersionId||event.practice.levelId!==levelId))return false;
     try{effectiveBase=practiceBlueprint(levelId,descriptor,base);}catch{return false;}
   }
   const required=questionIds(levelId,effectiveBase);

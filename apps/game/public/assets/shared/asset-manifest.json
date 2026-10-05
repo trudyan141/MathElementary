@@ -7456,6 +7456,284 @@
           "promptSidecar": "assets/shared/characters/island-bosses/boss-addition-lion-clap-v1.prompt.md"
         }
       }
+    },
+    "nene_newton": {
+      "familyId": "nene_newton",
+      "description": "Newton apple easter egg for only the apple above canonical Nene",
+      "identityReference": "assets/shared/characters/nene/nene-idle.png",
+      "consumers": [
+        "00A"
+      ],
+      "assets": {
+        "nene_newton_impact": {
+          "assetId": "nene_newton_impact",
+          "path": "assets/shared/characters/nene/newton/impact-v1.png",
+          "status": "art-approved",
+          "dimensions": "512x512",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "consumers": [
+            "00A"
+          ],
+          "promptSidecar": "assets/shared/characters/nene/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_dizzy": {
+          "assetId": "nene_newton_dizzy",
+          "path": "assets/shared/characters/nene/newton/dizzy-v1.png",
+          "status": "art-approved",
+          "dimensions": "512x512",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "consumers": [
+            "00A"
+          ],
+          "promptSidecar": "assets/shared/characters/nene/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_idea": {
+          "assetId": "nene_newton_idea",
+          "path": "assets/shared/characters/nene/newton/idea-v1.png",
+          "status": "art-approved",
+          "dimensions": "512x512",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "consumers": [
+            "00A"
+          ],
+          "promptSidecar": "assets/shared/characters/nene/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_recover": {
+          "assetId": "nene_newton_recover",
+          "path": "assets/shared/characters/nene/newton/recover-v1.png",
+          "status": "art-approved",
+          "dimensions": "512x512",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "consumers": [
+            "00A"
+          ],
+          "promptSidecar": "assets/shared/characters/nene/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_lift-0": {
+          "assetId": "nene_newton_lift-0",
+          "path": "assets/shared/characters/nene/newton/lift-0-v1.png",
+          "status": "art-approved",
+          "dimensions": "512x512",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "consumers": [
+            "00A"
+          ],
+          "promptSidecar": "assets/shared/characters/nene/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_lift-1": {
+          "assetId": "nene_newton_lift-1",
+          "path": "assets/shared/characters/nene/newton/lift-1-v1.png",
+          "status": "art-approved",
+          "dimensions": "512x512",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "consumers": [
+            "00A"
+          ],
+          "promptSidecar": "assets/shared/characters/nene/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_lift-2": {
+          "assetId": "nene_newton_lift-2",
+          "path": "assets/shared/characters/nene/newton/lift-2-v1.png",
+          "status": "art-approved",
+          "dimensions": "512x512",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "consumers": [
+            "00A"
+          ],
+          "promptSidecar": "assets/shared/characters/nene/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_lift-3": {
+          "assetId": "nene_newton_lift-3",
+          "path": "assets/shared/characters/nene/newton/lift-3-v1.png",
+          "status": "art-approved",
+          "dimensions": "512x512",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "consumers": [
+            "00A"
+          ],
+          "promptSidecar": "assets/shared/characters/nene/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_lift-4": {
+          "assetId": "nene_newton_lift-4",
+          "path": "assets/shared/characters/nene/newton/lift-4-v1.png",
+          "status": "art-approved",
+          "dimensions": "512x512",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "consumers": [
+            "00A"
+          ],
+          "promptSidecar": "assets/shared/characters/nene/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_lift-5": {
+          "assetId": "nene_newton_lift-5",
+          "path": "assets/shared/characters/nene/newton/lift-5-v1.png",
+          "status": "art-approved",
+          "dimensions": "512x512",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9375
+          },
+          "consumers": [
+            "00A"
+          ],
+          "promptSidecar": "assets/shared/characters/nene/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_idea_paws": {
+          "assetId": "nene_newton_idea_paws",
+          "path": "assets/shared/characters/nene/newton/idea-paws-v1.png",
+          "status": "art-approved",
+          "dimensions": "512x512",
+          "consumers": [
+            "00A"
+          ],
+          "derivedFrom": "nene_newton_idea",
+          "promptSidecar": "assets/shared/characters/nene/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_recover_paws": {
+          "assetId": "nene_newton_recover_paws",
+          "path": "assets/shared/characters/nene/newton/recover-paws-v1.png",
+          "status": "art-approved",
+          "dimensions": "512x512",
+          "consumers": [
+            "00A"
+          ],
+          "derivedFrom": "nene_newton_recover",
+          "promptSidecar": "assets/shared/characters/nene/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_lift-0_paws": {
+          "assetId": "nene_newton_lift-0_paws",
+          "path": "assets/shared/characters/nene/newton/lift-0-paws-v1.png",
+          "status": "art-approved",
+          "dimensions": "512x512",
+          "consumers": [
+            "00A"
+          ],
+          "derivedFrom": "nene_newton_lift-0",
+          "promptSidecar": "assets/shared/characters/nene/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_lift-1_paws": {
+          "assetId": "nene_newton_lift-1_paws",
+          "path": "assets/shared/characters/nene/newton/lift-1-paws-v1.png",
+          "status": "art-approved",
+          "dimensions": "512x512",
+          "consumers": [
+            "00A"
+          ],
+          "derivedFrom": "nene_newton_lift-1",
+          "promptSidecar": "assets/shared/characters/nene/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_lift-2_paws": {
+          "assetId": "nene_newton_lift-2_paws",
+          "path": "assets/shared/characters/nene/newton/lift-2-paws-v1.png",
+          "status": "art-approved",
+          "dimensions": "512x512",
+          "consumers": [
+            "00A"
+          ],
+          "derivedFrom": "nene_newton_lift-2",
+          "promptSidecar": "assets/shared/characters/nene/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_lift-3_paws": {
+          "assetId": "nene_newton_lift-3_paws",
+          "path": "assets/shared/characters/nene/newton/lift-3-paws-v1.png",
+          "status": "art-approved",
+          "dimensions": "512x512",
+          "consumers": [
+            "00A"
+          ],
+          "derivedFrom": "nene_newton_lift-3",
+          "promptSidecar": "assets/shared/characters/nene/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_lift-4_paws": {
+          "assetId": "nene_newton_lift-4_paws",
+          "path": "assets/shared/characters/nene/newton/lift-4-paws-v1.png",
+          "status": "art-approved",
+          "dimensions": "512x512",
+          "consumers": [
+            "00A"
+          ],
+          "derivedFrom": "nene_newton_lift-4",
+          "promptSidecar": "assets/shared/characters/nene/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_lift-5_paws": {
+          "assetId": "nene_newton_lift-5_paws",
+          "path": "assets/shared/characters/nene/newton/lift-5-paws-v1.png",
+          "status": "art-approved",
+          "dimensions": "512x512",
+          "consumers": [
+            "00A"
+          ],
+          "derivedFrom": "nene_newton_lift-5",
+          "promptSidecar": "assets/shared/characters/nene/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_thought-cloud": {
+          "assetId": "nene_newton_thought-cloud",
+          "path": "assets/shared/fx/newton/thought-cloud-v1.png",
+          "status": "art-approved",
+          "dimensions": "480x352",
+          "consumers": [
+            "00A"
+          ],
+          "promptSidecar": "assets/shared/fx/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_bulb": {
+          "assetId": "nene_newton_bulb",
+          "path": "assets/shared/fx/newton/bulb-v1.png",
+          "status": "art-approved",
+          "dimensions": "256x256",
+          "consumers": [
+            "00A"
+          ],
+          "promptSidecar": "assets/shared/fx/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_bulb-off": {
+          "assetId": "nene_newton_bulb-off",
+          "path": "assets/shared/fx/newton/bulb-off-v1.png",
+          "status": "art-approved",
+          "dimensions": "256x256",
+          "consumers": [
+            "00A"
+          ],
+          "promptSidecar": "assets/shared/fx/newton/newton-v1.prompt.md"
+        },
+        "nene_newton_audio": {
+          "assetId": "nene_newton_audio",
+          "path": "assets/shared/audio/sfx/nene-newton-v1.wav",
+          "status": "art-approved",
+          "consumers": [
+            "00A"
+          ],
+          "durationSeconds": 8.4,
+          "promptSidecar": "assets/shared/audio/sfx/nene-newton-v1.prompt.md"
+        }
+      }
     }
   }
 }

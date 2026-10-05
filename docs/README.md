@@ -4,6 +4,8 @@ Bắt đầu bằng [AGENTS](../AGENTS.md) và [router](../router/AGENTS.md). [D
 
 ## Tìm nhanh
 
+Plan review 4 lỗi lượt chơi/bấm trạm/nghe lại/kéo thả: [bản Founder 05/10/2026](phases/phase-03-grade1-expansion/four-gameplay-bugs-founder-review-2026-10-05.md). Phạm vi Rừng/Làng và các runtime dùng chung; trạng thái duyệt/kiểm chứng ở nhật ký task được liên kết trong plan.
+
 ```sh
 pnpm docs:log -- --feature documentation
 pnpm docs:log -- --feature subtraction_river --limit 3

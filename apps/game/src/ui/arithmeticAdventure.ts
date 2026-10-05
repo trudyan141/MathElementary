@@ -1,3 +1,5 @@
+import {propOverlap} from './dropGeometry';
+import {flyToTarget} from './flyToTarget';
 import Phaser from 'phaser';
 import {arithmeticJourneyState,JOURNEY_LAYOUT} from './arithmeticJourney';
 import {art,framedArt,mathSign,numberDisplay} from './gameplayArt';
@@ -30,7 +32,7 @@ export type ArithmeticWork={moves:Set<number>;extra:Set<number>;delivered:Set<nu
 type Options={scene:Phaser.Scene;board:Phaser.GameObjects.Container;data:Record<string,any>;work:ArithmeticWork;choices:LessonAnswer[];expected:LessonAnswer;reduced:boolean;locked:()=>boolean;answer:(v:LessonAnswer,orderIndex?:number)=>void;redraw:()=>void;manipulated:()=>void;register:(c:Phaser.GameObjects.Container)=>void};
 /** Props express the same quantities that the compiler scores. Work survives wrong answers and resize. */
 export class ArithmeticAdventureBoard{
- private selected?:Phaser.GameObjects.Container;
+ private selected?:Phaser.GameObjects.Container;private gestureFlight=false;
  private activeTransferCue?:Phaser.GameObjects.Container;
  private cartWheels:Phaser.GameObjects.Image[]=[];
  private beam?:Phaser.GameObjects.Image;private pans:Phaser.GameObjects.Container[]=[];private main?:Phaser.GameObjects.Container;private goal?:Phaser.GameObjects.Container;private slot?:Phaser.GameObjects.Container;
@@ -43,7 +45,7 @@ export class ArithmeticAdventureBoard{
   // the bottom edge, including short landscape canvases.
   o.board.setY(stones?Math.max(0,190-174*o.board.scaleY):Math.max(0,(o.scene.scale.height-1080*scale)/2));
  }
- private blocked(){return this.moving||this.o.locked()||!this.o.board.active;}
+ private blocked(){return this.gestureFlight||this.moving||this.o.locked()||!this.o.board.active;}
  private group(x:number,y:number){const c=this.o.scene.add.container(x,y);this.o.board.add(c);return c;}
  private prop(key:string,x:number,y:number,h:number){const p=art(this.o.scene,x,y,key,h);this.o.board.add(p);return p;}
  private digit(parent:Phaser.GameObjects.Container,value:number,x:number,y=0,h=64){parent.add(numberDisplay(this.o.scene,x,y,value,h));}
@@ -81,7 +83,8 @@ export class ArithmeticAdventureBoard{
  private gesture(token:Phaser.GameObjects.Container,target:Phaser.GameObjects.Container,commit:()=>void,w=170,h=130,tapToCommit=false){
   type Destination={target:Phaser.GameObjects.Container;commit:()=>void};
   const destinations=(token.getData('destinations')||[]) as Destination[];
-  const drop=()=>{if(this.blocked())return;this.selected=undefined;token.setScale(1);this.o.manipulated();commit();};
+  const drop=()=>{if(this.blocked()||this.gestureFlight)return;this.selected=undefined;token.setScale(1);this.gestureFlight=true;
+   flyToTarget(this.o.scene,token,target,this.o.reduced,()=>{this.gestureFlight=false;if(this.blocked())return;this.o.manipulated();commit();},()=>{this.gestureFlight=false;});};
   destinations.push({target,commit:drop});token.setData('destinations',destinations);
   target.on('pointerup',()=>{if(!this.blocked()&&this.selected===token)drop();});
   if(destinations.length>1)return;
@@ -89,15 +92,14 @@ export class ArithmeticAdventureBoard{
   const home={x:token.x,y:token.y},hit=this.hitSize(w,h);let down:number|undefined,dragged=false;
   token.setSize(hit.w,hit.h).setInteractive({useHandCursor:true});this.o.scene.input.setDraggable(token);
   const restore=()=>{if(!token.active||this.moving)return;shadow.setVisible(false);token.setScale(1);if(this.o.reduced)token.setPosition(home.x,home.y);else this.o.scene.tweens.add({targets:token,x:home.x,y:home.y,duration:180,ease:'Back.easeOut'});};
-  token.on('pointerdown',(p:Phaser.Input.Pointer)=>{if(this.blocked())return;down=p.id;dragged=false;shadow.setVisible(true);this.o.scene.tweens.killTweensOf(token);if(!this.o.reduced)token.setScale(1.06,.94);});
+  token.on('pointerdown',(p:Phaser.Input.Pointer)=>{if(this.blocked()||this.gestureFlight)return;down=p.id;dragged=false;shadow.setVisible(true);this.o.scene.tweens.killTweensOf(token);if(!this.o.reduced)token.setScale(1.06,.94);});
   token.on('dragstart',()=>{if(this.blocked())return;dragged=true;down=undefined;shadow.setVisible(true);token.setScale(1.06);});
   token.on('drag',(_p:Phaser.Input.Pointer,x:number,y:number)=>{if(this.blocked())return;token.setPosition(x,y);token.parentContainer?.bringToTop(token);});
   token.on('dragend',()=>{if(this.blocked()){restore();return;}const transform=token.getWorldTransformMatrix();
-   const snap=Math.min(49,49/this.o.board.scaleX);
-   const destination=destinations.find(({target})=>{const local=target.getWorldTransformMatrix().applyInverse(transform.tx,transform.ty);return Math.abs(local.x)<=target.width/2+snap&&Math.abs(local.y)<=target.height/2+snap;});
-   destination?.commit();restore();});
+   const destination=destinations.filter(({target})=>propOverlap(token,target,target.width,target.height,w,h)).sort((a,b)=>{const aa=a.target.getWorldTransformMatrix(),bb=b.target.getWorldTransformMatrix();return Math.hypot(transform.tx-aa.tx,transform.ty-aa.ty)-Math.hypot(transform.tx-bb.tx,transform.ty-bb.ty);})[0];
+   if(destination)destination.commit();else restore();});
   token.on('pointerout',()=>{down=undefined;token.setScale(1);});
-  token.on('pointerup',(p:Phaser.Input.Pointer)=>{token.setScale(1);const tap=down===p.id&&!dragged&&!this.blocked();down=undefined;if(tap){if(tapToCommit){shadow.setVisible(false);drop();return;}this.selected?.setScale(1);this.selected=token;token.setScale(1.06);}});
+  token.on('pointerup',(p:Phaser.Input.Pointer)=>{token.setScale(1);const tap=down===p.id&&!dragged&&!this.blocked();down=undefined;if(tap){if(tapToCommit||destinations.length===1){shadow.setVisible(false);drop();return;}this.selected?.setScale(1);this.selected=token;token.setScale(1.06);}});
  }
  private answerCards(target=this.slot){if(!target)return;this.o.choices.forEach((value,i)=>{const c=this.group((i-(this.o.choices.length-1)/2)*280,885);const numeric=typeof value==='number'||['>','<','='].includes(String(value)),size=numeric?145:this.o.data.activity==='recipe'?200:235;c.add(art(this.o.scene,0,0,'number_tile',size).setDisplaySize(size,size));
    if(typeof value==='number')this.digit(c,value,0,0,72);else if(['>','<','='].includes(value))c.add(mathSign(this.o.scene,0,0,value,72));else this.formula(c,String(value),this.o.data.activity==='recipe');

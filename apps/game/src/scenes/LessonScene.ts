@@ -20,7 +20,7 @@ import {saveBossRun,type BossRunContext} from '../models/bossRun';
 import {advanceCampaignPlay} from '../services/campaignFlow';
 import {bossPresentationAssets,drawBossRoundMarker} from '../ui/bossRoundMarker';
 
-const COMMON=[...PAUSE_ASSETS,...VISUAL_HELP_ASSETS,'level_requirements_frame','loading_forest_clearing','wooden_sign','cta_play_plate','close_button','number_glyphs','math_signs','nene_idle','nene_wave','nene_think','chibi_star_sparkle'];
+const COMMON=[...PAUSE_ASSETS,...VISUAL_HELP_ASSETS,'audio_speaker','level_requirements_frame','loading_forest_clearing','wooden_sign','cta_play_plate','close_button','number_glyphs','math_signs','nene_idle','nene_wave','nene_think','chibi_star_sparkle'];
 export class LessonScene extends Phaser.Scene {
   private requirements?:Phaser.GameObjects.Container;
   protected session!:LessonSession;
@@ -54,14 +54,14 @@ export class LessonScene extends Phaser.Scene {
     if(data.practice&&!isPractice(data.practice,data.levelId||this.defaultLevel)){this.error='Bài luyện chưa đọc được.';return;}
     let mapped:ReturnType<typeof blueprintForLevel>;
     try{let revision=data.contentVersionId;
-      if(revision===undefined&&!this.practice&&data.retryQuestionIds&&/^av_\d{3}$/.test(data.levelId||'')){
+      if(revision===undefined&&!this.practice&&data.retryQuestionIds){
         const event=[...gameApi.getHistory()].filter(e=>e.levelId===data.levelId&&data.retryQuestionIds!.includes(e.questionId)).sort((a,b)=>b.timestamp-a.timestamp)[0];revision=event?.contentVersionId??null;
       }
       mapped=blueprintForLevel(data.levelId||this.defaultLevel,this.practice,revision);}catch{this.error='Hành trình chưa sẵn sàng.';return;}
     if(!mapped||mapped.screenId!==this.screenId||!HERO_IDS.includes(this.heroId as typeof HERO_IDS[number])){this.error='Con quay lại chọn hành trình nhé.';return;}
     if(!this.bossContext&&!isLevelUnlocked(mapped.blueprint.levelId,1080)){this.error='Con hoàn thành trạm trước nhé.';return;}
     if(data.remediationQuestId&&this.practice){this.error='Bài luyện không dùng thư nhiệm vụ.';return;}
-    if(data.remediationQuestId){const quest=journalSnapshot(gameApi.getHistory()).retry.find(q=>q.questId===data.remediationQuestId&&q.levelId===mapped.blueprint.levelId);if(!quest||/^av_\d{3}$/.test(quest.levelId)&&(quest.contentVersionId??null)!==(mapped.blueprint.contentVersionId??null)||!data.retryQuestionIds||quest.questionIds.length!==data.retryQuestionIds.length||quest.questionIds.some(id=>!data.retryQuestionIds!.includes(id))){this.error='Thư này đã được luyện rồi.';return;}this.remediationQuestId=quest.questId;}
+    if(data.remediationQuestId){const quest=journalSnapshot(gameApi.getHistory()).retry.find(q=>q.questId===data.remediationQuestId&&q.levelId===mapped.blueprint.levelId);if(!quest||(quest.contentVersionId??null)!==(mapped.blueprint.contentVersionId??null)||!data.retryQuestionIds||quest.questionIds.length!==data.retryQuestionIds.length||quest.questionIds.some(id=>!data.retryQuestionIds!.includes(id))){this.error='Thư này đã được luyện rồi.';return;}this.remediationQuestId=quest.questId;}
     this.level=mapped.blueprint as PrebuiltLevelBlueprint;try{this.session=new LessonSession(this.level.levelId,data.retryQuestionIds,this.practice,this.level.campaignConfig?.retry?.immediatelyRepeatWrongQuestion!==false,[...this.runId].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261),this.level);}catch{this.error='Hành trình chưa sẵn sàng.';}
   }
   protected extraArt():string[]{return [];}
@@ -132,7 +132,7 @@ export class LessonScene extends Phaser.Scene {
     }
     const result:LevelResult={contentVersionId:this.level.contentVersionId??null,practice:this.practice,remediationQuestId:this.remediationQuestId,runId:this.runId,levelId:this.level.levelId,screenId:this.screenId,childId:profile.childId,chosenAvatarId:this.heroId,timeSpentMs:Math.round(this.elapsed),
       correctCount:this.session.active.length-wrong.length,totalQuestions:this.session.active.length,stars,acorns,firstCompletion:!wrong.length&&first&&playsDone>=playsRequired,playsDone,playsRequired,incorrectQuestionIds:wrong,campaignReplay:this.campaignReplay};
-    if(this.practice)try{savePractice(this.practice,wrong);}catch{/* Keep the original persisted seed even when storage fills. */}
+    if(this.practice)try{savePractice(this.practice,wrong,true);}catch{/* Keep the original persisted seed even when storage fills. */}
     if(this.bossContext&&!wrong.length){const context={...this.bossContext,activeRun:undefined,completed:[...this.bossContext.completed,{levelId:this.level.levelId,runId:this.runId}]};saveBossRun(context);this.scene.start('GameplayBossRunScene',{context});return;}
     if(!wrong.length&&!this.remediationQuestId&&(!this.practice||this.campaignReplay)&&advanceCampaignPlay(this,this.level.levelId,this.screenId,playsDone,playsRequired))return;
     this.registry.set('last-level-result',result);this.scene.start(wrong.length?'SummaryRetryScene':'VictoryScene',{result});
@@ -156,7 +156,7 @@ export class LessonScene extends Phaser.Scene {
     else card.add(this.add.text(0,0,answerText,{fontFamily:'Nunito',fontSize:'34px',color:'#FFF8EE'}).setOrigin(.5));
     this.answerReveal=card;this.answerHint?.destroy();this.answerHint=undefined;
   }
-  protected resetHint(){this.visualCue?.destroy();this.hintFlash?.stop();this.hintFlash=undefined;this.hint?.remove();if(!gamePreference('autoHints')){this.options.forEach(option=>{option.setAlpha(1);});return;}this.hint=this.time.delayedCall(3000,()=>{if(!gamePreference('autoHints')||this.settled||this.session.finished)return;this.hints++;soundService.speakPrompt(this.session.current.prompt);const point=this.hintPoint();this.visualCue=visualHint(this,point.x,point.y);if(needsVisualVoice()){this.setNenePose('nene_quiet_help');}if(!this.reduced)this.hintFlash=this.tweens.add({targets:this.options,alpha:.65,duration:300,yoyo:true,repeat:1});});}
+  protected resetHint(){this.visualCue?.destroy();this.hintFlash?.stop();this.hintFlash=undefined;this.hint?.remove();if(!gamePreference('autoHints')){this.options.forEach(option=>{option.setAlpha(1);});return;}this.hint=this.time.delayedCall(3000,()=>{if(!gamePreference('autoHints')||this.settled||this.session.finished)return;this.hints++;soundService.speakHint(this.session.current.prompt);const point=this.hintPoint();this.visualCue=visualHint(this,point.x,point.y);if(needsVisualVoice()){this.setNenePose('nene_quiet_help');}if(!this.reduced)this.hintFlash=this.tweens.add({targets:this.options,alpha:.65,duration:300,yoyo:true,repeat:1});});}
   applyReducedMotion(){const next=prefersReducedMotion();if(next===this.reduced)return;this.reduced=next;if(next){this.tweens.killAll();this.feedback?.skipMotion();}if(!this.busy&&!this.session.finished)this.resize();}
   protected resize(){if(this.busy||this.session.finished)return;this.tweens.killAll();this.children.removeAll(true);this.options=[];this.draw();this.resetHint();}
   protected interactionKey(_e:KeyboardEvent){return false;}

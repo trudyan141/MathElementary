@@ -26,3 +26,5 @@ Tham chiếu lịch sử: tìm đúng feature/ID bằng `pnpm docs:log -- --hist
 <a id="gameplay-refactor-status-03102026"></a>
 
 Tham chiếu lịch sử: tìm đúng feature/ID bằng `pnpm docs:log -- --history`; owner hiện hành ở [docs index](../../README.md).
+
+- [Bàn giao easter egg Nene Newton ở 00A](../../CHANGELOG.md#log-nene-newton-2026-10-05).

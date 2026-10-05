@@ -31,3 +31,15 @@ Thêm CTA gỗ MỞ RỘNG MÀN HÌNH trên mobile, dưới cụm nút phải; s
 **Feedback đọc chữ 04/10/2026:** About dịch cột chữ từ +16% về +13% chiều rộng bảng, giữ cỡ chữ. Hướng dẫn bỏ scale giảm chữ theo độ dài, giữ body 38px landscape/44px portrait giữa các state; mở vùng giấy lên 82%, chỉnh header/icon/footer và rút gọn hướng dẫn Safari giữ đủ ý. Founder manual QA pending.
 
 **Sửa hitbox đóng About 04/10/2026:** Hitbox trên image đã scale bị tính theo texture gốc, khiến click trên một số phần icon không đóng. Chuyển sang container không scale với vùng bấm 100×100, bao phủ icon 76×76 và thêm padding 12px mỗi cạnh; giữ safeX/safeY chuẩn và cập nhật vị trí khi resize. Vùng bấm ở depth110, trên backdrop98; giữ đóng bằng pointerup. Reuse `close_button`, không đổi art/layout/gameplay gallery. Game typecheck PASS; Founder manual kiểm tâm/mép icon và resize pending.
+
+## Easter egg Newton — quả táo trên đầu Nene
+
+Chỉ quả `left_inner` kích hoạt chuỗi 8,4 giây: rung cuống → rơi trúng đầu → bật lệch sang bên → Nene choáng với vòng sao giữa đầu → cúi xuống, tay chạm táo rồi nâng lên → cầm giữa hai tay xem → nảy ý tưởng trong khung đám mây có bóng đèn chớp tắt. Chấm nhỏ nhất của khung suy nghĩ nối vào giữa đầu; vòng sao bám đầu ở tư thế nghiêng. Trái trên cây được dịch nhẹ để đường rơi đi qua đầu.
+
+Vùng bấm `left_inner` bao thân quả với padding 24px mỗi cạnh, tối thiểu 88×104px; tạo rectangle sau khi setSize, tính offset theo origin cuống y=0,15. Nene action dùng canvas 370×370px (idle 310×310px với padding riêng), căn cùng baseline chân; vị trí quả trên cây giữ như trước.
+
+Giữ chính đối tượng/texture/frame/origin và **displayWidth/displayHeight của quả táo trên cây**, ghi nhận khi bắt đầu. Táo nằm trong container riêng scale=1, không nhận scale của Nene; chỉ vị trí/góc quay đổi khi rơi hoặc cầm. Các lớp bàn tay foreground che mép quả để thấy động tác nắm. Những quả khác giữ tương tác cũ.
+
+Action sprites, tay foreground và thought-cloud/bulb dùng family `nene_newton` trong shared manifest; quả táo dùng `tree_apple` canonical. Âm thanh đồng bộ gồm rung/rơi, chạm đầu, choáng, nhặt và ý tưởng; tuân mute/volume chung, pause khi scene hoặc tab ẩn. Resize/đổi scene dọn chuỗi và trả quả về cây; kết thúc có thể chạm lại. Reduced-motion hiện tư thế ý tưởng tĩnh ngắn với chime. Không tạo cấu hình ENV.
+
+Evidence và bàn giao: [nhật ký Newton](../../../CHANGELOG.md#log-nene-newton-2026-10-05).

@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { NEWTON_IMAGES } from '../models/neneNewton';
 import { claimSceneTextures } from '../services/textureBudget';
 
 export interface ImageAsset { key: string; url: string }
@@ -16,6 +17,7 @@ export const LOADING_BOOT_ASSETS: readonly ImageAsset[] = [
 ];
 
 export const LANDING_ASSETS: readonly ImageAsset[] = [
+  ...NEWTON_IMAGES,
   { key: 'math_kingdom', url: 'assets/shared/props/world/math-kingdom-v1.png' },
   { key: 'author_idle', url: 'assets/shared/characters/author/author-idle-v1.png' },
   { key: 'author_blink', url: 'assets/shared/characters/author/author-blink-v1.png' },

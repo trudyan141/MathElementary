@@ -18,7 +18,7 @@ import {saveBossRun,type BossRunContext} from '../models/bossRun';
 import {advanceCampaignPlay} from '../services/campaignFlow';
 import {bossPresentationAssets,drawBossRoundMarker} from '../ui/bossRoundMarker';
 
-const COMMON = [...PAUSE_ASSETS,...VISUAL_HELP_ASSETS,'level_requirements_frame','loading_forest_clearing', 'tree_apple', 'apple_counted', 'icon_acorn', 'wooden_sign',
+const COMMON = [...PAUSE_ASSETS,...VISUAL_HELP_ASSETS,'audio_speaker','level_requirements_frame','loading_forest_clearing', 'tree_apple', 'apple_counted', 'icon_acorn', 'wooden_sign',
   'close_button', 'cta_play_plate', 'number_glyphs', 'chibi_star_sparkle', 'icon_star', 'nene_idle', 'nene_wave'];
 const NUMBER_WORDS = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười'];
 /** 03: nf_001/nf_002, no duplicate count, chosen hero, actual attempt and completion. */
@@ -43,7 +43,7 @@ export class TapCountScene extends Phaser.Scene {
   private bossContext?:BossRunContext;
   private campaignReplay=false;
   constructor() { super('Gameplay03Scene'); }
-  init(data: { practice?:PracticeDescriptor; levelId?: string; retryQuestionIds?: string[];bossContext?:BossRunContext;runId?:string;campaignReplay?:boolean } = {}) {
+  init(data: { practice?:PracticeDescriptor; levelId?: string; retryQuestionIds?: string[];bossContext?:BossRunContext;runId?:string;campaignReplay?:boolean;contentVersionId?:string|null } = {}) {
     const previewLevel = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('level') : null;
     this.practice=data.practice;
     this.retryQuestionIds=data.retryQuestionIds;
@@ -52,7 +52,7 @@ export class TapCountScene extends Phaser.Scene {
     this.runId=data.runId||safeUUID();
     if(this.practice)try{savePractice(this.practice,data.retryQuestionIds);}catch{this.error='Chưa lưu được bài luyện.';return;}
     if(data.practice&&!isPractice(data.practice,data.levelId||previewLevel||'nf_001')){this.error='Bài luyện chưa đọc được.';return;}
-    const mapped = blueprintForLevel(data.levelId || previewLevel || 'nf_001',this.practice);
+    const mapped = blueprintForLevel(data.levelId || previewLevel || 'nf_001',this.practice,data.contentVersionId??(!this.practice&&data.retryQuestionIds?gameApi.getHistory().filter(e=>e.levelId===data.levelId&&data.retryQuestionIds!.includes(e.questionId)).sort((a,b)=>b.timestamp-a.timestamp)[0]?.contentVersionId:undefined));
     this.error = ''; this.elapsedMs = 0; this.settled = false; this.hintsUsed = 0; this.tokenViews.clear();
     this.heroId = gameApi.getChosenAvatarId();
     this.reduced = prefersReducedMotion();
@@ -160,7 +160,7 @@ export class TapCountScene extends Phaser.Scene {
     this.hint = this.time.delayedCall(3000, () => {
       if (!gamePreference('autoHints') || this.settled || !this.sys.isActive()) return;
       this.hintsUsed++;
-      soundService.speakPrompt(this.level.questionPromptVi);
+      soundService.speakHint(this.level.questionPromptVi);
       const next = [...this.tokenViews].find(([id]) => !this.round.counted.has(id))?.[1];
       if(next){this.visualCue=visualHint(this,next.x,next.y);if(needsVisualVoice()){this.nene.destroy();this.nene=art(this,this.scale.width*.84,this.scale.height-95,'nene_quiet_help',205).setOrigin(.5,1);}}
       if (next && !this.reduced) this.hintFlash=this.tweens.add({ targets: next, alpha: .65, duration: 300, yoyo: true, repeat: 1 });
@@ -173,7 +173,7 @@ export class TapCountScene extends Phaser.Scene {
     const profile = gameApi.getProfile();
     const first = (!this.practice||this.campaignReplay) && !profile.completedLevels.includes(this.level.levelId);
     let stars = 0, acorns = 0;
-    gameApi.pushAttempt({practice:this.practice, eventId: this.runId, runId: this.runId, answer: this.round.target, childId: profile.childId, levelId: this.level.levelId,
+    gameApi.pushAttempt({practice:this.practice,contentVersionId:this.level.contentVersionId, eventId: this.runId, runId: this.runId, answer: this.round.target, childId: profile.childId, levelId: this.level.levelId,
       questionId: this.level.levelId + ':count', skillId: this.level.targetSkillId, cognitiveLevel: this.level.cognitiveLevel,
       attemptNumber: 1, isCorrect: true, timeSpentMs: Math.round(this.elapsedMs), hintsUsed: this.hintsUsed,
       interactionType: 'tap_count', timestamp: Date.now() });
@@ -181,10 +181,10 @@ export class TapCountScene extends Phaser.Scene {
     if(!this.practice||this.campaignReplay)gameApi.recordLevelCompletion(this.level.levelId,0,0,undefined,this.level.campaignConfig,this.campaignReplay);
     stars=profile.totalStars-beforeStars;acorns=profile.totalAcorns-beforeAcorns;
     const playsDone=this.practice&&!this.campaignReplay?0:gameApi.getCampaignPlayCount(this.level.levelId,this.level.campaignConfig),playsRequired=gameApi.getCampaignPlaysRequired(this.level.levelId,this.level.campaignConfig);
-    const result: LevelResult = { practice:this.practice, runId: this.runId, levelId: this.level.levelId, screenId: '03', childId: profile.childId,
+    const result: LevelResult = { contentVersionId:this.level.contentVersionId??null,practice:this.practice, runId: this.runId, levelId: this.level.levelId, screenId: '03', childId: profile.childId,
       chosenAvatarId: this.heroId, timeSpentMs: Math.round(this.elapsedMs), correctCount: 1, totalQuestions: 1,
       stars, acorns, firstCompletion: first&&playsDone>=playsRequired,playsDone,playsRequired,campaignReplay:this.campaignReplay };
-    if(this.practice)try{savePractice(this.practice,this.retryQuestionIds);}catch{}
+    if(this.practice)try{savePractice(this.practice,this.retryQuestionIds,true);}catch{}
     this.registry.set('last-level-result', result);
     this.hero.destroy(); this.hero = art(this, this.scale.width * .15, this.scale.height - 95, this.heroId + '_celebrate', 310).setOrigin(.5, 1);
     this.nene.destroy(); this.nene = art(this, this.scale.width * .84, this.scale.height - 95, 'nene_wave', 205).setOrigin(.5, 1);

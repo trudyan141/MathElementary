@@ -20,14 +20,15 @@ export async function POST(request:NextRequest){
  if(runIds.length<1||runIds.length>10||runIds.some((id:unknown)=>typeof id!=='string'||id.length>150)||new Set(runIds).size!==runIds.length)return NextResponse.json({success:false},{status:400});
  const events=await readEvents(profile.childId);
  const version=events.find(e=>e.levelId===body.levelId&&(e.runId||e.eventId)===body.runId)?.contentVersionId;
- const dynamic=index<0||body.bossRuns||baseStatic?.worldId==='addition_village'?await publishedMapLevel(body.levelId,body.bossContentVersionId||version||(events.some(e=>e.levelId===body.levelId&&(e.runId||e.eventId)===body.runId)?null:undefined)):undefined;
+ const dynamic=typeof version==='string'||index<0||body.bossRuns||baseStatic?.worldId==='addition_village'?await publishedMapLevel(body.levelId,body.bossContentVersionId||version||(events.some(e=>e.levelId===body.levelId&&(e.runId||e.eventId)===body.runId)?null:undefined)):undefined;
  if(/^av_\d{3}$/.test(body.levelId)&&!dynamic)return NextResponse.json({success:false},{status:409});
  const regionLevels=staticLevels.filter(level=>level.worldId===(baseStatic?.worldId||'number_forest'));
  const prerequisites:string[]=dynamic?.prerequisites||baseStatic?.prerequisites||regionLevels.filter(level=>level.order<(baseStatic?.order??0)).map((level:any)=>String(level.levelId));
  if(index<0&&!dynamic||!profile.isFastTrackEnabled&&((dynamic?.level.worldId||baseStatic?.worldId)==='addition_village'&&!profile.completedLevels.some(id=>/^av_\d{3}$/.test(id))&&!seed.levels.every(level=>profile.completedLevels.includes(level.levelId))||prerequisites.some(id=>!profile.completedLevels.includes(id))))return NextResponse.json({success:false},{status:400});
  const base=dynamic?.level||baseStatic;
  const isBoss=body.levelId==='nf_010'||dynamic?.isBoss===true||baseStatic?.isBoss===true;
- const policy=normalizeGameplayPolicy(base?.campaignConfig,isBoss);
+ const current=dynamic?await publishedMapLevel(body.levelId,undefined):undefined;
+ const policy=normalizeGameplayPolicy((current?.level||base)?.campaignConfig,isBoss);
  if(isBoss){
    const bossRuns=body.bossRuns;
    const bossPolicy=policy;
@@ -46,7 +47,7 @@ export async function POST(request:NextRequest){
    if(bossRuns.some((run:any,index:number)=>!validCompletion(events,run.levelId,run.runId,candidates[index].level,true)))return NextResponse.json({success:false},{status:409});
  }else {
    if(body.campaignReplay===true&&await campaignRunCount(profile.childId,body.levelId,policy.version)<1)return NextResponse.json({success:false},{status:409});
-   const runBases=await Promise.all(runIds.map(async(runId:string)=>{const attempt=events.find(event=>event.levelId===body.levelId&&(event.runId||event.eventId)===runId);return /^av_\d{3}$/.test(body.levelId)?(await publishedMapLevel(body.levelId,attempt?attempt.contentVersionId??null:undefined))?.level:base;}));
+   const runBases=await Promise.all(runIds.map(async(runId:string)=>{const attempt=events.find(event=>event.levelId===body.levelId&&(event.runId||event.eventId)===runId);return attempt?.contentVersionId?(await publishedMapLevel(body.levelId,attempt.contentVersionId))?.level:/^av_\d{3}$/.test(body.levelId)?(await publishedMapLevel(body.levelId,null))?.level:baseStatic||base;}));
    if(runIds.some((runId:string,index:number)=>!runBases[index]||!validCompletion(events,body.levelId,runId,runBases[index],body.campaignReplay===true)))return NextResponse.json({success:false},{status:409});
  }
  if(body.questId!==undefined&&(typeof body.questId!=='string'||body.questId.length>1000||!validRemediation(events,body.levelId,body.runId,body.questId,dynamic?.level)))return NextResponse.json({success:false},{status:409});

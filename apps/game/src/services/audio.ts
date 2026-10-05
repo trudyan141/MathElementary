@@ -21,6 +21,7 @@ class SoundSynthesizer {
   private decoded = new Map<ArrayBuffer, AudioBuffer>();
   private decodePending = new Map<ArrayBuffer, Promise<AudioBuffer>>();
   private voiceGeneration=0;
+  private manualQuestionUntil=0;
   private musicGain?:GainNode;
   private musicTimer?:ReturnType<typeof setInterval>;
   private sceneSounds=new Set<SceneSound>();
@@ -112,7 +113,9 @@ class SoundSynthesizer {
   }
 
   /** Generated soft applause, owned by the modal; mute/volume/scene teardown are immediate. */
-  playIslandApplause(buffer?: AudioBuffer): SceneSound {
+  playIslandApplause(buffer?: AudioBuffer): SceneSound { return this.playSceneEffect(buffer); }
+
+  playSceneEffect(buffer?: AudioBuffer): SceneSound {
     const ctx=this.getContext();let source:AudioBufferSourceNode|undefined,gain:GainNode|undefined,offset=0,started=0,ended=false;
     const detach=()=>{if(source){source.onended=null;try{source.stop();}catch{}source.disconnect();source=undefined;}gain?.disconnect();gain=undefined;};
     const sound:SceneSound={
@@ -261,6 +264,14 @@ class SoundSynthesizer {
     }).finally(() => this.decodePending.delete(voice.data));
     this.decodePending.set(voice.data,task);return task;
   }
+  replayQuestion(textVi: string) {
+    this.speakPrompt(textVi);
+    this.manualQuestionUntil = Date.now() + Math.min(30000, Math.max(5000, textVi.length * 160));
+  }
+  speakHint(textVi: string) {
+    if (Date.now() < this.manualQuestionUntil) return;
+    this.speakPrompt(textVi);
+  }
   speakPrompt(textVi: string) {
     if (pinned()?.thumbnail||this.isMuted||this.settings.voice===0) return;
     this.stopVoice();const generation=this.voiceGeneration;
@@ -307,7 +318,7 @@ class SoundSynthesizer {
     // Fallback cloud voice nếu browser speech synthesis không khả dụng (ví dụ mobile không có voice tiếng Việt)
     playCloudFallback();
   }
-  stopVoice(){this.voiceGeneration++;try{this.voiceSource?.stop();}catch{}this.voiceSource=undefined;stopTTS();}
+  stopVoice(){this.manualQuestionUntil=0;this.voiceGeneration++;try{this.voiceSource?.stop();}catch{}this.voiceSource=undefined;stopTTS();}
   private speakFallback(textVi:string,config:VoiceConfig,generation:number){
     if(generation!==this.voiceGeneration)return;
     if(!config?.policy?.browser?.enabled)return;

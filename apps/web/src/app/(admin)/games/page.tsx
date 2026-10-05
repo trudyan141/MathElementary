@@ -2,6 +2,7 @@
 
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/src/components/ui/tooltip";
 import { Button } from "@/src/components/ui/button";
+import { TwoPlayMigration } from "@/src/components/admin/two-play-migration";
 import { useState } from "react";
 import Link from "next/link";
 import { Gamepad2, Plus, Play, Trash2, RefreshCw, Crown, Sparkles, Filter, Pencil, Eye, EyeOff } from "lucide-react";
@@ -128,6 +129,7 @@ export default function GameBank() {
       />
 
       <AdminQueryError query={query} />
+      <TwoPlayMigration onApplied={() => { void query.refetch(); }} />
       {message && <Notice tone="success">{message}</Notice>}
       {actionError && !deleteTarget && (
         <Notice tone="error">{actionError}</Notice>
