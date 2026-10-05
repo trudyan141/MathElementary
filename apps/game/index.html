@@ -51,6 +51,12 @@
       overflow: hidden;
       overscroll-behavior: none;
     }
+    html.game-pwa-landscape #game-container {
+      left: var(--game-viewport-left, 0px);
+      top: var(--game-viewport-top, 0px);
+      width: var(--game-viewport-width, 100dvw);
+      height: var(--game-viewport-height, 100dvh);
+    }
     :fullscreen, :-webkit-full-screen {
       width: 100vw;
       height: 100vh;

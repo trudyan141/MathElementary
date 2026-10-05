@@ -10,7 +10,8 @@ async function main(){
  const creating=fixture(CharacterSelectScene,{newProfile:true},{restart:data=>returned.push(data)});
  creating.scene.backButtonContainer.handlers.pointerdown();
  assert.equal(returned.at(-1).newProfile,false,'Back explicitly clears new-profile mode');
- const roster=fixture(CharacterSelectScene,returned.at(-1));
+ const roster=fixture(CharacterSelectScene,returned.at(-1),{},true);assert(roster.scene.textures.exists('chibi_bo_superman_blink'));assert(!roster.scene.textures.exists('chibi_miu_cat_blink'));assert(!roster.scene.textures.exists('chibi_bo_superman_greet'));assert(!roster.scene.textures.exists('chibi_dino'));
+ let resizeRestarts=0;roster.scene.scene.restart=()=>resizeRestarts++;const rosterRoot=roster.scene.rosterRoot;for(let i=0;i<300;i++)roster.scene.restartRoster();assert.equal(resizeRestarts,0);assert.equal(roster.scene.rosterRoot,rosterRoot);roster.scene.scale.width=2240;roster.scene.restartRoster();assert.equal(rosterRoot.x,160);roster.scene.scale.width=1920;roster.scene.restartRoster();assert.equal(rosterRoot.x,0);
  assert.equal(roster.scene.creating,false,'Back restores saved-profile list');
  assert.deepEqual(gameApi.getSavedProfiles().map(p=>p.childId),originalIds,'Cancel does not add/delete profiles');
  roster.shutdown.forEach(fn=>fn());creating.shutdown.forEach(fn=>fn());
@@ -22,5 +23,5 @@ async function main(){
  const save=f.scene.handleStartAdventure();f.scene.handleStartAdventure();await save;const stars=gameApi.getProfile().totalStars;assert.equal(f.scene.starting,true);f.timers.findLast(t=>t.delay===1200).callback();assert.equal(started.at(-1).key,'WorldMapScene');assert.equal(gameApi.getChosenAvatarId(),hero);assert.equal(gameApi.getProfile().totalStars,stars,'Choosing a hero grants no invented reward');f.shutdown.forEach(fn=>fn());assert.equal(f.scene.heroBlink.removed,true);
 }
 }
-main().catch(error=>{console.error(error);process.exitCode=1;});
-console.log('PASS: three selectable and nine locked identities, six-card pages, restore chosen hero, blink/greet, stale-page callbacks, duplicate start, cleanup and no selection reward.');
+main().then(()=>console.log('PASS: saved-profile back/300 resizes without restart, width round-trip, identities, selection and lifecycle.')).catch(error=>{console.error(error);process.exitCode=1;});
+

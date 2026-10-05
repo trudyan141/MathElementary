@@ -1,6 +1,10 @@
 import type Phaser from 'phaser';
 
 // Record cache hits too: a scene may need an image later, before it has a live sprite.
+const trimmers = new WeakMap<Phaser.Game, (keep: readonly string[]) => void>();
+/** Drop unused scene textures before a memory-heavy preload, not after it peaks. */
+export function trimUnusedSceneTextures(game: Phaser.Game, keep: readonly string[] = []) { trimmers.get(game)?.(keep); }
+
 const claims = new WeakMap<Phaser.Scene, Set<string>>();
 export function claimSceneTextures(scene: Phaser.Scene, keys: readonly string[]) {
   let declared = claims.get(scene);
@@ -23,8 +27,8 @@ export function installTextureBudget(game: Phaser.Game, budgetBytes = 96 * 1024 
     scene.load.on('addfile', added);
     cleanups.push(() => { scene.events.off('start', start); scene.load.off('addfile', added); claims.delete(scene); });
   }
-  const sweep = () => {
-    const pinned = new Set<string>();
+  const sweep = (keep: readonly string[] = []) => {
+    const pinned = new Set<string>(keep);
     for (const scene of game.scene.scenes) {
       if (!(scene.sys.isActive() || scene.sys.isPaused() || scene.sys.isSleeping() || scene.load.isLoading())) continue;
       for (const key of claims.get(scene) || []) pinned.add(key);
@@ -52,11 +56,14 @@ export function installTextureBudget(game: Phaser.Game, budgetBytes = 96 * 1024 
     }
     game.events.emit('texturebudget', { decodedBytesEstimate: bytes, budgetBytes });
   };
+  trimmers.set(game, sweep);
+  const afterRender = () => sweep();
   // Wait beyond handoff's first render so consumers are constructed and snapshot released.
-  const ready = () => { game.events.off('postrender', sweep); game.events.once('postrender', sweep); };
+  const ready = () => { game.events.off('postrender', afterRender); game.events.once('postrender', afterRender); };
   game.events.on('scenehandoffready', ready);
   game.events.once('destroy', () => {
-    game.events.off('scenehandoffready', ready); game.events.off('postrender', sweep);
+    game.events.off('scenehandoffready', ready); game.events.off('postrender', afterRender);
+    trimmers.delete(game);
     cleanups.forEach(fn => fn());
   });
 }

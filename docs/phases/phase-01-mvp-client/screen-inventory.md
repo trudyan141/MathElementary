@@ -508,3 +508,7 @@ Asset/frame/file reference audit: 120 existing PNGs inspected, no duplicate cano
 ## Delta mobile đã duyệt — 04/10/2026
 
 00A/08/18 thêm state `mobile-display-help` dùng chung, mở chủ động; không tạo screen gameplay mới. Asset reuse: parchment_modal, close_button, cta_play_plate, rotate_device_hint; không crop mockup/generate mới. Portrait help reflow; đóng về rotate-state/gameplay và đúng owner. Fullscreen chỉ từ Chơi/nút fullscreen, không auto-install. [Bàn giao và manual cases](../mobile-fullscreen-review-2026-10-04.md#12-bàn-giao-implementation--04102026). Source/typecheck/build có evidence; Founder Canvas/iPhone/Android QA pending, không thay acceptance baseline các màn.
+
+### 01 / PWA landscape — iPhone12 correction05/10/2026
+
+Founder báo PWA còn viền đen và đơ sau chơi lâu→quay roster. Roster resize không restart; preload chỉ avatar blink của hồ sơ hiện có, UI cần dùng; trim unused scene textures trước preload, explicit protect cached assets. PWA ngang full-bleed visualViewport, FIT giữ nguyên; portrait/Safari tab giữ safe-area cũ. Profiles/queue/identity/Admin revision không đổi. Typecheck và regression PASS; physical-device freeze/RAM/notch/full-screen and gallery QA pending. Xem `docs/reports/iphone12-character-return-2026-10-05.md`; bản trước về thanh Safari không áp dụng báo cáo PWA của Founder.

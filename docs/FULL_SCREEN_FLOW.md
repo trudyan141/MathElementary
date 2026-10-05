@@ -544,3 +544,7 @@ Boss cuối đảo hoàn thành lần đầu → trao sao/sồi/huy hiệu như 
 ## 08 → 00B — Đăng xuất / đổi tài khoản Google (Founder 05/10/2026)
 
 Màn 08 có ĐĂNG XUẤT cho tài khoản gia đình đang lưu/đã nhận diện; request đóng phiên hiện tại qua Better Auth, khóa thao tác lặp/Back trong lúc chờ. Chỉ sau `success:true`: bỏ registry session/profile, chuyển active scope về guest và mở 00B. Roster, hồ sơ, history và queue chưa sync giữ theo owner/childId. Lỗi/timeout giữ trạng thái và cho thử lại. 00B mở Google với `prompt=select_account`, hỗ trợ chọn/thêm account của Google; gia đình mới dùng flow tạo nhân vật hiện có, không gộp với gia đình cũ. Đây là UI tài khoản, không sửa game/default/Admin content. [Implementation/manual QA](reports/family-account-switch-2026-10-05.md).
+
+### 01 / PWA landscape — iPhone12 correction05/10/2026
+
+Founder báo PWA còn viền đen và đơ sau chơi lâu→quay roster. Roster resize không restart; preload chỉ avatar blink của hồ sơ hiện có, UI cần dùng; trim unused scene textures trước preload, explicit protect cached assets. PWA ngang full-bleed visualViewport, FIT giữ nguyên; portrait/Safari tab giữ safe-area cũ. Profiles/queue/identity/Admin revision không đổi. Typecheck và regression PASS; physical-device freeze/RAM/notch/full-screen and gallery QA pending. Xem `docs/reports/iphone12-character-return-2026-10-05.md`; bản trước về thanh Safari không áp dụng báo cáo PWA của Founder.

@@ -1,9 +1,11 @@
-import { isMobileHelpOpen } from './mobileFullscreen';
+import { isMobileHelpOpen, isStandalone } from './mobileFullscreen';
 
 /** The CSS shell reserves system safe areas; Phaser measures that same usable box. */
 export function syncMobileViewport(): void {
   const viewport = window.visualViewport;
   const unzoomed = viewport && Math.abs(viewport.scale - 1) < .01;
+  // In landscape installed mode, artwork extends behind system safe areas.
+  document.documentElement.classList.toggle('game-pwa-landscape', isStandalone() && window.innerWidth > window.innerHeight);
   const style = document.documentElement.style;
   style.setProperty('--game-viewport-width', `${unzoomed ? viewport.width : window.innerWidth}px`);
   style.setProperty('--game-viewport-height', `${unzoomed ? viewport.height : window.innerHeight}px`);

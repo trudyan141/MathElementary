@@ -51,7 +51,7 @@ for(const phase of ['stars','chest','flight']) {
 {
  const s=new VictoryScene();s.result={acorns:30};s.update(0,10000);assert(!s.sequenceFinished,'Missing asset retry UI is not finalized as a ready reward scene');
 }
-const {installTextureBudget,claimSceneTextures}=h.load(path.join(h.root,'apps/game/src/services/textureBudget.ts'));
+const {installTextureBudget,claimSceneTextures,trimUnusedSceneTextures}=h.load(path.join(h.root,'apps/game/src/services/textureBudget.ts'));
 function scene(){const load=new EventEmitter();load.isLoading=()=>false;return {events:new EventEmitter(),load,children:{list:[]},sys:{isActive:()=>false,isPaused:()=>false,isSleeping:()=>false}};}
 const a=scene(),b=scene(),keys=new Map(),removed=[];
 const game={events:new EventEmitter(),scene:{scenes:[a,b]},anims:{getAnimsFromTexture:key=>key==='animated'?['global-anim']:[]},textures:{getTextureKeys:()=>[...keys.keys()],get:key=>({source:[{width:100,height:100}]}),exists:key=>keys.has(key),remove:key=>{keys.delete(key);removed.push(key);}}};
@@ -61,6 +61,7 @@ a.sys.isPaused=()=>true;game.events.emit('scenehandoffready');game.events.emit('
 a.sys.isPaused=()=>false;b.sys.isActive=()=>true;claimSceneTextures(b,['cached-hero']);
 game.events.emit('scenehandoffready');game.events.emit('postrender');assert.deepEqual(removed,['phase3-bg']);assert(keys.has('cached-hero'));assert(keys.has('animated'));
 b.sys.isActive=()=>false;b.events.emit('start');game.events.emit('scenehandoffready');game.events.emit('postrender');assert(removed.includes('cached-hero'));assert(keys.has('animated'),'Never evict global animation frame sources');
+keys.set('preload-keep',true);a.load.emit('addfile','preload-keep','image');keys.set('unused-prior-game',true);a.load.emit('addfile','unused-prior-game','image');trimUnusedSceneTextures(game,['preload-keep']);assert(keys.has('preload-keep'));assert(!keys.has('unused-prior-game'),'Trim before preload releases stopped gameplay while preserving declared cache hits');
 game.events.emit('destroy');assert.equal(a.load.listenerCount('addfile'),0);
 // Probe keeps short reward phases separate and excludes pause/hidden time.
 const ts=require('../apps/game/node_modules/typescript');const mod={exports:{}};
