@@ -24,7 +24,7 @@ export function isAppleMobile(): boolean {
     (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
 }
 export function isEmbeddedBrowser(): boolean {
-  return typeof navigator !== 'undefined' && /FBAN|FBAV|Instagram|Zalo|Line\/|; wv\)/i.test(navigator.userAgent);
+  return typeof navigator !== 'undefined' && /FBAN|FBAV|Instagram|Zalo|Discord|Line\/|; wv\)/i.test(navigator.userAgent);
 }
 export function isStandalone(): boolean {
   return typeof window !== 'undefined' && (window.matchMedia('(display-mode: standalone)').matches ||
@@ -43,10 +43,17 @@ export function canRequestMobileFullscreen(): boolean {
 }
 function notify() { window.dispatchEvent(new Event(MOBILE_DISPLAY_CHANGE)); }
 
+/** Best effort only: the embedding app still owns the physical screen orientation. */
+function requestLandscapeOrientation(): void {
+  const orientation = window.screen?.orientation as (ScreenOrientation & { lock?: (value: string) => Promise<void> }) | undefined;
+  if (!orientation?.lock) return;
+  try { void orientation.lock('landscape').catch(() => {}); } catch { /* Unsupported by this browser/host. */ }
+}
+
 /** Invoke synchronously inside pointerup/click, before animation callbacks or network awaits. */
 export function requestMobileFullscreen(): Promise<FullscreenResult> {
   if (!isMobileDisplayAvailable()) return Promise.resolve('unavailable');
-  if (isFullscreen() || isStandalone()) return Promise.resolve('already');
+  if (isFullscreen() || isStandalone()) { requestLandscapeOrientation(); return Promise.resolve('already'); }
   if (!canRequestMobileFullscreen()) return Promise.resolve('unavailable');
   if (inFlight) return inFlight;
   try {
@@ -54,7 +61,7 @@ export function requestMobileFullscreen(): Promise<FullscreenResult> {
     const request = typeof element.requestFullscreen === 'function' && document.fullscreenEnabled
       ? element.requestFullscreen({ navigationUI: 'hide' })
       : element.webkitRequestFullscreen!({ navigationUI: 'hide' });
-    inFlight = Promise.resolve(request).then<FullscreenResult>(() => isFullscreen() ? 'entered' : 'denied')
+    inFlight = Promise.resolve(request).then<FullscreenResult>(() => { if (!isFullscreen()) return 'denied'; requestLandscapeOrientation(); return 'entered'; })
       .catch((): FullscreenResult => 'denied').finally(() => { inFlight = undefined; notify(); });
     return inFlight;
   } catch { return Promise.resolve('denied'); }

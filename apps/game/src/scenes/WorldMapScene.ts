@@ -1,3 +1,8 @@
+import {PATH_TRAIL_STYLE} from '../ui/pathTrailStyle';
+import {drawRiverMapTrail} from '../ui/riverMapTrail';
+import {regionMapSnapshots} from '../services/regionMapSnapshot';
+import {RIVER_MAP_ASSETS,type RegionMapConfig} from '../../../../packages/shared-types/src/region-map';
+import type {RegionMapSnapshot} from '../../../../packages/shared-types/src/region-map-snapshot';
 import {createPathNode,footAnchoredMapActor} from '../ui/pathNode';
 import {additionReveal,ADDITION_REVEAL_ART} from '../ui/additionReveal';
 import { GAME_TITLE } from '../../../../packages/shared-types/src/branding';
@@ -61,6 +66,8 @@ export class WorldMapScene extends Phaser.Scene {
   private selectedRegionId = 'number_forest';
   private resumeFromProfile = false;
   private finishAdditionReveal?:()=>void;
+  private finishRiverReveal?:()=>void;
+  private pendingManagedOverview=false;
   private completedLevels: string[] = [];
 
   // Containers
@@ -120,6 +127,15 @@ export class WorldMapScene extends Phaser.Scene {
   private leavingLevel = false;
   private pathNotice!: Phaser.GameObjects.Text;
   private catalogLoading = true;
+  private riverSnapshot?:RegionMapSnapshot;
+  private riverAvailable=false;
+  private pendingOverviewRefresh=false;
+  private riverRequest=0;
+  private authoredConfig():RegionMapConfig|undefined{return this.selectedRegionId==='subtraction_river'?this.riverSnapshot?.map?.config:undefined;}
+  private layoutLevels(){return layoutPath(getActiveCatalog(this.selectedRegionId),this.scale.height,this.selectedRegionId,this.authoredConfig());}
+  private riverPlayable(){return !!this.riverSnapshot?.released&&!!this.riverSnapshot.map&&this.riverSnapshot.levels.filter(p=>p.isBoss).length===1&&this.riverSnapshot.levels.filter(p=>!p.isBoss).length>=10;}
+  private isRiverUnlocked(){if(!gameApi.isMapAvailable('subtraction_river'))return false;const profile=gameApi.getProfile();return this.riverPlayable()&&(profile.isFastTrackEnabled||gameApi.getCachedLearningCatalog('addition_village').some(level=>level.isBoss&&profile.completedLevels.includes(level.levelId)));}
+
 
   // 6 Hòn Đảo Vùng Đất Đại lục Lớp 1 (Kích thước chuẩn không bị cắt clip)
   private readonly worldRegions: RegionData[] = [
@@ -153,7 +169,7 @@ export class WorldMapScene extends Phaser.Scene {
       width: 380,
       height: 332,
       isActive: false,
-      hintLockedVi: 'Dòng Sông Phép Trừ đang êm đềm chảy, bé khám phá Rừng Số Học trước nhé!'
+      hintLockedVi: 'Bé hoàn thành boss Làng Phép Cộng để khám phá Sông Phép Trừ nhé!'
     },
     {
       id: 'shape_city',
@@ -203,7 +219,8 @@ export class WorldMapScene extends Phaser.Scene {
     // 1. Tải nền biển nước pastel và con đường rừng cuộn ngang
     if (view === 'world-overview') image('02_world_overview_bg', 'assets/phase1/backgrounds/02/world-overview.png');
     if (view === 'region-level-path') {
-      if (this.selectedRegionId === 'addition_village') image('02_addition_village_path_bg', 'assets/phase-03/addition-village-path-tile.png');
+      if(this.selectedRegionId==='subtraction_river'){const key=this.authoredConfig()?.backgroundAssetId||'subtraction_river_path_tile_v5';const asset=RIVER_MAP_ASSETS[key];if(asset)image(key,asset.path);}
+      else if (this.selectedRegionId === 'addition_village') image('02_addition_village_path_bg', 'assets/phase-03/addition-village-path-tile.png');
       else image('02_forest_path_panoramic_bg', 'assets/phase1/backgrounds/02/forest-path-panoramic.webp');
     }
 
@@ -211,6 +228,7 @@ export class WorldMapScene extends Phaser.Scene {
     if (view === 'world-overview') {
       image('island_number_forest', 'assets/phase1/props/nature/island-number-forest.png');
       image('island_addition_village', 'assets/phase1/props/nature/island-addition-village.png');
+      image('island_subtraction_river','assets/phase1/props/nature/island-subtraction-river.png');
     }
     if (view === 'world-overview') image('island_addition_village_gray', 'assets/phase1/derivatives/island-addition-village-gray-v1.png');
     if (view === 'world-overview') image('island_subtraction_river_gray', 'assets/phase1/derivatives/island-subtraction-river-gray-v1.png');
@@ -248,7 +266,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.selectedRegionId = data.regionId || resumeRegion(gameApi.getProfile());
     const params = new URLSearchParams(window.location.search);
     if (params.get('view') === 'path' || params.get('scene') === '02_path') this.currentView = 'region-level-path';
-    this.builtViews.clear(); this.viewEpoch++;
+    this.builtViews.clear(); this.viewEpoch++;this.riverRequest++;this.riverSnapshot=regionMapSnapshots.peek('subtraction_river')||undefined;this.riverAvailable=false;this.pendingOverviewRefresh=false;
     this.overviewBg = this.realmTitle = this.realmSubtitle = undefined as never;
     this.pathActors = this.heroBody = this.neneBody = this.pathShadow = undefined as never;
   }
@@ -269,8 +287,9 @@ export class WorldMapScene extends Phaser.Scene {
     this.levelNodes.clear();
     this.reducedMotion = prefersReducedMotion();
     const cached=gameApi.getCachedLearningCatalog(this.selectedRegionId);
-    setDynamicCatalog(cached.length?cached.map(level=>({levelId:level.levelId,order:level.order,nameVi:level.nameVi,isBoss:Boolean(level.isBoss)})):this.selectedRegionId==='addition_village'?[]:FOREST_CATALOG,cached.length?cached:this.selectedRegionId==='addition_village'?[]:seed.levels);
-    this.forestLevels = layoutPath(getActiveCatalog(), this.scale.height, this.selectedRegionId);
+    const initial=!gameApi.isMapAvailable(this.selectedRegionId)?[]:this.selectedRegionId==='subtraction_river'&&this.isRiverUnlocked()?this.riverSnapshot?.levels||[]:this.selectedRegionId==='subtraction_river'?[]:cached.length?cached:this.selectedRegionId==='number_forest'?seed.levels:[];
+    setDynamicCatalog(initial.map(level=>({levelId:level.levelId,order:level.order,nameVi:level.nameVi,isBoss:Boolean(level.isBoss)})),initial,this.selectedRegionId);
+    this.forestLevels = this.layoutLevels();
 
     // 1. Đồng bộ thông tin nhân vật từ hồ sơ bé (Character Continuity Guarantee)
     const profile = gameApi.getProfile();
@@ -294,12 +313,20 @@ export class WorldMapScene extends Phaser.Scene {
     // 3. Khởi tạo các View
     const required = this.queueMapAssets(this.currentView);
     if (required.some(key => !this.textures.exists(key))) {
-      gameButton(this, width / 2, this.scale.height / 2, 'Thử lại', () => this.scene.restart({view: this.currentView}), true); return;
+      gameButton(this, width / 2, this.scale.height / 2, 'Thử lại', () => this.scene.restart({view: this.currentView,regionId:this.selectedRegionId}), true); return;
     }
     this.buildView(this.currentView);
     this.createTopHUD();
     void this.refreshCatalogAndPath();
-    if(this.currentView==='world-overview'&&this.selectedRegionId!=='addition_village')void gameApi.getLearningCatalog('addition_village');
+    {const epoch=this.viewEpoch;void gameApi.refreshMapAvailability().then(changed=>{
+      if(!changed||epoch!==this.viewEpoch||!this.sys.isActive())return;
+      this.refreshManagedOverview();
+      if(this.currentView==='region-level-path'&&!gameApi.isMapAvailable(this.selectedRegionId)){setDynamicCatalog([],[],this.selectedRegionId);this.forestLevels=[];this.rebuildPath();}
+    });}
+    if(this.currentView==='world-overview'||this.selectedRegionId==='subtraction_river'){
+      const epoch=this.viewEpoch;void gameApi.getLearningCatalog('addition_village',()=>{if(epoch===this.viewEpoch&&this.sys.isActive()){this.refreshRiverOverview();if(this.selectedRegionId==='subtraction_river')void this.refreshRiverMap();}}).then(()=>{if(epoch===this.viewEpoch&&this.sys.isActive()){this.refreshRiverOverview();if(this.selectedRegionId==='subtraction_river')void this.refreshRiverMap();}});
+      void this.refreshRiverMap();
+    }
 
     // 4. Thiết lập hiển thị View ban đầu
     if (this.currentView === 'world-overview') {
@@ -361,7 +388,7 @@ export class WorldMapScene extends Phaser.Scene {
         soundService.speakPrompt('Chưa tải đủ hình. Bé chạm lại để thử nhé.'); return;
       }
       if (view === 'region-level-path') {
-        this.forestLevels = layoutPath(getActiveCatalog(), this.scale.height, this.selectedRegionId);
+        this.forestLevels = this.layoutLevels();
       }
       this.buildView(view); done();
     };
@@ -370,6 +397,7 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   private async refreshCatalogAndPath(): Promise<void> {
+    if(this.selectedRegionId==='subtraction_river'){await this.refreshRiverMap();return;}
     try {
       const regionId = this.selectedRegionId;
       this.catalogLoading = true;
@@ -382,16 +410,16 @@ export class WorldMapScene extends Phaser.Scene {
           return;
         }
         this.catalogLoading = false;
-        const source = levels?.length ? levels : regionId === 'addition_village' ? [] : seed.levels.filter(level => level.worldId === 'number_forest');
-        if (source.length > 0 || regionId==='addition_village') {
+        const source = gameApi.isMapAvailable(regionId)?levels:[];
+        if (Array.isArray(source)) {
           const catalog = source.map((lvl: any) => ({
             levelId: lvl.levelId,
             order: lvl.order,
             nameVi: lvl.nameVi,
             isBoss: Boolean(lvl.isBoss),
           }));
-          setDynamicCatalog(catalog, levels);
-          this.forestLevels = layoutPath(getActiveCatalog(), this.scale.height, this.selectedRegionId);
+          setDynamicCatalog(catalog, levels,regionId);
+          this.forestLevels = this.layoutLevels();
           if (this.currentView === 'region-level-path' && this.builtViews.has('region-level-path')) {
             this.cancelPathMotion();
             this.tweens.killTweensOf(this.pathContainer.list);
@@ -407,8 +435,58 @@ export class WorldMapScene extends Phaser.Scene {
       this.catalogLoading=false;
     }
   }
+  private rebuildPath(){
+    if(!this.builtViews.has('region-level-path'))return;
+    this.cancelPathMotion();this.tweens.killTweensOf(this.pathContainer.list);this.pathContainer.removeAll(true);
+    this.gameTexts=this.gameTexts.filter(text=>text.active);this.levelNodes.clear();this.createForestPathView();
+  }
+  private refreshManagedOverview(){
+    if(this.viewTransitioning||this.islandHopping||this.finishRiverReveal||this.finishAdditionReveal){this.pendingManagedOverview=true;return;}
+    this.pendingManagedOverview=false;
+    if(this.builtViews.has('world-overview')){this.overviewContainer.removeAll(true);this.gameTexts=this.gameTexts.filter(text=>text.active);this.createWorldOverviewView();this.pauseView(this.overviewContainer,this.currentView!=='world-overview');}
+  }
+  private refreshRiverOverview(){
+    if(!this.sys.isActive())return;
+    const available=Boolean(this.isRiverUnlocked());
+    if(available===this.riverAvailable)return;
+    if(this.viewTransitioning||this.islandHopping||this.finishRiverReveal||this.finishAdditionReveal){this.pendingOverviewRefresh=true;return;}
+    this.riverAvailable=available;this.pendingOverviewRefresh=false;
+    if(this.builtViews.has('world-overview')){
+      this.tweens.killTweensOf(this.overviewContainer.list);
+      this.overviewContainer.removeAll(true);this.gameTexts=this.gameTexts.filter(text=>text.active);this.createWorldOverviewView();
+      this.pauseView(this.overviewContainer,this.currentView!=='world-overview');
+    }
+  }
+  private async refreshRiverMap(){
+    const epoch=this.viewEpoch,request=++this.riverRequest,childId=gameApi.getProfile().childId;
+    const alive=()=>epoch===this.viewEpoch&&request===this.riverRequest&&childId===gameApi.getProfile().childId&&this.sys.isActive();
+    const apply=(snapshot:RegionMapSnapshot)=>{
+      if(!alive())return;
+      if(this.viewTransitioning||this.islandHopping||this.isMovingHero){this.pendingCatalogApply=()=>apply(snapshot);return;}
+      this.riverSnapshot=snapshot;this.refreshRiverOverview();
+      if(this.selectedRegionId!=='subtraction_river')return;
+      this.catalogLoading=false;
+      const levels=this.isRiverUnlocked()?snapshot.levels:[];
+      setDynamicCatalog(levels.map(level=>({levelId:level.levelId,order:level.order,nameVi:level.nameVi,isBoss:level.isBoss})),levels,'subtraction_river');
+      this.forestLevels=this.layoutLevels();
+      const required=this.queueMapAssets('region-level-path');
+      const finish=()=>{if(alive()&&this.selectedRegionId==='subtraction_river'&&this.riverSnapshot?.catalogRevisionId===snapshot.catalogRevisionId){
+        if(this.viewTransitioning||this.islandHopping||this.isMovingHero){this.pendingCatalogApply=finish;return;}
+        if(required.some(key=>!this.textures.exists(key))){this.cancelPathMotion();this.pathContainer.removeAll(true);this.levelNodes.clear();this.forestLevels=[];this.bgPanels=[];this.pathActors=undefined as never;
+          this.pathContainer.setX(0);this.minScrollX=this.maxScrollX=this.pathScrollX=0;
+          this.pathContainer.add(this.add.text(this.scale.width/2,this.scale.height*.43,'Chưa tải đủ hình. Con thử lại nhé.',{fontFamily:"'Baloo 2', Nunito, sans-serif",fontSize:'34px',color:'#5C3D2E',stroke:'#FFF8EE',strokeThickness:5}).setOrigin(.5));
+          this.pathContainer.add(gameButton(this,this.scale.width/2,this.scale.height*.6,'Thử lại',()=>void this.refreshRiverMap(),this.reducedMotion));return;}
+        this.rebuildPath();
+      }};
+      if(this.load.isLoading()){this.load.once('complete',finish);}
+      else if(this.load.list.size){this.load.once('complete',finish);this.load.start();}else finish();
+    };
+    let delivered=false;
+    try{const snapshot=await regionMapSnapshots.read('subtraction_river',{alive,fresh:s=>{delivered=true;apply(s);}});if(alive()&&!delivered)apply(snapshot);}
+    catch{if(alive()&&this.selectedRegionId==='subtraction_river'){this.catalogLoading=false;this.rebuildPath();}}
+  }
   private isAdditionIslandUnlocked(): boolean {
-    return this.fastTrack || this.completedLevels.some(id=>/^av_\d{3}$/.test(id)) || FOREST_CATALOG.every(level => this.completedLevels.includes(level.levelId));
+    return gameApi.isMapAvailable('addition_village')&&(this.fastTrack || this.completedLevels.some(id=>/^av_\d{3}$/.test(id)) || FOREST_CATALOG.every(level => this.completedLevels.includes(level.levelId)));
   }
   private pauseView(container: Phaser.GameObjects.Container, paused: boolean) {
     const objects: Phaser.GameObjects.GameObject[] = [];
@@ -459,7 +537,8 @@ export class WorldMapScene extends Phaser.Scene {
     // Dựng 6 hòn đảo Chibi
     this.worldRegions.forEach((region) => {
       const additionUnlocked = region.id === 'addition_village' && this.isAdditionIslandUnlocked();
-      if (region.id === 'number_forest' || additionUnlocked) {
+      const riverUnlocked=region.id==='subtraction_river'&&this.isRiverUnlocked();
+      if ((region.id === 'number_forest'&&gameApi.isMapAvailable(region.id)) || additionUnlocked || riverUnlocked) {
         this.createAvailableIsland(region, additionUnlocked);
       } else {
         this.createLockedGrayscaleIsland(region);
@@ -478,7 +557,8 @@ export class WorldMapScene extends Phaser.Scene {
     const islandGroup = this.add.container(posX, posY).setDepth(10);
     this.regionGroups.push({ group: islandGroup, region });
 
-    const focusRegionId = this.isAdditionIslandUnlocked() ? resumeRegion(gameApi.getProfile()) : 'number_forest';
+    const preferredRegion=resumeRegion(gameApi.getProfile());
+    const focusRegionId=preferredRegion==='subtraction_river'&&this.isRiverUnlocked()?'subtraction_river':preferredRegion==='addition_village'&&this.isAdditionIslandUnlocked()?'addition_village':'number_forest';
     const isCurrentIsland = region.id === focusRegionId;
 
     // Hào quang và sao chỉ đánh dấu đảo có nhân vật của bé.
@@ -578,7 +658,8 @@ export class WorldMapScene extends Phaser.Scene {
     });
 
     islandImg.on('pointerdown', () => this.hopToIsland(region, islandGroup));
-    if(newlyUnlocked){
+    if(region.id==='subtraction_river')islandGroup.setData('riverRevealImage',islandImg);
+    if(newlyUnlocked&&region.id==='addition_village'){
       const childId=gameApi.getProfile().childId,key='math_kids_addition_reveal_seen_v3_'+childId,registryKey='addition-island-reveal-seen-v3:'+childId;
       let seen=Boolean(this.registry.get(registryKey));try{seen ||= localStorage.getItem(key)==='true';}catch{}
       if(!seen){
@@ -589,13 +670,25 @@ export class WorldMapScene extends Phaser.Scene {
     }
   }
 
+  private revealRiverIsland(){
+    if(this.currentView!=='world-overview'||this.viewTransitioning||this.finishAdditionReveal||this.finishRiverReveal||!this.isRiverUnlocked())return;
+    const entry=this.regionGroups.find(({region,group})=>region.id==='subtraction_river'&&group.getData('riverRevealImage'));
+    if(!entry)return;
+    const childId=gameApi.getProfile().childId,key='math_island_reveal_v2:'+childId+':1:subtraction_river';
+    let seen=Boolean(this.registry.get(key));try{seen ||= localStorage.getItem(key)==='shown';}catch{}
+    if(seen)return;
+    const acknowledge=()=>{this.finishRiverReveal=undefined;this.registry.set(key,true);try{localStorage.setItem(key,'shown');}catch{}};
+    const finish=additionReveal(this,entry.group,entry.group.getData('riverRevealImage'),entry.region.width,entry.region.height,this.reducedMotion,acknowledge,{grayKey:'island_subtraction_river_gray',nameVi:entry.region.nameVi});
+    if(!this.reducedMotion)this.finishRiverReveal=finish;
+  }
+
   /** Move the selected child and Nene, never the island landmark. */
   private hopToIsland(region: RegionData, destination: Phaser.GameObjects.Container): void {
     if (this.islandHopping || this.viewTransitioning || this.currentView !== 'world-overview') return;
     const hero = this.overviewHero, nene = this.overviewNene;
     if (!hero?.active || !nene?.active) return;
     this.islandHopping = true;
-    this.finishAdditionReveal?.();
+    this.finishAdditionReveal?.();this.finishRiverReveal?.();
     const epoch = this.viewEpoch;
     // Normalize hover scale before moving sprites into the shared overview layer.
     this.regionGroups.forEach(({group}) => { this.tweens.killTweensOf(group); group.setScale(1); });
@@ -767,8 +860,8 @@ export class WorldMapScene extends Phaser.Scene {
     this.pathBuiltForRegion = this.selectedRegionId;
     this.pathNotice?.destroy();
     const { width, height } = this.scale;
-    this.pathWidth = pathWidth(this.forestLevels, this.selectedRegionId);
-    const backgroundKey = this.selectedRegionId === 'addition_village' ? '02_addition_village_path_bg' : '02_forest_path_panoramic_bg';
+    this.pathWidth = pathWidth(this.forestLevels, this.selectedRegionId,this.authoredConfig());
+    const backgroundKey = this.selectedRegionId==='subtraction_river'?(this.authoredConfig()?.backgroundAssetId||'subtraction_river_path_tile_v5'):this.selectedRegionId === 'addition_village' ? '02_addition_village_path_bg' : '02_forest_path_panoramic_bg';
     const background = this.textures.get(backgroundKey).getSourceImage();
     // Keep the source ratio; recycle a fixed 2–3 panel pool as the child pans.
     this.bgPanelWidth = Math.round(background.width * (height / background.height));
@@ -778,23 +871,25 @@ export class WorldMapScene extends Phaser.Scene {
       const p = this.add.image(i * this.bgPanelWidth, height / 2, backgroundKey)
         .setOrigin(0, 0.5)
         .setScale(height / background.height)
-        .setFlipX(i % 2 === 1);
+        .setFlipX(this.selectedRegionId!=='subtraction_river'&&i % 2 === 1);
       this.bgPanels.push(p);
       this.pathContainer.add(p);
     }
     const trail = this.add.graphics();
-    // Inner chocolate-brown stroke matching the game's #9A5B3A style
-    trail.lineStyle(7, 0x9A5B3A, .7);
-    this.forestLevels.slice(1).forEach((level, index) => {
-      const previous = this.forestLevels[index];
-      trail.strokeLineShape(new Phaser.Geom.Line(previous.x, previous.y, level.x, level.y));
-    });
+    if(this.selectedRegionId==='subtraction_river')drawRiverMapTrail(trail,this.forestLevels);
+    else {
+      trail.lineStyle(PATH_TRAIL_STYLE.width,PATH_TRAIL_STYLE.color,PATH_TRAIL_STYLE.alpha);
+      this.forestLevels.slice(1).forEach((level,index)=>{
+        const previous=this.forestLevels[index];
+        trail.strokeLineShape(new Phaser.Geom.Line(previous.x,previous.y,level.x,level.y));
+      });
+    }
     this.pathContainer.add(trail);
     const saved = this.registry.get('region-path-focus:'+this.selectedRegionId+':'+gameApi.getProfile().childId) as { levelId: string; scrollX: number } | undefined;
     const step = resolveFocus(this.forestLevels, (this.resumeFromProfile ? this.currentLevelId : saved?.levelId) || this.currentLevelId, this.completedLevels, this.fastTrack);
     if(!step){
       this.pathActors=this.heroBody=this.neneBody=undefined as never;
-      const text=this.add.text(width/2,height*.43,this.catalogLoading?'Đang nạp các trạm chơi…':'Chưa tải được trạm đã xuất bản. Con thử lại nhé.',{fontFamily:"'Baloo 2', Nunito, sans-serif",fontSize:'34px',color:'#5C3D2E',stroke:'#FFF8EE',strokeThickness:5,align:'center',wordWrap:{width:width*.7}}).setOrigin(.5);
+      const text=this.add.text(width/2,height*.43,this.catalogLoading?'Đang nạp các trạm chơi…':this.selectedRegionId==='subtraction_river'&&!this.isRiverUnlocked()?'Sông chưa mở. Con quay về bản đồ thế giới nhé.':'Chưa có trạm đã xuất bản. Con thử lại nhé.',{fontFamily:"'Baloo 2', Nunito, sans-serif",fontSize:'34px',color:'#5C3D2E',stroke:'#FFF8EE',strokeThickness:5,align:'center',wordWrap:{width:width*.7}}).setOrigin(.5);
       this.pathContainer.add(text);this.gameTexts.push(text);
       if(!this.catalogLoading)this.pathContainer.add(gameButton(this,width/2,height*.6,'Thử lại',()=>void this.refreshCatalogAndPath(),this.reducedMotion));
       this.minScrollX=this.maxScrollX=this.pathScrollX=0;this.pathContainer.setX(0);return;
@@ -995,9 +1090,9 @@ export class WorldMapScene extends Phaser.Scene {
         const progress = { t: 0 };
         this.pathHopTween = this.tweens.add({ targets: progress, t: 1, duration, ease: 'Linear',
           onUpdate: () => {
-            const point = hopPoint(start, end, progress.t, 42);
+            const point = hopPoint(start, end, progress.t, this.authoredConfig()?.layout.hopArc??42);
             this.pathActors.setPosition(point.x, point.y);
-            this.pathShadow.setY(4 * 42 * progress.t * (1 - progress.t)).setAlpha(1 - .4 * Math.sin(Math.PI * progress.t));
+            this.pathShadow.setY(4 * (this.authoredConfig()?.layout.hopArc??42) * progress.t * (1 - progress.t)).setAlpha(1 - .4 * Math.sin(Math.PI * progress.t));
           },
           onComplete: () => {
             if (epoch !== this.motionEpoch) return;
@@ -1044,7 +1139,7 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   private savePathFocus(): void {
-    if (!this.builtViews.has('region-level-path')) return;
+    if (!this.builtViews.has('region-level-path')||!this.forestLevels.length) return;
     this.registry.set('region-path-focus:'+this.selectedRegionId+':'+gameApi.getProfile().childId, { levelId: this.currentLevelId, scrollX: this.pathContainer.x });
     if (this.currentView === 'region-level-path') {
       const profile = gameApi.getProfile();
@@ -1077,15 +1172,18 @@ export class WorldMapScene extends Phaser.Scene {
   // ===========================================================================
   private transitionToRegionPath(regionId: string): void {
     if (this.viewTransitioning) return;
+    if(regionId==='subtraction_river'&&!this.isRiverUnlocked())return;
     this.resumeFromProfile = false;
     this.selectedRegionId = regionId;
     this.registry.set('world-map-region', regionId);
     this.completedLevels = gameApi.getProfile().completedLevels || [];
+    if(!gameApi.isMapAvailable(regionId))return;
     if (regionId === 'addition_village' && !this.isAdditionIslandUnlocked()) return;
     const cached=gameApi.getCachedLearningCatalog(regionId);
-    setDynamicCatalog(cached.length?cached.map(level=>({levelId:level.levelId,order:level.order,nameVi:level.nameVi,isBoss:Boolean(level.isBoss)})):regionId==='addition_village'?[]:FOREST_CATALOG,cached.length?cached:regionId==='addition_village'?[]:seed.levels);
+    const initial=regionId==='subtraction_river'?this.riverSnapshot?.levels||[]:cached.length?cached:regionId==='number_forest'?seed.levels:[];
+    setDynamicCatalog(initial.map(level=>({levelId:level.levelId,order:level.order,nameVi:level.nameVi,isBoss:Boolean(level.isBoss)})),initial,regionId);
     void this.refreshCatalogAndPath();
-    this.forestLevels = layoutPath(getActiveCatalog(), this.scale.height, this.selectedRegionId);
+    this.forestLevels = this.layoutLevels();
     soundService.stopVoice();
     this.ensureView('region-level-path', () => {
       this.currentView = 'region-level-path'; this.savePathFocus(); this.startPathIdle();
@@ -1102,6 +1200,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.cancelPathMotion();
     this.savePathFocus();
     this.pathNotice?.setVisible(false); soundService.stopVoice();
+    void this.refreshRiverMap();
     const profile = gameApi.getProfile();
     this.completedLevels = profile.completedLevels || [];
     this.totalStars = profile.totalStars || 0;
@@ -1343,6 +1442,7 @@ export class WorldMapScene extends Phaser.Scene {
     // Cập nhật vị trí các hòn đảo theo tỉ lệ màn hình
     this.regionGroups.forEach(({ group, region }) => group.setPosition(width * region.relX, height * region.relY));
 
+    if(this.selectedRegionId==='subtraction_river'&&this.builtViews.has('region-level-path')){this.forestLevels=this.layoutLevels();this.rebuildPath();}
     // Cập nhật scroll bounds cho Path
     if (this.builtViews.has('region-level-path')) {
       this.maxScrollX = 0;
@@ -1376,7 +1476,7 @@ export class WorldMapScene extends Phaser.Scene {
           panel.x -= totalSpan;
         }
         const panelIdx = Math.round(panel.x / this.bgPanelWidth);
-        panel.setFlipX(Math.abs(panelIdx) % 2 === 1);
+        panel.setFlipX(this.selectedRegionId!=='subtraction_river'&&Math.abs(panelIdx) % 2 === 1);
       }
     }
 
@@ -1401,6 +1501,12 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   update(): void {
+    this.revealRiverIsland();
+    if(this.pendingManagedOverview)this.refreshManagedOverview();
+    if(!this.viewTransitioning&&!this.islandHopping&&!this.isMovingHero){
+      if(this.pendingOverviewRefresh)this.refreshRiverOverview();
+      const apply=this.pendingCatalogApply;this.pendingCatalogApply=undefined;apply?.();
+    }
     if (this.currentView === 'region-level-path') {
       this.updateVirtualPathView();
     }
@@ -1411,7 +1517,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.pendingCatalogApply = undefined;
     this.finishViewTransition = undefined;
     this.viewFade?.remove(); this.viewFade = undefined;
-    this.finishAdditionReveal=undefined;
+    this.finishAdditionReveal=undefined;this.finishRiverReveal=undefined;this.pendingManagedOverview=false;
     this.stopLooking();
     this.scale.off('resize', this.handleResize, this);
     this.cancelPathMotion();

@@ -49,6 +49,7 @@ export const PHASE3_DESCRIPTIONS:Record<string,string>={
  R05:'Xem quả rơi xuống hoặc được thêm vào, chọn dấu trừ hoặc cộng để mở cổng.',
  R06:'Xem tất cả lá trôi đi hoặc không bớt lá nào; làm quen phép trừ với số 0.',
  R07:'Xem gỗ trôi đi rồi chọn một trong ba cầu theo số gỗ còn lại.',
+ R09:'Nhìn đủ đèn sen trong một màn, quan sát một phần trôi về bến rồi chọn số còn ở vịnh. Không chuyển khay hoặc xác nhận phụ.',
  R08:'Khay mười ô giữ từng quả trong một ô; lấy bớt rồi chọn số còn lại, các ô trống giúp nhìn lượng đã bớt.',
  B10:'Thử thách đúng mười câu; trộn game phù hợp và chọn một trong năm boss dễ thương.',
 };

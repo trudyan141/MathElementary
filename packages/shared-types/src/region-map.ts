@@ -57,13 +57,25 @@ export function validateRegionMap(value: unknown): RegionMapConfig {
 /** A starting authoring form only; it must be saved/reviewed in Admin, never played as fallback. */
 export function newRiverMapDraft(): RegionMapConfig {
   return {schemaVersion: 1, regionId: 'subtraction_river', gradeLevel: 1, backgroundAssetId: 'subtraction_river_path_tile_v5',
-    layout: {referenceHeight: 1080, firstX: 280, spacingX: 300, heightPattern: [650, 660, 650, 640], tailBuffer: 320, hopArc: 46}};
+    layout: {referenceHeight: 1080, firstX: 280, spacingX: 300, heightPattern: [600, 710, 610, 720, 620, 710], tailBuffer: 320, hopArc: 46}};
 }
 export function authoredMapPoints(config: RegionMapConfig, placements: readonly MapPlacement[], height: number) {
   if (!Number.isFinite(height) || height <= 0) return [];
   const {layout} = config;
   return [...placements].sort((a, b) => a.order - b.order).map((p, i) => ({...p,
     x: layout.firstX + i * layout.spacingX, y: layout.heightPattern[i % layout.heightPattern.length] * height / layout.referenceHeight}));
+}
+
+/** Playable extent comes from stations, never the tile width or recycled panel count. */
+export function mapPathExtent(points:readonly {x:number}[],tailBuffer:number=280):number {
+  if(!points.length)return 0;
+  let lastX=0;
+  for(const point of points)lastX=Math.max(lastX,point.x);
+  return Math.max(560,lastX+tailBuffer);
+}
+/** Scroll is a positive offset shared by review and gameplay (game container uses its negation). */
+export function mapPathScrollLimit(points:readonly {x:number}[],viewportWidth:number,tailBuffer:number=280):number {
+  return Math.max(0,mapPathExtent(points,tailBuffer)-viewportWidth);
 }
 
 /** Asset registry metadata only, never authored placements or a fallback map/catalog. */
@@ -73,4 +85,10 @@ export const RIVER_MAP_ASSETS:Readonly<Record<string,{path:string;nativeSeamRead
   subtraction_river_path_tile_v3:{path:'assets/phase-03/subtraction-river-path-tile-v3.png',nativeSeamReady:false},
   subtraction_river_path_tile_v4:{path:'assets/phase-03/subtraction-river-path-tile-v4.png',nativeSeamReady:false},
   subtraction_river_path_tile_v5:{path:'assets/phase-03/subtraction-river-path-tile-v5.png',nativeSeamReady:true},
+};
+
+/** Existing runtime backgrounds reused for Admin review; no generated or mockup-derived textures. */
+export const MAP_PREVIEW_ASSETS:Readonly<Record<string,{path:string}>>={...RIVER_MAP_ASSETS,
+ '02_forest_path_panoramic_bg':{path:'assets/phase1/backgrounds/02/forest-path-panoramic.webp'},
+ 'addition_village_path_tile_v1':{path:'assets/phase-03/addition-village-path-tile.png'}
 };

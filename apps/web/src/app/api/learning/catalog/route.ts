@@ -1,3 +1,4 @@
+import {isMapExplicitlyClosed} from '@/src/lib/map-release-control';
 import { ensureAdditionAdminCatalog } from '@/src/lib/addition-admin-catalog';
 import { ORDERED_PLACEMENTS_CTE } from '@/src/lib/game-placement';
 import { NextRequest, NextResponse } from 'next/server';
@@ -22,6 +23,7 @@ export async function GET(request: NextRequest) {
   // 1. Nếu có kết nối PostgreSQL, truy vấn trực tiếp từ bảng game_blueprints & placements
   if (pool) {
     try {
+      if(await isMapExplicitlyClosed(pool,regionId))return NextResponse.json({regionId,source:'database',released:false,totalLevels:0,levels:[]},{headers:{'Cache-Control':'no-store'}});
       if(regionId==='addition_village')await ensureAdditionAdminCatalog(pool);
       const query = `
         WITH ${ORDERED_PLACEMENTS_CTE}
@@ -58,7 +60,7 @@ export async function GET(request: NextRequest) {
 
       const result = await pool.query(query, [regionId]);
 
-      if (result.rows.length > 0 || regionId==='addition_village') {
+      if (result.rows.length > 0 || ['addition_village','subtraction_river'].includes(regionId)) {
         return NextResponse.json({
           regionId,
           totalLevels: result.rows.length,
@@ -67,13 +69,13 @@ export async function GET(request: NextRequest) {
         });
       }
     } catch (error) {
-      console.warn('[CatalogAPI] Database query failed, falling back to seed file:', error);
+      return NextResponse.json({error:'Published catalog unavailable'},{status:503});
     }
   }
 
   // 2. Fallback nếu DB trống hoặc chưa migrate: Đọc từ docs/seed-levels-phase1.json cho vùng number_forest
   try {
-    if(regionId==='addition_village')return NextResponse.json({error:'Published Addition catalog unavailable'},{status:503});
+    if(['addition_village','subtraction_river'].includes(regionId))return NextResponse.json({error:'Published region catalog unavailable'},{status:503});
     if (regionId === 'number_forest') {
       const { join } = await import('node:path');
       let seedData: { levels: any[] } = { levels: [] };

@@ -27,9 +27,10 @@ async function main(){
  const invalid=db();await assert.rejects(publishRegionMap(invalid.pool,region,{...input,manualQaConfirmed:false}));assert.equal(invalid.connects,0);
  assert.equal(inspectMapPublication(draft,placements,true,null).ready,false);
  const blocked=db();await assert.rejects(publishRegionMap(blocked.pool,region,input),MapPublicationBlocked);assert.equal(blocked.calls.at(-1),'ROLLBACK');assert.equal(blocked.releases,1);assert.ok(!blocked.calls.some(s=>s.startsWith('UPDATE')));
- const runtime=REGION_MAP_RUNTIME_RELEASED as Record<string,boolean>;runtime[region]=true;RIVER_MAP_ASSETS[config.backgroundAssetId].nativeSeamReady=true;
+ const runtime=REGION_MAP_RUNTIME_RELEASED as Record<string,boolean>,originalRuntime=runtime[region];runtime[region]=true;RIVER_MAP_ASSETS[config.backgroundAssetId].nativeSeamReady=true;
  try{
   const before=JSON.stringify(placements);assert.equal(inspectMapPublication(draft,placements,true,null).ready,true);assert.equal(JSON.stringify(placements),before);
+  for(const count of [11,14,19]){const rows=Array.from({length:count},(_,i)=>({...placements[0],placementId:'dynamic-'+i,levelId:'dynamic-game-'+i,order:i+1,isBoss:i===count-1,prerequisiteId:i?'dynamic-'+(i-1):null}));assert.equal(inspectMapPublication(draft,rows,true,null).ready,true,'Published catalog size is dynamic');}
   const variants=[placements.slice(0,14),placements.map(p=>({...p,isBoss:false})),placements.map((p,i)=>({...p,status:i===1?'hidden':p.status})),placements.map((p,i)=>({...p,prerequisiteId:i===0?'p2':p.prerequisiteId})),placements.map((p,i)=>({...p,gameplayData:i===0?{targetCount:-1}:p.gameplayData}))];
   for(const rows of variants)assert.equal(inspectMapPublication(draft,rows,true,null).ready,false);
   assert.equal(inspectMapPublication({...draft,config:{...config,layout:{...config.layout,heightPattern:[800]}}},placements,true,null).ready,false);
@@ -39,7 +40,7 @@ async function main(){
   const good=db();assert.equal((await publishRegionMap(good.pool,region,input)).mapRevisionId,'map1');assert.equal(good.calls[0],'BEGIN ISOLATION LEVEL SERIALIZABLE');assert.equal(good.calls.at(-1),'COMMIT');assert.equal(good.releases,1);
   const writes=good.calls.filter(s=>/^(UPDATE|INSERT|DELETE|CREATE|ALTER)/.test(s));assert.equal(writes.length,1);assert.ok(writes[0].startsWith('UPDATE game_region_map_heads SET published_revision_id='));
   const concurrent=db({serialization:true});await assert.rejects(publishRegionMap(concurrent.pool,region,input),RegionMapConflict);assert.equal(concurrent.calls.at(-1),'ROLLBACK');assert.equal(concurrent.releases,1);
- }finally{runtime[region]=false;RIVER_MAP_ASSETS[config.backgroundAssetId].nativeSeamReady=false;}
- console.log('PASS: publication capability/seam/15-station/boss/geometry/compiler/prior prerequisite gates, no payload mutation, manual QA validation, draft+catalog CAS, serializable promotion of existing immutable map pointer only, rollback/release/concurrency handling. Mock DB; real Admin publish/manual Canvas pending.');
+ }finally{runtime[region]=originalRuntime;RIVER_MAP_ASSETS[config.backgroundAssetId].nativeSeamReady=false;}
+ console.log('PASS: publication capability/seam/dynamic-count/minimum-ten-sources/boss/geometry/compiler/prior prerequisite gates, no payload mutation, manual QA validation, draft+catalog CAS, serializable promotion of existing immutable map pointer only, rollback/release/concurrency handling. Mock DB; real Admin publish/manual Canvas pending.');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

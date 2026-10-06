@@ -1,3 +1,4 @@
+import {isMapExplicitlyClosed} from './map-release-control';
 import {createHash} from 'node:crypto';
 import type {Pool} from 'pg';
 import {isMapRegionId,validateRegionMap,RIVER_MAP_ASSETS,type MapRegionId} from '../../../../packages/shared-types/src/region-map';
@@ -5,7 +6,7 @@ import {validateRegionMapSnapshot,type RegionMapSnapshot,type PublishedMapLevel}
 import {RegionMapNotFound} from './region-map-store';
 import {ORDERED_PLACEMENTS_CTE} from './game-placement';
 /** A runtime release capability, independent of authoring-region active and child unlock. */
-export const REGION_MAP_RUNTIME_RELEASED:Readonly<Partial<Record<MapRegionId,boolean>>>={subtraction_river:false};
+export const REGION_MAP_RUNTIME_RELEASED:Readonly<Partial<Record<MapRegionId,boolean>>>={subtraction_river:true};
 function snapshot(regionId:MapRegionId,map:RegionMapSnapshot['map'],levels:PublishedMapLevel[]):RegionMapSnapshot{
  const catalogRevisionId=createHash('sha256').update(JSON.stringify({regionId,gradeLevel:1,mapRevisionId:map?.revisionId||null,levels})).digest('hex');
  return validateRegionMapSnapshot({schemaVersion:1,source:'database',regionId,gradeLevel:1,released:!!map,map,catalogRevisionId,levels},regionId);
@@ -19,7 +20,7 @@ export async function readPublishedRegionMap(db:Pool,regionId:string):Promise<Re
   const region=await client.query('SELECT region_id,is_active FROM game_region_catalogs WHERE region_id=$1 AND grade_level=1',[regionId]);
   if(!region.rowCount)throw new RegionMapNotFound('Vùng Lớp 1 chưa có trong Admin.');
   let result=snapshot(regionId,null,[]);
-  if(region.rows[0].is_active&&REGION_MAP_RUNTIME_RELEASED[regionId]){
+  if(region.rows[0].is_active&&REGION_MAP_RUNTIME_RELEASED[regionId]&&!await isMapExplicitlyClosed(client,regionId)){
    const exists=await client.query("SELECT to_regclass('game_region_map_heads') AS table_name");
    if(exists.rows[0]?.table_name){
     const head=await client.query(`SELECT v.* FROM game_region_map_heads h JOIN game_region_map_versions v ON v.revision_id=h.published_revision_id WHERE h.region_id=$1 AND v.region_id=$1 AND v.grade_level=1`,[regionId]);

@@ -19,6 +19,10 @@ Helper chỉ xuất mục khớp; open task/active decision có thể vượt li
 
 Số trạm trong plan/log chỉ là snapshot hoặc mục tiêu thiết kế; cần catalog hiện tại thì kiểm nguồn Admin/database theo [quy trình](documentation-policy.md#dữ-liệu-admin-động-và-số-trạm). Founder giao bằng lời bình thường; xem [ví dụ tiếp Phase 3 có sơ đồ](documentation-policy.md#ví-dụ-lệnh-kiểm-tra-và-làm-tiếp-phase-3).
 
+Feature có mẫu đã hoàn thành: theo [quy trình đối chiếu và kiểm hồi quy](phases/shared-asset-screen-workflow.md#quy-trinh-doi-chieu-feature-da-co) trước khi sửa source; giữ style/component chung, kiểm hành vi biên và phân biệt source PASS với Founder QA.
+
+Dựng hoặc sửa UX/UI: đọc [workflow quyết định UX và review toàn luồng](phases/shared-asset-screen-workflow.md#ux-ui-review-before-and-after-change) trước khi chọn bố cục; áp dụng cho cả feature mới và sửa nhỏ trong Admin/game. Phân biệt hướng dẫn UX với hướng dẫn component, kiểm layout suy ra từ dữ liệu và báo rõ phần UX chưa được kiểm thực tế.
+
 ## Owner theo nội dung
 
 | Công việc | Owner chính | Đọc bổ sung khi bị tác động |

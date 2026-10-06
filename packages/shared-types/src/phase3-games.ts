@@ -47,6 +47,7 @@ export function compilePhase3(id:string,mechanic:string,raw:Record<string,any>){
  const profile=PHASE3_PROFILES.find(p=>p[0]===d.profile&&p[2]===mechanic);if(!profile||d.mode!==profile[3]&&!(d.adventureVersion===2&&['A03','S03','A06','S05'].includes(d.profile)&&d.mode==='two_ops'))throw Error('Profile / chế độ không khớp mechanic');
  if(mechanic==='task_variant'&&d.riverVersion===1)return {data:d,questions:compileRiver(id,d),screenId:PHASE3_SCREENS[mechanic]};
  if(mechanic==='task_variant'&&d.adventureVersion===2)return {data:d,questions:compileArithmeticAdventure(id,d),screenId:PHASE3_SCREENS[mechanic]};
+ if(mechanic==='review_manifest'&&d.bossSelection!==undefined&&!['manual','published_region'].includes(d.bossSelection))throw Error('Nguồn trò chơi boss không hợp lệ');
  const qs:Phase3Question[]=[];const q=(expected:string|number,options:(string|number)[],prompt:string,data=d,suffix=String(qs.length+1))=>{if(!options.includes(expected)||new Set(options).size!==options.length)throw Error('Lựa chọn đáp án không hợp lệ');qs.push({id:id+':p3:'+suffix,expected,options,prompt,data});};
  if(mechanic==='place_value'){
   if(d.mode==='build'){const n=num(d.target,0,99,'Số mục tiêu');q(n,Array.from({length:100},(_,i)=>i),`Con kéo bó chục và que đơn vị để tạo số ${n} nhé.`);}
@@ -96,7 +97,7 @@ export function compilePhase3(id:string,mechanic:string,raw:Record<string,any>){
   });
   if(mechanic==='review_manifest'&&qs.length!==10)throw Error('Boss phải sinh đúng 10 câu; không dùng dạng hai câu / ghép rồi đếm trong boss');
  }
- if(!qs.length)throw Error('Không có câu chơi');return {data:d,questions:qs,screenId:PHASE3_SCREENS[mechanic]};
+ if(!qs.length)throw Error('Không có câu chơi');return {data:d,questions:qs,screenId:mechanic==='review_manifest'&&d.bossSelection==='published_region'?'BossRun':PHASE3_SCREENS[mechanic]};
 }
 /** Finite deterministic recipes; caller recompiles and falls back to original on invalid authoring. */
 export function randomPhase3(mechanic:string,data:Record<string,any>,int:(min:number,max:number)=>number){

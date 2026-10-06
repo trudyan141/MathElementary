@@ -111,9 +111,9 @@ export class LessonScene extends Phaser.Scene {
   }
   protected setNenePose(key:string){
     // Coordinates belong to the current parent (the scrolling stream in 03B).
-    const {x,y,parentContainer}=this.nene;
+    const {x,y,parentContainer,visible}=this.nene;
     this.nene.destroy();
-    this.nene=art(this,x,y,key,205).setOrigin(.5,1).setDepth(40);
+    this.nene=art(this,x,y,key,205).setOrigin(.5,1).setDepth(40).setVisible(visible);
     parentContainer?.add(this.nene);
   }
   protected afterAnswer(_correct:boolean){}

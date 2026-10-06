@@ -11,6 +11,7 @@ import { CONTENT_RUNTIME_REVISION } from '../../../../../packages/shared-types/s
 
 type DraftBlueprint = {
   levelId: string;
+  worldId?: string;
   mechanicType: string;
   gameplayData: Record<string, unknown>;
   questionPromptVi: string;
@@ -113,7 +114,7 @@ export function DraftGamePreview({
         if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
         if(controller.signal.aborted)return;
         if (!result.isValid || !result.blueprint) throw new Error(result.error || 'Thông số chưa hợp lệ.');
-        setCompiledBlueprint(result.blueprint as DraftBlueprint);
+        setCompiledBlueprint({...result.blueprint,...(blueprint.worldId?{worldId:blueprint.worldId}:{} )} as DraftBlueprint);
         setCompileError('');
       }).catch((error) => {
         if (error instanceof DOMException && error.name === 'AbortError') return;

@@ -18,24 +18,24 @@ export class FamilySettingsScene extends Phaser.Scene {
  private async verify(){const generation=this.generation;try{const session=await getFamilySession(this.controller?.signal);if(generation!==this.generation||this.busy)return;this.hasSession=!!session;this.verified=!!session&&session.user.id===gameApi.getProfile().parentId;this.message=this.verified?'Đăng xuất để dùng Google khác.':'Cha mẹ đăng nhập để quản lý hồ sơ nhé.';}catch{if(generation!==this.generation||this.busy)return;this.verified=false;this.message='Chưa kết nối được tài khoản. Bé vẫn chơi được nhé.';}if(this.sys.isActive())this.redraw();}
  private draw(){const {width,height}=this.scale,cx=width/2,bg=this.add.image(cx,height/2,'closet_attic');bg.setScale(Math.max(width/bg.width,height/bg.height));art(this,cx,540,'parchment_modal',960).setDisplaySize(1400,980);
   this.label(cx,210,'CÀI ĐẶT',44);
-  mobileDisplayHelpButton(this,cx,990,460);
+  mobileDisplayHelpButton(this,cx-385,964,420);
   art(this,cx-385,295,'family_shield',95);
   this.label(cx-385,380,gameApi.getProfile().nickname,36);
   if(this.textures.exists(this.heroId+'_encourage'))art(this,cx-385,735,this.heroId+'_encourage',310).setOrigin(.5,1);
   this.label(cx-385,770,'Hành trình thuộc về gia đình.\nChỉ cha mẹ đổi quyền vượt cấp.',22).setWordWrapWidth(420);
-  const rowY=[310,406,502,598,694];
+  const rowY=[280,390,500,610,720];
   this.label(cx+60,rowY[0],'Vượt cấp',34);this.toggle(cx+440,rowY[0],gameApi.getProfile().isFastTrackEnabled,()=>void this.fastTrack(),this.verified&&!this.busy);
   this.label(cx+70,rowY[1],'Âm thanh',34);art(this,cx-180,rowY[1],'audio_speaker',75);this.toggle(cx+440,rowY[1],soundService.settings.voice>0,()=>{const on=soundService.settings.voice>0;(['music','effects','voice'] as const).forEach(c=>soundService.setVolume(c,on?0:c==='music'?.35:.7));this.redraw();},true);
   this.label(cx+65,rowY[2],'Giảm chuyển động',31);art(this,cx-180,rowY[2],'motion_leaf',75);this.toggle(cx+440,rowY[2],prefersReducedMotion(),()=>{soundService.setReducedMotion(!soundService.settings.reducedMotion);this.redraw();},true);
   this.label(cx+70,rowY[3],'Gợi ý tự động',31);this.toggle(cx+440,rowY[3],gamePreference('autoHints'),()=>{setGamePreference('autoHints',!gamePreference('autoHints'));this.redraw();},true);
   this.label(cx+70,rowY[4],'Hiện yêu cầu màn chơi',29);this.toggle(cx+440,rowY[4],gamePreference('showLevelRequirements'),()=>{setGamePreference('showLevelRequirements',!gamePreference('showLevelRequirements'));this.redraw();},true);
-  this.label(cx+120,765,this.message,23).setWordWrapWidth(760);
+  this.label(cx+120,815,this.message,23).setWordWrapWidth(760);
   const signedIn=this.hasSession||gameApi.getProfileOwner()!==GUEST_PARENT_ID;
   if(signedIn){
-   const logout=gameButton(this,cx+120,855,this.busy?'ĐANG XỬ LÝ…':'ĐĂNG XUẤT',()=>void this.logout(),prefersReducedMotion(),440);
+   const logout=gameButton(this,cx+120,910,this.busy?'ĐANG XỬ LÝ…':'ĐĂNG XUẤT',()=>void this.logout(),prefersReducedMotion(),440);
    if(this.busy)logout.disableInteractive().setAlpha(.6);
    if(this.verified){const manage=gameButton(this,cx-385,855,'Quản lý bạn chơi',()=>this.scene.start('CharacterSelectScene'),prefersReducedMotion(),370);if(this.busy)manage.disableInteractive().setAlpha(.6);}
-  }else {const login=gameButton(this,cx+120,855,'CHA MẸ ĐĂNG NHẬP',()=>this.scene.start('FamilyAuthScene'),true,440);if(this.busy)login.disableInteractive();}
+  }else {const login=gameButton(this,cx+120,910,'CHA MẸ ĐĂNG NHẬP',()=>this.scene.start('FamilyAuthScene'),true,440);if(this.busy)login.disableInteractive();}
   const safeX=Math.round(Math.max(90,Math.min(220,(width-1920)*.15+90)));
   const close=this.add.container(safeX,110);
   close.add(art(this,0,0,'close_button',76));

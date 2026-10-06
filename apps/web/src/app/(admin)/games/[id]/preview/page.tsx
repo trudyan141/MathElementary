@@ -54,6 +54,7 @@ export default function GamePreview() {
   }>("/api/admin/curriculum");
   const [nodeId, setNodeId] = useState("");
   const frame = useRef<HTMLIFrameElement>(null);
+  const [bossRounds,setBossRounds]=useState<unknown>();
   const [practiceSeed,setPracticeSeed]=useState<number|undefined>();
   const [selected, setSelected] = useState(""),
     [hero, setHero] = useState("chibi_bo_superman"),
@@ -115,14 +116,14 @@ export default function GamePreview() {
         b.contentHash === session.contentHash
       ) {
         if(b.practiceSeed!==practiceSeed)return;
-        setAnswers(b.answers);
+        setAnswers(b.answers);setBossRounds(b.bossRounds);
         setStatus(
           practiceSeed===undefined?"Đã hoàn thành lượt thử. Kiểm tra kết quả rồi xác nhận phiên bản.":"Đã thử biến thể chơi mới. Khởi động lại bài gốc để xác nhận phiên bản.",
         );
       } else if (b.type === "PREVIEW_ERROR" || b.type === "PREVIEW_CLOSED") {
         clearTimeout(timeout);
         setStatus("");
-        setAnswers(undefined);
+        setAnswers(undefined);setBossRounds(undefined);
         setAccepted(false);
         setError(b.error || "Đã đóng lượt thử");
       }
@@ -147,7 +148,7 @@ export default function GamePreview() {
     setErrorCode("");
     setSession(undefined);
     setPracticeSeed(undefined);
-    setAnswers(undefined);
+    setAnswers(undefined);setBossRounds(undefined);
     setAccepted(false);
     setStatus("Đang kết nối Canvas…");
     try {
@@ -184,6 +185,7 @@ export default function GamePreview() {
             previewToken: session.previewToken,
             runtimeRevision: CONTENT_RUNTIME_REVISION,
             answers,
+            bossRounds,
           }),
         },
       });
@@ -214,7 +216,7 @@ export default function GamePreview() {
       const b = await r.json();
       setSelected(b.versionId);
       setSession(undefined);
-      setAnswers(undefined);
+      setAnswers(undefined);setBossRounds(undefined);
       setAccepted(false);
       setNodeId("");
       setStatus(
@@ -273,7 +275,7 @@ export default function GamePreview() {
                     setSelected(e.target.value);
                     setSession(undefined);
                     setAccepted(false);
-                    setAnswers(undefined);
+                    setAnswers(undefined);setBossRounds(undefined);
                   }}
                 >
                   {query.data?.versions.map((v) => (
@@ -308,7 +310,7 @@ export default function GamePreview() {
               </Button>
               {PRACTICE_MECHANICS.includes(session?.blueprint?.mechanicType||'') && <Button variant="outline" disabled={!answers||write.isPending} onClick={()=>{
                 let next=crypto.getRandomValues(new Uint32Array(1))[0];if(next===practiceSeed)next=(next+1)>>>0;
-                setAnswers(undefined);setAccepted(false);setError('');setStatus('Đang mở biến thể chơi mới…');setPracticeSeed(next);
+                setAnswers(undefined);setBossRounds(undefined);setAccepted(false);setError('');setStatus('Đang mở biến thể chơi mới…');setPracticeSeed(next);
               }}>Chơi mới — thử biến thể</Button>}
               <Button
                 variant="outline"

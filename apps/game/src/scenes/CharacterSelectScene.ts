@@ -1,3 +1,4 @@
+import {getFamilySession} from '../services/auth';
 import { claimSceneTextures, trimUnusedSceneTextures } from '../services/textureBudget';
 import { queueMissingImages } from './loadingAssets';
 import { resumeRegion } from '../models/regionPath';

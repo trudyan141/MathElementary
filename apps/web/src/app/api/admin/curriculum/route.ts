@@ -112,3 +112,35 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Database update failed' }, { status: 500 });
   }
 }
+
+
+/** Update verification only; never overwrite the skill's identity or teaching metadata. */
+export async function PATCH(request: NextRequest) {
+  if (!validOrigin(request)) return NextResponse.json({ error: 'Invalid origin' }, { status: 403 });
+  const admin = await getAdminSession(request);
+  if (!admin) return NextResponse.json({ error: 'Unauthorized admin access' }, { status: 401 });
+  const denied = await adminDenied(admin, 'publish');
+  if (denied) return denied;
+  if (!pool) return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
+  let body;
+  try { body = await request.json(); }
+  catch { return NextResponse.json({ error: 'Dữ liệu cập nhật không hợp lệ.' }, { status: 400 }); }
+  if (!body || typeof body.nodeId !== 'string' || !body.nodeId.trim() ||
+      typeof body.regionId !== 'string' || !body.regionId.trim() ||
+      !Number.isInteger(body.gradeLevel) || body.gradeLevel < 1 || body.gradeLevel > 5 ||
+      typeof body.isVerified !== 'boolean') {
+    return NextResponse.json({ error: 'Cần mã kỹ năng, lớp, vùng và trạng thái đối chiếu hợp lệ.' }, { status: 400 });
+  }
+  try {
+    const updated = await pool.query(
+      `UPDATE game_curriculum_nodes SET is_verified=$1
+       WHERE node_id=$2 AND region_id=$3 AND grade_level=$4
+       RETURNING node_id, is_verified`,
+      [body.isVerified, body.nodeId, body.regionId, body.gradeLevel],
+    );
+    if (!updated.rowCount) return NextResponse.json({ error: 'Kỹ năng không còn tồn tại trong lớp/vùng đã chọn. Hãy tải lại danh sách.' }, { status: 404 });
+    return NextResponse.json({ nodeId: updated.rows[0].node_id, isVerified: updated.rows[0].is_verified });
+  } catch {
+    return NextResponse.json({ error: 'Không lưu được trạng thái đối chiếu. Hãy thử lại.' }, { status: 500 });
+  }
+}

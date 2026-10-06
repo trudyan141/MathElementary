@@ -469,6 +469,22 @@ export class GameApiService {
     const memory=this.catalogs.peek(regionId);if(memory!==undefined)return memory;
     try{const saved=JSON.parse(localStorage.getItem(regionId==='addition_village'?'math_published_addition_catalog':'math_published_catalog_'+regionId)||'[]');return Array.isArray(saved)?saved.filter(level=>level.status==='published'&&(regionId!=='addition_village'||typeof level.contentVersionId==='string')):[];}catch{return [];}
   }
+  private mapAvailability:Record<string,boolean>=(()=>{
+    try{const value=JSON.parse(localStorage.getItem('math_map_availability_grade1')||'{}');return Object.fromEntries(Object.entries(value).filter(([key,v])=>typeof key==='string'&&typeof v==='boolean'));}catch{return {};}
+  })() as Record<string,boolean>;
+  isMapAvailable(region:string){return this.mapAvailability[region]!==false;}
+  async refreshMapAvailability(){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+    try{
+      const response=await fetch(apiUrl('/api/learning/map-availability?gradeLevel=1'),{cache:'no-store',signal:controller.signal});
+      if(!response.ok)return false;
+      const body=await response.json();if(body.gradeLevel!==1||!Array.isArray(body.regions))return false;
+      this.mapAvailability={number_forest:false,addition_village:false,subtraction_river:false};
+      for(const entry of body.regions)if(typeof entry.regionId==='string'&&typeof entry.available==='boolean')this.mapAvailability[entry.regionId]=entry.available;
+      try{localStorage.setItem('math_map_availability_grade1',JSON.stringify(this.mapAvailability));}catch{}
+      return true;
+    }catch{return false;}finally{clearTimeout(timer);}
+  }
   async getLearningCatalog(regionId: string = 'number_forest', onFresh?: (levels:any[])=>void): Promise<any[]> {
     const cached=this.getCachedLearningCatalog(regionId);
     if(cached.length)this.catalogs.seed(regionId,cached);
@@ -479,7 +495,8 @@ export class GameApiService {
           const res=await fetch(apiUrl(`/api/learning/catalog?regionId=${encodeURIComponent(regionId)}`),{cache:'no-store',signal:controller.signal});
           if(!res.ok)throw new Error('Catalog fetch failed');
           const body=await res.json();
-          if(regionId==='addition_village'&&body.source!=='database')throw new Error('Published Admin catalog required');
+          if(body.released===false){this.mapAvailability[regionId]=false;try{localStorage.setItem('math_map_availability_grade1',JSON.stringify(this.mapAvailability));}catch{}}
+          if(['addition_village','subtraction_river'].includes(regionId)&&body.source!=='database')throw new Error('Published Admin catalog required');
           const levels=Array.isArray(body.levels)?body.levels:[];
           if(body.source==='database'){try{localStorage.setItem(regionId==='addition_village'?'math_published_addition_catalog':'math_published_catalog_'+regionId,JSON.stringify(levels));}catch{}}
           return levels;

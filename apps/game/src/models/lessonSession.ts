@@ -52,7 +52,7 @@ export function lessonQuestions(levelId: string,practice?:PracticeDescriptor,dis
     return [make('compare-sign',String(v.expectedSign),['>','<','='])];
   }
   if(mapped.screenId==='03A'&&d.deliveryContext==='river_gift'&&d.deliveryVersion===2)return [make('remove',Number(v.expectedAnswer),options(Number(v.expectedAnswer)),Number(d.removeCount),d)].map(q=>({...q,prompt:`Con tặng Vịt ${d.removeCount} quả táo nhé.`}));
-  if(mapped.screenId==='03A'&&d.deliveryContext==='river_gift')return compileContent(levelId,level.mechanicType,d).questions.map((q,i)=>({...q,kind:i===0?'river-gift':'river-remainder',prompt:i===0?`Con tặng Vịt ${d.removeCount} quả táo rồi chạm dấu bằng nhé.`:'Con đếm táo trong giỏ Rái Cá và chọn số còn lại nhé.',data:d,moves:0}));
+  if(mapped.screenId==='03A'&&d.deliveryContext==='river_gift')return compileContent(levelId,level.mechanicType,d).questions.map((q,i)=>({...q,kind:i===0?'river-gift':'river-remainder',prompt:i===0?`Con tặng Vịt ${d.removeCount} quả táo rồi chạm nút hoàn thành nhé.`:'Con đếm táo trong giỏ Rái Cá và chọn số còn lại nhé.',data:d,moves:0}));
   if(mapped.screenId==='03A') return [make(v.operation==='addition'?'combine':'remove',Number(v.expectedAnswer),options(Number(v.expectedAnswer)),Number(d.addCount??d.removeCount??0))];
   if(mapped.screenId==='03B') {
     const compiled=compileContent(levelId,'number_line',d);

@@ -1,5 +1,6 @@
+import {validateMapReviewConfig} from '../../../packages/shared-types/src/region-map-presets';
 import Phaser from 'phaser';
-import { RIVER_MAP_ASSETS, validateRegionMap, type MapPlacement } from '../../../packages/shared-types/src/region-map';
+import { MAP_PREVIEW_ASSETS, type MapPlacement } from '../../../packages/shared-types/src/region-map';
 import {MAP_PREVIEW_PROGRESS} from '../../../packages/shared-types/src/region-map-preview';
 import { RegionMapPreviewScene } from './scenes/RegionMapPreviewScene';
 const params=new URLSearchParams(location.hash.slice(1)),origin=params.get('origin'),session=params.get('session');
@@ -16,8 +17,8 @@ if(origin&&/^https?:\/\//.test(origin)&&new URL(origin).origin===origin&&session
   if(b.type!=='MAP_PREVIEW_START'||typeof b.versionId!=='string')return;
   const generation=++epoch;versionId=b.versionId;
   try{
-   const config=validateRegionMap(b.config);
-   if(config.regionId!=='subtraction_river'||!RIVER_MAP_ASSETS[config.backgroundAssetId])throw Error('Chọn tile canonical Sông trong registry để xem trước.');
+   const config=validateMapReviewConfig(b.config);
+   if(!MAP_PREVIEW_ASSETS[config.backgroundAssetId])throw Error('Bản đồ chưa có background canonical để review.');
    if(!['chibi_bo_superman','chibi_miu_cat','chibi_dino'].includes(b.heroId)||!['native','mirror'].includes(b.repeatMode)||!MAP_PREVIEW_PROGRESS.includes(b.progress))throw Error('Thông số preview không hợp lệ.');
    if(!Array.isArray(b.placements)||b.placements.length>1000||b.placements.some((p:MapPlacement)=>!p||typeof p.placementId!=='string'||typeof p.levelId!=='string'||typeof p.contentVersionId!=='string'||typeof p.nameVi!=='string'||p.nameVi.length>300||!Number.isInteger(p.order)||p.order<1||typeof p.isBoss!=='boolean'||typeof p.status!=='string'))throw Error('Placements không hợp lệ.');
    await stop();await Promise.all([document.fonts.load('800 28px "Baloo 2"'),document.fonts.load('400 17px "Baloo 2"')]);

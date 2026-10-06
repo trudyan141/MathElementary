@@ -1,4 +1,4 @@
-import {DeleteObjectsCommand,GetObjectCommand,ListObjectsV2Command,PutObjectCommand} from '@aws-sdk/client-s3';
+import {DeleteObjectsCommand,GetObjectCommand,HeadObjectCommand,ListObjectsV2Command,PutObjectCommand} from '@aws-sdk/client-s3';
 import {mkdir,readFile,readdir,rename,stat,unlink,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {randomUUID} from 'node:crypto';
@@ -38,6 +38,13 @@ export async function loadGalleryImage(revision:string,key:string,generation='au
  const response=await storage().send(new GetObjectCommand({Bucket:process.env.R2_BUCKET_NAME!,Key:prefix+key}));
  if(!response.Body||!response.ContentLength||response.ContentLength>MAX_BYTES)throw Error('INVALID_GALLERY_IMAGE');
  return Buffer.from(await response.Body.transformToByteArray());
+}
+export async function galleryImageExists(revision:string,key:string,generation='auto'){
+ const {prefix,file}=paths(revision,key,generation),mode=galleryStorageMode();
+ try{if(mode==='local'){const info=await stat(file);return info.isFile()&&info.size>0&&info.size<=MAX_BYTES;}
+  if(mode!=='r2')throw Error('GALLERY_STORAGE_UNAVAILABLE');
+  const info=await storage().send(new HeadObjectCommand({Bucket:process.env.R2_BUCKET_NAME!,Key:prefix+key}));return Boolean(info.ContentLength&&info.ContentLength<=MAX_BYTES);
+ }catch(error:any){if(error.code==='ENOENT'||error.$metadata?.httpStatusCode===404)return false;throw error;}
 }
 
 export type GalleryBatch={id:string;previousGeneration:string;catalogRevision:string;createdAt:string};

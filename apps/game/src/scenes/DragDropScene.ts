@@ -1,3 +1,4 @@
+import {completionControl} from '../ui/completionControl';
 import { LessonScene } from './LessonScene';
 import { art,framedArt,numberDisplay,mathSign } from '../ui/gameplayArt';
 import { placeGesture } from '../ui/placeGesture';
@@ -6,7 +7,7 @@ import type Phaser from 'phaser';
 import { soundService } from '../services/audio';
 export class DragDropScene extends LessonScene {
  private moveHomes=new Map<number,{x:number;y:number}>();private moveActions=new Map<number,()=>void>();private selectedMove?:number;private riverConfirm?:()=>void;private riverFeedbackTargets:Phaser.GameObjects.Container[]=[];
- constructor(){super('03A','nf_005',['wicker_basket','white_rabbit_npc','tree_apple','carrot']);}
+ constructor(){super('03A','nf_005',['wicker_basket','white_rabbit_npc','tree_apple','carrot','completion_button']);}
  protected extraArt(){return this.level?.gameplayData.deliveryContext==='river_gift'?(this.level.gameplayData.deliveryVersion===2?['npc_river_duck_hold_apple_basket']:['npc_river_duck','npc_river_otter']):[];}
  protected renderQuestion(){
   this.riverConfirm=undefined;this.riverFeedbackTargets=[];
@@ -119,8 +120,7 @@ export class DragDropScene extends LessonScene {
    const cancel=()=>{drag=undefined;selected=undefined;restore();};
    const cleanup=()=>{this.input.off('pointermove',move);this.input.off('pointerup',up);this.input.off('gameout',cancel);this.events.off('pause',cancel);};
    this.input.on('pointermove',move);this.input.on('pointerup',up);this.input.on('gameout',cancel);this.events.on('pause',cancel);source.once('destroy',cleanup);
-   const confirm=this.add.container(cx,920);confirm.add([art(this,0,0,'cta_play_plate',105).setDisplaySize(190,110),mathSign(this,0,0,'=',62)]);confirm.setSize(200,130).setInteractive({useHandCursor:true});
-   this.riverConfirm=()=>{if(!moving&&!drag&&!this.busy)this.answer(this.session.moved.size);};confirm.on('pointerup',()=>this.riverConfirm?.());
+   this.riverConfirm=()=>{if(!moving&&!drag&&!this.busy)this.answer(this.session.moved.size);};completionControl(this,cx,920,()=>this.riverConfirm?.(),this.reduced,this.game.canvas.clientWidth/this.scale.width);
   }else q.options.forEach((value,index)=>this.choice(value,cx+(index-(q.options.length-1)/2)*230,925));
   this.stage.add([numberDisplay(this,-160,275,initial,70),mathSign(this,0,275,'-',60),numberDisplay(this,160,275,Number(q.data.removeCount),70)]);
  }

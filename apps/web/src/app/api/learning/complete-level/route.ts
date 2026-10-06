@@ -1,3 +1,4 @@
+import {hasRiverAccess} from '@/src/lib/river-access';
 import { NextRequest, NextResponse } from 'next/server';
 import { parentFor, validOrigin } from '@/src/lib/access';
 import { readProfile,readEvents,awardCompletion,campaignRunCount } from '@/src/lib/game-store';
@@ -26,6 +27,7 @@ export async function POST(request:NextRequest){
  const prerequisites:string[]=dynamic?.prerequisites||baseStatic?.prerequisites||regionLevels.filter(level=>level.order<(baseStatic?.order??0)).map((level:any)=>String(level.levelId));
  if(index<0&&!dynamic||!profile.isFastTrackEnabled&&((dynamic?.level.worldId||baseStatic?.worldId)==='addition_village'&&!profile.completedLevels.some(id=>/^av_\d{3}$/.test(id))&&!seed.levels.every(level=>profile.completedLevels.includes(level.levelId))||prerequisites.some(id=>!profile.completedLevels.includes(id))))return NextResponse.json({success:false},{status:400});
  const base=dynamic?.level||baseStatic;
+ if(base?.worldId==='subtraction_river'&&!await hasRiverAccess(profile))return NextResponse.json({success:false},{status:403});
  const isBoss=body.levelId==='nf_010'||dynamic?.isBoss===true||baseStatic?.isBoss===true;
  const current=dynamic?await publishedMapLevel(body.levelId,undefined):undefined;
  const policy=normalizeGameplayPolicy((current?.level||base)?.campaignConfig,isBoss);

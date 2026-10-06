@@ -11,7 +11,7 @@ export async function POST(request:NextRequest){
  if(!validOrigin(request))return NextResponse.json({success:false},{status:403});
  try {
  const parent=await parentFor(request);if(!parent)return NextResponse.json({success:false},{status:401});
- const body=await request.json();if(!body||typeof body.nickname!=='string'||body.nickname.trim().length<1||body.nickname.length>40||typeof body.chosenAvatarId!=='string'||!isSelectableAvatar(body.chosenAvatarId)||body.fullName!==undefined&&typeof body.fullName!=='string'||body.isFastTrackEnabled!==undefined&&typeof body.isFastTrackEnabled!=='boolean')return NextResponse.json({success:false},{status:400});
+ const body=await request.json();if(body&&Object.prototype.hasOwnProperty.call(body,'earlyUnlockedRegions'))return NextResponse.json({success:false,error:'Cài đặt mở riêng đảo đã bỏ. Tải lại game và dùng Vượt cấp.'},{status:400});if(!body||typeof body.nickname!=='string'||body.nickname.trim().length<1||body.nickname.length>40||typeof body.chosenAvatarId!=='string'||!isSelectableAvatar(body.chosenAvatarId)||body.fullName!==undefined&&typeof body.fullName!=='string'||body.isFastTrackEnabled!==undefined&&typeof body.isFastTrackEnabled!=='boolean')return NextResponse.json({success:false},{status:400});
  if(typeof body.childId!=='string'||!await readProfile(parent,body.childId))return NextResponse.json({success:false},{status:404});
  const profile=await writeProfile(parent,{childId:body.childId,nickname:body.nickname.trim(),fullName:body.fullName?.slice(0,100),chosenAvatarId:body.chosenAvatarId,isFastTrackEnabled:body.isFastTrackEnabled});
  return NextResponse.json({success:true,profile});

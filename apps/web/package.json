@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "db:migrate": "node scripts/migrate.mjs",
     "db:seed:phase2": "node scripts/seed-phase2-content.mjs",
-    "worker:documents": "tsx scripts/document-worker.ts"
+    "worker:documents": "tsx scripts/document-worker.ts",
+    "db:migrate:gallery": "node scripts/migrate-gallery.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1145.0",

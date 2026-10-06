@@ -12,6 +12,92 @@ Khi dựng hoặc sửa mini game và bối cảnh màn chơi, ưu tiên game **
 - Rà cả animation và âm thanh: thêm feedback có ý nghĩa với hành động (xe chạy/bụi bánh, dây buộc, tiếng giấy/kim giờ/khối gỗ) khi thiếu. Hiệu ứng phải nhỏ, hữu hạn, không che bài; mute/reduced motion/pause/thoát hoạt động đúng.
 - Khi audit, ghi theo game: asset nào phù hợp để giữ, asset/âm thanh/animation nào thiếu và đã bổ sung, consumer/preload, đường dẫn/prompt, trạng thái Founder QA. Kiểm tra source không thay nghiệm thu bằng mắt.
 
+## Đường nối trạm trên bản đồ — Founder 07/10/2026
+
+Đường nối các node của mọi đảo và preview Admin dùng cùng `PATH_TRAIL_STYLE` (`apps/game/src/ui/pathTrailStyle.ts`): nâu `#9A5B3A`, alpha `0.7`, nét `7px` theo Rừng/Làng đã có. Không thêm lớp kem/trắng/vàng hoặc style màu/nét riêng cho Sông hay đảo mới. Được thay đổi tọa độ, cao độ, khoảng cách và độ cong theo địa hình; màu, độ đậm, độ dày giữ đồng nhất. Đây là connector runtime giữa các trạm; background cầu/đường đá vẫn giữ bối cảnh riêng. Founder QA so sánh preview/client và các đảo ở cùng kích thước hiển thị.
+
+## Giới hạn tuyến và đối chiếu đảo đã có — Founder 07/10/2026
+
+Nền seamless có thể lặp vô tận để phục vụ catalog mở rộng, nhưng lượt kéo hiện tại phải dừng ở trạm cuối + tailBuffer nhỏ. Dùng chung `mapPathExtent`/`mapPathScrollLimit` trong shared region-map contract cho preview và client; không tính giới hạn từ tileWidth × số panels. Clamp cả kéo tay, wheel, focus và công cụ kiểm seam; refresh/resize phải dùng catalog/viewport mới, tuyến rỗng không kéo. Khi triển khai đảo tiếp theo, đối chiếu connector style, node component và giới hạn kéo với runtime đảo đã có, rồi kiểm tuyến rỗng/ngắn/dài và viewport mobile/desktop. Đọc docs theo scope vẫn bắt buộc bước đối chiếu này; test pixel seam hay typecheck không chứng minh UX cuối tuyến đúng.
+
+<a id="quy-trinh-doi-chieu-feature-da-co"></a>
+## Quy trình làm feature tiếp nối, tránh lệch đảo đã hoàn thành
+
+Áp dụng khi tạo hoặc sửa map, scene, preview Admin hay UI có tính năng tương đương đã hoàn thành. Đọc docs theo scope giúp giảm nội dung thừa, **không bỏ bước đọc implementation chuẩn và đối chiếu hành vi**. Không cần mở browser khi chưa được Founder cấp quyền; vẫn hoàn tất đối chiếu source và ghi phần QA thực tế còn thiếu.
+
+<a id="ux-ui-review-before-and-after-change"></a>
+### Đánh giá UX/UI trước quyết định bố cục và trước bàn giao
+
+Áp dụng cả feature mới lẫn sửa UI hiện có, kể cả Admin; không chỉ màn game có mẫu tương đương. Nối đủ file/consumer chưa chứng minh trải nghiệm hợp lý. Trước quyết định bố cục, phân nhóm hoặc điều hướng, đọc skill đúng phân hệ và phần hướng dẫn phù hợp với vấn đề: `ui-ux-pro-max` chỉ cho Admin web theo skills-lock; Canvas của bé dùng `game-ui-ux` cùng quy chuẩn game hiện hành; `shadcn` dùng khi triển khai component Admin. Skill component không thay đánh giá cấu trúc thông tin. Đọc skill sau khi đã code không được báo thành đã dùng skill để đưa ra quyết định ban đầu.
+
+**Căn cứ thiết kế là tác vụ của người dùng:** xác định ai đang dùng, vào màn để làm gì, điểm bắt đầu, hành động chính/phụ và cách nhận biết vị trí/quay lại. Từ đó chọn thứ bậc, nhóm, thứ tự và độ nổi bật; đối chiếu sản phẩm/màn đã duyệt và giữ convention phù hợp. Giải thích ngắn quyết định có tác động UX và căn cứ của nó trong mục task hiện hành. Với thay đổi nhỏ chỉ cần vài dòng; không tạo thêm plan hoặc vòng duyệt khi không cần. Không biến một phản hồi cụ thể thành luật vị trí cố định cho mọi giao diện.
+
+**Kiểm tác động lên toàn trải nghiệm, không chỉ component vừa sửa:** theo luồng người dùng từ điểm vào tới kết quả rồi quay lại; xem feature mới có làm lệch ưu tiên của các mục cũ không. Với sửa feature, giữ các hành vi đã nghiệm thu ngoài phạm vi và truy ngược những màn dùng chung. Rà desktop/mobile, điều hướng bàn phím, tên/active state/breadcrumb, trạng thái rỗng/lỗi/đang tải và nội dung dài theo phần thực sự bị ảnh hưởng; không ép mọi tác vụ chạy toàn bộ bộ kiểm.
+
+**Đối chiếu bố cục thực sự được suy ra từ source:** đọc quy tắc nhóm/sắp xếp/filter, thứ tự array/Object/Set, CSS order/grid/flex và các nhánh responsive. Xác định thứ tự nhìn thấy và thứ tự focus cuối cùng; không mặc định thứ tự khai báo hay đổi một label là đủ. Nếu dữ liệu quyết định layout, kiểm invariant có ý nghĩa với tác vụ người dùng, thay vì chỉ kiểm có component/chuỗi tên mới. Ví dụ sidebar bị đổi nhóm do thứ tự item là vấn đề thứ bậc điều hướng, không giải quyết bằng thêm luật hardcode vị trí cho mọi sidebar.
+
+**Trước bàn giao, đánh giá lại toàn màn/luồng sau thay đổi:** tính dễ tìm, ưu tiên tác vụ, tính nhất quán, khả năng quay lại và khả năng đọc/thao tác. Ghi rõ căn cứ từ source, ảnh Founder cung cấp hoặc bản chạy được phép kiểm. Typecheck/lint/test component chỉ chứng minh phần tương ứng, không là bằng chứng đã nhìn hoặc kiểm UX. Nếu chưa xem bản chạy, ghi phần UX thực tế còn pending và không đoán cache/deploy là nguyên nhân khác biệt screenshot. Quyền kiểm runtime/browser giữ theo AGENTS§27/§8; việc này không cấp quyền tự mở browser.
+
+### 1. Chốt nguồn chuẩn trước khi code
+
+- Tìm đúng owner và mục nhật ký bằng navigator; đọc yêu cầu Founder mới nhất, giữ các quyết định đã duyệt.
+- Chọn feature tương đương đã được nghiệm thu làm mốc. Với bản đồ: đối chiếu Rừng Số Học và Làng Phép Cộng trong `WorldMapScene`, component `pathNode`, cấu hình style và helper bounds chung; không chỉ nhìn mockup hoặc chỉ đọc nhánh Sông.
+- Tìm cả consumer client và preview Admin. Xác định phần dùng chung và phần được phép khác trước khi viết nhánh mới. Nếu docs chưa mô tả một chi tiết nhưng source đang có hành vi ổn định, giữ hành vi đó; không tự thiết kế lại chỉ vì docs không ghi đủ.
+
+Với feature có nhiều điểm truy cập, lập bảng phạm vi trong mục task hiện hành trước khi sửa: **hạng mục → nguồn chuẩn → tất cả nơi dùng → thay đổi/giữ nguyên/không áp dụng → cách kiểm và bằng chứng**. Tìm theo cả tên cũ, tên mới, route/ID và import/callsite; không chỉ tìm file của màn đang sửa. Tối thiểu đối chiếu các lớp liên quan:
+
+| Lớp | Điểm phải đối chiếu |
+|---|---|
+| Điểm vào và điều hướng | Sidebar desktop/mobile, tên/active state, breadcrumb, title, back link, list/detail/create/edit, URL cũ/redirect |
+| Giao diện và runtime | Form/validator/compiler, preview Admin, client cùng renderer; map/path/node/layout/bounds nếu có |
+| Dữ liệu và phát hành | API/auth/schema, immutable revision/placement/release, snapshot/cache/revalidation, lịch sử/fallback |
+| Hình ảnh và hướng dẫn | Asset/font/shared consumer, gallery invalidation, README/SETUP/owner và liên kết hiện hành |
+
+Feature mới phải đăng ký đủ các điểm vào và nối toàn luồng sử dụng. Sửa feature cũ phải truy ngược mọi consumer của nguồn vừa thay và giữ tương thích/history/redirect theo yêu cầu. Đổi tên dùng constant chung cho nơi cần đồng nhất; không đổi key dữ liệu hoặc API path chỉ để khớp chữ UI. Trước bàn giao, rà lại bảng phạm vi: mọi dòng có kết quả hoặc pending cụ thể; không suy sửa trang detail là xong sidebar/path/map, không suy typecheck thành đã kiểm runtime. Quyền checks/debug/browser vẫn theo AGENTS§27/§8; đọc source và sửa phần được giao không cần xin quyền lại.
+
+### 2. Phân biệt phần phải giữ và phần được thay đổi
+
+**Phạm vi yêu cầu không phải cấu hình mới:** tên đảo/game trong yêu cầu xác định nơi cần sửa, không mặc nhiên yêu cầu toggle, field hoặc quyền riêng. Đối chiếu settings/policy chung và đường dữ liệu hiện có trước khi thêm cấu hình. Release Admin, quyền cha mẹ và tiến độ của bé là các trách nhiệm khác nhau; chữa lỗi nối flow tại đúng lớp, không thêm ngoại lệ theo tên đảo để vượt lỗi. Chỉ tạo chế độ riêng khi Founder yêu cầu rõ; nếu ý tưởng còn mở, ghi riêng trong plan thay vì tự đưa vào runtime.
+
+| Hạng mục | Phải giữ đồng nhất | Được thay đổi theo đảo |
+|---|---|---|
+| Đường nối trạm | Style canonical theo AGENTS§22, cùng constant trong client/preview | Hình dáng, độ cong, nhịp cao thấp |
+| Node và nhân vật | Component, bảng tên, typography, hit area, chosenAvatarId | Tọa độ, khoảng cách, địa hình tiếp đất hợp lý |
+| Phạm vi kéo | Extent trạm cuối + đệm nhỏ, clamp; không theo chiều rộng/số panel nền | Số trạm hiện hành, khoảng cách và tail hợp lệ |
+| Nền | Native ratio, seamless, số panel hữu hạn/culling | Bối cảnh/màu phong cảnh riêng |
+| Nội dung tuyến | Blueprint/revision/placement Admin, giữ lịch sử | Catalog hiện hành do Admin biên soạn/xuất bản |
+
+Không coi nền lặp là bản đồ kéo vô hạn. Không coi quyền chọn layout đa dạng là quyền đổi palette đường nối. Công cụ kiểm seam không được nới giới hạn của màn review/playable.
+
+### 3. Viết điều kiện hoàn thành trước khi sửa
+
+Ghi ngắn trong task đang làm: phần kế thừa từ feature chuẩn, phần thay đổi theo yêu cầu, consumer bị ảnh hưởng và các trường hợp cần kiểm. Với map, tối thiểu phải có: màu/nét path giống đảo chuẩn; preview/client cùng layout và bounds; cuối tuyến dừng đúng; tuyến rỗng không kéo; refresh/resize không giữ bounds cũ. Đây là tiêu chí kiểm, không phải lý do mở thêm vòng xin duyệt cho việc Founder đã yêu cầu.
+
+### 4. Sửa tại nguồn dùng chung
+
+Ưu tiên constant/helper/component chuẩn. Nếu preview và client phải có cùng quy tắc, không viết hai công thức hoặc hai bộ màu độc lập. Chỉ tách nhánh cho khác biệt được phép ở bảng trên. Không đổi nội dung Admin hoặc published pointer chỉ để sửa renderer; khi cần revision mới, giữ đúng quy trình Admin-first/CAS và phạm vi Founder đã cho phép.
+
+### 5. Kiểm hành vi biên và hồi quy
+
+| Tình huống | Kết quả cần kiểm |
+|---|---|
+| Không có trạm hoặc tuyến ngắn hơn viewport | Không có khoảng kéo giả; trạng thái rỗng hữu hạn |
+| Tuyến thường hoặc dài qua nhiều tile | Trạm đầu/cuối đều tới được; cuối tuyến còn đệm nhỏ, không kéo ra xa |
+| Kéo tay, wheel, focus/tween, công cụ kiểm seam | Đều bị giới hạn trong cùng bounds |
+| Resize desktop/mobile hoặc catalog thêm/xóa/reorder | Tính bounds mới và clamp vị trí hiện tại, không dùng chiều dài cũ |
+| Preview và client cùng payload | Node/layout/path style/bounds nhất quán; mô phỏng không sửa tiến độ thật |
+| Rừng/Làng sau sửa helper chung | Giữ hành vi đã nghiệm thu; không đổi màu, node hoặc phạm vi ngoài yêu cầu |
+
+Chạy typecheck và contract/regression phù hợp. Khi lỗi là công thức hoặc trạng thái, thêm regression có đầu vào/đầu ra kiểm được cho lỗi đó; không dùng typecheck hay test seam thay bằng chứng UX. Gallery visual revision/check/capture theo contract gallery hiện hành; không tự browser hoặc tự chụp khi chưa có quyền.
+
+### 6. Review thực tế và báo cáo đúng mức bằng chứng
+
+Founder manual kiểm màu/nét giữa các đảo, trạm đầu/cuối, kéo/resize và client/preview trên thiết bị cần hỗ trợ. Nếu chưa kiểm được, ghi **pending Founder Canvas/device QA**, không nói đã nghiệm thu hoặc “game đã đồng bộ” chỉ từ source PASS. Tách rõ source đã sửa, test đã qua, revision/publish có bằng chứng thật và phần QA/publish còn chờ. Không xin quyền browser lặp lại để làm phần source/files đã được giao.
+
+### 7. Ghi bài học vào đúng owner
+
+Spec/quy trình ở owner này và AGENTS khi là rule chung; tiến độ, nguyên nhân lỗi, file thay đổi, kết quả kiểm và pending chỉ ghi một lần trong mục task hiện hành của CHANGELOG. Khi Founder báo lỗi ở feature thứ ba, kiểm cả khác biệt source với hai feature trước và thiếu sót của bước đối chiếu; không quy lỗi cho tối ưu đọc docs nếu chưa có bằng chứng yêu cầu bị mất.
+
 ## 1. Hiểu toàn phase trước khi tạo asset đầu tiên
 
 - Kiểm kê tất cả screen/state, navigation, actor, background, UI, token/prop, animation và viewport của phase. Phase 1 có **23 ID client**, gồm `00C` loading mới; `02` có hai view tuần tự, không phải hai ID. Phase 3 bổ sung dựa trên inventory/curriculum đã duyệt, không biến 64 level thành 64 màn riêng.

@@ -9,11 +9,12 @@ const level={placementId:'p1',levelId:'g1',contentVersionId:'v1',worldId:region,
 const ready:RegionMapSnapshot={schemaVersion:1,source:'database',regionId:region,gradeLevel:1,released:true,map:{revisionId:'map-published',regionId:region,gradeLevel:1,config,createdAt:'2026-10-05T00:00:00Z'},catalogRevisionId:'cat1',levels:[level]};
 const empty={...ready,catalogRevisionId:'cat2',levels:[]};
 const closed:RegionMapSnapshot={...ready,released:false,map:null,levels:[]};
-function db({active=true,map=true,levels=[level],error=false}: {active?:boolean;map?:boolean;levels?:any[];error?:boolean}={}){
+function db({active=true,map=true,levels=[level],error=false,closedByAdmin=false}: {closedByAdmin?:boolean;active?:boolean;map?:boolean;levels?:any[];error?:boolean}={}){
  const calls:string[]=[];let released=0;
  const query=async(sql:string)=>{calls.push(sql);if(error&&sql.startsWith('SELECT'))throw Error('storage');
   if(sql.startsWith('SELECT region_id'))return {rowCount:1,rows:[{region_id:region,is_active:active}]};
   if(sql.includes('to_regclass'))return {rows:[{table_name:'game_region_map_heads'}]};
+  if(sql.startsWith('SELECT * FROM game_map_release_controls'))return {rows:closedByAdmin?[{is_open:false}]:[]};
   if(sql.includes('JOIN game_region_map_versions'))return {rows:map?[{revision_id:'map-published',config,created_at:ready.map!.createdAt}]:[]};
   if(sql.startsWith('WITH'))return {rows:levels};return {rows:[]};
  };
@@ -22,12 +23,14 @@ function db({active=true,map=true,levels=[level],error=false}: {active?:boolean;
 async function main(){
  assert.deepEqual(validateRegionMapSnapshot(ready,region),ready);
  for(const invalid of [{...ready,source:'seed'},{...ready,gradeLevel:2},{...ready,map:{...ready.map,regionId:'number_forest'}},{...closed,levels:[level]},{...ready,levels:[level,{...level,placementId:'p2'}]},{...ready,levels:[{...level,gradeLevel:2}]}])assert.throws(()=>validateRegionMapSnapshot(invalid,region));
+ const capability=REGION_MAP_RUNTIME_RELEASED as Record<string,boolean>,originalRuntime=capability[region];capability[region]=false;
  const locked=db();assert.equal((await readPublishedRegionMap(locked.pool,region)).released,false);assert.ok(!locked.calls.some(s=>s.includes('JOIN game_region_map_versions')));
- const capability=REGION_MAP_RUNTIME_RELEASED as Record<string,boolean>;capability[region]=true;
+ capability[region]=true;
  try{
   const seam=db();assert.equal((await readPublishedRegionMap(seam.pool,region)).released,false);assert.ok(!seam.calls.some(s=>s.startsWith('WITH')));
   RIVER_MAP_ASSETS[config.backgroundAssetId].nativeSeamReady=true;
   try{
+   const adminClosed=db({closedByAdmin:true});assert.equal((await readPublishedRegionMap(adminClosed.pool,region)).released,false);assert(!adminClosed.calls.some(s=>s.includes('JOIN game_region_map_versions')));
    const enabled=db();const a=await readPublishedRegionMap(enabled.pool,region);assert.equal(a.released,true);assert.equal(a.map!.revisionId,'map-published');assert.equal(a.levels[0].contentVersionId,'v1');
    assert.equal(enabled.calls[0],'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');assert.equal(enabled.calls.at(-1),'COMMIT');assert.equal(enabled.released,1);
    assert.ok(enabled.calls.some(s=>s.includes("b.lifecycle_status='published'")));assert.ok(!enabled.calls.some(s=>/INSERT|UPDATE|CREATE|DELETE|ALTER/.test(s)));
@@ -37,7 +40,7 @@ async function main(){
    const inactive=db({active:false});assert.equal((await readPublishedRegionMap(inactive.pool,region)).released,false);
    const broken=db({error:true});await assert.rejects(readPublishedRegionMap(broken.pool,region));assert.equal(broken.calls.at(-1),'ROLLBACK');assert.equal(broken.released,1);
   }finally{RIVER_MAP_ASSETS[config.backgroundAssetId].nativeSeamReady=false;}
- }finally{capability[region]=false;}
+ }finally{capability[region]=originalRuntime;}
  const disk=new Map<string,string>(),storage={getItem:(k:string)=>disk.get(k)||null,setItem:(k:string,v:string)=>{disk.set(k,v);},removeItem:(k:string)=>{disk.delete(k);}};
  let now=0,calls=0,resolve!:(v:unknown)=>void;
  const client=new RegionMapSnapshotClient(async()=>{calls++;return new Promise(r=>{resolve=r;});},storage,()=>now);

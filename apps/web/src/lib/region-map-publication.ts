@@ -18,7 +18,7 @@ export function inspectMapPublication(draft:RegionMapRevision|null,placements:Pu
   if(draft.config.layout.heightPattern.some(y=>y-58<1080*.49||y+80+34>1080*.78))reasons.push('Cao độ node/bảng tên vượt vùng mặt cầu.');
  }
  if(!placements.length)reasons.push('Chưa có placements trong vùng.');
- if(!publishedRevisionId&&placements.length!==15)reasons.push('Lần phát hành đầu Sông cần đủ 15 trạm đã duyệt.');
+ if(placements.filter(p=>!p.isBoss&&p.status==='published').length<10)reasons.push('Boss Sông cần ít nhất 10 game thường đã xuất bản.');
  if(placements.some(p=>p.status!=='published'))reasons.push('Có game chưa publish hoặc đang hidden; bản đồ không được tự phục hồi chúng.');
  const bosses=placements.filter(p=>p.isBoss);
  if(bosses.length!==1||!placements.at(-1)?.isBoss)reasons.push('Cần đúng một boss đã đánh dấu ở cuối tuyến.');

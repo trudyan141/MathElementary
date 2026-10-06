@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import {
   Network,
@@ -19,6 +19,7 @@ import {
   AdminQueryError,
   useAdminQuery,
   useAdminMutation,
+  useAdminIdentity,
 } from "@/src/lib/admin-query";
 import {
   PageHeader,
@@ -42,6 +43,7 @@ import {
   TabsContent,
 } from "@/src/components/ui/tabs";
 import { Badge } from "@/src/components/ui/badge";
+import { Switch } from "@/src/components/ui/switch";
 import { Input } from "@/src/components/ui/input";
 import {
   FieldGroup,
@@ -76,6 +78,11 @@ type Stat = {
 };
 type Form = z.infer<typeof curriculumFormSchema>;
 export default function CurriculumPage() {
+  const identity = useAdminIdentity();
+  const verification = useAdminMutation();
+  const verificationBusy = useRef(false);
+  const [savingVerification, setSavingVerification] = useState<string>();
+  const [verificationNotices, setVerificationNotices] = useState<Record<string, { tone: "success" | "error"; text: string }>>({});
   const [grade, setGrade] = useState(1);
   const [regionId, setRegionId] = useState("number_forest"),
     [search, setSearch] = useState(""),
@@ -133,6 +140,27 @@ export default function CurriculumPage() {
       setError((e as Error).message);
     }
   }
+  async function setVerified(node: Node, isVerified: boolean) {
+    if (verificationBusy.current || identity?.role !== "admin") return;
+    verificationBusy.current = true;
+    setSavingVerification(node.node_id);
+    setVerificationNotices(old => { const next = { ...old }; delete next[node.node_id]; return next; });
+    try {
+      const response = await verification.mutateAsync({
+        url: "/api/admin/curriculum",
+        init: { method: "PATCH", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nodeId: node.node_id, regionId: node.region_id, gradeLevel: node.grade_level, isVerified }) },
+      });
+      const saved = await response.json() as { nodeId: string; isVerified: boolean };
+      query.setData(old => old ? { ...old, curriculumNodes: old.curriculumNodes.map(n => n.node_id === saved.nodeId ? { ...n, is_verified: saved.isVerified } : n) } : old);
+      setVerificationNotices(old => ({ ...old, [node.node_id]: { tone: "success", text: saved.isVerified ? "Đã lưu: kỹ năng đã đối chiếu SGK." : "Đã lưu: kỹ năng chưa đối chiếu SGK." } }));
+    } catch (e) {
+      setVerificationNotices(old => ({ ...old, [node.node_id]: { tone: "error", text: (e as Error).message } }));
+    } finally {
+      verificationBusy.current = false;
+      setSavingVerification(undefined);
+    }
+  }
   function textField(
     key: "nodeId" | "targetSkillId" | "topicNameVi" | "skillNameVi",
     label: string,
@@ -185,6 +213,7 @@ export default function CurriculumPage() {
         }
       />
       <label className="text-sm font-medium">Lớp<select aria-label="Lớp kỹ năng" value={grade} onChange={e=>{setGrade(Number(e.target.value));setRegionId("");setSearch("");}} className="ml-3 rounded-lg border border-input bg-background p-2">{[1,2,3,4,5].map(g=><option key={g} value={g}>Lớp {g}</option>)}</select></label>
+      <p className="text-sm text-muted-foreground">Bật “Đã đối chiếu SGK” sau khi kiểm tra kỹ năng với ấn bản sách đang dùng. Trạng thái được lưu ngay; chỉ quản trị viên có quyền xuất bản được thay đổi. Tắt trạng thái chặn lần xuất bản tiếp theo, không tự ẩn game đã xuất bản.</p>
       <AdminQueryError query={query} />
       {query.isPending ? (
         <LoadingSkeleton />
@@ -238,11 +267,7 @@ export default function CurriculumPage() {
                         thức với cuộc sống
                       </CardDescription>
                     </div>
-                    {r.region_id === "subtraction_river" && grade === 1 && (
-                      <Button variant="outline" asChild>
-                        <Link href="/curriculum/maps/subtraction_river">Biên soạn bản đồ Sông</Link>
-                      </Button>
-                    )}
+
                     <div className="flex gap-8">
                       <div>
                         <p className="text-xs text-muted-foreground">Kỹ năng</p>
@@ -364,6 +389,7 @@ export default function CurriculumPage() {
                                         : "Chưa đối chiếu"}
                                     </Badge>
                                   </div>
+                                  {verificationNotices[n.node_id] && <Notice tone={verificationNotices[n.node_id].tone}>{verificationNotices[n.node_id].text}</Notice>}
                                   <details className="text-xs text-muted-foreground">
                                     <summary className="cursor-pointer">
                                       Thông tin kỹ thuật
@@ -373,7 +399,16 @@ export default function CurriculumPage() {
                                     </p>
                                   </details>
                                 </div>
-                                <div className="flex items-center gap-5">
+                                <div className="flex flex-wrap items-center gap-5">
+                                  <Field orientation="horizontal" className="w-auto">
+                                    <Switch id={`verified-${n.node_id}`} checked={n.is_verified}
+                                      aria-label={`Đã đối chiếu SGK: ${n.skill_name_vi}`}
+                                      aria-busy={savingVerification === n.node_id}
+                                      disabled={!!savingVerification || identity?.role !== "admin"}
+                                      onCheckedChange={value => void setVerified(n, value)} />
+                                    <FieldLabel htmlFor={`verified-${n.node_id}`}>Đã đối chiếu SGK</FieldLabel>
+                                    {savingVerification === n.node_id && <Loader2 className="animate-spin" aria-label="Đang lưu trạng thái" />}
+                                  </Field>
                                   <div className="min-w-28 text-right text-xs text-muted-foreground">
                                     <span className="font-medium text-foreground">
                                       {Number(stat?.published_games || 0)} xuất

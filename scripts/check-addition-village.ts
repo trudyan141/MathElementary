@@ -347,15 +347,19 @@ console.log('Forest: all 18 blueprints compile across 576 replay cases; unknown 
 let reduce=false;
 const {additionReveal}=model('apps/game/src/ui/additionReveal.ts',{'phaser':PhaserAdapter,'./gameplayArt':helpers,'../services/audio':{soundService:{stopVoice(){},playMaterial(){},playAdditionChime(){},speakPrompt(){}}},'../services/preferences':{prefersReducedMotion:()=>reduce}});
 allowed=new Set(['wooden_lock_pieces','addition_house_door','chibi_soft_glow']);
-function revealFixture(reduced=false){let acknowledgements=0;const listeners=new Map<string,Set<Function>>(),timers:any[]=[];const revealScene={add:{image:()=>new ImageNode()},events:{on(key:string,fn:Function){if(!listeners.has(key))listeners.set(key,new Set());listeners.get(key)!.add(fn);},once(key:string,fn:Function){this.on(key,fn);},off(key:string,fn:Function){listeners.get(key)?.delete(fn);}},time:{delayedCall(ms:number,fn:Function){const timer={ms,fn,removed:false,remove(){this.removed=true;}};timers.push(timer);return timer;}},tweens:{add(){return {stop(){}};}}};
- const finish=additionReveal(revealScene,new Node(),new ImageNode(),380,320,reduced,()=>acknowledgements++);
- return {finish,listeners,timers,get acknowledgements(){return acknowledgements;}};
+function revealFixture(reduced=false,river=false){let acknowledgements=0;const imageKeys:string[]=[];const listeners=new Map<string,Set<Function>>(),timers:any[]=[];const revealScene={add:{image:(_x:number,_y:number,key:string)=>{imageKeys.push(key);return new ImageNode();}},events:{on(key:string,fn:Function){if(!listeners.has(key))listeners.set(key,new Set());listeners.get(key)!.add(fn);},once(key:string,fn:Function){this.on(key,fn);},off(key:string,fn:Function){listeners.get(key)?.delete(fn);}},time:{delayedCall(ms:number,fn:Function){const timer={ms,fn,removed:false,remove(){this.removed=true;}};timers.push(timer);return timer;}},tweens:{add(){return {stop(){}};}}};
+ const finish=additionReveal(revealScene,new Node(),new ImageNode(),380,320,reduced,()=>acknowledgements++,river?{grayKey:'island_subtraction_river_gray',nameVi:'Sông Phép Trừ'}:undefined);
+ return {finish,listeners,timers,imageKeys,get acknowledgements(){return acknowledgements;}};
 }
 const opening=revealFixture();assert.equal(opening.acknowledgements,0);opening.finish();assert.equal(opening.acknowledgements,1);opening.finish();assert.equal(opening.acknowledgements,1);
 const interrupted=revealFixture();interrupted.listeners.get('shutdown')!.forEach(fn=>fn());assert.equal(interrupted.acknowledgements,0);
 const normal=revealFixture();assert.equal(normal.acknowledgements,0);normal.timers.find(timer=>timer.ms===3000).fn();assert.equal(normal.acknowledgements,1);
 assert.equal(revealFixture(true).acknowledgements,1);
 const changing=revealFixture();reduce=true;changing.listeners.get('update')!.forEach(fn=>fn());assert.equal(changing.acknowledgements,1);
+reduce=false;
+const riverOpening=revealFixture(false,true);assert(riverOpening.imageKeys.includes('island_subtraction_river_gray'));assert(!riverOpening.imageKeys.includes('island_addition_village_gray'));assert.equal(riverOpening.acknowledgements,0);riverOpening.timers.find(timer=>timer.ms===3000).fn();assert.equal(riverOpening.acknowledgements,1);riverOpening.finish();assert.equal(riverOpening.acknowledgements,1);
+const riverInterrupted=revealFixture(false,true);riverInterrupted.listeners.get('shutdown')!.forEach(fn=>fn());assert.equal(riverInterrupted.acknowledgements,0);
+assert.equal(revealFixture(true,true).acknowledgements,1);
 console.log('Reveal lifecycle: completion/explicit skip/reduced motion acknowledge once; shutdown does not acknowledge.');
 
 const {createBossRun}=model('apps/game/src/models/bossRun.ts');

@@ -17,21 +17,21 @@ Thứ tự dưới đây lấy từ placements Admin hiện hành, không phải
 | Trạm Admin | Game / mở preview | Mẫu | Đề mặc định | Revision | Trạng thái |
 |---|---|---|---|---|---|
 | 1 | [Lùi về bến cỏ](http://localhost:3000/games/gm_1791219651623_eimto/preview) | S02 | 7 − 3 = 4 | `gm_1791219651623_eimto_v1` | Đã xuất bản trước |
-| 2 | [Quà cho Vịt Vàng](http://localhost:3000/games/gm_1791220748940_qw86l/preview) | drag_drop | 8 − 3 = 5 | `gm_1791220748940_qw86l_v2` | Đã xuất bản trước |
-| 3 | [Rái Cá đã mang mấy quả?](http://localhost:3000/games/gm_1791226130078_gmiph/preview) | S03 | 7 − □ = 4 | `gm_1791226130078_gmiph_v1` | Đã xuất bản trước |
-| 4 | [Bè gỗ rời bến](http://localhost:3000/games/gm_1791230211855_04bpn/preview) | R02 | 8 − 4 = 4 | `gm_1791230211855_04bpn_v1` | Nháp |
-| 5 | [Kể chuyện ở bến](http://localhost:3000/games/gm_1791227619931_g0jtl/preview) | S04 | 6 − 2 = 4 | `gm_1791227619931_g0jtl_v4` | Nháp |
-| 6 | [Xe buýt dừng ở bến](http://localhost:3000/games/gm_1791229971545_uo2ks/preview) | M2 | 7 − 2 = 5 | `gm_1791229971545_uo2ks_v1` | Nháp |
-| 7 | [Lá trôi theo dòng nước](http://localhost:3000/games/gm_1791230176002_c7enr/preview) | R01 | 7 − 3 = 4 | `gm_1791230176002_c7enr_v1` | Nháp |
-| 8 | [Thu hoạch vừa đủ](http://localhost:3000/games/gm_1791230370007_0m247/preview) | R03 | 7 − □ = 4 | `gm_1791230370007_0m247_v1` | Nháp |
-| 9 | [Hai bến còn bao nhiêu?](http://localhost:3000/games/gm_1791230429454_sydd0/preview) | R04 | 7 − 3 = 6 − 2 | `gm_1791230429454_sydd0_v1` | Nháp |
-| 10 | [Cổng chọn dấu](http://localhost:3000/games/gm_1791230445412_qpemc/preview) | R05 | 7 □ 3 = 4 | `gm_1791230445412_qpemc_v1` | Nháp |
-| 11 | [Bến vắng và số không](http://localhost:3000/games/gm_1791230485938_6exiw/preview) | R06 | 7 − 7 = 0 | `gm_1791230485938_6exiw_v1` | Nháp |
+| 4 | [Quà cho Vịt Vàng](http://localhost:3000/games/gm_1791220748940_qw86l/preview) | drag_drop | 8 − 3 = 5 | `gm_1791220748940_qw86l_v2` | Đã xuất bản trước |
+| 5 | [Rái Cá đã mang mấy quả?](http://localhost:3000/games/gm_1791226130078_gmiph/preview) | S03 | 7 − □ = 4 | `gm_1791226130078_gmiph_v1` | Đã xuất bản trước |
+| 6 | [Bè gỗ rời bến](http://localhost:3000/games/gm_1791230211855_04bpn/preview) | R02 | 8 − 4 = 4 | `gm_1791230211855_04bpn_v2` | Đã xuất bản |
+| 7 | [Kể chuyện ở bến](http://localhost:3000/games/gm_1791227619931_g0jtl/preview) | S04 | 6 − 2 = 4 | `gm_1791227619931_g0jtl_v4` | Nháp |
+| — | [Xe buýt dừng ở bến](http://localhost:3000/games/gm_1791229971545_uo2ks/preview) | M2 | 7 − 2 = 5 | `gm_1791229971545_uo2ks_v1` | Lịch sử; không thấy trong danh sách hiện hành |
+| 9 | [Lá trôi theo dòng nước](http://localhost:3000/games/gm_1791230176002_c7enr/preview) | R01 | 7 − 3 = 4 | `gm_1791230176002_c7enr_v3` | Nháp |
+| 10 | [Thu hoạch vừa đủ](http://localhost:3000/games/gm_1791230370007_0m247/preview) | R03 | 7 − □ = 4 | `gm_1791230370007_0m247_v2` | Nháp |
+| 11 | [Hai bến còn bao nhiêu?](http://localhost:3000/games/gm_1791230429454_sydd0/preview) | R04 | 7 − 3 = 6 − 2 | `gm_1791230429454_sydd0_v2` | Nháp |
+| 2 | [Cổng chọn dấu](http://localhost:3000/games/gm_1791230445412_qpemc/preview) | R05 | 7 □ 3 = 4 | `gm_1791230445412_qpemc_v2` | Nháp |
+| 3 | [Bến vắng và số không](http://localhost:3000/games/gm_1791230485938_6exiw/preview) | R06 | 7 − 7 = 0 | `gm_1791230485938_6exiw_v2` | Nháp |
 | 12 | [Chọn cầu về nhà](http://localhost:3000/games/gm_1791230493091_xaa95/preview) | R07 | 7 − 3 = 4 | `gm_1791230493091_xaa95_v1` | Nháp |
 | 13 | [Khay quả dần vơi](http://localhost:3000/games/gm_1791231116120_mi8iv/preview) | R08 | 14 − 3 = 11 | `gm_1791231116120_mi8iv_v1` | Nháp |
-| 14 | [Xe buýt qua hai bến](http://localhost:3000/games/gm_1791231153715_a4uea/preview) | M3 | 8 − 3 = 5; 5 + 2 = 7 | `gm_1791231153715_a4uea_v1` | Nháp |
-| 15 | [Thuyền cập cảng](http://localhost:3000/games/gm_1791238787759_50ake/preview) | M4 | 7 − 2 + 1 = 6 | `gm_1791238787759_50ake_v1` | Nháp |
-| 16 | [Hải Ly giữ bến](http://localhost:3000/games/gm_1791231218376_athx1/preview) | B10 | 10 câu tổng hợp trong 10 | `gm_1791231218376_athx1_v1` | Nháp |
+| — | [Xe buýt qua hai bến](http://localhost:3000/games/gm_1791231153715_a4uea/preview) | M3 | 8 − 3 = 5; 5 + 2 = 7 | `gm_1791231153715_a4uea_v1` | Lịch sử; không thấy trong danh sách hiện hành |
+| 8 | [Thuyền cập cảng](http://localhost:3000/games/gm_1791238787759_50ake/preview) | M4 | 7 − 2 + 1 = 6 | `gm_1791238787759_50ake_v1` | Nháp |
+| 14 | [Hải Ly giữ bến](http://localhost:3000/games/gm_1791231218376_athx1/preview) | B10 | 10 câu tổng hợp trong 10 | `gm_1791231218376_athx1_v1` | Nháp |
 
 ## Thuyền cập cảng — khách đi qua cầu bến
 
@@ -51,9 +51,11 @@ Review: táo giữ cùng cỡ giữa hai bên; vị trí nằm trong rổ/paws v
 
 ### Bè gỗ rời bến — chọn theo nhóm
 
-Có8 khúc gỗ, chia thành4 bè, mỗi bè2 khúc. Bé chạm hai bè để lấy đi4 khúc rồi bấm dấu bằng; còn4. Mỗi chạm chọn **cả nhóm**, không tính một bè như một khúc. Bè được chọn trôi chéo theo dòng nước trong480ms rồi mờ đi; chạm lại vị trí ban đầu để bè quay về trong320ms. Vùng chạm giữ cố định, giảm chuyển động đổi trạng thái ngay. Kết quả hoàn thành giữ phương trình sạch, không gắn ngôi sao dưới phép tính. Dấu bằng chấm lượng thao tác thực tế: chọn thiếu/thừa vẫn được trả lời và nhận feedback sai, không tự sửa về đáp án đúng. Config cho phép đổi số khúc từng bè và lượng cần lấy; validator từ chối yêu cầu không thể tạo từ các nhóm.
+Có8 khúc gỗ trên bờ dưới sông, hai hàng4 khúc. Bé chạm từng khúc để đưa vào **một bè duy nhất** trên nước; chạm lại khúc mờ trên bờ để lấy về. Có thể ghép1,2,3…8 khúc, không ép nhóm2 hoặc ngăn chọn vượt4. Bè dùng sprite AI mới: gỗ sạch, thẳng, buộc dây thừng, không lá/nơ; các module của chính sprite giữ đúng lượng khi chơi lại tới10 khúc. Nút gỗ có hình bàn tay giơ ngón cái, dùng chung cho thao tác hoàn thành phía trên giữa sông, thay nút dấu bằng ở dưới. Chạm nút: bè trôi uốn theo lòng sông trong1900ms rồi chấm số gỗ thực tế còn trên bờ. Đề8−4: chọn4 đúng/còn4; chọn8 vẫn được thả, trả lời0 và nhận feedback sai, tháo bè và trả toàn bộ khúc về bờ để bé ráp lại từ đầu, giữ lượt sai đã ghi nhận. Giảm chuyển động cập nhật ngay theo thao tác.
 
-Review: bé có hiểu “khúc gỗ” khác “bè” không; có nên chỉ dùng nhóm2 ở chặng đầu; hướng và tốc độ trôi có rõ hành động rời bến không.
+Admin **Cách ghép bè → Chạm từng khúc trên bờ — ghép một bè** (`raftVersion:2`), đổi độc lập a/b trong10; mẫu v1 chọn theo nhóm vẫn nằm lịch sử. Bản nháp đã lưu thành gm_1791230211855_04bpn_v2, trạm4,8−4=4. Preview chưa được bấm Chơi thử/Xác nhận/Publish.
+
+Các bảng R01–R08 tăng bước glyph75→105px để dấu bằng tách socket; biểu thức hai bước chung tăng120→130px. Giữ cỡ chữ/ô, cập nhật tọa độ kết quả hai vế R04. Review: thả toàn bộ/thiếu/thừa, undo, lượng trên bờ+bè, bè1–8 khúc buộc dây, hình bàn tay giơ ngón cái có dễ hiểu, đường trôi uốn bám lòng sông/không lên bờ, input qua resize và spacing FIT/mobile. Helper thao tác và dòng sông được dùng chung; hình hoàn thành canonical dùng chung cả R02 v2; R06/R07 cũng dùng đường cong này, confirm Phase3/Cộng dùng nút hoàn thành mới. Source checks/gameplay/ảnh gallery mới pending theo quy tắc không debug.
 
 ### Kể chuyện ở bến v4 — sửa tỷ lệ hai bạn cầm rổ
 
@@ -69,15 +71,15 @@ Review: bé có thấy đủ7 bạn trước hành động và phân biệt khá
 
 ### Lá trôi theo dòng nước — bé chủ động bớt
 
-Có7 lá, yêu cầu lấy đi3. Bé chạm từng lá rồi bấm dấu bằng, kết quả còn4. Chạm lại lá để bỏ chọn; các lá đã chọn giữ dấu mờ để nhận biết và sửa. Ở khung đủ rộng, hiện cả7–10 lá trong hai hàng để nhìn tổng ban đầu; chỉ khung nhỏ hơn mới dùng trang tiếp/trước nếu trên6 lá. Lựa chọn và lượng đã bớt được giữ qua chuyển trang/resize. Confirm gửi số lá còn thực tế, không lấy đáp án từ dữ kiện đề.
+Cây có tán lá xanh đầy đủ như landing, đứng trên đảo cỏ nhỏ bên trái sông. Tán xanh trang trí cố định; đúng7 lá vàng riêng gắn lên tán để đếm. Admin chọn Vật đếm trên cây: lá vàng/táo/lê/dâu, lời đề và sprite đổi đồng bộ; mặc định vẫn7 lá vàng. Bé chạm từng lá: lá lượn nhẹ rơi xuống nước rồi trôi theo đường cong dòng sông. Chạm hình bàn tay giơ ngón cái để xác nhận số lá còn trên cây sau khi lá trôi xong. Đề7−3=4; bé được thả ít/thừa/toàn bộ, hệ thống chấm lượng thật. Sai đưa tất cả lá lên cây để làm lại. Kiểu mới leafVersion2/treeTokenAssetId trong Admin, v1 giữ kiểu cũ lịch sử; dữ kiện và thứ tự trạm7 giữ nguyên.
 
-Review: phân trang có làm đếm tổng khó hơn không; dấu mờ có đủ diễn đạt “trôi đi”; cần thêm nhịp chuyển động nước/lá sau khi chọn ở lượt tinh chỉnh.
+Review: đủ lá trên cành và dễ chạm trên mobile; lá rơi vào nước, trôi bám dòng không xuyên bờ; nhiều lá rơi cùng lúc vẫn đếm đúng; bấm hoàn thành sau flight, làm lại khi sai, reduced motion/resize. Shared preview/client/gallery runtime cùng phiên bản; chưa tự debug/test, ảnh gallery mới và Founder manual QA pending.
 
-### Thu hoạch vừa đủ — tìm số bị bớt
+### Thu hoạch vừa đủ — Nene hứng táo trên tán
 
-Cây có7 táo; mục tiêu là **trên cây còn4**. Bé tự chọn số quả hái rồi bấm dấu bằng: cần hái3. Phương trình `7−□=4` giấu lượng hái, không nói sẵn “hái3” trong prompt của bé. Tree là asset AI mới độc lập, tán trống; tất cả táo được vẽ bằng sprite riêng để lượng đúng dữ kiện. Chạm lại để trả quả, confirm thiếu/thừa được chấm đúng theo lượng hái.
+Đủ7 táo treo trên tán xanh như màn cây lá, yêu cầu để cây còn4 quả. Chạm từng táo: Nene cầm rổ đi tới dưới quả và hứng táo rơi. Bé có thể hái hết7; không chặn theo đáp án3. Bấm bàn tay hoàn thành sau khi hứng xong mới chấm lượng đã hái; đúng điền3 vào7−□=4, sai trả toàn bộ táo lên cây/rổ rỗng để làm lại. Kiểu mới harvestVersion2 trong form Admin, kiểu hàng cũ giữ lịch sử. Dữ kiện và vị trí trạm8 giữ nguyên.
 
-Review: quả có nằm hợp lý trên tán; mục tiêu “còn4” có dễ hiểu hơn yêu cầu trực tiếp lấy3; phân trang nếu có7–10 quả cần góp ý mobile.
+Review: táo thực sự nằm trên tán, đủ số ban đầu; Nene nhỏ/cầm rổ/hứng từng quả, bấm nhanh nhiều táo/hái hết, confirm sau queue, sai làm lại, resize/reduced motion và âm thanh. Chờ Founder manual QA, không tự debug/test. Ngôi sao khen trên bảng phép tính đã bỏ theo runtime Sông chung; các nút xác nhận dùng bàn tay, dấu bằng trong phép tính giữ nguyên.
 
 ### Hai bến còn bao nhiêu? — tính hai bên rồi so sánh
 
@@ -134,3 +136,12 @@ Các mẫu mới có form Tạo/Sửa dùng chung với OCR review, validator, b
 Founder ưu tiên kiểm: nhìn đủ lượng ban đầu; hành động bớt có rõ; câu hỏi có đúng phần còn/đã lấy; undo/sai không reset vô cớ; chữ/số trong khung; hitbox không đè nhau; portrait/landscape; âm thanh; reduced motion; boss không che bài. Các kiểm Node không xác nhận mỹ thuật, âm thanh hoặc cảm nhận của bé.
 
 Gallery đã invalidate bởi runtime/default/asset mới. Ảnh gameplay WebP thật của revision hiện hành còn pending; ảnh evidence Admin chỉ chứng minh bản nháp/placement, không thay thumbnail. Cần dùng luồng tạo ảnh batch/repair server của Admin và Founder manual kiểm. Không xuất bản các bản nháp hoặc mở đảo trong lượt tạo bộ review này.
+
+## Góp ý bốn màn —06/10/2026
+
+- R04: cả hai kết quả vẫn là ?, không tự điền số sau minh họa; lá/táo/lê/dâu ở lòng khay, ô chọn dấu nằm riêng thấp hơn. Đổi vật trong trường “Vật đếm trong khay”.
+- R05: chọn “Quan sát cây/khay mới”, táo tự rụng theo dữ kiện và Nene hứng trước khi bé chọn dấu; revision2, đưa lên trạm2. Nhánh phép cộng vẫn giữ animation thêm quả.
+- R06: cùng lựa chọn mới, cây trên đảo tự thả lá xuống sông và trôi cong; chọn số lá còn lại sau hoạt cảnh; revision2, trạm3.
+- R07: không có sao feedback trên bảng; cầu đúng phóng lớn và ráp vào giữa dòng sông. Giữ dữ kiện/revision1; runtime hình ảnh đổi chung preview/client.
+
+Review manual: quan sát đủ lượng ban đầu trước khi bớt, sai chọn lại giữ đúng lượng còn lại; kiểm chữ ? và vị trí vật trong khay, khoảng cách ô dấu, hoạt cảnh Nene và đường lá/cầu trên desktop/mobile. Ảnh gallery mới cần backend capture/server confirm.

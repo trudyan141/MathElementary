@@ -260,11 +260,11 @@ export default function EditGamePage() {
         : templateId === 'composite' ? compositePrompt(composite)
         : isExtremeTemplate(templateId) ? extremeBuilderPrompt(extreme)
         : prompt);
-      return { blueprint: { levelId: `admin-${templateId}`, mechanicType: template.mechanic, gameplayData, questionPromptVi, nameVi: name.trim() || template.name }, invalid: false };
+      return { blueprint: { levelId: `admin-${templateId}`, worldId:region, mechanicType: template.mechanic, gameplayData, questionPromptVi, nameVi: name.trim() || template.name }, invalid: false };
     } catch {
       return { blueprint: null, invalid: true };
     }
-  }, [template, templateId, phase3Drafts, categories, matchGroups, pictureSums, lifeShapes, composite, extreme, values, prompt, name,originalPayload,originalTemplateId]);
+  }, [template, templateId, phase3Drafts, categories, matchGroups, pictureSums, lifeShapes, composite, extreme, values, prompt, name,region,originalPayload,originalTemplateId]);
   const nodes =
     curriculum.data?.curriculumNodes.filter(
       (n) => n.region_id === region && n.grade_level === grade

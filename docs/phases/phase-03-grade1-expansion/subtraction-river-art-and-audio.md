@@ -111,3 +111,8 @@ Không chọn thêm provider/key/service trong plan này. Nếu thi công cần 
 
 Inventory toàn family → mockup review → current-screen asset gaps generation → alpha/pivot/frame/seam/quantity/content-rect inspect → register canonical → Admin preview/client code → checks/server → Founder manual art/touch/audio/mobile → accept màn rồi màn tiếp. Chụp gallery **gameplay default thật** qua flow backend full batch/resume hoặc Thử lại ảnh được Founder chủ động kích hoạt; persisted WebP/server confirm, không mockup thumbnails. Chưa có quyền browser/capture ở lượt plan, toàn bộ visual/audio/gallery thực tế **pending**.
 
+
+
+## Family gameplay đèn sen — R09
+
+Một backdrop vịnh chiều vàng `river_lotus_bay_bg` và một token `river_lotus_lantern`, dùng chung preview/client/boss renderer. Prompt/content frame/provenance trong shared manifest và sidecar. Reuse avatar/Nene/UI/glyph/splash/sparkle canonical, không generate UI riêng hoặc crop mockup. Tối đa20 token cùng view, mỗi sprite một đèn; vật đã về bến vẫn đếm được. Nền không bake đèn/NPC/board. Đường cong chuyển đèn nằm trong vùng nước rộng của nền này; không dùng waypoint của forest_stream. Bản thử dùng sprite mở tĩnh và pulse/drift, không có spritesheet sen nở/đom đóm; những action đó cần art review riêng nếu bổ sung. Source art/game/QA tiến độ xem [nhật ký](../../CHANGELOG.md#river-within20-replacement-review-2026-10-06).

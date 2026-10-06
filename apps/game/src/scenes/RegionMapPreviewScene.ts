@@ -1,11 +1,16 @@
+import {PATH_TRAIL_STYLE} from '../ui/pathTrailStyle';
+import {drawRiverMapTrail} from '../ui/riverMapTrail';
 import Phaser from 'phaser';
-import { RIVER_MAP_ASSETS, authoredMapPoints, type RegionMapConfig, type MapPlacement } from '../../../../packages/shared-types/src/region-map';
+import { MAP_PREVIEW_ASSETS, authoredMapPoints, mapPathScrollLimit, type RegionMapConfig, type MapPlacement } from '../../../../packages/shared-types/src/region-map';
 import {mapPreviewStates,type MapPreviewProgress} from '../../../../packages/shared-types/src/region-map-preview';
 import { createPathNode, footAnchoredMapActor } from '../ui/pathNode';
 
 export interface MapPreviewInput {config:RegionMapConfig;placements:MapPlacement[];heroId:string;repeatMode:'native'|'mirror';progress:MapPreviewProgress}
 /** Authoring only: no game API, child profile writes, gameplay launch or rewards. */
 export class RegionMapPreviewScene extends Phaser.Scene {
+  private trail?:Phaser.GameObjects.Graphics;
+  private isRiver(){return this.authoring.config.regionId==='subtraction_river';}
+  private trailPoints:{x:number;y:number}[]=[];
   private panels:Phaser.GameObjects.Image[]=[];
   private nodes:Phaser.GameObjects.Container[]=[];
   private actors?:Phaser.GameObjects.Container;
@@ -17,7 +22,7 @@ export class RegionMapPreviewScene extends Phaser.Scene {
   constructor(private authoring:MapPreviewInput,private report:(type:string,message?:string)=>void){super('RegionMapPreviewScene');}
   preload(){
     this.load.on('loaderror',()=>{this.failed=true;this.report('MAP_PREVIEW_ERROR','Không tải được asset bản đồ.');});
-    this.load.image('river_map_tile',RIVER_MAP_ASSETS[this.authoring.config.backgroundAssetId].path);
+    this.load.image('river_map_tile',MAP_PREVIEW_ASSETS[this.authoring.config.backgroundAssetId].path);
     const assets:Record<string,string>={
       path_step_node:'props/ui/path-step-node.png',wooden_sign:'props/ui/wooden-sign.png',wooden_lock_small:'props/ui/wooden-lock-small.png',
       boss_flag_marker:'props/ui/boss-flag-marker.png',icon_star:'props/ui/icon-star.png',chibi_soft_glow:'fx/chibi-soft-glow.png',
@@ -35,13 +40,15 @@ export class RegionMapPreviewScene extends Phaser.Scene {
     const states=mapPreviewStates(this.authoring.placements,this.authoring.progress);
     const byId=new Map(states.map(s=>[s.placementId,s]));
     const points=authoredMapPoints(this.authoring.config,states,height);
-    this.maxScroll=Math.max(0,Math.max(this.panelWidth*3,...points.map(p=>p.x+this.authoring.config.layout.tailBuffer))-width);
+    this.trailPoints=points;this.trail=this.add.graphics();
+    // Recycled background panels are rendering capacity, not extra playable distance.
+    this.maxScroll=mapPathScrollLimit(points,width,this.authoring.config.layout.tailBuffer);
     let unsafe=false;
     for(const point of points){
       const node=createPathNode(this,{...point,isBoss:Boolean(point.isBoss)});
       const state=byId.get(point.placementId)!;
       node.glow.setVisible(state.current);node.badge.setVisible(state.completed);node.lock.setVisible(state.locked);
-      if(point.y-58<height*.49||point.y+80+node.plate.displayHeight/2>height*.78)unsafe=true;
+      if(this.isRiver()&&(point.y-58<height*.49||point.y+80+node.plate.displayHeight/2>height*.78))unsafe=true;
       node.hit.setInteractive({useHandCursor:true});node.hit.on('pointerup',(pointer:Phaser.Input.Pointer)=>{
         if(Math.abs(pointer.x-pointer.downX)>12)return;
         this.actors?.setData('worldX',point.x).setPosition(point.x-this.scroll,point.y+14);
@@ -60,7 +67,7 @@ export class RegionMapPreviewScene extends Phaser.Scene {
     this.input.on('pointerup',()=>{this.dragStart=undefined;});
     this.input.on('gameout',()=>{this.dragStart=undefined;});
     this.input.on('wheel',(_p:unknown,_targets:unknown,dx:number,dy:number)=>this.panTo(this.scroll+(dx||dy)));
-    this.events.once('shutdown',()=>{this.panels=[];this.nodes=[];this.dragStart=undefined;});
+    this.events.once('shutdown',()=>{this.panels=[];this.nodes=[];this.trail=undefined;this.trailPoints=[];this.dragStart=undefined;});
     this.panTo(current?Math.max(0,current.x-width/2):0);
     this.report('MAP_PREVIEW_RUNNING',unsafe?'Một số node/bảng tên vượt mặt cầu; chỉnh cao độ/tên trạm trước xuất bản.':points.length?'Kéo ngang để kiểm mặt cầu, node và bảng tên. Chạm trạm chỉ focus, không chơi hoặc ghi thưởng.':'Sông chưa có placements Admin. Preview chỉ hiện nền; kéo ngang để kiểm ba chu kỳ, không thêm game giả.');
   }
@@ -72,8 +79,12 @@ export class RegionMapPreviewScene extends Phaser.Scene {
   }
   panTo(value:number){
     this.scroll=Phaser.Math.Clamp(value,0,this.maxScroll);
+    if(this.trail){
+      if(this.isRiver())drawRiverMapTrail(this.trail,this.trailPoints,this.scroll,this.scale.width);
+      else {this.trail.clear();this.trail.lineStyle(PATH_TRAIL_STYLE.width,PATH_TRAIL_STYLE.color,PATH_TRAIL_STYLE.alpha);for(let i=1;i<this.trailPoints.length;i++){const a=this.trailPoints[i-1],b=this.trailPoints[i];this.trail.strokeLineShape(new Phaser.Geom.Line(a.x-this.scroll,a.y,b.x-this.scroll,b.y));}}
+    }
     const first=Math.floor(this.scroll/this.panelWidth);
-    this.panels.forEach((panel,i)=>{const index=first+i;panel.setX(index*this.panelWidth-this.scroll).setFlipX(this.authoring.repeatMode==='mirror'&&index%2===1);});
+    this.panels.forEach((panel,i)=>{const index=first+i;panel.setX(index*this.panelWidth-this.scroll).setFlipX((!this.isRiver()||this.authoring.repeatMode==='mirror')&&index%2===1);});
     this.nodes.forEach(node=>{const x=node.getData('worldX')??node.x;node.setData('worldX',x).setX(x-this.scroll).setVisible(x-this.scroll>-220&&x-this.scroll<this.scale.width+220);});
     if(this.actors){const x=this.actors.getData('worldX')??this.actors.x;this.actors.setData('worldX',x).setX(x-this.scroll).setVisible(x-this.scroll>-220&&x-this.scroll<this.scale.width+220);}
   }

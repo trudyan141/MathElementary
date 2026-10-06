@@ -10,7 +10,7 @@ Flow bắt buộc: **asset canonical → Admin map draft/preview/revision publis
 
 Admin hiện có region metadata, game immutable versions/placements và editor map/versioned payload. Hợp đồng authoring trước đưa đảo vào client:
 
-- Chọn lớp/vùng, canonical background/path tile, layout preset hoặc điều chỉnh tọa độ theo node placement, hop/scroll parameters trong giới hạn safe.
+- Bản đồ đảo là detail trong Quản lý bản đồ → chọn lớp (`/maps/1/subtraction_river`), tách SGK. Admin review Canvas rồi xuất bản; preset canonical V5, cao độ/khoảng cách/hop do hệ thống chuẩn bị, không bắt Admin chỉnh số. Tuyến có nhịp cao thấp và đường cong nâu #9A5B3A/alpha0.7/nét7px giống Rừng/Làng, dùng PATH_TRAIL_STYLE trên cầu, cùng helper trong preview/client. Nút xuất bản tự lưu immutable draft rồi promote qua CAS; lịch sử map giữ nguyên.
 - Danh sách node lấy **placements hiện hành** gồm gm_*; thêm/sửa/reorder qua Admin, đánh dấu boss rõ, prerequisite theo placement ID. Không cấp ID trùng/source-only.
 - Preview map Canvas cùng runtime client: fit/scroll/close/node labels/focus/hop, locked/available/completed bằng dữ liệu mô phỏng preview không sửa tiến độ thật.
 - Lưu draft immutable map revision, validate references/capability/coordinate/order; publish map và placement snapshot nhất quán. Có revision lịch sử để trace, không ghi đè revision đã published.
@@ -32,9 +32,9 @@ Admin hiện có region metadata, game immutable versions/placements và editor 
 
 | Nguồn cần kiểm khi code | Rủi ro hiện tại / yêu cầu Sông |
 |---|---|
-| WorldMapScene overview availability | Chỉ active Forest/Addition; thêm region policy theo Admin release/progression, không regex av_* để unlock. |
-| WorldMapScene preload/background/path/catalog | Nhánh Addition riêng; region khác có thể nhận Forest. Thay bằng map revision asset/layout registry từ Admin, tôn trọng empty. |
-| regionPath catalog/dynamicBlueprints/publishedVersions/resumeRegion | Một dynamicCatalog và local addition versions; cần scope per region, gm_* map world từ published blueprint, history revision riêng. |
+| WorldMapScene overview availability | Sông kiểm published map/pool rồi boss placement Cộng đã hoàn thành hoặc quyền cha mẹ theo childId; không regex av_* để mở Sông. |
+| WorldMapScene preload/background/path/catalog | Sông dùng backgroundAssetId/layout của map revision Admin, panel native2–3/culling; giới hạn kéo theo trạm cuối + tailBuffer từ shared mapPathExtent/mapPathScrollLimit, không theo chiều rộng nền; cold/closed/empty không dùng Forest fallback. |
+| regionPath catalog/dynamicBlueprints/publishedVersions/resumeRegion | Current catalog tách theo vùng; blueprint của vùng khác được giữ, revisions Sông persist cùng history; clear current empty không xóa revision retry. |
 | gameApi.getLearningCatalog | Published validation đặc biệt Addition; mở rộng provenance validation/SWR cho Sông/map snapshot, timeout/dedupe có sẵn cần reuse. |
 | ArithmeticAdventureBoard / Journey / Phase3GamesScene | Kiểm op− thật, số rời khỏi source, ô thiếu đúng, hai vế trừ độc lập, stage1→2 giữ lượng; không assume đổi dấu là đủ. |
 | practice.ts/arithmetic generator | Constraints từng mechanic/activity, nonnegative intermediate, replay Admin gm_*, source revision/seed/version; unsupported trả nguyên blueprint an toàn, không throw treo scene. |
@@ -86,11 +86,11 @@ Các lệnh dưới đây là **kế hoạch**, chưa chạy trong lượt docs.
 
 Mỗi màn ghi Admin blueprint ID+immutable revision+placement/map revision, assetId/files/revisions, default/compiler/forms/OCR/preview/client parity, seeded math/regression evidence, server URL nếu đã chạy, ảnh gallery revision/server confirm, Founder QA và next allowed screen. Không gọi draft/source/table này là published hoặc accepted.
 
-**Hiện tại:** Founder đã yêu cầu plan và sửa căn cứ Làng Cộng15, yêu cầu Admin-first cả map và snapshot→API overwrite, muốn mini game mới. Đã xác minh15 qua API local; Founder đã chốt Sông15/ba mechanic mới+ba extension/concept/cast/popup và quyền cha mẹ Google mở ngay lúc tạo nhân vật; miền số tăng dần trong10→đến20 đã chốt, editor/map mockup chi tiết vẫn qua review. Chưa code/asset/migration/Admin writes/publish/browser/commit/push. Tiếp theo chỉ review plan/mocks theo scope được duyệt; lưu ý work package hiệu năng iPhone12 trong phase README trước rollout.
+Trạng thái triển khai, phiên bản Admin, lần Founder publish và phần kiểm thực tế còn pending được ghi duy nhất tại [nhật ký Sông](../../CHANGELOG.md#subtraction-river-current-handoff). Các số trạm trong bảng thiết kế là snapshot, không thay catalog live.
 
 ### Bổ sung theo comment Founder — quyền mở ngay và manual Admin
 
-- Child-profile API hiện nhận isFastTrackEnabled và Cài đặt gia đình kiểm fresh matching parent session; CharacterSelectScene chưa thấy control fast-track. Khi triển khai cần nối lựa chọn cha mẹ Google ngay flow tạo hồ sơ, giữ auth ownership/backend validation. Không chỉ giữ toggle ở Cài đặt rồi claim đáp ứng “ngay khi tạo”.
+- **Founder 07/10/2026 — bỏ cấu hình riêng Sông:** Cài đặt gia đình dùng Vượt cấp chung theo childId, phiên Google đúng chủ; CharacterSelect không có lựa chọn riêng Sông. Client/API không nhận quyền mở riêng theo đảo. Dữ liệu `earlyUnlockedRegions` cũ không còn tác dụng, được bỏ ở lần lưu hồ sơ thông thường tiếp theo; POST còn gửi trường cũ bị từ chối với hướng dẫn tải lại. Không chuyển quyền cũ thành Vượt cấp, không sửa completed/reward; map/pool phải released/published hợp lệ.
 - Điều kiện availability đề nghị: `regionReleasedAndPublished && (normalProgressionSatisfied || verifiedParentEnabledFastTrackForChild)`. Không dùng fast-track từ input guest không xác minh, không tự ghi completed/reward. Cache/SWR không được bypass release/publish hoặc ownership.
 - Manual Admin cho cả sáu loại/mode theo [checklist canonical](content-admin-integration.md#sông-phép-trừ--founder-duyệt-mini-game-và-manual-admin-05102026). Checks cần thêm quyền tạo hồ sơ của parent/guest/sai chủ, isolate nhiều bé, chưa qua màn nhưng vào đảo released được, đảo unreleased vẫn khóa, API/cache thống nhất.
 - Chỉ cập nhật docs ở lượt này; approval ý tưởng khác runtime implementation/QA. Range/default/replay áp dụng lựa chọn Founder đã chốt: nhập môn trong10, sau tăng đến20; không số âm hoặc vượt20.
@@ -116,3 +116,16 @@ Founder yêu cầu triển khai tất cả bản nháp rồi manual góp ý từ
 R08 miền20 chỉ dùng non-borrow, ví dụ14−3; không sinh14−6. Kỹ năng `sub_no_borrow_20` thuộc node Admin riêng, chưa đối chiếu ấn bản SGK nên còn gate trước publish. Gallery visual revision bao gồm source/default/manifest mới, ảnh WebP thật vẫn cần batch/repair và manual kiểm. Boss Sông dùng identity Hải Ly đồng nhất trong gameplay và campaign; map/release/popup/clap cần gate rollout riêng.
 
 NPC thường trong mini game Sông hướng tới160–200px, ngang Nene hoặc nhỉnh hơn một chút; boss được lớn hơn. Quà cho Vịt Vàng v2 dùng Vịt200px/rổ nguồn240px, token nguồn80px và receiver22/17px neo theo pose cầm rổ. Art nhỏ không làm nhỏ hitbox; cần Founder kiểm lại lượng/tỷ lệ trên thiết bị thật.
+
+
+## Hợp đồng client path và mở Sông
+
+WorldMapScene prefetch shared RegionMapSnapshotClient ở overview; vào path nhận snapshot Admin còn TTL30s rồi revalidate8s/dedupe. Background/layout/hopArc lấy map revision. Native tile V5 lặp nguyên hướng với2–3 panels, không mirror hoặc kéo dãn; node dùng component chung. API fresh thay nguyên current catalog, kể cả closed/empty; scene epoch/child/region/request và catalog revision guard bảo vệ callback/load, chờ fade/hop trước rebuild, resize tính lại tọa độ authored. Không cập nhật profile focus khi tuyến trống. Lỗi tải asset có Thử lại và Close hữu hạn.
+
+Runtime capability Sông được bật trong source để Admin có thể publish map sau preview/manualQaConfirmed và kiểm compiler/seam/boss/prerequisite. Không tạo hoặc promote map/game/placement tự động. Số placement động; gate pool yêu cầu ít nhất10 game thường đã publish, một boss cuối tuyến; không yêu cầu đúng15 ở lần publish đầu. Map published/active cùng runtime capability mới tạo snapshot released; game publish riêng không đủ.
+
+Progression thường nhận boss Cộng từ catalog Admin và completedLevels của bé, không tên scene/regex. Quyền cha mẹ dùng Vượt cấp chung với behavior hiện hành; không có ngoại lệ quyền riêng cho Sông. Backend complete-level kiểm released map/quyền của bé trước trao thưởng Sông; publishedMapLevel giải quyết revision Sông cho sync/score/retry/boss. Preview vẫn pinned/memory-only. First-clear popup dùng shared pipeline; Hải Ly clap thật là gate asset riêng, không thay pose celebrate thành bằng chứng vỗ tay.
+
+## Hiệu ứng mở đảo Sông
+
+Khi Sông đủ điều kiện chơi từ tiến độ hoặc quyền gia đình, overview dùng cùng `additionReveal` với cấu hình identity Sông: gray Sông → khóa rung/tách hai mảnh → mây tản/fade → đảo màu hiện, chime/voice đúng tên Sông; kết thúc hữu hạn3s. Chỉ chạy khi world-overview hiện và hết fade, không chạy ẩn ở path. Acknowledge sau hoàn tất/skip chủ động; shutdown không đánh dấu đã xem. Khóa seen v2 theo childId + lớp1 + region, không theo account/avatar; dấu v1 của fade cũ không chặn lần đầu hiệu ứng đầy đủ. Reduced motion vào pose cuối ngay, không khóa input; mute theo soundService. Catalog/availability refresh chờ reveal hoàn tất thay vì destroy cảnh giữa hiệu ứng. Không ghi hoàn thành level hoặc trao thưởng do mở bằng gia đình.

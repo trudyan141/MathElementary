@@ -76,7 +76,7 @@ export class ArithmeticAdventureBoard{
   const twice=d.mode==='two_ops'&&d.journeyVersion!==3,parts:(number|string)[]=twice?[d.a,d.op1,d.b,d.op2,d.c,'=',d.result]:[d.a,d.op1,d.b,'=',d.result];
   const fields=twice?['a','','b','','c','','result']:['a','','b','','result'];
   const equationY=d.activity==='stones'?230:310;
-  const row=this.group(0,equationY),spacing=twice?120:155;
+  const row=this.group(0,equationY),spacing=twice?130:155;
   parts.forEach((v,i)=>{const x=(i-(parts.length-1)/2)*spacing;if(fields[i]===d.answerSlot)this.slot=this.target(x,equationY,160,140);else if(typeof v==='number')this.digit(row,v,x);else row.add(mathSign(this.o.scene,x,0,v,53));});
   if(d.journeyVersion===3){const marker=this.group(0,410);for(let i=0;i<2;i++){marker.add(art(this.o.scene,i*90-45,0,'number_tile',64).setAlpha(i===d.stage?1:.4));this.digit(marker,i+1,i*90-45,0,32);}}
  }

@@ -11,6 +11,10 @@ Yêu cầu Founder 05/10/2026: sau khi bé vượt qua boss cuối đảo lần 
 
 Popup chặn thao tác xuống màn thưởng. Bố cục giữ đúng tỉ lệ bảng và boss, đo chiều cao chữ sau wrap, đặt nút dưới nội dung với khoảng cách riêng. Hit area của nút bù theo kích thước hiển thị. Resize dựng lại bảng nhưng không phát lại âm thanh hoặc ghi nhận lần chúc mừng mới; lời đọc chưa bắt đầu vẫn được tiếp tục. Reduced motion giữ tư thế chúc mừng và sao tĩnh; thiết lập tắt tiếng/âm lượng hiệu ứng được tôn trọng. Timer, tween và âm thanh được dọn khi đóng/chuyển màn; âm thanh tạm dừng theo scene.
 
+### Màn thưởng Sông và xem thử boss
+
+Boss Sông kết thúc chơi thử bằng `VictoryScene` chung: sao lần lượt hiện, rương mở, hạt sồi bay về bộ đếm, avatar đã chọn/Nene và Hải Ly canonical nhún mừng trên nền vịnh. Reduced motion dùng trình bày tĩnh của màn thưởng. Preview chỉ minh họa quà theo campaign policy, không ghi thưởng/tiến độ hoặc lời chúc chinh phục lần đầu; nút đóng trở về trang preview. Lượt chơi thật tiếp tục dùng kết quả đã ghi và gate chinh phục đảo hiện hành. Không cần tạo revision nội dung mới khi chỉ cập nhật runtime trình bày.
+
 ## Điều kiện chỉ một lần
 
 - Kết quả phải thuộc bé đang hoạt động, là boss của vùng, `firstCompletion` từ luồng tiến độ hiện hành và hoàn thành đúng tất cả câu của lượt boss.

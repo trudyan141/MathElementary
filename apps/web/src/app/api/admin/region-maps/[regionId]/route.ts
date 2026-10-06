@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSession, adminDenied, recordAdminAudit } from '@/src/lib/admin-auth';
 import { validOrigin } from '@/src/lib/access';
 import { pool } from '@/src/lib/pool';
-import { isMapRegionId } from '../../../../../../../../packages/shared-types/src/region-map';
+import { isMapRegionId, newRiverMapDraft } from '../../../../../../../../packages/shared-types/src/region-map';
 import { readMapAuthoring, saveMapDraft, enableRiverAuthoring, RegionMapConflict, RegionMapNotFound } from '@/src/lib/region-map-store';
 import {inspectMapPublication} from '@/src/lib/region-map-publication';
+import {readPublishedRegionMap} from '@/src/lib/published-region-map';
 export const dynamic = 'force-dynamic';
 async function guard(request: NextRequest, regionId: string, write = false) {
   if (!validOrigin(request)) return NextResponse.json({error: 'Invalid origin'}, {status: 403});
@@ -25,7 +26,23 @@ function failure(error: unknown) {
 export async function GET(request: NextRequest, {params}: {params: {regionId: string}}) {
   const session = await guard(request,params.regionId);
   if (session instanceof NextResponse) return session;
-  try {const data=await readMapAuthoring(pool!,params.regionId);return NextResponse.json({...data,publication:inspectMapPublication(data.draft,data.placements,data.region.is_active,data.publishedRevisionId)}, {headers: {'Cache-Control': 'no-store'}});}
+  try {
+    const data=await readMapAuthoring(pool!,params.regionId);
+    if(params.regionId!=='subtraction_river')return NextResponse.json(data,{headers:{'Cache-Control':'no-store'}});
+    let delivery: {available:boolean;mapRevisionId:string|null;regularCount:number;bossCount:number;error:string|null};
+    try {
+      // Use the same reader as the public client API; this is server readiness, not device QA.
+      const snapshot=await readPublishedRegionMap(pool!,params.regionId);
+      const regularCount=snapshot.levels.filter(level=>!level.isBoss).length;
+      const bossCount=snapshot.levels.filter(level=>level.isBoss).length;
+      delivery={available:snapshot.released&&!!snapshot.map&&regularCount>=10&&bossCount===1,mapRevisionId:snapshot.map?.revisionId||null,regularCount,bossCount,error:null};
+    } catch {
+      delivery={available:false,mapRevisionId:null,regularCount:0,bossCount:0,error:'Chưa đọc được dữ liệu bản đồ cấp cho game. Bấm tải lại trạng thái để thử lại.'};
+    }
+    const reviewConfig=newRiverMapDraft();
+    const reviewPublication=inspectMapPublication({revisionId:'review-preset',regionId:'subtraction_river',gradeLevel:1,config:reviewConfig,createdAt:new Date().toISOString()},data.placements,data.region.is_active,data.publishedRevisionId);
+    return NextResponse.json({...data,delivery,reviewConfig,reviewPublication,publication:inspectMapPublication(data.draft,data.placements,data.region.is_active,data.publishedRevisionId)}, {headers: {'Cache-Control': 'no-store'}});
+  }
   catch(error) {return failure(error);}
 }
 export async function PATCH(request: NextRequest, {params}: {params: {regionId: string}}) {

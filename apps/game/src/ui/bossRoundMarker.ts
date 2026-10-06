@@ -10,12 +10,14 @@ export function bossPresentation(context?: BossRunContext) {
   const policy = normalizeGameplayPolicy(context?.bossBlueprint?.campaignConfig, true).boss!;
   const isForestBoss = !context || context.bossLevelId === 'nf_010';
   const configured = context?.bossBlueprint?.campaignConfig?.boss;
-  const actor = configured?.actorAssetId || (isForestBoss ? policy.actorAssetId : undefined);
-  const progressItem = configured?.progressItemAssetId || (isForestBoss ? policy.progressItemAssetId : undefined);
+  const publishedPool=context?.bossBlueprint?.gameplayData.bossSelection==='published_region';
+  const payloadActor=context?.bossBlueprint?.gameplayData.bossActorAssetId;
+  const actor = (publishedPool&&typeof payloadActor==='string'?payloadActor:undefined) || configured?.actorAssetId || (isForestBoss ? policy.actorAssetId : undefined);
+  const progressItem = configured?.progressItemAssetId || (publishedPool?'forest_log':undefined) || (isForestBoss ? policy.progressItemAssetId : undefined);
   return {
     actorAssetId: actor && sharedAssets.has(actor) ? actor : undefined,
     progressItemAssetId: progressItem && sharedAssets.has(progressItem) ? progressItem : undefined,
-    progressItemNameVi: configured?.progressItemNameVi || (isForestBoss ? policy.progressItemNameVi : 'vật phẩm'),
+    progressItemNameVi: configured?.progressItemNameVi || (isForestBoss||publishedPool ? policy.progressItemNameVi : 'vật phẩm'),
     rounds: context?.levelIds.length || policy.rounds,
   };
 }

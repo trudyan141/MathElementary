@@ -352,3 +352,26 @@ CREATE TABLE IF NOT EXISTS game_region_map_heads (
  draft_revision_id text REFERENCES game_region_map_versions(revision_id),
  published_revision_id text REFERENCES game_region_map_versions(revision_id)
 );
+
+-- Additive gallery metadata migration. Never delete R2 objects or change game content.
+CREATE TABLE IF NOT EXISTS admin_gallery_images (
+ template_id text PRIMARY KEY,
+ payload jsonb NOT NULL CHECK(jsonb_typeof(payload)='object')
+);
+CREATE TABLE IF NOT EXISTS admin_gallery_jobs (
+ job_id text PRIMARY KEY,
+ payload jsonb NOT NULL CHECK(jsonb_typeof(payload)='object')
+);
+CREATE TABLE IF NOT EXISTS admin_gallery_state (
+ id integer PRIMARY KEY CHECK(id=1),
+ active_job text REFERENCES admin_gallery_jobs(job_id),
+ payload jsonb NOT NULL DEFAULT '{}'::jsonb
+);
+
+-- Map release is independent of region authoring, game lifecycle and child progress.
+CREATE TABLE IF NOT EXISTS game_map_release_controls (
+ region_id text PRIMARY KEY REFERENCES game_region_catalogs(region_id),
+ grade_level int NOT NULL CHECK(grade_level BETWEEN 1 AND 5),
+ is_open boolean NOT NULL, revision int NOT NULL DEFAULT 1,
+ updated_by text NOT NULL, updated_at timestamptz NOT NULL DEFAULT now()
+);

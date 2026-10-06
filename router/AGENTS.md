@@ -10,6 +10,7 @@ Rules bắt buộc nằm tại [AGENTS gốc](../AGENTS.md); không sao chép l�
 | Scope/kiến trúc | MASTER_PLAN đúng heading, index phase | navigator | docs và check domain bị tác động |
 | Client scene/flow | FULL_SCREEN_FLOW đúng ID + phase package | phaser-game-juice, game-ui-ux, skill Phaser đúng API | typecheck/domain; Founder Canvas QA |
 | Art/background/animation | shared-asset-screen-workflow + art-bible + manifest/prompt đúng consumer | chibi-art-director, create-game-assets, animations nếu cần | asset check; Founder art/Canvas QA |
+| UX/UI, bố cục và điều hướng | [Workflow đánh giá UX trước/sau sửa](../docs/phases/shared-asset-screen-workflow.md#ux-ui-review-before-and-after-change), owner màn/feature | ui-ux-pro-max cho UX Admin web; game-ui-ux cho Canvas của bé; shadcn cho component Admin | Đối chiếu toàn luồng và layout suy ra từ dữ liệu; tách source/checks với QA thực tế |
 | Admin/game/OCR/publish/cache | content-admin-integration, mechanic-contracts, package Admin | shadcn, tanstack-query nếu cần | compiler/parity/domain, typecheck |
 | Gallery | admin-game-gallery đúng heading | profiler khi tối ưu | check:template-gallery; actual images Founder QA |
 | Celebration/progression | island-clear-celebration và plan đảo hiện hành | Phaser skill đúng phần | check-island-celebration, typecheck/gallery |
@@ -22,6 +23,8 @@ Rules bắt buộc nằm tại [AGENTS gốc](../AGENTS.md); không sao chép l�
 3. Nếu thuộc phase, đọc [phase index](../docs/phases/README.md) và phase README/package đúng gate.
 4. Mâu thuẫn chưa rõ: đối chiếu rồi trình Founder kết luận trước làm phần phụ thuộc. Quyết định đã chốt không hỏi lại.
 5. Spec đổi thì sửa owner; evidence/pending/next ghi một mục log. Chạy checks phù hợp, không suy source PASS thành manual QA.
+
+Với feature có mẫu tương đương đã hoàn thành, trước khi code phải đọc implementation chuẩn và đối chiếu cả preview/client theo [quy trình feature tiếp nối](../docs/phases/shared-asset-screen-workflow.md#quy-trinh-doi-chieu-feature-da-co). Đọc docs theo scope không thay bước đối chiếu này.
 
 ## Ranh giới cần tra đúng luật
 

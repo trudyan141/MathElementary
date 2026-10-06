@@ -124,7 +124,7 @@ Vịt/Rái Cá cùng220px (tăng nhẹ từ200), bánh mặc định6 chiếc28p
 | Profile | Dữ liệu bổ sung | Response và gate |
 |---|---|---|
 |R01|Không|Confirm số còn theo lượng lá chọn thật; undo|
-|R02|groups2–5 nhóm, mỗi nhóm1–3, sum=a; b phải là subset sum|Confirm a−tổng khúc trong nhóm chọn, không đếm số bè; visual trôi480ms/quay về320ms, hitbox cố định; reduced cập nhật ngay; không star trên phương trình|
+|R02|raftVersion2: a1–10,b0–a; từng khúc độc lập, groups không quyết định lượng. Absent/1 giữ groups2–5 nhóm, mỗi nhóm1–3, sum=a/subset b lịch sử|V2: khúc trên bờ, chọn0…a ghép một bè; thả chấm a−selected.size kể cả sai. Không star; V1 giữ chọn nhóm/trôi480ms/undo320ms|
 |R03|result=a−b là lượng cần giữ|Confirm lượng hái thật b, slot b giấu đáp án|
 |R04|secondA/B độc lập trong10|Dấu so sánh hai remainder, chờ cả hai minh họa|
 |R05|operatorTarget ±,b>0,result≤10|Dấu theo thêm/bớt, chờ minh họa|
@@ -139,3 +139,70 @@ Replay PRNG/exact rank cùng miền compiler, finite enumeration; R04 identity c
 `bus_trip`, `profile:M4`, `mode:route`, `transport:boat`; sức chứa5–10, ban đầu0–sức chứa,1–5 bến. Mỗi bến trừ khách xuống rồi cộng khách lên, không âm/vượt sức chứa. Một response cuối bến; chỉ mở lựa chọn khi hoàn tất off+on thao tác, dùng số khách thực tế còn trên boong để chấm. Default7−2+1=6; muốn chỉ trừ đặt on0. M1/M2/M3 không nhận transport và giữ renderer/miền lịch sử. PRNG/exact giữ boat, fingerprint chứa phương tiện khi opt-in; retry dựng state theo revision pinned.
 
 Mẫu riêng có trong gallery/form Tạo–Sửa/OCR; không là reskin ẩn. Reuse canonical NPC nhỏ135px, UI/glyph/avatar; boat/harbor/pier/water-splash là raster độc lập trong shared registry. Bến có glyph số lượng và canonical fruit_transfer_arrow xoay xuống/lên, y470 phía trên vùng NPC để không đè đầu khách. Khách lên/xuống đi qua ba waypoint cầu bến (210ms/chặng), idle bob4px/1400ms, correct departure1150ms với5 splash hữu hạn450ms và audio scene-owned. Không wheel dust trong nhánh boat. Reduced motion bỏ walk/bob/splash, fade nhẹ lúc kết thúc; pause/resume/shutdown quản lý âm thanh. Canvas/art/audio/mobile và WebP gallery hiện hành cần Founder manual QA. Không tự debug nếu thiếu quyền theo AGENTS§27.
+
+### R02 ghép một bè từ từng khúc — raftVersion2
+
+Mẫu mới R02 dùng raftVersion2. Từng khúc trên bờ dưới dòng sông, mặc định8 khúc thành hai hàng4. Chạm khúc đưa vào một bè duy nhất trên nước; chạm lại khúc mờ trên bờ để trả về. Tất cả1…a khúc đều được ghép, không ép nhóm2 hoặc giới hạn ở b. Nút completion_button với bàn tay giơ ngón cái trong viền hoa gỗ ở giữa phía trên sông thay dấu bằng; bè dùng asset river_raft AI-generated và các frame gỗ buộc dây, không dùng forest_log xoay/nơ. Thả bè trôi1900ms theo centerline cong của forest_stream rồi chấm số còn thật a−selected.size. Chọn0 cũng gửi số còn a; chọn hết gửi0, không tự sửa về đáp án của đề. Sai tháo toàn bộ bè, xóa selected và trả tất cả khúc về bờ để bé ráp lại từ đầu; giữ lượt sai trong lịch sử chấm; giảm chuyển động chấm ngay, không drift. Flight đưa khúc320ms; riverMotion dùng waypoint native của frame forest_stream và nội suy smoothstep, translate/scale cùng art; chốt timer duration+350ms/shutdown/destroy cancel, xoay nhẹ theo tiếp tuyến, fade chỉ cuối đường trôi. Work.selected giữ ID đơn vị qua resize/redraw.
+
+Tạo/Sửa/OCR có Cách ghép bè và hai trường lượng ban đầu/lượng cần bớt. V1/absent giữ renderer groups/subset và fingerprint lịch sử; V2 không ràng buộc subset, PRNG/exact dùng miền a1–10,b0–a với fingerprint phiên bản riêng. Shared RiverBoard/compileRiver dùng chung preview/client; gallery default R02 đổi, ảnh thực tế theo batch/repair hiện hành. Founder manual Canvas/input/mobile/âm thanh pending, không tự debug/check theo§27.
+
+### Khoảng cách dấu bằng và socket Sông
+
+RiverBoard R01–R08 đặt glyph theo bước105px thay75px, giữ socket90px và dấu44px: mép dấu bằng cách ô trống khoảng26px theo frame canonical (không tính alpha ngoài frame). R04 cập nhật cả tọa độ kết quả hai vế theo bước mới, R05 tách dấu bằng/kết quả. Biểu thức hai bước ArithmeticAdventure dùng bước130px thay120px; một bước155px và generic Phase3 equations vốn có khoảng riêng giữ nguyên. Không giảm cỡ chữ/ô để giải quyết khoảng cách; Founder manual FIT/mobile/long numbers pending.
+
+### Nút hoàn thành canonical và chuyển động theo dòng sông
+
+completion_button PNG độc lập: đĩa gỗ viền hoa, bàn tay kem giơ ngón cái lớn, không chữ/sao/dấu bằng; helper completionControl giữ hit64×88px theo display ratio và squash/stretch. Các confirm của RiverBoard R01/R02/R03, river-gift v1 và Phase3 button có nhãn Xác nhận dùng cùng control; gồm các confirm mini game Cộng hiện có qua Phase3 runtime. Mathematical = trong biểu thức vẫn giữ glyph. Dạng chọn đáp án trực tiếp không thêm bước xác nhận.
+
+river_raft là sprite mới8 khúc gỗ sạch/thẳng buộc hai dây thừng, không lá/nơ. Frame left/middle/right lấy từ prop AI runtime này, không mockup; lặp đúng selected.size1–10 và chỉ hai cạnh ngoài có nút dây. Mỗi module hiển thị42×140px để rõ số khúc và vừa lòng sông; shore vẫn là từng đơn vị hit riêng. Sửa visual áp lên cùng draft R02 raftVersion2, không sửa a/b/response/reward/placement/revision lịch sử.
+
+riverMotion sở hữu centerline trong tọa độ asset forest_stream content(0,215,2172,339); waypoint y theo lòng sông đã xem từ art, runtime scale/translate không hardcode chéo màn hình. R02 thả từ x0 đến900 trong1900ms, uốn qua các đoạn cong, xoay nhẹ và fade cuối; R06/R07 observer cho vật từ bờ vào nước rồi trôi theo cùng helper, không dùng đường chéo vượt bờ. Reduced motion cập nhật cuối ngay; duration deadline và hủy timer/tween/listener khi destroy/shutdown, wrong R02 v2 reset bè về riverPoint(0), tháo module và phục hồi toàn bộ gỗ trên bờ. Vị trí centerline/art/module/input/audio trên Canvas/mobile chưa được Founder nghiệm thu, không chạy debug/test/check khi chưa cho phép. Gallery source/asset fingerprints invalidated; actual WebP pending.
+
+R02 raftVersion2 dùng cùng completion_button như các confirm còn lại: bàn tay giơ ngón cái trong viền hoa gỗ, không hình bè/dấu tích/chữ/dấu bằng. Helper completionControl dùng một canonical key, giữ hitbox và squash/stretch. Feedback sai clear Work.selected, hủy tween bè, tháo module, khôi phục alpha/removed của mọi khúc trên bờ; không reset session outcome hoặc tự chọn đáp án đúng. Giữ draft gm_1791230211855_04bpn_v2 và dữ kiện/placement. Founder manual QA/input/ảnh gallery pending.
+
+### R01 cây lá trên đảo — leafVersion2
+
+Cây xanh canonical river_apple_tree trên river_tree_island_base trong sông phía trái. Tán xanh là trang trí cố định như landing, không tính vào đề; runtime gắn đúng a vật đếm riêng (a1–10) trên tán. treeTokenAssetId chọn leaf_particle (lá vàng), tree_apple, pear hoặc berry; absent mặc định lá vàng. Vị trí pin theo tán, tâm sprite lệch theo cuống: lá gắn từ cuống dưới, quả treo từ cuống trên. Không lấy tâm sprite làm điểm gắn khiến vật lơ lửng. Bảng phép tính dịch phải để không đè cây. Chạm một lá: ghi ID vào selected, lá lượn nhẹ rơi550ms xuống centerline nước rồi trôi2100ms theo riverMotion/fade cuối. Bé có thể chạm nhiều lá trong lúc lá khác trôi; không ràng buộc chọn b. Nút completion_button bàn tay giơ ngón cái gửi a−selected.size sau khi các lá đã trôi xong, deadline hữu hạn3400ms/lá; không thay glyph equals trong biểu thức. Sai clear selected, hủy flight/timer, phục hồi toàn bộ vật lên cây để làm lại; giữ attempt history. Reduced motion cập nhật ngay, resize giữ selected và lượng còn lại, destroy/shutdown hủy flight/timer/listener. Không thêm UI trang hoặc lá mờ dưới đất cho kiểu mới.
+
+Default R01 dùng leafVersion2; form Tạo/Sửa/OCR có lựa chọn cây trên đảo hoặc kiểu hàng lịch sử (absent/1), cùng danh sách Vật đếm trên cây cho v2. Compiler validate version1/2/token whitelist, lời đề gọi đúng đơn vị lá/quả; PRNG/domain giữ phạm vi1–10 và fingerprint tách leafVersion/treeTokenAssetId. Saved draft R01 giữ7−3=4/order7 theo Admin; không publish trước Founder manual review. Đảo nền độc lập AI; cây xanh và bốn vật tái dùng canonical, không crop mockup/landing. Preload bao phủ pear/berry/tree_apple/leaf_particle và base; dùng forest_stream/completion_button/riverMotion. Canvas/input/mobile/audio/alpha/đếm/curve/gallery/parity/regression pending, không tự debug/test.
+
+### R03 thu hoạch trên tán — harvestVersion2
+
+Cây xanh river_apple_tree với đúng a táo tree_apple treo riêng trên tán (1–10), bố cục theo pin giống R01. Nene220px dùng pose canonical nene_carry_basket di chuyển dưới quả220ms, táo70px rơi550ms vào miệng rổ; nhận quả squash/stretch130ms và tiếng pop, các quả đã hứng nằm trong rổ dưới frame basket_front của chính sprite runtime. Không crop mockup/landing; không generate pose trùng. Nene góc mặc định ẩn trong lúc catcher hiện; đổi pose hint/feedback giữ visibility, redraw/resize đặt lại theo renderer.
+
+Bé được chạm0…a quả kể cả hái hết hoặc thừa, không auto-pick/cap b. Hàng đợi hứng từng quả bảo đảm Nene không chạy nhiều hướng cùng lúc; confirm bàn tay chung chỉ chấm selected.size khi hàng đợi hoàn tất. Deadline1500ms mỗi quả; reduced cập nhật ngay. Sai hủy tween/timer/queue, đưa toàn bộ táo về tán, xóa lượng đã hái và khôi phục rổ rỗng; lịch sử attempt giữ nguyên. Đúng điền b vào ô khuyết7−□=4, không thêm ngôi sao trên bảng. Default/admin v2, absent/1 giữ kiểu hàng lịch sử; form Tạo/Sửa/OCR có Cách thu hoạch, compiler validate1/2/prompt và PRNG/exact fingerprint tách harvestVersion.
+
+### Feedback hoàn tất của Sông
+
+Không gắn icon_star khen đúng lên bảng phép tính cho mọi profile/trò thuộc world subtraction_river (bao gồm boss dùng chung Phase3 runtime); giữ cơ chế chấm/âm thanh/điền đáp án và phần thưởng cuối màn. Các thao tác confirm dùng completionControl/completion_button bàn tay, giữ glyph bằng trong biểu thức/chọn dấu so sánh. Không thêm bước confirm cho trò vốn chọn đáp án trực tiếp. Source review các renderer R01–R08/Phase3/ArithmeticAdventure/DragDrop/NumberLine; Canvas/gallery và regression thực tế pending theo quy tắc không tự debug/test.
+
+Founder chỉnh feedback06/10/2026: renderer Phase3 không tạo ngôi sao khen đúng trang trí tại bảng phép tính ở bất kỳ vùng/profile nào; quy tắc áp dụng cả preview dùng metadata vùng khác. Không gate bằng worldId. Giữ glyph toán học, các ký hiệu nhiệm vụ có ý nghĩa và phần thưởng cuối màn.
+
+## R04–R07 quan sát và ráp cầu — Founder06/10/2026
+
+R04 giữ kết quả cả hai biểu thức dưới dạng ? cả trước và sau khi minh họa. Hai khay chứa vật đếm, hàng vật ở lòng khay, ô so sánh nằm riêng phía dưới với khoảng hở; Admin chọn lá vàng/táo/lê/dâu qua treeTokenAssetId. Bé nhìn lượng còn lại hoặc tự tính rồi chọn dấu. Không hiện trước số kết quả.
+
+R05 observationVersion2 phép trừ dùng cây xanh/canopy pins và Nene cầm rổ của R03: tự rụng đúng b táo, khóa chọn dấu đến khi hứng xong, không cần bé chạm táo. Phép cộng lịch sử vẫn giữ minh họa thêm quả. R06 observationVersion2 dùng cây xanh trên đảo và cơ chế rơi/trôi cong của R01 nhưng tự thả b lá; sau hoạt cảnh bé chọn số còn lại. Giữ hai tình huống zeroCase all/none. Config version hiện trong Tạo/Sửa/OCR; revision lịch sử không ghi đè. Đúng/sai tự tính bằng compiler, replay giữ version/context. Sai bài quan sát giữ cảnh đã minh họa để chọn lại, không làm đầy cây trái với biểu thức.
+
+R07 chọn cầu đúng: cầu được chọn rời hàng đáp án, bỏ nhãn số, phóng 2.5 lần và dịch đến giữa sông, feedback sequence chờ tween850ms trước chuyển câu. Reduced motion ráp tĩnh cùng vị trí, không có sao khen đúng trên bảng. Các animation/source/default đổi phải invalidate ảnh gallery; actual Canvas/mobile/gallery QA theo Founder.
+
+## R01/R03 ba thẻ số — Founder06/10/2026
+
+`leafVersion:3` và `harvestVersion:3` giữ cây/đếm/chạm/thả/hứng và thay nút bàn tay bằng ba đáp án số khác nhau, một đáp án đúng. R01 hỏi kết quả a−b; R03 hỏi b trong a−□=result. Chạm hoặc kéo thẻ vào socket: bay380ms rồi chấm số được chọn, không chấm trực tiếp lượng thao tác như version2. Thao tác cây là minh họa hỗ trợ, không tự điền đáp án trước khi chọn. Sai trả cây/rổ về ban đầu theo flow luyện lại hiện hành. Ba thẻ vẫn đủ tại biên0/1/10 bằng distractor khác trong0–10; compiler/PRNG/default/Admin form có version3, lịch sử1/2 giữ nguyên. Drop nhận vùng socket theo tọa độ board transform; thả ngoài trả thẻ về hàng; chặn submit khi vật/thẻ đang bay, cleanup và deadline700ms hữu hạn.
+
+R05 tự rụng táo: khởi động hàng đợi trên scene update sau750ms, tập trung một ready idempotent; khi resize/render lại đã chọn vật nhưng callback cũ bị hủy, phục hồi cảnh/rổ và mở lựa chọn. Deadline tối đa theo lượng táo chốt cảnh/mở lựa chọn, không khóa vô hạn; rời board/shutdown bỏ update listener. Đây là sửa source theo ảnh bug; Canvas thực pending.
+
+Founder sửa tiếp06/10/2026: cả leafVersion2/3 và harvestVersion2/3 dùng ba thẻ số thay nút like. Cấu hình version2 đang lưu ở Admin nhận UI này trực tiếp; compiler giữ nguyên dữ kiện/expected/accepted numeric domain lịch sử, renderer chọn ba giá trị duy nhất gồm expected và hai distractor0–10, đổi vị trí bằng dữ kiện, lời đề không nhắc bàn tay. Version1 hàng lịch sử giữ riêng. Không cần mở browser để đổi Admin chỉ nhằm bật UI này.
+
+
+## Đèn hoa sen về bến — R09
+
+Canonical profile R09 / task_variant / river_lotus_lanterns / riverVersion1. Admin default14−3, maxQuantity20; form Tạo–Sửa/OCR có miền10/20 và a/b. Shared compileRiver chấm một response a−b; đúng ba số khác nhau, một đáp án đúng, xáo xác định theo a+b. Miền a1…max, b0…a; khi a>10 reject a%10<b%10, giữ trừ không nhớ và không tự bật qua10. riverDomain/randomRiver/exact practice dùng cùng compiler; profile/mode/maxQuantity phân biệt fingerprint với khay R08, historical R08 giữ nguyên.
+
+Shared RiverBoard/Phase3GamesScene render cùng preview/client. Vịnh trái bốn nhóm5 tại x−570…−130/y500…800; bến phải x130…570 cùng nhịp. Tất cả a sprites hiện từ đầu, b tự chuyển sang bến bằng cong nước riêng1250ms với stagger tối đa750ms; giữ đèn đã giao nhìn thấy, không biến mất. Caption riêng trên bảng gỗ, phép tính y295, thẻ số y970. Không pagination/chạm token/confirm phụ. Opening pulse300ms, hold1100ms, ready deadline4200ms; reduced chốt sau hold; work.selected/illustrated giữ lượng qua redraw và sai. Shutdown/destroy hủy update/timer/tween; sai giữ nhóm, đúng điền socket và đèn bến nảy nhẹ, sparkle hữu hạn dưới khu token, không sao trên bảng. Không diễn đạt pulse thành petal frame animation; thêm frame/đom đóm chỉ sau review polish.
+
+Asset families: river_lotus_lantern/river_lotus_bay_bg là generation độc lập; reuse wooden_sign/number_tile/socket/glyph/avatar/Nene, splash/chibi_star_sparkle. Canonical registry/prompt của từng asset ở shared. Không source-only campaign, không tự publish/release Sông. Mẫu thử và ID/revision Admin/evidence/QA tra [nhật ký](../../CHANGELOG.md#river-within20-replacement-review-2026-10-06). Khi được duyệt thay R08, kiểm live placements và boss/historical consumers trước gỡ mẫu chọn mới. Gallery invalidation dùng source/default/asset/blueprint fingerprint hiện hành; WebP từ runtime thật và server confirm theo contract gallery.
+
+### B10 nguồn published_region
+
+B10 mode riêng `bossSelection: published_region` route BossRun để chơi10 game khác nhau đã published cùng đảo, giữ toàn bộ câu của từng game và immutable snapshots theo lượt. Đây là10 game (có thể hơn10 câu), khác mode missing/manual03GPlus ra đúng10 câu cũ. Không dùng questions cũ cho render mode mới; legacy payload giữ nguyên để lịch sử tiếp tục hợp lệ. [Contract pool/authoring/preview](content-admin-integration.md#boss-sông-chọn-10-game-đã-xuất-bản).

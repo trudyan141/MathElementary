@@ -1,3 +1,5 @@
+import {normalizeGameplayPolicy} from '../../../../packages/shared-types/src/gameplay-policy';
+import {pinned,setPinned} from '../services/pinnedRuntime';
 import type {PracticeDescriptor} from '../../../../packages/shared-types/src/practice';
 import Phaser from 'phaser';
 import type {LevelResult} from '../models/tapCount';
@@ -16,10 +18,10 @@ export class ForestBossRunScene extends Phaser.Scene {
   private bossLevelId='nf_010';
   private unavailable=false;
   constructor(){super('GameplayBossRunScene');}
-  init(data:{context?:BossRunContext;levelId?:string}={}){this.unavailable=false;this.context=undefined;const childId=gameApi.getProfile().childId;this.bossLevelId=data.context?.bossLevelId||data.levelId||'nf_010';this.context=data.context||readBossRun(childId,this.bossLevelId);}
+  init(data:{context?:BossRunContext;levelId?:string}={}){this.unavailable=false;this.context=undefined;const childId=gameApi.getProfile().childId;this.bossLevelId=data.context?.bossLevelId||data.levelId||'nf_010';this.context=data.context||(pinned()?.mode==='preview'?undefined:readBossRun(childId,this.bossLevelId));}
   private regionId(){return (this.context?.bossBlueprint||blueprintForLevel(this.bossLevelId)?.blueprint)?.worldId||'number_forest';}
-  private backgroundKey(){return this.regionId()==='addition_village'?'phase3_addition_village_bg':'loading_forest_clearing';}
-  preload(){const boss=this.context?.bossBlueprint||blueprintForLevel(this.bossLevelId)?.blueprint,policy=bossPresentation(this.context||{bossRunId:'',bossLevelId:this.bossLevelId,childId:'',levelIds:[],blueprints:[],bossBlueprint:boss,completed:[]});loadShared(this,['loading_forest_clearing','wooden_sign','cta_play_plate','number_glyphs','nene_idle',gameApi.getChosenAvatarId(),...(policy.actorAssetId?[policy.actorAssetId]:[]),...(policy.progressItemAssetId?[policy.progressItemAssetId]:[])]);if(this.regionId()==='addition_village'&&!this.textures.exists('phase3_addition_village_bg'))this.load.image('phase3_addition_village_bg','assets/phase-03/addition-village-path-tile.png');}
+  private backgroundKey(){return this.regionId()==='subtraction_river'?'river_lotus_bay_bg':this.regionId()==='addition_village'?'phase3_addition_village_bg':'loading_forest_clearing';}
+  preload(){const boss=this.context?.bossBlueprint||blueprintForLevel(this.bossLevelId)?.blueprint,policy=bossPresentation(this.context||{bossRunId:'',bossLevelId:this.bossLevelId,childId:'',levelIds:[],blueprints:[],bossBlueprint:boss,completed:[]});loadShared(this,['loading_forest_clearing',...(this.regionId()==='subtraction_river'?['river_lotus_bay_bg']:[]),'wooden_sign','cta_play_plate','number_glyphs','nene_idle',gameApi.getChosenAvatarId(),...(policy.actorAssetId?[policy.actorAssetId]:[]),...(policy.progressItemAssetId?[policy.progressItemAssetId]:[])]);if(this.regionId()==='addition_village'&&!this.textures.exists('phase3_addition_village_bg'))this.load.image('phase3_addition_village_bg','assets/phase-03/addition-village-path-tile.png');}
   create(){
     if(this.context){
       setBossBlueprintSnapshots([...this.context.blueprints,...(this.context.bossBlueprint?[this.context.bossBlueprint]:[])]);
@@ -32,12 +34,12 @@ export class ForestBossRunScene extends Phaser.Scene {
   private showPreparing(){
     const {width,height}=this.scale,bg=this.add.image(width/2,height/2,this.backgroundKey());bg.setScale(Math.max(width/bg.width,height/bg.height));
     art(this,width/2,height*.34,'wooden_sign',150).setDisplaySize(Math.min(850,width*.66),150);
-    this.add.text(width/2,height*.34,'Các bạn trong rừng đang chuẩn bị thử thách nhé!',{fontFamily:"'Baloo 2', Nunito, sans-serif",fontSize:'34px',fontStyle:'bold',color:'#5C3D2E',align:'center',wordWrap:{width:width*.58}}).setOrigin(.5);
+    this.add.text(width/2,height*.34,'Các bạn đang chuẩn bị thử thách nhé!',{fontFamily:"'Baloo 2', Nunito, sans-serif",fontSize:'34px',fontStyle:'bold',color:'#5C3D2E',align:'center',wordWrap:{width:width*.58}}).setOrigin(.5);
     art(this,width/2,height*.83,'nene_idle',Math.min(240,height*.28)).setOrigin(.5,1);
   }
   private async prepareFreshRun(){
     const regionId=this.regionId(),levels=await gameApi.getLearningCatalog(regionId);
-    if(levels.length||regionId==='addition_village'){setDynamicCatalog(levels.map((level:any)=>({levelId:level.levelId,order:level.order,nameVi:level.nameVi,isBoss:Boolean(level.isBoss)})),levels);}
+    if(levels.length||regionId!=='number_forest'){setDynamicCatalog(levels.map((level:any)=>({levelId:level.levelId,order:level.order,nameVi:level.nameVi,isBoss:Boolean(level.isBoss)})),levels,regionId);}
     if(!this.sys.isActive())return;
     this.children.removeAll(true);
     if(!this.context){
@@ -73,9 +75,30 @@ export class ForestBossRunScene extends Phaser.Scene {
     if(index<this.context!.levelIds.length){
       const levelId=this.context!.levelIds[index],mapped=blueprintForLevel(levelId);
       if(!mapped){this.scene.start('WorldMapScene',{view:'region-level-path',regionId:this.regionId()});return;}
+      if(this.context!.previewContext){
+        const context=this.context!,root=context.previewContext!,runId=safeUUID();
+        setPinned({...root,blueprint:mapped.blueprint,versionId:mapped.blueprint.contentVersionId||root.versionId,answers:{},startedAt:Date.now(),finish:async (answers,finishedScene)=>{
+          if(context.completed.some(run=>run.runId===runId))return;
+          if(!finishedScene?.sys.isActive())throw Error('Preview game is no longer active');
+          if(!mapped.blueprint.contentVersionId)throw Error('Published preview revision unavailable');
+          (root.bossRounds??=[]).push({levelId,contentVersionId:mapped.blueprint.contentVersionId,answers:{...answers}});
+          context.previewAnswers={...context.previewAnswers,...answers};context.completed.push({levelId,runId});
+          setPinned(root);
+          if(context.completed.length===context.levelIds.length)await root.finish(context.previewAnswers);
+          finishedScene.scene.start('GameplayBossRunScene',{context});
+        }});
+        this.scene.start('Gameplay'+mapped.screenId+'Scene',{levelId,bossContext:context,runId});return;
+      }
       try{const enter=(practice:PracticeDescriptor)=>{const active={levelId,runId:safeUUID(),practice};this.context={...this.context!,activeRun:active};saveBossRun(this.context);this.scene.start('Gameplay'+mapped.screenId+'Scene',{levelId,practice,bossContext:this.context,runId:active.runId});};if(this.context!.activeRun?.levelId===levelId)enter(this.context!.activeRun.practice);else requestPractice(this,levelId,enter,()=>this.scene.start('WorldMapScene',{view:'region-level-path',regionId:this.regionId()}));}
       catch{this.scene.start('WorldMapScene',{view:'region-level-path',regionId:this.regionId()});}
       return;
+    }
+    if(this.context!.previewContext){
+      const context=this.context!,profile=gameApi.getProfile(),policy=normalizeGameplayPolicy(context.bossBlueprint?.campaignConfig,true);
+      const result:LevelResult={contentVersionId:context.bossBlueprint?.contentVersionId??null,runId:context.bossRunId,levelId:context.bossLevelId,screenId:'BossRun',childId:profile.childId,
+        chosenAvatarId:gameApi.getChosenAvatarId(),timeSpentMs:0,correctCount:context.completed.length,totalQuestions:context.levelIds.length,stars:policy.reward.stars,acorns:policy.reward.acorns,
+        firstCompletion:false,playsDone:1,playsRequired:1};
+      this.scene.start('VictoryScene',{result,previewOnly:true});return;
     }
     const before=gameApi.getProfile(),oldStars=before.totalStars,oldAcorns=before.totalAcorns,bossLevelId=this.context!.bossLevelId;
     const first=!before.completedLevels.includes(bossLevelId),bossPolicy=blueprintForLevel(bossLevelId)?.blueprint.campaignConfig;

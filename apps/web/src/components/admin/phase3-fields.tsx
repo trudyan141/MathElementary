@@ -1,4 +1,6 @@
 'use client';
+import {PublishedBossPool} from './published-boss-pool';
+import {RIVER_TREE_TOKENS} from '../../../../../packages/shared-types/src/river-games';
 import {PHASE3_PROFILES,phase3Default,compilePhase3,SOLID_IDS,SHAPE_NAMES,WEEK_NAMES} from '../../../../../packages/shared-types/src/phase3-games';
 import {ISLAND_BOSSES,CLOCK_ACTIVITY_ASSETS} from '../../../../../packages/shared-types/src/island-cast';
 import {Button} from '@/src/components/ui/button';
@@ -35,6 +37,8 @@ export function Phase3TeacherEditor({profile,data,onChange}:{profile:string;data
  };
  if(profile==='B10')return <FieldGroup>
   <TeacherSelect label="Nhân vật thử thách" value={data.bossActorAssetId??ISLAND_BOSSES[0].assetId} options={ISLAND_BOSSES.map(b=>[b.assetId,b.nameVi])} onChange={v=>patch({bossActorAssetId:v})}/>
+  <TeacherSelect label="Nguồn trò chơi của boss" value={data.bossSelection??'manual'} options={[["manual","10 cấu hình riêng (bản lịch sử)"],["published_region","Ngẫu nhiên 10 game đã xuất bản trong Sông Phép Trừ"]]} onChange={v=>patch({bossSelection:v})}/>
+  {data.bossSelection==='published_region'?<PublishedBossPool/>:<>
   <FieldDescription>Ra đúng 10 câu. Mỗi câu chọn dạng bài rồi sửa số, hình hoặc thời gian ngay bên dưới.</FieldDescription>
   {(data.questions??[]).map((question:Data,index:number)=>{
    const childProfile=question.profile??PHASE3_PROFILES.find(p=>p[2]==='task_variant'&&p[3]===question.mode)?.[0];
@@ -42,17 +46,30 @@ export function Phase3TeacherEditor({profile,data,onChange}:{profile:string;data
    const childData=question.profile?question.gameplayData:question;
    let count=1;try{if(question.profile)count=compilePhase3('boss-child',PHASE3_PROFILES.find(p=>p[0]===question.profile)![2],childData).questions.length;}catch{/* Parent displays the validation error. */}
    return <FieldGroup key={index} className="rounded-lg border p-4"><p className="font-semibold">Câu {index+1}</p><TeacherSelect label="Dạng bài" value={childProfile??''} options={PHASE3_PROFILES.filter(p=>p[0]!=='B10').map(p=>[p[0],p[1]])} onChange={v=>replace({profile:v,gameplayData:phase3Default(v),questionIndex:0})}/>{childProfile&&<Phase3TeacherEditor profile={childProfile} data={childData} onChange={next=>replace(question.profile?{...question,gameplayData:next}:next)}/>} {question.profile&&count>1&&<TeacherSelect label="Câu dùng trong thử thách" value={question.questionIndex??0} options={Array.from({length:count},(_,i)=>[String(i),`Câu ${i+1}`] as Option)} onChange={v=>replace({...question,questionIndex:Number(v)})}/>}</FieldGroup>;
-  })}</FieldGroup>;
- if(/^R0[1-8]$/.test(profile))return <FieldGroup>
-  <FieldDescription>Mini game Sông: thao tác thật trên vật đếm, cùng runtime preview và client. Sai giữ trạng thái, chạm lại vật để hoàn tác trước xác nhận.</FieldDescription>
-  {profile==='R08'&&<TeacherSelect label="Miền số của khay quả" value={data.maxQuantity??10} options={[["10","Trong 10"],["20","Trong 20"]]} onChange={v=>patch({maxQuantity:Number(v),...(v==='20'?{a:14,b:3}:{a:10,b:6})})}/>}
-  {profile==='R02'?<FieldGroup>{(data.groups??[]).map((n:number,i:number)=><TeacherNumber key={i} label={`Bè ${i+1}: số khúc gỗ`} value={n} min={1} max={3} onChange={v=>{const groups=data.groups.map((old:number,j:number)=>i===j?v:old);patch({groups,a:groups.reduce((x:number,y:number)=>x+y,0)});}}/>)}</FieldGroup>:number('a','Lượng ban đầu',1,profile==='R08'?(data.maxQuantity??10):10)}
+  })}</>}</FieldGroup>;
+ if(/^R0[1-9]$/.test(profile))return <FieldGroup>
+  <FieldDescription>Mini game Sông: thao tác thật trên vật đếm, cùng runtime preview và client. Cây lá và bè mới: sai trả mọi vật về vị trí ban đầu để làm lại; mẫu lịch sử giữ cách hoàn tác cũ.</FieldDescription>
+  {['R04','R05','R06'].includes(profile)&&<TeacherSelect label="Cách minh họa" value={data.observationVersion===2?'2':'1'} options={[["2","Quan sát cây/khay mới"],["1","Minh họa theo hàng (lịch sử)"]]} onChange={v=>patch({observationVersion:Number(v)})}/>}
+  {profile==='R04'&&<TeacherSelect label="Vật đếm trong khay" value={data.treeTokenAssetId??'leaf_particle'} options={RIVER_TREE_TOKENS.map(t=>[t.assetId,t.label] as const)} onChange={v=>patch({treeTokenAssetId:v})}/>}
+  {profile==='R01'&&<TeacherSelect label="Cách thả vật" value={String(data.leafVersion??1)} options={[["3","Cây trên đảo — chọn/kéo ba thẻ số"],["2","Cây xanh trên đảo — ba thẻ số (cấu hình đã lưu)"],["1","Lá rời trong hai hàng (lịch sử)"]]} onChange={v=>patch({leafVersion:Number(v),...(v==='1'?{treeTokenAssetId:'leaf_particle'}:{})})}/>}
+  {profile==='R01'&&[2,3].includes(data.leafVersion)&&<>
+   <TeacherSelect label="Vật đếm trên cây" value={data.treeTokenAssetId??'leaf_particle'} options={RIVER_TREE_TOKENS.map(t=>[t.assetId,t.label] as const)} onChange={v=>patch({treeTokenAssetId:v})}/>
+   <FieldDescription>Cây luôn có tán xanh trang trí. Đủ số vật riêng (lá vàng/lê/táo/dâu) được gắn trên tán theo lượng ban đầu; bé chạm từng vật để rơi xuống sông. Lời đề đổi theo vật chọn; bàn tay giơ ngón cái chấm số còn. Sai đưa tất cả vật về cây.</FieldDescription>
+  </>}
+  {profile==='R03'&&<TeacherSelect label="Cách thu hoạch" value={String(data.harvestVersion??1)} options={[["3","Táo trên tán — chọn/kéo ba thẻ số"],["2","Táo trên tán — ba thẻ số (cấu hình đã lưu)"],["1","Chọn táo theo hàng (lịch sử)"]]} onChange={v=>patch({harvestVersion:Number(v)})}/>}
+  {profile==='R03'&&data.harvestVersion===3&&<FieldDescription>Chạm táo để Nene hứng; ba thẻ số có một đáp án đúng. Kéo vào ô khuyết hoặc chạm để bay vào. Chấm số điền biểu thức, không dùng nút bàn tay.</FieldDescription>}
+  {profile==='R03'&&data.harvestVersion===2&&<FieldDescription>Đủ số táo treo trên tán xanh. Chạm từng quả: Nene đi tới và hứng vào rổ. Có thể hái tất cả; kéo hoặc chạm một trong ba thẻ số để điền ô trống. Sai trả toàn bộ táo lên cây để làm lại.</FieldDescription>}
+  {['R08','R09'].includes(profile)&&<TeacherSelect label={profile==='R09'?'Miền số của đèn sen':'Miền số của khay quả'} value={data.maxQuantity??10} options={[["10","Trong 10"],["20","Trong 20"]]} onChange={v=>patch({maxQuantity:Number(v),...(v==='20'?{a:14,b:3}:{a:10,b:6})})}/>}
+  {profile==='R09'&&<FieldDescription>Đèn sen hiện đủ trong cùng một view. Tự quan sát đèn trôi về bến, rồi chọn một trong ba số còn ở vịnh; không chạm từng đèn, không chuyển slide. Trong20 chỉ trừ không nhớ; mặc định14−3. Chọn sai giữ hai nhóm sau khi giao.</FieldDescription>}
+  {profile==='R02'&&<TeacherSelect label="Cách ghép bè" value={data.raftVersion===2?'2':'1'} options={[["2","Chạm từng khúc trên bờ — ghép một bè"],["1","Chọn cả nhóm bè (lịch sử)"]]} onChange={v=>patch({raftVersion:Number(v),...(v==='1'?{groups:[2,2,2,2],a:8,b:4}:{})})}/>}
+  {profile==='R02'&&data.raftVersion!==2?<FieldGroup>{(data.groups??[]).map((n:number,i:number)=><TeacherNumber key={i} label={`Bè ${i+1}: số khúc gỗ`} value={n} min={1} max={3} onChange={v=>{const groups=data.groups.map((old:number,j:number)=>i===j?v:old);patch({groups,a:groups.reduce((x:number,y:number)=>x+y,0)});}}/>)}</FieldGroup>:number('a','Lượng ban đầu',1,['R08','R09'].includes(profile)?(data.maxQuantity??10):10)}
   {profile==='R06'?<TeacherSelect label="Tình huống số không" value={data.zeroCase} options={[["all","Bớt hết — còn 0"],["none","Không bớt — vẫn còn như cũ"]]} onChange={v=>patch({zeroCase:v,b:v==='all'?data.a:0})}/>:number('b',profile==='R03'?'Lượng cần hái (bé tìm)':'Lượng bớt / thay đổi',0,data.a)}
   {profile==='R06'&&<Button type="button" variant="outline" onClick={()=>patch({b:data.zeroCase==='all'?data.a:0})}>Đồng bộ lượng bớt với tình huống</Button>}
   {profile==='R03'&&<FieldDescription>Trên cây phải còn {data.a-data.b} quả. Bé tự chọn số quả cần hái, không được hiện sẵn đáp án lượng hái.</FieldDescription>}
   {profile==='R04'&&<>{number('secondA','Bến phải: lượng ban đầu',1,10)}{number('secondB','Bến phải: lượng bớt',0,data.secondA)}</>}
   {profile==='R05'&&select('operatorTarget','Hành động trong tranh',[['-','Quả rơi khỏi cây — bớt'],['+','Quả được thêm vào — thêm']])}
-  {profile==='R02'&&<FieldDescription>Chạm cả bè để lấy cả nhóm gỗ. Tổng nhóm phải trong 10 và có cách lấy đúng lượng bớt; compiler kiểm tra trước khi lưu.</FieldDescription>}
+  {profile==='R02'&&data.raftVersion===2&&<FieldDescription>Từng khúc gỗ trên bờ là một đơn vị. Bé có thể ghép bất kỳ lượng nào từ 0 đến toàn bộ số gỗ, chạm lại khúc trên bờ để hoàn tác. Nút hoàn thành (bàn tay giơ ngón cái) thả bè và chấm số gỗ còn trên bờ, kể cả chọn thiếu hoặc thừa.</FieldDescription>}
+  {profile==='R02'&&data.raftVersion!==2&&<FieldDescription>Chạm cả bè để lấy cả nhóm gỗ. Tổng nhóm phải trong 10 và có cách lấy đúng lượng bớt; compiler kiểm tra trước khi lưu.</FieldDescription>}
  </FieldGroup>;
  if(profile==='H1')return <FieldGroup>{number('target','Số bé cần dựng',0,99)}<FieldDescription>{Math.floor(data.target/10)} bó chục và {data.target%10} que đơn vị.</FieldDescription></FieldGroup>;
  if(profile==='H2')return <FieldGroup>{select('direction','Bé thực hiện',[['bundle','Gom 10 que thành một bó chục'],['split','Tách một bó chục thành 10 que']])}{data.direction==='bundle'&&<TeacherNumber label="Số que thừa để bé phân biệt" value={data.distractorCount??2} min={0} max={4} onChange={n=>patch({distractorCount:n})}/>}</FieldGroup>;

@@ -1,5 +1,6 @@
 "use client";
 
+import {ADMIN_MAP_NAVIGATION} from '@/src/lib/admin-map-navigation';
 import {GalleryBatchNotification} from '@/src/components/admin/gallery-batch-notification';
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -8,6 +9,7 @@ import {
   LayoutDashboard,
   Gamepad2,
   Network,
+  Map,
   Files,
   Mail,
   Users,
@@ -40,6 +42,7 @@ const items = [
     icon: LayoutDashboard,
     group: "Không gian làm việc",
   },
+  {...ADMIN_MAP_NAVIGATION,icon:Map,group:"Nội dung game"},
   {
     href: "/games",
     label: "Kho game",

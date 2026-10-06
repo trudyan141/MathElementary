@@ -17,7 +17,7 @@ export async function publishedMapLevel(levelId:string,versionId:unknown){
     SELECT v.*,b.mechanic_type,b.region_id,p.display_order,p.is_boss
     FROM ordered_placements p JOIN game_blueprints b ON b.blueprint_id=p.blueprint_id
     JOIN game_blueprint_versions v ON v.blueprint_id=b.blueprint_id AND v.version_id=COALESCE($2::text,b.active_version_id)
-    WHERE b.blueprint_id=$1 AND p.region_id IN ('number_forest','addition_village')
+    WHERE b.blueprint_id=$1 AND p.region_id IN ('number_forest','addition_village','subtraction_river')
       AND b.lifecycle_status='published' AND v.grade_level=1
     ORDER BY p.display_order LIMIT 1`,[levelId,versionId??null]);
   const row=rows.rows[0];if(!row)return;

@@ -288,6 +288,12 @@
               "y": 71,
               "width": 1008,
               "height": 1113
+            },
+            "basket_front": {
+              "x": 280,
+              "y": 868,
+              "width": 353,
+              "height": 144
             }
           },
           "anchor": {
@@ -303,7 +309,8 @@
             "03EPlus/addition_village",
             "av_002",
             "av_016",
-            "av_018"
+            "av_018",
+            "03EPlus/R03/harvestVersion2"
           ],
           "generator": "built-in image_gen",
           "source": "/Users/trunglk/.codex/generated_images/01a1066b-df40-71d2-9a28-a9a992f1651e/exec-730c6091-dc35-4ae3-b921-87a4e9c0fb8f.png",
@@ -694,6 +701,36 @@
             "x": 0.5,
             "y": 0.5
           }
+        },
+        "completion_button": {
+          "assetId": "completion_button",
+          "path": "assets/shared/props/ui/completion-button-v2.png",
+          "version": "2.0.0",
+          "dimensions": "1254x1254",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 37,
+              "y": 43,
+              "width": 1180,
+              "height": 1169
+            }
+          },
+          "consumers": [
+            "03EPlus/R01-R03",
+            "Phase3/confirm-actions",
+            "03A/river-gift-v1",
+            "future-addition-confirm"
+          ],
+          "phases": [
+            1,
+            3
+          ],
+          "nameVi": "Nút làm xong — bàn tay giơ ngón cái",
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a10cf7-cb76-7e40-9d90-692f01f050dc/exec-4138c6b0-3447-4173-8397-b2c62ebbb9e5.png",
+          "promptSidecar": "assets/shared/props/ui/completion-button-v2.prompt.md"
         }
       }
     },
@@ -730,7 +767,8 @@
             "00C",
             "02",
             "07",
-            "03G"
+            "03G",
+            "03EPlus/R01/tree-tokens"
           ]
         },
         "star_glint": {
@@ -857,7 +895,8 @@
             "03N",
             "03P",
             "03R",
-            "03S"
+            "03S",
+            "03EPlus/R01/tree-tokens"
           ]
         },
         "apple_counted": {
@@ -900,7 +939,8 @@
           "consumers": [
             "03EPlus/R03",
             "03EPlus/R05",
-            "03GPlus"
+            "03GPlus",
+            "03EPlus/R01/tree-tokens"
           ],
           "frames": {
             "content": {
@@ -910,6 +950,49 @@
               "height": 1211
             }
           }
+        },
+        "river_leaf_island": {
+          "assetId": "river_leaf_island",
+          "path": "assets/shared/props/nature/river-leaf-island-v1.png",
+          "version": "1.0.0",
+          "alpha": true,
+          "dimensions": "1312x1199",
+          "frames": {
+            "content": {
+              "x": 17,
+              "y": 23,
+              "width": 1278,
+              "height": 1139
+            }
+          },
+          "consumers": [],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a10cf7-cb76-7e40-9d90-692f01f050dc/exec-e29e78e1-b67e-444f-9f3f-8bfa7e0fdacd.png",
+          "promptSidecar": "assets/shared/props/nature/river-leaf-island-v1.prompt.md",
+          "status": "superseded-awaiting-green-tree-Founder-QA"
+        },
+        "river_tree_island_base": {
+          "assetId": "river_tree_island_base",
+          "path": "assets/shared/props/nature/river-tree-island-base-v1.png",
+          "version": "1.0.0",
+          "alpha": true,
+          "dimensions": "2172x724",
+          "frames": {
+            "content": {
+              "x": 87,
+              "y": 179,
+              "width": 1992,
+              "height": 444
+            }
+          },
+          "consumers": [
+            "03EPlus/R01/leafVersion2",
+            "Admin/R01/preview"
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a10cf7-cb76-7e40-9d90-692f01f050dc/exec-1d3c4625-8974-42db-9487-accbe134cd42.png",
+          "promptSidecar": "assets/shared/props/nature/river-tree-island-base-v1.prompt.md",
+          "status": "agent-inspected-awaiting-Founder-QA"
         }
       }
     },
@@ -2884,7 +2967,8 @@
             "03N",
             "03P",
             "03R",
-            "03S"
+            "03S",
+            "03EPlus/R01/tree-tokens"
           ],
           "phases": [
             1,
@@ -3060,7 +3144,8 @@
             "03N",
             "03P",
             "03R",
-            "03S"
+            "03S",
+            "03EPlus/R01/tree-tokens"
           ],
           "phases": [
             1,
@@ -3547,6 +3632,51 @@
           "source": "/Users/trunglk/.codex/generated_images/01a1066b-df40-71d2-9a28-a9a992f1651e/exec-2d4dff3e-a146-41e5-bf15-81bace7e758d.png",
           "promptSidecar": "apps/game/public/assets/shared/props/ui/addition-house-door-v1.prompt.md",
           "status": "agent-inspected-awaiting-Founder-QA"
+        },
+        "river_raft": {
+          "assetId": "river_raft",
+          "path": "assets/shared/props/game/river-raft-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1536x1024",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 298,
+              "y": 111,
+              "width": 939,
+              "height": 801
+            },
+            "left": {
+              "x": 300,
+              "y": 113,
+              "width": 133,
+              "height": 800
+            },
+            "middle": {
+              "x": 433,
+              "y": 113,
+              "width": 112,
+              "height": 800
+            },
+            "right": {
+              "x": 1106,
+              "y": 113,
+              "width": 131,
+              "height": 800
+            }
+          },
+          "consumers": [
+            "03EPlus/R02",
+            "future-river-games"
+          ],
+          "phases": [
+            3
+          ],
+          "nameVi": "Bè gỗ buộc dây thừng",
+          "status": "generated-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a10cf7-cb76-7e40-9d90-692f01f050dc/exec-e80101eb-da94-4672-b080-197f1ec7ea90.png",
+          "promptSidecar": "assets/shared/props/game/river-raft-v1.prompt.md"
         }
       }
     },
@@ -7979,6 +8109,71 @@
           ],
           "durationSeconds": 8.4,
           "promptSidecar": "assets/shared/audio/sfx/nene-newton-v1.prompt.md"
+        }
+      }
+    },
+    "river_lotus_lanterns": {
+      "familyId": "river_lotus_lanterns",
+      "description": "Single-view subtraction lotus bay; independently generated backdrop/token, never mockup crops.",
+      "consumers": [
+        "03EPlus",
+        "03GPlus",
+        "Admin/R09"
+      ],
+      "assets": {
+        "river_lotus_lantern": {
+          "assetId": "river_lotus_lantern",
+          "path": "assets/shared/props/phase3/lotus-lantern-v1.png",
+          "version": "1.0.0",
+          "alpha": true,
+          "dimensions": "1254x1254",
+          "frames": {
+            "content": {
+              "x": 12,
+              "y": 78,
+              "width": 1230,
+              "height": 1132
+            }
+          },
+          "consumers": [
+            "03EPlus",
+            "03GPlus",
+            "Admin/R09"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/props/phase3/lotus-lantern-v1.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a111db-56fc-78b3-964e-f549b1cc6aa2/exec-c45b50fa-a3ae-49be-9395-aa0d997b5aeb.png"
+        },
+        "river_lotus_bay_bg": {
+          "assetId": "river_lotus_bay_bg",
+          "path": "assets/shared/backgrounds/phase3/lotus-bay-v1.png",
+          "version": "1.0.0",
+          "alpha": false,
+          "dimensions": "1672x941",
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 0,
+              "width": 1672,
+              "height": 941
+            }
+          },
+          "consumers": [
+            "03EPlus",
+            "03GPlus",
+            "Admin/R09"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "promptSidecar": "assets/shared/backgrounds/phase3/lotus-bay-v1.prompt.md",
+          "source": "/Users/trunglk/.codex/generated_images/01a111db-56fc-78b3-964e-f549b1cc6aa2/exec-1e47c767-8f43-495b-a96e-01262698b717.png"
         }
       }
     }

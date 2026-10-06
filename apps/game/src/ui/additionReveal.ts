@@ -4,10 +4,10 @@ import {soundService} from '../services/audio';
 import {prefersReducedMotion} from '../services/preferences';
 export const ADDITION_REVEAL_ART=['wooden_lock_pieces'];
 /** Three-second finite opening. Cancellation does not acknowledge it; skip reaches the final state. */
-export function additionReveal(scene:Phaser.Scene,group:Phaser.GameObjects.Container,island:Phaser.GameObjects.Image,width:number,height:number,reduced:boolean,complete:()=>void){
+export function additionReveal(scene:Phaser.Scene,group:Phaser.GameObjects.Container,island:Phaser.GameObjects.Image,width:number,height:number,reduced:boolean,complete:()=>void,options:{grayKey:string;nameVi:string}={grayKey:'island_addition_village_gray',nameVi:'Làng Phép Cộng'}){
  const pieces:Phaser.GameObjects.GameObject[]=[],timers:Phaser.Time.TimerEvent[]=[],tweens:Phaser.Tweens.Tween[]=[];let ended=false,voiced=false;
- const announce=()=>{if(!voiced){voiced=true;soundService.speakPrompt('Làng Phép Cộng mở cửa rồi. Mình cùng khám phá nhé!');}};
- const gray=scene.add.image(0,0,'island_addition_village_gray').setDisplaySize(width,height);group.addAt(gray,2);pieces.push(gray);island.setAlpha(0);
+ const announce=()=>{if(!voiced){voiced=true;soundService.speakPrompt(options.nameVi+' mở cửa rồi. Mình cùng khám phá nhé!');}};
+ const gray=scene.add.image(0,0,options.grayKey).setDisplaySize(width,height);group.addAt(gray,2);pieces.push(gray);island.setAlpha(0);
  const clouds=[[-width*.25,-height*.05],[width*.22,-height*.03],[0,-height*.26]].map(([x,y])=>{const cloud=scene.add.image(x,y,'cloud_modular').setDisplaySize(width*.62,height*.36);group.add(cloud);pieces.push(cloud);return cloud;});
  const lock=scene.add.image(0,-10,'wooden_lock_small').setDisplaySize(84,94);group.add(lock);pieces.push(lock);
  const left=framedArt(scene,-16,-10,'wooden_lock_pieces','left',80).setAlpha(0),right=framedArt(scene,16,-10,'wooden_lock_pieces','right',80).setAlpha(0);group.add([left,right]);pieces.push(left,right);

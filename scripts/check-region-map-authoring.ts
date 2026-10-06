@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { validateRegionMap, newRiverMapDraft, authoredMapPoints } from '../packages/shared-types/src/region-map';
+import { validateRegionMap, newRiverMapDraft, authoredMapPoints, mapPathExtent, mapPathScrollLimit } from '../packages/shared-types/src/region-map';
 import { saveMapDraft, readMapAuthoring, enableRiverAuthoring, RegionMapConflict, RegionMapNotFound } from '../apps/web/src/lib/region-map-store';
 import {mapPreviewStates} from '../packages/shared-types/src/region-map-preview';
 import type { Pool } from 'pg';
@@ -19,8 +19,25 @@ for (const invalid of [
 const placements=Array.from({length:23},(_,i)=>({placementId:`p${i}`,levelId:`gm_${i}`,contentVersionId:`v${i}`,nameVi:`Trạm ${i}`,status:'published',order:i+1,isBoss:i===5}));
 const points=authoredMapPoints(config,[...placements].reverse(),540);
 assert.equal(points.length,23);assert.equal(points[0].levelId,'gm_0');assert.equal(points[5].isBoss,true);assert.equal(points[22].isBoss,false);
-assert.equal(points[0].y,325);assert.equal(points[22].x,config.layout.firstX+22*config.layout.spacingX);
+assert.equal(points[0].y,300);assert.ok(Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y))>=55);assert.equal(points[22].x,config.layout.firstX+22*config.layout.spacingX);
 assert.deepEqual(authoredMapPoints(config,[],1080),[]);assert.deepEqual(authoredMapPoints(config,placements,0),[]);
+
+// Short/empty maps must not gain scrollable distance from a large seamless background.
+for(const count of [0,1,14,23]){
+ const stations=authoredMapPoints(config,placements.slice(0,count),1080);
+ const extent=mapPathExtent(stations,config.layout.tailBuffer);
+ assert.equal(extent,count?Math.max(560,stations.at(-1)!.x+config.layout.tailBuffer):0);
+ for(const viewport of [540,1080,1920,2560]){
+  const limit=mapPathScrollLimit(stations,viewport,config.layout.tailBuffer);
+  assert.equal(limit,Math.max(0,extent-viewport));
+  const clamped=Math.max(0,Math.min(limit,100000));
+  assert.equal(clamped,limit);
+  if(count&&extent>viewport)assert.equal(stations.at(-1)!.x-clamped,viewport-config.layout.tailBuffer);
+ }
+}
+// Reorder/shrink/review refresh recalculates bounds from the current station snapshot.
+assert.equal(mapPathExtent([...points].reverse(),320),mapPathExtent(points,320));
+assert.ok(mapPathScrollLimit(points.slice(0,14),1920,320)<mapPathScrollLimit(points,1920,320));
 
 const start=mapPreviewStates(placements,'start');assert.equal(start.filter(p=>p.current).length,1);assert.equal(start.filter(p=>p.completed).length,0);assert.equal(start.filter(p=>p.locked).length,22);
 const middle=mapPreviewStates(placements,'middle');assert.equal(middle.find(p=>p.current)!.placementId,'p11');assert.equal(middle.filter(p=>p.completed).length,11);
@@ -61,6 +78,6 @@ async function main(){
  const wrong=database();await assert.rejects(saveMapDraft(wrong.pool,'addition_village',{config,expectedRevisionId:null},'author'));assert.equal(wrong.connected,0);
  await assert.rejects(saveMapDraft(wrong.pool,'subtraction_river',{config,expectedRevisionId:null,published:true},'author'));assert.equal(wrong.connected,0);
  const read=database();const result=await readMapAuthoring(read.pool,'subtraction_river');assert.equal(result.draft,null);assert.deepEqual(result.placements,[]);assert.equal(read.connected,0);assert.ok(!read.calls.some(c=>c.sql.includes('CREATE TABLE')),'Reads do not write schema or content');
- console.log('PASS: safe layout/ranges, dynamic 23-node ordering/boss flags, immutable drafts, concurrent-edit conflict/rollback/release, region scope, no publish/content mutation, empty authoring data; preview start/middle/completed simulation skips hidden/draft, no fake placements. Mock DB only; live Admin/Canvas pending.');
+ console.log('PASS: finite station-only scroll bounds (empty/short/14/23 stations, mobile/desktop, reorder/shrink), safe layout/ranges, dynamic 23-node ordering/boss flags, immutable drafts, concurrent-edit conflict/rollback/release, region scope, no publish/content mutation, empty authoring data; preview start/middle/completed simulation skips hidden/draft, no fake placements. Mock DB only; live Admin/Canvas pending.');
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

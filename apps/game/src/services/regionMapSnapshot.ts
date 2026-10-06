@@ -1,4 +1,5 @@
 import {validateRegionMapSnapshot,type RegionMapSnapshot} from '../../../../packages/shared-types/src/region-map-snapshot';
+import {apiUrl} from './apiUrl';
 import type {MapRegionId} from '../../../../packages/shared-types/src/region-map';
 interface Storage {getItem(key:string):string|null;setItem(key:string,value:string):void;removeItem(key:string):void}
 interface Entry {snapshot?:RegionMapSnapshot;fetchedAt:number;pending?:Promise<RegionMapSnapshot>}
@@ -46,11 +47,13 @@ export class RegionMapSnapshotClient {
   catch(error){if(current())observer.error?.(error);throw error;}
  }
 }
-/** Deferred consumer: actual world-map rollout stays disabled until art/content/QA gates pass. */
+/** One shared cache for overview prefetch, path enter and family availability. */
 export function createRegionMapSnapshotClient(baseUrl=''){
  let storage:Storage|undefined;try{if(typeof localStorage!=='undefined')storage=localStorage;}catch{}
  return new RegionMapSnapshotClient(async(regionId,signal)=>{
-  const response=await fetch(baseUrl+'/api/learning/region-map?regionId='+encodeURIComponent(regionId),{cache:'no-store',signal});
+  const response=await fetch(baseUrl?baseUrl+'/api/learning/region-map?regionId='+encodeURIComponent(regionId):apiUrl('/api/learning/region-map?regionId='+encodeURIComponent(regionId)),{cache:'no-store',signal});
   if(!response.ok)throw Error('Published map unavailable');return response.json();
  },storage);
 }
+
+export const regionMapSnapshots=createRegionMapSnapshotClient();

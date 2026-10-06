@@ -3,11 +3,11 @@ import { prefersReducedMotion } from '../services/preferences';
 import Phaser from 'phaser';
 import manifest from '../../public/assets/shared/asset-manifest.json';
 import { type LevelResult } from '../models/tapCount';
-import { getActiveCatalog, ADDITION_PATH_CATALOG, blueprintForLevel, layoutPath, levelAccess } from '../models/regionPath';
+import { getActiveCatalog, ADDITION_PATH_CATALOG, blueprintForLevel, levelAccess } from '../models/regionPath';
 import { gameApi } from '../services/api';
 import { soundService } from '../services/audio';
 import { HERO_IDS, loadShared, art, framedArt, gameButton, numberDisplay, setNumberDisplayValue, contentFrame } from '../ui/gameplayArt';
-import {isPreviewWindow} from '../services/pinnedRuntime';
+import {isPreviewWindow,pinned,leavePinned} from '../services/pinnedRuntime';
 import {islandCelebrationFor,isIslandBossLevel,celebrationSeen,claimCelebration,type IslandCelebration} from '../models/islandCelebration';
 import {IslandCelebrationModal} from '../ui/islandCelebrationModal';
 import celebrationSound from '../../public/assets/shared/audio/sfx/celebration-sound-manifest.json';
@@ -23,6 +23,8 @@ const CHEST_ANCHORS: [number, number][] = [
 /** 04: actual result -> sequential stars -> chest -> reward -> replay or map. */
 export class VictoryScene extends Phaser.Scene {
   private result?: LevelResult;
+  private previewOnly=false;
+  private riverBossAsset?:string;
   private reduced = false;
   private leaving = false;
   private chest!: Phaser.GameObjects.Sprite;
@@ -41,6 +43,7 @@ export class VictoryScene extends Phaser.Scene {
   private presentationReady = false;
   private markStage(stage: string) { this.game?.events.emit('rewardstage', { stage }); }
   private backgroundKey() {
+    if(this.result&&blueprintForLevel(this.result.levelId,this.result.practice,this.result.contentVersionId)?.blueprint.worldId==='subtraction_river')return 'river_lotus_bay_bg';
     return this.result?.levelId === 'av_019' ? 'arithmetic_festival_bg'
       : this.result && blueprintForLevel(this.result.levelId, this.result.practice, this.result.contentVersionId)?.blueprint.worldId === 'addition_village'
         ? 'phase3_addition_village_bg' : 'loading_forest_clearing';
@@ -53,13 +56,15 @@ export class VictoryScene extends Phaser.Scene {
 
   constructor() { super('VictoryScene'); }
 
-  init(data: { result?: LevelResult } = {}) {
+  init(data: { result?: LevelResult;previewOnly?:boolean } = {}) {
     this.result = data.result || this.registry.get('last-level-result');
     if (this.result && /^av_\d{3}$/.test(this.result.levelId) && !this.result.practice && this.result.contentVersionId === undefined) {
       const event = gameApi.getHistory().find(e => e.levelId === this.result!.levelId && (e.runId || e.eventId) === this.result!.runId);
       this.result = { ...this.result, contentVersionId: event?.contentVersionId ?? null };
     }
     this.leaving = false;
+    this.previewOnly=data.previewOnly===true&&isPreviewWindow()&&pinned()?.mode==='preview';
+    this.riverBossAsset=undefined;
     this.sequenceFinished = false;
     this.stars = [];
     this.actors = [];
@@ -80,6 +85,7 @@ export class VictoryScene extends Phaser.Scene {
       !blueprintForLevel(this.result.levelId, this.result.practice, this.result.contentVersionId)) {
       this.result = undefined;
     }
+    if(this.result){const level=blueprintForLevel(this.result.levelId,this.result.practice,this.result.contentVersionId)?.blueprint;if(level?.worldId==='subtraction_river'&&isIslandBossLevel(level,getActiveCatalog().some(entry=>entry.levelId===level.levelId&&entry.isBoss)))this.riverBossAsset=String(level.gameplayData.bossActorAssetId||level.campaignConfig?.boss?.actorAssetId||'boss_subtraction_beaver');}
     if(this.result&&!isPreviewWindow()){
       const mapped=blueprintForLevel(this.result.levelId,this.result.practice,this.result.contentVersionId);
       const boss=mapped?isIslandBossLevel(mapped.blueprint,getActiveCatalog().some(entry=>entry.levelId===this.result!.levelId&&entry.isBoss)):false;
@@ -98,6 +104,7 @@ export class VictoryScene extends Phaser.Scene {
       'cta_play_plate', 'close_button', 'chibi_star_sparkle', 'reward_chest_opening', 'nene_idle', 'nene_wave',
       ...(this.result?.levelId === 'nf_010' && this.result.firstCompletion ? ['forest_badge'] : []),
       ...(this.result?.levelId === 'av_019' ? ['boss_addition_lion', 'addition_delivery_wave'] : []),
+      ...(this.riverBossAsset?[this.riverBossAsset]:[]),
       ...(this.result ? [this.result.chosenAvatarId, this.result.chosenAvatarId + '_celebrate'] : [])
     ]);
 
@@ -111,6 +118,7 @@ export class VictoryScene extends Phaser.Scene {
 
   create() {
     if (!this.result) {
+      if(this.previewOnly){leavePinned(this);return;}
       this.scene.start('WorldMapScene', { view: 'region-level-path' });
       return;
     }
@@ -121,6 +129,7 @@ export class VictoryScene extends Phaser.Scene {
       this.result.chosenAvatarId, this.result.chosenAvatarId + '_celebrate'
     ];
     if (this.result.levelId === 'nf_010' && this.result.firstCompletion) required.push('forest_badge');
+    if(this.riverBossAsset)required.push(this.riverBossAsset);
     if(this.celebration)required.push('island_celebration_panel',this.celebration.clapAsset||this.celebration.bossAsset);
     if (this.result.levelId === 'av_019') {
       required.push('arithmetic_festival_bg', 'boss_addition_lion', 'addition_delivery_wave');
@@ -131,7 +140,7 @@ export class VictoryScene extends Phaser.Scene {
       this.add.text(this.scale.width / 2, this.scale.height / 2, 'Chưa tải đủ quà. Chạm để thử lại nhé.', {
         fontFamily: 'Nunito', fontSize: '36px', color: '#5C3D2E'
       }).setOrigin(0.5);
-      this.add.zone(this.scale.width / 2, this.scale.height / 2, 750, 180).setInteractive().on('pointerup', () => this.scene.restart({ result: this.result }));
+      this.add.zone(this.scale.width / 2, this.scale.height / 2, 750, 180).setInteractive().on('pointerup', () => this.scene.restart({ result: this.result,previewOnly:this.previewOnly }));
       return;
     }
 
@@ -236,6 +245,8 @@ export class VictoryScene extends Phaser.Scene {
       art(this, width * 0.80, Math.round(height * 0.78), 'nene_wave', 210).setOrigin(0.5, 1).setDepth(20)
     ];
 
+    if(this.riverBossAsset)this.actors.push(framedArt(this,width*.66,Math.round(height*.73),this.riverBossAsset,'celebrate',250).setOrigin(.5,1).setDepth(20));
+
     if (this.result!.levelId === 'av_019') {
       framedArt(this, width * 0.66, Math.round(height * 0.69), 'boss_addition_lion', 'celebrate', 230).setOrigin(0.5, 1).setDepth(20);
       framedArt(this, width * 0.35, Math.round(height * 0.95), 'addition_delivery_wave', 'cat', 150).setOrigin(0.5, 1).setDepth(20);
@@ -261,17 +272,16 @@ export class VictoryScene extends Phaser.Scene {
 
     // 10. Action Buttons (Depth 30, pre-created to avoid CPU frame drops at sequence end)
     this.actionButtons = [];
-    const continueBtn = gameButton(this, width / 2 + 170, height - 90, 'Tiếp tục', () => this.continueToMap(), this.reduced);
-    const replayLabel = (this.result!.playsDone || 0) < (this.result!.playsRequired || 1) ? 'Chơi lượt tiếp' : 'Chơi lại';
-    const replayBtn = gameButton(this, width / 2 - 170, height - 90, replayLabel, () => this.replay(), this.reduced);
-    continueBtn.setDepth(30);
-    replayBtn.setDepth(30);
-
-    if (!this.sequenceFinished && !this.reduced) {
-      continueBtn.setVisible(false).setAlpha(0);
-      replayBtn.setVisible(false).setAlpha(0);
+    if(this.previewOnly){
+      const closePreview=gameButton(this,width/2,height-90,'Đóng xem trước',()=>this.continueToMap(),this.reduced,310).setDepth(30);
+      this.actionButtons=[closePreview];
+    }else{
+      const continueBtn=gameButton(this,width/2+170,height-90,'Tiếp tục',()=>this.continueToMap(),this.reduced).setDepth(30);
+      const replayLabel=(this.result!.playsDone||0)<(this.result!.playsRequired||1)?'Chơi lượt tiếp':'Chơi lại';
+      const replayBtn=gameButton(this,width/2-170,height-90,replayLabel,()=>this.replay(),this.reduced).setDepth(30);
+      this.actionButtons=[continueBtn,replayBtn];
     }
-    this.actionButtons = [continueBtn, replayBtn];
+    if(!this.sequenceFinished&&!this.reduced)this.actionButtons.forEach(button=>button.setVisible(false).setAlpha(0));
     this.presentationReady = true;
   }
 
@@ -638,24 +648,22 @@ export class VictoryScene extends Phaser.Scene {
   }
 
   private continueToMap() {
+    if(this.previewOnly){leavePinned(this);return;}
     if (this.leaving) return;
     this.leaving = true;
-    const levels = layoutPath(
-      blueprintForLevel(this.result!.levelId, this.result!.practice, this.result!.contentVersionId)?.blueprint.worldId === 'addition_village'
-        ? ADDITION_PATH_CATALOG
-        : getActiveCatalog(),
-      this.scale.height
-    );
+    const regionId = blueprintForLevel(this.result!.levelId, this.result!.practice, this.result!.contentVersionId)?.blueprint.worldId || 'number_forest';
+    const levels = [...getActiveCatalog(regionId)].sort((a,b)=>a.order-b.order).map(level=>({...level,x:0,y:0}));
     const profile = gameApi.getProfile();
     const next = levels.find(level => levelAccess(levels, level.levelId, profile.completedLevels, profile.isFastTrackEnabled) === 'available')
       || levels.find(level => level.levelId === this.result?.levelId)
       || levels[0];
-    const regionId = blueprintForLevel(this.result!.levelId, this.result!.practice, this.result!.contentVersionId)?.blueprint.worldId || 'number_forest';
+    if(!next){this.scene.start('WorldMapScene',{view:'world-overview',regionId});return;}
     this.registry.set('region-path-focus:' + regionId + ':' + profile.childId, { levelId: next.levelId });
     this.scene.start('WorldMapScene', { view: 'region-level-path', regionId });
   }
 
   private replay() {
+    if(this.previewOnly)return;
     if (this.leaving || !this.result || !this.sequenceFinished) return;
     const target = 'Gameplay' + this.result.screenId + 'Scene';
     if (this.scene.manager.keys[target]) {

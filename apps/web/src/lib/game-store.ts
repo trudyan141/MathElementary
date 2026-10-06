@@ -38,6 +38,8 @@ export async function writeProfile(parentId:string,input:Partial<ChildProfile>,c
   if(!create&&!existing)throw new Error('Profile unavailable');
   if(create){const count=await client.query('SELECT count(*)::int AS count FROM game_child_profiles WHERE parent_id=$1',[parentId]);if(count.rows[0].count>=MAX_CHILD_PROFILES)throw new Error('Profile limit');}
   const profile=existing?{...existing,nickname:input.nickname?.trim()||existing.nickname,fullName:input.fullName??existing.fullName,isFastTrackEnabled:input.isFastTrackEnabled??existing.isFastTrackEnabled,updatedAt:new Date().toISOString()}:newChildProfile(crypto.randomUUID(),parentId,input.chosenAvatarId||'chibi_bo_superman',input.nickname||'Bé Yêu');
+  // Deprecated island-specific grant is inert and removed on the next ordinary profile save.
+  delete (profile as unknown as Record<string,unknown>).earlyUnlockedRegions;
   await client.query('INSERT INTO game_child_profiles(child_id,parent_id,profile) VALUES($1,$2,$3) ON CONFLICT(child_id) DO UPDATE SET profile=EXCLUDED.profile,updated_at=now()',[profile.childId,parentId,profile]);
   await client.query('COMMIT');return profile;
  }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
