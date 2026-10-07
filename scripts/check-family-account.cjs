@@ -39,6 +39,12 @@ const watchdog=setTimeout(()=>{console.error('FAIL: account regression did not s
  // A scene destroyed while the request waits must not detach a later account.
  const g=new FamilySettingsScene();g.init();g.controller=new AbortController();g.redraw=()=>{};g.sys={isActive:()=>false};
  let finish;setFetchHandler(async()=>new Promise(resolve=>{finish=()=>resolve({ok:true,json:async()=>({success:true})});}));const stale=g.logout();g.generation++;g.controller.abort();finish();await stale;assert.equal(gameApi.getProfileOwner(),'parent-a');
+ // A profile cached before the river-only grant was removed must still save shared settings.
+ gameApi.activeProfile={...gameApi.getProfile(),earlyUnlockedRegions:['subtraction_river']};
+ let familyWrites=0;
+ setFetchHandler(async(url,init)=>{assert(String(url).endsWith('/api/child-profile'));const body=JSON.parse(init.body);assert(!Object.prototype.hasOwnProperty.call(body,'earlyUnlockedRegions'));assert.equal(body.childId,'child-a');assert.equal(body.chosenAvatarId,parentA.chosenAvatarId);familyWrites++;return {ok:true,json:async()=>({profile:{...gameApi.getProfile(),...body}})};});
+ assert.equal(await gameApi.saveFamilyProfile({isFastTrackEnabled:true}),true);assert.equal(gameApi.getProfile().isFastTrackEnabled,true);
+ await gameApi.syncProfileWithBackend(gameApi.getProfile());assert.equal(familyWrites,2,'Family and ordinary profile writes both exclude retired grants');
  // Controlled deadlines and abort propagation on actual auth source (including JSON body wait).
  const ts=require('../apps/game/node_modules/typescript');let deadline,cleared=false,requestSignal;
  const module={exports:{}};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(root,'apps/game/src/services/auth.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{module,exports:module.exports,require:()=>({apiUrl:p=>p}),AbortController,URL,Date,setTimeout:fn=>{deadline=fn;return 1;},clearTimeout:()=>{cleared=true;},fetch:async(_url,init)=>{requestSignal=init.signal;return {ok:true,json:()=>new Promise((_resolve,reject)=>init.signal.aborted?reject(new Error('aborted')):init.signal.addEventListener('abort',()=>reject(new Error('aborted'))))};}});

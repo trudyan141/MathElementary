@@ -227,7 +227,7 @@ export class GameApiService {
   resumeAuthenticatedParent(parentId:string){if(parentId!==this.activeProfile.parentId||parentId==='usr_parent_demo')return false;this.syncStatus='local';void this.flushPendingAttempts();return true;}
   async saveFamilyProfile(updates:Pick<Partial<ChildProfile>,'nickname'|'isFastTrackEnabled'>){
     if(this.activeProfile.parentId==='usr_parent_demo')return false;const childId=this.activeProfile.childId,generation=this.profileGeneration;
-    try{const response=await fetch(apiUrl('/api/child-profile'),{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({...this.activeProfile,...updates})});
+    try{const response=await fetch(apiUrl('/api/child-profile'),{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({childId,nickname:updates.nickname??this.activeProfile.nickname,chosenAvatarId:this.activeProfile.chosenAvatarId,isFastTrackEnabled:updates.isFastTrackEnabled??this.activeProfile.isFastTrackEnabled})});
       if(!response.ok){this.syncStatus=response.status===401?'expired':'error';return false;}const body=await response.json();if(generation!==this.profileGeneration||body.profile?.childId!==childId||this.activeProfile.childId!==childId)return false;
       this.saveLocalProfile({...this.activeProfile,nickname:body.profile.nickname,isFastTrackEnabled:body.profile.isFastTrackEnabled});return true;
     }catch{this.syncStatus='offline';return false;}
@@ -395,7 +395,7 @@ export class GameApiService {
         method: 'POST',
         credentials:'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(profile)
+        body: JSON.stringify({childId:profile.childId,nickname:profile.nickname,fullName:profile.fullName,chosenAvatarId:profile.chosenAvatarId,isFastTrackEnabled:profile.isFastTrackEnabled})
       });
       if(response.ok){const body=await response.json();if(body.profile&&this.activeProfile.childId===profile.childId&&this.activeProfile.updatedAt===originalUpdatedAt){
       }}else if(response.status===401&&profile.parentId!=='usr_parent_demo'&&this.activeProfile.childId===profile.childId)this.syncStatus='expired';

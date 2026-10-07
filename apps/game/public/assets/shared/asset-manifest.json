@@ -7831,6 +7831,41 @@
           "generator": "built-in image_gen",
           "source": "/Users/trunglk/.codex/generated_images/01a1066b-df40-71d2-9a28-a9a992f1651e/exec-ba0ea5fb-1b0f-4bb7-992f-85f19f29611b.png",
           "promptSidecar": "assets/shared/characters/island-bosses/boss-addition-lion-clap-v1.prompt.md"
+        },
+        "boss_subtraction_beaver_clap": {
+          "assetId": "boss_subtraction_beaver_clap",
+          "path": "assets/shared/characters/island-bosses/boss-subtraction-beaver-clap-v1.png",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "status": "agent-art-reviewed-awaiting-Founder-QA",
+          "version": "1.0.0",
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          },
+          "frames": {
+            "open": {
+              "x": 209,
+              "y": 27,
+              "width": 637,
+              "height": 831
+            },
+            "closed": {
+              "x": 1034,
+              "y": 27,
+              "width": 637,
+              "height": 831
+            }
+          },
+          "consumers": [
+            "VictoryScene/island-clear-modal"
+          ],
+          "phases": [
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a111db-56fc-78b3-964e-f549b1cc6aa2/exec-e392e9a2-38c0-4472-8523-2678745a174f.png",
+          "promptSidecar": "assets/shared/characters/island-bosses/boss-subtraction-beaver-clap-v1.prompt.md"
         }
       }
     },

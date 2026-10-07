@@ -124,8 +124,21 @@ WorldMapScene prefetch shared RegionMapSnapshotClient ở overview; vào path nh
 
 Runtime capability Sông được bật trong source để Admin có thể publish map sau preview/manualQaConfirmed và kiểm compiler/seam/boss/prerequisite. Không tạo hoặc promote map/game/placement tự động. Số placement động; gate pool yêu cầu ít nhất10 game thường đã publish, một boss cuối tuyến; không yêu cầu đúng15 ở lần publish đầu. Map published/active cùng runtime capability mới tạo snapshot released; game publish riêng không đủ.
 
-Progression thường nhận boss Cộng từ catalog Admin và completedLevels của bé, không tên scene/regex. Quyền cha mẹ dùng Vượt cấp chung với behavior hiện hành; không có ngoại lệ quyền riêng cho Sông. Backend complete-level kiểm released map/quyền của bé trước trao thưởng Sông; publishedMapLevel giải quyết revision Sông cho sync/score/retry/boss. Preview vẫn pinned/memory-only. First-clear popup dùng shared pipeline; Hải Ly clap thật là gate asset riêng, không thay pose celebrate thành bằng chứng vỗ tay.
+Progression thường nhận boss Cộng từ catalog Admin và completedLevels của bé, không tên scene/regex. Quyền cha mẹ dùng Vượt cấp chung với behavior hiện hành; không có ngoại lệ quyền riêng cho Sông. Backend complete-level kiểm released map/quyền của bé trước trao thưởng Sông; publishedMapLevel giải quyết revision Sông cho sync/score/retry/boss. Preview vẫn pinned/memory-only. First-clear popup dùng shared pipeline và canonical `boss_subtraction_beaver_clap` với hai frame open/closed cùng kích thước/baseline; nhịp180ms hữu hạn, reduced motion giữ pose closed tĩnh. Victory preload key từ metadata của boss; không dùng pose celebrate để giả vỗ tay.
 
 ## Hiệu ứng mở đảo Sông
 
 Khi Sông đủ điều kiện chơi từ tiến độ hoặc quyền gia đình, overview dùng cùng `additionReveal` với cấu hình identity Sông: gray Sông → khóa rung/tách hai mảnh → mây tản/fade → đảo màu hiện, chime/voice đúng tên Sông; kết thúc hữu hạn3s. Chỉ chạy khi world-overview hiện và hết fade, không chạy ẩn ở path. Acknowledge sau hoàn tất/skip chủ động; shutdown không đánh dấu đã xem. Khóa seen v2 theo childId + lớp1 + region, không theo account/avatar; dấu v1 của fade cũ không chặn lần đầu hiệu ứng đầy đủ. Reduced motion vào pose cuối ngay, không khóa input; mute theo soundService. Catalog/availability refresh chờ reveal hoàn tất thay vì destroy cảnh giữa hiệu ứng. Không ghi hoàn thành level hoặc trao thưởng do mở bằng gia đình.
+
+## Checklist chuyển Sông lên PROD
+
+- Build và deploy cả Web backend/Admin lẫn Game từ cùng bộ source; Web trước Game vì client cần API map/availability và contract boss hiện hành. Không coi build không ENV là bằng chứng cấu hình PROD đúng.
+- Xác nhận database PROD đã có schema map versions/heads và release controls. Map save và thao tác publish/close có provision additive riêng; không chạy seed để đưa Sông lên PROD hoặc ghi đè nội dung Admin đã duyệt. Migration chung có cả auth nên phải review phạm vi trước chạy.
+- Trong Admin PROD, kiểm đúng lớp1/vùng Sông, map revision đã publish/mở, ít nhất10 game thường published và đúng một boss cuối tuyến hợp lệ. Nếu local và PROD khác database, nội dung publish ở local không tự xuất hiện ở PROD; phải chuyển nguyên blueprint/revision/placement có provenance, không tạo catalog client riêng.
+- Kiểm public region-map, map-availability và catalog cùng nhận release/revisions hiện hành; kiểm origin/proxy/auth bằng tài khoản đúng chủ. Dữ liệu rỗng/closed phải được tôn trọng, không mở bằng seed.
+- Hồ sơ cũ có trường quyền riêng đã bỏ vẫn phải lưu được Vượt cấp chung: client chỉ gửi các trường hồ sơ API chấp nhận, không serialize nguyên profile/cache. Không tự chuyển quyền riêng cũ sang Vượt cấp hoặc sửa tiến độ.
+- Kiểm gallery PROD current revision/index/file; nếu stale, dùng batch/repair hiện hành và chờ server confirm. Không reset R2 hay nạp ảnh thủ công.
+- Kiểm first-clear boss/reward/popup, quay về overview, reload/resume và nhiều childId sau deploy. Manual QA local và smoke PROD là hai bằng chứng riêng. Popup Hải Ly phải tải canonical boss_subtraction_beaver_clap và đổi open/closed; reduced motion giữ tĩnh, shutdown dọn timer/âm thanh.
+- Rollback ứng dụng giữ immutable history/game/map; có thể Đóng map ở Admin để ngừng vào mới. Không xóa profile, revision hoặc placements để rollback.
+
+Kết quả kiểm, Founder manual sign-off và các giới hạn còn lại chỉ ghi ở [nhật ký](../../CHANGELOG.md#subtraction-river-current-handoff).

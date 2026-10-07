@@ -102,7 +102,7 @@ class Node {
  setScale(x:number,y=x){this.scaleX=x;this.scaleY=y;return this;}
  setDisplaySize(w:number,h:number){this.scaleX=w/this.width;this.scaleY=h/this.height;return this;}
  setSize(w:number,h:number){this.width=w;this.height=h;return this;}
- setOrigin(){return this;}setFlipX(){return this;}setAlpha(){return this;}setVisible(value:boolean){this.visible=value;return this;}setTint(){return this;}setInteractive(){return this;}disableInteractive(){return this;}setAngle(){return this;}
+ setDepth(){return this;}setOrigin(){return this;}setFlipX(){return this;}setAlpha(){return this;}setVisible(value:boolean){this.visible=value;return this;}setTint(){return this;}setInteractive(){return this;}disableInteractive(){return this;}setAngle(){return this;}
  setPosition(x:number,y:number){this.x=x;this.y=y;return this;}setY(y:number){this.y=y;return this;}
  setData(key:string,value:any){this.data[key]=value;return this;}getData(key:string){return this.data[key];}
  on(key:string,fn:Function){(this.handlers[key]??=[]).push(fn);return this;}
@@ -113,7 +113,7 @@ class Node {
  destroy(){this.active=false;this.parentContainer?.remove(this);}
 }
 class ImageNode extends Node{}
-const PhaserAdapter={GameObjects:{Container:Node,Image:ImageNode},Math:{Linear:(a:number,b:number,t:number)=>a+(b-a)*t}};
+const PhaserAdapter={GameObjects:{Container:Node,Image:ImageNode},Math:{Linear:(a:number,b:number,t:number)=>a+(b-a)*t,Clamp:(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n)),RadToDeg:(n:number)=>n*180/Math.PI}};
 let allowed=new Set<string>();
 const draw=(x:number,y:number,key:string,height:number,frame?:string)=>{assert(allowed.has(key),'Cold-cache texture omitted: '+key);assert(assets[key],'Unknown asset '+key);const bounds=assets[key].frames?.[frame||'content'];if(frame)assert(bounds,'Missing frame '+key+':'+frame);const image=new ImageNode(x,y).setData('assetKey',key);if(bounds){image.width=bounds.width;image.height=bounds.height;}return image.setScale(height/image.height);};
 const helpers={art:(_scene:any,x:number,y:number,key:string,h:number)=>draw(x,y,key,h),framedArt:(_scene:any,x:number,y:number,key:string,f:string,h:number)=>draw(x,y,key,h,f),numberDisplay:(_scene:any,x:number,y:number,value:number)=>new Node(x,y).setData('numberValue',value),mathSign:(_scene:any,x:number,y:number,value:string)=>new ImageNode(x,y).setData('signValue',value)};
@@ -482,13 +482,14 @@ assert.throws(()=>compileContent('negative-step','task_variant',{schemaVersion:1
 console.log('PASS: two-step missing basket ++/--/+-/-+, all four blank positions, one socket, animation/gates/replay/resize/reduced motion, practice and negative intermediate validation.');
 
 // Real river scene input handlers, finite motion, resize reconstruction and cold-cache assets.
-const {DragDropScene}=model('apps/game/src/scenes/DragDropScene.ts',{'./LessonScene':{LessonScene:BaseScene},'../ui/gameplayArt':helpers,'../ui/placeGesture':{},'../services/audio':{soundService:{playPop(){}}}});
-allowed=new Set(['npc_river_duck','npc_river_otter','wicker_basket','tree_apple','cta_play_plate']);
+const completionControls=model('apps/game/src/ui/completionControl.ts',{'../ui/gameplayArt':helpers,'./gameplayArt':helpers});
+const {DragDropScene}=model('apps/game/src/scenes/DragDropScene.ts',{'./LessonScene':{LessonScene:BaseScene},'../ui/gameplayArt':helpers,'../ui/placeGesture':{},'../ui/completionControl':completionControls,'../services/audio':{soundService:{playPop(){}}}});
+allowed=new Set(['npc_river_duck','npc_river_otter','wicker_basket','tree_apple','completion_button','cta_play_plate']);
 for(const key of allowed){const asset=assets[key];assert(asset&&fs.existsSync(path.join(root,'apps/game/public',asset.path)));}
 for(let a=1;a<=10;a++)for(let b=1;b<=a;b++)for(const reduced of [false,true]){
  const level=compileContent('gift-input','drag_drop',{initialCount:a,removeCount:b,deliveryContext:'river_gift'}).blueprint,scene=new DragDropScene(),nodes:Node[]=[],input=new Node(),events=new Node();
  const make=(x:number,y:number)=>{const n=new Node(x,y);nodes.push(n);return n;};
- Object.assign(scene,{level,session:new LessonSession(level.levelId,undefined,undefined,true,0,level),reduced,busy:false,scale:{width:1920,height:1080,displaySize:{width:960}},stage:new Node(960,0),options:[],input,events,children:{moveBelow(){}},add:{container:make},tweens:{add(config:any){assert(config.duration<=220);Object.assign(config.targets,{x:config.x??config.targets.x,y:config.y??config.targets.y});config.onComplete?.();return {};}},resetHint(){},choice(value:any,x:number,y:number){this.options.push(new Node(x,y));}});
+ Object.assign(scene,{level,session:new LessonSession(level.levelId,undefined,undefined,true,0,level),reduced,busy:false,game:{canvas:{clientWidth:960}},scale:{width:1920,height:1080,displaySize:{width:960}},stage:new Node(960,0),options:[],input,events,children:{moveBelow(){}},add:{container:make},tweens:{add(config:any){assert(config.duration<=220);Object.assign(config.targets,{x:config.x??config.targets.x,y:config.y??config.targets.y});config.onComplete?.();return {};}},resetHint(){},choice(value:any,x:number,y:number){this.options.push(new Node(x,y));}});
  scene.renderQuestion();assert.deepEqual(Array.from(scene.extraArt()),['npc_river_duck','npc_river_otter']);
  const source=nodes[0],target=nodes[1],token=nodes[2],confirm=nodes.at(-1)!;
  const emit=(node:Node,event:string,p:any)=>{for(const fn of node.handlers[event]||[])fn(p);};
@@ -496,7 +497,7 @@ for(let a=1;a<=10;a++)for(let b=1;b<=a;b++)for(const reduced of [false,true]){
  emit(token,'pointerdown',pointer);emit(input,'pointerup',pointer);emit(target,'pointerup',pointer);assert.equal(scene.session.moved.size,1,'Tap token then whole receiving basket transfers');
  if(a>1){emit(token,'pointerdown',{id:1,x:token.x,y:token.y});emit(input,'pointermove',{id:1,x:source.x,y:source.y});emit(input,'pointerup',{id:1,x:source.x,y:source.y});assert.equal(scene.session.moved.size,0,'Transferred fruit can return to the source');scene.moveActions.get(0)();}
  for(let id=1;id<b;id++)scene.moveActions.get(id)();
- emit(confirm,'pointerup',pointer);assert.equal(scene.session.current.kind,'river-remainder');assert.equal(scene.session.moved.size,b);
+ emit(confirm,'pointerup',pointer);assert.equal(scene.session.current.kind,'river-gift','Release without press must not confirm');emit(confirm,'pointerdown',pointer);emit(confirm,'pointerup',pointer);assert.equal(scene.session.current.kind,'river-remainder');assert.equal(scene.session.moved.size,b);
  for(const fn of source.handlers.destroy||[])fn();assert.equal((input.handlers.pointermove||[]).length,0);assert.equal((input.handlers.pointerup||[]).length,0);
  scene.renderQuestion();assert.equal(scene.session.moved.size,b);assert.equal(scene.options.length,scene.session.current.options.length);assert.equal(scene.moveActions.size,0,'Confirmed phase disables transfer after resize/redraw');
 }
@@ -505,14 +506,14 @@ console.log('River gift scene: 110 normal/reduced renders; tap/drop/undo/outside
 // Simplified v2 uses the actual tap/drag helper and one answer only.
 const simpleGesture=model('apps/game/src/ui/placeGesture.ts',{'./flyToTarget':{flyToTarget:(_scene:any,_token:any,_target:any,_reduced:any,done:Function)=>done()}});
 const {DragDropScene:SimpleGiftScene}=model('apps/game/src/scenes/DragDropScene.ts',{'./LessonScene':{LessonScene:BaseScene},'../ui/gameplayArt':helpers,'../ui/placeGesture':simpleGesture,'../services/audio':{soundService:{playPop(){}}}});
-allowed=new Set(['npc_river_duck_hold_basket','wicker_basket','tree_apple']);
+allowed=new Set(['npc_river_duck_hold_apple_basket','wicker_basket','tree_apple']);
 for(const key of allowed)assert(assets[key]&&fs.existsSync(path.join(root,'apps/game/public',assets[key].path)));
 for(let a=1;a<=10;a++)for(let b=1;b<=a;b++)for(const reduced of [false,true]){
  const level=compileContent('simple-input','drag_drop',{initialCount:a,removeCount:b,deliveryContext:'river_gift',deliveryVersion:2}).blueprint,scene=new SimpleGiftScene(),nodes:Node[]=[],input=new Node(),events=new Node();
  const make=(x:number,y:number)=>{const n=new Node(x,y);nodes.push(n);return n;};
- Object.assign(scene,{level,session:new LessonSession(level.levelId,undefined,undefined,true,0,level),reduced,busy:false,scale:{width:1920,height:1080,displaySize:{width:960}},stage:new Node(960,0),options:[],input,events,add:{container:make},tweens:{killTweensOf(){},add(config:any){assert(config.duration<=220);config.onComplete?.();return {};}},refreshQuestionPrompt(){},resetHint(){},choice(value:any,x:number,y:number){this.options.push(new Node(x,y).setData('answer',value));}});
+ Object.assign(scene,{level,session:new LessonSession(level.levelId,undefined,undefined,true,0,level),reduced,busy:false,game:{canvas:{clientWidth:960}},scale:{width:1920,height:1080,displaySize:{width:960}},stage:new Node(960,0),options:[],input,events,add:{container:make},tweens:{killTweensOf(){},add(config:any){assert(config.duration<=220);config.onComplete?.();return {};}},refreshQuestionPrompt(){},resetHint(){},choice(value:any,x:number,y:number){this.options.push(new Node(x,y).setData('answer',value));}});
  scene.renderQuestion();assert.equal(scene.options.length,0);assert.equal(scene.session.questions.length,1);
- assert.deepEqual(Array.from(scene.extraArt()),['npc_river_duck_hold_basket']);
+ assert.deepEqual(Array.from(scene.extraArt()),['npc_river_duck_hold_apple_basket']);
  const target=nodes[2],token=nodes[3],emit=(node:Node,event:string,p:any)=>{for(const fn of node.handlers[event]||[])fn(p);};
  const pointer={id:1,x:token.x,y:token.y};emit(token,'pointerdown',pointer);emit(input,'pointermove',{id:1,x:10,y:10});emit(input,'pointerup',{id:1,x:10,y:10});assert.equal(scene.session.moved.size,0);assert.equal(scene.accepted,0);
  emit(token,'pointerdown',pointer);emit(input,'pointerup',pointer);assert.equal(scene.session.moved.size,1,'A tap auto-delivers without selecting the target');
@@ -526,22 +527,24 @@ for(let a=1;a<=10;a++)for(let b=1;b<=a;b++)for(const reduced of [false,true]){
  assert(target.y>500,'Held basket target remains below the duck face');
 }
 console.log('Simple gift v2: 110 normal/reduced cases; tap auto-delivery, outside cancel, b limit, one answer, wrong/redraw retention and cleanup passed.');
-// One source basket observation: missing b, counts conserve fruit during each flight.
+// Current S03: each tap commits one apple; redraw preserves the exact transferred set.
 for(let a=1;a<=10;a++)for(let b=1;b<=a;b++)for(const reduced of [false,true]){
  const data={adventureVersion:2,profile:'S03',mode:'missing_sub',illustrationContext:'river_take',activity:'missing',answerSlot:'b',op1:'-',operandMax:10,a,b,tokenAsset:'tree_apple',resultMin:0,resultMax:10},q=compileArithmeticAdventure('take-check',data)[0];
- allowed=new Set([...arithmeticArtForData(q.data),'number_socket','number_glyphs','math_signs','cta_play_plate']);assert(allowed.has('npc_river_otter'));assert(!allowed.has('white_rabbit_npc'));assert(!allowed.has('fruit_transfer_arrow'));
+ allowed=new Set([...arithmeticArtForData(q.data),'number_socket','number_glyphs','math_signs','cta_play_plate']);assert(allowed.has('npc_river_otter_hold_apple_basket'));
  const timers:any[]=[],tweens:any[]=[],board=new Node(),work:any={moves:new Set(),extra:new Set(),delivered:new Set()},cards:any[]=[];
- const scene={scale:{width:1920,height:1080},game:{canvas:{clientWidth:960}},sys:{isActive:()=>true},input:{setDraggable(){}},events:{once(){},off(){}},time:{delayedCall(ms:number,fn:Function){const t={ms,fn,removed:false,remove(){this.removed=true;}};timers.push(t);return t;}},add:{container:(x:number,y:number)=>new Node(x,y),text:(x:number,y:number,text:string)=>new Node(x,y).setData('text',text)},tweens:{add(c:any){tweens.push(c);return {};},killTweensOf(){}}};
- const render=()=>new ArithmeticAdventureBoard({scene,board,data:q.data,work,choices:q.options,expected:q.expected,reduced,locked:()=>false,answer(){},redraw(){},manipulated(){},register(c:any){cards.push(c);}});
- const adventure=render();adventure.render();const source=(adventure as any).main,recipient=board.list.find((n:any)=>n.getData('riverRecipient'));
- assert.equal(q.expected,b);assert.equal(q.data.result,a-b);
- if(!reduced){assert.equal(source.getData('illustratedCount'),a);assert.equal(cards.length,0);assert(!adventure.canAnswer(b));timers.find(t=>t.ms===1000).fn();
-  for(let i=0;i<b;i++){const flight=tweens.shift();assert(flight&&flight.duration===300);assert.equal(source.getData('illustratedCount')+recipient.getData('illustratedCount')+1,a);flight.onComplete();}
+ const scene={scale:{width:1920,height:1080},game:{canvas:{clientWidth:960}},sys:{isActive:()=>true},input:{setDraggable(){}},events:{once(){},off(){}},time:{delayedCall(ms:number,fn:Function){const t={ms,fn,remove(){}};timers.push(t);return t;}},add:{container:(x:number,y:number)=>new Node(x,y),text:(x:number,y:number,text:string)=>new Node(x,y).setData('text',text)},tweens:{add(c:any){tweens.push(c);return {};},killTweensOf(){}}};
+ const render=()=>{board.list=[];cards.length=0;const game=new ArithmeticAdventureBoard({scene,board,data:q.data,work,choices:q.options,expected:q.expected,reduced,locked:()=>false,answer(){},redraw(){},manipulated(){},register(c:any){cards.push(c);}});game.render();return game;};
+ let game=render();assert.equal(timers.length,0,'Apples wait for the child, never auto-transfer');
+ for(let i=0;i<b;i++){
+  assert(!game.canAnswer(b));assert.equal(cards.length,0);
+  const token=board.list.find((n:any)=>n.getData('destinations'))!;token.handlers.pointerdown[0]({id:7});token.handlers.pointerup[0]({id:7});
+  if(!reduced){const rise=tweens.shift();assert.equal(rise.duration,240);rise.onComplete();const land=tweens.shift();assert.equal(land.duration,240);land.onComplete();}
+  assert.equal(work.moves.size,i+1);game=render();
+  const recipient=board.list.find((n:any)=>n.getData('riverRecipient'));assert.equal((game as any).main.getData('illustratedCount'),a-i-1);assert.equal(recipient.getData('illustratedCount'),i+1);
  }
- assert(work.missingIllustrated);assert.equal(source.getData('illustratedCount'),a-b);assert.equal(recipient.getData('illustratedCount'),b);assert(adventure.canAnswer(b));assert.equal(cards.length,q.options.length);
- const before=timers.length;const redrawn=render();redrawn.render();assert.equal(timers.length,before,'Wrong/redraw retains completed illustration instead of auto-replaying');
+ assert(work.missingIllustrated);assert(game.canAnswer(b));assert.equal(cards.length,q.options.length);const before=timers.length;render();assert.equal(timers.length,before);
 }
-console.log('S03 river observation: 110 normal/reduced cases, 1s intro, b finite flights/count conservation, answer gate, zero remainder and redraw retention passed.');
+console.log('S03: 110 normal/reduced interactive scenes, finite two-part flights, exact transfers/count conservation, answer gating and redraw retention passed.');
 
 // River story reuses the finite observation, full formula cards and existing gestures.
 for(let a=1;a<=10;a++)for(let b=1;b<=a;b++)for(const reduced of [false,true]){
@@ -586,7 +589,7 @@ for(let a=1;a<=10;a++)for(let b=1;b<=a;b++)for(const reduced of [false,true])for
  const scene={scale:{width:1920,height:1080},game:{canvas:{clientWidth:960}},sys:{isActive:()=>true},input:{setDraggable(){}},events:{once(){},off(){}},time:{delayedCall(ms:number,fn:Function){const t={ms,fn,removed:false,remove(){this.removed=true;}};timers.push(t);return t;}},add:{container:(x:number,y:number)=>new Node(x,y),text:(x:number,y:number,text:string)=>new Node(x,y).setData('text',text)},tweens:{add(c:any){tweens.push(c);return {};},killTweensOf(){}}};
  const render=()=>new ArithmeticAdventureBoard({scene,board,data:q.data,work,choices:q.options,expected:q.expected,reduced,locked:()=>false,answer(){},redraw(){},manipulated(){},register(c:any){cards.push(c);}});
  const adventure=render();adventure.render();const source=(adventure as any).main,recipient=board.list.find((n:any)=>n.getData('riverRecipient'));
- assert(board.list.indexOf(board.list.find((n:any)=>n.getData('riverOwner'))) < board.list.indexOf(source),'Cookies draw above the held basket owner');assert.equal(source.x,-430);const owner=board.list.find((n:any)=>n.getData('riverOwner')),receiver=board.list.find((n:any)=>n.getData('riverReceiver'));assert.equal(owner.height*owner.scaleY,storyVersion===4?200:560);assert.equal(receiver.height*receiver.scaleY,storyVersion===4?200:560);assert.equal(owner.y,receiver.y);assert.equal(recipient.x,receiver.x);assert(!recipient.list.some((n:any)=>n.getData('basketArt')),'No separate floor basket');assert(q.prompt.includes('Chạm rổ'));
+ assert(board.list.indexOf(board.list.find((n:any)=>n.getData('riverOwner'))) < board.list.indexOf(source),'Cookies draw above the held basket owner');assert.equal(source.x,-430);const owner=board.list.find((n:any)=>n.getData('riverOwner')),receiver=board.list.find((n:any)=>n.getData('riverReceiver'));assert(Math.abs(owner.height*owner.scaleY-(storyVersion===4?220:560))<.001);assert(Math.abs(receiver.height*receiver.scaleY-(storyVersion===4?220:560))<.001);assert.equal(owner.y,receiver.y);assert.equal(recipient.x,receiver.x);assert(!recipient.list.some((n:any)=>n.getData('basketArt')),'No separate floor basket');assert(q.prompt.includes('Chạm rổ'));
  assert.equal(q.expected,`${a}-${b}=${a-b}`);assert.equal(q.data.result,a-b);
  if(!reduced){assert.equal(source.getData('illustratedCount'),a);assert.equal(cards.length,0);assert(!adventure.canAnswer(q.expected));timers.find(t=>t.ms===1000).fn();
   for(let i=0;i<b;i++){const flight=tweens.shift();assert(flight&&flight.duration===300);assert.equal(source.getData('illustratedCount')+recipient.getData('illustratedCount')+1,a);flight.onComplete();}
@@ -600,10 +603,11 @@ console.log('Paired held baskets v3/v4: 220 normal/reduced scenes, conserved coo
 import {RIVER_PROFILES,riverDefault,compileRiver,riverDomain,groupTotals} from '../packages/shared-types/src/river-games';
 import {compilePhase3} from '../packages/shared-types/src/phase3-games';
 import {exactPracticeSpace,taskIdentity} from '../packages/shared-types/src/practice-space';
-const {RiverBoard,RIVER_ART}=model('apps/game/src/ui/riverGames.ts',{'phaser':PhaserAdapter,'./gameplayArt':helpers,'../services/audio':{soundService:{playPop(){}}}});
+const riverMotion=model('apps/game/src/ui/riverMotion.ts',{'phaser':PhaserAdapter});
+const {RiverBoard,RIVER_ART}=model('apps/game/src/ui/riverGames.ts',{'phaser':PhaserAdapter,'./gameplayArt':helpers,'./completionControl':completionControls,'./riverMotion':riverMotion,'../services/audio':{soundService:{playPop(){},playMaterial(){},settings:{effects:0}}}});
 let riverCases=0;
 for(const [profile] of RIVER_PROFILES){
- const data=riverDefault(profile),bp=compileContent('river-'+profile,'task_variant',data).blueprint,space=exactPracticeSpace(bp);
+ const data={...riverDefault(profile),...(profile==='R02'?{raftVersion:1}:{}),...(profile==='R01'?{leafVersion:1}:{}),...(profile==='R03'?{harvestVersion:1}:{}),...(['R04','R05','R06'].includes(profile)?{observationVersion:1}:{})},bp=compileContent('river-'+profile,'task_variant',data).blueprint,space=exactPracticeSpace(bp);
  assert(space.size>1n);
  for(let rank=0n;rank<space.size;rank++){
   const variant=space.at(rank),q=compileRiver(bp.levelId,variant.gameplayData)[0];assert.equal(space.rank(variant),rank);assert(q.options.includes(q.expected));
@@ -612,26 +616,27 @@ for(const [profile] of RIVER_PROFILES){
  for(const reduced of [false,true]){
   const q=compileRiver('river-render',data)[0],board=new Node(),timers:any[]=[],tweens:any[]=[],cards:any[]=[],work={selected:new Set<number>(),page:0,illustrated:false};let response:any;
   allowed=new Set([...RIVER_ART,'number_glyphs','math_signs']);
-  const scene={scale:{width:1920,height:1080},game:{canvas:{clientWidth:960}},add:{container:(x:number,y:number)=>new Node(x,y)},time:{delayedCall(ms:number,fn:Function){const t={ms,fn,remove(){}};timers.push(t);return t;}},tweens:{add(c:any){tweens.push(c);return {remove(){c.cancelled=true;}};}}};
+  const scene={scale:{width:1920,height:1080},game:{canvas:{clientWidth:960}},sys:{isActive:()=>true},events:new Node(),add:{container:(x:number,y:number)=>new Node(x,y),text:(x:number,y:number,text:string)=>new Node(x,y).setData('text',text)},time:{delayedCall(ms:number,fn:Function){const t={ms,fn,remove(){}};timers.push(t);return t;}},tweens:{killTweensOf(){},add(c:any){tweens.push(c);return {remove(){c.cancelled=true;}};}}};
   const game=new RiverBoard({scene,board,data:q.data,work,choices:q.options,expected:q.expected,reduced,locked:()=>false,answer:(v:any)=>{response=v;},redraw(){},manipulated(){},register:(c:any)=>cards.push(c)});game.render();
-  if(['R04','R05','R06','R07'].includes(profile)){
+  if(profile==='R09'){assert(!game.canAnswer(q.expected));assert.equal(cards.length,0);timers.at(-1).fn();assert(work.illustrated);assert.equal(work.selected.size,data.b);assert(game.canAnswer(q.expected));assert.equal(cards.length,q.options.length);}
+  else if(['R04','R05','R06','R07'].includes(profile)){
    if(!reduced){assert.equal(cards.length,0);assert(!game.canAnswer(q.expected));for(const t of [...timers].filter(t=>t.ms===900))t.fn();while(tweens.length)tweens.shift().onComplete();}
    assert(work.illustrated);assert(game.canAnswer(q.expected));assert.equal(cards.length,q.options.length);
   }else{
    const units=board.list.filter((n:any)=>n.getData('unitId')!==undefined||n.getData('groupId')!==undefined);
    assert(units.length>0);const first=units[0],key=first.getData('groupId')??first.getData('unitId');first.handlers.pointerup[0]();assert(work.selected.has(key));const leave=tweens.at(-1);if(profile==='R02'&&!reduced){assert.equal(leave.targets,first.getData('raftVisual'));assert.equal(leave.x,85);assert.equal(leave.duration,480);assert.equal(first.x,(0-(data.groups.length-1)/2)*250,'Hit stays at its original berth');}first.handlers.pointerup[0]();assert(!work.selected.has(key),'Second tap undoes exactly the same unit/group');if(profile==='R02'&&!reduced){assert(leave.cancelled,'Undo cancels the departing tween');assert.equal(tweens.at(-1).x,0);assert.equal(tweens.at(-1).duration,320);}if(profile==='R02'&&reduced)assert.equal(tweens.length,0);
    if(profile==='R08'){assert(!game.canAnswer(q.expected));for(let i=0;i<data.b;i++)work.selected.add(i);assert(game.canAnswer(q.expected));}
-   else{cards[0].handlers.pointerup[0]();assert.equal(response,profile==='R03'?0:data.a,'Confirm reports actual manipulation, not the authored answer');}
+   else{cards[0].handlers.pointerdown[0]();cards[0].handlers.pointerup[0]();assert.equal(response,profile==='R03'?0:data.a,'Confirm reports actual manipulation, not the authored answer');}
   }
   for(const card of cards)assert(card.width*.5>=64&&card.height*.5>=88,'Physical answer hitbox minimum');riverCases++;
  }
 }
-assert.throws(()=>compileRiver('bad',{...riverDefault('R02'),groups:[2,2,2,2],b:3}));
+assert.throws(()=>compileRiver('bad',{...riverDefault('R02'),raftVersion:1,groups:[2,2,2,2],b:3}));
 assert.throws(()=>compileRiver('bad',{...riverDefault('R08'),a:11}));
 assert.equal(compileRiver('valid20',{...riverDefault('R08'),maxQuantity:20,a:14,b:3})[0].expected,11);
 assert.throws(()=>compileRiver('borrow20',{...riverDefault('R08'),maxQuantity:20,a:14,b:6}));
 assert.throws(()=>compileRiver('bad',{...riverDefault('R05'),b:0}));
 assert.throws(()=>compileRiver('bad',{...riverDefault('R06'),b:2}));
 const cmp=compileContent('cmp','task_variant',riverDefault('R04')).blueprint,cmp2=compileContent('cmp','task_variant',{...riverDefault('R04'),secondA:8}).blueprint;assert.notDeepEqual(taskIdentity(cmp),taskIdentity(cmp2));
-const bossData={schemaVersion:1,profile:'B10',mode:'review',questions:[...RIVER_PROFILES.map(([profile])=>({profile,gameplayData:riverDefault(profile),questionIndex:0})),{profile:'M2',gameplayData:{schemaVersion:1,profile:'M2',mode:'exit',initial:7,stops:[{off:2,on:0}],maxPassengers:10},questionIndex:0},{profile:'S02',gameplayData:{adventureVersion:2,schemaVersion:1,profile:'S02',mode:'jump_sub',activity:'stones',a:7,b:3,op1:'-',answerSlot:'result',operandMax:10},questionIndex:0}]};assert.equal(compilePhase3('boss','review_manifest',bossData).questions.length,10);
-console.log('River: 8 finite exact domains, '+riverCases+' normal/reduced actual renderers, undo/actual confirmation/observation gates/ten-frame prerequisite/boss10 passed.');
+const bossData={schemaVersion:1,profile:'B10',mode:'review',questions:[...RIVER_PROFILES.slice(0,8).map(([profile])=>({profile,gameplayData:riverDefault(profile),questionIndex:0})),{profile:'M2',gameplayData:{schemaVersion:1,profile:'M2',mode:'exit',initial:7,stops:[{off:2,on:0}],maxPassengers:10},questionIndex:0},{profile:'S02',gameplayData:{adventureVersion:2,schemaVersion:1,profile:'S02',mode:'jump_sub',activity:'stones',a:7,b:3,op1:'-',answerSlot:'result',operandMax:10},questionIndex:0}]};assert.equal(compilePhase3('boss','review_manifest',bossData).questions.length,10);
+console.log('River: '+RIVER_PROFILES.length+' finite exact domains, '+riverCases+' normal/reduced renderer fixtures (historical modes + current lotus), undo/actual confirmation/observation gates/ten-frame prerequisite/boss10 passed.');

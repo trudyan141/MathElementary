@@ -19,6 +19,7 @@ assert(model.claimCelebration(info));assert(!model.claimCelebration(info));asser
 const other=model.islandCelebrationFor({...result,childId:'child-b'},level,true,'child-b');assert(model.claimCelebration(other),'Children have independent milestones');
 const grade2=model.islandCelebrationFor(result,{...level,gradeLevel:2},true,'child-a');assert(model.claimCelebration(grade2));assert(grade2.message.includes('Lớp 2'));
 const lion=model.islandCelebrationFor(result,{worldId:'addition_village'},true,'child-a');assert.equal(lion.clapAsset,'boss_addition_lion_clap');assert(model.claimCelebration(lion));
+const beaver=model.islandCelebrationFor(result,{worldId:'subtraction_river',mechanicType:'review_manifest',gameplayData:{bossActorAssetId:'boss_subtraction_beaver'}},true,'child-a');assert.equal(beaver.clapAsset,'boss_subtraction_beaver_clap');assert(model.claimCelebration(beaver));assert(!model.claimCelebration(beaver));assert.equal(model.islandCelebrationFor(result,{worldId:'subtraction_river',campaignConfig:{boss:{actorAssetId:'boss_subtraction_beaver'}}},true,'child-a').clapAsset,beaver.clapAsset);
 class Node{
  constructor(x=0,y=0){Object.assign(this,{x,y,active:true,list:[],data:{},scaleX:1,scaleY:1,visible:true,width:0,height:0});}
  add(nodes){for(const child of Array.isArray(nodes)?nodes:[nodes]){child.parent=this;this.list.push(child);}return this;}
@@ -28,7 +29,7 @@ class Node{
 let applause=0,stopped=0,spoken=0;const audio={soundService:{playIslandApplause(){applause++;return {stop(){stopped++;},pause(){},resume(){}};},speakPrompt(){spoken++;}}};
 const art={art(_s,x,y,key,h){assert(assets[key]);const n=new Node(x,y);n.key=key;n.width=h*1.65;n.height=h;return n;},framedArt(_s,x,y,key,frame,h){assert(assets[key].frames[frame]);const n=new Node(x,y);n.height=h;n.frame=frame;return n;},gameButton(_s,x,y,label,action,reduced,width){const n=new Node(x,y);n.label=label;n.action=action;n.width=width;n.height=100;return n;}};
 const {IslandCelebrationModal,celebrationLayout}=load('apps/game/src/ui/islandCelebrationModal.ts',{'phaser':{},'./gameplayArt':art,'../services/audio':audio,'../../public/assets/shared/asset-manifest.json':manifest});
-for(const [width,height,reduced] of [[1920,1080,false],[1280,720,true],[844,390,false]]){
+for(const info of [model.islandCelebrationFor(result,level,true,'child-a'),lion,beaver])for(const [width,height,reduced] of [[1920,1080,false],[1280,720,true],[844,390,false]]){
  const timers=[],tweens=[],input={topOnly:false},scene={scale:{width,height},game:{canvas:{clientWidth:width}},input,cache:{audio:{get(){return {};}}},
  add:{rectangle:(x,y)=>new Node(x,y),container:(x,y,children)=>new Node(x,y).add(children||[]),text:(x,y,value,style)=>{const n=new Node(x,y);n.text=value;n.width=style.wordWrap.width;const avg=Number.parseInt(style.fontSize)*.54;n.height=Math.ceil(value.length/Math.floor(n.width/avg))*(Number.parseInt(style.fontSize)+style.lineSpacing)+14;return n;}},
  time:{addEvent(config){const timer={config,remove(){this.removed=true;}};timers.push(timer);return timer;},delayedCall(delay,callback){return this.addEvent({delay,callback});}},
@@ -38,11 +39,12 @@ for(const [width,height,reduced] of [[1920,1080,false],[1280,720,true],[844,390,
  const button=content.list.find(n=>n.data.islandCelebrationContinue),texts=content.list.filter(n=>n.text);assert(button.width>=440);assert(button.height*l.scale>=88);
  assert(texts.every(n=>n.x-n.width/2>=-l.w*.4&&n.x+n.width/2<=l.w*.4));
  assert(texts.at(-1).y+texts.at(-1).height<button.y-50,'Wrapped body stays above the button');assert(button.y+50<l.h*.44,'Button stays in the cream parchment');
- if(reduced)assert(!timers.some(t=>t.config.repeat),'Reduced motion skips clapping loop/firework');else {timers.find(t=>t.config.repeat).config.callback();timers.find(t=>t.config.delay===300).config.callback();assert.equal(tweens.length,12,'Bounded radial fireworks use canonical sprite');}
+ const poses=content.list.filter(n=>['open','closed'].includes(n.frame));assert.equal(poses.length,2);assert.equal(poses[0].visible,!reduced);assert.equal(poses[1].visible,reduced);
+ if(reduced)assert(!timers.some(t=>t.config.repeat),'Reduced motion skips clapping loop/firework');else {timers.find(t=>t.config.repeat).config.callback();assert.equal(poses[0].visible,false);assert.equal(poses[1].visible,true);timers.find(t=>t.config.delay===300).config.callback();assert.equal(tweens.length,12,'Bounded radial fireworks use canonical sprite');}
  button.action();assert.equal(exits,1);assert.equal(applause,before+1);modal.destroy();assert(timers.every(t=>t.removed));assert(tweens.every(t=>t.removed));assert.equal(input.topOnly,false);
  const silent=new IslandCelebrationModal(scene,info,reduced,()=>{},false);assert.equal(applause,before+1,'Resize does not repeat applause');silent.destroy();
 }
-for(const key of ['island_celebration_panel','forest_spirit_clap','boss_addition_lion_clap'])assert(fs.existsSync(root+'/apps/game/public/'+assets[key].path));
+for(const key of ['island_celebration_panel','forest_spirit_clap','boss_addition_lion_clap','boss_subtraction_beaver_clap'])assert(fs.existsSync(root+'/apps/game/public/'+assets[key].path));
 const wav=fs.readFileSync(root+'/apps/game/public/assets/shared/audio/sfx/island-clear-v1.wav');assert.equal(wav.toString('ascii',0,4),'RIFF');assert.equal(wav.readUInt16LE(22),2);assert.equal(wav.readUInt32LE(24),44100);assert.equal(wav.length,564524);
 // Exercise the real audio owner: pause offsets, live gain, mute and decode failure.
 const {soundService:realAudio}=load('apps/game/src/services/audio.ts',{

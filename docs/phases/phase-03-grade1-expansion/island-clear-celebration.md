@@ -36,14 +36,15 @@ Tiến độ, kết quả, campaign runs và khóa popup đều tách theo hồ 
 | `island_celebration_panel` | `apps/game/public/assets/shared/props/ui/island-celebration-panel-v1.png` | Bảng gỗ, lá, hoa và lòng giấy kem trống |
 | `forest_spirit_clap` | `apps/game/public/assets/shared/characters/boss/forest-spirit-clap-v1.png` | Thần Rừng, frame `open` / `closed` |
 | `boss_addition_lion_clap` | `apps/game/public/assets/shared/characters/island-bosses/boss-addition-lion-clap-v1.png` | Sư Tử Vàng đội mũ đầu bếp, frame `open` / `closed` |
+| `boss_subtraction_beaver_clap` | `apps/game/public/assets/shared/characters/island-bosses/boss-subtraction-beaver-clap-v1.png` | Hải Ly áo xanh khăn cam; frame `open` / `closed`, cùng637×831 và baseline |
 | `chibi_star_sparkle` | Shared registry hiện có | Pháo hoa ngôi sao, reuse canonical sprite |
 | `island_clear_applause` | `apps/game/public/assets/shared/audio/sfx/island-clear-v1.wav` | Vỗ tay và chuông lấp lánh, 3,2 giây |
 
-Ba PNG được AI generator tạo mới độc lập, alpha trong suốt, không lấy pixel từ mockup. Prompt/provenance nằm ở sidecar `.prompt.md`; frame/bounds đăng ký trong `asset-manifest.json`. WAV được tổng hợp nguyên bản bằng `scripts/generate-island-celebration-sound.py`, stereo 44,1 kHz PCM16, đỉnh âm lượng 0,32; không dùng bản ghi tải từ bên ngoài, không cần dịch vụ hoặc key. Manifest âm thanh ở `celebration-sound-manifest.json`.
+Các PNG được AI generator tạo mới độc lập, alpha trong suốt, không lấy pixel từ mockup. Prompt/provenance nằm ở sidecar `.prompt.md`; frame/bounds đăng ký trong `asset-manifest.json`. WAV được tổng hợp nguyên bản bằng `scripts/generate-island-celebration-sound.py`, stereo 44,1 kHz PCM16, đỉnh âm lượng 0,32; không dùng bản ghi tải từ bên ngoài, không cần dịch vụ hoặc key. Manifest âm thanh ở `celebration-sound-manifest.json`.
 
 ## Áp dụng cho đảo mới và Admin
 
-Rừng Số Học và Làng Phép Cộng có hai tư thế vỗ tay thật. Registry tên/boss bao phủ sáu đảo hiện có, nhưng không có nghĩa các đảo còn lại đã mở. Khi triển khai đảo mới:
+Rừng Số Học, Làng Phép Cộng và Sông Phép Trừ dùng hai tư thế vỗ tay thật. Registry tên/boss bao phủ sáu đảo hiện có, nhưng không có nghĩa các đảo còn lại đã mở. Khi triển khai đảo mới:
 
 1. Tạo/publish boss và placement qua Admin đúng quy tắc nguồn chuẩn; giữ lớp/vùng và `campaignConfig.boss.actorAssetId` đúng boss đã đăng ký.
 2. Đăng ký asset và tư thế vỗ tay canonical của boss trước nghiệm thu. Fallback tư thế chúc mừng chỉ bảo vệ runtime khi chưa có animation, không thay yêu cầu mỹ thuật khi mở đảo mới.

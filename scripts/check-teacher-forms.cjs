@@ -22,7 +22,7 @@ for(const template of builder.GAME_TEMPLATES){
  assert(html.includes('input')||html.includes('select')||html.includes('button'),template.id+' must have an authoring control');
  assert(!/textarea|adventureVersion|schemaVersion|answerSlot|layoutSeed|Seed |Cấu hình JSON|secondA|tokenAsset/.test(html),template.id+' exposes internals');
 }
-assert.equal(builder.GAME_TEMPLATES.length,58);
+assert.equal(new Set(builder.GAME_TEMPLATES.map(template=>template.id)).size,builder.GAME_TEMPLATES.length,'Every authorable template has a unique ID');
 function nodes(node){if(!node||typeof node!=='object')return [];const result=[node];for(const child of React.Children.toArray(node.props?.children))result.push(...nodes(child));return result;}
 function edit(profile,data,type,label,action){let next;const tree=p3.Phase3TeacherEditor({profile,data,onChange:d=>next=d});const control=nodes(tree).find(n=>n.type===controls[type]&&(!label||n.props.label===label));assert(control,profile+' missing '+label);action(control.props);assert(next);return next;}
 let d=phase.phase3Default('A06');d.retainedExtension='keep';d=edit('A06',d,'TeacherEquation','Phép tính bé nhìn thấy',p=>p.onChange('a',4));assert.equal(d.a,4);assert.equal(d.retainedExtension,'keep');const staged=phase.compilePhase3('test','task_variant',d).questions;assert.equal(staged.length,2);assert.equal(staged[0].expected,7);assert.equal(staged[1].expected,11);
@@ -47,7 +47,7 @@ d=phase.phase3Default('B10');let next;const tree=p3.Phase3TeacherEditor({profile
 // Persisted Phase 3 data is edited as-is, including versions and opaque keys.
 const persisted={...phase.phase3Default('A03'),extra:{saved:true},journeyVersion:3};const payload=p3.phase3Payload('A03',{A03:JSON.stringify({...persisted,a:4})});assert.equal(payload.journeyVersion,3);assert.equal(payload.extra.saved,true);
 const numbered=builder.builderPayload('number-line',builder.DEFAULT_BUILDER_VALUES);const compiledNumbered=runtime.compileContent('admin-number-line','number_line',numbered);const numberedSession=new LessonSession('admin-number-line',undefined,undefined,true,0,compiledNumbered.blueprint);assert.equal(numberedSession.current.expected,4);assert.equal(numberedSession.current.data.sequence.join(','),'2,3,,5,6');assert.equal(numberedSession.answer(4).correct,true);
-console.log('PASS: 58 teacher forms rendered without JSON/seed/internal keys; arithmetic, assets, one-based weeks, bus stops, boss edits and saved metadata verified.');
+console.log(`PASS: ${builder.GAME_TEMPLATES.length} teacher forms rendered without JSON/seed/internal keys; arithmetic, assets, one-based weeks, bus stops, boss edits and saved metadata verified.`);
 
 const {arithmeticJourneyState,JOURNEY_LAYOUT}=load(root+'/apps/game/src/ui/arithmeticJourney.ts');
 let runs=0;
@@ -151,6 +151,8 @@ console.log('PASS: paired-basket version3 explicit authoring, prompt and version
 let tray=edit('R08',phase.phase3Default('R08'),'TeacherSelect','Miền số của khay quả',p=>p.onChange('20'));
 assert.equal(tray.maxQuantity,20);assert.equal(tray.a,14);assert.equal(tray.b,3);
 const savedTray=p3.phase3Payload('R08',{R08:JSON.stringify(tray)});assert.equal(phase.compilePhase3('tray','task_variant',savedTray).questions[0].expected,11);
-let groups=edit('R02',phase.phase3Default('R02'),'TeacherNumber','Bè 1: số khúc gỗ',p=>p.onChange(3));assert.equal(JSON.stringify(groups.groups),JSON.stringify([3,2,2,2]));assert.equal(groups.a,9);assert.equal(phase.compilePhase3('groups','task_variant',groups).questions[0].expected,5);
+let raft=edit('R02',phase.phase3Default('R02'),'TeacherNumber','Lượng ban đầu',p=>p.onChange(9));assert.equal(raft.raftVersion,2);assert.equal(raft.a,9);assert.equal(phase.compilePhase3('raft','task_variant',raft).questions[0].expected,5);
+raft=edit('R02',raft,'TeacherSelect','Cách ghép bè',p=>p.onChange('1'));assert.equal(raft.raftVersion,1);
+let groups=edit('R02',raft,'TeacherNumber','Bè 1: số khúc gỗ',p=>p.onChange(3));assert.equal(JSON.stringify(groups.groups),JSON.stringify([3,2,2,2]));assert.equal(groups.a,9);assert.equal(phase.compilePhase3('groups','task_variant',groups).questions[0].expected,5);
 assert.equal(phase.compilePhase3('harvest','task_variant',phase.phase3Default('R03')).questions[0].expected,3);
 console.log('PASS: visible R08 max20 saved round-trip, R02 group quantity conservation, R03 removed-amount grading.');
