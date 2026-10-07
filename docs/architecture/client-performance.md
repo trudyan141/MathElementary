@@ -6,6 +6,10 @@ Owner cho tối ưu reward/texture/transition/mobile. Founder đã cho phép tri
 
 Founder đọc phần tiếng Việt; AI đọc gói P0–P4 đúng task. Dùng `pnpm docs:log -- --feature performance` để tìm tiến độ/QA mới. Giữ JSON evidence ở `docs/reports/`, không xóa dữ liệu kiểm chứng.
 
+## Hợp đồng touch khi chuyển scene
+
+`sceneHandoff` giữ snapshot không nhận pointer và khóa InputManager tới `create` + first `postrender`. Khi trả quyền thao tác, reset mọi Phaser Pointer trước khi khôi phục cờ pointer/keyboard ban đầu; dùng cùng helper cho normal completion, timeout và target destroy. Không reset trong mỗi frame hoặc giữa gesture chơi bình thường. Chuyển scene bằng Back trên pointerdown không được giữ touch active nếu ngón tay thả/cancel trong lúc tải, hoặc chuyển thao tác thả của màn cũ thành click màn mới. `node scripts/check-scene-handoff.cjs` dùng logic touch allocation/end/reset từ dependency Phaser pinned, không mở browser. Evidence và Founder mobile QA ở [nhật ký](../CHANGELOG.md#log-0041).
+
 
 <a id="doc-moved-client-performance-ai-handoff-2026-10-05"></a>
 

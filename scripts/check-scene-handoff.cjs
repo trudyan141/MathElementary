@@ -3,6 +3,24 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { EventEmitter } = require('node:events');
 const ts = require('../apps/game/node_modules/typescript');
+const { createRequire } = require('node:module');
+// Exercise pinned Phaser's actual touch allocation/end/reset logic without a browser.
+function phaserInputModule(name, overrides = {}) {
+  const file = require.resolve('../apps/game/node_modules/phaser/src/input/' + name);
+  const localRequire = createRequire(file), module = { exports: {} };
+  vm.runInNewContext(fs.readFileSync(file, 'utf8'), {
+    module, exports: module.exports,
+    require: id => Object.hasOwn(overrides, id) ? overrides[id] : localRequire(id),
+    window: {}, document: {},
+  }, { filename: file });
+  return module.exports;
+}
+const Pointer = phaserInputModule('Pointer', { '../device/OS': {} });
+const TouchManager = phaserInputModule('touch/TouchManager');
+const InputManager = phaserInputModule('InputManager', {
+  './Pointer': Pointer, './keyboard/KeyboardManager': class {}, './mouse/MouseManager': class {},
+});
+const inputEvents = require('../apps/game/node_modules/phaser/src/input/const');
 const moduleStub = { exports: {} };
 const source = ts.transpileModule(fs.readFileSync('apps/game/src/services/sceneHandoff.ts', 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -23,7 +41,7 @@ const game = {
   canvas: { width: 1920, height: 1080, getContext: () => context, getBoundingClientRect: () => ({left:0,top:0,width:1920,height:1080}) },
   renderer: { config: { clearBeforeRender: true } },
   scale: new EventEmitter(),
-  input: { enabled: true, keyboard: { enabled: false } },
+  input: { enabled: true, keyboard: { enabled: false }, pointers: [] },
   events: new EventEmitter(),
   scene: { scenes: [], getScene(key) { return this.scenes.find(s => s.key === key); } },
 };
@@ -83,12 +101,71 @@ let recover=[...deadlineTimers.values()].at(-1);document.hidden=true;recover();a
 document.hidden=false;recover=[...deadlineTimers.values()].at(-1);recover();assert.equal(game.input.enabled,true,'Abnormal handoff eventually releases input');assert.equal(buffers.at(-1).width,0);
 map.scene.start('closet');const stale=[...deadlineTimers.values()].at(-1);closet.scene.start('retry');stale();assert.equal(game.input.enabled,false,'Old timeout cannot unlock a newer redirect');
 retry.events.emit('create');game.events.emit('postrender');assert.equal(game.input.enabled,true);
+// Back runs on pointerdown. A release/cancel during loading is intentionally ignored
+// by TouchManager while the manager is disabled. It must not consume the sole slot.
+const input = Object.assign(Object.create(InputManager.prototype), game.input, {
+  game: { config: { autoFocus: false, inputWindowEvents: false } },
+  transformPointer(pointer, x, y) { pointer.position.set(x, y); },
+});
+game.input = input;
+input.pointers = [new Pointer(input, 0), new Pointer(input, 1)];
+input.canvas = { addEventListener() {} };
+const touch = Object.assign(Object.create(TouchManager.prototype), { manager: input, target: input.canvas, capture: true });
+touch.startListeners();
+const touchEvent = identifier => ({ changedTouches: [{ identifier, target: input.canvas, pageX: 20, pageY: 30 }], target: input.canvas, timeStamp: 10, defaultPrevented: false, cancelable: true, preventDefault() {} });
+let nextTapDown = 0, nextTapUp = 0, back;
+input.updateInputPlugins = (type, pointers) => {
+  if (type === inputEvents.TOUCH_START && pointers.length) { nextTapDown++; back?.(); }
+  if (type === inputEvents.TOUCH_END) nextTapUp += pointers.length;
+};
+for (const end of ['onTouchEnd', 'onTouchCancel']) {
+  for (const completion of ['render', 'timeout', 'destroy']) {
+    for (let visit = 0; visit < 10; visit++) {
+      back = () => map.scene.start('closet');
+      touch.onTouchStart(touchEvent(100 + visit));
+      back = undefined;
+      assert.equal(input.enabled, false);
+      touch[end](touchEvent(100 + visit));
+      assert.equal(input.pointers[1].active, true, 'Phaser drops touchend/cancel during the handoff lock');
+      if (completion === 'render') { closet.events.emit('create'); game.events.emit('postrender'); }
+      else if (completion === 'timeout') [...deadlineTimers.values()].at(-1)();
+      else closet.events.emit('destroy');
+      assert.equal(input.enabled, true);
+      assert.equal(input.pointers[1].active, false, 'Release the old touch slot before enabling the destination');
+      const down = nextTapDown, up = nextTapUp;
+      touch.onTouchStart(touchEvent(200 + visit)); touch.onTouchEnd(touchEvent(200 + visit));
+      assert.equal(nextTapDown, down + 1, 'The next roster tap must reach Phaser');
+      assert.equal(nextTapUp, up + 1, 'The next roster tap must finish normally');
+    }
+  }
+}
+// Holding Back through the first rendered frame must not click the destination
+// when that outgoing finger is finally lifted, including multiple active fingers.
+input.pointers.push(new Pointer(input, 2));
+touch.onTouchStart(touchEvent(400)); touch.onTouchStart(touchEvent(401));
+map.scene.start('closet'); closet.events.emit('create'); game.events.emit('postrender');
+assert.ok(input.pointers.slice(1).every(pointer => !pointer.active && !pointer.isDown));
+const beforeOldRelease = nextTapUp;
+touch.onTouchEnd(touchEvent(400)); touch.onTouchCancel(touchEvent(401));
+assert.equal(nextTapUp, beforeOldRelease, 'Outgoing finger releases cannot activate the destination');
+touch.onTouchStart(touchEvent(402)); touch.onTouchEnd(touchEvent(402));
+assert.equal(nextTapUp, beforeOldRelease + 1);
+// No normal touch is cancelled when there is no handoff, and an explicit global
+// disabled state is retained rather than unconditionally turning input on.
+touch.onTouchStart(touchEvent(300));
+game.events.emit('postrender');
+assert.equal(input.pointers[1].active, true);
+touch.onTouchEnd(touchEvent(300));
+input.enabled = false;
+map.scene.start('closet'); closet.events.emit('create'); game.events.emit('postrender');
+assert.equal(input.enabled, false);
+input.enabled = true;
 map.scene.start('closet'); game.events.emit('destroy');
 assert.equal(game.input.enabled, true);
 assert.equal(game.events.listenerCount('postrender'), 0);
 assert.equal(closet.events.listenerCount('create'), 0);
 assert.equal(map.scene.start, originalStart);
-console.log('PASS: cold/cached scene handoff, resize, retry, redirect, input settings, overlay isolation and cleanup.');
+console.log('PASS: cold/cached handoff, resize, retry, redirect, input settings, overlay isolation; pinned Phaser touchend/cancel during lock, 60 repeated returns and recovery cleanup.');
 
 const harness = require('./check-counting-loop.cjs');
 const { WorldMapScene } = harness.load(harness.root + '/apps/game/src/scenes/WorldMapScene.ts');

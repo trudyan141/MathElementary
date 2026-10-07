@@ -15,6 +15,15 @@ export function installSceneHandoff(game: Phaser.Game): void {
   let deadline: ReturnType<typeof setTimeout> | undefined;
   let keyboardEnabled: boolean | undefined;
 
+  const restoreInput = () => {
+    // Back may start a handoff on touchstart. Phaser ignores touchend/cancel while
+    // InputManager is disabled, leaving the sole mobile pointer active forever.
+    // Discard the outgoing gesture before accepting touches on the new scene.
+    for (const pointer of game.input.pointers) pointer.reset();
+    game.input.enabled = pointerEnabled;
+    if (game.input.keyboard && keyboardEnabled !== undefined) game.input.keyboard.enabled = keyboardEnabled;
+  };
+
   const positionSnapshot = () => {
     if (!held) return;
     const rect = canvas.getBoundingClientRect();
@@ -34,8 +43,7 @@ export function installSceneHandoff(game: Phaser.Game): void {
     held?.remove();
     if (held) held.width = held.height = 0;
     held = undefined; firstRender = undefined; ready = undefined; target = undefined;
-    game.input.enabled = pointerEnabled;
-    if (game.input.keyboard && keyboardEnabled !== undefined) game.input.keyboard.enabled = keyboardEnabled;
+    restoreInput();
   };
 
   const onResize = () => positionSnapshot();
@@ -95,8 +103,7 @@ export function installSceneHandoff(game: Phaser.Game): void {
         held?.remove();
         if (held) held.width = held.height = 0;
         held = undefined;
-        game.input.enabled = pointerEnabled;
-        if (game.input.keyboard && keyboardEnabled !== undefined) game.input.keyboard.enabled = keyboardEnabled;
+        restoreInput();
         target?.events.off('destroy', release); target = undefined; firstRender = undefined;
         game.events.emit('scenehandoffready', { key, durationMs: performance.now() - started });
       };

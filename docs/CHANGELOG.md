@@ -1247,6 +1247,7 @@ Bản đồ → Cài đặt (bánh răng) → **ĐĂNG XUẤT** → màn Google 
 Không thêm ENV, key, service, dependency hay migration. Local giữ Vite `/api` proxy; Vercel Game giữ same-origin rewrite hiện có. Dùng cấu hình Google OAuth/Neon/Better Auth đã hướng dẫn, không cần lấy key mới; không đặt secret vào Game. Redeploy Game để nhận thay đổi, Web API `/api/auth/sign-out` đã thuộc Better Auth route hiện có. Kiểm `pnpm check:family-account`, Game typecheck và gallery contract; Google/mobile/logout thật cùng ảnh gallery sau fingerprint mới vẫn Founder manual QA pending.
 
 <a id="log-0041"></a>
+<!-- log-meta: {"taskId":"log-0041","features":["character_select","mobile","performance","scene_handoff"],"ids":["01","02"],"eventDate":"2026-10-05","updatedAt":"2026-10-08","status":"open","decisionStatus":"active","owner":"docs/architecture/client-performance.md"} -->
 
 ### iPhone 12: quay lại chọn bạn / vùng màn hình — 05/10/2026
 
@@ -1263,6 +1264,14 @@ Founder QA: back từ path/overview→danh sách bạn, lặp10 lần, chạm Ch
 ##### iPhone12 PWA — bản sửa sau khi Founder làm rõ05/10/2026
 
 Founder đã dùng PWA; viền đen còn xuất hiện và đơ sau chơi lâu→quay chọn bạn. Đã thêm full-bleed visualViewport cho PWA ngang (Safari tab/portrait giữ safe-area cũ), preload roster theo avatar đã lưu và trim unused textures trước preload với explicit keep keys. Giữ FIT/asset identity/dữ liệu; kiểm typecheck, character/mobile/performance/gallery PASS; actual iPhone memory/FPS/nút quanh notch và gallery QA pending. Chi tiết tại `docs/reports/iphone12-character-return-2026-10-05.md`. Không ENV/key/schema/dependency mới; deploy Game cùng source hiện tại, Web/config local/Vercel giữ nguyên. Không claim bản production đã đổi khi chưa deploy.
+
+##### Mobile Back mất toàn bộ touch — Founder08/10/2026
+
+Founder báo màn “Cùng bạn chơi tiếp” hiện nhưng không chạm được, nghi lớp phủ thay vì máy nóng. Đối chiếu WorldMap Back pointerdown → sceneHandoff khóa InputManager → CharacterSelect roster, DOM snapshot `pointer-events:none`, Phaser4.2.1 TouchManager/InputManager/Pointer. Bằng chứng source và regression actual dependency: ngón tay nhấn Back chiếm pointer touch duy nhất; touchend/cancel trong preload bị TouchManager bỏ qua vì manager disabled; bật lại manager không giải phóng pointer active, nên touchstart mới không có slot. Đây là lỗi input có thể tái hiện offline; chưa xác nhận trên thiết bị Founder hoặc loại trừ mọi nguyên nhân khác.
+
+Sửa helper chung `restoreInput` trong `apps/game/src/services/sceneHandoff.ts`: reset tất cả Pointer trước khi trả cờ input/keyboard ban đầu ở first render, recovery timeout và target destroy. Không reset mỗi frame, không click xuyên cảnh; giữ snapshot/deadline/nested redirect/overlay launch và layout/hitbox/nút/roster/progress đã nghiệm thu. Consumer là toàn bộ scene start/restart, bao gồm Back WorldMap→CharacterSelect và tạo bạn→roster. Không sửa blueprint/Admin/revision/ảnh gameplay; gallery không có thay đổi hình ảnh. Docs contract ở client-performance/Phase1 UI, README/SETUP cùng lượt.
+
+`scripts/check-scene-handoff.cjs` dùng actual pinned Phaser touch allocation/end/reset và TouchManager listeners với DOM/event adapters offline. Trước sửa FAIL tại pointer active sau handoff; sau sửa kiểm60 vòng Back+thả/cancel trong lock qua normal render/timeout/destroy, đa chạm, giữ tay qua first render không kích hoạt màn mới, next tap nhận down/up, không reset gesture bình thường và giữ explicit input disabled. PASS: Game typecheck; `pnpm check:performance` (gồm handoff/map và PostgreSQL in-memory, không DB thật); `node scripts/check-character-selection.cjs`; `node scripts/check-mobile-display.cjs`; `pnpm check:docs`348paths/anchors; `pnpm check:docs-log-policy`348files/338anchors. Không browser/ENV read/Git mutation/deploy. Founder manual QA pending sau cập nhật Game: lặp Back→Chơi tiếp/Thêm bạn trên Safari/PWA, giữ/thả tay khi chuyển, xoay màn và tải asset chậm. Chưa coi regression offline là nghiệm thu mobile thực tế.
 
 <a id="log-0042"></a>
 
