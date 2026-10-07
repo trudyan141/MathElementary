@@ -10,6 +10,7 @@ export interface MapPreviewInput {config:RegionMapConfig;placements:MapPlacement
 export class RegionMapPreviewScene extends Phaser.Scene {
   private trail?:Phaser.GameObjects.Graphics;
   private isRiver(){return this.authoring.config.regionId==='subtraction_river';}
+  private isCity(){return this.authoring.config.regionId==='shape_city';}
   private trailPoints:{x:number;y:number}[]=[];
   private panels:Phaser.GameObjects.Image[]=[];
   private nodes:Phaser.GameObjects.Container[]=[];
@@ -69,18 +70,18 @@ export class RegionMapPreviewScene extends Phaser.Scene {
     this.input.on('wheel',(_p:unknown,_targets:unknown,dx:number,dy:number)=>this.panTo(this.scroll+(dx||dy)));
     this.events.once('shutdown',()=>{this.panels=[];this.nodes=[];this.trail=undefined;this.trailPoints=[];this.dragStart=undefined;});
     this.panTo(current?Math.max(0,current.x-width/2):0);
-    this.report('MAP_PREVIEW_RUNNING',unsafe?'Một số node/bảng tên vượt mặt cầu; chỉnh cao độ/tên trạm trước xuất bản.':points.length?'Kéo ngang để kiểm mặt cầu, node và bảng tên. Chạm trạm chỉ focus, không chơi hoặc ghi thưởng.':'Sông chưa có placements Admin. Preview chỉ hiện nền; kéo ngang để kiểm ba chu kỳ, không thêm game giả.');
+    this.report('MAP_PREVIEW_RUNNING',unsafe?'Một số node/bảng tên vượt mặt cầu; chỉnh cao độ/tên trạm trước xuất bản.':points.length?'Kéo ngang để xem đường nối và bảng tên. Chạm trạm chỉ đặt nhân vật tại đó, không chơi hoặc ghi thưởng.':'Chưa có trạm Admin đã xuất bản. Preview chỉ hiện nền và không kéo vượt tuyến rỗng.');
   }
   nextSeam(){
     const boundary=(Math.floor((this.scroll+this.scale.width/2)/this.panelWidth)+1)*this.panelWidth;
     const target=boundary-this.scale.width/2;
     this.panTo(target>this.maxScroll?Math.max(0,this.panelWidth-this.scale.width/2):target);
-    this.report('MAP_PREVIEW_FOCUS','Đang căn giữa mép nối tile. Kéo ngang để kiểm đường viền cầu, mặt nước và cảnh xa.');
+    this.report('MAP_PREVIEW_FOCUS','Đang xem mép nối nền trong giới hạn tuyến.');
   }
   panTo(value:number){
     this.scroll=Phaser.Math.Clamp(value,0,this.maxScroll);
     if(this.trail){
-      if(this.isRiver())drawRiverMapTrail(this.trail,this.trailPoints,this.scroll,this.scale.width);
+      if(this.isRiver()||this.isCity())drawRiverMapTrail(this.trail,this.trailPoints,this.scroll,this.scale.width);
       else {this.trail.clear();this.trail.lineStyle(PATH_TRAIL_STYLE.width,PATH_TRAIL_STYLE.color,PATH_TRAIL_STYLE.alpha);for(let i=1;i<this.trailPoints.length;i++){const a=this.trailPoints[i-1],b=this.trailPoints[i];this.trail.strokeLineShape(new Phaser.Geom.Line(a.x-this.scroll,a.y,b.x-this.scroll,b.y));}}
     }
     const first=Math.floor(this.scroll/this.panelWidth);

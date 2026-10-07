@@ -33,6 +33,7 @@
     "check:map-management": "pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-map-management.ts",
     "check:region-map-authoring": "pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-region-map-authoring.ts",
     "check:family-account": "node scripts/check-family-account.cjs",
+    "check:island-easter-egg": "node scripts/check-island-easter-egg.cjs",
     "check:region-map-art": "node scripts/check-region-map-art.cjs",
     "check:region-map-snapshot": "pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-region-map-snapshot.ts",
     "check:region-map-publication": "pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-region-map-publication.ts",

@@ -87,8 +87,9 @@ export const RIVER_MAP_ASSETS:Readonly<Record<string,{path:string;nativeSeamRead
   subtraction_river_path_tile_v5:{path:'assets/phase-03/subtraction-river-path-tile-v5.png',nativeSeamReady:true},
 };
 
-/** Existing runtime backgrounds reused for Admin review; no generated or mockup-derived textures. */
+/** Canonical backgrounds for Admin review. Candidate assets do not authorize publication. */
 export const MAP_PREVIEW_ASSETS:Readonly<Record<string,{path:string}>>={...RIVER_MAP_ASSETS,
  '02_forest_path_panoramic_bg':{path:'assets/phase1/backgrounds/02/forest-path-panoramic.webp'},
- 'addition_village_path_tile_v1':{path:'assets/phase-03/addition-village-path-tile.png'}
+ 'addition_village_path_tile_v1':{path:'assets/phase-03/addition-village-path-tile.png'},
+ 'shape_city_path_tile_v1':{path:'assets/shared/backgrounds/shape-city/shape-city-path-tile-v1.png'}
 };

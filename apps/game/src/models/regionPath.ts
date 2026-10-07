@@ -11,6 +11,7 @@ import {practiceBlueprint,type PracticeDescriptor} from '../../../../packages/sh
 import seed from '../../../../docs/seed-levels-phase1.json';
 import { ADDITION_CATALOG, ADDITION_LEVELS, additionBlueprintForVersion } from '../../../../packages/shared-types/src/addition-island';
 import { gameApi } from '../services/api';
+import { hasIslandEasterEggAccess } from '../../../../packages/shared-types/src/island-easter-egg';
 
 export interface LevelStepData {
   levelId: string;
@@ -67,10 +68,11 @@ export function isLevelUnlocked(levelId: string, height = 1080): boolean {
   if (pinnedBlueprint()) return true;
   const profile = gameApi.getProfile();
   const additionLevel = /^av_\d{3}$/.test(levelId)&&Boolean(ADDITION_LEVELS.find(level=>level.levelId===levelId)||additionBlueprintForVersion(levelId));
-  if (additionLevel && !profile.isFastTrackEnabled && !profile.completedLevels.some(id=>/^av_\d{3}$/.test(id)) && !FOREST_CATALOG.every(level => profile.completedLevels.includes(level.levelId))) return false;
   const world=blueprintForLevel(levelId)?.blueprint.worldId||activeRegion;
+  if (!gameApi.isMapAvailable(world)) return false;
+  if (world==='addition_village' && !profile.isFastTrackEnabled && !hasIslandEasterEggAccess(profile,'addition_village') && !(profile.islandEasterEgg?.parentOverride!==false&&profile.completedLevels.some(id=>/^av_\d{3}$/.test(id))) && !FOREST_CATALOG.every(level => profile.completedLevels.includes(level.levelId))) return false;
   if(world==='subtraction_river'){
-    if(!profile.isFastTrackEnabled&&!gameApi.getCachedLearningCatalog('addition_village').some(level=>level.isBoss&&profile.completedLevels.includes(level.levelId)))return false;
+    if(!profile.isFastTrackEnabled&&!hasIslandEasterEggAccess(profile,'subtraction_river')&&!gameApi.getCachedLearningCatalog('addition_village').some(level=>level.isBoss&&profile.completedLevels.includes(level.levelId)))return false;
   }
   const catalog = getActiveCatalog(world);
   if(world!=='number_forest'&&!catalog.some(level=>level.levelId===levelId))return false;

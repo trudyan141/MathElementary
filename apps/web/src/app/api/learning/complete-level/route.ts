@@ -1,4 +1,7 @@
 import {hasRiverAccess} from '@/src/lib/river-access';
+import { hasIslandEasterEggAccess } from '../../../../../../../packages/shared-types/src/island-easter-egg';
+import { isMapExplicitlyClosed } from '@/src/lib/map-release-control';
+import { pool } from '@/src/lib/pool';
 import { NextRequest, NextResponse } from 'next/server';
 import { parentFor, validOrigin } from '@/src/lib/access';
 import { readProfile,readEvents,awardCompletion,campaignRunCount } from '@/src/lib/game-store';
@@ -25,8 +28,9 @@ export async function POST(request:NextRequest){
  if(/^av_\d{3}$/.test(body.levelId)&&!dynamic)return NextResponse.json({success:false},{status:409});
  const regionLevels=staticLevels.filter(level=>level.worldId===(baseStatic?.worldId||'number_forest'));
  const prerequisites:string[]=dynamic?.prerequisites||baseStatic?.prerequisites||regionLevels.filter(level=>level.order<(baseStatic?.order??0)).map((level:any)=>String(level.levelId));
- if(index<0&&!dynamic||!profile.isFastTrackEnabled&&((dynamic?.level.worldId||baseStatic?.worldId)==='addition_village'&&!profile.completedLevels.some(id=>/^av_\d{3}$/.test(id))&&!seed.levels.every(level=>profile.completedLevels.includes(level.levelId))||prerequisites.some(id=>!profile.completedLevels.includes(id))))return NextResponse.json({success:false},{status:400});
+ if(index<0&&!dynamic||!profile.isFastTrackEnabled&&((dynamic?.level.worldId||baseStatic?.worldId)==='addition_village'&&!hasIslandEasterEggAccess(profile,'addition_village')&&!(profile.islandEasterEgg?.parentOverride!==false&&profile.completedLevels.some(id=>/^av_\d{3}$/.test(id)))&&!seed.levels.every(level=>profile.completedLevels.includes(level.levelId))||prerequisites.some(id=>!profile.completedLevels.includes(id))))return NextResponse.json({success:false},{status:400});
  const base=dynamic?.level||baseStatic;
+ if(pool&&await isMapExplicitlyClosed(pool,base.worldId))return NextResponse.json({success:false},{status:403});
  if(base?.worldId==='subtraction_river'&&!await hasRiverAccess(profile))return NextResponse.json({success:false},{status:403});
  const isBoss=body.levelId==='nf_010'||dynamic?.isBoss===true||baseStatic?.isBoss===true;
  const current=dynamic?await publishedMapLevel(body.levelId,undefined):undefined;

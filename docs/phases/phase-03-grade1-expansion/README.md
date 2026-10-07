@@ -6,6 +6,8 @@
 
 ## Các tài liệu review và triển khai
 
+Phần tiếp theo sau Sông: [kế hoạch Thành Phố Hình Khối để Founder duyệt](shape-city-founder-review-2026-10-07.md). Bản này xác minh phạm vi hình/khối lớp1, rà mẫu source và đề xuất 5 mini game mới SC01–SC05; từng màn ghi rõ mẫu reuse/nâng cấp/mới, nhiệm vụ, animation, asset, boss, map và luồng Admin. Quy mô 19 trạm là đề xuất thiết kế, không phải catalog live. Review map tại `/maps/1/shape_city` theo [contract](shape-city-map-contract.md); tách rõ bố cục minh họa và trạm thật Admin. Trạng thái duyệt và triển khai tra nhật ký feature `shape_city`.
+
 Mở [kế hoạch review mới 04/10/2026](founder-review-plan-2026-10-03.md) trước. Bản này giải thích kiểm kê game, thứ tự làm, cách xếp 5 đảo và thao tác/animation dự kiến bằng tiếng Việt. [Kịch bản chi tiết 54 màn trước đây](../../CHANGELOG.md#docs-migrated-founder-review-plan) và [bản đồ level](curriculum-level-map.md) được giữ làm tài liệu lịch sử; mapping sẽ được cập nhật theo audit mechanic và scope 111 node.
 
 [Mô tả nâng cấp trò chơi nhỏ bằng tiếng Việt](nang-cap-mini-game-va-cau-hinh-admin.md): từng trò sẽ đổi thế nào, bé thấy gì, người quản trị nhập gì và cách giữ các bài cũ chạy nguyên như trước. Hợp đồng Phase 3 bổ sung yêu cầu giữ nguyên preset ID, blueprint cũ, level/progress Forest, attempts/history/rewards; nâng cấp mới phải tương thích ngược.

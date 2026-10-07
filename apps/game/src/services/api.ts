@@ -21,6 +21,7 @@ import { EventStore } from './eventStore';
 import {normalizeGameplayPolicy,type GameplayPolicy} from '../../../../packages/shared-types/src/gameplay-policy';
 import type {BossChildRun} from '../models/bossRun';
 import { ADDITION_LEVELS } from '../../../../packages/shared-types/src/addition-island';
+import { hasIslandEasterEggAccess, islandUnlockRevealKey, mergeIslandAccess, recordIslandUnlockTap } from '../../../../packages/shared-types/src/island-easter-egg';
 
 
 const STORAGE_KEY_PROFILE = 'math_kids_active_child_profile';
@@ -170,7 +171,7 @@ export class GameApiService {
     const response=await fetch(apiUrl('/api/child-profiles'),{credentials:'include',signal});if(!response.ok)throw new Error('Chưa tải được các bạn chơi.');const body=await response.json();
     if(generation!==this.profileGeneration||signal?.aborted)return;
     if(!this.roster)throw new Error(this.rosterError||'Bộ nhớ chưa sẵn sàng.');
-    const merged=body.profiles.map((remote:ChildProfile)=>{const local=this.roster?.profiles.find(p=>p.childId===remote.childId&&p.parentId===parentId);const hasPending=this.pendingAttempts.some(e=>e.childId===remote.childId)||this.completions.some(e=>e.childId===remote.childId)||this.cosmetics.some(e=>e.childId===remote.childId);return local&&hasPending?local:remote;});
+    const merged=body.profiles.map((remote:ChildProfile)=>{const local=this.roster?.profiles.find(p=>p.childId===remote.childId&&p.parentId===parentId);const hasPending=this.pendingAttempts.some(e=>e.childId===remote.childId)||this.completions.some(e=>e.childId===remote.childId)||this.cosmetics.some(e=>e.childId===remote.childId);if(!local)return remote;const access=mergeIslandAccess(local,remote);return hasPending?access:{...remote,isFastTrackEnabled:access.isFastTrackEnabled,islandEasterEgg:access.islandEasterEgg};});
     this.roster.replaceCloud(parentId,merged);this.purgeDeletedData();this.activeProfile=this.roster.active()||{...this.getDefaultProfile(),parentId,childId:'pending'};this.syncStatus='local';
   }
   async createProfile(avatarId:string,nickname:string){
@@ -227,10 +228,60 @@ export class GameApiService {
   resumeAuthenticatedParent(parentId:string){if(parentId!==this.activeProfile.parentId||parentId==='usr_parent_demo')return false;this.syncStatus='local';void this.flushPendingAttempts();return true;}
   async saveFamilyProfile(updates:Pick<Partial<ChildProfile>,'nickname'|'isFastTrackEnabled'>){
     if(this.activeProfile.parentId==='usr_parent_demo')return false;const childId=this.activeProfile.childId,generation=this.profileGeneration;
-    try{const response=await fetch(apiUrl('/api/child-profile'),{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({childId,nickname:updates.nickname??this.activeProfile.nickname,chosenAvatarId:this.activeProfile.chosenAvatarId,isFastTrackEnabled:updates.isFastTrackEnabled??this.activeProfile.isFastTrackEnabled})});
+    try{const response=await fetch(apiUrl('/api/child-profile'),{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({childId,nickname:updates.nickname??this.activeProfile.nickname,chosenAvatarId:this.activeProfile.chosenAvatarId,...(typeof updates.isFastTrackEnabled==='boolean'?{isFastTrackEnabled:updates.isFastTrackEnabled,fastTrackIntent:'parent'}:{})})});
       if(!response.ok){this.syncStatus=response.status===401?'expired':'error';return false;}const body=await response.json();if(generation!==this.profileGeneration||body.profile?.childId!==childId||this.activeProfile.childId!==childId)return false;
-      this.saveLocalProfile({...this.activeProfile,nickname:body.profile.nickname,isFastTrackEnabled:body.profile.isFastTrackEnabled});return true;
+      this.saveLocalProfile({...mergeIslandAccess(this.activeProfile,body.profile),nickname:body.profile.nickname});return true;
     }catch{this.syncStatus='offline';return false;}
+  }
+
+  /** Only island entry is granted. Station prerequisites and rewards are untouched. */
+  async tapPublishedIsland(regionId:string):Promise<'pending'|'unlocked'|'blocked'|'error'>{
+    if(isPreviewWindow())return 'error';
+    const profile=this.activeProfile,childId=profile.childId,generation=this.profileGeneration,tapId=safeUUID();
+    const current=()=>generation===this.profileGeneration&&childId===this.activeProfile.childId;
+    if(profile.islandEasterEgg?.parentOverride===false)return 'blocked';
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+    try{
+      let result:{profile:ChildProfile;blocked:boolean};
+      if(profile.parentId===GUEST_PARENT_ID){
+        // A guest can discover the secret locally, but cannot invent a release.
+        const fresh=await this.refreshMapAvailability();
+        if(!current()||!fresh||this.mapAvailability[regionId]!==true)return 'error';
+        result=recordIslandUnlockTap(this.activeProfile,regionId,tapId,Date.now());
+      }else{
+        const response=await fetch(apiUrl('/api/learning/island-unlock'),{method:'POST',credentials:'include',signal:controller.signal,
+          headers:{'Content-Type':'application/json'},body:JSON.stringify({childId,regionId,tapId})});
+        const body=await response.json();
+        if(!current())return 'error';
+        if(!response.ok&&body.reason!=='parent-off')return 'error';
+        if(body.profile?.childId!==childId||body.profile?.parentId!==profile.parentId)return 'error';
+        result={profile:body.profile,blocked:body.reason==='parent-off'};
+      }
+      if(!current())return 'error';
+      const hadAccess=hasIslandEasterEggAccess(this.activeProfile,regionId);
+      this.saveLocalProfile(mergeIslandAccess(this.activeProfile,result.profile));
+      const unlocked=!hadAccess&&hasIslandEasterEggAccess(this.activeProfile,regionId);
+      if(unlocked){try{localStorage.setItem(islandUnlockRevealKey(childId,regionId),'true');}catch{}}
+      return unlocked?'unlocked':result.blocked?'blocked':'pending';
+    }catch{return 'error';}finally{clearTimeout(timer);}
+  }
+
+  async refreshIslandAccess():Promise<boolean>{
+    const profile=this.activeProfile,generation=this.profileGeneration;
+    if(profile.parentId===GUEST_PARENT_ID||isPreviewWindow())return false;
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+    try{
+      const response=await fetch(apiUrl('/api/child-profile?childId='+encodeURIComponent(profile.childId)),{credentials:'include',cache:'no-store',signal:controller.signal});
+      if(!response.ok)return false;const body=await response.json();
+      if(generation!==this.profileGeneration||this.activeProfile.childId!==profile.childId||body.profile?.childId!==profile.childId)return false;
+      const before=JSON.stringify([this.activeProfile.isFastTrackEnabled,this.activeProfile.islandEasterEgg]);
+      const previous=this.activeProfile;
+      this.saveLocalProfile(mergeIslandAccess(previous,body.profile));
+      for(const regionId of this.activeProfile.islandEasterEgg?.unlockedRegionIds||[]){
+        if(!hasIslandEasterEggAccess(previous,regionId)&&hasIslandEasterEggAccess(this.activeProfile,regionId)){try{localStorage.setItem(islandUnlockRevealKey(profile.childId,regionId),'true');}catch{}}
+      }
+      return before!==JSON.stringify([this.activeProfile.isFastTrackEnabled,this.activeProfile.islandEasterEgg]);
+    }catch{return false;}finally{clearTimeout(timer);}
   }
 
   recordLevelCompletion(levelId: string, starsGained: number, acornsGained: number, questId?:string,policyValue?:GameplayPolicy,campaignReplay=false): ChildProfile {
@@ -386,7 +437,7 @@ export class GameApiService {
   }
 
   private async loadCloudHistory(){const childId=this.activeProfile.childId;const generation=this.profileGeneration;if(this.activeProfile.parentId==='usr_parent_demo')return;try{const response=await fetch(apiUrl('/api/learning/history?childId='+encodeURIComponent(childId)),{credentials:'include'});if(response.ok){const body=await response.json();if(this.profileGeneration===generation&&this.activeProfile.childId===childId&&Array.isArray(body.events)){const events=body.events.filter((e:LearningAttemptEvent)=>e.childId===childId);this.history=[...new Map([...events,...this.history].map(e=>[e.eventId,e])).values()];await this.events.putMany(events,false);if(this.profileGeneration!==generation||this.activeProfile.childId!==childId)return;try{localStorage.setItem('math_kids_history',JSON.stringify(this.history));}catch{}}}}catch{}}
-  private reconcileCloudProfile(profile:ChildProfile){if(profile.childId!==this.activeProfile.childId)return;this.saveLocalProfile({...this.activeProfile,totalStars:profile.totalStars,totalAcorns:profile.totalAcorns,completedLevels:profile.completedLevels,completedQuestIds:profile.completedQuestIds,inventory:profile.inventory,equippedItems:profile.equippedItems});}
+  private reconcileCloudProfile(profile:ChildProfile){if(profile.childId!==this.activeProfile.childId)return;this.saveLocalProfile({...mergeIslandAccess(this.activeProfile,profile),totalStars:profile.totalStars,totalAcorns:profile.totalAcorns,completedLevels:profile.completedLevels,completedQuestIds:profile.completedQuestIds,inventory:profile.inventory,equippedItems:profile.equippedItems});}
   private async syncProfileWithBackend(profile: ChildProfile) {
     if(profile.parentId===GUEST_PARENT_ID)return;
     const originalUpdatedAt=profile.updatedAt;
@@ -395,9 +446,10 @@ export class GameApiService {
         method: 'POST',
         credentials:'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({childId:profile.childId,nickname:profile.nickname,fullName:profile.fullName,chosenAvatarId:profile.chosenAvatarId,isFastTrackEnabled:profile.isFastTrackEnabled})
+        body: JSON.stringify({childId:profile.childId,nickname:profile.nickname,fullName:profile.fullName,chosenAvatarId:profile.chosenAvatarId})
       });
       if(response.ok){const body=await response.json();if(body.profile&&this.activeProfile.childId===profile.childId&&this.activeProfile.updatedAt===originalUpdatedAt){
+        this.saveLocalProfile(mergeIslandAccess(this.activeProfile,body.profile));
       }}else if(response.status===401&&profile.parentId!=='usr_parent_demo'&&this.activeProfile.childId===profile.childId)this.syncStatus='expired';
     } catch {
       // Offline fallback

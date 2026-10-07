@@ -9,6 +9,8 @@ import { GAME_TITLE } from '../../../../packages/shared-types/src/branding';
 import { prefetchMapView } from '../services/mapPrefetch';
 import { loadShared,art,framedArt,gameButton,HERO_IDS } from '../ui/gameplayArt';
 import { prefersReducedMotion } from '../services/preferences';
+import { AUTHOR_EASTER_EGG_ART, UnbuiltIslandTaps, showAuthorEasterEgg } from '../ui/authorEasterEgg';
+import { hasIslandEasterEggAccess, islandUnlockRevealKey } from '../../../../packages/shared-types/src/island-easter-egg';
 /**
  * Math for Kids — WorldMapScene (Màn 02: Bản Đồ Thế Giới & Đường Đi Màn Chơi)
  * 
@@ -56,6 +58,8 @@ interface LevelNodeView {
 }
 
 export class WorldMapScene extends Phaser.Scene {
+  private unbuiltIslandTaps = new UnbuiltIslandTaps();
+  private closeAuthorEasterEgg?: () => void;
   // State
   private currentView: 'world-overview' | 'region-level-path' = 'world-overview';
   private chosenAvatarKey: string = '';
@@ -113,6 +117,7 @@ export class WorldMapScene extends Phaser.Scene {
   private reducedMotion = false;
   private viewTransitioning = false;
   private pendingCatalogApply?: () => void;
+  private pendingIslandPermissionApply?: () => void;
   private finishViewTransition?: () => void;
   private viewFade?: Phaser.Tweens.Tween;
   private islandHopping = false;
@@ -134,7 +139,7 @@ export class WorldMapScene extends Phaser.Scene {
   private authoredConfig():RegionMapConfig|undefined{return this.selectedRegionId==='subtraction_river'?this.riverSnapshot?.map?.config:undefined;}
   private layoutLevels(){return layoutPath(getActiveCatalog(this.selectedRegionId),this.scale.height,this.selectedRegionId,this.authoredConfig());}
   private riverPlayable(){return !!this.riverSnapshot?.released&&!!this.riverSnapshot.map&&this.riverSnapshot.levels.filter(p=>p.isBoss).length===1&&this.riverSnapshot.levels.filter(p=>!p.isBoss).length>=10;}
-  private isRiverUnlocked(){if(!gameApi.isMapAvailable('subtraction_river'))return false;const profile=gameApi.getProfile();return this.riverPlayable()&&(profile.isFastTrackEnabled||gameApi.getCachedLearningCatalog('addition_village').some(level=>level.isBoss&&profile.completedLevels.includes(level.levelId)));}
+  private isRiverUnlocked(){if(!gameApi.isMapAvailable('subtraction_river'))return false;const profile=gameApi.getProfile();return this.riverPlayable()&&(profile.isFastTrackEnabled||hasIslandEasterEggAccess(profile,'subtraction_river')||gameApi.getCachedLearningCatalog('addition_village').some(level=>level.isBoss&&profile.completedLevels.includes(level.levelId)));}
 
 
   // 6 Hòn Đảo Vùng Đất Đại lục Lớp 1 (Kích thước chuẩn không bị cắt clip)
@@ -218,6 +223,8 @@ export class WorldMapScene extends Phaser.Scene {
     loadShared(this,orchardKeys);required.push(...orchardKeys);
     // 1. Tải nền biển nước pastel và con đường rừng cuộn ngang
     if (view === 'world-overview') image('02_world_overview_bg', 'assets/phase1/backgrounds/02/world-overview.png');
+    // Optional surprise art must never prevent the map from opening on load failure.
+    if (view === 'world-overview') loadShared(this, AUTHOR_EASTER_EGG_ART);
     if (view === 'region-level-path') {
       if(this.selectedRegionId==='subtraction_river'){const key=this.authoredConfig()?.backgroundAssetId||'subtraction_river_path_tile_v5';const asset=RIVER_MAP_ASSETS[key];if(asset)image(key,asset.path);}
       else if (this.selectedRegionId === 'addition_village') image('02_addition_village_path_bg', 'assets/phase-03/addition-village-path-tile.png');
@@ -261,6 +268,8 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   init(data: { view?: 'world-overview' | 'region-level-path'; regionId?: string; resume?: boolean } = {}) {
+    this.closeAuthorEasterEgg?.();
+    this.unbuiltIslandTaps.reset();
     this.currentView = data.view || 'world-overview';
     this.resumeFromProfile = Boolean(data.resume);
     this.selectedRegionId = data.regionId || resumeRegion(gameApi.getProfile());
@@ -278,6 +287,7 @@ export class WorldMapScene extends Phaser.Scene {
     const { width } = this.scale;
     this.viewTransitioning = false;
     this.pendingCatalogApply = undefined;
+    this.pendingIslandPermissionApply = undefined;
     this.input.enabled = true;
     this.islandHopping = false;
     this.isMovingHero = false;
@@ -351,10 +361,14 @@ export class WorldMapScene extends Phaser.Scene {
     // Lắng nghe co giãn cửa sổ
     this.scale.on('resize', this.handleResize, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdown, this);
+    void this.refreshIslandPermissions();
+    this.time.addEvent({delay:30_000,loop:true,callback:()=>void this.refreshIslandPermissions()});
+    window.addEventListener('focus',this.onIslandPermissionFocus);
     prefetchMapView(this, this.currentView, this.selectedRegionId);
 
     // Giọng đọc lời chào dịu êm của Sóc Nene
     this.time.delayedCall(600, () => {
+      if (this.closeAuthorEasterEgg) return;
       if (this.currentView === 'world-overview') {
         soundService.speakPrompt(`Chào mừng bé đến với ${GAME_TITLE}! Hãy chạm vào Rừng Số Học nhé!`);
       } else {
@@ -486,7 +500,38 @@ export class WorldMapScene extends Phaser.Scene {
     catch{if(alive()&&this.selectedRegionId==='subtraction_river'){this.catalogLoading=false;this.rebuildPath();}}
   }
   private isAdditionIslandUnlocked(): boolean {
-    return gameApi.isMapAvailable('addition_village')&&(this.fastTrack || this.completedLevels.some(id=>/^av_\d{3}$/.test(id)) || FOREST_CATALOG.every(level => this.completedLevels.includes(level.levelId)));
+    const profile=gameApi.getProfile();
+    return gameApi.isMapAvailable('addition_village')&&(profile.isFastTrackEnabled || hasIslandEasterEggAccess(profile,'addition_village') ||
+      profile.islandEasterEgg?.parentOverride!==false&&this.completedLevels.some(id=>/^av_\d{3}$/.test(id)) || FOREST_CATALOG.every(level => this.completedLevels.includes(level.levelId)));
+  }
+  private onIslandPermissionFocus=()=>{void this.refreshIslandPermissions();};
+  private async refreshIslandPermissions(){
+    const epoch=this.viewEpoch,childId=gameApi.getProfile().childId;
+    if(!await gameApi.refreshIslandAccess()||epoch!==this.viewEpoch||childId!==gameApi.getProfile().childId||!this.sys.isActive())return;
+    this.fastTrack=gameApi.getProfile().isFastTrackEnabled;
+    const apply=()=>{
+      if(epoch!==this.viewEpoch||!this.sys.isActive())return;
+      this.fastTrack=gameApi.getProfile().isFastTrackEnabled;
+      this.refreshManagedOverview();
+      if(this.currentView==='region-level-path'){
+        if(this.selectedRegionId==='addition_village'&&!this.isAdditionIslandUnlocked()||this.selectedRegionId==='subtraction_river'&&!this.isRiverUnlocked())this.transitionToWorldOverview();
+        else{for(const [id,node] of this.levelNodes){node.access=levelAccess(this.forestLevels,id,this.completedLevels,this.fastTrack);this.updateNodeState(id);}}
+      }
+    };
+    if(this.viewTransitioning||this.islandHopping||this.isMovingHero||this.finishAdditionReveal||this.finishRiverReveal)this.pendingIslandPermissionApply=apply;else apply();
+  }
+
+  private async tapLockedPublishedIsland(regionId:string){
+    const eligible=regionId==='addition_village'?gameApi.isMapAvailable(regionId)&&gameApi.getCachedLearningCatalog(regionId).some(level=>level.isBoss):regionId==='subtraction_river'&&gameApi.isMapAvailable(regionId)&&this.riverPlayable();
+    if(!eligible)return;
+    const epoch=this.viewEpoch,childId=gameApi.getProfile().childId;
+    const result=await gameApi.tapPublishedIsland(regionId);
+    if(epoch!==this.viewEpoch||childId!==gameApi.getProfile().childId||!this.sys.isActive())return;
+    if(result==='unlocked'){
+      this.registry.set(islandUnlockRevealKey(childId,regionId),true);
+      if(this.currentView==='world-overview')this.refreshManagedOverview();
+    }else if(result==='blocked')soundService.speakPrompt('Cha mẹ đã tắt quyền mở sớm. Con chơi theo đường đi nhé.');
+    else if(result==='error')soundService.speakPrompt('Chưa lưu được. Con thử lại khi có kết nối nhé.');
   }
   private pauseView(container: Phaser.GameObjects.Container, paused: boolean) {
     const objects: Phaser.GameObjects.GameObject[] = [];
@@ -659,25 +704,33 @@ export class WorldMapScene extends Phaser.Scene {
 
     islandImg.on('pointerdown', () => this.hopToIsland(region, islandGroup));
     if(region.id==='subtraction_river')islandGroup.setData('riverRevealImage',islandImg);
-    if(newlyUnlocked&&region.id==='addition_village'){
-      const childId=gameApi.getProfile().childId,key='math_kids_addition_reveal_seen_v3_'+childId,registryKey='addition-island-reveal-seen-v3:'+childId;
-      let seen=Boolean(this.registry.get(registryKey));try{seen ||= localStorage.getItem(key)==='true';}catch{}
-      if(!seen){
-        const acknowledge=()=>{this.finishAdditionReveal=undefined;this.registry.set(registryKey,true);this.registry.set('addition-island-reveal-pending:'+childId,false);try{localStorage.setItem(key,'true');localStorage.removeItem('math_kids_addition_reveal_pending_'+childId);}catch{}};
-        const finish=additionReveal(this,islandGroup,islandImg,region.width,region.height,this.reducedMotion,acknowledge);
-        if(!this.reducedMotion)this.finishAdditionReveal=finish;
-      }
-    }
+    if(newlyUnlocked&&region.id==='addition_village')islandGroup.setData('additionRevealImage',islandImg);
+  }
+
+  private revealAdditionIsland(){
+    if(this.currentView!=='world-overview'||this.viewTransitioning||this.islandHopping||this.finishAdditionReveal||this.finishRiverReveal||!this.isAdditionIslandUnlocked())return;
+    const entry=this.regionGroups.find(({region,group})=>region.id==='addition_village'&&group.getData('additionRevealImage'));
+    if(!entry)return;
+    const childId=gameApi.getProfile().childId,key='math_kids_addition_reveal_seen_v3_'+childId,registryKey='addition-island-reveal-seen-v3:'+childId;
+    let seen=Boolean(this.registry.get(registryKey));try{seen ||= localStorage.getItem(key)==='true';}catch{}
+    const pendingKey=islandUnlockRevealKey(childId,'addition_village');
+    let pending=Boolean(this.registry.get(pendingKey));try{pending ||= localStorage.getItem(pendingKey)==='true';}catch{}
+    if(seen&&!pending)return;
+    const acknowledge=()=>{this.finishAdditionReveal=undefined;this.registry.set(registryKey,true);this.registry.set(pendingKey,false);this.registry.set('addition-island-reveal-pending:'+childId,false);try{localStorage.setItem(key,'true');localStorage.removeItem(pendingKey);localStorage.removeItem('math_kids_addition_reveal_pending_'+childId);}catch{}};
+    const finish=additionReveal(this,entry.group,entry.group.getData('additionRevealImage'),entry.region.width,entry.region.height,this.reducedMotion,acknowledge);
+    if(!this.reducedMotion)this.finishAdditionReveal=finish;
   }
 
   private revealRiverIsland(){
-    if(this.currentView!=='world-overview'||this.viewTransitioning||this.finishAdditionReveal||this.finishRiverReveal||!this.isRiverUnlocked())return;
+    if(this.currentView!=='world-overview'||this.viewTransitioning||this.islandHopping||this.finishAdditionReveal||this.finishRiverReveal||!this.isRiverUnlocked())return;
     const entry=this.regionGroups.find(({region,group})=>region.id==='subtraction_river'&&group.getData('riverRevealImage'));
     if(!entry)return;
     const childId=gameApi.getProfile().childId,key='math_island_reveal_v2:'+childId+':1:subtraction_river';
     let seen=Boolean(this.registry.get(key));try{seen ||= localStorage.getItem(key)==='shown';}catch{}
-    if(seen)return;
-    const acknowledge=()=>{this.finishRiverReveal=undefined;this.registry.set(key,true);try{localStorage.setItem(key,'shown');}catch{}};
+    const pendingKey=islandUnlockRevealKey(childId,'subtraction_river');
+    let pending=Boolean(this.registry.get(pendingKey));try{pending ||= localStorage.getItem(pendingKey)==='true';}catch{}
+    if(seen&&!pending)return;
+    const acknowledge=()=>{this.finishRiverReveal=undefined;this.registry.set(key,true);this.registry.set(pendingKey,false);try{localStorage.setItem(key,'shown');localStorage.removeItem(pendingKey);}catch{}};
     const finish=additionReveal(this,entry.group,entry.group.getData('riverRevealImage'),entry.region.width,entry.region.height,this.reducedMotion,acknowledge,{grayKey:'island_subtraction_river_gray',nameVi:entry.region.nameVi});
     if(!this.reducedMotion)this.finishRiverReveal=finish;
   }
@@ -831,11 +884,23 @@ export class WorldMapScene extends Phaser.Scene {
       lockSprite.setAngle(0);
       moveClouds(false);
     };
-    islandImg.on('pointerout', releaseClouds);
-    islandImg.on('pointerup', releaseClouds);
+    let pressedPointerId: number | undefined;
+    islandImg.on('pointerout', () => { pressedPointerId = undefined; releaseClouds(); });
+    islandImg.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      releaseClouds();
+      const completedTap = pressedPointerId === pointer.id;
+      pressedPointerId = undefined;
+      if (!completedTap) return;
+      if (this.currentView !== 'world-overview' || this.viewTransitioning || this.islandHopping || this.closeAuthorEasterEgg) return;
+      if(region.id==='addition_village'||region.id==='subtraction_river'){void this.tapLockedPublishedIsland(region.id);return;}
+      if (!this.unbuiltIslandTaps.tap(region.id)) return;
+      if (AUTHOR_EASTER_EGG_ART.some(key => !this.textures.exists(key))) return;
+      this.closeAuthorEasterEgg = showAuthorEasterEgg(this, this.reducedMotion, () => { this.closeAuthorEasterEgg = undefined; });
+    });
 
     // Khi click vào đảo xám: Rung nhẹ và Sóc Nene phát giọng đọc tiếng Việt
-    islandImg.on('pointerdown', () => {
+    islandImg.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      pressedPointerId = pointer.id;
       moveClouds(true);
       soundService.playSoftRetry();
       this.tweens.killTweensOf(islandGroup);
@@ -1171,6 +1236,7 @@ export class WorldMapScene extends Phaser.Scene {
   // 🧭 CHUYỂN CẢNH GIỮA VIEW A & VIEW B
   // ===========================================================================
   private transitionToRegionPath(regionId: string): void {
+    this.closeAuthorEasterEgg?.();
     if (this.viewTransitioning) return;
     if(regionId==='subtraction_river'&&!this.isRiverUnlocked())return;
     this.resumeFromProfile = false;
@@ -1501,6 +1567,10 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   update(): void {
+    if(!this.viewTransitioning&&!this.islandHopping&&!this.isMovingHero&&!this.finishAdditionReveal&&!this.finishRiverReveal){
+      const apply=this.pendingIslandPermissionApply;this.pendingIslandPermissionApply=undefined;apply?.();
+    }
+    this.revealAdditionIsland();
     this.revealRiverIsland();
     if(this.pendingManagedOverview)this.refreshManagedOverview();
     if(!this.viewTransitioning&&!this.islandHopping&&!this.isMovingHero){
@@ -1513,6 +1583,10 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   shutdown(): void {
+    this.pendingIslandPermissionApply=undefined;
+    window.removeEventListener('focus',this.onIslandPermissionFocus);
+    this.closeAuthorEasterEgg?.();
+    this.unbuiltIslandTaps.reset();
     this.viewEpoch++; soundService.stopVoice();
     this.pendingCatalogApply = undefined;
     this.finishViewTransition = undefined;

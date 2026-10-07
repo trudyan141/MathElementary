@@ -4,6 +4,7 @@ import {MAX_CHILD_PROFILES,newChildProfile} from '../../../../packages/shared-ty
 import { buyCosmetic,equipCosmetic,unequipCosmetic } from '../../../../packages/shared-types/src/closet';
 import type { ChildProfile, LearningAttemptEvent } from '@math-for-kids/shared-types';
 import { pool } from './pool';
+import { recordIslandUnlockTap, setParentFastTrack } from '../../../../packages/shared-types/src/island-easter-egg';
 export async function readProfiles(parentId:string):Promise<ChildProfile[]> {
  if(!pool)throw new Error('Database unavailable');
  const profiles=(await pool.query('SELECT profile FROM game_child_profiles WHERE parent_id=$1 ORDER BY updated_at,child_id',[parentId])).rows.map(row=>row.profile as ChildProfile);
@@ -37,11 +38,23 @@ export async function writeProfile(parentId:string,input:Partial<ChildProfile>,c
   const existing=input.childId?(await client.query('SELECT profile FROM game_child_profiles WHERE parent_id=$1 AND child_id=$2 FOR UPDATE',[parentId,input.childId])).rows[0]?.profile as ChildProfile|undefined:undefined;
   if(!create&&!existing)throw new Error('Profile unavailable');
   if(create){const count=await client.query('SELECT count(*)::int AS count FROM game_child_profiles WHERE parent_id=$1',[parentId]);if(count.rows[0].count>=MAX_CHILD_PROFILES)throw new Error('Profile limit');}
-  const profile=existing?{...existing,nickname:input.nickname?.trim()||existing.nickname,fullName:input.fullName??existing.fullName,isFastTrackEnabled:input.isFastTrackEnabled??existing.isFastTrackEnabled,updatedAt:new Date().toISOString()}:newChildProfile(crypto.randomUUID(),parentId,input.chosenAvatarId||'chibi_bo_superman',input.nickname||'Bé Yêu');
+  let profile=existing?{...existing,nickname:input.nickname?.trim()||existing.nickname,fullName:input.fullName??existing.fullName,updatedAt:new Date().toISOString()}:newChildProfile(crypto.randomUUID(),parentId,input.chosenAvatarId||'chibi_bo_superman',input.nickname||'Bé Yêu');
+  if(existing&&typeof input.isFastTrackEnabled==='boolean')profile=setParentFastTrack(profile,input.isFastTrackEnabled);
   // Deprecated island-specific grant is inert and removed on the next ordinary profile save.
   delete (profile as unknown as Record<string,unknown>).earlyUnlockedRegions;
   await client.query('INSERT INTO game_child_profiles(child_id,parent_id,profile) VALUES($1,$2,$3) ON CONFLICT(child_id) DO UPDATE SET profile=EXCLUDED.profile,updated_at=now()',[profile.childId,parentId,profile]);
   await client.query('COMMIT');return profile;
+ }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
+}
+/** Serialize gesture grants with parent toggles on the same child row. */
+export async function saveIslandUnlockTap(parentId:string,childId:string,regionId:string,tapId:string){
+ if(!pool)throw new Error('Database unavailable');const client=await pool.connect();
+ try{await client.query('BEGIN');
+  const profile=(await client.query('SELECT profile FROM game_child_profiles WHERE parent_id=$1 AND child_id=$2 FOR UPDATE',[parentId,childId])).rows[0]?.profile as ChildProfile|undefined;
+  if(!profile){await client.query('ROLLBACK');return null;}
+  const result=recordIslandUnlockTap(profile,regionId,tapId,Date.now());
+  if(result.profile!==profile){result.profile.updatedAt=new Date().toISOString();await client.query('UPDATE game_child_profiles SET profile=$1,updated_at=now() WHERE child_id=$2 AND parent_id=$3',[result.profile,childId,parentId]);}
+  await client.query('COMMIT');return result;
  }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
 }
 export async function deleteProfile(parentId:string,childId:string){

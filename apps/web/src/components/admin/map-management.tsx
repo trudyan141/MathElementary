@@ -9,6 +9,7 @@ import {PageHeader,Notice,LoadingSkeleton} from './ui';
 import {useAdminQuery,useAdminMutation,useAdminIdentity} from '@/src/lib/admin-query';
 import {RegionMapEditor} from './region-map-editor';
 import {RegionMapPreview} from './region-map-preview';
+import {ShapeCityMapReview} from './shape-city-map-review';
 import {mapReviewPreset} from '../../../../../packages/shared-types/src/region-map-presets';
 import type {MapPlacement} from '../../../../../packages/shared-types/src/region-map';
 type ManagedMap={regionId:string;nameVi:string;gradeLevel:number;implemented:boolean;status:'published'|'closed'|'unimplemented';regularCount:number;bossCount:number;releaseRevision:number;publishedRevisionId:string|null;hasDraft:boolean;available:boolean};
@@ -38,7 +39,7 @@ export function MapManagementDetail({grade,region}:{grade:number;region:string})
  return <div className="flex flex-col gap-6"><Button className="self-start" variant="outline" asChild><Link href={ADMIN_MAP_NAVIGATION.href}><ArrowLeft data-icon="inline-start"/>{ADMIN_MAP_NAVIGATION.label}</Link></Button>
  {query.isPending?<LoadingSkeleton/>:query.isError?<Notice tone="error">{query.error.message}<Button onClick={()=>void query.refetch()}>Thử lại</Button></Notice>:!map?<Notice tone="error">Không có bản đồ này trong lớp đã chọn.</Notice>:<>
  {region==='subtraction_river'&&grade===1?<RegionMapEditor onPublished={()=>query.refetch()}/>:<><PageHeader title={`${ADMIN_MAP_NAVIGATION.label} · ${map.nameVi} · Lớp ${grade}`} description={statusLabel[map.status]} icon={Map}/>
- {!map.implemented||!config?<Notice>Bản đồ chưa triển khai. Khi có runtime và nội dung xuất bản hợp lệ, có thể review và phát hành tại đây.</Notice>:<LegacyReview map={map} refresh={()=>query.refetch()}/>}</>}
+ {region==='shape_city'&&grade===1?<ShapeCityMapReview/>:!map.implemented||!config?<Notice>Bản đồ chưa triển khai. Khi có runtime và nội dung xuất bản hợp lệ, có thể review và phát hành tại đây.</Notice>:<LegacyReview map={map} refresh={()=>query.refetch()}/>}</>}
  {map.implemented&&<div className="flex flex-col gap-3"><p className="text-sm">Trạng thái phát hành: {statusLabel[map.status]}. Đóng không xóa game hay tiến độ.</p>{region==='subtraction_river'&&<StateAction map={map} refresh={()=>query.refetch()}/>}</div>}
  </>}
  </div>;

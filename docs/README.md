@@ -36,6 +36,7 @@ Dựng hoặc sửa UX/UI: đọc [workflow quyết định UX và review toàn 
 | Replay | [Practice engine](architecture/universal-practice-engine.md) | mechanic/validator, immutable history |
 | Làng Cộng | [Gameplay plan](phases/phase-03-grade1-expansion/addition-village-gameplay-review-2026-10-04.md) | Admin actual placement/revision, không dùng snapshot 12/19 |
 | Sông Trừ | [Plan 15 trạm](phases/phase-03-grade1-expansion/subtraction-river-founder-review-2026-10-05.md) | [delivery](phases/phase-03-grade1-expansion/subtraction-river-delivery.md), [art/audio](phases/phase-03-grade1-expansion/subtraction-river-art-and-audio.md) |
+| Thành Phố Hình Khối | [Plan Founder review](phases/phase-03-grade1-expansion/shape-city-founder-review-2026-10-07.md) | mechanic/Admin/shared workflow; tiến độ và quyết định tại CHANGELOG feature `shape_city` |
 | Hiệu năng/mobile | [Client performance](architecture/client-performance.md) | [fullscreen review](phases/mobile-fullscreen-review-2026-10-04.md), JSON evidence và log |
 | Auth/config/deploy | [SETUP](../SETUP_AND_DEPLOYMENT.md), đúng phần | FULL_SCREEN_FLOW auth/profile, code/API và log auth |
 | Skill/version/license | [skills-lock](skills-lock.md) | provenance JSON và skill đúng task |

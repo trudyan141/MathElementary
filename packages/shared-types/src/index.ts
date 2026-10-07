@@ -50,6 +50,7 @@ export interface ChildProfile {
   completedQuestIds?: string[]; // Idempotent accepted-remediation rewards
   inventory: string[];       // Danh sách ID phụ kiện tủ đồ đang sở hữu
   isFastTrackEnabled: boolean; // Công tắc vượt cấp do cha mẹ bật/tắt
+  islandEasterEgg?: import('./island-easter-egg').IslandEasterEggState;
   createdAt: string;
   updatedAt: string;
 }

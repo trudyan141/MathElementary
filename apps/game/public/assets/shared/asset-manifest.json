@@ -2,14 +2,15 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "version": "1.0.0",
   "phase": "shared",
-  "updatedAt": "2026-10-05",
+  "updatedAt": "2026-10-07",
   "families": {
     "author_chibi": {
       "familyId": "author_chibi",
-      "description": "Founder-inspired chibi author character for the 00A About dialog",
+      "description": "Founder-inspired chibi author for the landing About dialog and world-map Easter egg",
       "identityReference": "Founder supplied portrait, converted to a fictionalized chibi illustration",
       "consumers": [
-        "00A"
+        "00A",
+        "02/world-overview"
       ],
       "assets": {
         "author_idle": {
@@ -23,7 +24,8 @@
           },
           "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md",
           "consumers": [
-            "00A"
+            "00A",
+            "02/world-overview"
           ]
         },
         "author_blink": {
@@ -85,6 +87,58 @@
           "consumers": [
             "00A"
           ]
+        },
+        "author_bow": {
+          "assetId": "author_bow",
+          "path": "assets/shared/characters/author/author-bow-v1.png",
+          "status": "review-required",
+          "dimensions": "970x1621",
+          "frames": {
+            "content": {
+              "x": 108,
+              "y": 64,
+              "width": 781,
+              "height": 1489
+            }
+          },
+          "consumers": [
+            "02/world-overview"
+          ],
+          "promptSidecar": "assets/shared/characters/author/author-bow-v1.prompt.md",
+          "provenance": {
+            "tool": "image_gen",
+            "reference": "assets/shared/characters/author/author-idle-v1.png"
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 1
+          }
+        },
+        "author_speech_bubble": {
+          "assetId": "author_speech_bubble",
+          "path": "assets/shared/props/ui/author-speech-bubble-v1.png",
+          "status": "review-required",
+          "dimensions": "2172x724",
+          "frames": {
+            "content": {
+              "x": 34,
+              "y": 89,
+              "width": 2104,
+              "height": 557
+            }
+          },
+          "consumers": [
+            "02/world-overview"
+          ],
+          "promptSidecar": "assets/shared/characters/author/author-bow-v1.prompt.md",
+          "provenance": {
+            "tool": "image_gen",
+            "reference": "independent generation; no mockup pixels"
+          },
+          "anchor": {
+            "x": 0,
+            "y": 0
+          }
         }
       },
       "promptSidecar": "assets/shared/characters/author/author-spritesheet-v1.prompt.md",
@@ -93,7 +147,8 @@
         "blink",
         "wave",
         "look-left",
-        "look-right"
+        "look-right",
+        "bow"
       ],
       "review": "Spritesheet generated 2026-10-04 from Founder supplied photo; Founder visual acceptance pending."
     },
@@ -8209,6 +8264,30 @@
           "generator": "built-in image_gen",
           "promptSidecar": "assets/shared/backgrounds/phase3/lotus-bay-v1.prompt.md",
           "source": "/Users/trunglk/.codex/generated_images/01a111db-56fc-78b3-964e-f549b1cc6aa2/exec-1e47c767-8f43-495b-a96e-01262698b717.png"
+        }
+      }
+    },
+    "shape_city_environment": {
+      "familyId": "shape_city_environment",
+      "description": "Independent Chibi Storybook geometric-town map environment; design review only until native seam and Founder acceptance.",
+      "consumers": [
+        "shape-city-map-review"
+      ],
+      "assets": {
+        "shape_city_path_tile_v1": {
+          "assetId": "shape_city_path_tile_v1",
+          "path": "assets/shared/backgrounds/shape-city/shape-city-path-tile-v1.png",
+          "status": "review-required",
+          "dimensions": "1774x887",
+          "anchor": {
+            "x": 0,
+            "y": 0.5
+          },
+          "nativeSeamReady": false,
+          "promptSidecar": "assets/shared/backgrounds/shape-city/shape-city-path-tile-v1.prompt.md",
+          "consumers": [
+            "shape-city-map-review"
+          ]
         }
       }
     }
