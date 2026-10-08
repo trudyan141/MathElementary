@@ -1,5 +1,5 @@
 import {LEGACY_MAP_LAYOUTS} from '../../../../packages/shared-types/src/region-map-presets';
-import {mapPathExtent,type RegionMapConfig} from '../../../../packages/shared-types/src/region-map';
+import {mapPathExtent,isAuthoredMapRegion,MAP_PREDECESSORS,type RegionMapConfig} from '../../../../packages/shared-types/src/region-map';
 import {publishedGameplayPolicy} from '../../../../packages/shared-types/src/gameplay-policy';
 import {PHASE3_SCREENS} from '../../../../packages/shared-types/src/phase3-games';
 import {LIFE_SCREEN_ID} from '../../../../packages/shared-types/src/count-life-shapes';
@@ -71,8 +71,8 @@ export function isLevelUnlocked(levelId: string, height = 1080): boolean {
   const world=blueprintForLevel(levelId)?.blueprint.worldId||activeRegion;
   if (!gameApi.isMapAvailable(world)) return false;
   if (world==='addition_village' && !profile.isFastTrackEnabled && !hasIslandEasterEggAccess(profile,'addition_village') && !(profile.islandEasterEgg?.parentOverride!==false&&profile.completedLevels.some(id=>/^av_\d{3}$/.test(id))) && !FOREST_CATALOG.every(level => profile.completedLevels.includes(level.levelId))) return false;
-  if(world==='subtraction_river'){
-    if(!profile.isFastTrackEnabled&&!hasIslandEasterEggAccess(profile,'subtraction_river')&&!gameApi.getCachedLearningCatalog('addition_village').some(level=>level.isBoss&&profile.completedLevels.includes(level.levelId)))return false;
+  if(isAuthoredMapRegion(world)){
+    if(!profile.isFastTrackEnabled&&!hasIslandEasterEggAccess(profile,world)&&!gameApi.getCachedLearningCatalog(MAP_PREDECESSORS[world]).some(level=>level.isBoss&&profile.completedLevels.includes(level.levelId)))return false;
   }
   const catalog = getActiveCatalog(world);
   if(world!=='number_forest'&&!catalog.some(level=>level.levelId===levelId))return false;
@@ -101,7 +101,7 @@ export function hopPoint(start: { x: number; y: number }, end: { x: number; y: n
 const dynamicBlueprints = new Map<string, any>();
 const bossBlueprintSnapshots = new Map<string, any>();
 const publishedVersions = new Map<string, any>();
-try{const saved=JSON.parse(localStorage.getItem('math_published_addition_versions')||'[]');if(Array.isArray(saved))for(const level of saved)if(['number_forest','addition_village','subtraction_river'].includes(level?.worldId)&&typeof level.contentVersionId==='string')publishedVersions.set(level.contentVersionId,level);}catch{}
+try{const saved=JSON.parse(localStorage.getItem('math_published_addition_versions')||'[]');if(Array.isArray(saved))for(const level of saved)if(['number_forest','addition_village','subtraction_river','shape_city'].includes(level?.worldId)&&typeof level.contentVersionId==='string')publishedVersions.set(level.contentVersionId,level);}catch{}
 
 let activeRegion='number_forest';
 const regionCatalogs=new Map<string,PathCatalogEntry[]>();
@@ -140,7 +140,7 @@ export function setDynamicCatalog(catalog: PathCatalogEntry[], fullLevels?: any[
       if(!lvl.isBoss)gameApi.reconcileCampaignPolicy(lvl.levelId,blueprint.campaignConfig);
       if(lvl.contentVersionId)publishedVersions.set(lvl.contentVersionId,blueprint);
     }
-    try{localStorage.setItem('math_published_addition_versions',JSON.stringify([...publishedVersions.values()].filter(level=>['number_forest','addition_village','subtraction_river'].includes(level.worldId))));}catch{}
+    try{localStorage.setItem('math_published_addition_versions',JSON.stringify([...publishedVersions.values()].filter(level=>['number_forest','addition_village','subtraction_river','shape_city'].includes(level.worldId))));}catch{}
   }
 }
 

@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import type {Pool} from 'pg';
-import {RIVER_MAP_ASSETS,validateRegionMap,type RegionMapRevision,type MapPlacement} from '../../../../packages/shared-types/src/region-map';
+import {isMapBackgroundReady,isAuthoredMapRegion,validateRegionMap,type RegionMapRevision,type MapPlacement} from '../../../../packages/shared-types/src/region-map';
 import {compileContent} from '../../../../packages/shared-types/src/content-runtime';
 import {REGION_MAP_RUNTIME_RELEASED} from './published-region-map';
 import {RegionMapConflict,RegionMapNotFound} from './region-map-store';
@@ -12,24 +12,28 @@ export function inspectMapPublication(draft:RegionMapRevision|null,placements:Pu
  if(!draft)reasons.push('Chưa lưu revision bản nháp.');
  if(!active)reasons.push('Vùng chưa mở để biên tập trong Admin.');
  if(draft){
+  if(draft.config.regionId!==draft.regionId)reasons.push('Revision và cấu hình không cùng vùng.');
   if(!REGION_MAP_RUNTIME_RELEASED[draft.regionId])reasons.push('Runtime đảo chưa đạt gate phát hành.');
-  if(!RIVER_MAP_ASSETS[draft.config.backgroundAssetId]?.nativeSeamReady)reasons.push('Tile chưa đạt native seamless.');
-  if(draft.regionId!=='subtraction_river')reasons.push('Luồng này hiện chỉ dành cho Sông Phép Trừ.');
-  if(draft.config.layout.heightPattern.some(y=>y-58<1080*.49||y+80+34>1080*.78))reasons.push('Cao độ node/bảng tên vượt vùng mặt cầu.');
+  if(!isMapBackgroundReady(draft.config.backgroundAssetId))reasons.push('Tile chưa có chứng nhận nối mép hoặc chấp thuận dùng nền lặp.');
+  if(!isAuthoredMapRegion(draft.regionId))reasons.push('Vùng chưa có luồng bản đồ đã triển khai.');
+  const ground=draft.regionId==='shape_city'?{top:.49,bottom:.84}:{top:.49,bottom:.78};
+  if(draft.config.layout.heightPattern.some(y=>y-58<1080*ground.top||y+80+34>1080*ground.bottom))reasons.push('Cao độ node/bảng tên vượt vùng mặt đất hợp lệ.');
  }
  if(!placements.length)reasons.push('Chưa có placements trong vùng.');
- if(placements.filter(p=>!p.isBoss&&p.status==='published').length<10)reasons.push('Boss Sông cần ít nhất 10 game thường đã xuất bản.');
+ if(placements.filter(p=>!p.isBoss&&p.status==='published').length<10)reasons.push('Boss cần ít nhất 10 game thường đã xuất bản.');
  if(placements.some(p=>p.status!=='published'))reasons.push('Có game chưa publish hoặc đang hidden; bản đồ không được tự phục hồi chúng.');
  const bosses=placements.filter(p=>p.isBoss);
  if(bosses.length!==1||!placements.at(-1)?.isBoss)reasons.push('Cần đúng một boss đã đánh dấu ở cuối tuyến.');
  const seen=new Set<string>();for(const p of placements){if(seen.has(p.placementId)||p.order!==seen.size+1)reasons.push('Thứ tự/ID placement không hợp lệ.');seen.add(p.placementId);}
+ let atomicSources=0;
  const prior=new Set<string>();
  for(const p of placements){
   if(draft&&p.worldId!==draft.regionId)reasons.push(`Game ${p.levelId} không thuộc vùng này.`);
   if(p.prerequisiteId&&!prior.has(p.prerequisiteId))reasons.push(`Prerequisite của ${p.levelId} phải là trạm trước trong tuyến.`);
-  try{compileContent(p.levelId,p.mechanicType,JSON.parse(JSON.stringify(p.gameplayData)),p.questionPromptVi,p.nameVi);}catch{reasons.push(`Cấu hình gameplay ${p.levelId} chưa qua compiler.`);}
+  try{const compiled=compileContent(p.levelId,p.mechanicType,JSON.parse(JSON.stringify(p.gameplayData)),p.questionPromptVi,p.nameVi);if(!p.isBoss&&p.status==='published'&&compiled.questions.length===1&&!['boss_review','review_manifest'].includes(p.mechanicType))atomicSources++;}catch{reasons.push(`Cấu hình gameplay ${p.levelId} chưa qua compiler.`);}
   prior.add(p.placementId);
  }
+ if(draft?.regionId==='shape_city'&&atomicSources<10)reasons.push('Boss Thành phố cần ít nhất 10 game nguồn có một nhiệm vụ trọn vẹn.');
  return {ready:reasons.length===0,reasons:[...new Set(reasons)],catalogFingerprint:placementFingerprint(placements)};
 }
 export class MapPublicationBlocked extends Error {constructor(public reasons:string[]){super('Bản đồ chưa đủ điều kiện xuất bản.');}}
@@ -41,7 +45,7 @@ export function validatePublishMapInput(body:unknown):PublishMapInput{
 }
 /** Promotes an existing immutable draft only. Never creates/publishes/activates/reorders games. */
 export async function publishRegionMap(db:Pool,regionId:string,body:unknown){
- const input=validatePublishMapInput(body);if(regionId!=='subtraction_river')throw new RegionMapNotFound('Chỉ triển khai xuất bản map Sông ở gói này.');
+ const input=validatePublishMapInput(body);if(!isAuthoredMapRegion(regionId))throw new RegionMapNotFound('Vùng chưa triển khai xuất bản bản đồ.');
  const client=await db.connect();
  try{
   await client.query('BEGIN ISOLATION LEVEL SERIALIZABLE');
@@ -53,7 +57,7 @@ export async function publishRegionMap(db:Pool,regionId:string,body:unknown){
   if(head.rows[0]?.draft_revision_id!==input.expectedDraftRevisionId||(head.rows[0]?.published_revision_id||null)!==input.expectedPublishedRevisionId)throw new RegionMapConflict('Revision đã thay đổi; tải lại và kiểm tra trước khi xuất bản.');
   const versions=await client.query('SELECT * FROM game_region_map_versions WHERE revision_id=$1 AND region_id=$2 AND grade_level=1',[input.expectedDraftRevisionId,regionId]);
   const row=versions.rows[0];if(!row)throw new RegionMapNotFound('Không tìm thấy revision bản nháp.');
-  const draft:RegionMapRevision={revisionId:row.revision_id,regionId:'subtraction_river',gradeLevel:1,config:validateRegionMap(row.config),createdAt:new Date(row.created_at).toISOString()};
+  const draft:RegionMapRevision={revisionId:row.revision_id,regionId,gradeLevel:1,config:validateRegionMap(row.config),createdAt:new Date(row.created_at).toISOString()};
   const rows=await client.query(`WITH ${ORDERED_PLACEMENTS_CTE}
     SELECT p.placement_id AS "placementId",b.blueprint_id AS "levelId",v.version_id AS "contentVersionId",p.display_order AS "order",v.name_vi AS "nameVi",b.lifecycle_status AS status,p.is_boss AS "isBoss",p.prerequisite_placement_id AS "prerequisiteId",b.mechanic_type AS "mechanicType",v.gameplay_payload AS "gameplayData",v.question_prompt_vi AS "questionPromptVi",b.region_id AS "worldId"
     FROM ordered_placements p JOIN game_blueprints b ON b.blueprint_id=p.blueprint_id JOIN game_blueprint_versions v ON v.version_id=b.active_version_id WHERE p.region_id=$1 AND v.grade_level=1 ORDER BY p.display_order FOR SHARE OF b,v`,[regionId]);

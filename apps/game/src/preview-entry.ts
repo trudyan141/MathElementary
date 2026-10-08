@@ -31,10 +31,14 @@ if(origin&&new URL(origin).origin===origin&&parent!==window&&sessionId){
    if(thumbnail){await Promise.all([document.fonts.load('700 32px Nunito'),document.fonts.load('700 32px "Baloo 2"')]);await document.fonts.ready;if(epoch!==generation)return;}
    let bossContext:import('./models/bossRun').BossRunContext|undefined;
    if(compiled.screenId==='BossRun'){
-     const {gameApi}=await import('./services/api'),{setDynamicCatalog}=await import('./models/regionPath'),{createBossRun}=await import('./models/bossRun');
-     const root=pinned()!,levels=await gameApi.getLearningCatalog(root.blueprint.worldId);if(epoch!==generation)return;
-     setDynamicCatalog(levels.map(level=>({levelId:level.levelId,order:level.order,nameVi:level.nameVi,isBoss:Boolean(level.isBoss)})),levels,root.blueprint.worldId);
-     bossContext=createBossRun('admin-preview',root.blueprint.campaignConfig,levels.map(level=>({levelId:level.levelId,order:level.order,nameVi:level.nameVi,isBoss:Boolean(level.isBoss)})),root.blueprint.levelId,root.blueprint);
+     const {gameApi}=await import('./services/api'),{setDynamicCatalog,setBossBlueprintSnapshots}=await import('./models/regionPath'),{createBossRun}=await import('./models/bossRun');
+     const root=pinned()!,draftReview=root.blueprint.worldId==='shape_city'&&Array.isArray(b.authoringReviewPool);
+     const levels=draftReview?b.authoringReviewPool:await gameApi.getLearningCatalog(root.blueprint.worldId);if(epoch!==generation)return;
+     if(draftReview){
+      if(levels.length<10||levels.length>100||new Set(levels.map((level:any)=>level.levelId)).size!==levels.length||levels.some((level:any)=>level.worldId!==root.blueprint.worldId||level.gradeLevel!==root.blueprint.gradeLevel||typeof level.contentVersionId!=='string'||['boss_review','review_manifest'].includes(level.mechanicType)||compileContent(level.levelId,level.mechanicType,level.gameplayData).questions.length!==1))throw Error('Bộ review cần ít nhất 10 revision Admin cùng vùng/lớp, mỗi game đúng một nhiệm vụ.');
+      setBossBlueprintSnapshots(levels); // Memory only: drafts never enter the public/offline catalog.
+     }else setDynamicCatalog(levels.map((level:any)=>({levelId:level.levelId,order:level.order,nameVi:level.nameVi,isBoss:Boolean(level.isBoss)})),levels,root.blueprint.worldId);
+     bossContext=createBossRun('admin-preview',root.blueprint.campaignConfig,levels.map((level:any)=>({levelId:level.levelId,order:level.order,nameVi:level.nameVi,isBoss:Boolean(level.isBoss)})),root.blueprint.levelId,root.blueprint);
      bossContext.previewContext=root;bossContext.previewAnswers={};
    }
    const scenes=(gameConfig.scene as (new()=>Phaser.Scene)[]).map(S=>new S());const key='Gameplay'+compiled.screenId+'Scene';const first=scenes.find(s=>s.sys.settings.key===key);if(!first)throw Error('Unsupported scene');

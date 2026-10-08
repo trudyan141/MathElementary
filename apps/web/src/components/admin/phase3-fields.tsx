@@ -1,4 +1,5 @@
 'use client';
+import {ShapeCityFields} from './shape-city-fields';
 import {PublishedBossPool} from './published-boss-pool';
 import {RIVER_TREE_TOKENS} from '../../../../../packages/shared-types/src/river-games';
 import {PHASE3_PROFILES,phase3Default,compilePhase3,SOLID_IDS,SHAPE_NAMES,WEEK_NAMES} from '../../../../../packages/shared-types/src/phase3-games';
@@ -35,10 +36,11 @@ export function Phase3TeacherEditor({profile,data,onChange}:{profile:string;data
   const values:string[]=data[key]??[];
   return <FieldGroup className="rounded-lg border p-4"><p className="font-medium">{label}</p>{values.map((value,i)=><div key={i} className="flex flex-wrap items-end gap-3"><div className="min-w-40 flex-1"><TeacherSelect label={`Mảnh ${i+1}`} value={value} options={options} onChange={v=>patch({[key]:values.map((old,n)=>n===i?v:old)})}/></div><Button type="button" variant="outline" disabled={values.length<=min} onClick={()=>patch({[key]:values.filter((_,n)=>n!==i)})}>Xóa mảnh</Button></div>)}<Button type="button" variant="outline" disabled={values.length>=max||!options.length} onClick={()=>patch({[key]:[...values,options[0][0]]})}>Thêm mảnh</Button></FieldGroup>;
  };
+ if(data.cityVersion===1)return <ShapeCityFields data={data} onChange={onChange}/>;
  if(profile==='B10')return <FieldGroup>
   <TeacherSelect label="Nhân vật thử thách" value={data.bossActorAssetId??ISLAND_BOSSES[0].assetId} options={ISLAND_BOSSES.map(b=>[b.assetId,b.nameVi])} onChange={v=>patch({bossActorAssetId:v})}/>
-  <TeacherSelect label="Nguồn trò chơi của boss" value={data.bossSelection??'manual'} options={[["manual","10 cấu hình riêng (bản lịch sử)"],["published_region","Ngẫu nhiên 10 game đã xuất bản trong Sông Phép Trừ"]]} onChange={v=>patch({bossSelection:v})}/>
-  {data.bossSelection==='published_region'?<PublishedBossPool/>:<>
+  <TeacherSelect label="Nguồn trò chơi của boss" value={data.bossSelection??'manual'} options={[["manual","10 cấu hình riêng (bản lịch sử)"],["published_region","Ngẫu nhiên 10 game đã xuất bản trong vùng đã chọn"]]} onChange={v=>patch({bossSelection:v})}/>
+  {data.bossSelection==='published_region'?<PublishedBossPool regionId={data.bossRegionId}/>:<>
   <FieldDescription>Ra đúng 10 câu. Mỗi câu chọn dạng bài rồi sửa số, hình hoặc thời gian ngay bên dưới.</FieldDescription>
   {(data.questions??[]).map((question:Data,index:number)=>{
    const childProfile=question.profile??PHASE3_PROFILES.find(p=>p[2]==='task_variant'&&p[3]===question.mode)?.[0];

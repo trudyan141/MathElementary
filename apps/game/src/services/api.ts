@@ -531,7 +531,7 @@ export class GameApiService {
       const response=await fetch(apiUrl('/api/learning/map-availability?gradeLevel=1'),{cache:'no-store',signal:controller.signal});
       if(!response.ok)return false;
       const body=await response.json();if(body.gradeLevel!==1||!Array.isArray(body.regions))return false;
-      this.mapAvailability={number_forest:false,addition_village:false,subtraction_river:false};
+      this.mapAvailability={number_forest:false,addition_village:false,subtraction_river:false,shape_city:false,measurement_mountain:false,time_castle:false};
       for(const entry of body.regions)if(typeof entry.regionId==='string'&&typeof entry.available==='boolean')this.mapAvailability[entry.regionId]=entry.available;
       try{localStorage.setItem('math_map_availability_grade1',JSON.stringify(this.mapAvailability));}catch{}
       return true;
@@ -548,7 +548,7 @@ export class GameApiService {
           if(!res.ok)throw new Error('Catalog fetch failed');
           const body=await res.json();
           if(body.released===false){this.mapAvailability[regionId]=false;try{localStorage.setItem('math_map_availability_grade1',JSON.stringify(this.mapAvailability));}catch{}}
-          if(['addition_village','subtraction_river'].includes(regionId)&&body.source!=='database')throw new Error('Published Admin catalog required');
+          if(['addition_village','subtraction_river','shape_city'].includes(regionId)&&body.source!=='database')throw new Error('Published Admin catalog required');
           const levels=Array.isArray(body.levels)?body.levels:[];
           if(body.source==='database'){try{localStorage.setItem(regionId==='addition_village'?'math_published_addition_catalog':'math_published_catalog_'+regionId,JSON.stringify(levels));}catch{}}
           return levels;

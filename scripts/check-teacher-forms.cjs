@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=path.resolve(__dirname,'..'),{createRequire}=require('node:module'),req=createRequire(path.join(root,'apps/web/package.json'));
 const ts=req('typescript'),React=req('react'),{renderToStaticMarkup}=req('react-dom/server');
 const cache=new Map();
-function load(file){file=path.resolve(file);if(file.endsWith(".json"))return JSON.parse(fs.readFileSync(file,"utf8"));if(cache.has(file))return cache.get(file).exports;const mod={exports:{}};cache.set(file,mod);const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText;vm.runInNewContext(code,{module:mod,exports:mod.exports,require:name=>{if(file.endsWith('/models/lessonSession.ts')&&name==='./regionPath')return {blueprintForLevel:()=>{throw Error('Base blueprint must not re-resolve campaign content');}};if(name.startsWith('.')||name.startsWith('@/')){let f=name.startsWith('@/')?path.join(root,'apps/web',name.slice(2)):path.resolve(path.dirname(file),name);for(const ext of ['.ts','.tsx','.js'])if(fs.existsSync(f+ext))return load(f+ext);return load(f);}return req(name);},console,process,URL,setTimeout,clearTimeout},{filename:file});return mod.exports;}
+function load(file){file=path.resolve(file);if(file.endsWith(".json"))return JSON.parse(fs.readFileSync(file,"utf8"));if(cache.has(file))return cache.get(file).exports;const mod={exports:{}};cache.set(file,mod);const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{fileName:file,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText;vm.runInNewContext(code,{module:mod,exports:mod.exports,require:name=>{if(file.endsWith('/models/lessonSession.ts')&&name==='./regionPath')return {blueprintForLevel:()=>{throw Error('Base blueprint must not re-resolve campaign content');}};if(name.startsWith('.')||name.startsWith('@/')){let f=name.startsWith('@/')?path.join(root,'apps/web',name.slice(2)):path.resolve(path.dirname(file),name);for(const ext of ['.ts','.tsx','.js'])if(fs.existsSync(f+ext))return load(f+ext);return load(f);}return req(name);},console,process,URL,setTimeout,clearTimeout},{filename:file});return mod.exports;}
 const base=path.join(root,'apps/web/src/components/admin'),p3=load(base+'/phase3-fields.tsx'),controls=load(base+'/teacher-controls.tsx');
 const builder=load(root+'/apps/web/src/lib/game-builder.ts'),phase=load(root+'/packages/shared-types/src/phase3-games.ts'),runtime=load(root+'/packages/shared-types/src/content-runtime.ts');
 const presentation=load(root+'/apps/web/src/lib/game-template-presentation.ts');
@@ -13,11 +13,11 @@ const legacy=load(base+'/legacy-teacher-fields.tsx');
 const {LessonSession}=load(root+'/apps/game/src/models/lessonSession.ts');
 for(const template of builder.GAME_TEMPLATES){
  const bp=presentation.templateBlueprint(template);const compiled=runtime.compileContent(bp.levelId,bp.mechanicType,bp.gameplayData);
- if(!['count','sorting','shapes'].includes(template.id)){const session=new LessonSession(bp.levelId,undefined,undefined,true,0,{...compiled.blueprint,worldId:'addition_village',campaignConfig:{retry:{immediatelyRepeatWrongQuestion:false}}});assert.equal(session.questions.length,compiled.questions.length,template.id+' session should retain screen mapping');assert.equal(session.current.expected,compiled.questions[0].expected,template.id+' first answer must match the compiler');}
+ if(!['count','sorting','shapes','city-gate','city-missing'].includes(template.id)){const session=new LessonSession(bp.levelId,undefined,undefined,true,0,{...compiled.blueprint,worldId:'addition_village',campaignConfig:{retry:{immediatelyRepeatWrongQuestion:false}}});assert.equal(session.questions.length,compiled.questions.length,template.id+' session should retain screen mapping');assert.equal(session.current.expected,compiled.questions[0].expected,template.id+' first answer must match the compiler');}
  let el;
  if(p3.isPhase3Profile(template.id))el=React.createElement(p3.Phase3Fields,{profile:template.id,drafts:{},onChange:()=>{}});
  else if(special[template.id]){const [file,source,factory]=special[template.id];const value=factory==='extremeForTemplate'?load(root+'/apps/web/src/lib/extreme-builder.ts')[factory](template.id):load(root+'/packages/shared-types/src/'+source+'.ts')[factory]();el=React.createElement(load(base+'/'+file+'-fields.tsx')[names[file]],{value,onChange:()=>{}});}
- else el=React.createElement(legacy.LegacyTeacherFields,{templateId:template.id,value:builder.DEFAULT_BUILDER_VALUES,onChange:()=>{}});
+ else el=React.createElement(legacy.LegacyTeacherFields,{templateId:template.id,value:builder.templateBuilderValues(template.id),onChange:()=>{}});
  const html=renderToStaticMarkup(el);
  assert(html.includes('input')||html.includes('select')||html.includes('button'),template.id+' must have an authoring control');
  assert(!/textarea|adventureVersion|schemaVersion|answerSlot|layoutSeed|Seed |Cấu hình JSON|secondA|tokenAsset/.test(html),template.id+' exposes internals');
@@ -156,3 +156,36 @@ raft=edit('R02',raft,'TeacherSelect','Cách ghép bè',p=>p.onChange('1'));asser
 let groups=edit('R02',raft,'TeacherNumber','Bè 1: số khúc gỗ',p=>p.onChange(3));assert.equal(JSON.stringify(groups.groups),JSON.stringify([3,2,2,2]));assert.equal(groups.a,9);assert.equal(phase.compilePhase3('groups','task_variant',groups).questions[0].expected,5);
 assert.equal(phase.compilePhase3('harvest','task_variant',phase.phase3Default('R03')).questions[0].expected,3);
 console.log('PASS: visible R08 max20 saved round-trip, R02 group quantity conservation, R03 removed-amount grading.');
+
+// HK01 reuses the real puzzle model; test authoring/scoring/replay without Canvas or a live store.
+const cityDefault=builder.builderPayload('city-gate',builder.templateBuilderValues('city-gate'));
+assert.equal(JSON.stringify(cityDefault.targetSlots),JSON.stringify(['slot_circle','slot_triangle']));
+assert.equal(builder.inferTemplateId('puzzle_gate',cityDefault),'city-gate');
+assert.equal(JSON.stringify(builder.extractBuilderValues('city-gate',cityDefault).shapes),JSON.stringify(['circle','triangle']));
+const authoredCity={...cityDefault,authorNote:'retain'};
+assert.equal(JSON.stringify(builder.preserveBuilderPayload('city-gate',builder.extractBuilderValues('city-gate',authoredCity),authoredCity,cityDefault)),JSON.stringify(authoredCity));
+assert.throws(()=>runtime.compileContent('hk01','puzzle_gate',{...cityDefault,puzzleVersion:2}));
+assert.throws(()=>runtime.compileContent('hk01','puzzle_gate',{...cityDefault,puzzlePresentation:'unknown'}));
+assert.throws(()=>runtime.compileContent('hk01','puzzle_gate',{...cityDefault,targetSlots:['slot_circle','slot_triangle','slot_square']}));
+const {PuzzleGateRound}=load(root+'/apps/game/src/models/puzzleGate.ts');
+const cityCompiled=runtime.compileContent('hk01','puzzle_gate',cityDefault).blueprint;
+const cityRound=new PuzzleGateRound(cityCompiled);
+assert.equal(cityRound.place('triangle','slot_circle').correct,false);
+assert.equal(cityRound.filled.size,0);
+assert.equal(cityRound.place('circle','slot_circle').complete,false);
+assert.equal(cityRound.place('circle','slot_circle').accepted,false);
+assert.equal(cityRound.place('triangle','slot_triangle').complete,true);
+const space=load(root+'/packages/shared-types/src/practice-space.ts').exactPracticeSpace(cityCompiled);
+assert.equal(space.size,6n);
+const pairs=new Set();
+for(let rank=0n;rank<space.size;rank++){
+ const replay=space.at(rank,17);assert.equal(replay.gameplayData.puzzlePresentation,'city_gate');
+ const round=new PuzzleGateRound(replay);assert.equal(round.slots.length,2);
+ for(const slot of round.slots)assert.equal(round.place(round.mapping[slot].replace('shape_',''),slot).correct,true);
+ assert.equal(round.filled.size,2);pairs.add(JSON.stringify(replay.gameplayData.targetSlots));
+}
+assert.equal(pairs.size,6);
+const cityOCR=builder.parseMathQuestionHeuristic('Con ghép hình tròn và hình tam giác vào biển báo cổng thành.');
+assert.equal(cityOCR.templateId,'city-gate');assert.equal(cityOCR.topicNumber,0);
+assert.equal(builder.parseMathQuestionHeuristic('Ghép biển báo cổng thành'),null);
+console.log('PASS: HK01 default/edit/OCR, invalid context/version/slot rejection, wrong/drop/duplicate retention and all 6 exact replay pairs through PuzzleGateRound.');

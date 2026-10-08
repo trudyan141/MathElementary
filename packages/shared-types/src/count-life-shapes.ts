@@ -12,7 +12,7 @@ export const LIFE_ASSETS=[
  {assetId:'shape_triangle',nameVi:'Miếng ghép tam giác',shapeClass:'triangle'},
 ] as const;
 export type LifeObject={objectId:string;assetId:string;shapeClass:LifeShape;rotation:number};
-export type LifeData={objects:LifeObject[];targetShapes:LifeShape[];layoutSeed:number;practiceRange:{min:number;max:number}};
+export type LifeData={objects:LifeObject[];targetShapes:LifeShape[];layoutSeed:number;practiceRange:{min:number;max:number};shopVersion?:1};
 export function defaultLife():LifeData{return {objects:LIFE_ASSETS.map((a,i)=>({objectId:'object_'+(i+1),assetId:a.assetId,shapeClass:a.shapeClass,rotation:i===1?10:0})),targetShapes:['square','circle'],layoutSeed:1,practiceRange:{min:4,max:10}};}
 export function validateLife(payload:unknown):LifeData{
  const d=payload as LifeData,int=(n:unknown,min:number,max:number)=>typeof n==='number'&&Number.isInteger(n)&&n>=min&&n<=max;
@@ -20,11 +20,13 @@ export function validateLife(payload:unknown):LifeData{
  if(!Array.isArray(d.objects)||d.objects.length<4||d.objects.length>12)throw Error('Chọn từ 4 đến 12 đồ vật trên bàn.');
  if(!Array.isArray(d.targetShapes)||!d.targetShapes.length||d.targetShapes.length>4||new Set(d.targetShapes).size!==d.targetShapes.length||d.targetShapes.some(s=>!LIFE_SHAPES.includes(s)))throw Error('Chọn 1–4 loại hình khác nhau.');
  if(!d.practiceRange||!int(d.practiceRange.min,4,12)||!int(d.practiceRange.max,4,12)||d.practiceRange.min>=d.practiceRange.max)throw Error('Miền số đồ vật khi chơi lại phải gồm ít nhất hai số từ 4 đến 12.');
+ if(d.shopVersion!==undefined&&d.shopVersion!==1)throw Error('Phiên bản cửa hàng không hợp lệ');
+ if(d.shopVersion===1&&(d.objects.length>8||d.practiceRange.max>8))throw Error('Cửa hàng có tối đa 8 đồ vật cả khi chơi lại');
  const ids=new Set<string>(),objects=d.objects.map(o=>{
   if(!o||typeof o.objectId!=='string'||!/^object_[a-zA-Z0-9_-]{1,40}$/.test(o.objectId)||ids.has(o.objectId))throw Error('ID đồ vật hợp lệ và duy nhất.');ids.add(o.objectId);
   const asset=LIFE_ASSETS.find(a=>a.assetId===o.assetId);if(!asset||o.shapeClass!==asset.shapeClass)throw Error('Loại hình phải khớp sprite canonical; không phân loại từ pixel hoặc nhập asset tùy ý.');
   if(!int(o.rotation,-30,30))throw Error('Xoay mặt phẳng trong khoảng -30 đến 30 độ.');return {...o,objectId:o.objectId,assetId:asset.assetId,shapeClass:asset.shapeClass,rotation:o.rotation};
- });return {objects:objects.map(({objectId,assetId,shapeClass,rotation})=>({objectId,assetId,shapeClass,rotation})),targetShapes:[...d.targetShapes],layoutSeed:d.layoutSeed,practiceRange:{...d.practiceRange}};
+ });return {objects:objects.map(({objectId,assetId,shapeClass,rotation})=>({objectId,assetId,shapeClass,rotation})),targetShapes:[...d.targetShapes],layoutSeed:d.layoutSeed,practiceRange:{...d.practiceRange},...(d.shopVersion===1?{shopVersion:1 as const}:{})};
 }
 export const lifeCount=(d:LifeData,s:LifeShape)=>d.objects.filter(o=>o.shapeClass===s).length;
 export const lifePrompt=(d:LifeData,s?:LifeShape)=>s?`Có mấy đồ vật ${LIFE_NAMES[s]}? Con chọn số nhé.`:'Con đếm đồ vật theo hình dạng, mỗi đồ vật tính một lần nhé.';

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "version": "1.0.0",
   "phase": "shared",
-  "updatedAt": "2026-10-07",
+  "updatedAt": "2026-10-08",
   "families": {
     "author_chibi": {
       "familyId": "author_chibi",
@@ -3085,6 +3085,12 @@
               "y": 178,
               "width": 1391,
               "height": 739
+            },
+            "basket_front": {
+              "x": 74,
+              "y": 530,
+              "width": 1391,
+              "height": 387
             }
           },
           "consumers": [
@@ -3770,7 +3776,8 @@
           "consumers": [
             "03A",
             "03M",
-            "03GPlus"
+            "03GPlus",
+            "shape-city-regular"
           ],
           "phases": [
             1,
@@ -4041,7 +4048,11 @@
           },
           "consumers": [
             "05",
-            "02"
+            "02",
+            "HK03",
+            "CPost",
+            "HK15",
+            "SC04"
           ],
           "phases": [
             1,
@@ -5071,7 +5082,9 @@
             }
           },
           "consumers": [
-            "20B"
+            "20B",
+            "HK02",
+            "SC01"
           ],
           "phases": [
             1,
@@ -7513,6 +7526,39 @@
           "generator": "built-in image_gen",
           "source": "/Users/trunglk/.codex/generated_images/01a102a8-7b3b-71e2-9e00-219302923237/exec-749fa236-38d0-40f1-b389-6ebe558038bd.png",
           "promptSidecar": "assets/shared/characters/island-bosses/boss_time_dragon-v1.prompt.md"
+        },
+        "boss_geometry_robot_clap": {
+          "assetId": "boss_geometry_robot_clap",
+          "path": "assets/shared/characters/island-bosses/boss-geometry-robot-clap-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "frames": {
+            "open": {
+              "x": 200,
+              "y": 20,
+              "width": 600,
+              "height": 850
+            },
+            "closed": {
+              "x": 958,
+              "y": 20,
+              "width": 600,
+              "height": 850
+            }
+          },
+          "consumers": [
+            "04/island-celebration",
+            "VictoryScene/shape_city"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11c59-f70e-70f1-b812-ee3caba4f2a5/exec-2104399d-566e-49a7-8931-debf46be1100.png",
+          "sha256": "84df15b24e3d6a451763bbc70afde7e6e72f72183cfa915681a42f5673ae9805",
+          "promptSidecar": "assets/shared/characters/island-bosses/boss-geometry-robot-clap-v1.prompt.md"
         }
       }
     },
@@ -8176,7 +8222,10 @@
           "status": "art-approved",
           "dimensions": "256x256",
           "consumers": [
-            "00A"
+            "00A",
+            "HK19",
+            "boss-round-marker",
+            "boss-run-intro"
           ],
           "promptSidecar": "assets/shared/fx/newton/newton-v1.prompt.md"
         },
@@ -8186,7 +8235,10 @@
           "status": "art-approved",
           "dimensions": "256x256",
           "consumers": [
-            "00A"
+            "00A",
+            "HK19",
+            "boss-round-marker",
+            "boss-run-intro"
           ],
           "promptSidecar": "assets/shared/fx/newton/newton-v1.prompt.md"
         },
@@ -8286,8 +8338,320 @@
           "nativeSeamReady": false,
           "promptSidecar": "assets/shared/backgrounds/shape-city/shape-city-path-tile-v1.prompt.md",
           "consumers": [
-            "shape-city-map-review"
+            "shape-city-map-review",
+            "HK01",
+            "city-gate"
           ]
+        },
+        "shape_city_path_tile_v2": {
+          "assetId": "shape_city_path_tile_v2",
+          "path": "assets/shared/backgrounds/shape-city/shape-city-path-tile-v2.png",
+          "status": "approved",
+          "dimensions": "1774x887",
+          "anchor": {
+            "x": 0,
+            "y": 0.5
+          },
+          "nativeSeamReady": false,
+          "repeatApproved": true,
+          "promptSidecar": "assets/shared/backgrounds/shape-city/shape-city-path-tile-v2.prompt.md",
+          "consumers": [
+            "02/shape_city",
+            "region-map-preview"
+          ],
+          "sha256": "7df0c9eeb4a9d18aa907e9c5afe15d3462984cc208cf83ee7c1e3d0854f9ad44",
+          "source": "/Users/trunglk/.codex/generated_images/01a11c59-f70e-70f1-b812-ee3caba4f2a5/exec-0b7afba4-332e-49fd-8a17-afb25a7dafb6.png"
+        }
+      }
+    },
+    "shape_city_gate": {
+      "familyId": "shape_city_gate",
+      "description": "Cream/terracotta city arch with matching mint/cream double leaves; independent production assets, common canvas registration.",
+      "consumers": [
+        "HK01",
+        "HK18",
+        "city-gate",
+        "city-missing"
+      ],
+      "assets": {
+        "shape_city_gate_frame_v1": {
+          "assetId": "shape_city_gate_frame_v1",
+          "path": "assets/shared/props/shape-city/shape-city-gate-frame-v1.png",
+          "dimensions": "1536x1024",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "status": "review-required",
+          "consumers": [
+            "HK01",
+            "city-gate"
+          ],
+          "promptSidecar": "assets/shared/props/shape-city/shape-city-gate-frame-v1.prompt.md"
+        },
+        "shape_city_gate_door_left_v1": {
+          "assetId": "shape_city_gate_door_left_v1",
+          "path": "assets/shared/props/shape-city/shape-city-gate-doors-v1.png",
+          "dimensions": "1536x1024",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 0,
+              "width": 768,
+              "height": 1024
+            }
+          },
+          "status": "Founder-review-required",
+          "consumers": [
+            "HK01",
+            "HK18",
+            "city-gate",
+            "city-missing"
+          ],
+          "promptSidecar": "assets/shared/props/shape-city/shape-city-gate-doors-v1.prompt.md"
+        },
+        "shape_city_gate_door_right_v1": {
+          "assetId": "shape_city_gate_door_right_v1",
+          "path": "assets/shared/props/shape-city/shape-city-gate-doors-v1.png",
+          "dimensions": "1536x1024",
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "frames": {
+            "content": {
+              "x": 768,
+              "y": 0,
+              "width": 768,
+              "height": 1024
+            }
+          },
+          "status": "Founder-review-required",
+          "consumers": [
+            "HK01",
+            "HK18",
+            "city-gate",
+            "city-missing"
+          ],
+          "promptSidecar": "assets/shared/props/shape-city/shape-city-gate-doors-v1.prompt.md"
+        }
+      }
+    },
+    "shape_city_props": {
+      "familyId": "shape_city_props",
+      "description": "Independent AI Chibi production props for Admin-authored Shape City activities.",
+      "consumers": [
+        "shape-city-games"
+      ],
+      "assets": {
+        "city_facade": {
+          "assetId": "city_facade",
+          "path": "assets/shared/props/shape-city/city-facade-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-facade-v1.prompt.md",
+          "consumers": [
+            "shape-city-games"
+          ]
+        },
+        "city_shelf": {
+          "assetId": "city_shelf",
+          "path": "assets/shared/props/shape-city/city-shelf-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-shelf-v1.prompt.md",
+          "consumers": [
+            "shape-city-games"
+          ]
+        },
+        "city_train": {
+          "assetId": "city_train",
+          "path": "assets/shared/props/shape-city/city-train-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-train-v1.prompt.md",
+          "consumers": [
+            "shape-city-games"
+          ]
+        },
+        "city_fountain": {
+          "assetId": "city_fountain",
+          "path": "assets/shared/props/shape-city/city-fountain-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-fountain-v1.prompt.md",
+          "consumers": [
+            "shape-city-games"
+          ]
+        },
+        "city_crane": {
+          "assetId": "city_crane",
+          "path": "assets/shared/props/shape-city/city-crane-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-crane-v1.prompt.md",
+          "consumers": [
+            "shape-city-games"
+          ]
+        },
+        "city_stage": {
+          "assetId": "city_stage",
+          "path": "assets/shared/props/shape-city/city-stage-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-stage-v1.prompt.md",
+          "consumers": [
+            "shape-city-games"
+          ]
+        },
+        "city_cube_gift": {
+          "assetId": "city_cube_gift",
+          "path": "assets/shared/props/shape-city/city-cube-gift-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-cube-gift-v1.prompt.md",
+          "consumers": [
+            "shape-city-games"
+          ]
+        },
+        "city_dice": {
+          "assetId": "city_dice",
+          "path": "assets/shared/props/shape-city/city-dice-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-dice-v1.prompt.md",
+          "consumers": [
+            "shape-city-games"
+          ]
+        },
+        "city_flowerpot": {
+          "assetId": "city_flowerpot",
+          "path": "assets/shared/props/shape-city/city-flowerpot-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-flowerpot-v1.prompt.md",
+          "consumers": [
+            "shape-city-games"
+          ]
+        },
+        "city_bench": {
+          "assetId": "city_bench",
+          "path": "assets/shared/props/shape-city/city-bench-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-bench-v1.prompt.md",
+          "consumers": [
+            "shape-city-games"
+          ],
+          "status": "Founder-review-required",
+          "source": "/Users/trunglk/.codex/generated_images/01a111db-56fc-78b3-964e-f549b1cc6aa2/exec-a839de32-97bf-47b6-83c3-bde5d3c263e0.png"
+        },
+        "city_parcel": {
+          "assetId": "city_parcel",
+          "path": "assets/shared/props/shape-city/city-parcel-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-parcel-v1.prompt.md",
+          "consumers": [
+            "shape-city-games"
+          ],
+          "status": "Founder-review-required",
+          "source": "/Users/trunglk/.codex/generated_images/01a111db-56fc-78b3-964e-f549b1cc6aa2/exec-0eab1716-cf01-4364-80d1-f68e31effb15.png"
+        },
+        "city_tissue": {
+          "assetId": "city_tissue",
+          "path": "assets/shared/props/shape-city/city-tissue-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-tissue-v1.prompt.md",
+          "consumers": [
+            "shape-city-games"
+          ],
+          "status": "Founder-review-required",
+          "source": "/Users/trunglk/.codex/generated_images/01a111db-56fc-78b3-964e-f549b1cc6aa2/exec-8593940a-472d-4c02-87cd-830ba7df2fe0.png"
+        },
+        "city_toy_bear": {
+          "assetId": "city_toy_bear",
+          "path": "assets/shared/props/shape-city/city-toy-bear-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-toy-bear-v1.prompt.md",
+          "consumers": [
+            "shape-city-games"
+          ],
+          "status": "Founder-review-required",
+          "source": "/Users/trunglk/.codex/generated_images/01a111db-56fc-78b3-964e-f549b1cc6aa2/exec-70efddb4-96b4-4ec5-bcd9-a06e84ebc472.png"
+        },
+        "city_wagon": {
+          "assetId": "city_wagon",
+          "path": "assets/shared/props/shape-city/city-wagon-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-wagon-v1.prompt.md",
+          "consumers": [
+            "shape-city-games"
+          ],
+          "status": "Founder-review-required",
+          "source": "/Users/trunglk/.codex/generated_images/01a111db-56fc-78b3-964e-f549b1cc6aa2/exec-cda1a95c-4f8b-4fed-acae-db5ab77ef8c2.png"
+        },
+        "city_hook": {
+          "assetId": "city_hook",
+          "path": "assets/shared/props/shape-city/city-hook-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-hook-v1.prompt.md",
+          "consumers": [
+            "shape-city-games"
+          ],
+          "status": "Founder-review-required",
+          "source": "/Users/trunglk/.codex/generated_images/01a111db-56fc-78b3-964e-f549b1cc6aa2/exec-7e80dd62-fade-499f-8923-b8f44c6e0b1d.png",
+          "frames": {
+            "cable": {
+              "x": 475,
+              "y": 90,
+              "width": 80,
+              "height": 250
+            }
+          }
+        },
+        "city_curtain": {
+          "assetId": "city_curtain",
+          "path": "assets/shared/props/shape-city/city-curtain-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-curtain-v1.prompt.md",
+          "consumers": [
+            "shape-city-games"
+          ],
+          "status": "Founder-review-required",
+          "source": "/Users/trunglk/.codex/generated_images/01a111db-56fc-78b3-964e-f549b1cc6aa2/exec-c9e07cf5-8547-4f9c-8e47-54e352989988.png"
+        },
+        "city_mail_van": {
+          "assetId": "city_mail_van",
+          "path": "assets/shared/props/shape-city/city-mail-van-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-mail-van-v1.prompt.md",
+          "consumers": [
+            "shape-city-games"
+          ],
+          "status": "Founder-review-required",
+          "source": "/Users/trunglk/.codex/generated_images/01a111db-56fc-78b3-964e-f549b1cc6aa2/exec-85b5845b-842e-4091-b18e-2e62c6cd4b12.png"
+        },
+        "city_delivery_bell": {
+          "assetId": "city_delivery_bell",
+          "path": "assets/shared/props/shape-city/city-delivery-bell-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-delivery-bell-v1.prompt.md",
+          "revision": 1,
+          "dimensions": "1312x1199",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 278,
+              "y": 44,
+              "width": 754,
+              "height": 1063
+            }
+          },
+          "consumers": [
+            "shape-city-games",
+            "SC03",
+            "HK09"
+          ],
+          "status": "Founder-review-required"
+        },
+        "city_train_modular": {
+          "assetId": "city_train_modular",
+          "path": "assets/shared/props/shape-city/city-train-modular-v1.png",
+          "promptSidecar": "assets/shared/props/shape-city/city-train-modular-v1.prompt.md",
+          "consumers": [
+            "shape-city-games"
+          ],
+          "frames": {
+            "engine": {
+              "x": 0,
+              "y": 0,
+              "width": 1043,
+              "height": 754
+            },
+            "coach": {
+              "x": 1043,
+              "y": 0,
+              "width": 1044,
+              "height": 754
+            }
+          },
+          "status": "Founder-review-required"
         }
       }
     }

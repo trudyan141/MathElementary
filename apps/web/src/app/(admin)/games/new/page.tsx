@@ -58,6 +58,7 @@ import {
 import {
   GAME_TEMPLATES,
   DEFAULT_BUILDER_VALUES,
+  templateBuilderValues,
   builderPayload,
   builderError,
   type BuilderValues,
@@ -193,6 +194,9 @@ export default function NewGamePage() {
     const requested = new URLSearchParams(window.location.search).get(
       "curriculumNodeId",
     );
+    const requestedRegion=new URLSearchParams(window.location.search).get('region');
+    const selectedRegion=curriculum.data?.regions.find(r=>r.region_id===requestedRegion);
+    if(!requested&&selectedRegion){setGrade(selectedRegion.grade_level);setRegion(selectedRegion.region_id);didPrefill.current=true;return;}
     const n = curriculum.data?.curriculumNodes.find(
       (n) => n.node_id === requested,
     );
@@ -204,7 +208,7 @@ export default function NewGamePage() {
     }
   }, [curriculum.data]);
 
-  useEffect(()=>{const requested=new URLSearchParams(window.location.search).get('template');const chosen=GAME_TEMPLATES.find(t=>t.id===requested);if(chosen){setTemplateId(chosen.id);setLevel(chosen.level);}},[]);
+  useEffect(()=>{const requested=new URLSearchParams(window.location.search).get('template');const chosen=GAME_TEMPLATES.find(t=>t.id===requested);if(chosen){setTemplateId(chosen.id);setLevel(chosen.level);setValues(templateBuilderValues(chosen.id));if(chosen.id==='city-gate'){metadata.setValue('name',chosen.name);metadata.setValue('prompt','Con ghép hình vào hai biển để mở cổng thành nhé.');}}},[]);
   const template = GAME_TEMPLATES.find((t) => t.id === templateId)!;
   const draftPreview = useMemo(() => {
     try {
@@ -222,11 +226,11 @@ export default function NewGamePage() {
         : templateId === 'composite' ? compositePrompt(composite)
         : isExtremeTemplate(templateId) ? extremeBuilderPrompt(extreme)
         : `Bé hãy cùng Nene chơi ${name.trim()} nhé!`);
-      return { blueprint: { levelId: `admin-${templateId}`, mechanicType: template.mechanic, gameplayData, questionPromptVi, nameVi: name.trim() || template.name }, invalid: false };
+      return { blueprint: { levelId: `admin-${templateId}`, worldId:region||undefined, mechanicType: template.mechanic, gameplayData, questionPromptVi, nameVi: name.trim() || template.name }, invalid: false };
     } catch {
       return { blueprint: null, invalid: true };
     }
-  }, [template, templateId, phase3Drafts, categories, matchGroups, pictureSums, lifeShapes, composite, extreme, values, prompt, name]);
+  }, [template, templateId, phase3Drafts, categories, matchGroups, pictureSums, lifeShapes, composite, extreme, values, prompt, name, region]);
   const supportedTemplateCount = GAME_TEMPLATES.length;
   const supportedMechanicCount = new Set(GAME_TEMPLATES.map((item) => item.mechanic)).size;
   const node = curriculum.data?.curriculumNodes.find(
@@ -355,7 +359,7 @@ export default function NewGamePage() {
           </div>
 
           <GameTemplatePicker selectedId={templateId} open={pickerOpen} onOpenChange={setPickerOpen} onSelect={t=>{
-            setTemplateId(t.id);setLevel(t.level);setValues({...DEFAULT_BUILDER_VALUES});
+            setTemplateId(t.id);setLevel(t.level);setValues(templateBuilderValues(t.id));
             setExtreme(extremeForTemplate(t.id));setComposite(defaultComposite());setLifeShapes(defaultLife());setCategories(defaultCategories());setMatchGroups(defaultMatchGroups());setPictureSums(defaultPictureSums());change();
           }}/>
 
@@ -479,10 +483,9 @@ export default function NewGamePage() {
                     <option
                       key={r.region_id}
                       value={r.region_id}
-                      disabled={!r.is_active}
                     >
                       {r.name_vi}
-                      {!r.is_active ? " — chưa mở" : ""}
+                      {!r.is_active ? " — chưa phát hành (soạn bản nháp)" : ""}
                     </option>
                   ))}
               </select>

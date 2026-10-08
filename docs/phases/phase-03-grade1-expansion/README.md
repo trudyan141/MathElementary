@@ -1,12 +1,14 @@
 # Phase 3 — điều hướng hiện hành
 
+Bộ game thành phố: [contract runtime/authoring Admin](shape-city-games-contract.md), [kế hoạch Founder](shape-city-founder-review-2026-10-07.md), [nhật ký và ID thực tế](../../CHANGELOG.md#shape-city-plan-2026-10-07).
+
 Đọc [lộ trình/owner hiện hành](implementation-plan.md), rồi plan đảo/package đúng việc. Dùng `pnpm docs:log -- --feature subtraction_river` hoặc `--feature addition_village` để tìm tiến độ. Sông 15 là quy mô plan đã chốt; Làng 15 là snapshot Founder từng xác nhận, không cố định số trạm. Khi cần catalog hiện tại, kiểm database hoặc Admin/API live theo [quy trình](../../documentation-policy.md#dữ-liệu-admin-động-và-số-trạm); không suy số hiện tại từ log. Không nạp các plan/archive cũ hoặc suy scope hiện hành từ tổng 64/110/111.
 
 ## Package hiện có
 
 ## Các tài liệu review và triển khai
 
-Phần tiếp theo sau Sông: [kế hoạch Thành Phố Hình Khối để Founder duyệt](shape-city-founder-review-2026-10-07.md). Bản này xác minh phạm vi hình/khối lớp1, rà mẫu source và đề xuất 5 mini game mới SC01–SC05; từng màn ghi rõ mẫu reuse/nâng cấp/mới, nhiệm vụ, animation, asset, boss, map và luồng Admin. Quy mô 19 trạm là đề xuất thiết kế, không phải catalog live. Review map tại `/maps/1/shape_city` theo [contract](shape-city-map-contract.md); tách rõ bố cục minh họa và trạm thật Admin. Trạng thái duyệt và triển khai tra nhật ký feature `shape_city`.
+Phần Thành Phố Hình Khối: [kế hoạch thiết kế Founder](shape-city-founder-review-2026-10-07.md). Bản này xác minh phạm vi hình/khối lớp1, rà mẫu source và đề xuất 5 mini game mới SC01–SC05; từng màn ghi rõ mẫu reuse/nâng cấp/mới, nhiệm vụ, animation, asset, boss, map và luồng Admin. Quy mô 19 trạm là đề xuất thiết kế, không phải catalog live. Review/publish map tại `/maps/1/shape_city` theo [contract](shape-city-map-contract.md), dùng editor chung với Sông và trạm thật Admin; không dùng fixture19 làm catalog. HK01 theo [contract cổng thành](shape-city-hk01-contract.md), cùng runtime và đầy đủ authoring/default. Trạng thái duyệt, manual gameplay, catalog publish hiện hành và gate bản đồ/client còn thiếu tra [nhật ký feature `shape_city`](../../CHANGELOG.md#shape-city-plan-2026-10-07). Sau khi hoàn tất gói đảo Thành phố, thứ tự kế tiếp là Đỉnh Núi Đo Lường → Lâu Đài Thời Gian → tích hợp 3.F; không dùng proposal cũ thay danh sách Admin.
 
 Mở [kế hoạch review mới 04/10/2026](founder-review-plan-2026-10-03.md) trước. Bản này giải thích kiểm kê game, thứ tự làm, cách xếp 5 đảo và thao tác/animation dự kiến bằng tiếng Việt. [Kịch bản chi tiết 54 màn trước đây](../../CHANGELOG.md#docs-migrated-founder-review-plan) và [bản đồ level](curriculum-level-map.md) được giữ làm tài liệu lịch sử; mapping sẽ được cập nhật theo audit mechanic và scope 111 node.
 

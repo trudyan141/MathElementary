@@ -1,3 +1,4 @@
+import {AUTHORING_SET_SCHEMA,bindAuthoringEntry,sameAuthoredPayload} from '@/src/lib/game-authoring-set';
 import { ensureAdditionAdminCatalog } from '@/src/lib/addition-admin-catalog';
 import { ORDERED_PLACEMENTS_CTE } from '@/src/lib/game-placement';
 import { compileContent } from '@/src/lib/content';
@@ -27,6 +28,8 @@ export async function GET(request: NextRequest) {
   const regionId = searchParams.get('regionId');
   const status = searchParams.get('status');
   const mechanic = searchParams.get('mechanic');
+  const authoringSet=searchParams.get('authoringSet');
+  if(authoringSet&&authoringSet!=='shape-city-approved-2026-10-07')return NextResponse.json({error:'Invalid authoring set'},{status:400});
 
   let page: Page;
   try { page = readPage(request.nextUrl.searchParams); }
@@ -34,9 +37,10 @@ export async function GET(request: NextRequest) {
 
   try {
     // Bootstrap missing tested island games into the author's bank; never overwrite edits.
-    const syncCreated=!(await adminDenied(session,'author'))?await ensureAdditionAdminCatalog(pool):[];
+    const syncCreated=!authoringSet&&!(await adminDenied(session,'author'))?await ensureAdditionAdminCatalog(pool):[];
     if(syncCreated.length)await recordAdminAudit(session.userId,'sync_addition_catalog','region','addition_village',{created:syncCreated,source:'addition-illustrated-v3',status:'published'});
     const summary = searchParams.get('summary') === '1';
+    const authoringTable=authoringSet?Boolean((await pool.query("SELECT to_regclass('game_authoring_set_entries') AS present")).rows[0]?.present):false;
     let query = `
       WITH ${ORDERED_PLACEMENTS_CTE}
       SELECT 
@@ -61,7 +65,7 @@ export async function GET(request: NextRequest) {
         v.question_prompt_vi AS "questionPromptVi",
         ${summary ? '' : 'v.gameplay_payload AS "gameplayData", v.deterministic_validation AS "deterministicValidation",'}
         p.order_index AS "pathOrder",
-        p.is_boss AS "isBoss"
+        p.is_boss AS "isBoss"${authoringTable?`, (SELECT e.station_code FROM game_authoring_set_entries e WHERE e.blueprint_id=b.blueprint_id AND e.authoring_set=$1) AS "stationCode"`:""}
       FROM game_blueprints b
       LEFT JOIN game_region_catalogs r ON b.region_id = r.region_id
       LEFT JOIN game_blueprint_versions v ON b.active_version_id = v.version_id
@@ -75,6 +79,7 @@ export async function GET(request: NextRequest) {
     const values: any[] = [];
     let idx = 1;
 
+    if(authoringSet){const key=idx++;query+=` AND b.region_id='shape_city' AND (v.gameplay_payload->>'authoringSet'=$${key}${authoringTable?` OR EXISTS(SELECT 1 FROM game_authoring_set_entries e WHERE e.blueprint_id=b.blueprint_id AND e.authoring_set=$${key})`:''})`;values.push(authoringSet);}
     if (regionId) {
       query += ` AND b.region_id = $${idx++}`;
       values.push(regionId);
@@ -161,6 +166,22 @@ export async function POST(request: NextRequest) {
     try {
       await client.query('BEGIN');
       await client.query('LOCK TABLE game_level_placements IN SHARE ROW EXCLUSIVE MODE');
+      // Explicit draft-set saves are resumable. The placement lock serializes concurrent
+      // requests; immutable revisions, hidden/deleted records and author edits stay intact.
+      if(regionId==='shape_city'&&gameplayData.authoringSet==='shape-city-approved-2026-10-07'&&/^HK(0[1-9]|1[0-9])$/.test(gameplayData.stationCode)){
+        await client.query(AUTHORING_SET_SCHEMA);
+        const assigned=await client.query(`SELECT b.blueprint_id,b.active_version_id,b.lifecycle_status FROM game_authoring_set_entries e JOIN game_blueprints b ON b.blueprint_id=e.blueprint_id WHERE e.authoring_set=$1 AND e.station_code=$2`,[gameplayData.authoringSet,gameplayData.stationCode]);
+        if(assigned.rowCount){const row=assigned.rows[0];await client.query('COMMIT');return NextResponse.json({success:true,blueprintId:row.blueprint_id,versionId:row.active_version_id,status:row.lifecycle_status,reused:true});}
+        const existing=await client.query(`SELECT b.blueprint_id,b.active_version_id,b.lifecycle_status FROM game_blueprints b JOIN game_blueprint_versions v ON v.blueprint_id=b.blueprint_id WHERE b.region_id=$1 AND v.gameplay_payload->>'authoringSet'=$2 AND v.gameplay_payload->>'stationCode'=$3 ORDER BY v.version_number DESC LIMIT 1`,[regionId,gameplayData.authoringSet,gameplayData.stationCode]);
+        if(existing.rowCount){const row=existing.rows[0];await bindAuthoringEntry(client,gameplayData.authoringSet,gameplayData.stationCode,row.blueprint_id);await client.query('COMMIT');return NextResponse.json({success:true,blueprintId:row.blueprint_id,versionId:row.active_version_id,status:row.lifecycle_status,reused:true});}
+      }
+      // Recover only an exact, unique draft created before set provenance was stored separately.
+      if(regionId==='shape_city'&&gameplayData.authoringSet==='shape-city-approved-2026-10-07'&&['HK10','HK11','HK13'].includes(gameplayData.stationCode)){
+        const candidates=await client.query(`SELECT b.blueprint_id,b.active_version_id,b.lifecycle_status,v.gameplay_payload FROM game_blueprints b JOIN game_blueprint_versions v ON v.version_id=b.active_version_id WHERE b.region_id=$1 AND b.mechanic_type=$2 AND b.source_type='manual' AND v.name_vi=$3 AND v.version_number=1 AND v.grade_level=$4`,[regionId,mechanicType,nameVi,body.gradeLevel??1]);
+        const exact=candidates.rows.filter(row=>sameAuthoredPayload(compileContent('draft',mechanicType,row.gameplay_payload).blueprint.gameplayData,compiled.blueprint.gameplayData));
+        if(exact.length>1)throw Error('Có nhiều bản nháp trùng nội dung; cần chọn game trước khi nối bộ.');
+        if(exact.length===1){const row=exact[0];await bindAuthoringEntry(client,gameplayData.authoringSet,gameplayData.stationCode,row.blueprint_id);await client.query('COMMIT');return NextResponse.json({success:true,blueprintId:row.blueprint_id,versionId:row.active_version_id,status:row.lifecycle_status,reused:true});}
+      }
       if(curriculumNodeId!==undefined){
         if(typeof curriculumNodeId!=='string'||!curriculumNodeId){await client.query('ROLLBACK');return NextResponse.json({error:'Chọn mục tiêu học tập hợp lệ.'},{status:400});}
         const nodes=await client.query('SELECT * FROM game_curriculum_nodes WHERE node_id=$1 AND region_id=$2 AND grade_level=$3 FOR SHARE',[curriculumNodeId,regionId,body.gradeLevel ?? 1]);
@@ -258,6 +279,7 @@ export async function POST(request: NextRequest) {
         [regionId]
       );
 
+      if(regionId==='shape_city'&&gameplayData.authoringSet==='shape-city-approved-2026-10-07'&&/^HK(0[1-9]|1[0-9])$/.test(gameplayData.stationCode))await bindAuthoringEntry(client,gameplayData.authoringSet,gameplayData.stationCode,blueprintId);
       await client.query('COMMIT');
 
       await recordAdminAudit(

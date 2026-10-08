@@ -1,0 +1,15 @@
+# Cánh cửa đồng bộ cổng thành phố
+
+Independent AI production sprite, built-in imagegen. Reference: existing production frame `shape_city_gate_frame_v1`, style/alignment only; no mockup extraction. Both leaves are generated together to preserve one palette, shallow arch and exact middle seam. Full canvas 1536×1024, split into runtime content frames at x768 without modifying bitmap pixels. Source: exec-3d2b3230-f4f4-486d-a619-877acde339e2.png.
+
+## Prompt tạo mới
+
+Generate a NEW independent production game asset: the CLOSED DOUBLE DOOR PANEL ONLY that precisely fills the empty arch opening of the provided reference stone gate. Reference is an existing production frame for alignment/style ONLY; do not redraw or include the stone frame, flowers, background or any reference pixels. Output landscape transparent PNG 1536x1024 with the exact same camera, registration and canvas as reference. Door silhouette spans x=355 to1181, bottom y=956. Top is a shallow smooth arch from (355,350) through (768,190) to(1181,350). Two equal leaves join exactly at vertical x=768; inner edges completely straight. Outer edges vertical below arch. Extend a little behind stone jambs so no gaps when the separate stone frame is overlaid. Warm pastel MINT TEAL painted wooden panels with warm cream frame/beading and small terracotta accents, soft chocolate brown #5C3D2E outlines, clean handpainted 2D Chibi storybook gouache, matte two-tone shading matching reference. Large plain flat unadorned areas in the middle of both leaves for runtime shape sockets; no baked holes, shapes, handles, ivy, vines, geometric symbols, locks, text or signs. Cute polished toy-town craftsmanship, no dark realistic timber planks. Door only, outside silhouette is REAL CLEAR ALPHA including margins, absolutely no glow, no colored haze, no shadows outside silhouette, no floor. Keep both leaves together as one perfectly fitted asset to be split at x768 into independently animated game textures; seamless center join. Orthographic frontal, no perspective, no 3D.
+
+## Prompt làm sạch nền
+
+Remove only all exterior brown/beige glow, haze, wash and shadows to fully transparent alpha. Preserve both mint/cream/terracotta leaves, shape, colors, size, position, canvas1536×1024 and center seam x768. Do not crop, zoom, move or redraw; retain outer trim. No feathering or vignette.
+
+## Registration và consumer
+
+HK01/city-gate and HK18/city-missing share these leaves in PuzzleGateScene, in Admin preview and client. Whole-frame registration: stone frame center(canvasWidth/2,500), height640; door sheet equivalent center(canvasWidth/2,540), height540. Each half center offset±202.5; neither mirrored nor stretched. Aperture geometry mask clips exterior wash and conceals leaves while sliding behind stone. Sockets/tokens remain separate canonical assets; all four replay shape variants stay supported. Legacy Forest puzzle_gate_leaf remains unchanged for its original consumers. Founder art/closed–open/resize manual review required; generation does not certify clean alpha or fit in runtime.

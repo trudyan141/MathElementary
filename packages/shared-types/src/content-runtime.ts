@@ -8,7 +8,7 @@ import { ADDITION_LEVELS } from './addition-island';
 import {validateExtremeData,extremeAnswers,extremePrompt,EXTREME_SCREEN_ID} from './select-extreme';
 import {validateComposite,compositeQuestions,compositePrompt,COMPOSITE_SCREEN_ID} from './composite-shapes';
 import {validatePictureSums,pictureSumQuestions,pictureSumsPrompt,pictureSumAnswersAreUnique,PICTURE_SUM_SCREEN_ID} from './picture-sums';
-export const CONTENT_RUNTIME_REVISION='phase3-v25-boss-preview-flow';
+export const CONTENT_RUNTIME_REVISION='phase3-v33-city-modular-train';
 export type RuntimeQuestion={id:string; expected:string|number; options:(string|number)[]; acceptedAnswers?:(string|number)[]};
 export function questionAccepts(question:RuntimeQuestion,value:unknown){return question.options.includes(value as string|number)&&(question.acceptedAnswers||[question.expected]).includes(value as string|number);}
 export type CompiledContent={blueprint:PrebuiltLevelBlueprint;screenId:string;questions:RuntimeQuestion[]};
@@ -101,6 +101,9 @@ export function compileContent(id:string,mechanic:string,payload:unknown,prompt=
   indices.forEach((index:number)=>{const answer=full[index];const options=indices.length===1?d.options:numberLineOptions(answer);q(answer,options,indices.length===1?'answer':'stone:'+index);});break;
  }
  case 'puzzle_gate':{
+  if(d.puzzlePresentation!==undefined&&(!['city_gate','city_missing'].includes(d.puzzlePresentation)||d.puzzleVersion!==1))fail('Unsupported puzzle presentation/version');
+  if(d.puzzlePresentation==='city_gate'&&(!Array.isArray(d.targetSlots)||d.targetSlots.length>2))fail('Cổng thành có tối đa hai biển hình.');
+  if(d.puzzlePresentation==='city_missing'&&(!Array.isArray(d.targetSlots)||d.targetSlots.length!==1||d.availableShapes?.length!==4))fail('Cổng thiếu cần một khe và bốn lựa chọn.');
   const shapes=['circle','square','triangle','rectangle'];if(!Array.isArray(d.availableShapes)||new Set(d.availableShapes).size!==d.availableShapes.length||d.availableShapes.some((v:any)=>!shapes.includes(v))||!Array.isArray(d.targetSlots)||!d.targetSlots.length||d.targetSlots.length>4||new Set(d.targetSlots).size!==d.targetSlots.length)fail('Invalid shape puzzle');
   const mapping:Record<string,string>={};for(const slot of d.targetSlots){if(typeof slot!=='string'||!slot.startsWith('slot_')||!d.availableShapes.includes(slot.slice(5)))fail('Unsupported shape slot');mapping[slot]='shape_'+slot.slice(5);q(slot.slice(5),d.availableShapes,slot);}
   validation={slotsMapping:mapping,isValid:true};screenId='03F';break;

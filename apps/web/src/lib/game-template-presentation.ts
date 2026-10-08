@@ -1,4 +1,5 @@
-import {GAME_TEMPLATES,builderPayload,DEFAULT_BUILDER_VALUES,inferTemplateId} from './game-builder';
+import {CITY_PROFILES} from '../../../../packages/shared-types/src/shape-city-games';
+import {GAME_TEMPLATES,builderPayload,templateBuilderValues,inferTemplateId} from './game-builder';
 import forestSeed from '../../../../docs/seed-levels-phase1.json';
 import {ADDITION_LEVELS} from '../../../../packages/shared-types/src/addition-island';
 export type GameTemplate=(typeof GAME_TEMPLATES)[number];
@@ -10,6 +11,19 @@ const catalogReferences = [
 export function templateReferences(t:GameTemplate){return catalogReferences.filter(level=>level.templateId===t.id);}
 export function templateSearchText(t:GameTemplate){return [t.id,t.name,templateCategory(t),templateDescription(t),...templateReferences(t).map(level=>`${level.id} ${level.name} ${level.region}`)].join(' ');}
 export const PHASE3_DESCRIPTIONS:Record<string,string>={
+ SC01:'So sánh hai ngôi nhà, tìm cửa sổ sai rồi thay bằng đúng hình.',
+ SC02:'Ghép các mảnh thành chiếc xe giống mẫu; lắp xong bánh quay và xe lăn.',
+ SC03:'Lấy đủ bộ khối theo đơn hình ảnh; sửa khối chọn nhầm trước khi giao.',
+ SC04:'Giao kiện sang trái, phải hoặc ở giữa hòm thư và ghế.',
+ SC05:'Dựng mô hình giống mẫu, đặt đủ khối đỡ trước khối phía trên.',
+ CPost:'Kéo 4–6 kiện vào các hòm có nhãn hình giống nhau; toàn đơn thấy cùng màn.',
+ CShelf:'Đặt gấu đồ chơi ở trên hoặc dưới chiếc hộp trong kệ.',
+ CTrain:'Đặt toa hàng trước hoặc sau toa có cờ theo hướng đầu máy sang phải.',
+ CFountain:'Đặt chậu hoa bên trái hoặc bên phải đài phun theo góc nhìn của bé.',
+ CGift:'Chọn hộp quà có dạng khối lập phương hoặc hộp chữ nhật được yêu cầu.',
+ CMatch:'Chọn đồ vật đời sống cùng dạng với khối mẫu.',
+ CStage:'Đặt gói hàng phía trước hoặc phía sau sân khấu; lớp trước che đúng vật ở sau.',
+ CRadio:'Nghe tên rồi chọn một trong bốn hình; caption hỗ trợ khi tắt tiếng.',
  H1:'Bé kéo bó chục và que đơn vị vào hai khay để dựng số, rồi xác nhận.',
  H2:'Gom đúng mười que rồi buộc thành bó, hoặc mở một bó để thấy mười que rời.',
  H3:'Nhìn bảng số theo hàng và cột, chọn số điền vào ô còn thiếu.',
@@ -55,9 +69,10 @@ export const PHASE3_DESCRIPTIONS:Record<string,string>={
 };
 export function templateDescription(t:GameTemplate){return PHASE3_DESCRIPTIONS[t.id]||t.description;}
 export function templateCategory(t:GameTemplate){
+ if(CITY_PROFILES.some(p=>p[0]===t.id))return 'Hình học';
  if(/^H/.test(t.id))return 'Số và thứ tự';if(/^I/.test(t.id))return 'Đo lường';
  if(/^[JK]/.test(t.id))return 'Thời gian';if(/^[LG]/.test(t.id))return 'Hình học';
  if(/^[ASMR]/.test(t.id))return t.id==='A05'?'So sánh':'Cộng và trừ';
  if(t.id==='B10')return 'Tổng hợp';return t.group==='Phép tính'?'Cộng và trừ':t.group;
 }
-export function templateBlueprint(t:GameTemplate){return {levelId:'template-'+t.id,mechanicType:t.mechanic,gameplayData:builderPayload(t.id,{...DEFAULT_BUILDER_VALUES}),questionPromptVi:'',nameVi:t.name};}
+export function templateBlueprint(t:GameTemplate){return {levelId:'template-'+t.id,mechanicType:t.mechanic,gameplayData:builderPayload(t.id,templateBuilderValues(t.id)),questionPromptVi:'',nameVi:t.name};}

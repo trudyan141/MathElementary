@@ -3,7 +3,7 @@ export const COMPOSITE_SCREEN_ID='03O';
 export const COMPOSITE_SHAPES=['triangle','square','rectangle','pentagon'] as const;
 export type CompositeShape=typeof COMPOSITE_SHAPES[number];
 export const SHAPE_NAMES:Record<CompositeShape,string>={triangle:'tam giác',square:'hình vuông',rectangle:'hình chữ nhật',pentagon:'ngũ giác'};
-export type CompositeData={family:'triangle-fan'|'square-grid'|'rectangle-grid'|'pentagon-house';parts:number;rows:number;columns:number;targetShapes:CompositeShape[];includeSquares:boolean;rotation:0|90|180|270;optionOrder:number;markingMode?:'trace'};
+export type CompositeData={family:'city-house'|'triangle-fan'|'square-grid'|'rectangle-grid'|'pentagon-house';parts:number;rows:number;columns:number;targetShapes:CompositeShape[];includeSquares:boolean;rotation:0|90|180|270;optionOrder:number;markingMode?:'trace'};
 export type Point={x:number;y:number};
 export type Diagram={vertices:Point[];segments:[number,number][]};
 export type CountedPolygon={vertices:number[];corners:number[];shape:CompositeShape;area:number};
@@ -11,7 +11,7 @@ export const defaultComposite=():CompositeData=>({family:'triangle-fan',parts:3,
 const int=(x:unknown,min:number,max:number)=>typeof x==='number'&&Number.isInteger(x)&&x>=min&&x<=max;
 export function validateComposite(payload:unknown):CompositeData{
  const d=payload as CompositeData;
- if(!d||Array.isArray(d)||!['triangle-fan','square-grid','rectangle-grid','pentagon-house'].includes(d.family))throw Error('Chọn một mẫu hình ghép được hỗ trợ; sơ đồ tùy ý cần biên soạn riêng.');
+ if(!d||Array.isArray(d)||!['triangle-fan','square-grid','rectangle-grid','pentagon-house','city-house'].includes(d.family))throw Error('Chọn một mẫu hình ghép được hỗ trợ; sơ đồ tùy ý cần biên soạn riêng.');
  if(!int(d.parts,1,3)||!int(d.rows,1,2)||!int(d.columns,1,3)||!int(d.optionOrder,0,5)||![0,90,180,270].includes(d.rotation))throw Error('Thông số sơ đồ hoặc thứ tự đáp án chưa hợp lệ.');
  if(!Array.isArray(d.targetShapes)||!d.targetShapes.length||d.targetShapes.length>4||new Set(d.targetShapes).size!==d.targetShapes.length||d.targetShapes.some(s=>!COMPOSITE_SHAPES.includes(s)))throw Error('Chọn từ một đến bốn loại hình cần đếm.');
  if(typeof d.includeSquares!=='boolean')throw Error('Cần chọn rõ có tính hình vuông vào hình chữ nhật hay không.');
@@ -22,7 +22,10 @@ export function compositeDiagram(data:CompositeData):Diagram{
  const d=validateComposite(data),vertices:Point[]=[],segments:[number,number][]=[];
  const vertex=(x:number,y:number)=>{const i=vertices.findIndex(p=>p.x===x&&p.y===y);if(i>=0)return i;vertices.push({x,y});return vertices.length-1;};
  const edge=(a:number,b:number)=>segments.push([a,b]);
- if(d.family==='triangle-fan'){
+ if(d.family==='city-house'){
+  const a=vertex(0,0),b=vertex(2,0),roof=vertex(1,-1),c=vertex(0,2),e=vertex(2,2),dl=vertex(.75,2),dr=vertex(1.25,2),tl=vertex(.75,1),tr=vertex(1.25,1);
+  [[a,b],[a,roof],[roof,b],[a,c],[b,e],[c,dl],[dl,dr],[dr,e],[dl,tl],[tl,tr],[tr,dr]].forEach(([u,v])=>edge(u,v));
+ }else if(d.family==='triangle-fan'){
   const top=vertex(1.5,0),bottom=Array.from({length:d.parts+1},(_,i)=>vertex(3*i/d.parts,2));
   bottom.forEach(v=>edge(top,v));bottom.slice(1).forEach((v,i)=>edge(bottom[i],v));
  }else if(d.family==='square-grid'||d.family==='rectangle-grid'){

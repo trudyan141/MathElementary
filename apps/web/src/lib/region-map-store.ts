@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
-import { isMapRegionId, validateRegionMap, type RegionMapRevision } from '../../../../packages/shared-types/src/region-map';
+import { isMapRegionId, isAuthoredMapRegion, validateRegionMap, type RegionMapRevision } from '../../../../packages/shared-types/src/region-map';
 import { ORDERED_PLACEMENTS_CTE } from './game-placement';
 
 export class RegionMapConflict extends Error {}
@@ -52,10 +52,10 @@ export async function readMapAuthoring(db: Pool, regionId: string) {
 }
 /** Explicit editor action only: authoring availability does not release the runtime. */
 export async function enableRiverAuthoring(db: Pool, regionId: string) {
-  if (regionId !== 'subtraction_river') throw new RegionMapNotFound('Chỉ mở biên soạn Sông trong gói hiện hành.');
+  if (!isAuthoredMapRegion(regionId)) throw new RegionMapNotFound('Vùng chưa triển khai biên soạn bản đồ.');
   const result = await db.query(`UPDATE game_region_catalogs SET is_active=true
     WHERE region_id=$1 AND grade_level=1 RETURNING region_id,is_active`, [regionId]);
-  if (!result.rowCount) throw new RegionMapNotFound('Vùng Sông Lớp 1 chưa được cấu hình trong Admin.');
+  if (!result.rowCount) throw new RegionMapNotFound('Vùng Lớp 1 chưa được cấu hình trong Admin.');
   return result.rows[0];
 }
 export async function saveMapDraft(db: Pool, regionId: string, body: unknown, userId: string) {

@@ -150,15 +150,15 @@ const request = (tapId, regionId = 'addition_village', childId = 'child-a') => (
   assert.equal(stored.isFastTrackEnabled, true);
 
   // The actual completion route permits island entry but still enforces station prerequisites.
-  let scoringProfile = clone(granted.profile), stationPrerequisites = [], closedMap = false, awards = 0;
+  let scoringProfile = clone(granted.profile), stationPrerequisites = [], closedMap = false, awards = 0, scoringRegion='addition_village', authoredRegionReady=true;
   const completionRoute = isolated(path.join(root, 'apps/web/src/app/api/learning/complete-level/route.ts'), {
     'next/server': { NextResponse: { json: (body, options = {}) => ({ body, status: options.status || 200 }) } },
     '@/src/lib/access': { parentFor: async () => 'parent-a', validOrigin: () => true },
     '@/src/lib/pool': { pool: fakePool }, '@/src/lib/map-release-control': { isMapExplicitlyClosed: async () => closedMap },
-    '@/src/lib/river-access': { hasRiverAccess: async () => true },
+    '@/src/lib/river-access': { hasAuthoredRegionAccess: async (_profile,region) => region===scoringRegion&&authoredRegionReady },
     '@/src/lib/game-store': { readProfile: async () => scoringProfile, readEvents: async () => [], awardCompletion: async () => { awards++; return scoringProfile; }, campaignRunCount: async () => 0 },
     '@/src/lib/learning-validation': { validCompletion: () => true, validRemediation: () => false },
-    '@/src/lib/extreme-campaign': { publishedMapLevel: async () => ({ level: { levelId: 'admin-custom-1', worldId: 'addition_village', mechanicType: 'tap_count' }, prerequisites: stationPrerequisites }) },
+    '@/src/lib/extreme-campaign': { publishedMapLevel: async () => ({ level: { levelId: 'admin-custom-1', worldId: scoringRegion, mechanicType: 'tap_count' }, prerequisites: stationPrerequisites }) },
   });
   const completeRequest = { json: async () => ({ childId: 'child-a', levelId: 'admin-custom-1', runId: 'run-1' }) };
   assert.equal((await completionRoute.POST(completeRequest)).status, 200);
@@ -167,10 +167,26 @@ const request = (tapId, regionId = 'addition_village', childId = 'child-a') => (
   scoringProfile = clone(granted.profile); closedMap = true; assert.equal((await completionRoute.POST(completeRequest)).status, 403);
   assert.equal(awards, 1, 'revoked/closed/missing prerequisite never awards');
 
+  closedMap=false;scoringRegion='shape_city';scoringProfile=policy.setParentFastTrack(clone(granted.profile),true);
+  authoredRegionReady=false;assert.equal((await completionRoute.POST(completeRequest)).status,403,'Even fast-track cannot award on an unreleased City map');
+  authoredRegionReady=true;assert.equal((await completionRoute.POST(completeRequest)).status,200,'Published City can complete with verified common access');
+  assert.equal(awards,2);
+
+  let accessSnapshot={released:true,levels:[...Array.from({length:10},()=>({isBoss:false})),{isBoss:true}]},requestedPredecessor;
+  const access=isolated(path.join(root,'apps/web/src/lib/river-access.ts'),{
+    './pool':{pool:{query:async(_sql,args)=>{requestedPredecessor=args[0];return {rows:[{blueprint_id:'previous-boss'}]};}}},
+    './published-region-map':{readPublishedRegionMap:async()=>accessSnapshot},
+  });
+  const normal={...clone(base),completedLevels:['previous-boss']};
+  assert(await access.hasAuthoredRegionAccess(normal,'shape_city'));assert.equal(requestedPredecessor,'subtraction_river');
+  assert(await access.hasAuthoredRegionAccess(normal,'subtraction_river'));assert.equal(requestedPredecessor,'addition_village');
+  accessSnapshot={...accessSnapshot,released:false};assert(!await access.hasAuthoredRegionAccess(policy.setParentFastTrack(normal,true),'shape_city'));
   // The river uses the existing canonical reveal, even if the old seen marker exists.
   let revealCalls = 0, revealOptions;
+  const mapObservers=new Map();
   const { WorldMapScene } = isolated(path.join(root, 'apps/game/src/scenes/WorldMapScene.ts'), {
     phaser: { Scene: class {} },
+    '../services/regionMapSnapshot':{regionMapSnapshots:{read:async(region,observer)=>{mapObservers.set(region,observer);return {schemaVersion:1,source:'database',regionId:region,gradeLevel:1,released:false,map:null,catalogRevisionId:region+'-closed',levels:[]};}}},
     '../ui/additionReveal': { ADDITION_REVEAL_ART: [], additionReveal: (...args) => { revealCalls++; revealOptions = args[7]; return () => {}; } },
   });
   gameApi.activeProfile = clone(granted.profile);
@@ -190,5 +206,22 @@ const request = (tapId, regionId = 'addition_village', childId = 'child-a') => (
   world.currentView = 'region-level-path'; world.revealAdditionIsland(); assert.equal(revealCalls, 1, 'hidden overview waits');
   world.currentView = 'world-overview'; world.viewTransitioning = true; world.revealAdditionIsland(); assert.equal(revealCalls, 1, 'fade waits');
   world.viewTransitioning = false; world.revealAdditionIsland(); assert.equal(revealCalls, 2, 'same canonical opening after the view is ready');
+  world.finishAdditionReveal=undefined;world.finishRiverReveal=undefined;
+  world.regionGroups=[{region:{id:'shape_city',width:500,height:300,nameVi:'Thành Phố Hình Khối'},group:{getData:()=>({})}}];
+  world.revealRiverIsland('shape_city');
+  assert.equal(revealCalls,3,'City uses the same finite reveal with its own identity');
+  assert.equal(revealOptions.grayKey,'island_shape_city_gray');
+  assert.equal(values.get(seenKey),true,'River seen marker stays separate');
+  world.finishRiverReveal=undefined;world.viewTransitioning=true;world.selectedRegionId='number_forest';
+  world.sys={isActive:()=>true};world.refreshRiverOverview=()=>{};
+  await Promise.all([world.refreshRiverMap('subtraction_river'),world.refreshRiverMap('shape_city')]);
+  assert.equal(world.pendingMapApplies.size,2,'Concurrent island snapshots wait independently during fade');
+  world.viewTransitioning=false;
+  const pending=[...world.pendingMapApplies.values()];world.pendingMapApplies.clear();pending.forEach(apply=>apply());
+  assert.equal(world.mapSnapshot('subtraction_river').regionId,'subtraction_river');
+  assert.equal(world.mapSnapshot('shape_city').regionId,'shape_city');
+  const stale=mapObservers.get('shape_city');world.viewEpoch++;
+  stale.fresh({...world.citySnapshot,catalogRevisionId:'stale-response'});
+  assert.notEqual(world.citySnapshot.catalogRevisionId,'stale-response','Shutdown/epoch changes reject delayed City response');
   console.log('PASS: five/60s boundary + expiry, per-island/child isolation, dedupe, atomic server gesture/parent-off, release/auth guards, no station/reward grant, stale sync rejection and canonical island reveal. No browser/live API/DB/ENV.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

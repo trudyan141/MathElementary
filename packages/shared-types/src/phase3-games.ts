@@ -1,3 +1,4 @@
+import {CITY_PROFILES,cityDefault,compileCity,cityVariants} from './shape-city-games';
 import {RIVER_PROFILES,riverDefault,compileRiver,randomRiver} from './river-games';
 import {ISLAND_BOSSES,CLOCK_ACTIVITY_ASSETS} from './island-cast';
 import {compileArithmeticAdventure,randomArithmeticAdventure} from './arithmetic-adventure';
@@ -15,6 +16,7 @@ export const PHASE3_PROFILES=[
  ['S02','Nhảy lùi trên tia số','task_variant','jump_sub'],['S03','Phép trừ thiếu số','task_variant','missing_sub'],['S04','Chọn phép trừ theo tranh','task_variant','expression_sub'],['S05','Trừ qua hai bước','task_variant','two_sub'],['S06','Chọn dấu cộng hoặc trừ','task_variant','operator'],
  ['G01','Nghe tên và chọn hình','task_variant','shape_name'],['G02','Phân loại hình vào khay','task_variant','shape_sort'],['G07','Ghép tranh rồi đếm hình','task_variant','shape_build'],
  ...RIVER_PROFILES,
+ ...CITY_PROFILES,
  ['B10','Boss đúng 10 câu','review_manifest','review'],
 ] as const;
 export type Phase3Question={id:string;expected:string|number;options:(string|number)[];prompt:string;data:Record<string,any>};
@@ -26,6 +28,7 @@ export const SOLID_IDS=Object.keys(SOLID_ASSETS);
 export const SHAPE_NAMES:Record<string,string>={circle:'hình tròn',square:'hình vuông',triangle:'hình tam giác',rectangle:'hình chữ nhật',cube:'khối lập phương',cuboid:'khối hộp chữ nhật',cylinder:'khối trụ',cone:'khối nón'};
 export const WEEK_NAMES=['thứ hai','thứ ba','thứ tư','thứ năm','thứ sáu','thứ bảy','chủ nhật'];
 export function phase3Default(profile:string):Record<string,any>{
+ if(CITY_PROFILES.some(p=>p[0]===profile))return cityDefault(profile);
  if(RIVER_PROFILES.some(p=>p[0]===profile))return riverDefault(profile);
  const p=PHASE3_PROFILES.find(x=>x[0]===profile);if(!p)throw Error('Hồ sơ game chưa hỗ trợ');const mode=p[3],base={schemaVersion:1,profile,mode};
  if(p[2]==='place_value')return {...base,target:23,direction:'bundle',start:20,columns:5,rows:2,missing:3};
@@ -45,6 +48,7 @@ export function phase3Default(profile:string):Record<string,any>{
 export function compilePhase3(id:string,mechanic:string,raw:Record<string,any>){
  const d=JSON.parse(JSON.stringify(raw)) as Record<string,any>;if(d.schemaVersion!==1)throw Error('Phase 3 cần schemaVersion 1');
  const profile=PHASE3_PROFILES.find(p=>p[0]===d.profile&&p[2]===mechanic);if(!profile||d.mode!==profile[3]&&!(d.adventureVersion===2&&['A03','S03','A06','S05'].includes(d.profile)&&d.mode==='two_ops'))throw Error('Profile / chế độ không khớp mechanic');
+ if(mechanic==='task_variant'&&d.cityVersion===1)return compileCity(id,d);
  if(mechanic==='task_variant'&&d.riverVersion===1)return {data:d,questions:compileRiver(id,d),screenId:PHASE3_SCREENS[mechanic]};
  if(mechanic==='task_variant'&&d.adventureVersion===2)return {data:d,questions:compileArithmeticAdventure(id,d),screenId:PHASE3_SCREENS[mechanic]};
  if(mechanic==='review_manifest'&&d.bossSelection!==undefined&&!['manual','published_region'].includes(d.bossSelection))throw Error('Nguồn trò chơi boss không hợp lệ');
@@ -101,6 +105,7 @@ export function compilePhase3(id:string,mechanic:string,raw:Record<string,any>){
 }
 /** Finite deterministic recipes; caller recompiles and falls back to original on invalid authoring. */
 export function randomPhase3(mechanic:string,data:Record<string,any>,int:(min:number,max:number)=>number){
+ if(mechanic==='task_variant'&&data.cityVersion===1){const variants=cityVariants(data);return variants[int(0,variants.length-1)];}
  if(mechanic==='task_variant'&&data.riverVersion===1)return randomRiver(data,int);
  if(mechanic==='task_variant'&&data.adventureVersion===2)return randomArithmeticAdventure(data,int);
  const d=JSON.parse(JSON.stringify(data));

@@ -4,6 +4,7 @@ import { pool } from '@/src/lib/pool';
 import { listManagedMaps } from '@/src/lib/map-management';
 import { readPublishedRegionMap } from '@/src/lib/published-region-map';
 import { saveIslandUnlockTap } from '@/src/lib/game-store';
+import {isAuthoredMapRegion} from '../../../../../../../packages/shared-types/src/region-map';
 export const dynamic = 'force-dynamic';
 
 /** Each completed tap is counted with server time, under the child profile lock. */
@@ -20,7 +21,7 @@ export async function POST(request: NextRequest) {
     if (!pool) return NextResponse.json({ success: false }, { status: 503 });
     const target = (await listManagedMaps(pool, 1)).find(region => region.regionId === body.regionId);
     if (!target?.available) return NextResponse.json({ success: false, reason: 'unavailable' }, { status: 409 });
-    if (body.regionId === 'subtraction_river') {
+    if (isAuthoredMapRegion(body.regionId)) {
       const snapshot = await readPublishedRegionMap(pool, body.regionId);
       if (!snapshot.released || !snapshot.map || snapshot.levels.filter(level => level.isBoss).length !== 1 ||
           snapshot.levels.filter(level => !level.isBoss).length < 10)

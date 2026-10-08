@@ -25,6 +25,7 @@ class SoundSynthesizer {
   private musicGain?:GainNode;
   private musicTimer?:ReturnType<typeof setInterval>;
   private sceneSounds=new Set<SceneSound>();
+  private deliveryBellBuffer?:AudioBuffer;
   audioUnavailable=false;
   settings={music:.35,effects:.7,voice:.8,reducedMotion:false};
   constructor(){if(isPreviewWindow())return;try{Object.assign(this.settings,JSON.parse(localStorage.getItem('math_kids_audio_settings')||'{}'));}catch{}}
@@ -142,6 +143,22 @@ class SoundSynthesizer {
       refreshVolume:()=>{if(gain&&ctx)gain.gain.setValueAtTime(this.settings.effects*.65,ctx.currentTime);},
     };
     this.sceneSounds.add(sound);sound.resume();return sound;
+  }
+
+  /** A soft struck brass bell; scene-owned so pause, mute and shutdown stop it. */
+  playDeliveryBell():SceneSound {
+    const silent:SceneSound={stop:()=>{},pause:()=>{},resume:()=>{},refreshVolume:()=>{}};
+    if(this.isMuted||!this.settings.effects)return silent;
+    const ctx=this.getContext();if(!ctx)return silent;
+    if(!this.deliveryBellBuffer){
+      const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.75),ctx.sampleRate),samples=buffer.getChannelData(0);
+      for(let i=0;i<samples.length;i++){
+        const t=i/ctx.sampleRate,attack=Math.min(1,t/.006),release=Math.min(1,(.75-t)/.05);
+        samples[i]=attack*release*(.25*Math.sin(2*Math.PI*880*t)*Math.exp(-5*t)+.10*Math.sin(2*Math.PI*1773*t)*Math.exp(-8*t)+.045*Math.sin(2*Math.PI*2350*t)*Math.exp(-12*t));
+      }
+      this.deliveryBellBuffer=buffer;
+    }
+    return this.playSceneEffect(this.deliveryBellBuffer);
   }
 
   /** A short warm bell cue for opening Làng Phép Cộng; never starts background audio. */

@@ -1,4 +1,5 @@
-import {hasRiverAccess} from '@/src/lib/river-access';
+import {isAuthoredMapRegion} from '../../../../../../../packages/shared-types/src/region-map';
+import {hasAuthoredRegionAccess} from '@/src/lib/river-access';
 import { hasIslandEasterEggAccess } from '../../../../../../../packages/shared-types/src/island-easter-egg';
 import { isMapExplicitlyClosed } from '@/src/lib/map-release-control';
 import { pool } from '@/src/lib/pool';
@@ -31,7 +32,7 @@ export async function POST(request:NextRequest){
  if(index<0&&!dynamic||!profile.isFastTrackEnabled&&((dynamic?.level.worldId||baseStatic?.worldId)==='addition_village'&&!hasIslandEasterEggAccess(profile,'addition_village')&&!(profile.islandEasterEgg?.parentOverride!==false&&profile.completedLevels.some(id=>/^av_\d{3}$/.test(id)))&&!seed.levels.every(level=>profile.completedLevels.includes(level.levelId))||prerequisites.some(id=>!profile.completedLevels.includes(id))))return NextResponse.json({success:false},{status:400});
  const base=dynamic?.level||baseStatic;
  if(pool&&await isMapExplicitlyClosed(pool,base.worldId))return NextResponse.json({success:false},{status:403});
- if(base?.worldId==='subtraction_river'&&!await hasRiverAccess(profile))return NextResponse.json({success:false},{status:403});
+ if(isAuthoredMapRegion(base?.worldId)&&!await hasAuthoredRegionAccess(profile,base.worldId))return NextResponse.json({success:false},{status:403});
  const isBoss=body.levelId==='nf_010'||dynamic?.isBoss===true||baseStatic?.isBoss===true;
  const current=dynamic?await publishedMapLevel(body.levelId,undefined):undefined;
  const policy=normalizeGameplayPolicy((current?.level||base)?.campaignConfig,isBoss);

@@ -1,3 +1,4 @@
+import {CITY_PROFILES} from '../../../../packages/shared-types/src/shape-city-games';
 import {numberLineOptions} from '../../../../packages/shared-types/src/content-runtime';
 import {PHASE3_PROFILES,phase3Default} from '../../../../packages/shared-types/src/phase3-games';
 import {defaultLife,validateLife} from '../../../../packages/shared-types/src/count-life-shapes';
@@ -24,12 +25,15 @@ export const GAME_TEMPLATES = [
  {id:'picture-sums',name:'Nối tổng bằng hình',group:'Phép tính',mechanic:'match_picture_sum',level:1,description:'Tính tổng hai nhóm hình rồi chạm kết quả tương ứng.'},
  {id:'composite',name:'Thám tử hình ghép',group:'Hình học',mechanic:'count_composite',level:2,description:'Đếm tam giác, vuông, chữ nhật và ngũ giác trong sơ đồ, kể cả hình ghép lớn.'},
  {id:'shapes',name:'Ghép hình vào ô',group:'Hình học',mechanic:'puzzle_gate',level:1,description:'Bé kéo hình tròn, vuông, tam giác hoặc chữ nhật vào đúng ô.'},
+ {id:'city-gate',name:'Biển báo cổng thành',group:'Hình học',mechanic:'puzzle_gate',level:1,description:'Ghép hai biển hình vào cánh cổng thành phố. Ghép đủ thì cổng mở; mẫu HK01 dùng tròn và tam giác.'},
+ {id:'city-missing',name:'Cánh cửa cuối phố — thiếu một hình',group:'Hình học',mechanic:'puzzle_gate',level:2,description:'Một khe còn thiếu, chọn đúng trong bốn hình rồi mở cổng.'},
  {id:'boss',name:'Thử thách ba bước',group:'Tổng hợp',mechanic:'boss_review',level:3,description:'Một lượt gồm đếm nấm, phép cộng và so sánh hai số.'},
  {id:'sorting',name:'Sắp xếp số',group:'Số và thứ tự',mechanic:'sort',level:2,description:'Bé kéo các quả trứng vào tổ theo thứ tự tăng dần hoặc giảm dần.'},
-...PHASE3_PROFILES.map(([id,name,mechanic])=>({id,name,mechanic,group:'Phase 3 — '+id[0],level:id==='B10'?3:2,description:'Game Phase 3 có cấu hình manual, preview và chơi lại.'})),
+...PHASE3_PROFILES.map(([id,name,mechanic])=>({id,name,mechanic,group:CITY_PROFILES.some(p=>p[0]===id)?'Hình học':'Phase 3 — '+id[0],level:id==='B10'?3:2,description:'Game Phase 3 có cấu hình manual, preview và chơi lại.'})),
 ] as const;
 export type BuilderValues={count:number;objectType:string;left:number;right:number;a:number;b:number;start:number;length:number;missing:number;missingPositions?:number[];shapes:string[];sortOrder:"asc"|"desc";sequenceText:string;answerAfterCounting:boolean;sideTarget:"max"|"min";riverGiftVersion?:number;subtractionContext?:"classic"|"river_gift"};
 export const DEFAULT_BUILDER_VALUES:BuilderValues={count:5,objectType:'apple_red',left:6,right:4,a:3,b:2,start:2,length:5,missing:3,shapes:['circle','square'],sortOrder:'asc',sequenceText:'',answerAfterCounting:false,sideTarget:'max',subtractionContext:'classic',riverGiftVersion:2};
+export function templateBuilderValues(id:string):BuilderValues{return {...DEFAULT_BUILDER_VALUES,shapes:id==='city-missing'?['rectangle']:id==='city-gate'?['circle','triangle']:[...DEFAULT_BUILDER_VALUES.shapes]};}
 const numberOr=(value:unknown,fallback:number)=>value!==undefined&&value!==null&&value!==''&&Number.isFinite(Number(value))?Number(value):fallback;
 export function builderPayload(id:string,v:BuilderValues,extreme?:ExtremeData):Record<string,unknown>{
  if(PHASE3_PROFILES.some(p=>p[0]===id))return phase3Default(id);
@@ -66,9 +70,9 @@ export function builderPayload(id:string,v:BuilderValues,extreme?:ExtremeData):R
   const sequence=v.sequenceText.trim()?v.sequenceText.split(',').map(x=>Number(x.trim())):Array.from({length:seqLen},(_,i)=>start+i);
   return {sequence,order:v.sortOrder,...(v.sortOrder==='desc'?{sortVersion:2}:{})};
  }
- case 'shapes':{
+ case 'shapes':case 'city-gate':case 'city-missing':{
   const shapes = Array.isArray(v.shapes) && v.shapes.length > 0 ? v.shapes : ['circle', 'square'];
-  return {availableShapes:shapes,targetSlots:shapes.map(s=>'slot_'+s)};
+  return {availableShapes:['city-gate','city-missing'].includes(id)?['circle','square','triangle','rectangle']:shapes,targetSlots:shapes.map(s=>'slot_'+s),...(['city-gate','city-missing'].includes(id)?{puzzlePresentation:id==='city-gate'?'city_gate':'city_missing',puzzleVersion:1}:{})};
  }
  case 'boss':return {steps:[{task:'count_mushrooms',count:numberOr(v.count,3)},{task:'addition_puzzle',formula:`${numberOr(v.a,2)} + ${numberOr(v.b,2)}`},{task:'compare_final',statement:`${numberOr(v.left,5)} ${sign} ${numberOr(v.right,3)}`} ]};
  default:throw Error('Dạng này chưa hỗ trợ biên soạn từ Admin.');
@@ -95,7 +99,7 @@ export function inferTemplateId(mechanicType: string, payload: Record<string, un
     if (payload?.leftItemsCount !== undefined) return 'compare-side';
     return 'compare-sign';
   }
-  if (m === 'puzzle_gate' || m === 'shapes') return 'shapes';
+  if (m === 'puzzle_gate' || m === 'shapes') return payload.puzzlePresentation==='city_missing'?'city-missing':payload.puzzlePresentation==='city_gate'?'city-gate':'shapes';
   if (m === 'boss_review' || m === 'boss') return 'boss';
   return 'unsupported';
 }
@@ -152,7 +156,7 @@ export function extractBuilderValues(templateId: string, payload: Record<string,
   }
   if(templateId==='sorting'){if(Array.isArray(payload.sequence))v.start=Math.min(...payload.sequence as number[]);v.sortOrder=payload.sortVersion===2&&payload.order==='desc'?'desc':'asc';if(Array.isArray(payload.sequence))v.sequenceText=payload.sequence.join(',');}
   if (Array.isArray(payload.availableShapes)) {
-    v.shapes = [...(payload.availableShapes as string[])];
+    v.shapes = ['city-gate','city-missing'].includes(templateId)&&Array.isArray(payload.targetSlots)?(payload.targetSlots as string[]).map(s=>s.replace(/^slot_/,'')):[...(payload.availableShapes as string[])];
   }
   return v;
 }
@@ -160,7 +164,7 @@ export function extractBuilderValues(templateId: string, payload: Record<string,
 /** Editing metadata must not regenerate an authored puzzle or erase unsupported fields. */
 export function preserveBuilderPayload(templateId:string,values:BuilderValues,original:Record<string,unknown>,generated:Record<string,unknown>):Record<string,unknown>{
   const old=extractBuilderValues(templateId,original);
-  const fields:Record<string,(keyof BuilderValues)[]>={count:['count','objectType','answerAfterCounting'],'compare-side':['left','right','sideTarget'],'compare-sign':['left','right'],addition:['a','b'],subtraction:['a','b','subtractionContext','riverGiftVersion'],story:['a','b'],'number-line':['start','length','missing','missingPositions'],sorting:['start','length','sortOrder','sequenceText'],shapes:['shapes'],boss:['count','a','b','left','right']};
+  const fields:Record<string,(keyof BuilderValues)[]>={count:['count','objectType','answerAfterCounting'],'compare-side':['left','right','sideTarget'],'compare-sign':['left','right'],addition:['a','b'],subtraction:['a','b','subtractionContext','riverGiftVersion'],story:['a','b'],'number-line':['start','length','missing','missingPositions'],sorting:['start','length','sortOrder','sequenceText'],shapes:['shapes'],'city-gate':['shapes'],'city-missing':['shapes'],boss:['count','a','b','left','right']};
   const owned=fields[templateId];
   if(!owned){
     const next={...original,...generated};
@@ -322,6 +326,13 @@ export function parseMathQuestionHeuristic(rawText: string): HeuristicParseResul
       targetSkillId: 'count_0_10',
       topicNumber: 1,
     };
+  }
+
+  if(/(?:cổng thành|biển báo)/.test(text)&&/(?:ghép|kéo|đặt)/.test(text)){
+    const names=[['circle','hình tròn'],['square','hình vuông'],['triangle','hình tam giác'],['rectangle','hình chữ nhật']];
+    const shapes=names.filter(([,name])=>text.includes(name)).map(([id])=>id);
+    if(!shapes.length||shapes.length>2)return null;
+    return {templateId:'city-gate',values:{shapes},targetSkillId:'',topicNumber:0};
   }
 
   // 6. Hình học: "hình tròn", "hình vuông", "hình tam giác", "hình chữ nhật"

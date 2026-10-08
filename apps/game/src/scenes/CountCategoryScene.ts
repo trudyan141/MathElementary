@@ -12,14 +12,16 @@ export class CountCategoryScene extends LessonScene {
  private answerPending=false;private focused=-1;private selected?:number;private askedGroup='';
  private focusMarks:Phaser.GameObjects.Image[]=[];
  constructor(){super(CATEGORY_SCREEN_ID,'mg_categories',['number_tile','icon_star','wicker_basket']);}
- protected extraArt(){return validateCategories(this.level.gameplayData).groups.map(g=>g.assetId);}
+ protected extraArt(){return [...validateCategories(this.level.gameplayData).groups.map(g=>g.assetId),...(this.level.gameplayData.solidInventoryVersion===1?['shape_city_path_tile_v1']:[])];}
+ protected backgroundArtKey(){return this.level.gameplayData.solidInventoryVersion===1?'shape_city_path_tile_v1':super.backgroundArtKey();}
  protected renderQuestion(){
   this.choiceViews.clear();this.tokenViews.clear();this.focusMarks=[];this.answerPending=false;this.focused=-1;this.selected=undefined;
   const d=validateCategories(this.session.current.data);this.askedGroup=this.session.current.data.groupId as string;
   this.objects=categoryObjects(d);const layout=categoryLayout(this.scale.width,this.scale.displaySize.width,this.objects.length,d.layoutSeed);
-  art(this,layout.basket.x,layout.basket.y,'wicker_basket',layout.basket.height);
+  if(!d.solidInventoryVersion)art(this,layout.basket.x,layout.basket.y,'wicker_basket',layout.basket.height);
   this.objects.map((o,i)=>({o,pos:layout.slots[i]})).sort((a,b)=>a.pos.y-b.pos.y).forEach(({o,pos})=>{
    const view=this.add.container(pos.x,pos.y);view.add(art(this,0,0,o.assetId,layout.tokenSize).setAngle(pos.angle));
+   if(d.solidInventoryVersion===1){const mark=art(this,0,-layout.tokenSize*.55,'icon_star',30).setVisible(false);view.add(mark);this.bindTap(view,Math.max(150,layout.tokenSize),Math.max(200,layout.tokenSize),()=>mark.setVisible(!mark.visible));}
    // Static countable objects: no marks, counters, hidden pages or second click step.
    this.tokenViews.set(o.objectId,view);
   });

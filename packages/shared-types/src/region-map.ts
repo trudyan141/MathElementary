@@ -1,6 +1,15 @@
 /** Admin owns authored map data. These settings never define a game catalog. */
 export const MAP_REGION_IDS = ['number_forest', 'addition_village', 'subtraction_river', 'shape_city', 'measurement_mountain', 'time_castle'] as const;
 export type MapRegionId = typeof MAP_REGION_IDS[number];
+/** Regions served through the immutable Admin map/snapshot pipeline. */
+export const AUTHORED_MAP_REGIONS = ['subtraction_river', 'shape_city'] as const;
+export type AuthoredMapRegionId = typeof AUTHORED_MAP_REGIONS[number];
+export function isAuthoredMapRegion(value: unknown): value is AuthoredMapRegionId {
+  return (AUTHORED_MAP_REGIONS as readonly unknown[]).includes(value);
+}
+export const MAP_PREDECESSORS: Readonly<Record<AuthoredMapRegionId, MapRegionId>> = {
+  subtraction_river: 'addition_village', shape_city: 'subtraction_river',
+};
 export interface RegionMapConfig {
   schemaVersion: 1;
   regionId: MapRegionId;
@@ -79,13 +88,20 @@ export function mapPathScrollLimit(points:readonly {x:number}[],viewportWidth:nu
 }
 
 /** Asset registry metadata only, never authored placements or a fallback map/catalog. */
-export const RIVER_MAP_ASSETS:Readonly<Record<string,{path:string;nativeSeamReady:boolean}>>={
+export const RIVER_MAP_ASSETS:Readonly<Record<string,{path:string;nativeSeamReady:boolean;repeatApproved?:boolean}>>={
+  shape_city_path_tile_v2:{path:'assets/shared/backgrounds/shape-city/shape-city-path-tile-v2.png',nativeSeamReady:false,repeatApproved:true},
   subtraction_river_path_tile_v1:{path:'assets/phase-03/subtraction-river-path-tile-v1.png',nativeSeamReady:false},
   subtraction_river_path_tile_v2:{path:'assets/phase-03/subtraction-river-path-tile-v2.png',nativeSeamReady:false},
   subtraction_river_path_tile_v3:{path:'assets/phase-03/subtraction-river-path-tile-v3.png',nativeSeamReady:false},
   subtraction_river_path_tile_v4:{path:'assets/phase-03/subtraction-river-path-tile-v4.png',nativeSeamReady:false},
   subtraction_river_path_tile_v5:{path:'assets/phase-03/subtraction-river-path-tile-v5.png',nativeSeamReady:true},
 };
+/** Exact seam evidence and explicit acceptance of visible repeat are separate facts. */
+export function isMapBackgroundReady(assetId:string):boolean {
+  const asset=RIVER_MAP_ASSETS[assetId];
+  return !!asset && (asset.nativeSeamReady || asset.repeatApproved===true);
+}
+
 
 /** Canonical backgrounds for Admin review. Candidate assets do not authorize publication. */
 export const MAP_PREVIEW_ASSETS:Readonly<Record<string,{path:string}>>={...RIVER_MAP_ASSETS,

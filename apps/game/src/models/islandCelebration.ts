@@ -22,7 +22,7 @@ export function islandCelebrationFor(result:LevelResult|undefined,level:Prebuilt
   const region=ISLAND_CELEBRATIONS[level.worldId];if(!region)return;
   const grade=Number.isInteger(level.gradeLevel)&&level.gradeLevel!>=1&&level.gradeLevel!<=12?level.gradeLevel!:1;
   const bossAsset=(level.mechanicType==='review_manifest'&&typeof level.gameplayData?.bossActorAssetId==='string'?level.gameplayData.bossActorAssetId:undefined)||level.campaignConfig?.boss?.actorAssetId||region.bossAsset;
-  const clapAsset=bossAsset==='forest_spirit'?'forest_spirit_clap':bossAsset==='boss_addition_lion'?'boss_addition_lion_clap':bossAsset==='boss_subtraction_beaver'?'boss_subtraction_beaver_clap':undefined;
+  const clapAsset=bossAsset==='forest_spirit'?'forest_spirit_clap':bossAsset==='boss_addition_lion'?'boss_addition_lion_clap':bossAsset==='boss_subtraction_beaver'?'boss_subtraction_beaver_clap':bossAsset==='boss_geometry_robot'?'boss_geometry_robot_clap':undefined;
   return {regionId:level.worldId,nameVi:region.nameVi,grade,bossAsset,clapAsset,
     message:`Con đã chinh phục ${region.nameVi}! Cùng tiếp tục hành trình khám phá tất cả các hòn đảo của Vương Quốc Lớp ${grade} nhé!`,
     key:`math_island_celebration_v1:${encodeURIComponent(childId)}:${grade}:${level.worldId}`};

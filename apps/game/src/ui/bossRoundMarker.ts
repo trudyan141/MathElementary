@@ -13,23 +13,25 @@ export function bossPresentation(context?: BossRunContext) {
   const publishedPool=context?.bossBlueprint?.gameplayData.bossSelection==='published_region';
   const payloadActor=context?.bossBlueprint?.gameplayData.bossActorAssetId;
   const actor = (publishedPool&&typeof payloadActor==='string'?payloadActor:undefined) || configured?.actorAssetId || (isForestBoss ? policy.actorAssetId : undefined);
-  const progressItem = configured?.progressItemAssetId || (publishedPool?'forest_log':undefined) || (isForestBoss ? policy.progressItemAssetId : undefined);
+  const isLightingChallenge=actor==='boss_geometry_robot';
+  const progressItem = isLightingChallenge?'nene_newton_bulb':configured?.progressItemAssetId || (publishedPool?'forest_log':undefined) || (isForestBoss ? policy.progressItemAssetId : undefined);
   return {
+    isLightingChallenge,
     actorAssetId: actor && sharedAssets.has(actor) ? actor : undefined,
     progressItemAssetId: progressItem && sharedAssets.has(progressItem) ? progressItem : undefined,
-    progressItemNameVi: configured?.progressItemNameVi || (isForestBoss||publishedPool ? policy.progressItemNameVi : 'vật phẩm'),
+    progressItemNameVi: isLightingChallenge?'đèn':configured?.progressItemNameVi || (isForestBoss||publishedPool ? policy.progressItemNameVi : 'vật phẩm'),
     rounds: context?.levelIds.length || policy.rounds,
   };
 }
 
 export function bossPresentationAssets(context?: BossRunContext) {
   const presentation = bossPresentation(context);
-  return [presentation.actorAssetId, presentation.progressItemAssetId].filter((asset): asset is string => Boolean(asset));
+  return [presentation.actorAssetId, presentation.progressItemAssetId,...(presentation.isLightingChallenge?['nene_newton_bulb-off']:[])].filter((asset): asset is string => Boolean(asset));
 }
 
 export function drawBossRoundMarker(scene: Phaser.Scene, context?: BossRunContext) {
   if (!context) return;
-  const { actorAssetId, progressItemAssetId, rounds } = bossPresentation(context);
+  const { actorAssetId, progressItemAssetId, rounds,isLightingChallenge } = bossPresentation(context);
   if (!actorAssetId || !progressItemAssetId) return;
   const { width, height } = scene.scale;
   const centerX = width * .855;
@@ -37,12 +39,13 @@ export function drawBossRoundMarker(scene: Phaser.Scene, context?: BossRunContex
   const remaining = Math.max(0, total - context.completed.length);
   const markerY = height * .27;
   art(scene, centerX, markerY, 'wooden_sign', 80).setDisplaySize(Math.min(260, width * .2), 84);
-  numberDisplay(scene, centerX, markerY, remaining, 31);
+  numberDisplay(scene, centerX, markerY, isLightingChallenge?Math.min(total,context.completed.length):remaining, 31);
   for (let index = 0; index < total; index++) {
     const col = index % 5, row = Math.floor(index / 5);
     const x = centerX + (col - 2) * Math.min(38, width * .03);
     const y = height * (.355 + row * .045);
-    art(scene, x, y, progressItemAssetId, 35).setAlpha(context.bossLevelId==='av_019'?(index<context.completed.length?1:.28):(index<context.completed.length ? .28 : 1));
+    if(isLightingChallenge)art(scene,x,y,index<context.completed.length?'nene_newton_bulb':'nene_newton_bulb-off',42);
+    else art(scene, x, y, progressItemAssetId, 35).setAlpha(context.bossLevelId==='av_019'?(index<context.completed.length?1:.28):(index<context.completed.length ? .28 : 1));
   }
   const actorAsset=Object.values(manifest.families).map(family=>family.assets as Record<string,{frames?:Record<string,unknown>}>).find(assets=>assets[actorAssetId])?.[actorAssetId];
   if (actorAsset?.frames?.idle) framedArt(scene, centerX, height * .64, actorAssetId, 'idle', Math.min(225,height*.29)).setOrigin(.5, 1);

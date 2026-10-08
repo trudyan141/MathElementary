@@ -375,3 +375,9 @@ CREATE TABLE IF NOT EXISTS game_map_release_controls (
  is_open boolean NOT NULL, revision int NOT NULL DEFAULT 1,
  updated_by text NOT NULL, updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Stable Admin authoring-set provenance; immutable gameplay validators may strip authoring metadata.
+CREATE TABLE IF NOT EXISTS game_authoring_set_entries (
+ authoring_set text NOT NULL, station_code text NOT NULL, blueprint_id text NOT NULL REFERENCES game_blueprints(blueprint_id),
+ created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(authoring_set,station_code), UNIQUE(authoring_set,blueprint_id)
+);

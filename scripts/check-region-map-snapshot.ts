@@ -1,3 +1,4 @@
+import {mapReviewPreset} from '../packages/shared-types/src/region-map-presets';
 import assert from 'node:assert/strict';
 import type {Pool} from 'pg';
 import {newRiverMapDraft,RIVER_MAP_ASSETS} from '../packages/shared-types/src/region-map';
@@ -9,13 +10,13 @@ const level={placementId:'p1',levelId:'g1',contentVersionId:'v1',worldId:region,
 const ready:RegionMapSnapshot={schemaVersion:1,source:'database',regionId:region,gradeLevel:1,released:true,map:{revisionId:'map-published',regionId:region,gradeLevel:1,config,createdAt:'2026-10-05T00:00:00Z'},catalogRevisionId:'cat1',levels:[level]};
 const empty={...ready,catalogRevisionId:'cat2',levels:[]};
 const closed:RegionMapSnapshot={...ready,released:false,map:null,levels:[]};
-function db({active=true,map=true,levels=[level],error=false,closedByAdmin=false}: {closedByAdmin?:boolean;active?:boolean;map?:boolean;levels?:any[];error?:boolean}={}){
+function db({active=true,map=true,levels=[level],error=false,closedByAdmin=false,mapConfig=config}: {mapConfig?:typeof config;closedByAdmin?:boolean;active?:boolean;map?:boolean;levels?:any[];error?:boolean}={}){
  const calls:string[]=[];let released=0;
  const query=async(sql:string)=>{calls.push(sql);if(error&&sql.startsWith('SELECT'))throw Error('storage');
   if(sql.startsWith('SELECT region_id'))return {rowCount:1,rows:[{region_id:region,is_active:active}]};
   if(sql.includes('to_regclass'))return {rows:[{table_name:'game_region_map_heads'}]};
   if(sql.startsWith('SELECT * FROM game_map_release_controls'))return {rows:closedByAdmin?[{is_open:false}]:[]};
-  if(sql.includes('JOIN game_region_map_versions'))return {rows:map?[{revision_id:'map-published',config,created_at:ready.map!.createdAt}]:[]};
+  if(sql.includes('JOIN game_region_map_versions'))return {rows:map?[{revision_id:'map-published',config:mapConfig,created_at:ready.map!.createdAt}]:[]};
   if(sql.startsWith('WITH'))return {rows:levels};return {rows:[]};
  };
  return {pool:{connect:async()=>({query,release:()=>released++})} as unknown as Pool,calls,get released(){return released;}};
@@ -41,6 +42,18 @@ async function main(){
    const broken=db({error:true});await assert.rejects(readPublishedRegionMap(broken.pool,region));assert.equal(broken.calls.at(-1),'ROLLBACK');assert.equal(broken.released,1);
   }finally{RIVER_MAP_ASSETS[config.backgroundAssetId].nativeSeamReady=false;}
  }finally{capability[region]=originalRuntime;}
+ const cityConfig=mapReviewPreset('shape_city')!,cityAsset=RIVER_MAP_ASSETS[cityConfig.backgroundAssetId],oldCitySeam=cityAsset.nativeSeamReady,oldApproval=cityAsset.repeatApproved;
+ cityAsset.nativeSeamReady=false;cityAsset.repeatApproved=false;
+ assert(!(await readPublishedRegionMap(db({mapConfig:cityConfig}).pool,'shape_city')).released,'City candidate cannot deliver a released snapshot');
+ cityAsset.repeatApproved=true;assert.equal(cityAsset.nativeSeamReady,false,'Approval does not certify identical edges');
+ try{
+  const cityLevel={...level,worldId:'shape_city'};
+  const city=await readPublishedRegionMap(db({mapConfig:cityConfig,levels:[cityLevel]}).pool,'shape_city');
+  assert(city.released);assert.equal(city.map?.config.regionId,'shape_city');assert.equal(city.levels[0].contentVersionId,'v1');
+  const removed=await readPublishedRegionMap(db({mapConfig:cityConfig,levels:[]}).pool,'shape_city');
+  assert.equal(removed.levels.length,0);assert.notEqual(removed.catalogRevisionId,city.catalogRevisionId,'Removal is authoritative and changes fingerprint');
+  assert(!(await readPublishedRegionMap(db({mapConfig:cityConfig,closedByAdmin:true}).pool,'shape_city')).released);
+ }finally{cityAsset.nativeSeamReady=oldCitySeam;cityAsset.repeatApproved=oldApproval;}
  const disk=new Map<string,string>(),storage={getItem:(k:string)=>disk.get(k)||null,setItem:(k:string,v:string)=>{disk.set(k,v);},removeItem:(k:string)=>{disk.delete(k);}};
  let now=0,calls=0,resolve!:(v:unknown)=>void;
  const client=new RegionMapSnapshotClient(async()=>{calls++;return new Promise(r=>{resolve=r;});},storage,()=>now);

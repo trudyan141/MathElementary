@@ -1,3 +1,4 @@
+import {cityTask,cityVariants} from './shape-city-games';
 import {riverDomain} from './river-games';
 import type {PrebuiltLevelBlueprint} from './index';
 import {compileContent,numberLineOptions} from './content-runtime';
@@ -70,6 +71,8 @@ export function exactPracticeSpace(base:PrebuiltLevelBlueprint):PracticeSpace{
   // Class quantities, not rotations, object identities or interchangeable artwork.
   const tuples:number[][]=[];for(let a=0;a<=d.practiceRange.max;a++)for(let b=0;b<=d.practiceRange.max-a;b++)for(let c=0;c<=d.practiceRange.max-a-b;c++)for(let e=0;e<=d.practiceRange.max-a-b-c;e++){const sum=a+b+c+e;if(sum>=d.practiceRange.min)tuples.push([a,b,c,e]);}
   space=values(tuples);read=data=>LIFE_SHAPES.map(shape=>data.objects.filter((o:any)=>o.shapeClass===shape).length);write=(data,x)=>{data.objects=[];LIFE_SHAPES.forEach((shape,i)=>{const asset=LIFE_ASSETS.find(a=>a.shapeClass===shape)!;for(let j=0;j<x[i];j++)data.objects.push({objectId:'object_'+(data.objects.length+1),assetId:asset.assetId,shapeClass:shape,rotation:0});});};config=[m,d.practiceRange,d.targetShapes];
+ }else if(m==='count_composite'&&d.family==='city-house'){
+  space=values(d.targetShapes.length===1?['triangle','square','rectangle'].map(shape=>[shape]):[d.targetShapes]);read=data=>data.targetShapes;write=(data,x)=>data.targetShapes=x;config=[m,d.family,d.includeSquares,d.targetShapes.length];
  }else if(m==='count_composite'){
   const fan=['triangle-fan','pentagon-house'].includes(d.family);space=fan?integers(1,3):values([[1,1],[1,2],[1,3],[2,2],[2,3]]);read=data=>fan?data.parts:[data.rows,data.columns].sort((a,b)=>a-b);write=(data,x)=>{if(fan)data.parts=x;else [data.rows,data.columns]=x;};config=[m,d.family,d.targetShapes,d.includeSquares];
  }else if(m==='match_groups'){
@@ -83,6 +86,8 @@ export function exactPracticeSpace(base:PrebuiltLevelBlueprint):PracticeSpace{
   const options=(n:number)=>{const result:{off:number;on:number}[]=[];for(let off=0;off<=(d.mode==='boarding'?0:n);off++){const capacity=max-(n-off);for(let on=0;on<=(d.mode==='exit'?0:capacity);on++)result.push({off,on});}return result;};
   const starts=Array.from({length:max+1},(_,i)=>i),tails=starts.map(n=>paths(n,stops,options,(n,s)=>n-s.off+s.on,n=>String(n)));
   space={size:tails.reduce((n,s)=>n+s.size,0n),at:r=>{for(let i=0;i<starts.length;i++){if(r<tails[i].size)return [starts[i],tails[i].at(r)];r-=tails[i].size;}throw Error('Practice rank out of range');},rank:v=>{const i=starts.indexOf(v[0]);if(i<0)return;const r=tails[i].rank(v[1]);return r===undefined?undefined:tails.slice(0,i).reduce((n,s)=>n+s.size,0n)+r;}};read=data=>[data.initial,data.stops.map((s:any)=>({off:s.off,on:s.on}))];write=(data,[n,s])=>{data.initial=n;data.stops=s;};config=[m,max,stops,d.mode,...(d.transport?[d.transport]:[])];
+ }else if(m==='task_variant'&&d.cityVersion===1){
+  const variants=cityVariants(d).map(cityTask);space=values(variants);read=data=>cityTask(data);write=(data,x)=>Object.assign(data,x);config=[m,d.profile,d.cityVersion,variants];
  }else if(m==='task_variant'&&d.riverVersion===1){
   const names=d.profile==='R04'?['a','b','secondA','secondB']:['a','b'];space=values(riverDomain(d));read=data=>names.map(n=>data[n]);write=(data,x)=>names.forEach((n,i)=>data[n]=x[i]);config=[m,d.profile,d.mode,d.riverVersion,d.operatorTarget,d.zeroCase,d.groups,d.maxQuantity,space.size.toString(),...(d.profile==='R02'&&d.raftVersion!==undefined?[d.raftVersion]:[]),...(d.profile==='R01'&&d.leafVersion!==undefined?[d.leafVersion]:[]),...(d.profile==='R01'&&d.treeTokenAssetId!==undefined?[d.treeTokenAssetId]:[]),...(d.profile==='R03'&&d.harvestVersion!==undefined?[d.harvestVersion]:[]),...(d.observationVersion!==undefined?[d.observationVersion,d.treeTokenAssetId]:[])];
  }else if(m==='task_variant'&&d.adventureVersion===2){
@@ -152,7 +157,7 @@ export function taskIdentity(level:PrebuiltLevelBlueprint):unknown[]{
  else if(m==='select_extreme'){context=d.target;value=d.options.map((o:any)=>o.value).sort((a:number,b:number)=>a-b);}
  else if(m==='count_by_category'){context=d.groups.map((g:any)=>g.groupId);value=d.groups.map((g:any)=>g.count);}
  else if(m==='count_life_shapes'){context=d.targetShapes;value=LIFE_SHAPES.map(shape=>d.objects.filter((o:any)=>o.shapeClass===shape).length);}
- else if(m==='count_composite'){context=[d.family,d.targetShapes,d.includeSquares];value=['triangle-fan','pentagon-house'].includes(d.family)?d.parts:[d.rows,d.columns].sort((a,b)=>a-b);}
+ else if(m==='count_composite'){context=d.family==='city-house'?[d.family,d.includeSquares]:[d.family,d.targetShapes,d.includeSquares];value=d.family==='city-house'?d.targetShapes:['triangle-fan','pentagon-house'].includes(d.family)?d.parts:[d.rows,d.columns].sort((a,b)=>a-b);}
  else if(m==='match_groups'){context=d.groups.map((g:any)=>g.groupId);value=d.groups.map((g:any)=>g.count);}
  else if(m==='match_picture_sum'){context=d.rows.map((r:any)=>r.rowId);value=d.rows.map((r:any)=>[r.a,r.b]);}
  else if(m==='sort'){context=[d.order||'asc',d.sequence?.length];value=d.sequence;}
@@ -164,7 +169,8 @@ export function taskIdentity(level:PrebuiltLevelBlueprint):unknown[]{
  else if(m==='bus_trip'){context=d.mode;value=typeof d.stopIndex==='number'?[d.before,d.off,d.on]:[d.initial,d.stops.map((s:any)=>[s.off,s.on])];}
  else if(m==='task_variant'){
   context=[d.mode,d.activity,d.op1,d.op2,d.answerSlot,d.missing,d.operatorTarget];
-  if(d.riverVersion===1){context=[d.mode,d.riverVersion,d.operatorTarget,d.zeroCase,d.profile==='R02'?d.groups:null,...(d.profile==='R02'&&d.raftVersion!==undefined?[d.raftVersion]:[]),...(d.profile==='R01'&&d.leafVersion!==undefined?[d.leafVersion]:[]),...(d.profile==='R01'&&d.treeTokenAssetId!==undefined?[d.treeTokenAssetId]:[]),...(d.profile==='R03'&&d.harvestVersion!==undefined?[d.harvestVersion]:[]),...(d.observationVersion!==undefined?[d.observationVersion,d.treeTokenAssetId]:[])];value=[d.a,d.b,...(d.profile==='R04'?[d.secondA,d.secondB]:[])];}
+  if(d.cityVersion===1){context=[d.mode,d.cityVersion];value=cityTask(d);}
+  else if(d.riverVersion===1){context=[d.mode,d.riverVersion,d.operatorTarget,d.zeroCase,d.profile==='R02'?d.groups:null,...(d.profile==='R02'&&d.raftVersion!==undefined?[d.raftVersion]:[]),...(d.profile==='R01'&&d.leafVersion!==undefined?[d.leafVersion]:[]),...(d.profile==='R01'&&d.treeTokenAssetId!==undefined?[d.treeTokenAssetId]:[]),...(d.profile==='R03'&&d.harvestVersion!==undefined?[d.harvestVersion]:[]),...(d.observationVersion!==undefined?[d.observationVersion,d.treeTokenAssetId]:[])];value=[d.a,d.b,...(d.profile==='R04'?[d.secondA,d.secondB]:[])];}
   else if(d.adventureVersion===2)value=d.activity==='delivery'?d.orders.map((r:any)=>[r.a,r.b]):[d.a,d.b,...(d.mode==='two_ops'&&d.stage===undefined?[d.c]:[]),...(d.activity==='compare'?[d.secondA,d.secondB]:[])];
   else if(String(d.mode).startsWith('shape'))value=d.mode==='shape_count'?d.assembly.length:d.mode==='shape_build'?d.assembly:d.mode==='shape_sort'?d.shapes:d.targetShape;
   else value=[d.a,d.b,...((String(d.mode).includes('two')&&d.stage===undefined)||d.mode==='compare_expression'?[d.c]:[])];

@@ -2,10 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSession, adminDenied, recordAdminAudit } from '@/src/lib/admin-auth';
 import { validOrigin } from '@/src/lib/access';
 import { pool } from '@/src/lib/pool';
-import { isMapRegionId, newRiverMapDraft } from '../../../../../../../../packages/shared-types/src/region-map';
+import { isMapRegionId, isAuthoredMapRegion, isMapBackgroundReady } from '../../../../../../../../packages/shared-types/src/region-map';
 import { readMapAuthoring, saveMapDraft, enableRiverAuthoring, RegionMapConflict, RegionMapNotFound } from '@/src/lib/region-map-store';
 import {inspectMapPublication} from '@/src/lib/region-map-publication';
 import {readPublishedRegionMap} from '@/src/lib/published-region-map';
+import {mapReviewPreset} from '../../../../../../../../packages/shared-types/src/region-map-presets';
 export const dynamic = 'force-dynamic';
 async function guard(request: NextRequest, regionId: string, write = false) {
   if (!validOrigin(request)) return NextResponse.json({error: 'Invalid origin'}, {status: 403});
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest, {params}: {params: {regionId: st
   if (session instanceof NextResponse) return session;
   try {
     const data=await readMapAuthoring(pool!,params.regionId);
-    if(params.regionId!=='subtraction_river')return NextResponse.json(data,{headers:{'Cache-Control':'no-store'}});
+    if(!isAuthoredMapRegion(params.regionId))return NextResponse.json(data,{headers:{'Cache-Control':'no-store'}});
     let delivery: {available:boolean;mapRevisionId:string|null;regularCount:number;bossCount:number;error:string|null};
     try {
       // Use the same reader as the public client API; this is server readiness, not device QA.
@@ -39,8 +40,13 @@ export async function GET(request: NextRequest, {params}: {params: {regionId: st
     } catch {
       delivery={available:false,mapRevisionId:null,regularCount:0,bossCount:0,error:'Chưa đọc được dữ liệu bản đồ cấp cho game. Bấm tải lại trạng thái để thử lại.'};
     }
-    const reviewConfig=newRiverMapDraft();
-    const reviewPublication=inspectMapPublication({revisionId:'review-preset',regionId:'subtraction_river',gradeLevel:1,config:reviewConfig,createdAt:new Date().toISOString()},data.placements,data.region.is_active,data.publishedRevisionId);
+    const preset=mapReviewPreset(params.regionId)!;
+    const savedConfig=data.draft?.config;
+    // Preserve authored geometry; suggest a canonical replacement only for an uncertified candidate.
+    // GET does not save it. Admin reviews the visible proposal before explicit immutable publication.
+    const reviewConfig=savedConfig?{...savedConfig,backgroundAssetId:isMapBackgroundReady(savedConfig.backgroundAssetId)?savedConfig.backgroundAssetId:preset.backgroundAssetId}:preset;
+    // The explicit publish action enables authoring first; preview readiness checks content, not this administrative prerequisite.
+    const reviewPublication=inspectMapPublication({revisionId:'review-preset',regionId:params.regionId,gradeLevel:1,config:reviewConfig,createdAt:new Date().toISOString()},data.placements,true,data.publishedRevisionId);
     return NextResponse.json({...data,delivery,reviewConfig,reviewPublication,publication:inspectMapPublication(data.draft,data.placements,data.region.is_active,data.publishedRevisionId)}, {headers: {'Cache-Control': 'no-store'}});
   }
   catch(error) {return failure(error);}

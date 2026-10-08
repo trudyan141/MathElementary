@@ -42,7 +42,9 @@
     "check:docs-log-reader": "node scripts/check-doc-log-reader.cjs",
     "check:docs": "node scripts/check-docs.cjs",
     "check:nene-newton": "node scripts/check-nene-newton.cjs",
-    "db:migrate:gallery": "pnpm --filter @math-for-kids/web db:migrate:gallery"
+    "db:migrate:gallery": "pnpm --filter @math-for-kids/web db:migrate:gallery",
+    "check:shape-city": "node scripts/check-shape-city.cjs",
+    "check:shape-city-authoring": "pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-shape-city-authoring.ts"
   },
   "workspaces": [
     "apps/*",

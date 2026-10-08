@@ -49,7 +49,7 @@ export class RegionMapPreviewScene extends Phaser.Scene {
       const node=createPathNode(this,{...point,isBoss:Boolean(point.isBoss)});
       const state=byId.get(point.placementId)!;
       node.glow.setVisible(state.current);node.badge.setVisible(state.completed);node.lock.setVisible(state.locked);
-      if(this.isRiver()&&(point.y-58<height*.49||point.y+80+node.plate.displayHeight/2>height*.78))unsafe=true;
+      if((this.isRiver()||this.isCity())&&(point.y-58<height*.49||point.y+80+node.plate.displayHeight/2>height*(this.isCity()?.84:.78)))unsafe=true;
       node.hit.setInteractive({useHandCursor:true});node.hit.on('pointerup',(pointer:Phaser.Input.Pointer)=>{
         if(Math.abs(pointer.x-pointer.downX)>12)return;
         this.actors?.setData('worldX',point.x).setPosition(point.x-this.scroll,point.y+14);
@@ -85,7 +85,7 @@ export class RegionMapPreviewScene extends Phaser.Scene {
       else {this.trail.clear();this.trail.lineStyle(PATH_TRAIL_STYLE.width,PATH_TRAIL_STYLE.color,PATH_TRAIL_STYLE.alpha);for(let i=1;i<this.trailPoints.length;i++){const a=this.trailPoints[i-1],b=this.trailPoints[i];this.trail.strokeLineShape(new Phaser.Geom.Line(a.x-this.scroll,a.y,b.x-this.scroll,b.y));}}
     }
     const first=Math.floor(this.scroll/this.panelWidth);
-    this.panels.forEach((panel,i)=>{const index=first+i;panel.setX(index*this.panelWidth-this.scroll).setFlipX((!this.isRiver()||this.authoring.repeatMode==='mirror')&&index%2===1);});
+    this.panels.forEach((panel,i)=>{const index=first+i;panel.setX(index*this.panelWidth-this.scroll).setFlipX((!(this.isRiver()||this.isCity())||this.authoring.repeatMode==='mirror')&&index%2===1);});
     this.nodes.forEach(node=>{const x=node.getData('worldX')??node.x;node.setData('worldX',x).setX(x-this.scroll).setVisible(x-this.scroll>-220&&x-this.scroll<this.scale.width+220);});
     if(this.actors){const x=this.actors.getData('worldX')??this.actors.x;this.actors.setData('worldX',x).setX(x-this.scroll).setVisible(x-this.scroll>-220&&x-this.scroll<this.scale.width+220);}
   }

@@ -9,7 +9,7 @@ import {PageHeader,Notice,LoadingSkeleton} from './ui';
 import {useAdminQuery,useAdminMutation,useAdminIdentity} from '@/src/lib/admin-query';
 import {RegionMapEditor} from './region-map-editor';
 import {RegionMapPreview} from './region-map-preview';
-import {ShapeCityMapReview} from './shape-city-map-review';
+import {isAuthoredMapRegion} from '../../../../../packages/shared-types/src/region-map';
 import {mapReviewPreset} from '../../../../../packages/shared-types/src/region-map-presets';
 import type {MapPlacement} from '../../../../../packages/shared-types/src/region-map';
 type ManagedMap={regionId:string;nameVi:string;gradeLevel:number;implemented:boolean;status:'published'|'closed'|'unimplemented';regularCount:number;bossCount:number;releaseRevision:number;publishedRevisionId:string|null;hasDraft:boolean;available:boolean};
@@ -19,7 +19,7 @@ function StateAction({map,refresh}:{map:ManagedMap;refresh:()=>Promise<unknown>}
  const identity=useAdminIdentity(),write=useAdminMutation();const [error,setError]=useState('');
  async function change(){setError('');try{await write.mutateAsync({url:`/api/admin/maps/${map.gradeLevel}/${encodeURIComponent(map.regionId)}`,init:{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:map.available?'close':'publish',expectedRevision:map.releaseRevision})}});await refresh();}catch(e){setError((e as Error).message);await refresh();}}
  if(!map.implemented)return <p className="text-sm text-muted-foreground">Chưa có runtime để xuất bản.</p>;
- if(!map.available&&map.regionId==='subtraction_river'&&!map.publishedRevisionId)return <Button asChild><Link href={adminMapDetailHref(map.gradeLevel,map.regionId)}>Review để xuất bản</Link></Button>;
+ if(!map.available&&isAuthoredMapRegion(map.regionId))return <Button asChild><Link href={adminMapDetailHref(map.gradeLevel,map.regionId)}>Mở bản đồ</Link></Button>;
  return <div className="flex flex-col gap-2"><Button variant={map.available?'outline':'default'} disabled={write.isPending||identity?.role!=='admin'} onClick={()=>void change()}>{write.isPending?'Đang xử lý…':map.available?'Đóng bản đồ':'Xuất bản'}</Button>{error&&<Notice tone="error">{error}</Notice>}</div>;
 }
 export function MapManagement(){
@@ -38,9 +38,9 @@ export function MapManagementDetail({grade,region}:{grade:number;region:string})
  const map=query.data?.maps.find(m=>m.regionId===region);const config=mapReviewPreset(region);
  return <div className="flex flex-col gap-6"><Button className="self-start" variant="outline" asChild><Link href={ADMIN_MAP_NAVIGATION.href}><ArrowLeft data-icon="inline-start"/>{ADMIN_MAP_NAVIGATION.label}</Link></Button>
  {query.isPending?<LoadingSkeleton/>:query.isError?<Notice tone="error">{query.error.message}<Button onClick={()=>void query.refetch()}>Thử lại</Button></Notice>:!map?<Notice tone="error">Không có bản đồ này trong lớp đã chọn.</Notice>:<>
- {region==='subtraction_river'&&grade===1?<RegionMapEditor onPublished={()=>query.refetch()}/>:<><PageHeader title={`${ADMIN_MAP_NAVIGATION.label} · ${map.nameVi} · Lớp ${grade}`} description={statusLabel[map.status]} icon={Map}/>
- {region==='shape_city'&&grade===1?<ShapeCityMapReview/>:!map.implemented||!config?<Notice>Bản đồ chưa triển khai. Khi có runtime và nội dung xuất bản hợp lệ, có thể review và phát hành tại đây.</Notice>:<LegacyReview map={map} refresh={()=>query.refetch()}/>}</>}
- {map.implemented&&<div className="flex flex-col gap-3"><p className="text-sm">Trạng thái phát hành: {statusLabel[map.status]}. Đóng không xóa game hay tiến độ.</p>{region==='subtraction_river'&&<StateAction map={map} refresh={()=>query.refetch()}/>}</div>}
+ {isAuthoredMapRegion(region)&&grade===1?<RegionMapEditor regionId={region} releaseRevision={map.releaseRevision} available={map.available} onPublished={()=>query.refetch()}/>:<><PageHeader title={`${ADMIN_MAP_NAVIGATION.label} · ${map.nameVi} · Lớp ${grade}`} description={statusLabel[map.status]} icon={Map}/>
+ {!map.implemented||!config?<Notice>Bản đồ chưa triển khai. Khi có runtime và nội dung xuất bản hợp lệ, có thể review và phát hành tại đây.</Notice>:<LegacyReview map={map} refresh={()=>query.refetch()}/>}</>}
+ {map.implemented&&(!isAuthoredMapRegion(region)||map.available)&&<div className="flex flex-col gap-3"><p className="text-sm">Trạng thái phát hành: {statusLabel[map.status]}. Đóng không xóa game hay tiến độ.</p>{isAuthoredMapRegion(region)&&<StateAction map={map} refresh={()=>query.refetch()}/>}</div>}
  </>}
  </div>;
 }

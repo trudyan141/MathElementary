@@ -101,7 +101,7 @@ Danh sách giữ mục tiêu của 18 trạm trong bảng trước, thay cách t
 
 ### HK01 — Biển báo cổng thành
 
-- **Mini game dùng:** Ghép hình vào ô — `shapes`, mechanic `puzzle_gate`, scene 03F. **Phạm vi:** reuse luật kéo-snap; thêm art cổng theo cảnh.
+- **Mini game dùng:** Ghép hình vào ô — `shapes`, mechanic `puzzle_gate`, scene 03F. **Phạm vi:** reuse luật kéo-snap; thêm art cổng theo cảnh. Biến thể Admin `city-gate` theo [contract HK01](shape-city-hk01-contract.md); campaign mẫu tròn–tam giác, replay dùng các cặp trong bốn hình lớp1 và hiện trọn một/hai miếng.
 
 - **Học/chơi:** nhận biết tròn và tam giác. Bé thấy hai biển báo trống, kéo hai miếng từ khay vào khe cùng hình. Không cần đọc tên để biết nơi đặt.
 - **Animation:** miếng nhấc lên theo tay và có bóng; thả đúng snap 0.2 giây, biển bật thẳng rồi lấp lánh. Hoàn tất, cánh cổng mở ngắn. Thả sai miếng trở về khay, không ép méo cho vừa.
@@ -305,7 +305,7 @@ Các game mới khác nhau ở nhiệm vụ, trạng thái và cách chấm. M�
 
 Boss hiện có cơ chế 10 câu được chấm. Các game nhiều bước như phân loại hoặc ghép-rồi-đếm chỉ được đưa vào pool khi có **cấu hình boss một câu hoàn chỉnh, preview và validator riêng rõ ràng**. Không cắt câu thứ hai âm thầm hoặc coi một thao tác con là đã hoàn thành cả mini game. Nếu muốn boss dùng nguyên 10 game nhiều câu, cần đổi contract riêng và Founder duyệt trước. Mục tiêu của plan là 10 lượt/10 nhiệm vụ đã luyện; yêu cầu tối thiểu 10 game boss-compatible được publish trước khi mở tuyến.
 
-**Trình diễn:** ở vùng riêng, robot đứng cạnh mô hình quảng trường có 10 chi tiết trang trí. Mỗi nhiệm vụ đúng lắp một chi tiết: cửa, mái, đèn hoặc cờ. Sai robot động viên, công trình giữ nguyên. Progress hiển thị bằng các điểm/chi tiết dễ hiểu, không để công trình che gameplay.
+**Trình diễn:** Robot mời bé thắp sáng thành phố, có 10 bóng đèn ban đầu tắt. Hoàn thành mỗi nhiệm vụ bật thêm một đèn; sai thì tiến độ giữ nguyên. Màn mở đầu và marker trong từng câu dùng cùng bộ đèn bật/tắt; đủ 10 đèn hiện quảng trường sáng và lời khen trước màn kết quả. Không dùng khúc gỗ hoặc Thỏ phụ trong trận boss Robot; giữ avatar bé và Nene. Đèn/Robot ở vùng riêng, không che gameplay.
 
 **Kết thúc:** hoàn thành câu 10, công trình sáng cửa sổ, cờ bật, robot giơ tay chúc mừng khoảng 1–1.5 giây rồi vào màn kết quả/trao thưởng chung. Sau lần vượt boss đầu tiên và đã trao thưởng, hiện popup chinh phục đảo: robot **vỗ tay bằng frame thật** mở tay/khép tay, pháo hoa/lấp lánh hữu hạn ở mép, tên đảo và Vương Quốc Lớp đang chơi. CTA lớn về world overview. Không chỉ hiện bảng “Đã hoàn thành 10 trò chơi”.
 

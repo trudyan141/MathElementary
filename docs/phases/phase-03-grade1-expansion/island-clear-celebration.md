@@ -37,6 +37,7 @@ Tiến độ, kết quả, campaign runs và khóa popup đều tách theo hồ 
 | `forest_spirit_clap` | `apps/game/public/assets/shared/characters/boss/forest-spirit-clap-v1.png` | Thần Rừng, frame `open` / `closed` |
 | `boss_addition_lion_clap` | `apps/game/public/assets/shared/characters/island-bosses/boss-addition-lion-clap-v1.png` | Sư Tử Vàng đội mũ đầu bếp, frame `open` / `closed` |
 | `boss_subtraction_beaver_clap` | `apps/game/public/assets/shared/characters/island-bosses/boss-subtraction-beaver-clap-v1.png` | Hải Ly áo xanh khăn cam; frame `open` / `closed`, cùng637×831 và baseline |
+| `boss_geometry_robot_clap` | `apps/game/public/assets/shared/characters/island-bosses/boss-geometry-robot-clap-v1.png` | Robot Khối Mộc; open / closed cùng600×850, baseline alpha858; frame thật khép/mở hai bàn tay |
 | `chibi_star_sparkle` | Shared registry hiện có | Pháo hoa ngôi sao, reuse canonical sprite |
 | `island_clear_applause` | `apps/game/public/assets/shared/audio/sfx/island-clear-v1.wav` | Vỗ tay và chuông lấp lánh, 3,2 giây |
 

@@ -6,7 +6,7 @@ export const LEGACY_MAP_LAYOUTS={
 };
 export function mapReviewPreset(regionId:string):RegionMapConfig|null{
  if(regionId==='subtraction_river')return newRiverMapDraft();
- if(regionId==='shape_city')return {schemaVersion:1,regionId,gradeLevel:1,backgroundAssetId:'shape_city_path_tile_v1',layout:{referenceHeight:1080,firstX:300,spacingX:320,heightPattern:[620,710,650,760,680,620,730,650],tailBuffer:320,hopArc:50}};
+ if(regionId==='shape_city')return {schemaVersion:1,regionId,gradeLevel:1,backgroundAssetId:'shape_city_path_tile_v2',layout:{referenceHeight:1080,firstX:300,spacingX:320,heightPattern:[620,710,650,760,680,620,730,650],tailBuffer:320,hopArc:50}};
  if(regionId!=='number_forest'&&regionId!=='addition_village')return null;
  return {schemaVersion:1,regionId,gradeLevel:1,backgroundAssetId:regionId==='number_forest'?'02_forest_path_panoramic_bg':'addition_village_path_tile_v1',layout:{referenceHeight:1080,...LEGACY_MAP_LAYOUTS[regionId],hopArc:46}};
 }

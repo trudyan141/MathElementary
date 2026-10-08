@@ -689,6 +689,32 @@
       },
       "seamEvidence": "docs/phases/phase-03-grade1-expansion/reports/subtraction-river-native-seam-v5.png",
       "unchangedSourceColumns": 1951
+    },
+    "shape_city_path_tile_v2": {
+      "path": "assets/shared/backgrounds/shape-city/shape-city-path-tile-v2.png",
+      "dimensions": "1774x887",
+      "format": "opaque-rgb-png",
+      "consumers": [
+        "02/region-level-path?regionId=shape_city",
+        "region-map-preview"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/backgrounds/shape-city/shape-city-path-tile-v2.prompt.md",
+      "provenance": "independent built-in image_gen, no mockup pixels",
+      "nativeSeamReady": false,
+      "repeatApproved": true,
+      "sha256": "7df0c9eeb4a9d18aa907e9c5afe15d3462984cc208cf83ee7c1e3d0854f9ad44",
+      "status": "repeat-approved"
+    },
+    "boss_geometry_robot_clap": {
+      "path": "assets/shared/characters/island-bosses/boss-geometry-robot-clap-v1.png",
+      "dimensions": "1774x887",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "04/island-celebration/shape_city"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/characters/island-bosses/boss-geometry-robot-clap-v1.prompt.md",
+      "provenance": "built-in image_gen referenced canonical production Robot, no mockup pixels",
+      "status": "agent-inspected-awaiting-Founder-QA"
     }
   }
 }

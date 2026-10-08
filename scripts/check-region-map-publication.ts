@@ -1,3 +1,5 @@
+import {mapReviewPreset} from '../packages/shared-types/src/region-map-presets';
+import {shapeCityDraftSet} from '../apps/web/src/lib/shape-city-draft-set';
 import assert from 'node:assert/strict';
 import type {Pool} from 'pg';
 import {newRiverMapDraft,RIVER_MAP_ASSETS,type RegionMapRevision} from '../packages/shared-types/src/region-map';
@@ -8,13 +10,13 @@ const region='subtraction_river',config={...newRiverMapDraft(),backgroundAssetId
 const draft:RegionMapRevision={revisionId:'map1',regionId:region,gradeLevel:1,config,createdAt:'2026-10-05T00:00:00Z'};
 const placements:PublicationPlacement[]=Array.from({length:15},(_,i)=>({placementId:`p${i+1}`,levelId:`g${i+1}`,contentVersionId:`v${i+1}`,order:i+1,nameVi:`Trạm ${i+1}`,status:'published',isBoss:i===14,prerequisiteId:i?`p${i}`:null,mechanicType:'tap_count',gameplayData:{targetCount:3,objectType:'apple'},questionPromptVi:'Đếm quả',worldId:region}));
 const input={expectedDraftRevisionId:'map1',expectedPublishedRevisionId:null,expectedCatalogFingerprint:placementFingerprint(placements),manualQaConfirmed:true};
-function db({rows=placements,head='map1',serialization=false}: {rows?:PublicationPlacement[];head?:string;serialization?:boolean}={}){
+function db({rows=placements,head='map1',serialization=false,mapConfig=config}: {rows?:PublicationPlacement[];head?:string;serialization?:boolean;mapConfig?:typeof config}={}){
  const calls:string[]=[];let releases=0,connects=0;
  const query=async(sql:string)=>{calls.push(sql);
   if(sql.startsWith('SELECT region_id'))return {rowCount:1,rows:[{region_id:region,is_active:true}]};
   if(sql.includes('to_regclass'))return {rows:[{table_name:'game_region_map_heads'}]};
   if(sql.startsWith('SELECT draft_revision_id'))return {rows:[{draft_revision_id:head,published_revision_id:null}]};
-  if(sql.startsWith('SELECT * FROM game_region_map_versions'))return {rows:[{revision_id:'map1',config,created_at:draft.createdAt}]};
+  if(sql.startsWith('SELECT * FROM game_region_map_versions'))return {rows:[{revision_id:'map1',config:mapConfig,created_at:draft.createdAt}]};
   if(sql.startsWith('WITH'))return {rows};
   if(serialization&&sql.startsWith('UPDATE'))throw Object.assign(Error('conflict'),{code:'40001'});
   return {rows:[]};
@@ -41,6 +43,21 @@ async function main(){
   const writes=good.calls.filter(s=>/^(UPDATE|INSERT|DELETE|CREATE|ALTER)/.test(s));assert.equal(writes.length,1);assert.ok(writes[0].startsWith('UPDATE game_region_map_heads SET published_revision_id='));
   const concurrent=db({serialization:true});await assert.rejects(publishRegionMap(concurrent.pool,region,input),RegionMapConflict);assert.equal(concurrent.calls.at(-1),'ROLLBACK');assert.equal(concurrent.releases,1);
  }finally{runtime[region]=originalRuntime;RIVER_MAP_ASSETS[config.backgroundAssetId].nativeSeamReady=false;}
+ const cityConfig=mapReviewPreset('shape_city')!,cityDraft:RegionMapRevision={...draft,regionId:'shape_city',config:cityConfig};
+ const cityRows:PublicationPlacement[]=shapeCityDraftSet().filter(p=>!['HK12','HK18'].includes(p.stationCode)).map((p,i)=>({placementId:'city-p'+i,levelId:'city-g'+i,contentVersionId:'city-v'+i,order:i+1,nameVi:p.nameVi,status:'published',isBoss:p.isBoss,prerequisiteId:i?'city-p'+(i-1):null,mechanicType:p.mechanicType,gameplayData:p.gameplayData,questionPromptVi:p.questionPromptVi,worldId:'shape_city'}));
+ assert.equal(cityRows.length,17);assert.equal(cityRows.filter(p=>p.isBoss).length,1);
+ const cityAsset=RIVER_MAP_ASSETS[cityConfig.backgroundAssetId],oldSeam=cityAsset.nativeSeamReady,oldApproval=cityAsset.repeatApproved;
+ cityAsset.nativeSeamReady=false;cityAsset.repeatApproved=false;assert(!inspectMapPublication(cityDraft,cityRows,true,null).ready,'Candidate tile cannot release City');
+ cityAsset.repeatApproved=true;assert.equal(cityAsset.nativeSeamReady,false,'Approval does not certify identical edges');
+ try{
+  assert(inspectMapPublication(cityDraft,cityRows,true,null).ready,'17 current-style placements including final Robot pass without deleted proposals');
+  const cityDb=db({rows:cityRows,mapConfig:cityConfig});
+  const cityInput={...input,expectedCatalogFingerprint:placementFingerprint(cityRows)};
+  assert.equal((await publishRegionMap(cityDb.pool,'shape_city',cityInput)).mapRevisionId,'map1');
+  assert.equal(cityDb.calls.filter(sql=>sql.startsWith('UPDATE')).length,1,'Only map pointer is promoted, never game revisions/placements');
+  const multis=cityRows.map(p=>p.isBoss?p:{...p,mechanicType:'review_manifest',gameplayData:shapeCityDraftSet().at(-1)!.gameplayData});
+  assert(!inspectMapPublication(cityDraft,multis,true,null).ready,'Boss pool requires ten atomic sources, not just ten ordinary nodes');
+ }finally{cityAsset.nativeSeamReady=oldSeam;cityAsset.repeatApproved=oldApproval;}
  console.log('PASS: publication capability/seam/dynamic-count/minimum-ten-sources/boss/geometry/compiler/prior prerequisite gates, no payload mutation, manual QA validation, draft+catalog CAS, serializable promotion of existing immutable map pointer only, rollback/release/concurrency handling. Mock DB; real Admin publish/manual Canvas pending.');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

@@ -4,7 +4,7 @@
   "private": true,
   "description": "Math for Kids Backend API & Auth (Next.js Route Handlers) [Phase 1] & Admin CMS [Phase 2]",
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev.mjs",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",

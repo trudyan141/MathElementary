@@ -8,13 +8,13 @@ import {isMapExplicitlyClosed} from '../apps/web/src/lib/map-release-control';
 import {RegionMapConflict,RegionMapNotFound} from '../apps/web/src/lib/region-map-store';
 assert(mapImplemented(1,'number_forest'));assert(mapImplemented(1,'addition_village'));assert(mapImplemented(1,'subtraction_river'));
 for(const grade of [2,3,4,5])assert(!mapImplemented(grade,'subtraction_river'));
-assert(!mapImplemented(1,'shape_city'));
+assert(mapImplemented(1,'shape_city'));assert(!mapImplemented(1,'measurement_mountain'));assert(!mapImplemented(1,'time_castle'));
 for(const body of [null,{}, {action:'delete',expectedRevision:0},{action:'close',expectedRevision:-1},{action:'close',expectedRevision:0,grade:2}])assert.throws(()=>validateMapControl(body));
-for(const region of ['number_forest','addition_village','subtraction_river']){
+for(const region of ['number_forest','addition_village','subtraction_river','shape_city']){
  const preset=mapReviewPreset(region)!;assert.deepEqual(validateMapReviewConfig(preset),preset);assert(MAP_PREVIEW_ASSETS[preset.backgroundAssetId]);
- if(region!=='subtraction_river')assert.throws(()=>validateMapReviewConfig({...preset,layout:{...preset.layout,spacingX:333}}));
+ if(region==='number_forest'||region==='addition_village')assert.throws(()=>validateMapReviewConfig({...preset,layout:{...preset.layout,spacingX:333}}));
 }
-assert.equal(mapReviewPreset('shape_city'),null);
+assert.equal(mapReviewPreset('shape_city')?.regionId,'shape_city');
 function db({grade=1,revision=0,exists=true,validPool=false}:{grade?:number;revision?:number;exists?:boolean;validPool?:boolean}={}){
  const calls:{sql:string;args?:unknown[]}[]=[];let released=false;
  const query=async(sql:string,args?:unknown[])=>{

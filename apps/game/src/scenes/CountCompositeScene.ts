@@ -27,7 +27,8 @@ export class CountCompositeScene extends LessonScene {
   this.events.on('pause',this.cancelTray,this);this.input.on('gameout',this.cancelTray,this);
   this.events.once('shutdown',()=>{this.recentTimer?.remove();this.cancelTray();this.input.off('pointermove',this.moveTray,this);this.input.off('pointerup',this.releaseTray,this);this.input.off('wheel',this.wheelTray,this);this.input.off('gameout',this.cancelTray,this);this.events.off('pause',this.cancelTray,this);});
  }
- protected extraArt(){return validateComposite(this.level.gameplayData).targetShapes.map(s=>'shape_'+s);}
+ protected extraArt(){return [...validateComposite(this.level.gameplayData).targetShapes.map(s=>'shape_'+s),...(this.level.gameplayData.family==='city-house'?['shape_city_path_tile_v1']:[])];}
+ protected backgroundArtKey(){return this.level.gameplayData.family==='city-house'?'shape_city_path_tile_v1':super.backgroundArtKey();}
  protected draw(){super.draw();if(!this.reduced)this.tweens.add({targets:[this.hero,this.nene],y:'-=5',duration:1500,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});}
  protected renderQuestion(){
   this.choiceViews.clear();this.focusMarks=[];this.focused=-1;this.selected=undefined;this.answerPending=false;

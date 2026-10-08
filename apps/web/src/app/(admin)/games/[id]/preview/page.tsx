@@ -101,6 +101,7 @@ export default function GamePreview() {
             contentHash: session.contentHash,
             runtimeRevision: session.runtimeRevision,
             blueprint: session.blueprint,
+            authoringReviewPool:session.authoringReviewPool,
             heroId: hero,
             practiceSeed,
           },
@@ -118,7 +119,7 @@ export default function GamePreview() {
         if(b.practiceSeed!==practiceSeed)return;
         setAnswers(b.answers);setBossRounds(b.bossRounds);
         setStatus(
-          practiceSeed===undefined?"Đã hoàn thành lượt thử. Kiểm tra kết quả rồi xác nhận phiên bản.":"Đã thử biến thể chơi mới. Khởi động lại bài gốc để xác nhận phiên bản.",
+          session.authoringReviewOnly?"Đã review boss bằng revision nháp Admin. Để xác nhận xuất bản, cần 10 nguồn đã publish và chơi thử lại.":practiceSeed===undefined?"Đã hoàn thành lượt thử. Kiểm tra kết quả rồi xác nhận phiên bản.":"Đã thử biến thể chơi mới. Khởi động lại bài gốc để xác nhận phiên bản.",
         );
       } else if (b.type === "PREVIEW_ERROR" || b.type === "PREVIEW_CLOSED") {
         clearTimeout(timeout);
@@ -171,7 +172,7 @@ export default function GamePreview() {
     }
   }
   async function accept() {
-    if(practiceSeed!==undefined||!session||!answers)return;
+    if(practiceSeed!==undefined||!session||!answers||session.authoringReviewOnly)return;
     try {
       await write.mutateAsync({
         url: `/api/admin/games/${id}/preview`,
@@ -314,7 +315,7 @@ export default function GamePreview() {
               }}>Chơi mới — thử biến thể</Button>}
               <Button
                 variant="outline"
-                disabled={!answers || practiceSeed!==undefined || write.isPending || accepted}
+                disabled={!answers || practiceSeed!==undefined || write.isPending || accepted || session?.authoringReviewOnly}
                 onClick={accept}
               >
                 Xác nhận phiên bản

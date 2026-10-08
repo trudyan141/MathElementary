@@ -60,7 +60,7 @@ export async function GET(request: NextRequest) {
 
       const result = await pool.query(query, [regionId]);
 
-      if (result.rows.length > 0 || ['addition_village','subtraction_river'].includes(regionId)) {
+      if (result.rows.length > 0 || ['addition_village','subtraction_river','shape_city'].includes(regionId)) {
         return NextResponse.json({
           regionId,
           totalLevels: result.rows.length,
@@ -75,7 +75,7 @@ export async function GET(request: NextRequest) {
 
   // 2. Fallback nếu DB trống hoặc chưa migrate: Đọc từ docs/seed-levels-phase1.json cho vùng number_forest
   try {
-    if(['addition_village','subtraction_river'].includes(regionId))return NextResponse.json({error:'Published region catalog unavailable'},{status:503});
+    if(['addition_village','subtraction_river','shape_city'].includes(regionId))return NextResponse.json({error:'Published region catalog unavailable'},{status:503});
     if (regionId === 'number_forest') {
       const { join } = await import('node:path');
       let seedData: { levels: any[] } = { levels: [] };
