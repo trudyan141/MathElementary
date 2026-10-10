@@ -201,14 +201,14 @@ async function main() {
     const profile=gameApi.getProfile();
     const levels=layoutPath(regionId==='addition_village'?ADDITION_PATH_CATALOG:FOREST_CATALOG,1080);
     assert.equal(resolveFocus(levels,profile.currentLevel,profile.completedLevels,false).levelId,levelId);
-    map.builtViews.add('region-level-path');map.currentLevelId=levelId;map.pathContainer={x:-500};map.savePathFocus();
+    map.forestLevels=levels;map.builtViews.add('region-level-path');map.currentLevelId=levelId;map.pathContainer={x:-500};map.savePathFocus();
     assert.equal(gameApi.getProfile().currentLevel,levelId);
     // Reload/default map entry also ignores the previous child's region.
     const fresh = new WorldMapScene();fresh.registry=map.registry;fresh.init({view:'region-level-path'});
     assert.equal(fresh.selectedRegionId,regionId);
   }
   const map = new WorldMapScene();map.registry={set(){}};map.builtViews.add('region-level-path');
-  Object.assign(map,{currentView:'region-level-path',selectedRegionId:'addition_village',currentLevelId:'av_003',pathContainer:{x:-700}});
+  Object.assign(map,{currentView:'region-level-path',selectedRegionId:'addition_village',currentLevelId:'av_003',forestLevels:layoutPath(ADDITION_PATH_CATALOG,1080),pathContainer:{x:-700}});
   map.savePathFocus();gameApi.selectProfile(forest.childId);gameApi.selectProfile(addition.childId);
   assert.equal(gameApi.getProfile().currentLevel,'av_003','Leaving a path persists exact node in the child roster');
   cache.clear();const reloaded=load(root+'/apps/game/src/services/api.ts').gameApi;await reloaded.ready;reloaded.selectProfile(addition.childId);

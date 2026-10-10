@@ -1,0 +1,168 @@
+{
+  "scope": "DL01 production files only; static file/alpha/frame audit, not Canvas screenshot or Founder acceptance",
+  "generator": "built-in image_gen",
+  "noMockupPixels": true,
+  "assets": [
+    {
+      "assetId": "mountain_workshop_bg",
+      "path": "assets/shared/backgrounds/measurement-mountain/mountain-workshop-bg-v1.png",
+      "sha256": "d2cab4fa4281741f5864c60339adc3ec02a05e2de74f90ea842369effb02a6db",
+      "dimensions": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "alphaExtrema": null,
+      "alphaBBox": null,
+      "frames": {
+        "content": {
+          "x": 0,
+          "y": 0,
+          "width": 1672,
+          "height": 941
+        }
+      },
+      "pixelEdits": false
+    },
+    {
+      "assetId": "mountain_worktable",
+      "path": "assets/shared/props/measurement-mountain/mountain-worktable-v1.png",
+      "sha256": "2572e3ded4bbb17dda9b70dcd24875164b1970cf440d18df9ff45806c170ea8f",
+      "dimensions": [
+        1776,
+        886
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBBox": [
+        0,
+        2,
+        1763,
+        856
+      ],
+      "frames": {
+        "content": {
+          "x": 16,
+          "y": 59,
+          "width": 1745,
+          "height": 775
+        }
+      },
+      "pixelEdits": false
+    },
+    {
+      "assetId": "mountain_plank",
+      "path": "assets/shared/props/measurement-mountain/mountain-plank-v1.png",
+      "sha256": "7d46b68e589f81e9bf1221c54196e5508f870f14175c491bb82444f2a8c2ae92",
+      "dimensions": [
+        2172,
+        724
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBBox": [
+        44,
+        55,
+        2127,
+        668
+      ],
+      "frames": {
+        "content": {
+          "x": 48,
+          "y": 276,
+          "width": 2076,
+          "height": 201
+        },
+        "left": {
+          "x": 48,
+          "y": 276,
+          "width": 48,
+          "height": 201
+        },
+        "body": {
+          "x": 1000,
+          "y": 276,
+          "width": 256,
+          "height": 201
+        },
+        "right": {
+          "x": 2076,
+          "y": 276,
+          "width": 48,
+          "height": 201
+        }
+      },
+      "pixelEdits": false
+    },
+    {
+      "assetId": "mountain_wool_cart",
+      "path": "assets/shared/props/measurement-mountain/mountain-wool-cart-v1.png",
+      "sha256": "f568bab1ade25717e8084fede4a2cd9b85eaf7ec382021dc5cb10ed2d20dd864",
+      "dimensions": [
+        1902,
+        827
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBBox": [
+        0,
+        21,
+        1882,
+        827
+      ],
+      "frames": {
+        "content": {
+          "x": 70,
+          "y": 64,
+          "width": 1763,
+          "height": 706
+        }
+      },
+      "pixelEdits": false
+    },
+    {
+      "assetId": "npc_mountain_alpaca_actions",
+      "path": "assets/shared/characters/island-npcs/npc-mountain-alpaca-actions-v1.png",
+      "sha256": "c3321bd7ec36716fb8b27d0f6568a31596570b2480a76793b30937125194c2f2",
+      "dimensions": [
+        1774,
+        887
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBBox": [
+        49,
+        0,
+        1716,
+        867
+      ],
+      "frames": {
+        "receive": {
+          "x": 260,
+          "y": 1,
+          "width": 550,
+          "height": 862
+        },
+        "place": {
+          "x": 1065,
+          "y": 1,
+          "width": 550,
+          "height": 862
+        }
+      },
+      "pixelEdits": false
+    }
+  ]
+}

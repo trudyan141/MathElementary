@@ -17,6 +17,6 @@ export async function POST(request:NextRequest){
  if(!pool)return NextResponse.json({error:'Database unavailable'},{status:503});
  const body=await request.json().catch(()=>null);
  if(!/^[a-f0-9]{64}$/.test(body?.fingerprint||''))return NextResponse.json({error:'Kiểm tra catalog trước khi áp dụng.'},{status:400});
- try{const result=await applyTwoPlayMigration(pool,body.fingerprint);await recordAdminAudit(admin.userId,'REDUCE_CAMPAIGN_TO_TWO_PLAYS','game_catalog','forest-addition',{updates:result.updates});return NextResponse.json(result);}
+ try{const result=await applyTwoPlayMigration(pool,body.fingerprint);await recordAdminAudit(admin.userId,'REDUCE_CAMPAIGN_TO_TWO_PLAYS','game_catalog','grade-1-all-regions',{updates:result.updates});return NextResponse.json(result,{headers:{'Cache-Control':'no-store'}});}
  catch(error){return NextResponse.json({error:(error as Error).message},{status:409});}
 }

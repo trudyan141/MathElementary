@@ -43,6 +43,8 @@ Không nâng cấp cả tám trong một lượt. Một change phải có level 
 | 03L | Identify cube/cuboid, front/behind/left/right/up/down | Target solid class hoặc relative relation với viewpoint explicit | 2D authored sprites/frames; silhouette không gây nhầm cube/cuboid; occlusion không giấu đáp án | Chọn/place chính xác; không 3D renderer, face counting, physics tower hay mê cung ngoài scope |
 | 03M concept | Bus boards/alights through stops | Intermediate counts không âm; passengers/operands conserve; final computed answer | Skin reuse nếu narrative cùng interaction 03A/03B/03E | Không cấp final ID trước reuse/change/new evidence; bus/train/boat skins không tạo ba mechanics |
 
+DL01 Núi theo [contract so trực quan hai ván](measurement-mountain-dl01-contract.md): `measure_length`/`mountain-plank-compare`, mountainVersion1, visual_compare, trục horizontal, comparison longer, đúng hai lengths trong practiceRange2–10/chênh≥2 và rowOrder a_first/b_first. Compiler chỉ tạo một response logical length lớn hơn, không hàng/thước/cm; replay mặc định28cặp semantic, đảo hàng chỉ cosmetic. Default/form Tạo–Sửa/OCR, compiler, shared renderer, practice/boss adapter và gallery dùng cùng payload; I1–I3 không đổi. Mẫu source không phải instance Admin đã lưu/publish; ID/revision/parity thực tế và Founder QA theo nhật ký.
+
 Mỗi candidate cần positive/negative fixtures, boundary values, duplicate input, touch alternative, pause/rotate/shutdown, mute/hints/reduced-motion, incorrect-only retry, preview context và current selectable heroes/cosmetics. Schema UI chưa được gọi supported trước renderer + server validator + Admin preview gate đều pass.
 
 ## 4. Boss composition và generator

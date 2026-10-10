@@ -1,4 +1,4 @@
-import {AUTHORING_SET_SCHEMA,bindAuthoringEntry,sameAuthoredPayload} from '@/src/lib/game-authoring-set';
+import {AUTHORING_SET_SCHEMA,bindAuthoringEntry,sameAuthoredPayload,authoringSetRegion,validAuthoringEntry} from '@/src/lib/game-authoring-set';
 import { ensureAdditionAdminCatalog } from '@/src/lib/addition-admin-catalog';
 import { ORDERED_PLACEMENTS_CTE } from '@/src/lib/game-placement';
 import { compileContent } from '@/src/lib/content';
@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
   const status = searchParams.get('status');
   const mechanic = searchParams.get('mechanic');
   const authoringSet=searchParams.get('authoringSet');
-  if(authoringSet&&authoringSet!=='shape-city-approved-2026-10-07')return NextResponse.json({error:'Invalid authoring set'},{status:400});
+  if(authoringSet&&!authoringSetRegion(authoringSet))return NextResponse.json({error:'Invalid authoring set'},{status:400});
 
   let page: Page;
   try { page = readPage(request.nextUrl.searchParams); }
@@ -79,7 +79,7 @@ export async function GET(request: NextRequest) {
     const values: any[] = [];
     let idx = 1;
 
-    if(authoringSet){const key=idx++;query+=` AND b.region_id='shape_city' AND (v.gameplay_payload->>'authoringSet'=$${key}${authoringTable?` OR EXISTS(SELECT 1 FROM game_authoring_set_entries e WHERE e.blueprint_id=b.blueprint_id AND e.authoring_set=$${key})`:''})`;values.push(authoringSet);}
+    if(authoringSet){const key=idx++;query+=` AND (v.gameplay_payload->>'authoringSet'=$${key}${authoringTable?` OR EXISTS(SELECT 1 FROM game_authoring_set_entries e WHERE e.blueprint_id=b.blueprint_id AND e.authoring_set=$${key})`:''}) AND b.region_id=$${idx++}`;values.push(authoringSet,authoringSetRegion(authoringSet));}
     if (regionId) {
       query += ` AND b.region_id = $${idx++}`;
       values.push(regionId);
@@ -87,8 +87,9 @@ export async function GET(request: NextRequest) {
     if (status) {
       query += ` AND b.lifecycle_status = $${idx++}`;
       values.push(status);
-    } else {
-      // Mặc định không trả về game đã xóa mềm
+    } else if(!authoringSet) {
+      // The normal bank excludes deleted games. Setup provenance includes
+      // them so a deliberately deleted station never becomes "missing".
       query += ` AND b.lifecycle_status != 'deleted'`;
     }
     if (mechanic) {
@@ -158,6 +159,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (publishImmediately) return NextResponse.json({error:'Save draft, preview exact version, then publish'}, {status:409});
+    if(gameplayData.authoringSet&&!validAuthoringEntry(gameplayData.authoringSet,regionId,gameplayData.stationCode))return NextResponse.json({error:'Invalid authoring set station/region'},{status:400});
     let compiled;
     try { compiled=compileContent('draft',mechanicType,gameplayData,questionPromptVi,nameVi); }
     catch(e){return NextResponse.json({error:(e as Error).message},{status:400});}
@@ -168,12 +170,16 @@ export async function POST(request: NextRequest) {
       await client.query('LOCK TABLE game_level_placements IN SHARE ROW EXCLUSIVE MODE');
       // Explicit draft-set saves are resumable. The placement lock serializes concurrent
       // requests; immutable revisions, hidden/deleted records and author edits stay intact.
-      if(regionId==='shape_city'&&gameplayData.authoringSet==='shape-city-approved-2026-10-07'&&/^HK(0[1-9]|1[0-9])$/.test(gameplayData.stationCode)){
+      if(validAuthoringEntry(gameplayData.authoringSet,regionId,gameplayData.stationCode)){
         await client.query(AUTHORING_SET_SCHEMA);
         const assigned=await client.query(`SELECT b.blueprint_id,b.active_version_id,b.lifecycle_status FROM game_authoring_set_entries e JOIN game_blueprints b ON b.blueprint_id=e.blueprint_id WHERE e.authoring_set=$1 AND e.station_code=$2`,[gameplayData.authoringSet,gameplayData.stationCode]);
         if(assigned.rowCount){const row=assigned.rows[0];await client.query('COMMIT');return NextResponse.json({success:true,blueprintId:row.blueprint_id,versionId:row.active_version_id,status:row.lifecycle_status,reused:true});}
         const existing=await client.query(`SELECT b.blueprint_id,b.active_version_id,b.lifecycle_status FROM game_blueprints b JOIN game_blueprint_versions v ON v.blueprint_id=b.blueprint_id WHERE b.region_id=$1 AND v.gameplay_payload->>'authoringSet'=$2 AND v.gameplay_payload->>'stationCode'=$3 ORDER BY v.version_number DESC LIMIT 1`,[regionId,gameplayData.authoringSet,gameplayData.stationCode]);
         if(existing.rowCount){const row=existing.rows[0];await bindAuthoringEntry(client,gameplayData.authoringSet,gameplayData.stationCode,row.blueprint_id);await client.query('COMMIT');return NextResponse.json({success:true,blueprintId:row.blueprint_id,versionId:row.active_version_id,status:row.lifecycle_status,reused:true});}
+        if(regionId==='measurement_mountain'){
+          const duplicate=await client.query(`SELECT b.blueprint_id FROM game_blueprints b JOIN game_blueprint_versions v ON v.version_id=b.active_version_id WHERE b.region_id=$1 AND v.grade_level=$2 AND (v.gameplay_payload->>'profile'=$3 OR v.name_vi=$4) LIMIT 1`,[regionId,body.gradeLevel??1,gameplayData.profile,nameVi]);
+          if(duplicate.rowCount)throw Error(`Đã có game cùng mẫu/nội dung (${duplicate.rows[0].blueprint_id}). Hãy kiểm game đó trước khi tạo thêm; không tự ghi đè hoặc khôi phục.`);
+        }
       }
       // Recover only an exact, unique draft created before set provenance was stored separately.
       if(regionId==='shape_city'&&gameplayData.authoringSet==='shape-city-approved-2026-10-07'&&['HK10','HK11','HK13'].includes(gameplayData.stationCode)){
@@ -182,13 +188,13 @@ export async function POST(request: NextRequest) {
         if(exact.length>1)throw Error('Có nhiều bản nháp trùng nội dung; cần chọn game trước khi nối bộ.');
         if(exact.length===1){const row=exact[0];await bindAuthoringEntry(client,gameplayData.authoringSet,gameplayData.stationCode,row.blueprint_id);await client.query('COMMIT');return NextResponse.json({success:true,blueprintId:row.blueprint_id,versionId:row.active_version_id,status:row.lifecycle_status,reused:true});}
       }
-      if(curriculumNodeId!==undefined){
+      if(curriculumNodeId!==undefined && curriculumNodeId!==''){
         if(typeof curriculumNodeId!=='string'||!curriculumNodeId){await client.query('ROLLBACK');return NextResponse.json({error:'Chọn mục tiêu học tập hợp lệ.'},{status:400});}
         const nodes=await client.query('SELECT * FROM game_curriculum_nodes WHERE node_id=$1 AND region_id=$2 AND grade_level=$3 FOR SHARE',[curriculumNodeId,regionId,body.gradeLevel ?? 1]);
         const node=nodes.rows[0];if(!node){await client.query('ROLLBACK');return NextResponse.json({error:'Mục tiêu học tập không thuộc vùng đã chọn.'},{status:400});}
         targetSkillId=node.target_skill_id;topic=node.topic_name_vi;topicNumber=node.topic_number;
       }
-      if(targetSkillId===undefined||!targetSkillId){targetSkillId='unmapped';topicNumber=0;topic='';}
+      if(curriculumNodeId===''||targetSkillId===undefined||!targetSkillId){targetSkillId='unmapped';topicNumber=0;topic='';}
 
       const gradeLevel = body.gradeLevel ?? 1;
       if(!Number.isInteger(gradeLevel)||gradeLevel<1||gradeLevel>5)throw Error('Chọn lớp từ 1 đến 5.');
@@ -279,7 +285,7 @@ export async function POST(request: NextRequest) {
         [regionId]
       );
 
-      if(regionId==='shape_city'&&gameplayData.authoringSet==='shape-city-approved-2026-10-07'&&/^HK(0[1-9]|1[0-9])$/.test(gameplayData.stationCode))await bindAuthoringEntry(client,gameplayData.authoringSet,gameplayData.stationCode,blueprintId);
+      if(validAuthoringEntry(gameplayData.authoringSet,regionId,gameplayData.stationCode))await bindAuthoringEntry(client,gameplayData.authoringSet,gameplayData.stationCode,blueprintId);
       await client.query('COMMIT');
 
       await recordAdminAudit(

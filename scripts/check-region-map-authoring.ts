@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { validateRegionMap, newRiverMapDraft, authoredMapPoints, mapPathExtent, mapPathScrollLimit } from '../packages/shared-types/src/region-map';
 import { saveMapDraft, readMapAuthoring, enableRiverAuthoring, RegionMapConflict, RegionMapNotFound } from '../apps/web/src/lib/region-map-store';
-import {mapPreviewStates} from '../packages/shared-types/src/region-map-preview';
+import {mapPreviewStates,mapLayoutGuidePlacements} from '../packages/shared-types/src/region-map-preview';
+import {mapReviewPreset} from '../packages/shared-types/src/region-map-presets';
+import {getResponsiveGameDimensions} from '../apps/game/src/services/mobileViewport';
 import type { Pool } from 'pg';
 const config=newRiverMapDraft();
 assert.deepEqual(validateRegionMap(config),config);
@@ -43,6 +45,31 @@ const start=mapPreviewStates(placements,'start');assert.equal(start.filter(p=>p.
 const middle=mapPreviewStates(placements,'middle');assert.equal(middle.find(p=>p.current)!.placementId,'p11');assert.equal(middle.filter(p=>p.completed).length,11);
 const hidden=mapPreviewStates(placements.map((p,i)=>({...p,status:i===22?'hidden':p.status})),'complete');assert.equal(hidden.filter(p=>p.completed).length,22);assert.equal(hidden[22].locked,true);assert.equal(hidden[22].current,false);
 assert.deepEqual(mapPreviewStates([],'middle'),[]);assert.deepEqual(mapPreviewStates(placements.map(p=>({...p,status:'draft'})),'complete').filter(p=>p.current||p.completed),[]);
+const guide=mapLayoutGuidePlacements();
+assert.equal(guide.length,15);assert.equal(guide.filter(p=>p.isBoss).length,1);assert(guide.at(-1)!.isBoss);
+assert(guide.every(p=>p.placementId.startsWith('layout-guide-')&&p.contentVersionId==='layout-guide-not-content'&&p.nameVi.includes('minh họa')));
+guide[0].nameVi='Changed locally';assert.equal(mapLayoutGuidePlacements()[0].nameVi,'Trạm minh họa 1');
+const mountainConfig=mapReviewPreset('measurement_mountain')!;
+// Same helper as client and preview. A wide iframe must change logical width,
+// while tablet/portrait retain the existing landscape gameplay contract.
+const oldWindow=Object.getOwnPropertyDescriptor(globalThis,'window');
+const oldDocument=Object.getOwnPropertyDescriptor(globalThis,'document');
+let viewportWidth=1920,viewportHeight=1080;
+try{
+ Object.defineProperty(globalThis,'window',{configurable:true,value:{innerWidth:1920,innerHeight:1080}});
+ Object.defineProperty(globalThis,'document',{configurable:true,value:{getElementById:()=>({clientWidth:viewportWidth,clientHeight:viewportHeight})}});
+ for(const [w,h,expectedWidth] of [[1920,1080,1920],[780,360,2340],[1024,768,1920],[360,780,2340],[3840,1080,2560]]){
+  viewportWidth=w;viewportHeight=h;
+  assert.deepEqual(getResponsiveGameDimensions(),{width:expectedWidth,height:1080});
+ }
+}finally{
+ if(oldWindow)Object.defineProperty(globalThis,'window',oldWindow);else Reflect.deleteProperty(globalThis,'window');
+ if(oldDocument)Object.defineProperty(globalThis,'document',oldDocument);else Reflect.deleteProperty(globalThis,'document');
+}
+for(const count of [0,1,15])for(const width of [540,1080,1920,2560]){
+ const nodes=authoredMapPoints(mountainConfig,mapLayoutGuidePlacements().slice(0,count),1080);
+ assert.equal(mapPathScrollLimit(nodes,width,mountainConfig.layout.tailBuffer),Math.max(0,(count?Math.max(560,nodes.at(-1)!.x+320):0)-width));
+}
 function database(head:string|null=null,hasRegion=true) {
  const calls:{sql:string;args?:unknown[]}[]=[];let released=0,connected=0;
  const query=async(sql:string,args?:unknown[])=>{
@@ -57,6 +84,10 @@ function database(head:string|null=null,hasRegion=true) {
  return {pool:{query,connect:async()=>{connected++;return {query,release:()=>released++};}} as unknown as Pool,calls,get released(){return released;},get connected(){return connected;}};
 }
 async function main(){
+ const mountainDb=database();const mountainDraft=await saveMapDraft(mountainDb.pool,'measurement_mountain',{config:mountainConfig,expectedRevisionId:null},'author');
+ assert.equal(mountainDraft.regionId,'measurement_mountain');assert.deepEqual(mountainDraft.config,mountainConfig);
+ assert(!mountainDb.calls.some(c=>/INSERT INTO game_level_placements|UPDATE game_blueprints|UPDATE game_region_catalogs|UPDATE child|SET published_revision_id/.test(c.sql)));
+ const staleMountain=database(mountainDraft.revisionId);await assert.rejects(saveMapDraft(staleMountain.pool,'measurement_mountain',{config:mountainConfig,expectedRevisionId:null},'author'),RegionMapConflict);
  const activationCalls:any[]=[];
  const authoringDb={query:async(sql:string,args:unknown[])=>{activationCalls.push({sql,args});return {rowCount:1,rows:[{region_id:'subtraction_river',is_active:true}]};}} as unknown as Pool;
  for(let i=0;i<2;i++)assert.equal((await enableRiverAuthoring(authoringDb,'subtraction_river')).is_active,true);
@@ -78,6 +109,6 @@ async function main(){
  const wrong=database();await assert.rejects(saveMapDraft(wrong.pool,'addition_village',{config,expectedRevisionId:null},'author'));assert.equal(wrong.connected,0);
  await assert.rejects(saveMapDraft(wrong.pool,'subtraction_river',{config,expectedRevisionId:null,published:true},'author'));assert.equal(wrong.connected,0);
  const read=database();const result=await readMapAuthoring(read.pool,'subtraction_river');assert.equal(result.draft,null);assert.deepEqual(result.placements,[]);assert.equal(read.connected,0);assert.ok(!read.calls.some(c=>c.sql.includes('CREATE TABLE')),'Reads do not write schema or content');
- console.log('PASS: finite station-only scroll bounds (empty/short/14/23 stations, mobile/desktop, reorder/shrink), safe layout/ranges, dynamic 23-node ordering/boss flags, immutable drafts, concurrent-edit conflict/rollback/release, region scope, no publish/content mutation, empty authoring data; preview start/middle/completed simulation skips hidden/draft, no fake placements. Mock DB only; live Admin/Canvas pending.');
+ console.log('PASS: finite station-only scroll bounds (empty/short/14/23 stations, mobile/desktop, reorder/shrink), shared client/preview logical viewport (desktop/tablet/wide phone/portrait/2560 cap), safe layout/ranges, dynamic 23-node ordering/boss flags, immutable drafts, concurrent-edit conflict/rollback/release, region scope, no publish/content mutation, empty authoring data; preview start/middle/completed simulation skips hidden/draft, no fake placements. Mock DB only; live Admin/Canvas pending.');
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -1,0 +1,44 @@
+[
+  {
+    "assetId": "mountain_safe_scissors",
+    "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-58547684-c169-4bf4-9b0b-ebd3c8810275.png",
+    "path": "assets/shared/props/measurement-mountain/mountain-safe-scissors-v1.png",
+    "prompt": "Independent production sprite sheet of ONE safety scissors prop, two poses side by side in equal slots: LEFT open blades, RIGHT closed blades. Same pivot/scale/design in both. Cute rounded blunt safe toy scissors, warm honey wood large finger loops with mint inset, short broad cream/silver matte blades with chocolate #5C3D2E outline; no sharp threatening points. Front orthographic 2D Chibi Storybook hand-painted pastel, crisp simple silhouette. Each complete isolated with clean transparent margin, no touching other slot. Genuine transparent background, no floor/shadow/glow, no text/numbers/labels, no character/ribbon/ruler/background/UI. This is production art for an Alpaca ribbon-cutting minigame.",
+    "consumers": [
+      "DL05",
+      "03I"
+    ],
+    "frames": {
+      "open": {
+        "x": 65,
+        "y": 25,
+        "width": 790,
+        "height": 830
+      },
+      "closed": {
+        "x": 965,
+        "y": 25,
+        "width": 740,
+        "height": 830
+      },
+      "content": {
+        "x": 65,
+        "y": 25,
+        "width": 790,
+        "height": 830
+      }
+    }
+  },
+  {
+    "assetId": "mountain_cut_clip",
+    "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-7d8285e5-59fa-49a4-8c84-e92764f8d895.png",
+    "path": "assets/shared/props/measurement-mountain/mountain-cut-clip-v1.png",
+    "prompt": "One independent production sprite: a cute mint and honey wood sliding clamp/marker for a ribbon cutting board, front orthographic 2D, a small broad U-shaped wooden clip with mint knob and a downward-pointing cream triangular tip centered at its bottom, a simple readable silhouette. Isolated complete object centered with alpha margins on genuine transparent background, no measuring marks/numbers/text/letters/ruler/ribbon/table/character/background/shadow/glow. Chibi Storybook hand painted matte pastel with chocolate brown #5C3D2E outline. Designed as large draggable child-friendly measuring marker, not a weapon.",
+    "consumers": [
+      "DL04",
+      "DL05",
+      "DL14",
+      "03I"
+    ]
+  }
+]

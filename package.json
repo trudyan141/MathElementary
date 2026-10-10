@@ -5,6 +5,8 @@
   "description": "Math for Kids — 2D Chibi Adventure Game for Vietnamese Grade 1 Children",
   "packageManager": "pnpm@9.1.0",
   "scripts": {
+    "check:mountain-activities": "node scripts/check-mountain-activities.cjs && node scripts/check-mountain-renderer.cjs && pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-mountain-authoring.ts",
+    "check:measurement-mountain": "node scripts/check-measurement-mountain.cjs",
     "dev:game": "pnpm --filter @math-for-kids/game dev",
     "dev:web": "pnpm --filter @math-for-kids/web dev",
     "build:game": "pnpm --filter @math-for-kids/game build",
@@ -44,7 +46,8 @@
     "check:nene-newton": "node scripts/check-nene-newton.cjs",
     "db:migrate:gallery": "pnpm --filter @math-for-kids/web db:migrate:gallery",
     "check:shape-city": "node scripts/check-shape-city.cjs",
-    "check:shape-city-authoring": "pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-shape-city-authoring.ts"
+    "check:shape-city-authoring": "pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-shape-city-authoring.ts",
+    "check:optional-curriculum": "node scripts/check-optional-curriculum.cjs"
   },
   "workspaces": [
     "apps/*",

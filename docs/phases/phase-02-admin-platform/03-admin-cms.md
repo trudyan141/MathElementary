@@ -55,8 +55,8 @@ README phase ghi từng subgate, actual scripts/migrations/routes/results và co
 
 - Picker tìm theo tên/nhóm, cuộn tối đa 320px: hiện 17 mẫu biên soạn thuộc 13 mechanic runtime. Con số trên giao diện được tính trực tiếp từ `GAME_TEMPLATES` (tổng mẫu) và số mechanic duy nhất trong registry; không hardcode. Phase 3 không tự mở.
 - Form hiển thị tham số đúng mẫu; compiler server tính đáp án. “Kiểm tra luật và đáp án” kiểm phạm vi, phép tính, lựa chọn và đáp án; không kiểm SGK, không thay chơi thử. Có tooltip và giải thích ba mức tư duy bằng ví dụ; mức này không phải điểm/xếp hạng bé.
-- Không bắt nhập mã skill/số chủ đề. Chọn mục tiêu bằng tên từ curriculum lớp 1 của vùng; server lấy mã/chủ đề canonical. Không chọn vẫn lưu nháp/chơi thử được (`unmapped`, topic 0), không gán mặc định giả “đã đối chiếu SGK”. Publish giữ gate mục tiêu verified và preview đúng revision.
-- Sau lưu chuyển thẳng sang chơi thử. Tại preview có thể bổ sung/đổi mục tiêu bằng tên: PATCH tạo revision mới, đưa về draft, giữ nguyên revision/proof/exam snapshot cũ; phải chơi thử và xác nhận revision mới. Xung đột active version trả 409, node sai vùng trả 400; ghi API vẫn author + MFA.
+- Không bắt nhập mã skill/số chủ đề. Chọn mục tiêu bằng tên từ curriculum lớp 1 của vùng; server lấy mã/chủ đề canonical. Không chọn vẫn tạo/chơi thử/xuất bản được (`unmapped`, topic 0); kỹ năng chưa verified không chặn publish. Không gán mặc định giả “đã đối chiếu SGK”. Giữ compiler và preview đúng revision; xem [contract tham chiếu SGK tùy chọn](../phase-03-grade1-expansion/content-admin-integration.md#tham-chiếu-sgk-tùy-chọn).
+- Sau lưu chuyển thẳng sang chơi thử. Tại preview có thể bổ sung/đổi/bỏ liên kết SGK: PATCH tạo revision mới, đưa về draft, giữ nguyên revision/proof/exam snapshot cũ; phải chơi thử và xác nhận revision mới. Xung đột active version trả 409, node sai vùng trả 400; ghi API vẫn author + MFA.
 - Không thêm ENV hay migration. Giọng đọc browser mặc định, AUDIO-001 natural tiếng Việt + phản hồi tức thì vẫn OPEN. Không tự mở browser; Founder manual kiểm bố cục/chạm/Canvas.
 
 ### Preview Canvas động khi biên soạn — 03/10/2026

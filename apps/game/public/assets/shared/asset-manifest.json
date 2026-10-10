@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "version": "1.0.0",
   "phase": "shared",
-  "updatedAt": "2026-10-08",
+  "updatedAt": "2026-10-09",
   "families": {
     "author_chibi": {
       "familyId": "author_chibi",
@@ -8652,6 +8652,1138 @@
             }
           },
           "status": "Founder-review-required"
+        }
+      }
+    },
+    "measurement_mountain_environment": {
+      "familyId": "measurement_mountain_environment",
+      "description": "Independent warm Chibi Storybook mountain terrace; native repeat candidate for Admin review, release gated.",
+      "consumers": [
+        "region-map-preview"
+      ],
+      "assets": {
+        "measurement_mountain_path_tile_v1": {
+          "assetId": "measurement_mountain_path_tile_v1",
+          "path": "assets/shared/backgrounds/measurement-mountain/measurement-mountain-path-tile-v1.png",
+          "status": "review-required",
+          "dimensions": "1672x941",
+          "camera": "horizontal panorama",
+          "alpha": false,
+          "anchor": {
+            "x": 0,
+            "y": 0.5
+          },
+          "groundBand": {
+            "top": 0.54,
+            "bottom": 0.84
+          },
+          "nativeSeamReady": false,
+          "repeatApproved": false,
+          "nativeEdgeAudit": {
+            "mean": 12.1396,
+            "max": 156,
+            "identical": false
+          },
+          "promptSidecar": "assets/shared/backgrounds/measurement-mountain/measurement-mountain-path-tile-v1.prompt.md",
+          "consumers": [
+            "region-map-preview"
+          ],
+          "plannedConsumers": [
+            "02/region-level-path?regionId=measurement_mountain"
+          ],
+          "phases": [
+            3
+          ],
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-163803ec-9bcc-4007-abbf-6bc0d304a97f.png",
+          "sha256": "ed8795cb233e417d9dfa1dfabefa4695e8e1282ab526d6ef4ff9c21cba38e0a4"
+        },
+        "measurement_mountain_path_tile_v2": {
+          "assetId": "measurement_mountain_path_tile_v2",
+          "path": "assets/shared/backgrounds/measurement-mountain/measurement-mountain-path-tile-v2.png",
+          "status": "review-required",
+          "dimensions": "1672x941",
+          "camera": "horizontal panorama",
+          "alpha": false,
+          "anchor": {
+            "x": 0,
+            "y": 0.5
+          },
+          "groundBand": {
+            "top": 0.54,
+            "bottom": 0.84
+          },
+          "nativeSeamReady": true,
+          "repeatApproved": false,
+          "nativeEdgeAudit": {
+            "mean": 0,
+            "max": 0,
+            "identical": true
+          },
+          "promptSidecar": "assets/shared/backgrounds/measurement-mountain/measurement-mountain-path-tile-v2.prompt.md",
+          "consumers": [
+            "region-map-preview"
+          ],
+          "plannedConsumers": [
+            "02/region-level-path?regionId=measurement_mountain"
+          ],
+          "phases": [
+            3
+          ],
+          "generator": "built-in image_gen source + Founder-authorized Python margin repair",
+          "derivedFrom": "measurement_mountain_path_tile_v1",
+          "sourceSha256": "ed8795cb233e417d9dfa1dfabefa4695e8e1282ab526d6ef4ff9c21cba38e0a4",
+          "derivative": {
+            "script": "scripts/repair-measurement-mountain-tile-seam.py",
+            "changedRightMarginPixels": 128,
+            "unchangedColumns": 1544,
+            "noRuntimePanelReflection": true
+          },
+          "sha256": "6648790eebd89f3dc0f9357be20d1a0ca17c109647bfb247b3413815ce9df652"
+        }
+      },
+      "preferredAssetId": "measurement_mountain_path_tile_v2"
+    },
+    "measurement_mountain_workshop": {
+      "familyId": "measurement_mountain_workshop",
+      "description": "Independent production workshop art for DL01; canonical Alpaca identity, exact plank endpoints and cargo anchors.",
+      "consumers": [
+        "03I",
+        "DL01"
+      ],
+      "assets": {
+        "mountain_workshop_bg": {
+          "assetId": "mountain_workshop_bg",
+          "path": "assets/shared/backgrounds/measurement-mountain/mountain-workshop-bg-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1672x941",
+          "alpha": false,
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 0,
+              "width": 1672,
+              "height": 941
+            }
+          },
+          "consumers": [
+            "03I",
+            "DL01"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-557a04e7-87ed-4b79-8126-f54ddf34f815.png",
+          "sha256": "d2cab4fa4281741f5864c60339adc3ec02a05e2de74f90ea842369effb02a6db",
+          "promptSidecar": "assets/shared/backgrounds/measurement-mountain/mountain-workshop-bg-v1.prompt.md"
+        },
+        "mountain_worktable": {
+          "assetId": "mountain_worktable",
+          "path": "assets/shared/props/measurement-mountain/mountain-worktable-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1776x886",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 16,
+              "y": 59,
+              "width": 1745,
+              "height": 775
+            }
+          },
+          "consumers": [
+            "03I",
+            "DL01"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-71612d7e-ba3a-4051-a72f-4730e5280542.png",
+          "sha256": "2572e3ded4bbb17dda9b70dcd24875164b1970cf440d18df9ff45806c170ea8f",
+          "promptSidecar": "assets/shared/props/measurement-mountain/mountain-worktable-v1.prompt.md"
+        },
+        "mountain_plank": {
+          "assetId": "mountain_plank",
+          "path": "assets/shared/props/measurement-mountain/mountain-plank-v1.png",
+          "version": "1.0.0",
+          "dimensions": "2172x724",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 48,
+              "y": 276,
+              "width": 2076,
+              "height": 201
+            },
+            "left": {
+              "x": 48,
+              "y": 276,
+              "width": 48,
+              "height": 201
+            },
+            "body": {
+              "x": 1000,
+              "y": 276,
+              "width": 256,
+              "height": 201
+            },
+            "right": {
+              "x": 2076,
+              "y": 276,
+              "width": 48,
+              "height": 201
+            }
+          },
+          "consumers": [
+            "03I",
+            "DL01"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-392c2be4-25f5-459b-b52d-3c0225b27e53.png",
+          "sha256": "7d46b68e589f81e9bf1221c54196e5508f870f14175c491bb82444f2a8c2ae92",
+          "promptSidecar": "assets/shared/props/measurement-mountain/mountain-plank-v1.prompt.md",
+          "anchors": {
+            "left": [
+              0,
+              100.5
+            ],
+            "right": [
+              2076,
+              100.5
+            ]
+          }
+        },
+        "mountain_wool_cart": {
+          "assetId": "mountain_wool_cart",
+          "path": "assets/shared/props/measurement-mountain/mountain-wool-cart-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1902x827",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 70,
+              "y": 64,
+              "width": 1763,
+              "height": 706
+            }
+          },
+          "consumers": [
+            "03I",
+            "DL01"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-1430ecd9-74fd-4f38-8c54-24a94e38afa9.png",
+          "sha256": "f568bab1ade25717e8084fede4a2cd9b85eaf7ec382021dc5cb10ed2d20dd864",
+          "promptSidecar": "assets/shared/props/measurement-mountain/mountain-wool-cart-v1.prompt.md",
+          "anchors": {
+            "cargoTop": [
+              881,
+              0
+            ],
+            "ground": [
+              881,
+              706
+            ]
+          }
+        },
+        "npc_mountain_alpaca_actions": {
+          "assetId": "npc_mountain_alpaca_actions",
+          "path": "assets/shared/characters/island-npcs/npc-mountain-alpaca-actions-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1774x887",
+          "alpha": true,
+          "frames": {
+            "receive": {
+              "x": 260,
+              "y": 1,
+              "width": 550,
+              "height": 862
+            },
+            "place": {
+              "x": 1065,
+              "y": 1,
+              "width": 550,
+              "height": 862
+            }
+          },
+          "consumers": [
+            "03I",
+            "DL01"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-de9c899c-1391-4517-9ca5-abab5027b739.png",
+          "sha256": "c3321bd7ec36716fb8b27d0f6568a31596570b2480a76793b30937125194c2f2",
+          "promptSidecar": "assets/shared/characters/island-npcs/npc-mountain-alpaca-actions-v1.prompt.md",
+          "lineage": "npc_mountain_alpaca",
+          "anchors": {
+            "receive": {
+              "feet": [
+                275,
+                862
+              ],
+              "support": [
+                175,
+                487
+              ]
+            },
+            "place": {
+              "feet": [
+                275,
+                862
+              ],
+              "support": [
+                350,
+                544
+              ]
+            }
+          }
+        }
+      }
+    },
+    "measurement_mountain_garden": {
+      "familyId": "measurement_mountain_garden",
+      "description": "DL02 garden, exact-height repeatable poles, separate flag and canonical Alpaca actions.",
+      "consumers": [
+        "03I",
+        "DL02"
+      ],
+      "assets": {
+        "mountain_garden_bg": {
+          "assetId": "mountain_garden_bg",
+          "path": "assets/shared/backgrounds/measurement-mountain/mountain-garden-bg-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1672x941",
+          "alpha": false,
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 0,
+              "width": 1672,
+              "height": 941
+            }
+          },
+          "anchors": {},
+          "consumers": [
+            "03I",
+            "DL02"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-54567e12-54d7-416d-b7a4-3f78ec7ed8d6.png",
+          "sha256": "47ccfa78e695ade4a7b85ac41abf7c72cd46447cc699328cb405950c79662ba1",
+          "promptSidecar": "assets/shared/backgrounds/measurement-mountain/mountain-garden-bg-v1.prompt.md"
+        },
+        "mountain_pole": {
+          "assetId": "mountain_pole",
+          "path": "assets/shared/props/measurement-mountain/mountain-pole-v2.png",
+          "version": "2.0.0",
+          "dimensions": "1024x1536",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 365,
+              "y": 14,
+              "width": 294,
+              "height": 1475
+            },
+            "cap": {
+              "x": 463,
+              "y": 14,
+              "width": 98,
+              "height": 108
+            },
+            "body": {
+              "x": 480,
+              "y": 300,
+              "width": 64,
+              "height": 256
+            },
+            "base": {
+              "x": 365,
+              "y": 1334,
+              "width": 294,
+              "height": 155
+            }
+          },
+          "anchors": {
+            "capTop": [
+              49,
+              0
+            ],
+            "bodyCenter": [
+              32,
+              128
+            ],
+            "baseSocket": [
+              147,
+              0
+            ]
+          },
+          "consumers": [
+            "03I",
+            "DL02"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-2c4f2bfa-6037-495a-b524-df574625bf71.png",
+          "sha256": "754b0f5e4651fb887693ae5969e844286f08af678640f486fbf5c86fbf84bf51",
+          "promptSidecar": "assets/shared/props/measurement-mountain/mountain-pole-v2.prompt.md"
+        },
+        "mountain_flag": {
+          "assetId": "mountain_flag",
+          "path": "assets/shared/props/measurement-mountain/mountain-flag-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1536x1024",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 73,
+              "y": 102,
+              "width": 1387,
+              "height": 819
+            }
+          },
+          "anchors": {
+            "attachment": [
+              120,
+              410
+            ]
+          },
+          "consumers": [
+            "03I",
+            "DL02"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-de56bcd3-a71c-4a1d-950f-181a65371faf.png",
+          "sha256": "b46ffa59ee341bbdff5b71470d959318b16d051b2d711ee8fa7f9d1a4212e896",
+          "promptSidecar": "assets/shared/props/measurement-mountain/mountain-flag-v1.prompt.md"
+        },
+        "npc_mountain_alpaca_flag_actions": {
+          "assetId": "npc_mountain_alpaca_flag_actions",
+          "path": "assets/shared/characters/island-npcs/npc-mountain-alpaca-flag-actions-v1.png",
+          "version": "1.0.0",
+          "dimensions": "1536x1024",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 148,
+              "y": 6,
+              "width": 1310,
+              "height": 983
+            },
+            "offer": {
+              "x": 148,
+              "y": 6,
+              "width": 626,
+              "height": 983
+            },
+            "happy": {
+              "x": 875,
+              "y": 6,
+              "width": 583,
+              "height": 983
+            }
+          },
+          "anchors": {
+            "offerFeet": [
+              356,
+              983
+            ],
+            "offerHand": [
+              48,
+              564
+            ],
+            "happyFeet": [
+              290,
+              983
+            ]
+          },
+          "consumers": [
+            "03I",
+            "DL02"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-12ba759e-cea6-4c1c-9c9a-883b20429b5b.png",
+          "sha256": "dba57f72efd1183d2d87f31a3ea6b0524c7bb9004aa22a32c2710bbef51bb169",
+          "promptSidecar": "assets/shared/characters/island-npcs/npc-mountain-alpaca-flag-actions-v1.prompt.md",
+          "lineage": "npc_mountain_alpaca v2; new empty-handed offer/happy poses"
+        }
+      }
+    },
+    "measurement_mountain_activities": {
+      "familyId": "measurement_mountain_activities",
+      "description": "Independent production art for remaining mountain measuring activities.",
+      "consumers": [
+        "03I",
+        "DL03–DL15"
+      ],
+      "assets": {
+        "mountain_ruler_horizontal": {
+          "assetId": "mountain_ruler_horizontal",
+          "path": "assets/shared/props/measurement-mountain/mountain-ruler-horizontal-v1.png",
+          "dimensions": "2172x724",
+          "version": "1.0.0",
+          "alpha": true,
+          "frames": {
+            "left": {
+              "x": 56,
+              "y": 246,
+              "width": 180,
+              "height": 225
+            },
+            "body": {
+              "x": 236,
+              "y": 246,
+              "width": 1701,
+              "height": 225
+            },
+            "right": {
+              "x": 1937,
+              "y": 246,
+              "width": 180,
+              "height": 225
+            },
+            "content": {
+              "x": 56,
+              "y": 246,
+              "width": 2061,
+              "height": 225
+            }
+          },
+          "anchors": {
+            "start": [
+              150,
+              362
+            ],
+            "end": [
+              2000,
+              362
+            ]
+          },
+          "consumers": [
+            "03I",
+            "DL03",
+            "DL04",
+            "DL05",
+            "DL09",
+            "DL11",
+            "DL12",
+            "DL14"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-2051885d-fd1e-4126-9c73-c16545776c8c.png",
+          "sha256": "58cdb28ed2ff0108e7a6401dfead153bce9c14e878e0d9026d1b5709addb09c9",
+          "promptSidecar": "assets/shared/props/measurement-mountain/mountain-ruler-horizontal-v1.prompt.md"
+        },
+        "mountain_ribbon": {
+          "assetId": "mountain_ribbon",
+          "path": "assets/shared/props/measurement-mountain/mountain-ribbon-v1.png",
+          "dimensions": "2172x724",
+          "version": "1.0.0",
+          "alpha": true,
+          "frames": {
+            "spool": {
+              "x": 35,
+              "y": 150,
+              "width": 530,
+              "height": 410
+            },
+            "strip": {
+              "x": 650,
+              "y": 284,
+              "width": 750,
+              "height": 118
+            },
+            "bow": {
+              "x": 1540,
+              "y": 90,
+              "width": 620,
+              "height": 530
+            },
+            "content": {
+              "x": 52,
+              "y": 119,
+              "width": 2091,
+              "height": 484
+            }
+          },
+          "anchors": {},
+          "consumers": [
+            "03I",
+            "DL05",
+            "DL08",
+            "DL14"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-9f59a8f3-5934-48f9-9b24-e7e48950e296.png",
+          "sha256": "d023b0fef7981d0a371b183a9deb3b24d2a648271251e446c558384aa6efa94b",
+          "promptSidecar": "assets/shared/props/measurement-mountain/mountain-ribbon-v1.prompt.md"
+        },
+        "mountain_safe_scissors": {
+          "assetId": "mountain_safe_scissors",
+          "path": "assets/shared/props/measurement-mountain/mountain-safe-scissors-v1.png",
+          "dimensions": "1774x887",
+          "version": "1.0.0",
+          "alpha": true,
+          "frames": {
+            "open": {
+              "x": 65,
+              "y": 25,
+              "width": 790,
+              "height": 830
+            },
+            "closed": {
+              "x": 965,
+              "y": 25,
+              "width": 740,
+              "height": 830
+            },
+            "content": {
+              "x": 65,
+              "y": 25,
+              "width": 790,
+              "height": 830
+            }
+          },
+          "anchors": {},
+          "consumers": [
+            "DL05",
+            "03I"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-58547684-c169-4bf4-9b0b-ebd3c8810275.png",
+          "sha256": "c65c0d7f0bb171afc27b6295b7587ddbad038226d43f1d6286360ed6abf06793",
+          "promptSidecar": "assets/shared/props/measurement-mountain/mountain-safe-scissors-v1.prompt.md"
+        },
+        "mountain_cut_clip": {
+          "assetId": "mountain_cut_clip",
+          "path": "assets/shared/props/measurement-mountain/mountain-cut-clip-v1.png",
+          "dimensions": "1312x1199",
+          "version": "1.0.0",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 153,
+              "y": 95,
+              "width": 1006,
+              "height": 996
+            }
+          },
+          "anchors": {},
+          "consumers": [
+            "DL04",
+            "DL05",
+            "DL14",
+            "03I"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-7d8285e5-59fa-49a4-8c84-e92764f8d895.png",
+          "sha256": "99e9cf176231275eec6ee5f3fe5b67dbd7496043841a300e0a30f9a020ccddb9",
+          "promptSidecar": "assets/shared/props/measurement-mountain/mountain-cut-clip-v1.prompt.md"
+        },
+        "mountain_unit_tile": {
+          "assetId": "mountain_unit_tile",
+          "path": "assets/shared/props/measurement-mountain/mountain-unit-tile-v2.png",
+          "dimensions": "1254x1254",
+          "version": "2.0.0",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 106,
+              "y": 124,
+              "width": 1042,
+              "height": 1007
+            }
+          },
+          "anchors": {},
+          "consumers": [
+            "DL06",
+            "DL07",
+            "03I"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-3dba8782-60e0-4263-9443-1c1de20e9faa.png",
+          "sha256": "907366627bcd858b5c9869e361e125a37a135cdfc04a986690aa2992f5e5afb7",
+          "promptSidecar": "assets/shared/props/measurement-mountain/mountain-unit-tile-v2.prompt.md",
+          "lineage": "Independent square production replacement; v1 long tile retained for provenance, not used at runtime.",
+          "supersedes": "assets/shared/props/measurement-mountain/mountain-unit-tile-v1.png"
+        },
+        "mountain_unit_tray": {
+          "assetId": "mountain_unit_tray",
+          "path": "assets/shared/props/measurement-mountain/mountain-unit-tray-v1.png",
+          "dimensions": "2172x724",
+          "version": "1.0.0",
+          "alpha": true,
+          "frames": {
+            "left": {
+              "x": 14,
+              "y": 177,
+              "width": 386,
+              "height": 367
+            },
+            "body": {
+              "x": 400,
+              "y": 177,
+              "width": 1400,
+              "height": 367
+            },
+            "right": {
+              "x": 1800,
+              "y": 177,
+              "width": 358,
+              "height": 367
+            },
+            "content": {
+              "x": 14,
+              "y": 177,
+              "width": 2144,
+              "height": 367
+            }
+          },
+          "anchors": {},
+          "consumers": [
+            "DL06",
+            "DL07",
+            "03I"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-3a86db8a-9841-4216-8219-76a098fe8bbc.png",
+          "sha256": "5e8f4dbeebeef95d44eaa10c6982ae2115d21a77012802426017fb2ceea096e1",
+          "promptSidecar": "assets/shared/props/measurement-mountain/mountain-unit-tray-v1.prompt.md"
+        },
+        "mountain_ground_anchors": {
+          "assetId": "mountain_ground_anchors",
+          "path": "assets/shared/props/measurement-mountain/mountain-ground-anchors-v1.png",
+          "dimensions": "1774x887",
+          "version": "1.0.0",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 34,
+              "y": 271,
+              "width": 1701,
+              "height": 443
+            }
+          },
+          "anchors": {},
+          "consumers": [
+            "DL07",
+            "DL12",
+            "DL13",
+            "03I"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-7b4520a9-d2b5-4c85-a3fd-4eb3ec66b530.png",
+          "sha256": "846943f6e7ca61a0648fdd4e0a3da6350bb9bc9148dc24c9312d1ae4d6e191e5",
+          "promptSidecar": "assets/shared/props/measurement-mountain/mountain-ground-anchors-v1.prompt.md"
+        },
+        "mountain_winch": {
+          "assetId": "mountain_winch",
+          "path": "assets/shared/props/measurement-mountain/mountain-winch-v1.png",
+          "dimensions": "1774x887",
+          "version": "1.0.0",
+          "alpha": true,
+          "frames": {
+            "body": {
+              "x": 20,
+              "y": 110,
+              "width": 810,
+              "height": 620
+            },
+            "drum": {
+              "x": 850,
+              "y": 180,
+              "width": 500,
+              "height": 520
+            },
+            "handle": {
+              "x": 1370,
+              "y": 260,
+              "width": 390,
+              "height": 440
+            },
+            "content": {
+              "x": 20,
+              "y": 110,
+              "width": 810,
+              "height": 620
+            }
+          },
+          "anchors": {},
+          "consumers": [
+            "DL09",
+            "03I"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-240b723d-f715-4e5a-8051-0ad76d0751e5.png",
+          "sha256": "fe4dba27d7a4d866f9c347059c7782eff9592a0d6bc79bc5519a1ee4f66ad185",
+          "promptSidecar": "assets/shared/props/measurement-mountain/mountain-winch-v1.prompt.md"
+        },
+        "mountain_measure_rope": {
+          "assetId": "mountain_measure_rope",
+          "path": "assets/shared/props/measurement-mountain/mountain-measure-rope-v1.png",
+          "dimensions": "1536x1024",
+          "version": "1.0.0",
+          "alpha": true,
+          "frames": {
+            "segment": {
+              "x": 220,
+              "y": 20,
+              "width": 110,
+              "height": 980
+            },
+            "anchor": {
+              "x": 590,
+              "y": 250,
+              "width": 370,
+              "height": 520
+            },
+            "hook": {
+              "x": 1080,
+              "y": 180,
+              "width": 390,
+              "height": 770
+            },
+            "content": {
+              "x": 220,
+              "y": 20,
+              "width": 110,
+              "height": 980
+            }
+          },
+          "anchors": {},
+          "consumers": [
+            "DL09",
+            "03I"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-2198c138-7737-4dcf-9a14-7ebc69da1104.png",
+          "sha256": "08eaf3f65d66a3dd722150ebb636ac6e9919e2aaa80f62e44affc2f9c9cee356",
+          "promptSidecar": "assets/shared/props/measurement-mountain/mountain-measure-rope-v1.prompt.md"
+        },
+        "mountain_berry_basket": {
+          "assetId": "mountain_berry_basket",
+          "path": "assets/shared/props/measurement-mountain/mountain-berry-basket-v1.png",
+          "dimensions": "1312x1199",
+          "version": "1.0.0",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 47,
+              "y": 34,
+              "width": 1220,
+              "height": 1135
+            }
+          },
+          "anchors": {},
+          "consumers": [
+            "DL09",
+            "03I"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-7d71a72b-cc06-4838-9c3b-aa334a8582ce.png",
+          "sha256": "7653af7277aa8c873918f7a8a3eca2a12122308cd54e4e9daa52364d2616e9af",
+          "promptSidecar": "assets/shared/props/measurement-mountain/mountain-berry-basket-v1.prompt.md"
+        },
+        "mountain_ledge": {
+          "assetId": "mountain_ledge",
+          "path": "assets/shared/props/measurement-mountain/mountain-ledge-v1.png",
+          "dimensions": "1774x887",
+          "version": "1.0.0",
+          "alpha": true,
+          "frames": {
+            "content": {
+              "x": 20,
+              "y": 199,
+              "width": 1735,
+              "height": 537
+            }
+          },
+          "anchors": {},
+          "consumers": [
+            "DL09",
+            "03I"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-ea245e33-4816-40ac-a98f-e09604b24cfb.png",
+          "sha256": "f76a480a27d0783bb5a5f6c89ab6fcfe75112658024a756ad31abdf7cbf95af1",
+          "promptSidecar": "assets/shared/props/measurement-mountain/mountain-ledge-v1.prompt.md"
+        },
+        "mountain_bridge_joint": {
+          "assetId": "mountain_bridge_joint",
+          "path": "assets/shared/props/measurement-mountain/mountain-bridge-joint-v1.png",
+          "dimensions": "1774x887",
+          "version": "1.0.0",
+          "alpha": true,
+          "frames": {
+            "open": {
+              "x": 50,
+              "y": 90,
+              "width": 820,
+              "height": 730
+            },
+            "closed": {
+              "x": 900,
+              "y": 430,
+              "width": 830,
+              "height": 390
+            },
+            "content": {
+              "x": 50,
+              "y": 90,
+              "width": 820,
+              "height": 730
+            }
+          },
+          "anchors": {},
+          "consumers": [
+            "DL12",
+            "03I"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-d71cec3b-ee15-4490-9df9-9117f8b185cc.png",
+          "sha256": "5fdbd508ff2c8e93c8baf6410dc2acda30d2f4d05d3deab6035d2278b0f3670c",
+          "promptSidecar": "assets/shared/props/measurement-mountain/mountain-bridge-joint-v1.prompt.md"
+        },
+        "npc_mountain_alpaca_walk": {
+          "assetId": "npc_mountain_alpaca_walk",
+          "path": "assets/shared/props/measurement-mountain/npc-mountain-alpaca-walk-v1.png",
+          "dimensions": "2172x724",
+          "version": "1.0.0",
+          "alpha": true,
+          "frames": {
+            "walk0": {
+              "x": 0,
+              "y": 0,
+              "width": 543,
+              "height": 724
+            },
+            "walk1": {
+              "x": 543,
+              "y": 0,
+              "width": 543,
+              "height": 724
+            },
+            "walk2": {
+              "x": 1086,
+              "y": 0,
+              "width": 543,
+              "height": 724
+            },
+            "walk3": {
+              "x": 1629,
+              "y": 0,
+              "width": 543,
+              "height": 724
+            },
+            "content": {
+              "x": 0,
+              "y": 0,
+              "width": 543,
+              "height": 724
+            }
+          },
+          "anchors": {},
+          "consumers": [
+            "DL07",
+            "DL13",
+            "03I"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-1109bc7a-8fb0-4c1f-99ac-91d4cc0743ba.png",
+          "sha256": "3e08d3b78972d17b3872dbf33be10dbf808f7bfcfc8ba3a6c5e7d1f17fcbe671",
+          "promptSidecar": "assets/shared/props/measurement-mountain/npc-mountain-alpaca-walk-v1.prompt.md"
+        },
+        "boss_measurement_yeti_clap": {
+          "assetId": "boss_measurement_yeti_clap",
+          "path": "assets/shared/props/measurement-mountain/boss-measurement-yeti-clap-v1.png",
+          "dimensions": "1774x887",
+          "version": "1.0.0",
+          "alpha": true,
+          "frames": {
+            "apart": {
+              "x": 180,
+              "y": 0,
+              "width": 700,
+              "height": 887
+            },
+            "together": {
+              "x": 1000,
+              "y": 0,
+              "width": 600,
+              "height": 887
+            },
+            "content": {
+              "x": 180,
+              "y": 0,
+              "width": 700,
+              "height": 887
+            }
+          },
+          "anchors": {},
+          "consumers": [
+            "DL15",
+            "03I"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-b85918ab-ab24-4be9-98a6-34f949a72d3f.png",
+          "sha256": "3465c595d04f0c8369a6b9d41a24fc1e04b5ed491f2f2c99fe758cbb28133df0",
+          "promptSidecar": "assets/shared/props/measurement-mountain/boss-measurement-yeti-clap-v1.prompt.md"
+        },
+        "mountain_summit_station": {
+          "assetId": "mountain_summit_station",
+          "path": "assets/shared/props/measurement-mountain/mountain-summit-station-v1.png",
+          "dimensions": "1774x887",
+          "version": "1.0.0",
+          "alpha": true,
+          "frames": {
+            "closed": {
+              "x": 20,
+              "y": 0,
+              "width": 850,
+              "height": 887
+            },
+            "open": {
+              "x": 900,
+              "y": 0,
+              "width": 850,
+              "height": 887
+            },
+            "content": {
+              "x": 20,
+              "y": 0,
+              "width": 850,
+              "height": 887
+            }
+          },
+          "anchors": {},
+          "consumers": [
+            "DL15",
+            "03I"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-3af4cd77-5af4-46f6-8302-61ef703bfa02.png",
+          "sha256": "badbd5c7b0488f8c743b13bf857353a120d5550b2228965c0a44a3eeb2f42853",
+          "promptSidecar": "assets/shared/props/measurement-mountain/mountain-summit-station-v1.prompt.md"
+        },
+        "mountain_stream_bg": {
+          "assetId": "mountain_stream_bg",
+          "path": "assets/shared/backgrounds/measurement-mountain/mountain-stream-bg-v1.png",
+          "dimensions": "1672x941",
+          "version": "1.0.0",
+          "alpha": false,
+          "frames": {
+            "content": {
+              "x": 0,
+              "y": 0,
+              "width": 1672,
+              "height": 941
+            }
+          },
+          "anchors": {},
+          "consumers": [
+            "DL12",
+            "DL13",
+            "03I"
+          ],
+          "phases": [
+            3
+          ],
+          "status": "agent-inspected-awaiting-Founder-QA",
+          "generator": "built-in image_gen",
+          "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-1dfcee6c-d687-49c5-a545-3e907dfe659b.png",
+          "sha256": "365875534f61f12ffc4e2c73ab5750bcf609e5c1f0c8c8958509008888606e7b",
+          "promptSidecar": "assets/shared/backgrounds/measurement-mountain/mountain-stream-bg-v1.prompt.md"
         }
       }
     }

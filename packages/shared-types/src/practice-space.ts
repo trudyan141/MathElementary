@@ -1,9 +1,11 @@
+import {MOUNTAIN_ACTIVITY_PROFILES,mountainActivityVariants,mountainActivityIdentity} from './mountain-activities';
 import {cityTask,cityVariants} from './shape-city-games';
 import {riverDomain} from './river-games';
 import type {PrebuiltLevelBlueprint} from './index';
 import {compileContent,numberLineOptions} from './content-runtime';
 import {compileArithmeticAdventure} from './arithmetic-adventure';
 import {PHASE3_PROFILES,SOLID_IDS,compilePhase3} from './phase3-games';
+import {mountainPairs} from './mountain-games';
 import {LIFE_ASSETS,LIFE_SHAPES} from './count-life-shapes';
 import {countOptions} from './count-category';
 
@@ -123,7 +125,15 @@ export function exactPracticeSpace(base:PrebuiltLevelBlueprint):PracticeSpace{
   else if(d.mode==='position'){fields(['relation'],[values(['left','right','above','below','front','behind'])]);config=[m,d.mode];}
   else{const solids=d.solids||(d.solid==='cylinder'||d.solid==='cone'?SOLID_IDS:['cube','cuboid']);fields(['solid'],[values(solids)]);config=[m,d.mode,solids];}
  }else if(m==='measure_length'){
-  if(d.mode==='compare'){
+  if(d.mountainVersion===1&&MOUNTAIN_ACTIVITY_PROFILES.some(p=>p[0]===d.profile)){
+   const variants=mountainActivityVariants(d);space=values(variants.map(v=>mountainActivityIdentity({...d,...v})));
+   read=data=>mountainActivityIdentity(data);write=(data,x)=>Object.assign(data,variants[space.rank(x)===undefined?0:Number(space.rank(x))]);
+   config=[m,d.profile,d.mountainVersion,d.mode,d.practiceMin,d.practiceMax];
+  }else if(d.mountainVersion===1){
+   const key=d.profile==='mountain-pole-compare'?'heights':'lengths';
+   space=values(mountainPairs(d));read=data=>[...data[key]].sort((a,b)=>a-b);
+   write=(data,x)=>{data[key]=[...x];};config=[m,d.profile,d.mountainVersion,d.axis,d.comparison,d.practiceRange];
+  }else if(d.mode==='compare'){
    const combos=combinations(1,d.rulerMax,d.lengths.length),match=['match','application'].includes(d.task);space=match?product([combos,integers(0,d.lengths.length-1)]):combos;
    read=data=>{const lengths=[...data.lengths].sort((a,b)=>a-b);return match?[lengths,lengths.indexOf(data.length)]:lengths;};write=(data,x)=>{data.lengths=match?x[0]:x;if(match)data.length=data.lengths[x[1]];};config=[m,d.mode,d.task,d.rulerMax,d.lengths.length];
   }else{fields(['length'],[integers(1,d.rulerMax)]);config=[m,d.mode,d.rulerMax];}
@@ -141,6 +151,7 @@ export function exactPracticeSpace(base:PrebuiltLevelBlueprint):PracticeSpace{
   const data=clone(d);write(data,space.at(rank));
   if(!supported)return clone(base);
   if('layoutSeed'in data)data.layoutSeed=seed;
+  if(m==='measure_length'&&data.mountainVersion===1&&!MOUNTAIN_ACTIVITY_PROFILES.some(p=>p[0]===data.profile)){if(data.profile==='mountain-pole-compare')data.columnOrder=(seed&1)?'b_left':'a_left';else data.rowOrder=(seed&1)?'b_first':'a_first';}
   if(m==='select_extreme'){let state=seed>>>0;const nums=data.options.map((o:any)=>o.value);for(let i=nums.length-1;i>0;i--){state=(Math.imul(state,1664525)+1013904223)>>>0;const j=Math.floor(state/4294967296*(i+1));[nums[i],nums[j]]=[nums[j],nums[i]];}data.options=data.options.map((o:any,i:number)=>({...o,value:nums[i]}));}
   const compiled=compileContent(id,m,data,'',base.nameVi);return {...clone(base),gameplayData:compiled.blueprint.gameplayData,deterministicValidation:compiled.blueprint.deterministicValidation,questionPromptVi:compiled.blueprint.questionPromptVi};
  }};
@@ -175,7 +186,8 @@ export function taskIdentity(level:PrebuiltLevelBlueprint):unknown[]{
   else if(String(d.mode).startsWith('shape'))value=d.mode==='shape_count'?d.assembly.length:d.mode==='shape_build'?d.assembly:d.mode==='shape_sort'?d.shapes:d.targetShape;
   else value=[d.a,d.b,...((String(d.mode).includes('two')&&d.stage===undefined)||d.mode==='compare_expression'?[d.c]:[])];
  }else if(m==='place_value'){context=[d.mode,d.direction,d.mode==='grid'?d.columns:null,d.mode==='grid'?d.rows:null];value=d.mode==='build'?d.target:d.mode==='grid'?[d.start,d.missing]:null;}
- else if(m==='measure_length'){context=[d.mode,d.task,d.slot??null];value=d.mode==='compare'?[...d.lengths].sort((a,b)=>a-b):d.length;if(d.mode==='compare'&&['match','application'].includes(d.task))value=[value,d.length];}
+ else if(m==='measure_length'&&d.mountainVersion===1&&MOUNTAIN_ACTIVITY_PROFILES.some(p=>p[0]===d.profile)){context=[d.profile,d.mountainVersion,d.mode];value=mountainActivityIdentity(d);}
+ else if(m==='measure_length'){context=d.mountainVersion===1?[d.profile,d.mountainVersion,d.mode,d.axis,d.comparison]:[d.mode,d.task,d.slot??null];value=d.mountainVersion===1||d.mode==='compare'?[...(d.profile==='mountain-pole-compare'?d.heights:d.lengths)].sort((a,b)=>a-b):d.length;if(d.mode==='compare'&&['match','application'].includes(d.task))value=[value,d.length];}
  else if(m==='clock_hour'){context=d.mode;value=d.hour;}
  else if(m==='calendar_day'){context=[d.mode,d.task,d.direction,d.relativeKind,d.daysInMonth];value=d.mode==='week'?d.task==='sort'?null:d.weekday:d.mode==='lookup'&&d.task==='dateAtWeekday'?[d.firstWeekday,d.weekday,d.weekIndex]:[d.firstWeekday,d.day];}
  else if(m==='spatial_blocks'){context=[d.mode,d.task];value=d.mode==='build'?[...d.cells].sort((a,b)=>a-b):d.mode==='position'?d.relation:d.solid;}

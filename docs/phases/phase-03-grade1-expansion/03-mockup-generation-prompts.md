@@ -2,6 +2,10 @@
 
 # Phase 3.3 — Copy-ready UI Mockup Generation Prompts
 
+DL02 Núi dùng [contract cột cờ](measurement-mountain-dl02-contract.md), [concept V2](../../ui-mockups/phase3/measurement-mountain-dl02-concept-v2.png) và [prompt gốc/sửa](../../ui-mockups/phase3/measurement-mountain-dl02-concept-v2.prompt.md). Hai cột chung chân đế, upper safe area trống cho bảng đề, góc trái dưới dành avatar/Nene động. Concept chỉ bố cục/identity, không runtime/gallery; geometry do dữ liệu dựng chính xác.
+
+DL01 Núi dùng [contract riêng](measurement-mountain-dl01-contract.md), [concept Alpaca V3](../../ui-mockups/phase3/measurement-mountain-dl01-concept-v3.png) và [prompt/reference sidecar](../../ui-mockups/phase3/measurement-mountain-dl01-concept-v3.prompt.md). Mockup chỉ tham khảo bố cục; production phải generate rời, không crop ảnh hoặc dùng làm gallery. Các trạm khác giữ prompt đã chốt.
+
 ## Cập nhật review 02/10/2026 — áp dụng cho package này
 
 **Chốt mục tiêu theo Founder 02/10/2026:** Trò chơi bổ trợ bé học toán và tạo hứng thú; không bắt buộc phủ toàn bộ kiến thức lớp 1. Giữ sáu vùng/64 màn, ưu tiên bài đúng toán, vừa sức, dễ chơi và vui. Không thêm mechanic chỉ để lấp khoảng trống SGK; chỉ xác minh nội dung được dùng và các dẫn nguồn thực sự được nêu. Việc đối chiếu toàn bộ sách không còn là điều kiện triển khai. Các bước duyệt thiết kế, asset và Founder chơi thử vẫn giữ.

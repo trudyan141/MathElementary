@@ -12,6 +12,14 @@ Khi dựng hoặc sửa mini game và bối cảnh màn chơi, ưu tiên game **
 - Rà cả animation và âm thanh: thêm feedback có ý nghĩa với hành động (xe chạy/bụi bánh, dây buộc, tiếng giấy/kim giờ/khối gỗ) khi thiếu. Hiệu ứng phải nhỏ, hữu hạn, không che bài; mute/reduced motion/pause/thoát hoạt động đúng.
 - Khi audit, ghi theo game: asset nào phù hợp để giữ, asset/âm thanh/animation nào thiếu và đã bổ sung, consumer/preload, đường dẫn/prompt, trạng thái Founder QA. Kiểm tra source không thay nghiệm thu bằng mắt.
 
+## Thiết kế bản sắc và mini game mới của từng đảo
+
+Áp dụng [AGENTS Rule18](../../AGENTS.md): mỗi đảo có mini game mới và trải nghiệm đặc trưng, không chỉ thay skin của template cũ. Trước chốt plan, lập bảng **trò mới → nhiệm vụ của bé → khác biệt luật/thao tác với source đã có → chất riêng của đảo → asset/action cần tạo → default/form/compiler/preview Admin → điều kiện nghiệm thu**. Một trò có thể dùng engine/helper chung; không cần tạo scene/engine riêng chỉ để chứng minh tính mới. Kết quả phải là một tác vụ chơi mới rõ ràng trong Admin và runtime, không chỉ đổi prompt/bối cảnh.
+
+Thiết kế cho bé lớp1: một mục tiêu chính mỗi lượt, thao tác chạm/kéo đơn giản, dữ kiện nhìn thấy đồng thời, minh họa/lời Việt ngắn, phản hồi cho thấy hành động đã giúp gì trong thế giới. Xen kẽ chọn, đo, dựng/lắp và ứng dụng; tránh nhiều màn liên tiếp cùng động tác chỉ đổi số. Khi thêm/bớt/gộp trạm, giữ bảng đối chiếu và những ý tưởng chưa triển khai để Founder review; không xóa thông tin phần không được góp ý.
+
+Với mỗi đạo cụ, kiểm **hình dáng/vật liệu → perspective/tỉ lệ → lớp che → điểm cầm/đo/neo → toàn hành trình animation**. Nếu asset cũ không đạt, ghi gap của đúng bối cảnh và tạo family/sibling mới bằng AI; không chờ đến khi kho hoàn toàn không có file cùng tên. Dùng chung bộ mới giữa các màn cùng context, giữ identity NPC/avatar và UI chuẩn. Plan ghi asset ID dự kiến, consumer, state/frame, anchor và lý do thay; ID dự kiến không có nghĩa file đã được tạo/duyệt. Inventory trước, generate/review/code từng màn theo gate hiện hành, không tạo art toàn đảo trước implementation. Không tự dọn consumer cũ hoặc đổi immutable content để ép reuse asset mới.
+
 ## Đường nối trạm trên bản đồ — Founder 07/10/2026
 
 Đường nối các node của mọi đảo và preview Admin dùng cùng `PATH_TRAIL_STYLE` (`apps/game/src/ui/pathTrailStyle.ts`): nâu `#9A5B3A`, alpha `0.7`, nét `7px` theo Rừng/Làng đã có. Không thêm lớp kem/trắng/vàng hoặc style màu/nét riêng cho Sông hay đảo mới. Được thay đổi tọa độ, cao độ, khoảng cách và độ cong theo địa hình; màu, độ đậm, độ dày giữ đồng nhất. Đây là connector runtime giữa các trạm; background cầu/đường đá vẫn giữ bối cảnh riêng. Founder QA so sánh preview/client và các đảo ở cùng kích thước hiển thị.

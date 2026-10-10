@@ -1,4 +1,6 @@
 'use client';
+import {MountainActivityFields} from './mountain-activity-fields';
+import {MOUNTAIN_ACTIVITY_PROFILES} from '../../../../../packages/shared-types/src/mountain-activities';
 import {ShapeCityFields} from './shape-city-fields';
 import {PublishedBossPool} from './published-boss-pool';
 import {RIVER_TREE_TOKENS} from '../../../../../packages/shared-types/src/river-games';
@@ -36,11 +38,36 @@ export function Phase3TeacherEditor({profile,data,onChange}:{profile:string;data
   const values:string[]=data[key]??[];
   return <FieldGroup className="rounded-lg border p-4"><p className="font-medium">{label}</p>{values.map((value,i)=><div key={i} className="flex flex-wrap items-end gap-3"><div className="min-w-40 flex-1"><TeacherSelect label={`Mảnh ${i+1}`} value={value} options={options} onChange={v=>patch({[key]:values.map((old,n)=>n===i?v:old)})}/></div><Button type="button" variant="outline" disabled={values.length<=min} onClick={()=>patch({[key]:values.filter((_,n)=>n!==i)})}>Xóa mảnh</Button></div>)}<Button type="button" variant="outline" disabled={values.length>=max||!options.length} onClick={()=>patch({[key]:[...values,options[0][0]]})}>Thêm mảnh</Button></FieldGroup>;
  };
+ if(MOUNTAIN_ACTIVITY_PROFILES.some(p=>p[0]===profile))return <MountainActivityFields data={data} onChange={onChange}/>;
  if(data.cityVersion===1)return <ShapeCityFields data={data} onChange={onChange}/>;
+ if(profile==='mountain-plank-compare')return <FieldGroup>
+  <FieldDescription>Hai ván cùng đầu trái, cùng bề dày. Bé chạm ván dài hơn; không hiện số đo, thước hoặc cm. Alpaca Bông nhận ván lên xe trong sân xưởng Núi.</FieldDescription>
+  <TeacherSelect label="Cách chơi" value={data.mode} options={[['visual_compare','Chọn ván dài hơn bằng mắt']]} onChange={v=>patch({mode:v})}/>
+  <TeacherSelect label="Bối cảnh" value="mountain_workshop" options={[['mountain_workshop','Sân xưởng Núi — Alpaca Bông, bàn và xe ván']]} onChange={()=>{}}/>
+  {(data.lengths??[]).map((n:number,i:number)=><TeacherNumber key={i} label={`Chiều dài ván ${i===0?'A':'B'} (tỉ lệ hình)`} value={n} min={2} max={10} onChange={v=>patch({lengths:data.lengths.map((old:number,j:number)=>i===j?v:old)})}/>)}
+  <TeacherSelect label="Thứ tự hai ván" value={data.rowOrder} options={[['a_first','Ván A trên — B dưới'],['b_first','Ván B trên — A dưới']]} onChange={v=>patch({rowOrder:v})}/>
+  <FieldGroup className="rounded-lg border p-4"><p className="font-medium">Miền luyện tập</p>
+   {(['min','max','minGap'] as const).map(key=><TeacherNumber key={key} label={key==='min'?'Chiều dài nhỏ nhất':key==='max'?'Chiều dài lớn nhất':'Độ chênh nhỏ nhất'} value={data.practiceRange?.[key]} min={2} max={key==='minGap'?8:10} onChange={v=>patch({practiceRange:{...data.practiceRange,[key]:v}})}/>)}
+  </FieldGroup><FieldDescription>Đây là đơn vị dựng hình, không phải xăng-ti-mét. Cặp hiện hành phải nằm trong miền; compiler từ chối ván bằng nhau hoặc chênh quá ít. Game thường dùng policy hai lượt chung.</FieldDescription>
+ </FieldGroup>;
+ if(profile==='mountain-pole-compare')return <FieldGroup>
+  <FieldDescription>Hai cột gỗ cùng mặt sàn, cùng bề dày và chân đế. Bé chạm cột cao hơn; chọn đúng mới gắn cờ. Không hiện số đo, thước hoặc cm.</FieldDescription>
+  <TeacherSelect label="Cách chơi" value={data.mode} options={[["visual_compare","Chọn cột cao hơn bằng mắt"]]} onChange={v=>patch({mode:v})}/>
+  <TeacherSelect label="Bối cảnh" value="mountain_garden" options={[["mountain_garden","Sân vườn Núi — Alpaca Bông và cột cờ"]]} onChange={()=>{}}/>
+  {(data.heights??[]).map((n:number,i:number)=><TeacherNumber key={i} label={`Chiều cao cột ${i===0?'A':'B'} (tỉ lệ hình)`} value={n} min={2} max={8} onChange={v=>patch({heights:data.heights.map((old:number,j:number)=>i===j?v:old)})}/>)}
+  <TeacherSelect label="Thứ tự hai cột" value={data.columnOrder} options={[["a_left","Cột A trái — B phải"],["b_left","Cột B trái — A phải"]]} onChange={v=>patch({columnOrder:v})}/>
+  <FieldGroup className="rounded-lg border p-4"><p className="font-medium">Miền luyện tập</p>
+   {(['min','max','minGap'] as const).map(key=><TeacherNumber key={key} label={key==='min'?'Chiều cao nhỏ nhất':key==='max'?'Chiều cao lớn nhất':'Độ chênh nhỏ nhất'} value={data.practiceRange?.[key]} min={2} max={key==='minGap'?6:8} onChange={v=>patch({practiceRange:{...data.practiceRange,[key]:v}})}/>)}
+  </FieldGroup><FieldDescription>Đơn vị dựng hình không phải xăng-ti-mét. Hai chiều cao từ2–8, chênh ít nhất2; game thường dùng policy hai lượt chung. Chân đế không tính vào chiều cao cột.</FieldDescription>
+ </FieldGroup>;
  if(profile==='B10')return <FieldGroup>
   <TeacherSelect label="Nhân vật thử thách" value={data.bossActorAssetId??ISLAND_BOSSES[0].assetId} options={ISLAND_BOSSES.map(b=>[b.assetId,b.nameVi])} onChange={v=>patch({bossActorAssetId:v})}/>
   <TeacherSelect label="Nguồn trò chơi của boss" value={data.bossSelection??'manual'} options={[["manual","10 cấu hình riêng (bản lịch sử)"],["published_region","Ngẫu nhiên 10 game đã xuất bản trong vùng đã chọn"]]} onChange={v=>patch({bossSelection:v})}/>
-  {data.bossSelection==='published_region'?<PublishedBossPool regionId={data.bossRegionId}/>:<>
+  {data.bossSelection==='published_region'?<>
+   <TeacherSelect label="Dạng bài được đưa vào boss" value={Array.isArray(data.bossSourceProfiles)?'selected':'all'} options={[["all","Tất cả game đã xuất bản trong vùng"],["selected","Chọn các dạng bài bên dưới"]]} onChange={value=>{const next={...data};if(value==='all')delete next.bossSourceProfiles;else next.bossSourceProfiles=PHASE3_PROFILES.filter(p=>p[2]!=='review_manifest').map(p=>p[0]);onChange(next);}}/>
+   {Array.isArray(data.bossSourceProfiles)&&<FieldGroup><FieldDescription>Giữ ít nhất 10 mẫu khác nhau. Chỉ những game cùng vùng/lớp đã xuất bản và thuộc các dạng được chọn mới vào boss.</FieldDescription>{data.bossSourceProfiles.map((id:string)=><Field key={id} className="flex-row items-center justify-between"><FieldLabel>{PHASE3_PROFILES.find(p=>p[0]===id)?.[1]??id}</FieldLabel><Button type="button" variant="outline" onClick={()=>patch({bossSourceProfiles:data.bossSourceProfiles.filter((key:string)=>key!==id)})}>Bỏ</Button></Field>)}<TeacherSelect label="Thêm dạng bài vào bộ chọn" value="" options={[["","Chọn dạng bài để thêm"],...PHASE3_PROFILES.filter(p=>p[2]!=='review_manifest'&&!data.bossSourceProfiles.includes(p[0])).map(p=>[p[0],p[1]] as Option)]} onChange={id=>{if(id)patch({bossSourceProfiles:[...data.bossSourceProfiles,id]});}}/></FieldGroup>}
+   <PublishedBossPool regionId={data.bossRegionId} profiles={data.bossSourceProfiles}/>
+  </>:<>
   <FieldDescription>Ra đúng 10 câu. Mỗi câu chọn dạng bài rồi sửa số, hình hoặc thời gian ngay bên dưới.</FieldDescription>
   {(data.questions??[]).map((question:Data,index:number)=>{
    const childProfile=question.profile??PHASE3_PROFILES.find(p=>p[2]==='task_variant'&&p[3]===question.mode)?.[0];

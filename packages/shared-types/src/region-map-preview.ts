@@ -1,6 +1,10 @@
 import type {MapPlacement} from './region-map';
 export const MAP_PREVIEW_PROGRESS=['start','middle','complete'] as const;
 export type MapPreviewProgress=typeof MAP_PREVIEW_PROGRESS[number];
+/** Layout-only guide. Never persisted, compiled, scored or supplied to the client catalog. */
+export function mapLayoutGuidePlacements():MapPlacement[]{
+ return Array.from({length:15},(_,i)=>({placementId:`layout-guide-${i+1}`,levelId:`layout-guide-${i+1}`,contentVersionId:'layout-guide-not-content',order:i+1,nameVi:i===14?'Boss minh họa':`Trạm minh họa ${i+1}`,status:'published',isBoss:i===14}));
+}
 /** Admin simulation only; placement lifecycle never becomes child progress. */
 export function mapPreviewStates(placements:readonly MapPlacement[],mode:MapPreviewProgress){
  const ordered=[...placements].sort((a,b)=>a.order-b.order);

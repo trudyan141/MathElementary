@@ -10,6 +10,7 @@ export async function validatePublishedBossPreview(boss:PrebuiltLevelBlueprint,r
   ids.add(round.levelId);
   const child=await resolve(round.contentVersionId);
   if(child.levelId!==round.levelId||child.contentVersionId!==round.contentVersionId||child.worldId!==boss.worldId||child.gradeLevel!==boss.gradeLevel||['boss_review','review_manifest'].includes(child.mechanicType))throw Error('Game con không thuộc kho đã xuất bản của đảo/lớp đang chơi.');
+  if(Array.isArray(boss.gameplayData.bossSourceProfiles)&&!boss.gameplayData.bossSourceProfiles.includes(child.gameplayData.profile))throw Error('Game con không nằm trong các dạng bài boss đã chọn.');
   if(!scoreContent(compileContent(child.levelId,child.mechanicType,child.gameplayData,child.questionPromptVi,child.nameVi),round.answers))throw Error('Có game con chưa trả lời đúng.');
   Object.assign(combined,round.answers);
  }

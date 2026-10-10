@@ -1,0 +1,105 @@
+[
+  {
+    "assetId": "npc_mountain_alpaca_walk",
+    "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-1109bc7a-8fb0-4c1f-99ac-91d4cc0743ba.png",
+    "path": "assets/shared/props/measurement-mountain/npc-mountain-alpaca-walk-v1.png",
+    "prompt": "Generate independent production animation sprite sheet of the exact cream fluffy Alpaca with lavender triangular neckerchief in the reference. FOUR equal horizontal slots, full bodies all facing RIGHT 3/4: four genuine different walking leg phases (left front extended/right hind, planted, opposite extended, recovery). Same height/perspective/identity, aligned foot baseline, generous isolated margins no overlap. Chibi Storybook pastel hand-painted chocolate #5C3D2E outline. No props, text, scene, labels, shadows. Genuine transparent alpha background.",
+    "consumers": [
+      "DL07",
+      "DL13",
+      "03I"
+    ],
+    "frames": {
+      "walk0": {
+        "x": 0,
+        "y": 0,
+        "width": 543,
+        "height": 724
+      },
+      "walk1": {
+        "x": 543,
+        "y": 0,
+        "width": 543,
+        "height": 724
+      },
+      "walk2": {
+        "x": 1086,
+        "y": 0,
+        "width": 543,
+        "height": 724
+      },
+      "walk3": {
+        "x": 1629,
+        "y": 0,
+        "width": 543,
+        "height": 724
+      },
+      "content": {
+        "x": 0,
+        "y": 0,
+        "width": 543,
+        "height": 724
+      }
+    }
+  },
+  {
+    "assetId": "boss_measurement_yeti_clap",
+    "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-b85918ab-ab24-4be9-98a6-34f949a72d3f.png",
+    "path": "assets/shared/props/measurement-mountain/boss-measurement-yeti-clap-v1.png",
+    "prompt": "Generate independent production animation sprite sheet of exact friendly white fluffy yeti/bear in reference, mint knitted beanie with pompom and lavender scarf. TWO equal horizontal slots with same body height and foot baseline: LEFT hands apart in front of chest, RIGHT palms together clapping, joyful face same identity. Full body complete with generous isolated margins. Chibi Storybook painted pastel chocolate #5C3D2E outline. Genuine transparent alpha background, no text/labels/scenery/props/shadow.",
+    "consumers": [
+      "DL15",
+      "03I"
+    ],
+    "frames": {
+      "apart": {
+        "x": 180,
+        "y": 0,
+        "width": 700,
+        "height": 887
+      },
+      "together": {
+        "x": 1000,
+        "y": 0,
+        "width": 600,
+        "height": 887
+      },
+      "content": {
+        "x": 180,
+        "y": 0,
+        "width": 700,
+        "height": 887
+      }
+    }
+  },
+  {
+    "assetId": "mountain_summit_station",
+    "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-3af4cd77-5af4-46f6-8302-61ef703bfa02.png",
+    "path": "assets/shared/props/measurement-mountain/mountain-summit-station-v1.png",
+    "prompt": "Independent production sprite sheet two equal horizontal slots of ONE cute wooden mountain stargazing station: LEFT closed honey wooden double shutters in rounded mint frame atop small grass-topped rock base; RIGHT same shutters swung open revealing an empty cream niche with a simple golden star inside. Same geometry and scale, front orthographic, Chibi Storybook painted pastel chocolate #5C3D2E outline. Genuine transparent background, isolated complete objects, no actor/text/numbers/flags/UI/shadows.",
+    "consumers": [
+      "DL15",
+      "03I"
+    ],
+    "frames": {
+      "closed": {
+        "x": 20,
+        "y": 0,
+        "width": 850,
+        "height": 887
+      },
+      "open": {
+        "x": 900,
+        "y": 0,
+        "width": 850,
+        "height": 887
+      },
+      "content": {
+        "x": 20,
+        "y": 0,
+        "width": 850,
+        "height": 887
+      }
+    }
+  }
+]

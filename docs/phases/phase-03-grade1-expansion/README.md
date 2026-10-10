@@ -1,5 +1,18 @@
 # Phase 3 — điều hướng hiện hành
 
+Bước tiếp theo sau game Núi: [plan review nối client → Lâu Đài → 3.F](phase3-after-mountain-review-2026-10-11.md). Trạng thái/evidence chỉ ở nhật ký; không đồng nhất publish game với release đảo.
+
+
+Núi DL03–DL15: [contract phần còn lại](measurement-mountain-remaining-contract.md) chốt các mẫu mới, state/geometry/replay, production art, bộ bản nháp Admin và boss pool; tiến độ chỉ ở nhật ký Núi.
+
+Bản đồ Núi: [contract G1 và concept nền](measurement-mountain-map-contract.md) tách artwork tham khảo khỏi texture runtime, quy định ground band, geometry, storyboard và đối chiếu preview/client/Admin chung.
+
+DL01 Núi: [kế hoạch chi tiết Ván nào dài hơn?](measurement-mountain-dl01-contract.md) mô tả so hai ván không hiện số, nhận đồ đúng tỉ lệ, asset riêng, mẫu Admin/version opt-in và replay; đây là đặc tả review, không là game đã tạo/publish.
+
+DL02 Núi: [contract Cột cờ nào cao hơn?](measurement-mountain-dl02-contract.md) định nghĩa chiều cao từ cùng mặt sàn, vùng chạm toàn cột, cờ chỉ sau đáp án đúng, sân Alpaca và family props mới. Gate concept/art/runtime/Admin/manual theo contract; trạng thái và ID thực tế chỉ ở nhật ký Núi.
+
+Đỉnh Núi Đo Lường: [kế hoạch Founder review](measurement-mountain-founder-review-2026-10-09.md) mô tả15trạm đề xuất, bốn mini game mới MN01–MN04, bộ asset riêng theo bối cảnh, thao tác/animation, audit I1–I3, kế thừa bốn đảo và gate Admin/map/gallery. Giữ đủ đối chiếu 18 ý tưởng cũ; số trạm đề xuất không là catalog live. [Tiến độ Phase 3 và bằng chứng API](../../CHANGELOG.md#measurement-mountain-plan-2026-10-09) chỉ ghi tại nhật ký.
+
 Bộ game thành phố: [contract runtime/authoring Admin](shape-city-games-contract.md), [kế hoạch Founder](shape-city-founder-review-2026-10-07.md), [nhật ký và ID thực tế](../../CHANGELOG.md#shape-city-plan-2026-10-07).
 
 Đọc [lộ trình/owner hiện hành](implementation-plan.md), rồi plan đảo/package đúng việc. Dùng `pnpm docs:log -- --feature subtraction_river` hoặc `--feature addition_village` để tìm tiến độ. Sông 15 là quy mô plan đã chốt; Làng 15 là snapshot Founder từng xác nhận, không cố định số trạm. Khi cần catalog hiện tại, kiểm database hoặc Admin/API live theo [quy trình](../../documentation-policy.md#dữ-liệu-admin-động-và-số-trạm); không suy số hiện tại từ log. Không nạp các plan/archive cũ hoặc suy scope hiện hành từ tổng 64/110/111.

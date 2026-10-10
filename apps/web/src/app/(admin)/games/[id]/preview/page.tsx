@@ -199,7 +199,7 @@ export default function GamePreview() {
     }
   }
   async function attachGoal() {
-    if (!version || !nodeId) return;
+    if (!version) return;
     setError("");
     setErrorCode("");
     try {
@@ -221,7 +221,7 @@ export default function GamePreview() {
       setAccepted(false);
       setNodeId("");
       setStatus(
-        "Đã tạo phiên bản nháp mới với mục tiêu học tập. Chơi thử lại phiên bản này trước khi xuất bản.",
+        "Đã lưu tham chiếu SGK tùy chọn vào phiên bản nháp mới. Chơi thử lại phiên bản này trước khi xuất bản.",
       );
       await query.refetch();
     } catch (e) {
@@ -333,18 +333,18 @@ export default function GamePreview() {
               </Button>
             </div>
             <section className="admin-card space-y-3">
-              <h2>Mục tiêu học tập</h2>
+              <h2>Tham chiếu SGK (tùy chọn)</h2>
               <p className="text-sm text-muted-foreground">
                 {version.targetSkillId === "unmapped" || !version.topicNumber
-                  ? "Chưa gắn mục tiêu. Game vẫn chơi thử được; chọn mục tiêu đã đối chiếu trước khi xuất bản."
+                  ? "Không liên kết SGK. Game vẫn được xuất bản sau khi kiểm tra và chơi thử."
                   : `Chủ đề đang gắn: ${version.topic}`}
               </p>
               <details>
                 <summary className="cursor-pointer font-semibold text-brand">
-                  Bổ sung hoặc đổi mục tiêu
+                  Bổ sung, đổi hoặc bỏ liên kết SGK
                 </summary>
                 <p className="my-3 text-sm text-muted-foreground">
-                  Chọn kỹ năng bằng tên. Hệ thống tạo phiên bản nháp mới để giữ
+                  Chọn kỹ năng hoặc Không liên kết SGK. Hệ thống tạo phiên bản nháp mới để giữ
                   nguyên nội dung và bằng chứng của phiên bản cũ; cần chơi thử
                   lại trước khi xuất bản.
                 </p>
@@ -355,7 +355,7 @@ export default function GamePreview() {
                       value={nodeId}
                       onChange={(e) => setNodeId(e.target.value)}
                     >
-                      <option value="">Chọn mục tiêu…</option>
+                      <option value="">Không liên kết SGK</option>
                       {curriculum.data?.curriculumNodes
                         .filter(
                           (n) =>
@@ -373,7 +373,6 @@ export default function GamePreview() {
                   <Button
                     variant="outline"
                     disabled={
-                      !nodeId ||
                       write.isPending ||
                       version.versionId !==
                         query.data?.blueprint.activeVersionId

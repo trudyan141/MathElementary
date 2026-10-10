@@ -66,19 +66,47 @@ console.log('PASS: task bag/exhaustion/reload/revision/fallback, semantic dedup,
   vm.runInNewContext(code,{module:m,exports:m.exports,require:req,console,crypto:require('node:crypto').webcrypto,structuredClone,Date});cache.set(file,m.exports);return m.exports;
  }
  const {DEFAULT_FOREST_GAMEPLAY_POLICY}=load(root+'/packages/shared-types/src/gameplay-policy.ts');
- for(const [i,plays,boss,status,grade] of [['ordinary',3,false,'published',1],['implicit',undefined,false,'published',1],['special',4,false,'published',1],['boss',1,true,'published',1],['hidden',3,false,'hidden',1],['grade2',3,false,'published',2]]){
-  const policy=plays===undefined?{}:{...DEFAULT_FOREST_GAMEPLAY_POLICY,playsRequired:plays};const compiled=compileContent(i,'tap_count',{targetCount:3,objectType:'apple'});
-  await query('INSERT INTO game_blueprints VALUES($1,$2,$3,$4,$5,$6,now())',[i,'number_forest','tap_count',status,'prebuilt_sgk',i+'_v1']);
+ for(const [i,plays,boss,status,grade,region='number_forest',mechanic='tap_count'] of [
+  ['ordinary',3,false,'published',1],['implicit',undefined,false,'published',1],['special',4,false,'published',1],
+  ['addition',3,false,'published',1,'addition_village'],['river',3,false,'published',1,'subtraction_river'],
+  ['city',3,false,'published',1,'shape_city'],['future-region',3,false,'published',1,'measurement_mountain'],
+  ['boss',1,true,'published',1],['mechanic-boss',3,false,'published',1,'shape_city','boss_review'],
+  ['policy-boss',3,false,'published',1],['hidden',3,false,'hidden',1],['draft',3,false,'draft',1],
+  ['deleted',3,false,'deleted',1],['grade2',3,false,'published',2],['unplaced',3,false,'published',1],
+  ['wrong-placement',3,false,'published',1],['already-two',2,false,'published',1]]){
+  const policy=plays===undefined?{}:{...DEFAULT_FOREST_GAMEPLAY_POLICY,playsRequired:plays,...(i==='ordinary'?{reward:{acorns:7,stars:1},extension:{keep:'unchanged'}}:{}),...(i==='policy-boss'?{boss:{rounds:10}}:{})};const compiled=compileContent(i,'tap_count',{targetCount:3,objectType:'apple'});
+  await query('INSERT INTO game_blueprints VALUES($1,$2,$3,$4,$5,$6,now())',[i,region,mechanic,status,'prebuilt_sgk',i+'_v1']);
   await query(`INSERT INTO game_blueprint_versions VALUES($1,$2,1,$3,1,'leaf','leaf','verified','count',1,$2,'Count',$4::jsonb,$5::jsonb,'{}',NULL,NULL,$6::jsonb)`,[i+'_v1',i,grade,JSON.stringify(compiled.blueprint.gameplayData),JSON.stringify(compiled.blueprint.deterministicValidation),JSON.stringify(policy)]);
-  await query('INSERT INTO game_level_placements VALUES($1,$2,$3,$4,1)',['p_'+i,'number_forest',i,boss]);
+  if(i!=='unplaced')await query('INSERT INTO game_level_placements VALUES($1,$2,$3,$4,1)',['p_'+i,i==='wrong-placement'?'shape_city':region,i,boss]);
  }
- await query("INSERT INTO game_curriculum_nodes VALUES('number_forest','verified',1,1,true)");
- const migration=load(root+'/apps/web/src/lib/two-play-migration.ts'),audit=await migration.inspectTwoPlayMigration(pool);assert.equal(audit.changes,2);
+ // Reproduce the reported blocker: these are already published, but curriculum is unverified.
+ await query("INSERT INTO game_curriculum_nodes VALUES('number_forest','verified',1,1,false)");
+ const {requirePublishable}=load(root+'/apps/web/src/lib/content.ts');
+ await requirePublishable(pool,'ordinary_v1'); // SGK is now optional; existing publication remains valid.
+ const migration=load(root+'/apps/web/src/lib/two-play-migration.ts'),audit=await migration.inspectTwoPlayMigration(pool);assert.equal(audit.changes,7);assert.equal(audit.blockers,0);
  await assert.rejects(migration.applyTwoPlayMigration(pool,'0'.repeat(64)),/Catalog đã đổi/);
- const result=await migration.applyTwoPlayMigration(pool,audit.fingerprint);assert.equal(result.updates.length,2);
- for(const update of result.updates){const old=(await query('SELECT * FROM game_blueprint_versions WHERE version_id=$1',[update.oldVersionId])).rows[0],next=(await query('SELECT * FROM game_blueprint_versions WHERE version_id=$1',[update.versionId])).rows[0];assert.deepEqual(next.gameplay_payload,old.gameplay_payload);assert.deepEqual(next.deterministic_validation,old.deterministic_validation);assert.equal(next.campaign_config.playsRequired,2);assert.equal(next.campaign_config.version,2);}
+ const result=await migration.applyTwoPlayMigration(pool,audit.fingerprint);assert.equal(result.updates.length,7);assert.equal(result.changes,0);
+ for(const update of result.updates){const old=(await query('SELECT * FROM game_blueprint_versions WHERE version_id=$1',[update.oldVersionId])).rows[0],next=(await query('SELECT * FROM game_blueprint_versions WHERE version_id=$1',[update.versionId])).rows[0];assert.deepEqual(next.gameplay_payload,old.gameplay_payload);assert.deepEqual(next.deterministic_validation,old.deterministic_validation);assert.equal(next.campaign_config.playsRequired,2);assert.equal(next.campaign_config.version,2);
+  if(update.levelId!=='implicit'){const {playsRequired:oldPlays,...rest}=old.campaign_config;assert.deepEqual(next.campaign_config,{...rest,playsRequired:2});}
+  for(const key of ['target_skill_id','topic_number','name_vi','question_prompt_vi','star_thresholds','audio_prompt_vi'])assert.deepEqual(next[key],old[key]);
+ }
+ assert.equal((await query('SELECT is_verified FROM game_curriculum_nodes')).rows[0].is_verified,false,'Migration never fabricates SGK approval');
+ await requirePublishable(pool,result.updates[0].versionId);
  assert.equal((await migration.applyTwoPlayMigration(pool,result.fingerprint)).updates.length,0,'Repeated execution is idempotent');
- for(const id of ['special','boss','hidden','grade2'])assert.equal((await query('SELECT active_version_id FROM game_blueprints WHERE blueprint_id=$1',[id])).rows[0].active_version_id,id+'_v1');
+ for(const id of ['boss','mechanic-boss','policy-boss','hidden','draft','deleted','grade2','unplaced','wrong-placement','already-two'])assert.equal((await query('SELECT active_version_id FROM game_blueprints WHERE blueprint_id=$1',[id])).rows[0].active_version_id,id+'_v1');
+ // Preflight exposes the precise station/revision; apply is atomic on compiler and write failures.
+ await query("UPDATE game_blueprints SET active_version_id='city_v1' WHERE blueprint_id='city'");
+ await query("UPDATE game_blueprints SET active_version_id='river_v1',mechanic_type='invalid-mechanic' WHERE blueprint_id='river'");
+ const blocked=await migration.inspectTwoPlayMigration(pool);assert.equal(blocked.blockers,1);assert(blocked.games.find(g=>g.levelId==='river').blocker);
+ await assert.rejects(migration.applyTwoPlayMigration(pool,blocked.fingerprint),/river.*river_v1/);
+ assert.equal((await query("SELECT active_version_id FROM game_blueprints WHERE blueprint_id='city'")).rows[0].active_version_id,'city_v1');
+ await query("UPDATE game_blueprints SET mechanic_type='tap_count' WHERE blueprint_id='river'");
+ const retry=await migration.inspectTwoPlayMigration(pool),countBefore=(await query('SELECT count(*)::int AS n FROM game_blueprint_versions')).rows[0].n;
+ const failingPool={query,connect:async()=>({release(){},query:async(sql,params)=>{if(sql.startsWith('UPDATE game_blueprints')&&params[0]==='river')throw Error('simulated write failure');return query(sql,params);}})};
+ await assert.rejects(migration.applyTwoPlayMigration(failingPool,retry.fingerprint),/simulated write failure/);
+ assert.equal((await query('SELECT count(*)::int AS n FROM game_blueprint_versions')).rows[0].n,countBefore,'Failed transaction keeps every revision unchanged');
+ assert.equal((await query("SELECT active_version_id FROM game_blueprints WHERE blueprint_id='city'")).rows[0].active_version_id,'city_v1','Earlier updates also roll back');
+ await migration.applyTwoPlayMigration(pool,retry.fingerprint);
  const store=load(root+'/apps/web/src/lib/game-store.ts');
  for(const [id,runs,complete] of [['one',1,false],['two',2,false],['done',2,true]]){
   const profile={childId:id,parentId:'owner',completedLevels:complete?['ordinary']:[],totalAcorns:complete?3:0,totalStars:0,inventory:[]};
@@ -86,8 +114,15 @@ console.log('PASS: task bag/exhaustion/reload/revision/fallback, semantic dedup,
   for(let i=0;i<runs;i++)await query('INSERT INTO game_level_run_completions VALUES($1,$2,2,$3)',[id,'ordinary',id+'_'+i]);
  }
  assert.equal((await store.readProfile('owner','one')).completedLevels.length,0,'1/3 becomes 1/2');
- const two=await store.readProfile('owner','two');assert(two.completedLevels.includes('ordinary'));assert.equal(two.totalAcorns,3);assert.equal((await store.readProfile('owner','two')).totalAcorns,3,'Repeated sync never awards twice');
+ const two=await store.readProfile('owner','two');assert(two.completedLevels.includes('ordinary'));assert.equal(two.totalAcorns,7);assert.equal((await store.readProfile('owner','two')).totalAcorns,7,'Repeated sync never awards twice');
  assert.equal((await store.readProfile('owner','done')).totalAcorns,3);assert.equal(await store.readProfile('other-owner','two'),null);
  await store.awardCompletion('owner','ordinary','done_1',undefined,'done',[],DEFAULT_FOREST_GAMEPLAY_POLICY,false);assert.equal((await store.readProfile('owner','done')).totalAcorns,3,'Existing completion cannot regain its first reward');
- await pg.close();console.log('PASS: PostgreSQL immutable policy-only migration, stale revision conflict, boss/special/hidden/grade guards, idempotency, verified 1/3 and 2/3 progress, owner isolation and no duplicate first reward.');
+ for(const levelId of ['addition','river','city','future-region']){
+  const childId='child_'+levelId;
+  await query('INSERT INTO game_child_profiles(child_id,parent_id,profile) VALUES($1,$2,$3::jsonb)',[childId,'owner',JSON.stringify({childId,parentId:'owner',completedLevels:[],totalAcorns:0,totalStars:0,inventory:[]})]);
+  for(let i=0;i<2;i++)await query('INSERT INTO game_level_run_completions VALUES($1,$2,2,$3)',[childId,levelId,childId+'_'+i]);
+  assert((await store.readProfile('owner',childId)).completedLevels.includes(levelId),'Verified 2/3 recognized across all islands: '+levelId);
+  assert.equal((await store.readProfile('owner',childId)).totalAcorns,3);
+ }
+ await pg.close();console.log('PASS: PostgreSQL immutable policy-only migration, stale revision conflict, all-region scope, preserved special rewards/extensions, optional curriculum without fabricated verification, boss/hidden/grade/placement guards, preflight and atomic rollback, idempotency, verified 1/3 and 2/3 progress, owner isolation and no duplicate first reward.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

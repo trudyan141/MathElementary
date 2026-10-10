@@ -213,7 +213,7 @@ export default function CurriculumPage() {
         }
       />
       <label className="text-sm font-medium">Lớp<select aria-label="Lớp kỹ năng" value={grade} onChange={e=>{setGrade(Number(e.target.value));setRegionId("");setSearch("");}} className="ml-3 rounded-lg border border-input bg-background p-2">{[1,2,3,4,5].map(g=><option key={g} value={g}>Lớp {g}</option>)}</select></label>
-      <p className="text-sm text-muted-foreground">Bật “Đã đối chiếu SGK” sau khi kiểm tra kỹ năng với ấn bản sách đang dùng. Trạng thái được lưu ngay; chỉ quản trị viên có quyền xuất bản được thay đổi. Tắt trạng thái chặn lần xuất bản tiếp theo, không tự ẩn game đã xuất bản.</p>
+      <p className="text-sm text-muted-foreground">Bật “Đã đối chiếu SGK” sau khi kiểm tra kỹ năng với ấn bản sách đang dùng. Trạng thái được lưu ngay; chỉ quản trị viên có quyền xuất bản được thay đổi. SGK là tham chiếu tùy chọn: trạng thái này không chặn xuất bản và không tự ẩn game.</p>
       <AdminQueryError query={query} />
       {query.isPending ? (
         <LoadingSkeleton />

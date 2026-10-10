@@ -15,6 +15,7 @@ export function createBossRun(childId:string,policy?:GameplayPolicy,catalog:read
   const pool=catalog.filter(entry=>!entry.isBoss).flatMap(entry=>{
     const mapped=blueprintForLevel(entry.levelId);
     if(!mapped||publishedPool&&typeof mapped.blueprint.contentVersionId!=='string'||bossBlueprint&&mapped.blueprint.worldId!==bossBlueprint.worldId||mapped.screenId==='BossRun'||['boss_review','review_manifest'].includes(mapped.blueprint.mechanicType))return [];
+    if(Array.isArray(bossBlueprint?.gameplayData.bossSourceProfiles)&&!bossBlueprint.gameplayData.bossSourceProfiles.includes(mapped.blueprint.gameplayData.profile))return [];
     if(bossBlueprint?.worldId==='shape_city'&&compileContent(mapped.blueprint.levelId,mapped.blueprint.mechanicType,mapped.blueprint.gameplayData).questions.length!==1)return [];
     return [{levelId:entry.levelId,rank:Number(mapped.blueprint.difficultyRank||entry.order),blueprint:JSON.parse(JSON.stringify(mapped.blueprint)) as PrebuiltLevelBlueprint}];
   });

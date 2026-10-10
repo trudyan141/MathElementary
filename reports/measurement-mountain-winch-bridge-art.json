@@ -1,0 +1,124 @@
+[
+  {
+    "assetId": "mountain_winch",
+    "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-240b723d-f715-4e5a-8051-0ad76d0751e5.png",
+    "path": "assets/shared/props/measurement-mountain/mountain-winch-v1.png",
+    "prompt": "One independent production sprite sheet: a cute compact wooden garden winch, 3 separated equal horizontal slots: LEFT fixed honey wood support body, MIDDLE circular mint-inset wooden drum spool, RIGHT short crank handle. Orthographic front, matching scale and chocolate #5C3D2E outlines. Complete isolated pieces, no rope/basket/characters/numbers/text. Matte pastel hand-painted Chibi Storybook. Genuine transparent alpha background, generous margins.",
+    "consumers": [
+      "DL09",
+      "03I"
+    ],
+    "frames": {
+      "body": {
+        "x": 20,
+        "y": 110,
+        "width": 810,
+        "height": 620
+      },
+      "drum": {
+        "x": 850,
+        "y": 180,
+        "width": 500,
+        "height": 520
+      },
+      "handle": {
+        "x": 1370,
+        "y": 260,
+        "width": 390,
+        "height": 440
+      },
+      "content": {
+        "x": 20,
+        "y": 110,
+        "width": 810,
+        "height": 620
+      }
+    }
+  },
+  {
+    "assetId": "mountain_measure_rope",
+    "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-2198c138-7737-4dcf-9a14-7ebc69da1104.png",
+    "path": "assets/shared/props/measurement-mountain/mountain-measure-rope-v1.png",
+    "prompt": "Independent production sprite sheet of a honey cream thick measuring rope, three separated horizontal slots: LEFT straight vertical rope repeat segment with uniform width and flat repeat ends (not coil), MIDDLE small wooden top eye anchor, RIGHT rounded wooden hanging hook with mint inset. All front orthographic Chibi Storybook painted matte chocolate #5C3D2E outline, clean genuine transparent background, no scene/UI/letters/numbers/character/basket, no shadows. Each complete, isolated.",
+    "consumers": [
+      "DL09",
+      "03I"
+    ],
+    "frames": {
+      "segment": {
+        "x": 220,
+        "y": 20,
+        "width": 110,
+        "height": 980
+      },
+      "anchor": {
+        "x": 590,
+        "y": 250,
+        "width": 370,
+        "height": 520
+      },
+      "hook": {
+        "x": 1080,
+        "y": 180,
+        "width": 390,
+        "height": 770
+      },
+      "content": {
+        "x": 220,
+        "y": 20,
+        "width": 110,
+        "height": 980
+      }
+    }
+  },
+  {
+    "assetId": "mountain_berry_basket",
+    "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-7d71a72b-cc06-4838-9c3b-aa334a8582ce.png",
+    "path": "assets/shared/props/measurement-mountain/mountain-berry-basket-v1.png",
+    "prompt": "One complete cute small wicker basket filled with pink and violet berries, tall wooden centered top hanging handle, broad flat bottom, front orthographic hand-painted Chibi Storybook with chocolate #5C3D2E outline, honey wicker and mint ribbon trim. Child-friendly simple silhouette, generous genuine transparent alpha margins, no character/rope/background/text/numbers.",
+    "consumers": [
+      "DL09",
+      "03I"
+    ]
+  },
+  {
+    "assetId": "mountain_ledge",
+    "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-ea245e33-4816-40ac-a98f-e09604b24cfb.png",
+    "path": "assets/shared/props/measurement-mountain/mountain-ledge-v1.png",
+    "prompt": "One independent production sprite of a small mountain garden stone ledge/support, front orthographic, broad completely flat grass top with only small flowers at two outer edges and rounded honey stone sides. 2:1 width to height. Chibi Storybook painted pastel chocolate #5C3D2E outline, genuine transparent background, no character/basket/rope/text/numbers/shadow, standing support plane fully visible.",
+    "consumers": [
+      "DL09",
+      "03I"
+    ]
+  },
+  {
+    "assetId": "mountain_bridge_joint",
+    "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-d71cec3b-ee15-4490-9df9-9117f8b185cc.png",
+    "path": "assets/shared/props/measurement-mountain/mountain-bridge-joint-v1.png",
+    "prompt": "Independent production sprite sheet, two equal slots side by side of SAME small rounded wooden bridge joint latch with mint metal inset: LEFT open latch arm lifted, RIGHT closed flat latch. Front orthographic, same scale and pivot, isolated complete pieces, generous alpha margins, hand-painted matte Chibi Storybook chocolate #5C3D2E outline, no bridge/scene/characters/numbers/letters/background/shadow.",
+    "consumers": [
+      "DL12",
+      "03I"
+    ],
+    "frames": {
+      "open": {
+        "x": 50,
+        "y": 90,
+        "width": 820,
+        "height": 730
+      },
+      "closed": {
+        "x": 900,
+        "y": 430,
+        "width": 830,
+        "height": 390
+      },
+      "content": {
+        "x": 50,
+        "y": 90,
+        "width": 820,
+        "height": 730
+      }
+    }
+  }
+]

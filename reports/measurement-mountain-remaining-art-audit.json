@@ -1,0 +1,513 @@
+[
+  {
+    "assetId": "mountain_ruler_horizontal",
+    "version": "1.0.0",
+    "path": "assets/shared/props/measurement-mountain/mountain-ruler-horizontal-v1.png",
+    "dimensions": [
+      2172,
+      724
+    ],
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "frames": {
+      "left": {
+        "x": 56,
+        "y": 246,
+        "width": 180,
+        "height": 225
+      },
+      "body": {
+        "x": 236,
+        "y": 246,
+        "width": 1701,
+        "height": 225
+      },
+      "right": {
+        "x": 1937,
+        "y": 246,
+        "width": 180,
+        "height": 225
+      },
+      "content": {
+        "x": 56,
+        "y": 246,
+        "width": 2061,
+        "height": 225
+      }
+    },
+    "sha256": "58cdb28ed2ff0108e7a6401dfead153bce9c14e878e0d9026d1b5709addb09c9"
+  },
+  {
+    "assetId": "mountain_ribbon",
+    "version": "1.0.0",
+    "path": "assets/shared/props/measurement-mountain/mountain-ribbon-v1.png",
+    "dimensions": [
+      2172,
+      724
+    ],
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "frames": {
+      "spool": {
+        "x": 35,
+        "y": 150,
+        "width": 530,
+        "height": 410
+      },
+      "strip": {
+        "x": 650,
+        "y": 284,
+        "width": 750,
+        "height": 118
+      },
+      "bow": {
+        "x": 1540,
+        "y": 90,
+        "width": 620,
+        "height": 530
+      },
+      "content": {
+        "x": 52,
+        "y": 119,
+        "width": 2091,
+        "height": 484
+      }
+    },
+    "sha256": "d023b0fef7981d0a371b183a9deb3b24d2a648271251e446c558384aa6efa94b"
+  },
+  {
+    "assetId": "mountain_safe_scissors",
+    "version": "1.0.0",
+    "path": "assets/shared/props/measurement-mountain/mountain-safe-scissors-v1.png",
+    "dimensions": [
+      1774,
+      887
+    ],
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "frames": {
+      "open": {
+        "x": 65,
+        "y": 25,
+        "width": 790,
+        "height": 830
+      },
+      "closed": {
+        "x": 965,
+        "y": 25,
+        "width": 740,
+        "height": 830
+      },
+      "content": {
+        "x": 65,
+        "y": 25,
+        "width": 790,
+        "height": 830
+      }
+    },
+    "sha256": "c65c0d7f0bb171afc27b6295b7587ddbad038226d43f1d6286360ed6abf06793"
+  },
+  {
+    "assetId": "mountain_cut_clip",
+    "version": "1.0.0",
+    "path": "assets/shared/props/measurement-mountain/mountain-cut-clip-v1.png",
+    "dimensions": [
+      1312,
+      1199
+    ],
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "frames": {
+      "content": {
+        "x": 153,
+        "y": 95,
+        "width": 1006,
+        "height": 996
+      }
+    },
+    "sha256": "99e9cf176231275eec6ee5f3fe5b67dbd7496043841a300e0a30f9a020ccddb9"
+  },
+  {
+    "assetId": "mountain_unit_tile",
+    "version": "2.0.0",
+    "path": "assets/shared/props/measurement-mountain/mountain-unit-tile-v2.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "frames": {
+      "content": {
+        "x": 106,
+        "y": 124,
+        "width": 1042,
+        "height": 1007
+      }
+    },
+    "sha256": "907366627bcd858b5c9869e361e125a37a135cdfc04a986690aa2992f5e5afb7"
+  },
+  {
+    "assetId": "mountain_unit_tray",
+    "version": "1.0.0",
+    "path": "assets/shared/props/measurement-mountain/mountain-unit-tray-v1.png",
+    "dimensions": [
+      2172,
+      724
+    ],
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "frames": {
+      "left": {
+        "x": 14,
+        "y": 177,
+        "width": 386,
+        "height": 367
+      },
+      "body": {
+        "x": 400,
+        "y": 177,
+        "width": 1400,
+        "height": 367
+      },
+      "right": {
+        "x": 1800,
+        "y": 177,
+        "width": 358,
+        "height": 367
+      },
+      "content": {
+        "x": 14,
+        "y": 177,
+        "width": 2144,
+        "height": 367
+      }
+    },
+    "sha256": "5e8f4dbeebeef95d44eaa10c6982ae2115d21a77012802426017fb2ceea096e1"
+  },
+  {
+    "assetId": "mountain_ground_anchors",
+    "version": "1.0.0",
+    "path": "assets/shared/props/measurement-mountain/mountain-ground-anchors-v1.png",
+    "dimensions": [
+      1774,
+      887
+    ],
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "frames": {
+      "content": {
+        "x": 34,
+        "y": 271,
+        "width": 1701,
+        "height": 443
+      }
+    },
+    "sha256": "846943f6e7ca61a0648fdd4e0a3da6350bb9bc9148dc24c9312d1ae4d6e191e5"
+  },
+  {
+    "assetId": "mountain_winch",
+    "version": "1.0.0",
+    "path": "assets/shared/props/measurement-mountain/mountain-winch-v1.png",
+    "dimensions": [
+      1774,
+      887
+    ],
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "frames": {
+      "body": {
+        "x": 20,
+        "y": 110,
+        "width": 810,
+        "height": 620
+      },
+      "drum": {
+        "x": 850,
+        "y": 180,
+        "width": 500,
+        "height": 520
+      },
+      "handle": {
+        "x": 1370,
+        "y": 260,
+        "width": 390,
+        "height": 440
+      },
+      "content": {
+        "x": 20,
+        "y": 110,
+        "width": 810,
+        "height": 620
+      }
+    },
+    "sha256": "fe4dba27d7a4d866f9c347059c7782eff9592a0d6bc79bc5519a1ee4f66ad185"
+  },
+  {
+    "assetId": "mountain_measure_rope",
+    "version": "1.0.0",
+    "path": "assets/shared/props/measurement-mountain/mountain-measure-rope-v1.png",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "alphaExtrema": [
+      0,
+      254
+    ],
+    "frames": {
+      "segment": {
+        "x": 220,
+        "y": 20,
+        "width": 110,
+        "height": 980
+      },
+      "anchor": {
+        "x": 590,
+        "y": 250,
+        "width": 370,
+        "height": 520
+      },
+      "hook": {
+        "x": 1080,
+        "y": 180,
+        "width": 390,
+        "height": 770
+      },
+      "content": {
+        "x": 220,
+        "y": 20,
+        "width": 110,
+        "height": 980
+      }
+    },
+    "sha256": "08eaf3f65d66a3dd722150ebb636ac6e9919e2aaa80f62e44affc2f9c9cee356"
+  },
+  {
+    "assetId": "mountain_berry_basket",
+    "version": "1.0.0",
+    "path": "assets/shared/props/measurement-mountain/mountain-berry-basket-v1.png",
+    "dimensions": [
+      1312,
+      1199
+    ],
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "frames": {
+      "content": {
+        "x": 47,
+        "y": 34,
+        "width": 1220,
+        "height": 1135
+      }
+    },
+    "sha256": "7653af7277aa8c873918f7a8a3eca2a12122308cd54e4e9daa52364d2616e9af"
+  },
+  {
+    "assetId": "mountain_ledge",
+    "version": "1.0.0",
+    "path": "assets/shared/props/measurement-mountain/mountain-ledge-v1.png",
+    "dimensions": [
+      1774,
+      887
+    ],
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "frames": {
+      "content": {
+        "x": 20,
+        "y": 199,
+        "width": 1735,
+        "height": 537
+      }
+    },
+    "sha256": "f76a480a27d0783bb5a5f6c89ab6fcfe75112658024a756ad31abdf7cbf95af1"
+  },
+  {
+    "assetId": "mountain_bridge_joint",
+    "version": "1.0.0",
+    "path": "assets/shared/props/measurement-mountain/mountain-bridge-joint-v1.png",
+    "dimensions": [
+      1774,
+      887
+    ],
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "frames": {
+      "open": {
+        "x": 50,
+        "y": 90,
+        "width": 820,
+        "height": 730
+      },
+      "closed": {
+        "x": 900,
+        "y": 430,
+        "width": 830,
+        "height": 390
+      },
+      "content": {
+        "x": 50,
+        "y": 90,
+        "width": 820,
+        "height": 730
+      }
+    },
+    "sha256": "5fdbd508ff2c8e93c8baf6410dc2acda30d2f4d05d3deab6035d2278b0f3670c"
+  },
+  {
+    "assetId": "npc_mountain_alpaca_walk",
+    "version": "1.0.0",
+    "path": "assets/shared/props/measurement-mountain/npc-mountain-alpaca-walk-v1.png",
+    "dimensions": [
+      2172,
+      724
+    ],
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "frames": {
+      "walk0": {
+        "x": 0,
+        "y": 0,
+        "width": 543,
+        "height": 724
+      },
+      "walk1": {
+        "x": 543,
+        "y": 0,
+        "width": 543,
+        "height": 724
+      },
+      "walk2": {
+        "x": 1086,
+        "y": 0,
+        "width": 543,
+        "height": 724
+      },
+      "walk3": {
+        "x": 1629,
+        "y": 0,
+        "width": 543,
+        "height": 724
+      },
+      "content": {
+        "x": 0,
+        "y": 0,
+        "width": 543,
+        "height": 724
+      }
+    },
+    "sha256": "3e08d3b78972d17b3872dbf33be10dbf808f7bfcfc8ba3a6c5e7d1f17fcbe671"
+  },
+  {
+    "assetId": "boss_measurement_yeti_clap",
+    "version": "1.0.0",
+    "path": "assets/shared/props/measurement-mountain/boss-measurement-yeti-clap-v1.png",
+    "dimensions": [
+      1774,
+      887
+    ],
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "frames": {
+      "apart": {
+        "x": 180,
+        "y": 0,
+        "width": 700,
+        "height": 887
+      },
+      "together": {
+        "x": 1000,
+        "y": 0,
+        "width": 600,
+        "height": 887
+      },
+      "content": {
+        "x": 180,
+        "y": 0,
+        "width": 700,
+        "height": 887
+      }
+    },
+    "sha256": "3465c595d04f0c8369a6b9d41a24fc1e04b5ed491f2f2c99fe758cbb28133df0"
+  },
+  {
+    "assetId": "mountain_summit_station",
+    "version": "1.0.0",
+    "path": "assets/shared/props/measurement-mountain/mountain-summit-station-v1.png",
+    "dimensions": [
+      1774,
+      887
+    ],
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "frames": {
+      "closed": {
+        "x": 20,
+        "y": 0,
+        "width": 850,
+        "height": 887
+      },
+      "open": {
+        "x": 900,
+        "y": 0,
+        "width": 850,
+        "height": 887
+      },
+      "content": {
+        "x": 20,
+        "y": 0,
+        "width": 850,
+        "height": 887
+      }
+    },
+    "sha256": "badbd5c7b0488f8c743b13bf857353a120d5550b2228965c0a44a3eeb2f42853"
+  },
+  {
+    "assetId": "mountain_stream_bg",
+    "version": "1.0.0",
+    "path": "assets/shared/backgrounds/measurement-mountain/mountain-stream-bg-v1.png",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "alphaExtrema": null,
+    "frames": {
+      "content": {
+        "x": 0,
+        "y": 0,
+        "width": 1672,
+        "height": 941
+      }
+    },
+    "sha256": "365875534f61f12ffc4e2c73ab5750bcf609e5c1f0c8c8958509008888606e7b"
+  }
+]

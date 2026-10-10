@@ -24,8 +24,11 @@ async function reconcileTwoPlayProgress(profile:ChildProfile):Promise<ChildProfi
    FROM game_level_run_completions r JOIN game_blueprints b ON b.blueprint_id=r.level_id
    JOIN game_blueprint_versions v ON v.version_id=b.active_version_id
    WHERE r.child_id=$1 AND r.policy_version=2 AND b.lifecycle_status='published' AND v.grade_level=1
-     AND b.region_id IN ('number_forest','addition_village') AND v.campaign_config->>'playsRequired'='2'
-     AND NOT r.level_id=ANY($2::text[]) AND EXISTS(SELECT 1 FROM game_level_placements p WHERE p.blueprint_id=b.blueprint_id AND NOT p.is_boss)
+     AND v.campaign_config->>'playsRequired'='2' AND b.mechanic_type<>'boss_review'
+     AND (v.campaign_config->'boss' IS NULL OR v.campaign_config->'boss'='null'::jsonb)
+     AND NOT r.level_id=ANY($2::text[])
+     AND EXISTS(SELECT 1 FROM game_level_placements p WHERE p.blueprint_id=b.blueprint_id AND p.region_id=b.region_id AND NOT p.is_boss)
+     AND NOT EXISTS(SELECT 1 FROM game_level_placements p WHERE p.blueprint_id=b.blueprint_id AND p.is_boss)
    GROUP BY r.level_id,v.campaign_config HAVING count(DISTINCT r.run_id)>=2`,[profile.childId,profile.completedLevels]);
  let current=profile;
  for(const row of rows.rows){const policy=row.campaign_config;current=await awardCompletion(profile.parentId,row.level_id,row.runs.at(-1),undefined,profile.childId,[],policy,false);}

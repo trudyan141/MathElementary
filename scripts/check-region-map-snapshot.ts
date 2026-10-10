@@ -22,6 +22,13 @@ function db({active=true,map=true,levels=[level],error=false,closedByAdmin=false
  return {pool:{connect:async()=>({query,release:()=>released++})} as unknown as Pool,calls,get released(){return released;}};
 }
 async function main(){
+ // Released capability still requires a real published map and respects Admin close.
+ const mountain=db({mapConfig:mapReviewPreset('measurement_mountain')!,levels:[{...level,worldId:'measurement_mountain'}]});
+ const mountainSnapshot=await readPublishedRegionMap(mountain.pool,'measurement_mountain');
+ assert.equal(mountainSnapshot.released,true);assert.equal(mountainSnapshot.map!.config.regionId,'measurement_mountain');assert.equal(mountainSnapshot.levels[0].contentVersionId,'v1');
+ const missingMountain=db({map:false});assert.equal((await readPublishedRegionMap(missingMountain.pool,'measurement_mountain')).released,false);
+ const closedMountain=db({closedByAdmin:true});assert.equal((await readPublishedRegionMap(closedMountain.pool,'measurement_mountain')).released,false);
+ assert(!mountain.calls.some(sql=>/INSERT|UPDATE|CREATE|DELETE|ALTER/.test(sql)));
  assert.deepEqual(validateRegionMapSnapshot(ready,region),ready);
  for(const invalid of [{...ready,source:'seed'},{...ready,gradeLevel:2},{...ready,map:{...ready.map,regionId:'number_forest'}},{...closed,levels:[level]},{...ready,levels:[level,{...level,placementId:'p2'}]},{...ready,levels:[{...level,gradeLevel:2}]}])assert.throws(()=>validateRegionMapSnapshot(invalid,region));
  const capability=REGION_MAP_RUNTIME_RELEASED as Record<string,boolean>,originalRuntime=capability[region];capability[region]=false;

@@ -548,7 +548,7 @@ export class GameApiService {
           if(!res.ok)throw new Error('Catalog fetch failed');
           const body=await res.json();
           if(body.released===false){this.mapAvailability[regionId]=false;try{localStorage.setItem('math_map_availability_grade1',JSON.stringify(this.mapAvailability));}catch{}}
-          if(['addition_village','subtraction_river','shape_city'].includes(regionId)&&body.source!=='database')throw new Error('Published Admin catalog required');
+          if(['addition_village','subtraction_river','shape_city','measurement_mountain'].includes(regionId)&&body.source!=='database')throw new Error('Published Admin catalog required');
           const levels=Array.isArray(body.levels)?body.levels:[];
           if(body.source==='database'){try{localStorage.setItem(regionId==='addition_village'?'math_published_addition_catalog':'math_published_catalog_'+regionId,JSON.stringify(levels));}catch{}}
           return levels;

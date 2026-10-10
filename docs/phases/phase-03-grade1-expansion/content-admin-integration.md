@@ -11,7 +11,7 @@ Lịch sử triển khai/kiểm chứng xem [Nhật ký dự án](../../CHANGELO
 
 > Thiết kế draft 02/10/2026; dùng architecture/API hiện có. Tên field/version mới dưới đây là proposal cần đối chiếu schema Phase 2 trước migration. Không có migration hay ENV mới trong lượt docs.
 
-Đọc [mô tả nâng cấp bằng tiếng Việt](nang-cap-mini-game-va-cau-hinh-admin.md) để xem ví dụ game/Admin và tương thích ngược. Theo Founder 02/10/2026, đây là game bổ trợ tạo hứng thú, không yêu cầu mapping phủ toàn bộ SGK. Source metadata chỉ ghi điều đã xác minh; điều kiện xuất bản hiện có vẫn giữ đến khi có thay đổi được duyệt.
+Đọc [mô tả nâng cấp bằng tiếng Việt](nang-cap-mini-game-va-cau-hinh-admin.md) để xem ví dụ game/Admin và tương thích ngược. Theo Founder 02/10/2026, đây là game bổ trợ tạo hứng thú, không yêu cầu mapping phủ toàn bộ SGK. Source metadata chỉ ghi điều đã xác minh; quy tắc hiện hành cho phép SGK là tham chiếu tùy chọn, theo contract bên dưới.
 
 ## 1. Source và identity
 
@@ -79,7 +79,7 @@ Chưa triển khai sáu loại/mode trong lượt docs; việc Founder duyệt �
 
 ### Bộ bản nháp đa dạng để review cùng lượt
 
-Theo yêu cầu Founder dựng tất cả draft trước manual feedback, R01–R08 có card/default/form Tạo–Sửa/OCR/compiler và cùng runtime preview/client; M2/M3 reuse bus, B10 tổng hợp đúng10 câu. Template không tự tạo placement hoặc publish nội dung. R08 có miền10/20 non-borrow; kỹ năng trong20 chưa đối chiếu SGK phải còn gate publish. S04 storyVersion4 opt-in NPC nhỏ cầm rổ, metadata-only không nâng historical version. Thứ tự nối tiếp ở form tạo phải lấy cả game nháp từ Admin đúng lớp/vùng, giữ số người biên soạn đã nhập khi request về muộn. [Report review](reports/subtraction-river-drafts-2026-10-06.md) có mapping instance Admin và diễn giải từng thao tác; trạng thái/evidence tập trung ở [nhật ký](../../CHANGELOG.md#subtraction-river-current-handoff).
+Theo yêu cầu Founder dựng tất cả draft trước manual feedback, R01–R08 có card/default/form Tạo–Sửa/OCR/compiler và cùng runtime preview/client; M2/M3 reuse bus, B10 tổng hợp đúng10 câu. Template không tự tạo placement hoặc publish nội dung. R08 có miền10/20 non-borrow; kỹ năng trong20 chưa đối chiếu SGK là metadata tham chiếu, không chặn publish. S04 storyVersion4 opt-in NPC nhỏ cầm rổ, metadata-only không nâng historical version. Thứ tự nối tiếp ở form tạo phải lấy cả game nháp từ Admin đúng lớp/vùng, giữ số người biên soạn đã nhập khi request về muộn. [Report review](reports/subtraction-river-drafts-2026-10-06.md) có mapping instance Admin và diễn giải từng thao tác; trạng thái/evidence tập trung ở [nhật ký](../../CHANGELOG.md#subtraction-river-current-handoff).
 
 ## Đổi thứ tự placement trong form Sửa
 
@@ -92,11 +92,21 @@ Gate debug/test/manual theo AGENTS§27/8; evidence ở [nhật ký](../../CHANGE
 `useSavedAdminFilters` lưu view preference localStorage theo namespace v1 + Admin userId + view, không là nguồn nội dung/catalog. Kho game nhớ grade/region/skill/status; thư viện mini game nhớ search/category, dùng chung cho các form có picker. Khôi phục sau mount, tách tài khoản, persist ngay khi người dùng đổi để navigation không mất lựa chọn; dữ liệu lỗi/storage bị chặn fallback an toàn. Sau curriculum load thành công, bỏ vùng/kỹ năng không thuộc metadata hiện hành, không xóa lựa chọn chỉ vì query đang tải/lỗi. Đổi lớp/vùng reset đúng các trường phụ thuộc; Làm mới dữ liệu không reset preference. Không thêm ô search vào Kho khi chưa có cơ chế tìm kiếm; chỉ nhớ search ở view hiện có. Không lưu cursor, blueprint, auth data hoặc thay đổi gallery capture/batch/retention. Founder manual QA và permission debug theo AGENTS§27; evidence ở nhật ký.
 
 
+## Tham chiếu SGK tùy chọn
+
+Sản phẩm là game hỗ trợ học toán và tạo hứng thú, không yêu cầu bám sát hay phủ đủ SGK. Mọi game mới hoặc sửa qua Tạo/Sửa/OCR được chọn **Không liên kết SGK**; game có mapping nhưng kỹ năng chưa đối chiếu cũng được xuất bản. Không thêm toggle bắt buộc xác minh cho từng đảo/game. Nếu tham chiếu sách thì giữ nguồn Kết nối tri thức với cuộc sống và chỉ khai báo bài/trang/đã đối chiếu khi có căn cứ; không tự tạo xác nhận hoặc gán mapping giả để qua gate.
+
+`requirePublishable` không còn yêu cầu `target_skill_id` khác `unmapped`, topic>0 hoặc curriculum `is_verified=true`. Compiler toán học/đáp án, exact-revision/runtime preview acceptance theo flow hiện hành, quyền author/publish, origin, immutable history và placement/release/progression vẫn giữ. Metadata thiếu dùng `unmapped`, topic0 và tên chủ đề rỗng; schema/lớp/vùng vẫn hợp lệ. Chọn node rõ ràng thì server kiểm node đúng lớp/vùng và lấy metadata canonical; ID sai vẫn báo lỗi, không tự đổi thành liên kết khác.
+
+Form Tạo/Sửa có lựa chọn không liên kết. PUT bỏ field giữ metadata cũ, `curriculumNodeId:''` chủ động bỏ liên kết; PATCH tại preview cũng cho bỏ liên kết qua revision mới, giữ grade/payload/history và cần chơi thử revision mới. OCR có chọn đảo riêng, SGK là phần tùy chọn; không liên kết không ép chọn topic hay suy đảo từ SGK. Công tắc Đã đối chiếu chỉ ghi trạng thái metadata và không là điều kiện publish. API catalog/client vẫn nhận đúng revision Admin; không thêm nguồn game riêng hoặc tự publish/khôi phục game ẩn.
+
+Kiểm hồi quy độc lập bằng `pnpm check:optional-curriculum` (PostgreSQL in-memory, không ENV/browser/live DB). Trạng thái rollout và QA ghi duy nhất ở [nhật ký](../../CHANGELOG.md#four-gameplay-bugs-2026-10-05).
+
 ## Đối chiếu SGK cho kỹ năng có sẵn
 
 Trang Chương trình & kỹ năng có công tắc **Đã đối chiếu SGK** trên từng kỹ năng. Người quản trị bật sau khi kiểm với ấn bản SGK đang áp dụng; tắt để đưa về chưa đối chiếu. Lưu ngay, khóa công tắc khi đang gửi, chỉ cập nhật giá trị/badge/bộ đếm sau server confirm và hiện thông báo lỗi nếu thất bại. Editor không có quyền publish thấy công tắc disabled; server kiểm phiên/origin/capability publish cho cả hai trạng thái.
 
-PATCH `/api/admin/curriculum` nhận nodeId,regionId,gradeLevel,isVerified boolean; chỉ cập nhật is_verified của node đúng lớp/vùng đang tồn tại, không upsert hoặc ghi đè mã/tên/chủ đề/liên kết game. ID sai/lớp-vùng lệch trả404; input malformed trả400. Mutation invalidates cache curriculum/dashboard và cập nhật cache chủ tài khoản bằng response đã lưu. Tắt cờ không tự ẩn game hoặc sửa immutable revision; lần xuất bản tiếp theo vẫn phải qua gate đối chiếu hiện hành. Thao tác công tắc là xác nhận của Admin, không phải hệ thống tự thẩm định SGK. UI API evidence và manual QA xem [nhật ký](../../CHANGELOG.md#curriculum-verification-switch-2026-10-06).
+PATCH `/api/admin/curriculum` nhận nodeId,regionId,gradeLevel,isVerified boolean; chỉ cập nhật is_verified của node đúng lớp/vùng đang tồn tại, không upsert hoặc ghi đè mã/tên/chủ đề/liên kết game. ID sai/lớp-vùng lệch trả404; input malformed trả400. Mutation invalidates cache curriculum/dashboard và cập nhật cache chủ tài khoản bằng response đã lưu. Tắt cờ không tự ẩn game hoặc sửa immutable revision; trạng thái đối chiếu chỉ là thông tin tham chiếu, không chặn lần xuất bản tiếp theo. Thao tác công tắc là xác nhận của Admin, không phải hệ thống tự thẩm định SGK. UI API evidence và manual QA xem [nhật ký](../../CHANGELOG.md#curriculum-verification-switch-2026-10-06).
 
 ## Boss Sông chọn 10 game đã xuất bản
 

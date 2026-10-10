@@ -171,6 +171,7 @@ const request = (tapId, regionId = 'addition_village', childId = 'child-a') => (
   authoredRegionReady=false;assert.equal((await completionRoute.POST(completeRequest)).status,403,'Even fast-track cannot award on an unreleased City map');
   authoredRegionReady=true;assert.equal((await completionRoute.POST(completeRequest)).status,200,'Published City can complete with verified common access');
   assert.equal(awards,2);
+  scoringRegion='measurement_mountain';authoredRegionReady=false;assert.equal((await completionRoute.POST(completeRequest)).status,403,'Unreleased Mountain cannot award');authoredRegionReady=true;assert.equal((await completionRoute.POST(completeRequest)).status,200,'Released Mountain uses common access');assert.equal(awards,3);
 
   let accessSnapshot={released:true,levels:[...Array.from({length:10},()=>({isBoss:false})),{isBoss:true}]},requestedPredecessor;
   const access=isolated(path.join(root,'apps/web/src/lib/river-access.ts'),{
@@ -180,6 +181,7 @@ const request = (tapId, regionId = 'addition_village', childId = 'child-a') => (
   const normal={...clone(base),completedLevels:['previous-boss']};
   assert(await access.hasAuthoredRegionAccess(normal,'shape_city'));assert.equal(requestedPredecessor,'subtraction_river');
   assert(await access.hasAuthoredRegionAccess(normal,'subtraction_river'));assert.equal(requestedPredecessor,'addition_village');
+  assert(await access.hasAuthoredRegionAccess(normal,'measurement_mountain'));assert.equal(requestedPredecessor,'shape_city');
   accessSnapshot={...accessSnapshot,released:false};assert(!await access.hasAuthoredRegionAccess(policy.setParentFastTrack(normal,true),'shape_city'));
   // The river uses the existing canonical reveal, even if the old seen marker exists.
   let revealCalls = 0, revealOptions;
@@ -214,14 +216,14 @@ const request = (tapId, regionId = 'addition_village', childId = 'child-a') => (
   assert.equal(values.get(seenKey),true,'River seen marker stays separate');
   world.finishRiverReveal=undefined;world.viewTransitioning=true;world.selectedRegionId='number_forest';
   world.sys={isActive:()=>true};world.refreshRiverOverview=()=>{};
-  await Promise.all([world.refreshRiverMap('subtraction_river'),world.refreshRiverMap('shape_city')]);
-  assert.equal(world.pendingMapApplies.size,2,'Concurrent island snapshots wait independently during fade');
+  await Promise.all([world.refreshRiverMap('subtraction_river'),world.refreshRiverMap('shape_city'),world.refreshRiverMap('measurement_mountain')]);
+  assert.equal(world.pendingMapApplies.size,3,'Concurrent island snapshots wait independently during fade');
   world.viewTransitioning=false;
   const pending=[...world.pendingMapApplies.values()];world.pendingMapApplies.clear();pending.forEach(apply=>apply());
   assert.equal(world.mapSnapshot('subtraction_river').regionId,'subtraction_river');
-  assert.equal(world.mapSnapshot('shape_city').regionId,'shape_city');
+  assert.equal(world.mapSnapshot('shape_city').regionId,'shape_city');assert.equal(world.mapSnapshot('measurement_mountain').regionId,'measurement_mountain');
   const stale=mapObservers.get('shape_city');world.viewEpoch++;
-  stale.fresh({...world.citySnapshot,catalogRevisionId:'stale-response'});
-  assert.notEqual(world.citySnapshot.catalogRevisionId,'stale-response','Shutdown/epoch changes reject delayed City response');
+  stale.fresh({...world.mapSnapshot('shape_city'),catalogRevisionId:'stale-response'});
+  assert.notEqual(world.mapSnapshot('shape_city').catalogRevisionId,'stale-response','Shutdown/epoch changes reject delayed City response');
   console.log('PASS: five/60s boundary + expiry, per-island/child isolation, dedupe, atomic server gesture/parent-off, release/auth guards, no station/reward grant, stale sync rejection and canonical island reveal. No browser/live API/DB/ENV.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

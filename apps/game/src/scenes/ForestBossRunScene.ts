@@ -9,7 +9,7 @@ import {requestPractice} from '../services/practiceSession';
 import {gameApi} from '../services/api';
 import {safeUUID} from '@math-for-kids/shared-types';
 import {art,framedArt,gameButton,loadShared,numberDisplay} from '../ui/gameplayArt';
-import {bossPresentation} from '../ui/bossRoundMarker';
+import {bossPresentation,mountainSummitLayout} from '../ui/bossRoundMarker';
 import manifest from '../../public/assets/shared/asset-manifest.json';
 import {soundService} from '../services/audio';
 
@@ -22,8 +22,8 @@ export class ForestBossRunScene extends Phaser.Scene {
   constructor(){super('GameplayBossRunScene');}
   init(data:{context?:BossRunContext;levelId?:string}={}){this.lightingCompleteShown=false;this.unavailable=false;this.context=undefined;const childId=gameApi.getProfile().childId;this.bossLevelId=data.context?.bossLevelId||data.levelId||'nf_010';this.context=data.context||(pinned()?.mode==='preview'?undefined:readBossRun(childId,this.bossLevelId));}
   private regionId(){return (this.context?.bossBlueprint||blueprintForLevel(this.bossLevelId)?.blueprint)?.worldId||'number_forest';}
-  private backgroundKey(){return this.regionId()==='shape_city'?'shape_city_path_tile_v1':this.regionId()==='subtraction_river'?'river_lotus_bay_bg':this.regionId()==='addition_village'?'phase3_addition_village_bg':'loading_forest_clearing';}
-  preload(){const boss=this.context?.bossBlueprint||blueprintForLevel(this.bossLevelId)?.blueprint,policy=bossPresentation(this.context||{bossRunId:'',bossLevelId:this.bossLevelId,childId:'',levelIds:[],blueprints:[],bossBlueprint:boss,completed:[]});loadShared(this,['loading_forest_clearing',...(this.regionId()==='shape_city'?['shape_city_path_tile_v1']:[]),...(this.regionId()==='subtraction_river'?['river_lotus_bay_bg']:[]),'wooden_sign','cta_play_plate','number_glyphs','nene_idle',gameApi.getChosenAvatarId(),...(policy.actorAssetId?[policy.actorAssetId]:[]),...(policy.progressItemAssetId?[policy.progressItemAssetId]:[]),...(policy.isLightingChallenge?['nene_newton_bulb-off']:[])]);if(this.regionId()==='addition_village'&&!this.textures.exists('phase3_addition_village_bg'))this.load.image('phase3_addition_village_bg','assets/phase-03/addition-village-path-tile.png');}
+  private backgroundKey(){return this.regionId()==='measurement_mountain'?'mountain_garden_bg':this.regionId()==='shape_city'?'shape_city_path_tile_v1':this.regionId()==='subtraction_river'?'river_lotus_bay_bg':this.regionId()==='addition_village'?'phase3_addition_village_bg':'loading_forest_clearing';}
+  preload(){const boss=this.context?.bossBlueprint||blueprintForLevel(this.bossLevelId)?.blueprint,policy=bossPresentation(this.context||{bossRunId:'',bossLevelId:this.bossLevelId,childId:'',levelIds:[],blueprints:[],bossBlueprint:boss,completed:[]});loadShared(this,['loading_forest_clearing',...(this.regionId()==='measurement_mountain'?['mountain_garden_bg','mountain_summit_station','boss_measurement_yeti_clap']:[]),...(this.regionId()==='shape_city'?['shape_city_path_tile_v1']:[]),...(this.regionId()==='subtraction_river'?['river_lotus_bay_bg']:[]),'wooden_sign','cta_play_plate','number_glyphs','nene_idle',gameApi.getChosenAvatarId(),...(policy.actorAssetId?[policy.actorAssetId]:[]),...(policy.progressItemAssetId?[policy.progressItemAssetId]:[]),...(policy.isLightingChallenge?['nene_newton_bulb-off']:[])]);if(this.regionId()==='addition_village'&&!this.textures.exists('phase3_addition_village_bg'))this.load.image('phase3_addition_village_bg','assets/phase-03/addition-village-path-tile.png');}
   create(){
     if(this.context){
       setBossBlueprintSnapshots([...this.context.blueprints,...(this.context.bossBlueprint?[this.context.bossBlueprint]:[])]);
@@ -58,9 +58,14 @@ export class ForestBossRunScene extends Phaser.Scene {
     const bossName=context.bossBlueprint?.nameVi||'Người bạn trong rừng';
     art(this,width*.49,145,'wooden_sign',170).setDisplaySize(Math.min(900,width*.68),175);
     const titleWidth=Math.min(820,width*.60);
-    this.add.text(width*.49,140,presentation.isLightingChallenge?(complete?'Hoan hô!\nThành phố sáng rồi!':'Con giúp Robot\nthắp sáng thành phố nhé!'):`${bossName}\ncần ${presentation.rounds} ${presentation.progressItemNameVi}!`,{fontFamily:"'Baloo 2', Nunito, sans-serif",fontSize:'35px',fontStyle:'bold',color:'#5C3D2E',align:'center',wordWrap:{width:titleWidth},padding:{top:6,bottom:6},lineSpacing:-2}).setOrigin(.5).setFixedSize(titleWidth,112);
-    const actorX=width*.80,actorY=height*.65;
-    if(presentation.actorAssetId){
+    this.add.text(width*.49,140,presentation.isLightingChallenge?(complete?'Hoan hô!\nThành phố sáng rồi!':'Con giúp Robot\nthắp sáng thành phố nhé!'):(complete&&presentation.isMountainSummit?'Hoan hô!\nTrạm ngắm sao mở rồi!':`${bossName}\ncần ${presentation.rounds} ${presentation.progressItemNameVi}!`),{fontFamily:"'Baloo 2', Nunito, sans-serif",fontSize:'35px',fontStyle:'bold',color:'#5C3D2E',align:'center',wordWrap:{width:titleWidth},padding:{top:6,bottom:6},lineSpacing:-2}).setOrigin(.5).setFixedSize(titleWidth,112);
+    const actorX=width*.80,actorY=height*.65,summit=mountainSummitLayout(width,height);
+    if(presentation.isMountainSummit)framedArt(this,summit.stationX,summit.stationY,'mountain_summit_station',complete?'open':'closed',summit.stationHeight).setOrigin(.5,1);
+    if(complete&&presentation.isMountainSummit){
+      for(const pose of ['apart','together'])framedArt(this,0,0,'boss_measurement_yeti_clap',pose,360).destroy();
+      const key='mountain-yeti:clap';if(!this.anims.exists(key))this.anims.create({key,frames:[{key:'boss_measurement_yeti_clap',frame:'apart'},{key:'boss_measurement_yeti_clap',frame:'together'}],frameRate:5,repeat:1});
+      const actor=this.add.sprite(actorX,actorY,'boss_measurement_yeti_clap','together').setOrigin(.5,1);actor.setScale(Math.min(360,height*.43)/actor.height);if(!soundService.settings.reducedMotion)actor.play(key);
+    }else if(presentation.actorAssetId){
       const actorAsset=Object.values(manifest.families).map(family=>family.assets as Record<string,{frames?:Record<string,unknown>}>).find(assets=>assets[presentation.actorAssetId!])?.[presentation.actorAssetId!];
       if(actorAsset?.frames?.idle)framedArt(this,actorX,actorY,presentation.actorAssetId,complete&&actorAsset.frames?.celebrate?'celebrate':'idle',Math.min(360,height*.43)).setOrigin(.5,1);
       else art(this,actorX,actorY,presentation.actorAssetId,Math.min(360,height*.43)).setOrigin(.5,1);
@@ -68,10 +73,10 @@ export class ForestBossRunScene extends Phaser.Scene {
     art(this,width*.18,height*.76,gameApi.getChosenAvatarId(),Math.min(260,height*.35)).setOrigin(.5,1);
     art(this,width*.90,height*.91,'nene_idle',Math.min(200,height*.25)).setOrigin(.5,1);
     const total=Math.min(10,presentation.rounds),cols=5,spacing=presentation.isLightingChallenge?Math.min(130,width*.085):Math.min(92,width*.065),logSize=presentation.isLightingChallenge?Math.min(140,height*.16,width*.10):Math.min(76,height*.1),rowStep=presentation.isLightingChallenge?Math.min(130,height*.145):Math.min(92,height*.105),startX=width*.46-(Math.min(cols,total)-1)*spacing/2;
-    if(presentation.progressItemAssetId)for(let index=0;index<total;index++)art(this,startX+(index%cols)*spacing,height*.46+Math.floor(index/cols)*rowStep,presentation.isLightingChallenge?(complete?'nene_newton_bulb':'nene_newton_bulb-off'):presentation.progressItemAssetId,logSize);
-    if(!presentation.isLightingChallenge)numberDisplay(this,width*.46,height*.68,presentation.rounds,55);
+    if(presentation.progressItemAssetId)for(let index=0;index<total;index++)art(this,presentation.isMountainSummit?summit.startX+(index%cols)*summit.spacing:startX+(index%cols)*spacing,presentation.isMountainSummit?summit.firstFlagY+Math.floor(index/cols)*summit.rowStep:height*.46+Math.floor(index/cols)*rowStep,presentation.isLightingChallenge?(complete?'nene_newton_bulb':'nene_newton_bulb-off'):presentation.progressItemAssetId,presentation.isMountainSummit?summit.flagHeight:logSize);
+    if(!presentation.isLightingChallenge)numberDisplay(this,presentation.isMountainSummit?summit.countX:width*.46,presentation.isMountainSummit?summit.countY:height*.68,presentation.rounds,presentation.isMountainSummit?48:55);
     if(complete){soundService.playCorrectChime();this.time.delayedCall(soundService.settings.reducedMotion?600:1100,()=>this.runCurrentRound());return;}
-    gameButton(this,width/2,height-92,'Giúp bạn ấy',()=>{this.context={...context,introSeen:true};saveBossRun(this.context);this.runCurrentRound();},false,310);
+    gameButton(this,presentation.isMountainSummit?summit.stationX:width/2,height-92,'Giúp bạn ấy',()=>{this.context={...context,introSeen:true};saveBossRun(this.context);this.runCurrentRound();},false,310);
   }
   private runCurrentRound(){
     const index=this.context!.completed.length;
@@ -96,7 +101,7 @@ export class ForestBossRunScene extends Phaser.Scene {
       catch{this.scene.start('WorldMapScene',{view:'region-level-path',regionId:this.regionId()});}
       return;
     }
-    if(!this.lightingCompleteShown&&bossPresentation(this.context).isLightingChallenge){this.lightingCompleteShown=true;this.children.removeAll(true);this.showChallenge(true);return;}
+    if(!this.lightingCompleteShown&&(bossPresentation(this.context).isLightingChallenge||bossPresentation(this.context).isMountainSummit)){this.lightingCompleteShown=true;this.children.removeAll(true);this.showChallenge(true);return;}
     if(this.context!.previewContext){
       const context=this.context!,profile=gameApi.getProfile(),policy=normalizeGameplayPolicy(context.bossBlueprint?.campaignConfig,true);
       const result:LevelResult={contentVersionId:context.bossBlueprint?.contentVersionId??null,runId:context.bossRunId,levelId:context.bossLevelId,screenId:'BossRun',childId:profile.childId,

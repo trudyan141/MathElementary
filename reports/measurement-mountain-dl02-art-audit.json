@@ -1,0 +1,125 @@
+{
+  "mountain_garden_bg": {
+    "dimensions": "1672x941",
+    "mode": "RGB",
+    "alphaExtrema": null,
+    "alpha32BoundingBox": [
+      0,
+      0,
+      1672,
+      941
+    ],
+    "frames": {
+      "content": {
+        "x": 0,
+        "y": 0,
+        "width": 1672,
+        "height": 941
+      }
+    },
+    "sha256": "47ccfa78e695ade4a7b85ac41abf7c72cd46447cc699328cb405950c79662ba1",
+    "pixelEdits": false
+  },
+  "mountain_pole": {
+    "dimensions": "1024x1536",
+    "mode": "RGBA",
+    "alphaExtrema": [
+      0,
+      254
+    ],
+    "alpha32BoundingBox": [
+      365,
+      14,
+      659,
+      1489
+    ],
+    "frames": {
+      "content": {
+        "x": 365,
+        "y": 14,
+        "width": 294,
+        "height": 1475
+      },
+      "cap": {
+        "x": 463,
+        "y": 14,
+        "width": 98,
+        "height": 108
+      },
+      "body": {
+        "x": 480,
+        "y": 300,
+        "width": 64,
+        "height": 256
+      },
+      "base": {
+        "x": 365,
+        "y": 1334,
+        "width": 294,
+        "height": 155
+      }
+    },
+    "sha256": "754b0f5e4651fb887693ae5969e844286f08af678640f486fbf5c86fbf84bf51",
+    "pixelEdits": false
+  },
+  "mountain_flag": {
+    "dimensions": "1536x1024",
+    "mode": "RGBA",
+    "alphaExtrema": [
+      0,
+      254
+    ],
+    "alpha32BoundingBox": [
+      73,
+      102,
+      1460,
+      921
+    ],
+    "frames": {
+      "content": {
+        "x": 73,
+        "y": 102,
+        "width": 1387,
+        "height": 819
+      }
+    },
+    "sha256": "b46ffa59ee341bbdff5b71470d959318b16d051b2d711ee8fa7f9d1a4212e896",
+    "pixelEdits": false
+  },
+  "npc_mountain_alpaca_flag_actions": {
+    "dimensions": "1536x1024",
+    "mode": "RGBA",
+    "alphaExtrema": [
+      0,
+      254
+    ],
+    "alpha32BoundingBox": [
+      148,
+      6,
+      1458,
+      989
+    ],
+    "frames": {
+      "content": {
+        "x": 148,
+        "y": 6,
+        "width": 1310,
+        "height": 983
+      },
+      "offer": {
+        "x": 148,
+        "y": 6,
+        "width": 626,
+        "height": 983
+      },
+      "happy": {
+        "x": 875,
+        "y": 6,
+        "width": 583,
+        "height": 983
+      }
+    },
+    "sha256": "dba57f72efd1183d2d87f31a3ea6b0524c7bb9004aa22a32c2710bbef51bb169",
+    "pixelEdits": false
+  }
+}

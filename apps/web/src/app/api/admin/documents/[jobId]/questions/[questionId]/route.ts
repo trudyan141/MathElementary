@@ -13,8 +13,9 @@ export async function PATCH(request:NextRequest,{params}:{params:{jobId:string;q
  const qs=await c.query('SELECT * FROM admin_ingestion_questions WHERE job_id=$1 AND question_id=$2 FOR UPDATE',[params.jobId,params.questionId]);const q=qs.rows[0];if(!q)throw Error('Question unavailable');
  let blueprintId=q.blueprint_id,versionId:string|undefined;
  if(b.disposition!=='discarded'){
-  const payload=b.extractedPayload||q.extracted_payload;const mechanic=b.suggestedMechanic||q.suggested_mechanic,level=b.suggestedCognitiveLevel??q.suggested_cognitive_level;
-  if(![1,2,3].includes(level)||typeof payload.nenePromptVi!=='string'||payload.nenePromptVi.length>600||typeof payload.targetSkillId!=='string'||!Number.isInteger(payload.topicNumber))throw Error('Chọn mức độ, skill và chủ đề SGK; lời dẫn tối đa 600 ký tự');
+  const sourcePayload=b.extractedPayload||q.extracted_payload;
+  const payload={...sourcePayload,targetSkillId:sourcePayload.targetSkillId||'unmapped',topicNumber:sourcePayload.topicNumber??0,topic:sourcePayload.topic||''};const mechanic=b.suggestedMechanic||q.suggested_mechanic,level=b.suggestedCognitiveLevel??q.suggested_cognitive_level;
+  if(![1,2,3].includes(level)||typeof payload.nenePromptVi!=='string'||payload.nenePromptVi.length>600||typeof payload.targetSkillId!=='string'||!Number.isInteger(payload.topicNumber))throw Error('Chọn mức độ và lời dẫn tối đa 600 ký tự; tham chiếu SGK nếu có phải hợp lệ');
   const compiled=compileContent('ocr',mechanic,payload.gameplayData,payload.nenePromptVi);
   if(blueprintId){const previous=await c.query('SELECT mechanic_type FROM game_blueprints WHERE blueprint_id=$1',[blueprintId]);if(previous.rows[0]?.mechanic_type!==mechanic)blueprintId=undefined;}
   if(!blueprintId)blueprintId='ocr_'+createHash('sha256').update(params.questionId+':'+mechanic).digest('hex').slice(0,24);

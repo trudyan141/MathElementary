@@ -2,13 +2,28 @@
 export const MAP_REGION_IDS = ['number_forest', 'addition_village', 'subtraction_river', 'shape_city', 'measurement_mountain', 'time_castle'] as const;
 export type MapRegionId = typeof MAP_REGION_IDS[number];
 /** Regions served through the immutable Admin map/snapshot pipeline. */
-export const AUTHORED_MAP_REGIONS = ['subtraction_river', 'shape_city'] as const;
+export const AUTHORED_MAP_REGIONS = ['subtraction_river', 'shape_city', 'measurement_mountain'] as const;
 export type AuthoredMapRegionId = typeof AUTHORED_MAP_REGIONS[number];
 export function isAuthoredMapRegion(value: unknown): value is AuthoredMapRegionId {
   return (AUTHORED_MAP_REGIONS as readonly unknown[]).includes(value);
 }
+/** Review/draft capability can precede the playable snapshot pipeline. Never grants release. */
+export const MAP_AUTHORING_REGIONS = [...AUTHORED_MAP_REGIONS] as const;
+export type MapAuthoringRegionId = typeof MAP_AUTHORING_REGIONS[number];
+export function isMapAuthoringRegion(value: unknown): value is MapAuthoringRegionId {
+  return (MAP_AUTHORING_REGIONS as readonly unknown[]).includes(value);
+}
+export const MAP_REGION_NAMES: Readonly<Record<MapRegionId, string>> = {
+  number_forest: 'Rừng Số Học', addition_village: 'Làng Phép Cộng', subtraction_river: 'Sông Phép Trừ',
+  shape_city: 'Thành Phố Hình Khối', measurement_mountain: 'Đỉnh Núi Đo Lường', time_castle: 'Lâu Đài Thời Gian',
+};
+/** Asset ground contracts, shared by publication and Canvas review. */
+export const MAP_GROUND_BANDS: Readonly<Record<MapAuthoringRegionId, {top: number; bottom: number}>> = {
+  subtraction_river: {top: .49, bottom: .78}, shape_city: {top: .49, bottom: .84},
+  measurement_mountain: {top: .54, bottom: .84},
+};
 export const MAP_PREDECESSORS: Readonly<Record<AuthoredMapRegionId, MapRegionId>> = {
-  subtraction_river: 'addition_village', shape_city: 'subtraction_river',
+  subtraction_river: 'addition_village', shape_city: 'subtraction_river', measurement_mountain: 'shape_city',
 };
 export interface RegionMapConfig {
   schemaVersion: 1;
@@ -89,6 +104,7 @@ export function mapPathScrollLimit(points:readonly {x:number}[],viewportWidth:nu
 
 /** Asset registry metadata only, never authored placements or a fallback map/catalog. */
 export const RIVER_MAP_ASSETS:Readonly<Record<string,{path:string;nativeSeamReady:boolean;repeatApproved?:boolean}>>={
+  measurement_mountain_path_tile_v2:{path:'assets/shared/backgrounds/measurement-mountain/measurement-mountain-path-tile-v2.png',nativeSeamReady:true},
   shape_city_path_tile_v2:{path:'assets/shared/backgrounds/shape-city/shape-city-path-tile-v2.png',nativeSeamReady:false,repeatApproved:true},
   subtraction_river_path_tile_v1:{path:'assets/phase-03/subtraction-river-path-tile-v1.png',nativeSeamReady:false},
   subtraction_river_path_tile_v2:{path:'assets/phase-03/subtraction-river-path-tile-v2.png',nativeSeamReady:false},
@@ -105,6 +121,7 @@ export function isMapBackgroundReady(assetId:string):boolean {
 
 /** Canonical backgrounds for Admin review. Candidate assets do not authorize publication. */
 export const MAP_PREVIEW_ASSETS:Readonly<Record<string,{path:string}>>={...RIVER_MAP_ASSETS,
+ 'measurement_mountain_path_tile_v1':{path:'assets/shared/backgrounds/measurement-mountain/measurement-mountain-path-tile-v1.png'},
  '02_forest_path_panoramic_bg':{path:'assets/phase1/backgrounds/02/forest-path-panoramic.webp'},
  'addition_village_path_tile_v1':{path:'assets/phase-03/addition-village-path-tile.png'},
  'shape_city_path_tile_v1':{path:'assets/shared/backgrounds/shape-city/shape-city-path-tile-v1.png'}

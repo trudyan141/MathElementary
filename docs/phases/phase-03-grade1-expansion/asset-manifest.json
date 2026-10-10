@@ -1,7 +1,7 @@
 {
   "version": 1,
   "phase": "phase-03-grade1-expansion",
-  "updatedAt": "2026-10-05",
+  "updatedAt": "2026-10-09",
   "assets": {
     "addition_village_path_tile_v1": {
       "path": "assets/phase-03/addition-village-path-tile.png",
@@ -714,6 +714,382 @@
       ],
       "promptSidecar": "apps/game/public/assets/shared/characters/island-bosses/boss-geometry-robot-clap-v1.prompt.md",
       "provenance": "built-in image_gen referenced canonical production Robot, no mockup pixels",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "measurement_mountain_path_tile_v1": {
+      "path": "assets/shared/backgrounds/measurement-mountain/measurement-mountain-path-tile-v1.png",
+      "dimensions": "1672x941",
+      "format": "opaque-rgb-png",
+      "consumers": [
+        "region-map-preview"
+      ],
+      "plannedConsumers": [
+        "02/region-level-path?regionId=measurement_mountain"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/backgrounds/measurement-mountain/measurement-mountain-path-tile-v1.prompt.md",
+      "provenance": "independent built-in image_gen referenced runtime Forest/Addition backgrounds only; no mockup pixels",
+      "nativeSeamReady": false,
+      "repeatApproved": false,
+      "nativeEdgeAudit": {
+        "mean": 12.1396,
+        "max": 156,
+        "identical": false
+      },
+      "sha256": "ed8795cb233e417d9dfa1dfabefa4695e8e1282ab526d6ef4ff9c21cba38e0a4",
+      "status": "review-required"
+    },
+    "measurement_mountain_path_tile_v2": {
+      "path": "assets/shared/backgrounds/measurement-mountain/measurement-mountain-path-tile-v2.png",
+      "dimensions": "1672x941",
+      "format": "opaque-rgb-png",
+      "consumers": [
+        "region-map-preview"
+      ],
+      "plannedConsumers": [
+        "02/region-level-path?regionId=measurement_mountain"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/backgrounds/measurement-mountain/measurement-mountain-path-tile-v2.prompt.md",
+      "provenance": "independent image_gen runtime V1 + Founder-authorized right-margin Python repair; no mockup pixels",
+      "derivedFrom": "measurement_mountain_path_tile_v1",
+      "nativeSeamReady": true,
+      "repeatApproved": false,
+      "nativeEdgeAudit": {
+        "mean": 0,
+        "max": 0,
+        "identical": true
+      },
+      "sha256": "6648790eebd89f3dc0f9357be20d1a0ca17c109647bfb247b3413815ce9df652",
+      "status": "review-required"
+    },
+    "mountain_workshop_bg": {
+      "assetId": "mountain_workshop_bg",
+      "path": "assets/shared/backgrounds/measurement-mountain/mountain-workshop-bg-v1.png",
+      "sharedFamily": "measurement_mountain_workshop",
+      "promptSidecar": "apps/game/public/assets/shared/backgrounds/measurement-mountain/mountain-workshop-bg-v1.prompt.md",
+      "consumers": [
+        "03I",
+        "DL01"
+      ],
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_worktable": {
+      "assetId": "mountain_worktable",
+      "path": "assets/shared/props/measurement-mountain/mountain-worktable-v1.png",
+      "sharedFamily": "measurement_mountain_workshop",
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/mountain-worktable-v1.prompt.md",
+      "consumers": [
+        "03I",
+        "DL01"
+      ],
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_plank": {
+      "assetId": "mountain_plank",
+      "path": "assets/shared/props/measurement-mountain/mountain-plank-v1.png",
+      "sharedFamily": "measurement_mountain_workshop",
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/mountain-plank-v1.prompt.md",
+      "consumers": [
+        "03I",
+        "DL01"
+      ],
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_wool_cart": {
+      "assetId": "mountain_wool_cart",
+      "path": "assets/shared/props/measurement-mountain/mountain-wool-cart-v1.png",
+      "sharedFamily": "measurement_mountain_workshop",
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/mountain-wool-cart-v1.prompt.md",
+      "consumers": [
+        "03I",
+        "DL01"
+      ],
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "npc_mountain_alpaca_actions": {
+      "assetId": "npc_mountain_alpaca_actions",
+      "path": "assets/shared/characters/island-npcs/npc-mountain-alpaca-actions-v1.png",
+      "sharedFamily": "measurement_mountain_workshop",
+      "promptSidecar": "apps/game/public/assets/shared/characters/island-npcs/npc-mountain-alpaca-actions-v1.prompt.md",
+      "consumers": [
+        "03I",
+        "DL01"
+      ],
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_garden_bg": {
+      "canonicalAssetId": "mountain_garden_bg",
+      "path": "assets/shared/backgrounds/measurement-mountain/mountain-garden-bg-v1.png",
+      "dimensions": "1672x941",
+      "format": "opaque-rgb-png",
+      "consumers": [
+        "03I",
+        "DL02"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/backgrounds/measurement-mountain/mountain-garden-bg-v1.prompt.md",
+      "provenance": "built-in image_gen; independent production, not mockup crop",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_pole": {
+      "canonicalAssetId": "mountain_pole",
+      "path": "assets/shared/props/measurement-mountain/mountain-pole-v2.png",
+      "dimensions": "1024x1536",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "03I",
+        "DL02"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/mountain-pole-v2.prompt.md",
+      "provenance": "built-in image_gen; independent production, not mockup crop",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_flag": {
+      "canonicalAssetId": "mountain_flag",
+      "path": "assets/shared/props/measurement-mountain/mountain-flag-v1.png",
+      "dimensions": "1536x1024",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "03I",
+        "DL02"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/mountain-flag-v1.prompt.md",
+      "provenance": "built-in image_gen; independent production, not mockup crop",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "npc_mountain_alpaca_flag_actions": {
+      "canonicalAssetId": "npc_mountain_alpaca_flag_actions",
+      "path": "assets/shared/characters/island-npcs/npc-mountain-alpaca-flag-actions-v1.png",
+      "dimensions": "1536x1024",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "03I",
+        "DL02"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/characters/island-npcs/npc-mountain-alpaca-flag-actions-v1.prompt.md",
+      "provenance": "built-in image_gen; independent production, not mockup crop",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_ruler_horizontal": {
+      "canonicalAssetId": "mountain_ruler_horizontal",
+      "path": "assets/shared/props/measurement-mountain/mountain-ruler-horizontal-v1.png",
+      "dimensions": "2172x724",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "03I",
+        "DL03",
+        "DL04",
+        "DL05",
+        "DL09",
+        "DL11",
+        "DL12",
+        "DL14"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/mountain-ruler-horizontal-v1.prompt.md",
+      "provenance": "built-in image_gen; independent production",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_ribbon": {
+      "canonicalAssetId": "mountain_ribbon",
+      "path": "assets/shared/props/measurement-mountain/mountain-ribbon-v1.png",
+      "dimensions": "2172x724",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "03I",
+        "DL05",
+        "DL08",
+        "DL14"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/mountain-ribbon-v1.prompt.md",
+      "provenance": "built-in image_gen; independent production",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_safe_scissors": {
+      "canonicalAssetId": "mountain_safe_scissors",
+      "path": "assets/shared/props/measurement-mountain/mountain-safe-scissors-v1.png",
+      "dimensions": "1774x887",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "DL05",
+        "03I"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/mountain-safe-scissors-v1.prompt.md",
+      "provenance": "built-in image_gen; independent production",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_cut_clip": {
+      "canonicalAssetId": "mountain_cut_clip",
+      "path": "assets/shared/props/measurement-mountain/mountain-cut-clip-v1.png",
+      "dimensions": "1312x1199",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "DL04",
+        "DL05",
+        "DL14",
+        "03I"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/mountain-cut-clip-v1.prompt.md",
+      "provenance": "built-in image_gen; independent production",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_unit_tile": {
+      "canonicalAssetId": "mountain_unit_tile",
+      "path": "assets/shared/props/measurement-mountain/mountain-unit-tile-v2.png",
+      "dimensions": "1254x1254",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "DL06",
+        "DL07",
+        "03I"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/mountain-unit-tile-v2.prompt.md",
+      "provenance": "built-in image_gen; independent production",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_unit_tray": {
+      "canonicalAssetId": "mountain_unit_tray",
+      "path": "assets/shared/props/measurement-mountain/mountain-unit-tray-v1.png",
+      "dimensions": "2172x724",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "DL06",
+        "DL07",
+        "03I"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/mountain-unit-tray-v1.prompt.md",
+      "provenance": "built-in image_gen; independent production",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_ground_anchors": {
+      "canonicalAssetId": "mountain_ground_anchors",
+      "path": "assets/shared/props/measurement-mountain/mountain-ground-anchors-v1.png",
+      "dimensions": "1774x887",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "DL07",
+        "DL12",
+        "DL13",
+        "03I"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/mountain-ground-anchors-v1.prompt.md",
+      "provenance": "built-in image_gen; independent production",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_winch": {
+      "canonicalAssetId": "mountain_winch",
+      "path": "assets/shared/props/measurement-mountain/mountain-winch-v1.png",
+      "dimensions": "1774x887",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "DL09",
+        "03I"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/mountain-winch-v1.prompt.md",
+      "provenance": "built-in image_gen; independent production",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_measure_rope": {
+      "canonicalAssetId": "mountain_measure_rope",
+      "path": "assets/shared/props/measurement-mountain/mountain-measure-rope-v1.png",
+      "dimensions": "1536x1024",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "DL09",
+        "03I"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/mountain-measure-rope-v1.prompt.md",
+      "provenance": "built-in image_gen; independent production",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_berry_basket": {
+      "canonicalAssetId": "mountain_berry_basket",
+      "path": "assets/shared/props/measurement-mountain/mountain-berry-basket-v1.png",
+      "dimensions": "1312x1199",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "DL09",
+        "03I"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/mountain-berry-basket-v1.prompt.md",
+      "provenance": "built-in image_gen; independent production",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_ledge": {
+      "canonicalAssetId": "mountain_ledge",
+      "path": "assets/shared/props/measurement-mountain/mountain-ledge-v1.png",
+      "dimensions": "1774x887",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "DL09",
+        "03I"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/mountain-ledge-v1.prompt.md",
+      "provenance": "built-in image_gen; independent production",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_bridge_joint": {
+      "canonicalAssetId": "mountain_bridge_joint",
+      "path": "assets/shared/props/measurement-mountain/mountain-bridge-joint-v1.png",
+      "dimensions": "1774x887",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "DL12",
+        "03I"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/mountain-bridge-joint-v1.prompt.md",
+      "provenance": "built-in image_gen; independent production",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "npc_mountain_alpaca_walk": {
+      "canonicalAssetId": "npc_mountain_alpaca_walk",
+      "path": "assets/shared/props/measurement-mountain/npc-mountain-alpaca-walk-v1.png",
+      "dimensions": "2172x724",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "DL07",
+        "DL13",
+        "03I"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/npc-mountain-alpaca-walk-v1.prompt.md",
+      "provenance": "built-in image_gen; independent production",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "boss_measurement_yeti_clap": {
+      "canonicalAssetId": "boss_measurement_yeti_clap",
+      "path": "assets/shared/props/measurement-mountain/boss-measurement-yeti-clap-v1.png",
+      "dimensions": "1774x887",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "DL15",
+        "03I"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/boss-measurement-yeti-clap-v1.prompt.md",
+      "provenance": "built-in image_gen; independent production",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_summit_station": {
+      "canonicalAssetId": "mountain_summit_station",
+      "path": "assets/shared/props/measurement-mountain/mountain-summit-station-v1.png",
+      "dimensions": "1774x887",
+      "format": "transparent-rgba-png",
+      "consumers": [
+        "DL15",
+        "03I"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/props/measurement-mountain/mountain-summit-station-v1.prompt.md",
+      "provenance": "built-in image_gen; independent production",
+      "status": "agent-inspected-awaiting-Founder-QA"
+    },
+    "mountain_stream_bg": {
+      "canonicalAssetId": "mountain_stream_bg",
+      "path": "assets/shared/backgrounds/measurement-mountain/mountain-stream-bg-v1.png",
+      "dimensions": "1672x941",
+      "format": "opaque-rgb-png",
+      "consumers": [
+        "DL12",
+        "DL13",
+        "03I"
+      ],
+      "promptSidecar": "apps/game/public/assets/shared/backgrounds/measurement-mountain/mountain-stream-bg-v1.prompt.md",
+      "provenance": "built-in image_gen; independent production",
       "status": "agent-inspected-awaiting-Founder-QA"
     }
   }

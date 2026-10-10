@@ -1,0 +1,587 @@
+{
+  "capturedAt": "2026-10-09T01:31:01.714Z",
+  "environment": "local Admin / API localhost:3000",
+  "ordinary": 61,
+  "two": 61,
+  "newRevisions": 32,
+  "boss": [
+    {
+      "id": "nf_010",
+      "revision": "nf_010_v1",
+      "order": 19,
+      "isBoss": true,
+      "plays": 1,
+      "policyVersion": 2
+    },
+    {
+      "id": "av_019",
+      "revision": "av_019_cms_import_v3",
+      "order": 15,
+      "isBoss": true,
+      "plays": 1,
+      "policyVersion": 2
+    },
+    {
+      "id": "gm_1791231218376_athx1",
+      "revision": "gm_1791231218376_athx1_v2",
+      "order": 14,
+      "isBoss": true,
+      "plays": 1,
+      "policyVersion": 2
+    },
+    {
+      "id": "gm_1791422760499_h3cjx",
+      "revision": "gm_1791422760499_h3cjx_1a796d3e-2b14-4a89-9cc4-f784ab839bb5",
+      "order": 17,
+      "isBoss": true,
+      "plays": 1,
+      "policyVersion": 2
+    }
+  ],
+  "catalogs": [
+    {
+      "regionId": "number_forest",
+      "source": "database",
+      "levels": [
+        {
+          "id": "nf_001",
+          "revision": "nf_001_two_plays_202a5475-f796-49f2-95f8-b11fbe7ee37f",
+          "order": 1,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "nf_002",
+          "revision": "nf_002_two_plays_a4ddec98-2b68-4c76-bc85-01d48dd6751c",
+          "order": 2,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "nf_003",
+          "revision": "nf_003_two_plays_cf183f09-372c-4fcd-8139-9a253600e9f6",
+          "order": 3,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "nf_004",
+          "revision": "nf_004_two_plays_6f551603-1bd5-464c-93fd-b403ff0ffe1a",
+          "order": 4,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "nf_005",
+          "revision": "nf_005_two_plays_027d3540-e724-47cf-901f-65e6450bbc33",
+          "order": 5,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "nf_006",
+          "revision": "nf_006_two_plays_9a34abcc-6821-4022-b228-2fd4be254c24",
+          "order": 6,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "nf_007",
+          "revision": "nf_007_two_plays_d6528c12-5bf1-42f6-8e2f-5c065025420f",
+          "order": 7,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "nf_008",
+          "revision": "nf_008_two_plays_2a55bfa8-5824-4582-9d03-62964a1ff897",
+          "order": 8,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "nf_009",
+          "revision": "nf_009_two_plays_e7cade7c-28f1-4dbe-9fcc-7beee6f789e9",
+          "order": 9,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "nf_011",
+          "revision": "nf_011_two_plays_e258992d-6caa-41bc-8373-25af8721bb39",
+          "order": 10,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "nf_012",
+          "revision": "nf_012_two_plays_8452d46a-ff6a-45f0-b776-fcbbe22040f1",
+          "order": 11,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "nf_013",
+          "revision": "nf_013_two_plays_8513c6ad-bf41-4728-a2dd-9972bff42c99",
+          "order": 12,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "nf_014",
+          "revision": "nf_014_two_plays_bbffb1f6-2f2a-4b39-b093-3de07d34f0cf",
+          "order": 13,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "nf_015",
+          "revision": "nf_015_two_plays_3748acfb-57ce-4234-b8ce-04739d53c477",
+          "order": 14,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "nf_016",
+          "revision": "nf_016_two_plays_008a9c4e-4eec-4e35-a159-4c3e6abb4c2c",
+          "order": 15,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "nf_017",
+          "revision": "nf_017_two_plays_52de8378-606f-4ed6-b0c8-24182f5cb395",
+          "order": 16,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "nf_018",
+          "revision": "nf_018_two_plays_b7172149-f4c8-4074-bf49-e85a2213e1a7",
+          "order": 17,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791143232059_lx25t",
+          "revision": "gm_1791143232059_lx25t_two_plays_b6f7f6b9-5856-4db4-b315-dd94680adad5",
+          "order": 18,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "nf_010",
+          "revision": "nf_010_v1",
+          "order": 19,
+          "isBoss": true,
+          "plays": 1,
+          "policyVersion": 2
+        }
+      ]
+    },
+    {
+      "regionId": "addition_village",
+      "source": "database",
+      "levels": [
+        {
+          "id": "av_001",
+          "revision": "av_001_two_plays_548822ab-d429-45f8-82d6-a9320689cc14",
+          "order": 1,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "av_002",
+          "revision": "av_002_two_plays_64d49207-1458-4df4-bef6-6f1ab4c44f30",
+          "order": 2,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "av_005",
+          "revision": "av_005_two_plays_a8dc31d8-384f-4411-adfa-88a3094f9354",
+          "order": 3,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "av_009",
+          "revision": "av_009_two_plays_a31d3903-0a45-4608-b322-0661220b6673",
+          "order": 4,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "av_010",
+          "revision": "av_010_two_plays_17fda6ac-a3f4-48b5-9357-4f758e11192b",
+          "order": 5,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "av_012",
+          "revision": "av_012_two_plays_1e293792-1a47-48fd-a9b2-37e6f02dfd09",
+          "order": 6,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "av_008",
+          "revision": "av_008_two_plays_32c9b1be-665a-459d-b7ba-03bdb945c283",
+          "order": 7,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "av_014",
+          "revision": "av_014_two_plays_b58cd647-51be-4092-a015-2c077f3178c9",
+          "order": 8,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "av_015",
+          "revision": "av_015_two_plays_89e8aa83-1ef3-450c-88b4-bfcd1683a11c",
+          "order": 9,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "av_016",
+          "revision": "av_016_two_plays_c372957a-8825-4d62-8280-2c9f0ea3865a",
+          "order": 10,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "av_018",
+          "revision": "av_018_two_plays_27374333-35b3-49ff-8497-2e74f8a86424",
+          "order": 11,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791164087332_80h4j",
+          "revision": "gm_1791164087332_80h4j_two_plays_e3afb357-3daf-4e81-804e-83a4d4241a90",
+          "order": 12,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791153491366_3qe0k",
+          "revision": "gm_1791153491366_3qe0k_two_plays_7588bd45-a6ce-47dc-ae79-c0ddb8190197",
+          "order": 13,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791165091400_l4bal",
+          "revision": "gm_1791165091400_l4bal_two_plays_0b496411-c941-45e9-b7bd-78e1612fb930",
+          "order": 14,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "av_019",
+          "revision": "av_019_cms_import_v3",
+          "order": 15,
+          "isBoss": true,
+          "plays": 1,
+          "policyVersion": 2
+        }
+      ]
+    },
+    {
+      "regionId": "subtraction_river",
+      "source": "database",
+      "levels": [
+        {
+          "id": "gm_1791219651623_eimto",
+          "revision": "gm_1791219651623_eimto_v1",
+          "order": 1,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791230445412_qpemc",
+          "revision": "gm_1791230445412_qpemc_v2",
+          "order": 2,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791230485938_6exiw",
+          "revision": "gm_1791230485938_6exiw_v2",
+          "order": 3,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791220748940_qw86l",
+          "revision": "gm_1791220748940_qw86l_v2",
+          "order": 4,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791226130078_gmiph",
+          "revision": "gm_1791226130078_gmiph_v1",
+          "order": 5,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791230211855_04bpn",
+          "revision": "gm_1791230211855_04bpn_v2",
+          "order": 6,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791227619931_g0jtl",
+          "revision": "gm_1791227619931_g0jtl_v4",
+          "order": 7,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791238787759_50ake",
+          "revision": "gm_1791238787759_50ake_v3",
+          "order": 8,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791230176002_c7enr",
+          "revision": "gm_1791230176002_c7enr_v3",
+          "order": 9,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791230370007_0m247",
+          "revision": "gm_1791230370007_0m247_v2",
+          "order": 10,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791230429454_sydd0",
+          "revision": "gm_1791230429454_sydd0_v2",
+          "order": 11,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791302359725_rsob3",
+          "revision": "gm_1791302359725_rsob3_v5",
+          "order": 12,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791230493091_xaa95",
+          "revision": "gm_1791230493091_xaa95_v1",
+          "order": 13,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791231218376_athx1",
+          "revision": "gm_1791231218376_athx1_v2",
+          "order": 14,
+          "isBoss": true,
+          "plays": 1,
+          "policyVersion": 2
+        }
+      ]
+    },
+    {
+      "regionId": "shape_city",
+      "source": "database",
+      "levels": [
+        {
+          "id": "gm_1791422745662_ys8um",
+          "revision": "gm_1791422745662_ys8um_4a3be9ed-3a46-4a52-b744-ec83c0d1274c",
+          "order": 1,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791422746540_zbhtl",
+          "revision": "gm_1791422746540_zbhtl_0292db4f-1b45-4826-b9cc-07d30f46c67d",
+          "order": 2,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791422747359_pp7iy",
+          "revision": "gm_1791422747359_pp7iy_0918c1bf-9cc2-4586-b3ed-c816007b0cb1",
+          "order": 3,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791422748188_84i1n",
+          "revision": "gm_1791422748188_84i1n_326ad2ca-de67-41d3-9d47-b808591e4488",
+          "order": 4,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791422749104_nbfx9",
+          "revision": "gm_1791422749104_nbfx9_ba3a5dfc-77cc-4e1b-b9c2-52f6ff8115b9",
+          "order": 5,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791422749987_td77s",
+          "revision": "gm_1791422749987_td77s_c3c1d6d8-9d27-4465-8879-aa86959ca59a",
+          "order": 6,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791422750789_o4fld",
+          "revision": "gm_1791422750789_o4fld_7cf2f121-c102-4716-a89d-d1e13af4a944",
+          "order": 7,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791422751611_lc8yy",
+          "revision": "gm_1791422751611_lc8yy_532bfeb2-ce71-4f83-8c86-60f08c198ae6",
+          "order": 8,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791422752409_6yeht",
+          "revision": "gm_1791422752409_6yeht_77c1e891-7479-4066-8e08-f6d1be5d0281",
+          "order": 9,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791422753209_iyw0m",
+          "revision": "gm_1791422753209_iyw0m_3323f88d-990d-4de7-9218-a3ae723ffeba",
+          "order": 10,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791422754002_ys0hj",
+          "revision": "gm_1791422754002_ys0hj_2c609d32-ad96-4ee0-894a-74fbc83e8386",
+          "order": 11,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791422755682_rjbgr",
+          "revision": "gm_1791422755682_rjbgr_d3c1d3d6-af8c-4127-8f84-84a784a21a55",
+          "order": 12,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791422756472_mzwmy",
+          "revision": "gm_1791422756472_mzwmy_f35194f1-0e30-44a7-9f4e-779970a69e4d",
+          "order": 13,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791422757264_wvd3g",
+          "revision": "gm_1791422757264_wvd3g_94b176b9-5b52-40bb-b067-fa4be8095df4",
+          "order": 14,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791422758050_0hyfi",
+          "revision": "gm_1791422758050_0hyfi_355fc18b-cb17-4df6-8419-0e19eb863c62",
+          "order": 15,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791422758883_bw0dd",
+          "revision": "gm_1791422758883_bw0dd_9b76d41e-bec5-4ca5-bc56-86aece6954b5",
+          "order": 16,
+          "isBoss": false,
+          "plays": 2,
+          "policyVersion": 2
+        },
+        {
+          "id": "gm_1791422760499_h3cjx",
+          "revision": "gm_1791422760499_h3cjx_1a796d3e-2b14-4a89-9cc4-f784ab839bb5",
+          "order": 17,
+          "isBoss": true,
+          "plays": 1,
+          "policyVersion": 2
+        }
+      ]
+    }
+  ]
+}

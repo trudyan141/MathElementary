@@ -23,6 +23,9 @@ import {bossPresentationAssets,drawBossRoundMarker} from '../ui/bossRoundMarker'
 const COMMON=[...PAUSE_ASSETS,...VISUAL_HELP_ASSETS,'audio_speaker','level_requirements_frame','loading_forest_clearing','wooden_sign','cta_play_plate','close_button','number_glyphs','math_signs','nene_idle','nene_wave','nene_think','chibi_star_sparkle'];
 export class LessonScene extends Phaser.Scene {
   private requirements?:Phaser.GameObjects.Container;
+  private backgroundImage?:Phaser.GameObjects.Image;
+  private pauseControl?:Phaser.GameObjects.Container;
+  private closeControl?:Phaser.GameObjects.Container;
   protected session!:LessonSession;
   protected level!:PrebuiltLevelBlueprint;
   protected heroId='';
@@ -76,15 +79,28 @@ export class LessonScene extends Phaser.Scene {
   }
   update(_time:number,delta:number){if(!this.error&&!this.settled)this.elapsed+=Math.min(delta,250);}
   protected backgroundArtKey(){return 'loading_forest_clearing';}
+  protected requirementsLayout():{large?:boolean}|undefined{return undefined;}
+  protected reflowLessonChrome(){
+    const {width,height}=this.scale,bg=this.backgroundImage;
+    if(bg?.active)bg.setPosition(width/2,height/2).setScale(Math.max(width/bg.width,height/bg.height));
+    if(this.requirements?.active){
+      const dx=width/2-60-this.requirements.x;this.requirements.setX(width/2-60);
+      const listen=this.requirements.getData('listenControl') as Phaser.GameObjects.Container|undefined;
+      if(listen?.active)listen.setX(listen.x+dx);
+    }
+    this.pauseControl?.setX(width-110);
+    this.closeControl?.setX(Math.round(Math.max(90,Math.min(220,(width-1920)*.15+90))));
+  }
   protected draw(){
     soundService.prepareVoice(this.session.current.prompt);
-    const {width,height}=this.scale,bg=this.add.image(width/2,height/2,this.backgroundArtKey());bg.setScale(Math.max(width/bg.width,height/bg.height));
-    this.requirements=levelRequirements(this,this.level.nameVi,this.session.current?.prompt||this.level.questionPromptVi);
-    pauseButton(this);this.stage=this.add.container(width/2,0);this.renderQuestion();if(this.totalWrongAttempts(this.session.current.id)>=(this.level.campaignConfig?.answerHint?.wrongAttemptsToShowIcon||5)){if(this.level.campaignConfig?.answerHint?.revealOnlyWhenTapped===false)this.revealAnswer();else this.showAnswerHint();}
+    const {width,height}=this.scale,bg=this.add.image(width/2,height/2,this.backgroundArtKey());this.backgroundImage=bg;bg.setScale(Math.max(width/bg.width,height/bg.height));
+    this.requirements=levelRequirements(this,this.level.nameVi,this.session.current?.prompt||this.level.questionPromptVi,this.requirementsLayout());
+    this.pauseControl=pauseButton(this);this.stage=this.add.container(width/2,0);this.renderQuestion();if(this.totalWrongAttempts(this.session.current.id)>=(this.level.campaignConfig?.answerHint?.wrongAttemptsToShowIcon||5)){if(this.level.campaignConfig?.answerHint?.revealOnlyWhenTapped===false)this.revealAnswer();else this.showAnswerHint();}
     const heroLayout=this.gameplayHeroLayout(width,height);
     this.hero=art(this,heroLayout.x,height-90,this.heroId+'_think',heroLayout.size).setOrigin(.5,1).setDepth(40);this.nene=art(this,width*.87,height-90,'nene_idle',205).setOrigin(.5,1).setDepth(40);
     if(this.bossContext)drawBossRoundMarker(this,this.bossContext);
     const close=this.add.container(Math.round(Math.max(90,Math.min(220,(width-1920)*.15+90))),110);close.add(art(this,0,0,'close_button',76).setDisplaySize(76,76));close.setSize(100,100).setInteractive({useHandCursor:true}).on('pointerup',()=>this.back());
+    this.closeControl=close;
   }
   protected gameplayHeroLayout(width:number,_height:number){return {x:width*.13,size:285};}
   protected renderQuestion(){throw new Error('Lesson renderer missing');}

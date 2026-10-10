@@ -232,12 +232,10 @@ export default function EditGamePage() {
     setValues(extracted);
 
     // Tìm node tương ứng nếu có
-    if (curriculum.data?.curriculumNodes) {
-      const matchNode = curriculum.data.curriculumNodes.find(
-        (n) => n.target_skill_id === activeVer.targetSkillId && n.region_id === bp.regionId
-      );
-      if (matchNode) setNodeId(matchNode.node_id);
-    }
+    const matchNode = curriculum.data?.curriculumNodes.find(
+      (n) => n.target_skill_id === activeVer.targetSkillId && n.region_id === bp.regionId && n.grade_level === activeVer.gradeLevel && n.topic_number === activeVer.topicNumber
+    );
+    setNodeId(matchNode?.node_id || (activeVer.targetSkillId && activeVer.targetSkillId !== "unmapped" ? "__existing__" : ""));
 
     setLoadedInitial(true);
   }, [gameQuery.data, curriculum.data, loadedInitial, metadata]);
@@ -312,7 +310,7 @@ export default function EditGamePage() {
             cognitiveLevel: level,
             regionId: region,
             gradeLevel: grade,
-            curriculumNodeId: nodeId || undefined,
+            curriculumNodeId: nodeId === "__existing__" ? undefined : nodeId,
             gameplayData: payload,
             ...(orderIndex!=="" && orderIndex!==gameQuery.data?.blueprint.pathOrder ? {orderIndex} : {}),
           }),
@@ -419,7 +417,7 @@ export default function EditGamePage() {
               <div>
                 <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center mb-1.5">
                   Vùng đất (Hòn đảo)
-                  <Help text="Vùng đất thuộc 6 chủ đề SGK Kết Nối Tri Thức." />
+                  <Help text="Chọn đảo đặt trạm chơi; tham chiếu SGK là tùy chọn." />
                 </label>
                 <select
                   className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
@@ -442,8 +440,8 @@ export default function EditGamePage() {
 
               <div>
                 <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center mb-1.5">
-                  Mục tiêu học tập SGK
-                  <Help text="Liên kết với bài học chính thức trong chương trình lớp 1." />
+                  Tham chiếu SGK (tùy chọn)
+                  <Help text="Không liên kết hoặc chưa đối chiếu SGK vẫn có thể xuất bản sau khi kiểm tra và chơi thử." />
                 </label>
                 <select
                   className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
@@ -454,7 +452,8 @@ export default function EditGamePage() {
                     change();
                   }}
                 >
-                  <option value="">-- Tự động ánh xạ theo chủ đề --</option>
+                  {nodeId === "__existing__" && <option value="__existing__">Giữ tham chiếu SGK hiện tại</option>}
+                  <option value="">Không liên kết SGK</option>
                   {nodes.map((n) => (
                     <option key={n.node_id} value={n.node_id}>
                       Bài {n.topic_number}: {n.skill_name_vi}

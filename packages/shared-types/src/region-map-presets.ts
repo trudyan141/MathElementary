@@ -5,6 +5,7 @@ export const LEGACY_MAP_LAYOUTS={
  addition_village:{firstX:270,spacingX:290,heightPattern:[680,620,710,580,670,590,460,580,470,360,690,580,700],tailBuffer:300}
 };
 export function mapReviewPreset(regionId:string):RegionMapConfig|null{
+ if(regionId==='measurement_mountain')return {schemaVersion:1,regionId,gradeLevel:1,backgroundAssetId:'measurement_mountain_path_tile_v2',layout:{referenceHeight:1080,firstX:300,spacingX:320,heightPattern:[660,720,680,740,700,650,710,670],tailBuffer:320,hopArc:50}};
  if(regionId==='subtraction_river')return newRiverMapDraft();
  if(regionId==='shape_city')return {schemaVersion:1,regionId,gradeLevel:1,backgroundAssetId:'shape_city_path_tile_v2',layout:{referenceHeight:1080,firstX:300,spacingX:320,heightPattern:[620,710,650,760,680,620,730,650],tailBuffer:320,hopArc:50}};
  if(regionId!=='number_forest'&&regionId!=='addition_village')return null;

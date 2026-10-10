@@ -7,6 +7,38 @@ function load(file){file=path.resolve(file);if(file.endsWith(".json"))return JSO
 const base=path.join(root,'apps/web/src/components/admin'),p3=load(base+'/phase3-fields.tsx'),controls=load(base+'/teacher-controls.tsx');
 const builder=load(root+'/apps/web/src/lib/game-builder.ts'),phase=load(root+'/packages/shared-types/src/phase3-games.ts'),runtime=load(root+'/packages/shared-types/src/content-runtime.ts');
 const presentation=load(root+'/apps/web/src/lib/game-template-presentation.ts');
+// DL02 is a public Create/Edit/OCR profile; edits preserve saved extensions.
+{
+ const profile='mountain-pole-compare';let data={...phase.phase3Default(profile),savedExtension:{keep:true}};
+ function change(type,label,value){let next;const tree=p3.Phase3TeacherEditor({profile,data,onChange:v=>next=v});const field=nodes(tree).filter(n=>n.type?.name===type&&n.props.label===label);assert.equal(field.length,1,label);field[0].props.onChange(value);data=next;}
+ change('TeacherNumber','Chiều cao cột A (tỉ lệ hình)',8);
+ change('TeacherNumber','Chiều cao cột B (tỉ lệ hình)',4);
+ change('TeacherSelect','Thứ tự hai cột','b_left');
+ const persisted=p3.phase3Payload(profile,{[profile]:JSON.stringify(data)});
+ assert.deepEqual(Array.from(persisted.heights),[8,4]);assert.equal(persisted.columnOrder,'b_left');assert(persisted.savedExtension.keep);
+ assert.equal(builder.inferTemplateId('measure_length',persisted),profile);
+ assert.equal(runtime.compileContent('ocr-DL02','measure_length',persisted).questions[0].expected,8);
+ assert.equal(presentation.templateCategory(builder.GAME_TEMPLATES.find(t=>t.id===profile)),'Đo lường');
+}
+// DL01 is a public Create/Edit/OCR profile; edits preserve saved extensions.
+{
+ const profile='mountain-plank-compare';
+ let data={...phase.phase3Default(profile),savedExtension:{keep:true}};
+ data=editMountain(data,'TeacherNumber','Chiều dài ván A (tỉ lệ hình)',p=>p.onChange(8));
+ data=editMountain(data,'TeacherSelect','Thứ tự hai ván',p=>p.onChange('b_first'));
+ const persisted=p3.phase3Payload(profile,{[profile]:JSON.stringify(data)});
+ assert.equal(persisted.lengths[0],8);assert.equal(persisted.rowOrder,'b_first');assert(persisted.savedExtension.keep);
+ assert.equal(builder.inferTemplateId('measure_length',persisted),profile);
+ assert.equal(runtime.compileContent('ocr-DL01','measure_length',persisted).questions[0].expected,8);
+ const template=builder.GAME_TEMPLATES.find(t=>t.id===profile);
+ assert.equal(presentation.templateCategory(template),'Đo lường');
+ assert(presentation.templateDescription(template).includes('Alpaca'));
+ function editMountain(data,type,label,change){
+  let next;const tree=p3.Phase3TeacherEditor({profile,data,onChange:value=>next=value});
+  const matches=nodes(tree).filter(node=>node.type?.name===type&&node.props.label===label);
+  assert.equal(matches.length,1,label);change(matches[0].props);return next;
+ }
+}
 const special={largest:['extreme','select-extreme','extremeForTemplate'],smallest:['extreme','select-extreme','extremeForTemplate'],categories:['category','count-category','defaultCategories'],'match-groups':['match-groups','match-groups','defaultMatchGroups'],'picture-sums':['picture-sums','picture-sums','defaultPictureSums'],'life-shapes':['life-shape','count-life-shapes','defaultLife'],composite:['composite','composite-shapes','defaultComposite']};
 const names={'extreme':'ExtremeFields',category:'CategoryFields','match-groups':'MatchGroupsFields','picture-sums':'PictureSumsFields','life-shape':'LifeShapeFields',composite:'CompositeFields'};
 const legacy=load(base+'/legacy-teacher-fields.tsx');

@@ -192,7 +192,7 @@ export default function DocumentReviewPage() {
     let activeTid = "addition";
     let activeValues = { ...DEFAULT_BUILDER_VALUES };
     let initialSkill = item.extracted_payload?.targetSkillId || "";
-    let initialTopic = item.extracted_payload?.topicNumber || 1;
+    let initialTopic = item.extracted_payload?.topicNumber ?? 0;
 
     if (existingPayload) {
       activeTid = inferTemplateId(item.suggested_mechanic, existingPayload);
@@ -201,7 +201,7 @@ export default function DocumentReviewPage() {
       activeTid = heuristic.templateId;
       activeValues = { ...DEFAULT_BUILDER_VALUES, ...heuristic.values };
       if (!initialSkill) initialSkill = heuristic.targetSkillId;
-      if (!item.extracted_payload?.topicNumber) initialTopic = heuristic.topicNumber;
+      if (item.extracted_payload?.topicNumber === undefined) initialTopic = heuristic.topicNumber;
     } else if (isLifeShapeQuestion(rawText)) {
       activeTid='life-shapes';
     } else if (isCategoryQuestion(rawText)) {
@@ -253,9 +253,12 @@ export default function DocumentReviewPage() {
     }
     setEditJson(JSON.stringify(compiledPayload, null, 2));
 
+    setEditRegion(item.extracted_payload?.regionId || "number_forest");
+    setSelectedNodeId("");
     if (curriculum.data?.curriculumNodes) {
       const matchNode = curriculum.data.curriculumNodes.find(
         (n) =>
+          n.grade_level===1 && (!item.extracted_payload?.regionId || n.region_id===item.extracted_payload.regionId) &&
           n.target_skill_id === initialSkill &&
           (initialTopic ? n.topic_number === initialTopic : true)
       );
@@ -325,6 +328,7 @@ export default function DocumentReviewPage() {
           gameplayData: templateId==='match-groups'&&!showRawJson?validateMatchGroups(matchGroups):templateId==='picture-sums'&&!showRawJson?validatePictureSums(pictureSums):templateId==='life-shapes'&&!showRawJson?lifePayload(lifeShapes):templateId==='categories'&&!showRawJson?categoryPayload(categories):templateId==='composite'&&!showRawJson?compositePayload(composite):isExtremeTemplate(templateId)&&!showRawJson?extremePayload(extreme):JSON.parse(editJson),
           targetSkillId: editSkill,
           topicNumber: editTopic,
+          topic: editTopic ? (nodes.find(n=>n.node_id===selectedNodeId)?.topic_name_vi || currentQ.extracted_payload?.topic || '') : '',
           regionId: editRegion,
         },
         validationResult: currentQ.validation_result,
@@ -493,7 +497,7 @@ export default function DocumentReviewPage() {
     { topic_number: number; topic_name_vi: string; region_id: string; regionName: string }
   >();
   for (const n of nodes) {
-    if (!topicMap.has(n.topic_number)) {
+    if (n.grade_level===1 && n.region_id===editRegion && !topicMap.has(n.topic_number)) {
       const reg = regions.find((r) => r.region_id === n.region_id);
       topicMap.set(n.topic_number, {
         topic_number: n.topic_number,
@@ -506,7 +510,7 @@ export default function DocumentReviewPage() {
   const distinctTopics = Array.from(topicMap.values()).sort(
     (a, b) => a.topic_number - b.topic_number
   );
-  const filteredNodes = nodes.filter((n) => n.topic_number === editTopic);
+  const filteredNodes = nodes.filter((n) => n.grade_level===1 && n.region_id===editRegion && n.topic_number === editTopic);
   const activeTemplate =
     GAME_TEMPLATES.find((t) => t.id === templateId) || GAME_TEMPLATES[0];
 
@@ -901,16 +905,24 @@ export default function DocumentReviewPage() {
                 <div className="font-bold text-foreground flex items-center justify-between text-xs border-b border-border/60 pb-1.5">
                   <span className="flex items-center gap-1.5 text-primary">
                     <MapPin className="size-3.5" />
-                    Ánh Xạ Chương Trình SGK & Đảo Game
+                    Đảo game và tham chiếu SGK tùy chọn
                   </span>
                   <span className="font-mono text-[11px] text-muted-foreground">
                     Vùng: <strong className="text-foreground">{editRegion}</strong>
                   </span>
                 </div>
+                <p className="text-sm text-muted-foreground">Chọn đảo đặt game. Không liên kết hoặc chưa đối chiếu SGK vẫn có thể xuất bản sau khi kiểm tra và chơi thử.</p>
+                <label className="block text-sm font-medium">Đảo game
+                  <select value={editRegion} disabled={savingItem || isAlreadyFinalized}
+                    className="mt-1 w-full rounded-lg border border-border bg-card px-2.5 py-2"
+                    onChange={e=>{setEditRegion(e.target.value);setEditTopic(0);setEditSkill('unmapped');setSelectedNodeId('');setDirty(true);}}>
+                    {regions.filter(r=>r.grade_level===1).map(r=><option key={r.region_id} value={r.region_id}>{r.name_vi}</option>)}
+                  </select>
+                </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-medium text-muted-foreground mb-1 text-[11px]">
-                      Chủ đề SGK & Đảo Game
+                      Chủ đề SGK (tùy chọn)
                     </label>
                     <select
                       value={editTopic}
@@ -918,8 +930,9 @@ export default function DocumentReviewPage() {
                         const topNum = Number(e.target.value);
                         setEditTopic(topNum);
                         setDirty(true);
+                        if(!topNum){setSelectedNodeId('');setEditSkill('unmapped');return;}
                         const firstNode = (curriculum.data?.curriculumNodes || []).find(
-                          (n) => n.topic_number === topNum
+                          (n) => n.grade_level===1 && n.region_id===editRegion && n.topic_number === topNum
                         );
                         if (firstNode) {
                           setSelectedNodeId(firstNode.node_id);
@@ -930,6 +943,7 @@ export default function DocumentReviewPage() {
                       disabled={savingItem || isAlreadyFinalized}
                       className="w-full px-2.5 py-1.5 border border-border rounded-lg bg-card text-xs font-medium"
                     >
+                      <option value={0}>Không liên kết SGK</option>
                       {distinctTopics.map((top) => (
                         <option key={top.topic_number} value={top.topic_number}>
                           [Chủ đề {top.topic_number}] {top.regionName} — {top.topic_name_vi}
@@ -940,7 +954,7 @@ export default function DocumentReviewPage() {
 
                   <div>
                     <label className="block font-medium text-muted-foreground mb-1 text-[11px]">
-                      Kỹ năng mục tiêu SGK
+                      Kỹ năng SGK (tùy chọn)
                     </label>
                     <select
                       value={selectedNodeId}
@@ -948,6 +962,7 @@ export default function DocumentReviewPage() {
                         const nodeId = e.target.value;
                         setSelectedNodeId(nodeId);
                         setDirty(true);
+                        if(!nodeId){setEditSkill('unmapped');setEditTopic(0);return;}
                         const matchNode = (curriculum.data?.curriculumNodes || []).find(
                           (n) => n.node_id === nodeId
                         );
@@ -960,6 +975,7 @@ export default function DocumentReviewPage() {
                       disabled={savingItem || isAlreadyFinalized}
                       className="w-full px-2.5 py-1.5 border border-border rounded-lg bg-card text-xs font-medium"
                     >
+                      <option value="">Không liên kết SGK</option>
                       {filteredNodes.length > 0 ? (
                         filteredNodes.map((node) => (
                           <option key={node.node_id} value={node.node_id}>
@@ -967,7 +983,7 @@ export default function DocumentReviewPage() {
                           </option>
                         ))
                       ) : (
-                        <option value="">{editSkill || "Chưa có kỹ năng cụ thể"}</option>
+                        null
                       )}
                     </select>
                   </div>

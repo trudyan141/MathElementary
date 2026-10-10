@@ -2,6 +2,14 @@
 
 # Phase 3.4 — Production Asset Prompt Book (Shared Families, Per Screen)
 
+## DL02 Núi — sân Alpaca và cột cờ
+
+Đọc [contract DL02](measurement-mountain-dl02-contract.md#kiểm-kê-asset-và-phần-thiếu) và [concept/prompt V2](../../ui-mockups/phase3/measurement-mountain-dl02-concept-v2.prompt.md). Family canonical `measurement_mountain_garden`: mountain_garden_bg, mountain_pole(cap/body/base/ground+top anchors), mountain_flag(dây/attachment), npc_mountain_alpaca_flag_actions(hand/feet anchors, identity v2). Tạo độc lập sau gate concept, props/action alpha, nền không bake cột/NPC/UI; không xoay ván hoặc dùng boss UI marker làm cờ. Prompt production/registry nằm cạnh PNG runtime trong shared family, không giả đã có asset từ concept; các consumer DL06–10 kiểm fit trước reuse.
+
+## DL01 Núi — sân xưởng Alpaca Bông
+
+Đọc [contract DL01](measurement-mountain-dl01-contract.md#5-asset-cần-làm-cho-đúng-cảnh), canonical family `measurement_mountain_workshop` trong shared registry và [phase manifest](asset-manifest.json). Copy-ready prompt nằm cạnh từng production PNG: `mountain-workshop-bg-v1.prompt.md`, `mountain-worktable-v1.prompt.md`, `mountain-plank-v1.prompt.md`, `mountain-wool-cart-v1.prompt.md`, `npc-mountain-alpaca-actions-v1.prompt.md`. Giữ nguyên ảnh AI và alpha; ván cap/body dùng texture frames từ production file, Alpaca dùng receive/place/support anchors. Bối cảnh không bake actor/UI/đồ chơi vào nền. Không sinh đồ của các trạm sau hoặc crop concept làm runtime; trạng thái review/art/Canvas chỉ ở nhật ký Núi.
+
 > 05/10/2026 — Bổ sung action: `orchard_cart_body` v2 + `orchard_cart_wheel` cho av_008/av_015; `white_rabbit_carry_tray` cho av_009. Prompt chính xác ở sidecar shared cùng tên. PNG copy nguyên từ generator. Reuse `puzzle_gate_leaf` cho cổng tiệc và `phase3_bundle_tie` cho nơ, không generate trùng canonical. Hai draft body edit còn halo đã loại; alpha residue của bản chọn ghi edgeValidation, chưa art-approved.
 
 > **Cập nhật runtime Cộng12 trạm04/10/2026:** đã nối source theo yêu cầu làm toàn gói. Xem [bàn giao hiện hành](../../CHANGELOG.md#docs-migrated-addition-village-runtime-handoff-2026-10-04), shared registry và prompt sidecar cạnh từng PNG; các draft/rejected bên dưới giữ lịch sử. Founder Canvas/art QA và gallery mới pending, không art-approved.
@@ -259,4 +267,3 @@ Thay hai board gỗ H1/H2 bằng dĩa sứ đào/mint có lòng trống lớn; q
 ### Concept Sông cập nhật — sông lớn và cầu ngang, Founder05/10/2026
 
 Cảnh chính là con sông lớn; cây cầu chạy ngang phần dưới thay lối đất men bờ. Runtime đặt node trên mặt cầu và cho avatar/Nene di chuyển trên đó, dùng nguyên component node/bảng tên/hit area chuẩn. Mặt cầu phải đủ khoảng trống cho bảng dưới node và chân actor; lan can/trụ không che chúng. Cầu tiếp tục qua hai mép tile, nhịp ván/trụ/lan can và nước nối seamless, không bake hai đầu cầu, node hay nhân vật. Kiểm layout/hop theo mặt cầu bằng Admin preview trước publish; không ép dùng nhịp cao độ draft cũ nếu làm node nằm ngoài cầu. Thay đổi chỉ ở map path, không đổi ba background gameplay gần,15 trạm, kiến thức, mini game hoặc luật mở đảo. Đây là concept theo góp ý, chưa có ảnh mới/texture runtime/Canvas nghiệm thu.
-

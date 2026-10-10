@@ -3,6 +3,7 @@
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/src/components/ui/tooltip";
 import { Button } from "@/src/components/ui/button";
 import { TwoPlayMigration } from "@/src/components/admin/two-play-migration";
+import { MountainDraftSet } from "@/src/components/admin/mountain-draft-set";
 import { useState,useEffect } from "react";
 import {useSavedAdminFilters} from "@/src/components/admin/use-saved-admin-filters";
 import Link from "next/link";
@@ -111,7 +112,7 @@ export default function GameBank() {
     <div className="space-y-6">
       <PageHeader
         title="Quản Lý Kho Game"
-        description="Danh mục các màn chơi 2D Chibi cốt lõi và màn thử thách theo chuẩn SGK Kết Nối Tri Thức."
+        description="Danh mục màn chơi và thử thách 2D Chibi hỗ trợ bé học toán. Tham chiếu SGK là tùy chọn."
         icon={Gamepad2}
         actions={
           <>
@@ -141,6 +142,7 @@ export default function GameBank() {
 
       <AdminQueryError query={query} />
       <TwoPlayMigration onApplied={() => { void query.refetch(); }} />
+      {grade==='1'&&region==='measurement_mountain'&&<MountainDraftSet onSaved={() => { void query.refetch(); }} />}
       {message && <Notice tone="success">{message}</Notice>}
       {actionError && !deleteTarget && (
         <Notice tone="error">{actionError}</Notice>

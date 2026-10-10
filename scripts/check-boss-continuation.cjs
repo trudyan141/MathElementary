@@ -45,3 +45,15 @@ replaced.created();assert.equal(ready,1,'Replacement cancels old create listener
 requestPractice(replaced.scene,level.levelId,()=>ready++,()=>failed++);assert.equal(ready,2,'Already-running requests remain immediate');
 requestPractice(replaced.scene,'missing-published-blueprint',()=>ready++,()=>failed++);assert.equal(failed,1,'Invalid blueprint takes explicit recovery callback');
 console.log('PASS: addition/forest saved boss continuation, pinned revision/completed rounds, create lifecycle, once, shutdown, replacement, running request and failure recovery.');
+
+// Real summit layout uses identical reserved regions for intro and completion.
+const {mountainSummitLayout}=h.load(h.root+'/apps/game/src/ui/bossRoundMarker.ts');
+for(const [width,height] of [[1920,1080],[1280,720],[960,720],[2560,1440]]){
+ const g=mountainSummitLayout(width,height),flagWidth=g.flagHeight*1387/819;
+ assert(g.firstFlagY-g.flagHeight/2>232,'Flags clear the actual title board');
+ assert(g.firstFlagY+g.rowStep+g.flagHeight/2+18<=g.stationY-g.stationHeight+.01,'Both rows clear the station, closed or open');
+ assert(g.spacing>=flagWidth+14-.01,'Flags do not overlap one another');
+ assert(g.countX+48<g.startX-flagWidth/2,'Count stays outside flags and doorway');
+ assert(g.startX-flagWidth/2>0&&g.startX+4*g.spacing+flagWidth/2<width,'All ten flags stay in view');
+}
+console.log('PASS: summit intro/completion flags clear title and door, spaced rows and separate count at four viewport sizes.');

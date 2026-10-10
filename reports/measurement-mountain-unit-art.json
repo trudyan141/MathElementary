@@ -1,0 +1,56 @@
+[
+  {
+    "assetId": "mountain_unit_tile",
+    "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-8e7243a1-2da6-41bb-a8cc-72fb8a335667.png",
+    "path": "assets/shared/props/measurement-mountain/mountain-unit-tile-v1.png",
+    "prompt": "One single wooden path tile for mountain Alpaca garden, rectangular horizontal ratio2:1, front orthographic with a very thin top edge, honey wood and cream rounded border, one tiny chocolate paw print centered as decoration, full square ends for end-to-end measurement. Matte Chibi Storybook hand-painted chocolate #5C3D2E outline, cute preschool readable shape. Genuine transparent background, isolated complete subject, no floor/shadow/glow/characters/numbers/text/background. Independent production unit tile, not city brick or river log.",
+    "consumers": [
+      "DL06",
+      "DL07",
+      "03I"
+    ]
+  },
+  {
+    "assetId": "mountain_unit_tray",
+    "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-3a86db8a-9841-4216-8219-76a098fe8bbc.png",
+    "path": "assets/shared/props/measurement-mountain/mountain-unit-tray-v1.png",
+    "prompt": "One empty low wooden tray for storing six little measuring path tiles, very wide horizontal ratio5:1, slight top-down front orthographic 2D with visible cream inset floor and low honey wood rim, mint edge, rounded corners. Chibi Storybook hand-painted matte chocolate #5C3D2E outline. Genuine transparent background, complete isolated prop with margins, no tiles/items/characters/ruler/text/numbers/scene/shadow/glow. Production sprite, not UI mockup.",
+    "consumers": [
+      "DL06",
+      "DL07",
+      "03I"
+    ],
+    "frames": {
+      "left": {
+        "x": 14,
+        "y": 177,
+        "width": 386,
+        "height": 367
+      },
+      "body": {
+        "x": 400,
+        "y": 177,
+        "width": 1400,
+        "height": 367
+      },
+      "right": {
+        "x": 1800,
+        "y": 177,
+        "width": 358,
+        "height": 367
+      }
+    }
+  },
+  {
+    "assetId": "mountain_ground_anchors",
+    "source": "/Users/trunglk/.codex/generated_images/01a11d92-fc04-79a1-be30-1a38f801a790/exec-7b4520a9-d2b5-4c85-a3fd-4eb3ec66b530.png",
+    "path": "assets/shared/props/measurement-mountain/mountain-ground-anchors-v1.png",
+    "prompt": "One single broad grass-topped mountain path landing pedestal, rounded honey wood base and flat horizontal mint grass top for an Alpaca to stand on, a few tiny pink flowers only at left/right edge, front orthographic 2D, wider than tall ratio2:1. Chibi Storybook hand painted matte chocolate #5C3D2E outlines, warm and safe landscape prop. Entire silhouette on genuine transparent background, no character/path/bridge/water/text/numbers/shadow/glow/background. Independent production platform asset.",
+    "consumers": [
+      "DL07",
+      "DL12",
+      "DL13",
+      "03I"
+    ]
+  }
+]

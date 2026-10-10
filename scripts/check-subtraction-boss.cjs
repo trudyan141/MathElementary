@@ -12,10 +12,10 @@ function load(file){
   if(id==='./regionPath'||id==='../models/regionPath')return region;
   if(id==='phaser')return {Scene:class{}};
   if(id==='../services/api')return {gameApi:{getProfile:()=>({childId:'child'}),getChosenAvatarId:()=> 'chibi_bo_superman'}};
-  if(id==='../ui/gameplayArt')return {HERO_IDS:['chibi_bo_superman']};
+  if(id==='../ui/gameplayArt'||id==='./gameplayArt')return {HERO_IDS:['chibi_bo_superman']};
   if(id==='../services/preferences')return {prefersReducedMotion:()=>false};
   if(id==='../models/islandCelebration')return {isIslandBossLevel:level=>level.gameplayData?.bossSelection==='published_region',islandCelebrationFor:()=>{throw Error('Preview cannot claim an island celebration');}};
-  if(['../services/audio','../ui/islandCelebrationModal','../services/practiceSession','../ui/bossRoundMarker'].includes(id))return {};
+  if(['../services/audio','../ui/islandCelebrationModal','../services/practiceSession'].includes(id))return {};
   if(id==='@math-for-kids/shared-types')return {safeUUID:()=>`run-${++uuid}`};
   const target=path.resolve(path.dirname(file),id);return load(target.endsWith('.json')?target:target+'.ts');
  },structuredClone,Math,console,location:{pathname:'/preview.html'},window:{dispatchEvent:event=>closedEvents.push(event.type)},CustomEvent:class{constructor(type){this.type=type}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}},{filename:file});

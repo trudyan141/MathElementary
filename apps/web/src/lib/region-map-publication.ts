@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import type {Pool} from 'pg';
-import {isMapBackgroundReady,isAuthoredMapRegion,validateRegionMap,type RegionMapRevision,type MapPlacement} from '../../../../packages/shared-types/src/region-map';
+import {isMapBackgroundReady,isAuthoredMapRegion,isMapAuthoringRegion,MAP_GROUND_BANDS,validateRegionMap,type RegionMapRevision,type MapPlacement} from '../../../../packages/shared-types/src/region-map';
 import {compileContent} from '../../../../packages/shared-types/src/content-runtime';
 import {REGION_MAP_RUNTIME_RELEASED} from './published-region-map';
 import {RegionMapConflict,RegionMapNotFound} from './region-map-store';
@@ -16,7 +16,7 @@ export function inspectMapPublication(draft:RegionMapRevision|null,placements:Pu
   if(!REGION_MAP_RUNTIME_RELEASED[draft.regionId])reasons.push('Runtime đảo chưa đạt gate phát hành.');
   if(!isMapBackgroundReady(draft.config.backgroundAssetId))reasons.push('Tile chưa có chứng nhận nối mép hoặc chấp thuận dùng nền lặp.');
   if(!isAuthoredMapRegion(draft.regionId))reasons.push('Vùng chưa có luồng bản đồ đã triển khai.');
-  const ground=draft.regionId==='shape_city'?{top:.49,bottom:.84}:{top:.49,bottom:.78};
+  const ground=isMapAuthoringRegion(draft.regionId)?MAP_GROUND_BANDS[draft.regionId]:{top:.49,bottom:.78};
   if(draft.config.layout.heightPattern.some(y=>y-58<1080*ground.top||y+80+34>1080*ground.bottom))reasons.push('Cao độ node/bảng tên vượt vùng mặt đất hợp lệ.');
  }
  if(!placements.length)reasons.push('Chưa có placements trong vùng.');

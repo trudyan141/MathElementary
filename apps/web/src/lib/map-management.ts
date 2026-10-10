@@ -2,11 +2,11 @@ import {readPublishedRegionMap} from './published-region-map';
 import type {Pool,PoolClient} from 'pg';
 import {compileContent} from '../../../../packages/shared-types/src/content-runtime';
 import {inspectMapPublication} from './region-map-publication';
-import {isAuthoredMapRegion,validateRegionMap} from '../../../../packages/shared-types/src/region-map';
+import {isAuthoredMapRegion,isMapAuthoringRegion,validateRegionMap} from '../../../../packages/shared-types/src/region-map';
 import {ORDERED_PLACEMENTS_CTE} from './game-placement';
 import {RegionMapConflict,RegionMapNotFound} from './region-map-store';
 import {MAP_CONTROL_SCHEMA,readMapControl} from './map-release-control';
-export const mapImplemented=(grade:number,region:string)=>grade===1&&['number_forest','addition_village','subtraction_river','shape_city'].includes(region);
+export const mapImplemented=(grade:number,region:string)=>grade===1&&['number_forest','addition_village','subtraction_river','shape_city','measurement_mountain'].includes(region);
 export async function listManagedMaps(db:Pool,grade:number){
  const regions=await db.query('SELECT region_id,name_vi,grade_level,is_active FROM game_region_catalogs WHERE grade_level=$1 ORDER BY order_index,region_id',[grade]);
  const heads=await db.query("SELECT to_regclass('game_region_map_heads') AS table_name");
@@ -23,7 +23,7 @@ export async function listManagedMaps(db:Pool,grade:number){
   const hasPublished=isAuthoredMapRegion(region.region_id)?!!head?.published_revision_id:implemented&&stats.regular>0;
   let available=implemented&&region.is_active&&hasPublished&&stats.regular>0&&stats.bosses===1&&control?.is_open!==false;
   if(available&&isAuthoredMapRegion(region.region_id)){const snapshot=await readPublishedRegionMap(db,region.region_id);available=snapshot.released&&!!snapshot.map&&snapshot.levels.filter(p=>!p.isBoss).length>=10&&snapshot.levels.filter(p=>p.isBoss).length===1;}
-  maps.push({regionId:region.region_id,nameVi:region.name_vi,gradeLevel:grade,implemented,
+  maps.push({regionId:region.region_id,nameVi:region.name_vi,gradeLevel:grade,implemented,authoringAvailable:grade===1&&isMapAuthoringRegion(region.region_id),
    status:!implemented?'unimplemented':available?'published':'closed',regularCount:stats.regular,bossCount:stats.bosses,
    releaseRevision:control?.revision||0,publishedRevisionId:head?.published_revision_id||null,
    hasDraft:!!head?.draft_revision_id,available});

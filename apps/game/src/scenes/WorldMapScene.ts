@@ -1,7 +1,7 @@
 import {PATH_TRAIL_STYLE} from '../ui/pathTrailStyle';
 import {drawRiverMapTrail} from '../ui/riverMapTrail';
 import {regionMapSnapshots} from '../services/regionMapSnapshot';
-import {RIVER_MAP_ASSETS,isAuthoredMapRegion,MAP_PREDECESSORS,type AuthoredMapRegionId,type RegionMapConfig} from '../../../../packages/shared-types/src/region-map';
+import {AUTHORED_MAP_REGIONS,RIVER_MAP_ASSETS,isAuthoredMapRegion,MAP_PREDECESSORS,type AuthoredMapRegionId,type RegionMapConfig} from '../../../../packages/shared-types/src/region-map';
 import type {RegionMapSnapshot} from '../../../../packages/shared-types/src/region-map-snapshot';
 import {createPathNode,footAnchoredMapActor} from '../ui/pathNode';
 import {additionReveal,ADDITION_REVEAL_ART} from '../ui/additionReveal';
@@ -133,14 +133,12 @@ export class WorldMapScene extends Phaser.Scene {
   private leavingLevel = false;
   private pathNotice!: Phaser.GameObjects.Text;
   private catalogLoading = true;
-  private riverSnapshot?:RegionMapSnapshot;
-  private riverAvailable=false;
-  private citySnapshot?:RegionMapSnapshot;
-  private cityAvailable=false;
-  private cityRequest=0;
-  private mapSnapshot(regionId:string){return regionId==='shape_city'?this.citySnapshot:regionId==='subtraction_river'?this.riverSnapshot:undefined;}
+  private mapSnapshots:Partial<Record<AuthoredMapRegionId,RegionMapSnapshot>>={};
+  private mapAvailable:Partial<Record<AuthoredMapRegionId,boolean>>={};
+  private mapRequests:Partial<Record<AuthoredMapRegionId,number>>={};
+  private mapSnapshot(regionId:string){return isAuthoredMapRegion(regionId)?this.mapSnapshots[regionId]:undefined;}
   private pendingOverviewRefresh=false;
-  private riverRequest=0;
+  private defaultAuthoredBackground(regionId:string){return regionId==='measurement_mountain'?'measurement_mountain_path_tile_v2':regionId==='shape_city'?'shape_city_path_tile_v2':'subtraction_river_path_tile_v5';}
   private authoredConfig():RegionMapConfig|undefined{return this.mapSnapshot(this.selectedRegionId)?.map?.config;}
   private layoutLevels(){return layoutPath(getActiveCatalog(this.selectedRegionId),this.scale.height,this.selectedRegionId,this.authoredConfig());}
   private riverPlayable(regionId:AuthoredMapRegionId='subtraction_river'){const snapshot=this.mapSnapshot(regionId);return !!snapshot?.released&&!!snapshot.map&&snapshot.levels.filter(p=>p.isBoss).length===1&&snapshot.levels.filter(p=>!p.isBoss).length>=10;}
@@ -231,7 +229,7 @@ export class WorldMapScene extends Phaser.Scene {
     // Optional surprise art must never prevent the map from opening on load failure.
     if (view === 'world-overview') loadShared(this, AUTHOR_EASTER_EGG_ART);
     if (view === 'region-level-path') {
-      if(isAuthoredMapRegion(this.selectedRegionId)){const key=this.authoredConfig()?.backgroundAssetId||(this.selectedRegionId==='shape_city'?'shape_city_path_tile_v2':'subtraction_river_path_tile_v5');const asset=RIVER_MAP_ASSETS[key];if(asset)image(key,asset.path);}
+      if(isAuthoredMapRegion(this.selectedRegionId)){const key=this.authoredConfig()?.backgroundAssetId||this.defaultAuthoredBackground(this.selectedRegionId);const asset=RIVER_MAP_ASSETS[key];if(asset)image(key,asset.path);}
       else if (this.selectedRegionId === 'addition_village') image('02_addition_village_path_bg', 'assets/phase-03/addition-village-path-tile.png');
       else image('02_forest_path_panoramic_bg', 'assets/phase1/backgrounds/02/forest-path-panoramic.webp');
     }
@@ -281,7 +279,9 @@ export class WorldMapScene extends Phaser.Scene {
     this.selectedRegionId = data.regionId || resumeRegion(gameApi.getProfile());
     const params = new URLSearchParams(window.location.search);
     if (params.get('view') === 'path' || params.get('scene') === '02_path') this.currentView = 'region-level-path';
-    this.builtViews.clear(); this.viewEpoch++;this.riverRequest++;this.riverSnapshot=regionMapSnapshots.peek('subtraction_river')||undefined;this.riverAvailable=false;this.cityRequest++;this.citySnapshot=regionMapSnapshots.peek('shape_city')||undefined;this.cityAvailable=false;this.pendingOverviewRefresh=false;
+    this.builtViews.clear(); this.viewEpoch++;
+    for(const regionId of AUTHORED_MAP_REGIONS){this.mapRequests[regionId]=(this.mapRequests[regionId]||0)+1;this.mapSnapshots[regionId]=regionMapSnapshots.peek(regionId)||undefined;}
+    this.mapAvailable={};this.pendingOverviewRefresh=false;
     this.overviewBg = this.realmTitle = this.realmSubtitle = undefined as never;
     this.pathActors = this.heroBody = this.neneBody = this.pathShadow = undefined as never;
   }
@@ -340,7 +340,7 @@ export class WorldMapScene extends Phaser.Scene {
       if(isAuthoredMapRegion(this.selectedRegionId))void this.refreshRiverMap(this.selectedRegionId);
       if(this.currentView==='region-level-path'&&!gameApi.isMapAvailable(this.selectedRegionId)){setDynamicCatalog([],[],this.selectedRegionId);this.forestLevels=[];this.rebuildPath();}
     });}
-    for(const regionId of ['subtraction_river','shape_city'] as const){
+    for(const regionId of AUTHORED_MAP_REGIONS){
       if(this.currentView!=='world-overview'&&this.selectedRegionId!==regionId)continue;
       const epoch=this.viewEpoch;
       const refresh=()=>{if(epoch===this.viewEpoch&&this.sys.isActive()){this.refreshRiverOverview();if(this.selectedRegionId===regionId)void this.refreshRiverMap(regionId);}};
@@ -471,10 +471,10 @@ export class WorldMapScene extends Phaser.Scene {
   }
   private refreshRiverOverview(){
     if(!this.sys.isActive())return;
-    const available=Boolean(this.isRiverUnlocked()),cityAvailable=Boolean(this.isRiverUnlocked('shape_city'));
-    if(available===this.riverAvailable&&cityAvailable===this.cityAvailable)return;
+    const available=Object.fromEntries(AUTHORED_MAP_REGIONS.map(region=>[region,Boolean(this.isRiverUnlocked(region))]));
+    if(AUTHORED_MAP_REGIONS.every(region=>available[region]===this.mapAvailable[region]))return;
     if(this.viewTransitioning||this.islandHopping||this.finishRiverReveal||this.finishAdditionReveal){this.pendingOverviewRefresh=true;return;}
-    this.riverAvailable=available;this.cityAvailable=cityAvailable;this.pendingOverviewRefresh=false;
+    this.mapAvailable=available;this.pendingOverviewRefresh=false;
     if(this.builtViews.has('world-overview')){
       this.tweens.killTweensOf(this.overviewContainer.list);
       this.overviewContainer.removeAll(true);this.gameTexts=this.gameTexts.filter(text=>text.active);this.createWorldOverviewView();
@@ -482,12 +482,12 @@ export class WorldMapScene extends Phaser.Scene {
     }
   }
   private async refreshRiverMap(regionId:AuthoredMapRegionId='subtraction_river'){
-    const epoch=this.viewEpoch,request=regionId==='shape_city'?++this.cityRequest:++this.riverRequest,childId=gameApi.getProfile().childId;
-    const alive=()=>epoch===this.viewEpoch&&request===(regionId==='shape_city'?this.cityRequest:this.riverRequest)&&childId===gameApi.getProfile().childId&&this.sys.isActive();
+    const epoch=this.viewEpoch,request=this.mapRequests[regionId]=(this.mapRequests[regionId]||0)+1,childId=gameApi.getProfile().childId;
+    const alive=()=>epoch===this.viewEpoch&&request===this.mapRequests[regionId]&&childId===gameApi.getProfile().childId&&this.sys.isActive();
     const apply=(snapshot:RegionMapSnapshot)=>{
       if(!alive())return;
       if(this.viewTransitioning||this.islandHopping||this.isMovingHero){this.pendingMapApplies.set(regionId,()=>apply(snapshot));return;}
-      if(regionId==='shape_city')this.citySnapshot=snapshot;else this.riverSnapshot=snapshot;this.refreshRiverOverview();
+      this.mapSnapshots[regionId]=snapshot;this.refreshRiverOverview();
       if(this.selectedRegionId!==regionId)return;
       this.catalogLoading=false;
       const levels=this.isRiverUnlocked(regionId)?snapshot.levels:[];
@@ -936,7 +936,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.pathNotice?.destroy();
     const { width, height } = this.scale;
     this.pathWidth = pathWidth(this.forestLevels, this.selectedRegionId,this.authoredConfig());
-    const backgroundKey = isAuthoredMapRegion(this.selectedRegionId)?(this.authoredConfig()?.backgroundAssetId||(this.selectedRegionId==='shape_city'?'shape_city_path_tile_v2':'subtraction_river_path_tile_v5')):this.selectedRegionId === 'addition_village' ? '02_addition_village_path_bg' : '02_forest_path_panoramic_bg';
+    const backgroundKey = isAuthoredMapRegion(this.selectedRegionId)?(this.authoredConfig()?.backgroundAssetId||this.defaultAuthoredBackground(this.selectedRegionId)):this.selectedRegionId === 'addition_village' ? '02_addition_village_path_bg' : '02_forest_path_panoramic_bg';
     const background = this.textures.get(backgroundKey).getSourceImage();
     // Keep the source ratio; recycle a fixed 2–3 panel pool as the child pans.
     this.bgPanelWidth = Math.round(background.width * (height / background.height));
@@ -1581,7 +1581,7 @@ export class WorldMapScene extends Phaser.Scene {
       const apply=this.pendingIslandPermissionApply;this.pendingIslandPermissionApply=undefined;apply?.();
     }
     this.revealAdditionIsland();
-    this.revealRiverIsland();this.revealRiverIsland('shape_city');
+    for(const regionId of AUTHORED_MAP_REGIONS)this.revealRiverIsland(regionId);
     if(this.pendingManagedOverview)this.refreshManagedOverview();
     if(!this.viewTransitioning&&!this.islandHopping&&!this.isMovingHero){
       if(this.pendingOverviewRefresh)this.refreshRiverOverview();

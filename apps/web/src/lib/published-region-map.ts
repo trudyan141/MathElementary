@@ -6,7 +6,7 @@ import {validateRegionMapSnapshot,type RegionMapSnapshot,type PublishedMapLevel}
 import {RegionMapNotFound} from './region-map-store';
 import {ORDERED_PLACEMENTS_CTE} from './game-placement';
 /** A runtime release capability, independent of authoring-region active and child unlock. */
-export const REGION_MAP_RUNTIME_RELEASED:Readonly<Partial<Record<MapRegionId,boolean>>>={subtraction_river:true,shape_city:true};
+export const REGION_MAP_RUNTIME_RELEASED:Readonly<Partial<Record<MapRegionId,boolean>>>={subtraction_river:true,shape_city:true,measurement_mountain:true};
 function snapshot(regionId:MapRegionId,map:RegionMapSnapshot['map'],levels:PublishedMapLevel[]):RegionMapSnapshot{
  const catalogRevisionId=createHash('sha256').update(JSON.stringify({regionId,gradeLevel:1,mapRevisionId:map?.revisionId||null,levels})).digest('hex');
  return validateRegionMapSnapshot({schemaVersion:1,source:'database',regionId,gradeLevel:1,released:!!map,map,catalogRevisionId,levels},regionId);

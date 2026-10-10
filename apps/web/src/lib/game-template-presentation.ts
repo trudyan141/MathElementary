@@ -11,6 +11,20 @@ const catalogReferences = [
 export function templateReferences(t:GameTemplate){return catalogReferences.filter(level=>level.templateId===t.id);}
 export function templateSearchText(t:GameTemplate){return [t.id,t.name,templateCategory(t),templateDescription(t),...templateReferences(t).map(level=>`${level.id} ${level.name} ${level.region}`)].join(' ');}
 export const PHASE3_DESCRIPTIONS:Record<string,string>={
+ 'mountain-align-choice':'So hai cách căn cùng một ván: một đầu ở vạch 0, một đầu lệch mốc. Chạm cách đặt đúng.',
+ 'mountain-align-read':'Kéo hoặc chạm để căn ván về vạch 0; căn xong mới chọn số đo.',
+ 'mountain-ribbon-cut':'Trượt kẹp theo thước hoặc dùng hai nút điều chỉnh, rồi bấm kéo an toàn để cắt ruy-băng. Phần dư được giữ lại.',
+ 'mountain-unit-count':'Đếm các thanh đo bằng nhau đặt nối tiếp sát nhau dưới ván rồi chọn số lượng.',
+ 'mountain-unit-path':'Kéo hoặc chạm từng viên lát bằng nhau để phủ kín đường; lát xong đếm rồi Alpaca bước qua.',
+ 'mountain-rope-longest':'Chạm dây dài nhất trong ba dây cùng đầu trái, không cần đọc số đo.',
+ 'mountain-basket-winch':'Thu hoặc thả dây từng nấc để giỏ dâu tới đúng bệ; xác nhận khi đã chỉnh xong.',
+ 'mountain-plank-sort':'Đưa từng thanh vào hàng từ ngắn tới dài; giữ phần đã xếp đúng khi chọn nhầm.',
+ 'mountain-label-match':'Lần lượt đọc vạch cuối của thanh đang được chọn và gắn nhãn số; nhãn đúng được giữ lại.',
+ 'mountain-two-span-bridge':'Chọn hai ván khác nhau vừa khoảng cầu, có thể bỏ ván chọn nhầm trước khi khóa mối nối.',
+ 'mountain-bridge-fit':'Chọn một ván có chiều dài vừa hai đầu cầu; xe qua sau đáp án đúng.',
+ 'mountain-estimate-measure':'Đoán trước không chấm điểm; mở thước, căn đầu vật rồi đọc số đo để kiểm tra.',
+ 'mountain-plank-compare':'Chạm ván dài hơn trong hai ván cùng đầu trái; Alpaca Bông đặt ván lên xe. Không hiện số đo hoặc thước.',
+ 'mountain-pole-compare':'Chạm cột cao hơn trong hai cột cùng mặt sàn; chọn đúng mới gắn cờ. Không hiện số đo hoặc thước.',
  SC01:'So sánh hai ngôi nhà, tìm cửa sổ sai rồi thay bằng đúng hình.',
  SC02:'Ghép các mảnh thành chiếc xe giống mẫu; lắp xong bánh quay và xe lăn.',
  SC03:'Lấy đủ bộ khối theo đơn hình ảnh; sửa khối chọn nhầm trước khi giao.',

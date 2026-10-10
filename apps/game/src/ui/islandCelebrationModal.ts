@@ -25,7 +25,7 @@ export class IslandCelebrationModal {
     content.add(art(scene,0,0,'island_celebration_panel',l.h));
     let poses:Phaser.GameObjects.Image[]=[];
     if(info.clapAsset){
-      poses=['open','closed'].map(frame=>framedArt(scene,l.bossX,l.bossFoot,info.clapAsset!,frame,l.bossHeight).setOrigin(.5,1));
+      poses=(info.clapAsset==='boss_measurement_yeti_clap'?['apart','together']:['open','closed']).map(frame=>framedArt(scene,l.bossX,l.bossFoot,info.clapAsset!,frame,l.bossHeight).setOrigin(.5,1));
       poses[0].setVisible(!reduced);poses[1].setVisible(reduced);content.add(poses);
       if(!reduced){let closed=false;this.timers.push(scene.time.addEvent({delay:180,repeat:15,callback:()=>{closed=!closed;poses[0].setVisible(!closed);poses[1].setVisible(closed);}}));}
     }else{

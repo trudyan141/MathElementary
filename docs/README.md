@@ -1,5 +1,10 @@
 # Tài liệu dự án — đọc theo công việc
 
+Bước tiếp theo sau game Núi: [plan review nối client → Lâu Đài → 3.F](phases/phase-03-grade1-expansion/phase3-after-mountain-review-2026-10-11.md). Trạng thái/evidence chỉ ở nhật ký; không đồng nhất publish game với release đảo.
+
+
+Núi DL03–DL15: [contract phần còn lại](phases/phase-03-grade1-expansion/measurement-mountain-remaining-contract.md) chốt các mẫu mới, state/geometry/replay, production art, bộ bản nháp Admin và boss pool; tiến độ chỉ ở nhật ký Núi.
+
 Bắt đầu bằng [AGENTS](../AGENTS.md) và [router](../router/AGENTS.md). [Documentation policy](documentation-policy.md) sở hữu quy trình đọc/ghi/gộp/xóa. Mỗi nội dung có owner bên dưới; tiến độ/evidence/approval/pending chỉ ghi tại [CHANGELOG](CHANGELOG.md).
 
 ## Tìm nhanh
@@ -37,6 +42,10 @@ Dựng hoặc sửa UX/UI: đọc [workflow quyết định UX và review toàn 
 | Làng Cộng | [Gameplay plan](phases/phase-03-grade1-expansion/addition-village-gameplay-review-2026-10-04.md) | Admin actual placement/revision, không dùng snapshot 12/19 |
 | Sông Trừ | [Plan 15 trạm](phases/phase-03-grade1-expansion/subtraction-river-founder-review-2026-10-05.md) | [delivery](phases/phase-03-grade1-expansion/subtraction-river-delivery.md), [art/audio](phases/phase-03-grade1-expansion/subtraction-river-art-and-audio.md) |
 | Thành Phố Hình Khối | [Plan Founder review](phases/phase-03-grade1-expansion/shape-city-founder-review-2026-10-07.md) | mechanic/Admin/shared workflow; tiến độ và quyết định tại CHANGELOG feature `shape_city` |
+| Đỉnh Núi Đo Lường | [Plan Founder review](phases/phase-03-grade1-expansion/measurement-mountain-founder-review-2026-10-09.md) | Đề xuất từng trạm, bốn game mới MN01–MN04, art riêng, audit I1–I3 và Admin/map/boss; tiến độ và quyết định tại CHANGELOG feature `measurement_mountain` |
+| Bản đồ Núi — G1 | [Concept và storyboard](phases/phase-03-grade1-expansion/measurement-mountain-map-contract.md) | Review phong cảnh/ground band trước art runtime; geometry và pipeline dùng chung Sông/City |
+| Núi — DL01 | [Ván nào dài hơn?](phases/phase-03-grade1-expansion/measurement-mountain-dl01-contract.md) | Plan chi tiết hai ván không số, storyboard nhận đồ, asset/context, Admin/replay; trạng thái tại nhật ký Núi |
+| Núi — DL02 | [Cột cờ nào cao hơn?](phases/phase-03-grade1-expansion/measurement-mountain-dl02-contract.md) | Hai cột chung mặt sàn, cờ sau đáp án, family sân/cột/cờ và input/replay/Admin; trạng thái tại nhật ký Núi |
 | Hiệu năng/mobile | [Client performance](architecture/client-performance.md) | [fullscreen review](phases/mobile-fullscreen-review-2026-10-04.md), JSON evidence và log |
 | Auth/config/deploy | [SETUP](../SETUP_AND_DEPLOYMENT.md), đúng phần | FULL_SCREEN_FLOW auth/profile, code/API và log auth |
 | Skill/version/license | [skills-lock](skills-lock.md) | provenance JSON và skill đúng task |

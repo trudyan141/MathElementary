@@ -64,6 +64,8 @@ Sinh biến thể có kiểm chứng đáp án rồi tính chữ ký nội dung 
 
 ### 3.3 Đổi 3 → 2 đồng bộ Admin/client/server
 
+**Phạm vi hiện hành theo yêu cầu tiếp nối:** chuyển toàn bộ trạm thường lớp1 ở mọi đảo sang2 lượt, bao gồm số lượt riêng khác2; boss giữ cấu hình riêng. Giữ nội dung kế hoạch ban đầu bên trên để đối chiếu, nhưng migration/tiến độ phải theo [contract hiện hành](../../architecture/universal-practice-engine.md#chuyển-revision-và-tiến-độ). Chỉ kế thừa publication khi server clone đúng active revision và thay duy nhất số lượt; không tự xác nhận SGK; SGK hiện là tham chiếu tùy chọn cho cả nội dung mới/sửa, giữ compiler và preview đúng revision.
+
 Đổi default game thường và minimum hợp lệ thành 2 trong shared policy, form Tạo/Sửa/OCR, preview, compiler/validator và các fallback liên quan client/server. Admin vẫn có thể chủ động chọn số lượt lớn hơn; boss dùng minimum/policy riêng.
 
 Với trạm đang publish yêu cầu 3 lượt trong hai đảo: tạo immutable revision mới yêu cầu 2 từ payload hiện hành, giữ ID/thứ tự/đáp án/kỹ năng/asset/phần thưởng; preview và publish theo phạm vi được Founder duyệt. Không sửa âm thầm revision lịch sử hoặc chỉ override phía client. Xác nhận API trả đúng revision/policy mới và cache catalog nhận thay đổi.

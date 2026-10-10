@@ -563,8 +563,9 @@ export default function NewGamePage() {
             <summary className="cursor-pointer text-sm font-semibold text-primary hover:underline">
               {node
                 ? `Đã liên kết mục tiêu SGK: ${node.skill_name_vi}`
-                : "Liên kết với chuẩn kỹ năng SGK Kết Nối Tri Thức (Tùy chọn)"}
+                : "Tham chiếu SGK (tùy chọn)"}
             </summary>
+            <p className="mt-3 text-sm text-muted-foreground">SGK là tham chiếu tùy chọn. Không liên kết vẫn có thể tạo, chơi thử và xuất bản game.</p>
             <div className="mt-4 grid gap-4 sm:grid-cols-1">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-muted-foreground block">
@@ -576,7 +577,7 @@ export default function NewGamePage() {
                   onChange={(e) => setNodeId(e.target.value)}
                   className="w-full rounded-xl border border-border/85 bg-card px-3.5 py-2.5 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
                 >
-                  <option value="">Chưa gắn — lưu nháp và chơi thử trước</option>
+                  <option value="">Không liên kết SGK</option>
                   {nodes.map((n) => (
                     <option key={n.node_id} value={n.node_id}>
                       {n.skill_name_vi} · {n.topic_name_vi}
@@ -591,7 +592,7 @@ export default function NewGamePage() {
                   Chủ đề: <strong>{node.topic_name_vi}</strong>.{" "}
                   {node.is_verified
                     ? "✓ Đã đối chiếu chính thức với ấn bản SGK Kết Nối Tri Thức."
-                    : "Chưa đối chiếu; sẽ được thẩm định trước khi xuất bản chính thức."}
+                    : "Chưa đối chiếu; vẫn có thể xuất bản sau khi kiểm tra và chơi thử."}
                 </p>
               )}
             </div>

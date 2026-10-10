@@ -7,7 +7,7 @@ import { prefersReducedMotion } from '../services/preferences';
 const questionContexts = new WeakMap<Phaser.Scene, string>();
 
 /** Shared parchment, runtime question text; preference only hides this caption. */
-export function levelRequirements(scene: Phaser.Scene, title: string, prompt: string) {
+export function levelRequirements(scene: Phaser.Scene, title: string, prompt: string,options:{large?:boolean}={}) {
   // Read the instruction whenever a question is shown; Grade 1 players may not
   // be able to read the caption. speakPrompt respects the voice/mute settings.
   if (!questionContexts.has(scene)) scene.events.once('shutdown', () => { questionContexts.delete(scene); soundService.stopVoice(); });
@@ -27,16 +27,27 @@ export function levelRequirements(scene: Phaser.Scene, title: string, prompt: st
     }).setOrigin(.5)
   ]);
   const titleText=panel.list[1] as Phaser.GameObjects.Text, questionText=panel.list[2] as Phaser.GameObjects.Text;
+  if(options.large){
+    const padding=24,contentWidth=width*.84-padding*2;
+    titleText.setFontSize(32).setWordWrapWidth(contentWidth);
+    questionText.setFontSize(48).setWordWrapWidth(contentWidth);
+  }
   const contentHeight=titleText.height+questionText.height+56;
-  const panelHeight=Math.max(150,contentHeight);
+  // Large-caption consumers use the parchment interior (18%..82%), excluding wood/leaves.
+  const panelHeight=options.large?Math.max(220,(titleText.height+questionText.height+14+40)/.64):Math.max(150,contentHeight);
   (panel.list[0] as Phaser.GameObjects.Image).setDisplaySize(width,panelHeight);
   panel.setY(Math.max(90,panelHeight/2+12));
   titleText.setY(-panelHeight/2+24+titleText.height/2);
   questionText.setY(titleText.y+titleText.height/2+12+questionText.height/2);
+  if(options.large){
+    titleText.setY(-panelHeight*.32+20+titleText.height/2);
+    questionText.setY(titleText.y+titleText.height/2+14+questionText.height/2);
+  }
   // A sibling of the caption: hiding words does not hide the replay control.
   const listen = scene.add.container(panel.x + width / 2 + 70, 110).setDepth(26);
   const speaker = art(scene, 0, 0, 'audio_speaker', 62);
   listen.add(speaker).setSize(96, 96).setInteractive({ useHandCursor: true });
+  panel.setData('listenControl',listen);
   let pressed: number | undefined, lastTap = -Infinity;
   listen.on('pointerdown', (p: Phaser.Input.Pointer) => { pressed = p.id; });
   listen.on('pointerout', () => { pressed = undefined; });
