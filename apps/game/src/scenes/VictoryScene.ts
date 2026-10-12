@@ -8,7 +8,7 @@ import { gameApi } from '../services/api';
 import { soundService } from '../services/audio';
 import { HERO_IDS, loadShared, art, framedArt, gameButton, numberDisplay, setNumberDisplayValue, contentFrame } from '../ui/gameplayArt';
 import {isPreviewWindow,pinned,leavePinned} from '../services/pinnedRuntime';
-import {islandCelebrationFor,isIslandBossLevel,celebrationSeen,claimCelebration,type IslandCelebration} from '../models/islandCelebration';
+import {ISLAND_CELEBRATIONS,completedKingdomRegions,islandCelebrationFor,isIslandBossLevel,celebrationSeen,claimCelebration,type IslandCelebration} from '../models/islandCelebration';
 import {IslandCelebrationModal} from '../ui/islandCelebrationModal';
 import celebrationSound from '../../public/assets/shared/audio/sfx/celebration-sound-manifest.json';
 
@@ -89,7 +89,7 @@ export class VictoryScene extends Phaser.Scene {
     if(this.result&&!isPreviewWindow()){
       const mapped=blueprintForLevel(this.result.levelId,this.result.practice,this.result.contentVersionId);
       const boss=mapped?isIslandBossLevel(mapped.blueprint,getActiveCatalog().some(entry=>entry.levelId===this.result!.levelId&&entry.isBoss)):false;
-      this.celebration=islandCelebrationFor(this.result,mapped?.blueprint,boss,gameApi.getProfile().childId);
+      this.celebration=islandCelebrationFor(this.result,mapped?.blueprint,boss,gameApi.getProfile().childId,completedKingdomRegions(gameApi.getProfile().completedLevels,Object.fromEntries(Object.keys(ISLAND_CELEBRATIONS).map(region=>[region,gameApi.getCachedLearningCatalog(region)]))));
       if(this.celebration&&celebrationSeen(this.celebration))this.celebration=undefined;
     }
   }

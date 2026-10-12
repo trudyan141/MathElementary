@@ -1,3 +1,4 @@
+import {CASTLE_PROFILES,castleDefault,compileCastle,castleVariants} from './time-castle-games';
 import {CITY_PROFILES,cityDefault,compileCity,cityVariants} from './shape-city-games';
 import {MOUNTAIN_PROFILES,mountainDefault,compileMountain,randomMountain} from './mountain-games';
 import {RIVER_PROFILES,riverDefault,compileRiver,randomRiver} from './river-games';
@@ -19,6 +20,7 @@ export const PHASE3_PROFILES=[
  ...RIVER_PROFILES,
  ...CITY_PROFILES,
  ...MOUNTAIN_PROFILES,
+ ...CASTLE_PROFILES,
  ['B10','Boss đúng 10 câu','review_manifest','review'],
 ] as const;
 export type Phase3Question={id:string;expected:string|number;options:(string|number)[];prompt:string;data:Record<string,any>};
@@ -30,6 +32,7 @@ export const SOLID_IDS=Object.keys(SOLID_ASSETS);
 export const SHAPE_NAMES:Record<string,string>={circle:'hình tròn',square:'hình vuông',triangle:'hình tam giác',rectangle:'hình chữ nhật',cube:'khối lập phương',cuboid:'khối hộp chữ nhật',cylinder:'khối trụ',cone:'khối nón'};
 export const WEEK_NAMES=['thứ hai','thứ ba','thứ tư','thứ năm','thứ sáu','thứ bảy','chủ nhật'];
 export function phase3Default(profile:string):Record<string,any>{
+ if(CASTLE_PROFILES.some(p=>p[0]===profile))return castleDefault(profile);
  if(MOUNTAIN_PROFILES.some(p=>p[0]===profile))return mountainDefault(profile);
  if(CITY_PROFILES.some(p=>p[0]===profile))return cityDefault(profile);
  if(RIVER_PROFILES.some(p=>p[0]===profile))return riverDefault(profile);
@@ -51,6 +54,7 @@ export function phase3Default(profile:string):Record<string,any>{
 export function compilePhase3(id:string,mechanic:string,raw:Record<string,any>){
  const d=JSON.parse(JSON.stringify(raw)) as Record<string,any>;if(d.schemaVersion!==1)throw Error('Phase 3 cần schemaVersion 1');
  if(mechanic==='measure_length'&&(d.mountainVersion!==undefined||MOUNTAIN_PROFILES.some(p=>p[0]===d.profile)))return compileMountain(id,d);
+ if(d.castleVersion!==undefined||CASTLE_PROFILES.some(p=>p[0]===d.profile))return compileCastle(id,mechanic,d);
  const profile=PHASE3_PROFILES.find(p=>p[0]===d.profile&&p[2]===mechanic);if(!profile||d.mode!==profile[3]&&!(d.adventureVersion===2&&['A03','S03','A06','S05'].includes(d.profile)&&d.mode==='two_ops'))throw Error('Profile / chế độ không khớp mechanic');
  if(mechanic==='task_variant'&&d.cityVersion===1)return compileCity(id,d);
  if(mechanic==='task_variant'&&d.riverVersion===1)return {data:d,questions:compileRiver(id,d),screenId:PHASE3_SCREENS[mechanic]};
@@ -110,6 +114,7 @@ export function compilePhase3(id:string,mechanic:string,raw:Record<string,any>){
 }
 /** Finite deterministic recipes; caller recompiles and falls back to original on invalid authoring. */
 export function randomPhase3(mechanic:string,data:Record<string,any>,int:(min:number,max:number)=>number){
+ if(data.castleVersion===1){const variants=castleVariants(data);return variants.length?variants[int(0,variants.length-1)]:data;}
  if(mechanic==='measure_length'&&data.mountainVersion===1)return randomMountain(data,int);
  if(mechanic==='task_variant'&&data.cityVersion===1){const variants=cityVariants(data);return variants[int(0,variants.length-1)];}
  if(mechanic==='task_variant'&&data.riverVersion===1)return randomRiver(data,int);

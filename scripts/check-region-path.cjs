@@ -17,20 +17,21 @@ class Object2D {
   setAngle(v) {this.angle=v;return this;} setDepth() { return this; } setTint(v) { this.tint=v;return this; }
   setAlpha(v) { this.alpha=v;return this; } setVisible(v) { this.visible=v;return this; }
   setData(k,v) { this.data[k]=v;return this; } getData(k) { return this.data[k]; }
-  setInteractive() { this.interactive=true;return this; } disableInteractive() { this.interactive=false;return this; }
+  setInteractive() { this.interactive=true;this.input={enabled:true};return this; } disableInteractive() { this.interactive=false;if(this.input)this.input.enabled=false;return this; }
   setColor(v) { this.color=v;return this; } setText(v) { this.text=v;return this; }
   setFlipX(v) { this.flipX=v;return this; } setSize() {return this;}
-  on(k,fn) { this.handlers[k]=fn;return this; } add(v) { this.list.push(...(Array.isArray(v)?v:[v]));return this; }
+  on(k,fn) { this.handlers[k]=fn;return this; } add(v) { for(const child of (Array.isArray(v)?v:[v])){this.list.push(child);child.parentContainer=this;}return this; }
   fillStyle() {return this;} lineStyle(){return this;} fillEllipse(){return this;} strokeLineShape(){return this;}
+  getWorldTransformMatrix() { let x=this.x,y=this.y,p=this.parentContainer;while(p){x+=p.x;y+=p.y;p=p.parentContainer;}return {tx:x,ty:y,applyInverse:(px,py)=>({x:px-x,y:py-y})}; }
   destroy() { this.destroyed=true; }
 }
 const Phaser = { Scene: class {}, Geom: { Line: class {} }, Math: { Clamp: (n,a,b)=>Math.max(a,Math.min(b,n)) }, Scenes: { Events: { SHUTDOWN: 'shutdown' } } };
 function loadTS(file) {
-  const source=ts.transpileModule(fs.readFileSync(file,'utf8'), { compilerOptions: { module:ts.ModuleKind.CommonJS, target:ts.ScriptTarget.ES2022, esModuleInterop:true }}).outputText;
+  const source=ts.transpileModule(fs.readFileSync(file,'utf8').replaceAll('import.meta.env', '({ VITE_API_BASE_URL: "https://api.test" })'), { compilerOptions: { module:ts.ModuleKind.CommonJS, target:ts.ScriptTarget.ES2022, esModuleInterop:true }}).outputText;
   const module={exports:{}};
   const req=(id)=>{
     if(id==='phaser') return Phaser;
-    if(id.endsWith('/services/api')) return {gameApi:{getProfile:()=>({childId:'test-child'}),updateProfile:()=>calls.push('profile-update')}};
+    if(id.endsWith('/services/api') || (id==='./api' && file.includes('/services/')))  return {gameApi:{getProfile:()=>({childId:'test-child',completedLevels:[]}),getCampaignPlayCount:()=>0,updateProfile:()=>calls.push('profile-update')}};
     if(id.endsWith('/services/audio')) return {soundService:{playPop(){},speakPrompt(){},stopVoice(){}}};
     const target=path.resolve(path.dirname(file),id);
     return id.endsWith('.json')?JSON.parse(fs.readFileSync(target,'utf8')):loadTS(target+'.ts');
@@ -43,7 +44,7 @@ const {WorldMapScene}=loadTS(path.join(root,'apps/game/src/scenes/WorldMapScene.
 function fixture(reduced=false) {
   const scene=new WorldMapScene(), queue=[];
   Object.assign(scene,{currentView:'region-level-path',chosenAvatarKey:'chibi_miu_cat',currentLevelId:'nf_001',completedLevels:['nf_001'],reducedMotion:reduced,
-    textures:{get:()=>({has:()=>true})},time:{addEvent(config){return {...config,remove(){}};},delayedCall(delay,callback){return {delay,callback,remove(){}};}},scale:{width:1920,height:1080,displaySize:{width:960},off(){}},registry:{get(){},set(){}},
+    textures:{get:()=>({has:()=>true,getSourceImage:()=>({width:2560,height:1080})})},time:{addEvent(config){return {...config,remove(){}};},delayedCall(delay,callback){return {delay,callback,remove(){}};}},scale:{width:1920,height:1080,displaySize:{width:960},off(){}},registry:{get(){},set(){}},
     input:{on(){},off(name){calls.push('off:'+name);}},game:{events:{emit:(name,data)=>calls.push({name,data})}},scene:{manager:{keys:{}},start(){throw Error('Unexpected scene handoff');}}});
   const create=(x,y,key)=>new Object2D(x,y,key);
   scene.add={image:create,text:create,zone:create,container:create,graphics:()=>create(0,0)};
@@ -62,7 +63,7 @@ function fixture(reduced=false) {
   return {scene,flush};
 }
 const levels=model.layoutPath(model.FOREST_CATALOG,1080);
-assert.equal(levels.length,10);
+assert.equal(levels.length,model.FOREST_CATALOG.length);assert.equal(levels.at(-1).levelId,'nf_010');assert.equal(levels.filter(l=>l.isBoss).length,1);
 assert.equal(model.levelAccess(levels,'nf_002',[]),'locked');
 assert.equal(model.levelAccess(levels,'nf_002',['nf_001']),'available');
 assert.equal(model.levelAccess(levels,'nf_010',[],true),'available');
@@ -79,8 +80,8 @@ let f=fixture();
 assert.equal(f.scene.levelNodes.get('nf_003').hit.interactive,false,'Locked node is inert');
 assert.equal(f.scene.pathActors.y,levels[0].y+14);
 const node=f.scene.levelNodes.get('nf_002').hit;
-const pointer={id:1,x:500,y:700,isDown:true};
-f.scene.onPathPointerDown(pointer,[node]);f.scene.onPathPointerMove({...pointer,x:540});f.scene.onPathPointerUp({...pointer,x:540},[node]);
+const nm=node.getWorldTransformMatrix();const pointer={id:1,x:nm.tx,y:nm.ty,isDown:true};
+f.scene.onPathPointerDown(pointer,[node]);f.scene.onPathPointerMove({...pointer,x:pointer.x+40});f.scene.onPathPointerUp({...pointer,x:pointer.x+40},[node]);
 assert.equal(f.scene.isMovingHero,false,'Swipe must not trigger a hop');
 f.scene.onPathPointerDown(pointer,[node]);f.scene.onPathPointerUp(pointer,[node]);assert.equal(f.scene.isMovingHero,true);
 f.scene.onPathPointerDown(pointer,[node]);f.scene.onPathPointerUp(pointer,[node]);f.flush();
@@ -104,10 +105,10 @@ for (const reduced of [false,true]) {
  const create=(x,y,key)=>new Object2D(x,y,key);
  Object.assign(scene,{reducedMotion:reduced,scale:{width:1920,height:1080},overviewContainer:create(0,0),regionGroups:groups,gameTexts:[],add:{container:(x,y,children)=>create(x,y).add(children||[]),image:create,text:create},tweens:{add(c){queue.push({c,stopped:false});return {};},killTweensOf(t){queue.filter(v=>v.c.targets===t).forEach(v=>v.stopped=true);}}});
  scene.createLockedGrayscaleIsland({relX:.5,relY:.5,width:240,height:180,textureKey:'locked',nameVi:'Vùng khóa'});
- const island=groups[0],hit=island.list[0],clouds=island.list.slice(1,4);
+ const island=groups[0].group,hit=island.list[0],clouds=island.list.slice(1,4);
  hit.handlers.pointerover();hit.handlers.pointerout();hit.handlers.pointerover();
  for(const cloud of clouds){assert.equal(queue.filter(v=>!v.stopped&&v.c.targets===cloud).length,reduced?0:1);assert.equal(queue.filter(v=>!v.stopped&&v.c.targets===cloud.list[0]&&v.c.repeat===-1).length,reduced?0:1);}
- hit.handlers.pointerup();
+ hit.handlers.pointerup({id:99});
  for(const cloud of clouds)assert.equal(queue.filter(v=>!v.stopped&&v.c.targets===cloud).length,reduced?0:1);
 }
 console.log('PASS: cloud reversal replaces transitions without fighting idle bobbing; reduced motion skips both.');

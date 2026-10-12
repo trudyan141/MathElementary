@@ -6,13 +6,14 @@ export function offlineCachePlugin(resolveAsset = path => path.replace(/^\//, ''
   return { name: 'forest-offline-cache', apply: 'build', generateBundle(_options, bundle) {
     const publicDir = resolve(process.cwd(), 'public');
     const shared = JSON.parse(readFileSync(resolve(publicDir, 'assets/shared/asset-manifest.json')));
+    const heroPaths=Object.fromEntries(Object.entries(shared.families.hero_characters.assets).filter(([id,a])=>id.startsWith('chibi_')&&/-idle(?:-v[0-9]+)?[.]png$/.test(a.path)).map(([id,a])=>[id,'/heroes/'+a.path.split('/heroes/')[1].split('/')[0]+'/']));
     const phase = JSON.parse(readFileSync(resolve(publicDir, 'assets/phase1/asset-manifest.json')));
     const files = new Set(), originals = new Map();
     function add(path) { const url = '/' + resolveAsset(path); files.add(url); originals.set(url, '/' + path); }
     function collect(value) {
       if (!value || typeof value !== 'object') return;
       if (value.status?.startsWith('rejected') || value.status?.startsWith('unused') || value.assetId?.includes('model_ref')) return;
-      if (typeof value.path === 'string' && /\.(png|svg|mp3)$/.test(value.path) && existsSync(resolve(publicDir, value.path))) add(value.path);
+      if (typeof value.path === 'string' && /\.(png|webp|svg|mp3)$/.test(value.path) && existsSync(resolve(publicDir, value.path))) add(value.path);
       Object.values(value).forEach(collect);
     }
     collect(shared.families); collect(phase.screens);
@@ -43,7 +44,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=aw
 function cacheable(request){const url=new URL(request.url);return request.method==='GET'&&url.origin===self.location.origin&&!url.pathname.startsWith('/api/')&&(artSet.has(url.pathname)||shellSet.has(url.pathname));}
 self.addEventListener('fetch',event=>{const request=event.request,url=new URL(request.url);if(request.mode==='navigate'&&url.origin===self.location.origin&&!url.pathname.startsWith('/api/')){event.respondWith(fetch(request).catch(()=>caches.open(CACHE).then(cache=>cache.match('/index.html'))));return;}if(!cacheable(request))return;event.respondWith((async()=>{const cache=await caches.open(artSet.has(url.pathname)?ASSET_CACHE:CACHE),stored=await cache.match(url.pathname);if(stored)return stored;const response=await fetch(request);if(response.ok&&response.type!=='opaque')try{await cache.put(url.pathname,response.clone());}catch{}return response;})());});
 const warming=new Map();
-self.addEventListener('message',event=>{if(event.data?.type!=='WARM_FOREST')return;const hero=event.data.heroId,heroPaths={chibi_bo_superman:'/heroes/bo/',chibi_miu_cat:'/heroes/miu/',chibi_dino:'/heroes/dino/'};if(!heroPaths[hero])return;if(warming.has(hero)){event.waitUntil(warming.get(hero));return;}const task=(async()=>{const cache=await caches.open(ASSET_CACHE),urls=ART.filter(url=>{const path=ORIGINALS[url]||url;return !path.includes('/heroes/')||path.includes(heroPaths[hero])||/-(idle|blink|greet)(-v[0-9]+)?[.]png$/.test(path);});let loaded=0;for(const url of urls){try{if(!await cache.match(url)){const response=await fetch(url,{credentials:'omit'});if(!response.ok)continue;await cache.put(url,response);}loaded++;}catch{}}event.source?.postMessage({type:'FOREST_CACHE',heroId:hero,ready:loaded===urls.length,loaded,total:urls.length});})().finally(()=>warming.delete(hero));warming.set(hero,task);event.waitUntil(task);});`;
+self.addEventListener('message',event=>{if(event.data?.type!=='WARM_FOREST')return;const hero=event.data.heroId,heroPaths=${JSON.stringify(heroPaths)};if(!heroPaths[hero])return;if(warming.has(hero)){event.waitUntil(warming.get(hero));return;}const task=(async()=>{const cache=await caches.open(ASSET_CACHE),urls=ART.filter(url=>{const path=ORIGINALS[url]||url;return !path.includes('/heroes/')||path.includes(heroPaths[hero])||/-selection-(blink|greet)-v[0-9]+[.]webp$/.test(path)||/-(idle|blink|greet)(-v[0-9]+)?[.]png$/.test(path);});let loaded=0;for(const url of urls){try{if(!await cache.match(url)){const response=await fetch(url,{credentials:'omit'});if(!response.ok)continue;await cache.put(url,response);}loaded++;}catch{}}event.source?.postMessage({type:'FOREST_CACHE',heroId:hero,ready:loaded===urls.length,loaded,total:urls.length});})().finally(()=>warming.delete(hero));warming.set(hero,task);event.waitUntil(task);});`;
     new Script(source, { filename: 'sw.js' });
     this.emitFile({ type: 'asset', fileName: 'sw.js', source });
   } };

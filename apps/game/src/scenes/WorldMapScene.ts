@@ -138,7 +138,7 @@ export class WorldMapScene extends Phaser.Scene {
   private mapRequests:Partial<Record<AuthoredMapRegionId,number>>={};
   private mapSnapshot(regionId:string){return isAuthoredMapRegion(regionId)?this.mapSnapshots[regionId]:undefined;}
   private pendingOverviewRefresh=false;
-  private defaultAuthoredBackground(regionId:string){return regionId==='measurement_mountain'?'measurement_mountain_path_tile_v2':regionId==='shape_city'?'shape_city_path_tile_v2':'subtraction_river_path_tile_v5';}
+  private defaultAuthoredBackground(regionId:string){return regionId==='time_castle'?'time_castle_path_tile_v1':regionId==='measurement_mountain'?'measurement_mountain_path_tile_v2':regionId==='shape_city'?'shape_city_path_tile_v2':'subtraction_river_path_tile_v5';}
   private authoredConfig():RegionMapConfig|undefined{return this.mapSnapshot(this.selectedRegionId)?.map?.config;}
   private layoutLevels(){return layoutPath(getActiveCatalog(this.selectedRegionId),this.scale.height,this.selectedRegionId,this.authoredConfig());}
   private riverPlayable(regionId:AuthoredMapRegionId='subtraction_river'){const snapshot=this.mapSnapshot(regionId);return !!snapshot?.released&&!!snapshot.map&&snapshot.levels.filter(p=>p.isBoss).length===1&&snapshot.levels.filter(p=>!p.isBoss).length>=10;}
@@ -210,7 +210,7 @@ export class WorldMapScene extends Phaser.Scene {
       width: 370,
       height: 326,
       isActive: false,
-      hintLockedVi: 'Lâu Đài Thời Gian sẽ mở cánh cửa kỳ diệu sau khi bé tốt nghiệp Rừng Số Học!'
+      hintLockedVi: 'Con chinh phục Đỉnh Núi Đo Lường để đến Lâu Đài Thời Gian nhé!'
     }
   ];
 
@@ -263,9 +263,7 @@ export class WorldMapScene extends Phaser.Scene {
     image('chibi_soft_glow', 'assets/shared/fx/chibi-soft-glow.png');
 
     // 5. Tải nhân vật Chibi và Sóc Nene
-    if (chosen === 'chibi_bo_superman') image('chibi_bo_superman', 'assets/shared/characters/heroes/bo/bo-idle.png');
-    if (chosen === 'chibi_miu_cat') image('chibi_miu_cat', 'assets/shared/characters/heroes/miu/miu-idle.png');
-    if (chosen === 'chibi_dino') image('chibi_dino', 'assets/shared/characters/heroes/dino/dino-idle.png');
+    if(HERO_IDS.includes(chosen as typeof HERO_IDS[number])){loadShared(this,[chosen]);required.push(chosen);}
     image('nene_idle', 'assets/shared/characters/nene/nene-idle.png');
     if (view === 'world-overview') image('nene_wave', 'assets/shared/characters/nene/nene-wave.png');
     return required;

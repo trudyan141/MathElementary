@@ -47,7 +47,9 @@
     "db:migrate:gallery": "pnpm --filter @math-for-kids/web db:migrate:gallery",
     "check:shape-city": "node scripts/check-shape-city.cjs",
     "check:shape-city-authoring": "pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-shape-city-authoring.ts",
-    "check:optional-curriculum": "node scripts/check-optional-curriculum.cjs"
+    "check:optional-curriculum": "node scripts/check-optional-curriculum.cjs",
+    "check:time-castle": "pnpm --filter @math-for-kids/web exec tsx ../../scripts/check-time-castle.ts && node scripts/check-castle-calendar-renderer.cjs",
+    "check:completion-bell": "node scripts/check-completion-bell.cjs"
   },
   "workspaces": [
     "apps/*",

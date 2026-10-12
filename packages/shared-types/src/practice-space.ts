@@ -1,3 +1,4 @@
+import {castleVariants,castleIdentity} from './time-castle-games';
 import {MOUNTAIN_ACTIVITY_PROFILES,mountainActivityVariants,mountainActivityIdentity} from './mountain-activities';
 import {cityTask,cityVariants} from './shape-city-games';
 import {riverDomain} from './river-games';
@@ -45,7 +46,9 @@ export function exactPracticeSpace(base:PrebuiltLevelBlueprint):PracticeSpace{
  let space:Space<any>=values([null]),read:(d:Data,v:Data)=>any=()=>null,write:(d:Data,x:any)=>void=()=>{},config:any=[m],supported=true;
  const fields=(names:string[],ranges:Space<any>[])=>{space=product(ranges);read=data=>names.map(n=>data[n]);write=(data,x)=>names.forEach((n,i)=>data[n]=x[i]);config=[m,names,ranges.map(r=>r.size.toString())];};
  const pair=(minA:number,maxA:number,minB:number,maxB:number,valid:(a:number,b:number)=>boolean)=>{const pairs:number[][]=[];for(let a=minA;a<=maxA;a++)for(let b=minB;b<=maxB;b++)if(valid(a,b))pairs.push([a,b]);return values(pairs);};
- if(m==='tap_count'){
+ if(d.castleVersion===1){
+  const variants=castleVariants(d),identities=variants.map(castleIdentity);space=values(identities);read=data=>castleIdentity(data);write=(data,x)=>{const i=identities.findIndex(v=>JSON.stringify(v)===JSON.stringify(x));if(i>=0)Object.assign(data,variants[i]);};config=[m,d.profile,d.practiceHourMin,d.practiceHourMax,d.daysInMonth];
+ }else if(m==='tap_count'){
   const min=id==='nf_001'?1:id==='nf_002'?6:Number(d.minCount??(Number(d.targetCount)>5?6:1)),max=id==='nf_001'?5:id==='nf_002'?10:Number(d.maxCount??(Number(d.targetCount)>5?10:5));
   space=integers(Math.max(1,min),Math.min(10,max));read=data=>data.targetCount;write=(data,n)=>{data.targetCount=n;data.spawnCount=n;delete data.spawnPositions;};config=[m,min,max];
  }else if(m==='drag_drop'||m==='story'||m==='compare_balance'&&typeof d.bearPears==='number'){
@@ -164,6 +167,7 @@ function integersRank(size:bigint):Space<bigint>{return {size,at:r=>r,rank:r=>ty
 export function taskIdentity(level:PrebuiltLevelBlueprint):unknown[]{
  const d=level.gameplayData as Data,v=level.deterministicValidation as Data,m:string=level.mechanicType;
  let context:unknown=null,value:unknown;
+ if(d.castleVersion===1)return [m,d.profile,castleIdentity(d)];
  if(m==='tap_count')value=d.targetCount;
  else if(m==='select_extreme'){context=d.target;value=d.options.map((o:any)=>o.value).sort((a:number,b:number)=>a-b);}
  else if(m==='count_by_category'){context=d.groups.map((g:any)=>g.groupId);value=d.groups.map((g:any)=>g.count);}

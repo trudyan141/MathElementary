@@ -1,6 +1,22 @@
+Gallery batch/upload/status có deadline30giây, resume từ trạng thái server khi hết hạn; không mất ảnh đã lưu. Capture/handshake có deadline riêng theo [contract gallery](docs/phases/phase-03-grade1-expansion/admin-game-gallery.md).
+
+Kiểm gate hồi quy dùng catalog/seed mở rộng và campaign theo revision; OCR hợp lệ lưu nháp/pending, Admin xác nhận preview đúng revision rồi mới xuất bản. Preview không đọc bộ nhớ hồ sơ/map của bé; ID trạm thiếu trong catalog được khóa. Chạy `pnpm check:phase1` và `pnpm check:phase2` cùng các check domain khi sửa luồng này.
+
+Lâu Đài dùng [contract map/chinh phục sáu đảo](docs/phases/phase-03-grade1-expansion/time-castle-map-contract.md): Admin lưu nháp/xuất bản map qua pipeline chung, client đọc snapshot published; popup Rồng có hai frame vỗ tay và chỉ chúc hoàn tất Vương Quốc khi đủ boss sáu vùng của đúng hồ sơ. Gate cuối theo [3.F](docs/phases/phase-03-grade1-expansion/verification-and-release.md), evidence tại [nhật ký](docs/CHANGELOG.md#time-castle-plan-2026-10-11).
+
+Founder kiểm vị trí NPC Lâu Đài ở game thường và các nguồn boss, desktop/mobile/rotate: Cú (Rùa ở bài bữa sáng) đứng lề trái, không đè Rồng/bánh răng bên phải, avatar/Nene phía dưới, thẻ chọn hoặc đồng hồ giữa màn. Hai bài hẹn giữ actor theo ô bài. `pnpm check:time-castle` kiểm bounds source; gallery ảnh mới/device QA pending.
+
+Manual QA TG09: ngày đích chỉ hiện “?” cho thứ, giữ số ngày; tap/drag bay đúng dấu hỏi rồi hiện lựa chọn. TG10 và Hẹn Rùa ngày mai TG11: số1–2–3 nằm trong header xanh lớn hơn, không chạm tên thứ. Chạy `pnpm check:time-castle`; gallery ảnh thật vẫn qua action được phép.
+
+Manual QA TG05/TG07/TG08: Hôm qua bên trái Hôm nay, Ngày mai bên phải; chạm/kéo thẻ thứ → thẻ bay vào ô “?” → hiện thứ vừa chọn rồi chấm; thả ngoài không ghi attempt, pause/resize/reduced motion không chấm hai lần. TG12: tên thứ ở giữa header xanh, không chạm đồng hồ/đường viền. `pnpm check:time-castle` bao gồm fixture renderer cho luồng này; ảnh gallery và đọc rõ trên thiết bị cần Founder QA.
+
+Khi sửa nút hoàn thành dùng chung, chạy `pnpm check:completion-bell`, `pnpm check:time-castle`, `pnpm check:mountain-activities`, `pnpm check:addition-village`, `pnpm check:template-gallery` và typecheck. Founder manual kiểm chuông ở các game trước đây dùng bàn tay: chạm/rung/tiếng chuông, mute, reduced motion, pause/thoát; cập nhật ảnh mẫu qua action gallery được phép. [Contract chuông](docs/phases/phase-03-grade1-expansion/mechanic-contracts.md#chuông-hoàn-thành-dùng-chung).
+
+Khi manual kiểm TG02, kiểm nhãn Kim giờ/Kim phút nằm trọn header xanh72px, tách khỏi hình kim; lắp hai kim rồi đổi chọn Kim giờ/Kim phút: dấu chọn ở ô và mặt số phải khớp; thử kéo, +1, phím mũi tên, pause/resize và đổi lại kim. Ô trống không chỉnh góc ẩn. Preview Admin và client dùng cùng renderer; ảnh mẫu cần Thử lại ảnh/Tạo lại theo contract gallery sau đổi source. [Contract Thời gian](docs/phases/phase-03-grade1-expansion/mechanic-contracts.md#lâu-đài--castleversion1).
+
 Núi dùng authored snapshot chung Sông/City, prerequisite boss City hoặc Vượt cấp chung; capability không tự xuất bản/mở map Admin. [Các bước Founder kiểm client](docs/phases/phase-03-grade1-expansion/phase3-after-mountain-review-2026-10-11.md#founder-kiểm-tuyến-client-như-thế-nào).
 
-Lộ trình sau game Núi: hoàn tất snapshot/API/map availability và tuyến client trước Lâu Đài Thời Gian, rồi nghiệm thu sáu đảo 3.F. [Plan review](docs/phases/phase-03-grade1-expansion/phase3-after-mountain-review-2026-10-11.md); publish game, publish map, release client và deploy là các bước riêng.
+Lâu Đài dùng cùng pipeline authored map/snapshot/Admin với Sông/City/Núi, không thêm cấu hình ENV hay quyền riêng theo đảo. [Plan đảo cuối](docs/phases/phase-03-grade1-expansion/time-castle-founder-review-2026-10-11.md) mô tả authoring/default/replay/gallery đến release/3.F. Kho game → Lớp1 → Lâu Đài → **Lưu 13 bản nháp Lâu Đài** lưu bộ TG01–TG13 để Founder test chung; **Xem game đã lưu** mở đúng revision Admin. Boss nháp dùng pool nguồn nháp để review, điều kiện publish vẫn cần10 nguồn published. Chạy `pnpm check:time-castle`, `pnpm typecheck`, `pnpm check:teacher-forms`, `pnpm check:template-gallery` và `pnpm build:game` khi sửa bộ này; [checklist tuyến Núi](docs/phases/phase-03-grade1-expansion/phase3-after-mountain-review-2026-10-11.md) giữ phần kiểm client. Dùng snapshot API/revision để phân biệt publish game, map release và deploy; không dùng preview làm bằng chứng đã release.
 
 Boss Núi DL15 dùng bố cục chung cho giới thiệu và hoàn thành: hai hàng cờ phía trên cửa, số10 riêng bên trái, trạm đóng/mở không bị che; nút Giúp bạn ấy thẳng tâm cửa. [Contract Núi](docs/phases/phase-03-grade1-expansion/measurement-mountain-remaining-contract.md#dl15-cờ-không-che-trạm-ngắm-sao).
 
@@ -72,7 +88,10 @@ Phần này hướng dẫn bạn cài đặt, tạo database và chạy cả 2 p
 
 ---
 
-### Bước A1: Cài Đặt Dependencies (Monorepo)
+#
+Bộ model/action của12bạn Chibi theo [character-asset-family.md](docs/phases/phase-01-mvp-client/character-asset-family.md). Cả12bạn chọn được theo catalog client/server chung, lưu hồ sơ và vào bản đồ/gameplay bằng đúng `chosenAvatarId`. Màn tạo hồ sơ chỉ preload24strip blink/greet WebP256px; roster chỉ tải blink của hồ sơ đang có. Build/deploy Game và Web cùng revision để API nhận9ID mới; không migration/ENV mới. Phụ kiện tủ đồ9bạn mới chờ fit riêng, màn hiện thông báo an toàn; không gắn đồ/nhân vật thay thế. Source checks không thay Founder Canvas/device QA.
+
+## Bước A1: Cài Đặt Dependencies (Monorepo)
 
 Mở terminal tại thư mục gốc `MathElementary/`:
 
@@ -282,7 +301,7 @@ pnpm dev:web
 pnpm --filter @math-for-kids/web worker:documents
 ```
 
-- 👉 Tiến trình worker này sẽ lắng nghe hàng đợi `admin_job_outbox`, tự động đọc tệp từ Cloudflare R2, gửi qua Gemini AI OCR bóc tách câu hỏi, **tự động ánh xạ ngữ nghĩa (AI Auto-Mapping) vào mini-game tối ưu từ Game Catalog, kiểm định tính hợp lệ toán học (Deterministic Validation), và tự động duyệt thẳng (Auto-Pass) các câu hợp lệ thành blueprint vào Kho Game (`approved`)**. Các câu chưa ánh xạ được hoặc có cảnh báo sẽ ở trạng thái `pending` (hiển thị màu Đỏ cảnh báo nổi bật trên giao diện review) để Admin rà soát hoặc dùng nút **"Duyệt tất cả câu hợp lệ" (Batch Approve)** 1-chạm.
+- 👉 Tiến trình worker này sẽ lắng nghe hàng đợi `admin_job_outbox`, tự động đọc tệp từ Cloudflare R2, gửi qua Gemini AI OCR bóc tách câu hỏi, **tự động ánh xạ ngữ nghĩa (AI Auto-Mapping) vào mini-game tối ưu từ Game Catalog, kiểm định tính hợp lệ toán học (Deterministic Validation), và lưu câu biên dịch hợp lệ thành blueprint nháp vào Kho Game; câu vẫn `pending` để Admin chơi thử/xác nhận đúng revision trước duyệt và xuất bản**. Các câu chưa ánh xạ được hoặc có cảnh báo sẽ ở trạng thái `pending` (hiển thị màu Đỏ cảnh báo nổi bật trên giao diện review) để Admin rà soát hoặc dùng nút **"Duyệt tất cả câu hợp lệ" (Batch Approve)** 1-chạm.
 
 ---
 

@@ -32,7 +32,7 @@ if(origin&&new URL(origin).origin===origin&&parent!==window&&sessionId){
    let bossContext:import('./models/bossRun').BossRunContext|undefined;
    if(compiled.screenId==='BossRun'){
      const {gameApi}=await import('./services/api'),{setDynamicCatalog,setBossBlueprintSnapshots}=await import('./models/regionPath'),{createBossRun}=await import('./models/bossRun');
-     const root=pinned()!,draftReview=['shape_city','measurement_mountain'].includes(root.blueprint.worldId)&&Array.isArray(b.authoringReviewPool);
+     const root=pinned()!,draftReview=['shape_city','measurement_mountain','time_castle'].includes(root.blueprint.worldId)&&Array.isArray(b.authoringReviewPool);
      const levels=draftReview?b.authoringReviewPool:await gameApi.getLearningCatalog(root.blueprint.worldId);if(epoch!==generation)return;
      if(draftReview){
       if(levels.length<10||levels.length>100||new Set(levels.map((level:any)=>level.levelId)).size!==levels.length||levels.some((level:any)=>level.worldId!==root.blueprint.worldId||level.gradeLevel!==root.blueprint.gradeLevel||typeof level.contentVersionId!=='string'||['boss_review','review_manifest'].includes(level.mechanicType)||compileContent(level.levelId,level.mechanicType,level.gameplayData).questions.length!==1))throw Error('Bộ review cần ít nhất 10 revision Admin cùng vùng/lớp, mỗi game đúng một nhiệm vụ.');

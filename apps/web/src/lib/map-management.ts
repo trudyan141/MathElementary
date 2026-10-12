@@ -6,7 +6,7 @@ import {isAuthoredMapRegion,isMapAuthoringRegion,validateRegionMap} from '../../
 import {ORDERED_PLACEMENTS_CTE} from './game-placement';
 import {RegionMapConflict,RegionMapNotFound} from './region-map-store';
 import {MAP_CONTROL_SCHEMA,readMapControl} from './map-release-control';
-export const mapImplemented=(grade:number,region:string)=>grade===1&&['number_forest','addition_village','subtraction_river','shape_city','measurement_mountain'].includes(region);
+export const mapImplemented=(grade:number,region:string)=>grade===1&&['number_forest','addition_village','subtraction_river','shape_city','measurement_mountain','time_castle'].includes(region);
 export async function listManagedMaps(db:Pool,grade:number){
  const regions=await db.query('SELECT region_id,name_vi,grade_level,is_active FROM game_region_catalogs WHERE grade_level=$1 ORDER BY order_index,region_id',[grade]);
  const heads=await db.query("SELECT to_regclass('game_region_map_heads') AS table_name");

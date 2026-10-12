@@ -61,6 +61,13 @@ async function main(){
   assert.equal(removed.levels.length,0);assert.notEqual(removed.catalogRevisionId,city.catalogRevisionId,'Removal is authoritative and changes fingerprint');
   assert(!(await readPublishedRegionMap(db({mapConfig:cityConfig,closedByAdmin:true}).pool,'shape_city')).released);
  }finally{cityAsset.nativeSeamReady=oldCitySeam;cityAsset.repeatApproved=oldApproval;}
+ const castleConfig=mapReviewPreset('time_castle')!;
+ const castle=await readPublishedRegionMap(db({mapConfig:castleConfig,levels:[{...level,worldId:'time_castle'}]}).pool,'time_castle');
+ assert(castle.released);assert.equal(castle.map?.config.regionId,'time_castle');assert.equal(castle.levels[0].contentVersionId,'v1');
+ assert(! (await readPublishedRegionMap(db({mapConfig:castleConfig,map:false}).pool,'time_castle')).released,'Source capability cannot substitute for a published head');
+ assert(! (await readPublishedRegionMap(db({mapConfig:castleConfig,closedByAdmin:true}).pool,'time_castle')).released,'Admin close remains authoritative');
+ const emptyCastle=await readPublishedRegionMap(db({mapConfig:castleConfig,levels:[]}).pool,'time_castle');
+ assert.equal(emptyCastle.levels.length,0);assert.notEqual(emptyCastle.catalogRevisionId,castle.catalogRevisionId);
  const disk=new Map<string,string>(),storage={getItem:(k:string)=>disk.get(k)||null,setItem:(k:string,v:string)=>{disk.set(k,v);},removeItem:(k:string)=>{disk.delete(k);}};
  let now=0,calls=0,resolve!:(v:unknown)=>void;
  const client=new RegionMapSnapshotClient(async()=>{calls++;return new Promise(r=>{resolve=r;});},storage,()=>now);

@@ -120,7 +120,7 @@ export class DragDropScene extends LessonScene {
    const cancel=()=>{drag=undefined;selected=undefined;restore();};
    const cleanup=()=>{this.input.off('pointermove',move);this.input.off('pointerup',up);this.input.off('gameout',cancel);this.events.off('pause',cancel);};
    this.input.on('pointermove',move);this.input.on('pointerup',up);this.input.on('gameout',cancel);this.events.on('pause',cancel);source.once('destroy',cleanup);
-   this.riverConfirm=()=>{if(!moving&&!drag&&!this.busy)this.answer(this.session.moved.size);};completionControl(this,cx,920,()=>this.riverConfirm?.(),this.reduced,this.game.canvas.clientWidth/this.scale.width);
+   this.riverConfirm=()=>{if(!moving&&!drag&&!this.busy)this.answer(this.session.moved.size);};completionControl(this,cx,920,()=>this.riverConfirm?.(),this.reduced,this.game.canvas.clientWidth/this.scale.width,()=>!moving&&!drag&&!this.busy);
   }else q.options.forEach((value,index)=>this.choice(value,cx+(index-(q.options.length-1)/2)*230,925));
   this.stage.add([numberDisplay(this,-160,275,initial,70),mathSign(this,0,275,'-',60),numberDisplay(this,160,275,Number(q.data.removeCount),70)]);
  }

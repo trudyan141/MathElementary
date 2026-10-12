@@ -124,6 +124,7 @@ async function run() {
   '@/src/lib/access':{validOrigin:()=>true},
   '@/src/lib/admin-pagination':pagination,
   '@/src/lib/content':{},
+  '@/src/lib/game-authoring-set':{authoringSetRegion:()=>undefined},
   '@/src/lib/addition-admin-catalog':{ensureAdditionAdminCatalog:async()=>[]},
   '@/src/lib/game-placement':load('apps/web/src/lib/game-placement.ts'),
   '../../../../../../../packages/shared-types/src/gameplay-policy':harness.load(harness.root+'/packages/shared-types/src/gameplay-policy.ts'),

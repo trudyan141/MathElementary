@@ -222,3 +222,5 @@ Modal có49 mẫu; search/filter chọn đúng; ảnh rõ và đúng mẫu (đ�
 - Chỉ nhận object đúng `template-gallery/v1/<24hex>/<auto|UUID>/<64hex>.webp`; bỏ qua object lạ và metadata `active-batch.json` nhỏ (mỗi revision một pointer). Không đụng `phase2/`, tài liệu hay asset game gốc. Batch metadata không xóa để giữ trạng thái/resume.
 - Server trả số file/dung lượng **được storage xác nhận xóa**, lỗi từng object không được tính thành công. Web có notification kết quả hoặc lỗi, không tự báo đã dọn toàn bộ khi chưa có response. R2 token cần quyền Object Read & Write (gồm delete) trên bucket hiện có; không đưa key ra frontend/log.
 - Thêm/sửa game phải giữ nguyên retention và chạy `pnpm check:template-gallery` (exact-key completeness, grace, backup/in-flight, local delete, pagination/partial R2 error, Admin authorization). Không xóa toàn prefix trước khi batch mới đầy đủ.
+
+Yêu cầu batch/upload/status dùng deadline30giây như đọc index; hết hạn giữ pointer/ảnh cũ và cho resume từ server. Không gửi lại mutation mù khi chưa biết server đã lưu; capture/handshake/decode giữ deadline riêng ở trên.

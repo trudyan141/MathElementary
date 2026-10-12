@@ -5,7 +5,7 @@
 
 1. [01 — Whole-phase screen inventory and mockup references](01-screen-mockups.md): settle scope/flow/layout and the asset-to-screen/animation plan for all 23 IDs before generation.
 2. For **each screen/view**, repeat [02 — Generate/review missing assets](02-asset-generation.md) → [03 — Implement that screen and run it for Founder QA](03-client-ui-animation.md) → feedback/fix/accept, then advance to the next dependency.
-3. At phase completion, audit full asset/animation/3-selectable-avatar/9-locked/responsive and end-to-end coverage. No whole-phase asset pack is required before the first screen's code.
+3. At phase completion, audit full asset/animation/12-selectable-avatar/responsive and end-to-end coverage. No whole-phase asset pack is required before the first screen's code.
 
 Follow [shared-asset-screen-workflow.md](../shared-asset-screen-workflow.md). Plan canonical families across the whole phase; generate only what the first/current consumer needs. Founder manually tests game experience; no autonomous Chrome/browser testing without explicit permission (AGENTS Rule 8).
 
@@ -28,3 +28,7 @@ Tham chiếu lịch sử: tìm đúng feature/ID bằng `pnpm docs:log -- --hist
 Tham chiếu lịch sử: tìm đúng feature/ID bằng `pnpm docs:log -- --history`; owner hiện hành ở [docs index](../../README.md).
 
 - [Bàn giao easter egg Nene Newton ở 00A](../../CHANGELOG.md#log-nene-newton-2026-10-05).
+
+## Family nhân vật mở rộng
+
+Model và action của catalog 12 bạn theo [character-asset-family.md](character-asset-family.md); dùng canonical shared IDs, PNG/WebP Alpha và prompt sidecars. Catalog12bạn chọn được theo Founder12/10; continuity dùng shared IDs. Fit phụ kiện9bạn mới và Founder Canvas QA theo gate riêng; không coi file art là nghiệm thu Canvas.

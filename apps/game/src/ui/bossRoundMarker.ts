@@ -14,9 +14,11 @@ export function bossPresentation(context?: BossRunContext) {
   const payloadActor=context?.bossBlueprint?.gameplayData.bossActorAssetId;
   const actor = (publishedPool&&typeof payloadActor==='string'?payloadActor:undefined) || configured?.actorAssetId || (isForestBoss ? policy.actorAssetId : undefined);
   const isLightingChallenge=actor==='boss_geometry_robot';
+  const isTimeCastle=actor==='boss_time_dragon'&&context?.bossBlueprint?.worldId==='time_castle';
   const isMountainSummit=actor==='boss_measurement_yeti'&&context?.bossBlueprint?.worldId==='measurement_mountain';
   const progressItem = isLightingChallenge?'nene_newton_bulb':configured?.progressItemAssetId || (isMountainSummit?'mountain_flag':publishedPool?'forest_log':undefined) || (isForestBoss ? policy.progressItemAssetId : undefined);
   return {
+    isTimeCastle,
     isLightingChallenge,
     isMountainSummit,
     actorAssetId: actor && sharedAssets.has(actor) ? actor : undefined,
@@ -33,7 +35,7 @@ export function bossPresentationAssets(context?: BossRunContext) {
 
 export function drawBossRoundMarker(scene: Phaser.Scene, context?: BossRunContext) {
   if (!context) return;
-  const { actorAssetId, progressItemAssetId, rounds,isLightingChallenge,isMountainSummit } = bossPresentation(context);
+  const { actorAssetId, progressItemAssetId, rounds,isLightingChallenge,isMountainSummit,isTimeCastle } = bossPresentation(context);
   if (!actorAssetId || !progressItemAssetId) return;
   const { width, height } = scene.scale;
   const centerX = width * .855;
@@ -47,7 +49,7 @@ export function drawBossRoundMarker(scene: Phaser.Scene, context?: BossRunContex
     const x = centerX + (col - 2) * Math.min(38, width * .03);
     const y = height * (.355 + row * .045);
     if(isLightingChallenge)art(scene,x,y,index<context.completed.length?'nene_newton_bulb':'nene_newton_bulb-off',42);
-    else art(scene, x, y, progressItemAssetId, 35).setAlpha(context.bossLevelId==='av_019'||isMountainSummit?(index<context.completed.length?1:.28):(index<context.completed.length ? .28 : 1));
+    else art(scene, x, y, progressItemAssetId, 35).setAlpha(context.bossLevelId==='av_019'||isMountainSummit||isTimeCastle?(index<context.completed.length?1:.28):(index<context.completed.length ? .28 : 1));
   }
   const actorAsset=Object.values(manifest.families).map(family=>family.assets as Record<string,{frames?:Record<string,unknown>}>).find(assets=>assets[actorAssetId])?.[actorAssetId];
   if (actorAsset?.frames?.idle) framedArt(scene, centerX, height * .64, actorAssetId, 'idle', Math.min(225,height*.29)).setOrigin(.5, 1);

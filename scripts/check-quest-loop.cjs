@@ -17,17 +17,17 @@ gameApi.updateProfile({chosenAvatarId:'chibi_miu_cat',isFastTrackEnabled:true});
 failed.forEach(e=>gameApi.pushAttempt(e));
 const f=fixture(RemediationQuestScene,{});assert.equal(f.scene.heroId,'chibi_miu_cat');assert.equal(f.scene.quests.find(q=>q.levelId==='nf_008').questionIds[0],base.questionId);
 f.scene.page=f.scene.quests.findIndex(q=>q.levelId==='nf_008');f.scene.startQuest();assert.equal(started.at(-1).key,'Gameplay03BScene');assert.deepEqual(Array.from(started.at(-1).data.retryQuestionIds),[base.questionId]);const count=started.length;f.scene.startQuest();assert.equal(started.length,count,'Double acceptance starts one scene');
-assert.throws(()=>gameApi.setChosenAvatar('chibi_tho'),'Locked future hero cannot become selected');
-console.log('PASS: true failure history, same-run correction, fresh retry, real duration, selected hero, exact original question routing, duplicate start and three-hero MVP boundary.');
+assert.throws(()=>gameApi.setChosenAvatar('unknown_avatar'),'Unknown avatar cannot become selected');
+console.log('PASS: true failure history, same-run correction, fresh retry, real duration, selected hero, exact original question routing, duplicate start and shared companion catalog boundary.');
 
 const {NumberLineScene}=load(path.join(root,'apps/game/src/scenes/NumberLineScene.ts'));
 gameApi.updateProfile({completedLevels:[],totalAcorns:0,totalStars:0,completedQuestIds:[]});
 const quest=f.scene.quests.find(q=>q.levelId==='nf_008');const lesson=fixture(NumberLineScene,{levelId:quest.levelId,retryQuestionIds:quest.questionIds,remediationQuestId:quest.questId});
 lesson.scene.answer(6);lesson.flushFeedback();
-assert.equal(gameApi.getProfile().totalAcorns,60,'Accepted remediation doubles the 30-acorn reward, including the first-clear base');
-assert.equal(gameApi.getProfile().totalStars,3);
-gameApi.recordLevelCompletion('nf_008',3,30,quest.questId);assert.equal(gameApi.getProfile().totalAcorns,60,'Same quest/reward cannot be paid twice');
+assert.equal(gameApi.getProfile().totalAcorns,30,'Accepted remediation grants30acorns without completing the campaign');
+assert.equal(gameApi.getProfile().totalStars,0);
+gameApi.recordLevelCompletion('nf_008',3,30,quest.questId);assert.equal(gameApi.getProfile().totalAcorns,30,'Same quest/reward cannot be paid twice');
 const stale=fixture(NumberLineScene,{levelId:quest.levelId,retryQuestionIds:quest.questionIds,remediationQuestId:quest.questId});assert.ok(stale.scene.error,'A cleared letter cannot start another rewarded quest');
-console.log('PASS: 60-acorn accepted quest, first-clear base included once, duplicate payout guard and stale-letter rejection.');
+console.log('PASS: 30-acorn accepted quest, campaign progress remains separate, duplicate payout guard and stale-letter rejection.');
 
-const {VictoryScene}=load(path.join(root,'apps/game/src/scenes/VictoryScene.ts'));const earned=registry.get('last-level-result');const reward=fixture(VictoryScene,{result:earned});assert.equal(reward.scene.result.acorns,60,'Actual 60-acorn quest result is accepted by reward screen');reward.scene.finishSequence();assert.equal(gameApi.getProfile().totalAcorns,60);
+const {VictoryScene}=load(path.join(root,'apps/game/src/scenes/VictoryScene.ts'));const earned=registry.get('last-level-result');const reward=fixture(VictoryScene,{result:earned});assert.equal(reward.scene.result.acorns,30,'Actual 30-acorn quest result is accepted by reward screen');reward.scene.finishSequence();assert.equal(gameApi.getProfile().totalAcorns,30);

@@ -14,6 +14,23 @@
 const fs = require('fs');
 const path = require('path');
 
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const ts = require('../apps/web/node_modules/typescript');
+const modules = new Map();
+function loadShared(file) {
+  if (modules.has(file)) return modules.get(file);
+  if (file.endsWith('.json')) return JSON.parse(fs.readFileSync(file, 'utf8'));
+  const module = {exports: {}};
+  const source = ts.transpileModule(fs.readFileSync(file, 'utf8'), {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true}}).outputText;
+  vm.runInNewContext(source, {module, exports: module.exports, require: id => {
+    const target = path.resolve(path.dirname(file), id);
+    return loadShared(target.endsWith('.json') ? target : target + '.ts');
+  }, console, Math, Set, Map}, {filename: file});
+  modules.set(file, module.exports);return module.exports;
+}
+const {compileContent, scoreContent} = loadShared(path.resolve(__dirname, '../packages/shared-types/src/content-runtime.ts'));
+const LEGACY_IDS = new Set(Array.from({length:10}, (_,i) => 'nf_' + String(i+1).padStart(3,'0')));
 const SEED_PATH = path.join(__dirname, '..', 'docs', 'seed-levels-phase1.json');
 
 console.log('====================================================');
@@ -53,11 +70,14 @@ if (worldId !== 'number_forest') {
   process.exit(1);
 }
 
-if (totalLevels !== 10 || !Array.isArray(levels) || levels.length !== 10) {
-  console.error(`❌ LỖI: totalLevels phải là 10, nhận được ${levels ? levels.length : 0}`);
+if (!Array.isArray(levels) || !Number.isInteger(totalLevels) || totalLevels !== levels.length || totalLevels < LEGACY_IDS.size) {
+  console.error(`❌ LỖI: totalLevels phải khớp số dòng seed và giữ đủ10ID lịch sử, nhận được ${levels ? levels.length : 0}`);
   process.exit(1);
 }
-console.log(`  ✓ Tổng số màn chơi: ${totalLevels}/10 màn Rừng Số Học`);
+assert.equal(new Set(levels.map(l=>l.levelId)).size, levels.length, 'Seed IDs must be unique');
+for (const id of LEGACY_IDS) assert(levels.some(l=>l.levelId===id), 'Missing archived seed ' + id);
+assert.equal(levels.at(-1).levelId, 'nf_010', 'Forest boss remains at the end of the seed route');
+console.log(`  ✓ Tổng số màn seed: ${totalLevels}; catalog client hiện hành vẫn lấy từ Admin`);
 
 const VALID_MECHANICS = [
   'tap_count',
@@ -66,7 +86,7 @@ const VALID_MECHANICS = [
   'compare_balance',
   'sort',
   'puzzle_gate',
-  'boss_review'
+  'boss_review', 'count_by_category', 'count_life_shapes', 'select_extreme', 'match_groups', 'match_picture_sum', 'count_composite', 'bus_trip'
 ];
 
 const VALID_COGNITIVE_LABELS = {
@@ -294,7 +314,7 @@ levels.forEach((lvl, idx) => {
 
     case 'nf_010': {
       // Boss Review 3 bước
-      if (gp.roundsCount !== 3) throw new Error(`${prefix} roundsCount phải là 3`);
+      if (gp.roundsCount !== 10) throw new Error(`${prefix} Boss hiện hành cần10nguồn;3steps bên dưới là đáp án lịch sử`);
       if (!Array.isArray(dv.steps) || dv.steps.length !== 3) {
         throw new Error(`${prefix} dv.steps phải có đủ 3 bước`);
       }
@@ -320,27 +340,36 @@ levels.forEach((lvl, idx) => {
       if (dv.allStepsVerified !== true) {
         throw new Error(`${prefix} allStepsVerified phải là true`);
       }
-      console.log(`  ✓ nf_010: Thử thách Boss 3 bước hoàn hảo:`);
+      console.log(`  ✓ nf_010: Đáp án3bước lịch sử; campaign hiện hành dùng10nguồn:`);
       console.log(`      • Bước 1: Đếm 8 cây nấm thần rừng`);
       console.log(`      • Bước 2: Phép tính gộp 5 + 3 = 8`);
       console.log(`      • Bước 3: Dấu so sánh cân bằng 8 = 8 ("=")`);
       break;
     }
 
-    default:
-      throw new Error(`Màn chơi không xác định: ${lvl.levelId}`);
+    default: {
+      const compiled = compileContent(lvl.levelId,lvl.mechanicType,gp,lvl.questionPromptVi,lvl.nameVi);
+      const answers = Object.fromEntries(compiled.questions.map(q=>[q.id,q.expected]));
+      assert.equal(scoreContent(compiled,answers),true);
+      assert.throws(()=>scoreContent(compiled,{}));
+      if (dv.answers) assert.deepEqual(JSON.parse(JSON.stringify(answers)),dv.answers);
+      if (dv.expectedAnswers) assert.deepEqual(JSON.parse(JSON.stringify(compiled.questions.map(q=>q.expected))),dv.expectedAnswers);
+      if ('expectedAnswer' in dv) assert.deepEqual(JSON.parse(JSON.stringify(compiled.questions[0].expected)),dv.expectedAnswer);
+      console.log(`  ✓ ${lvl.levelId}: compiler/score và đáp án khai báo khớp`);
+      break;
+    }
   }
 
   // Đếm phân bổ mức độ nhận thức
-  if (lvl.cognitiveLevel === 1) countLevel1++;
-  if (lvl.cognitiveLevel === 2) countLevel2++;
-  if (lvl.cognitiveLevel === 3) countLevel3++;
+  if (LEGACY_IDS.has(lvl.levelId) && lvl.cognitiveLevel === 1) countLevel1++;
+  if (LEGACY_IDS.has(lvl.levelId) && lvl.cognitiveLevel === 2) countLevel2++;
+  if (LEGACY_IDS.has(lvl.levelId) && lvl.cognitiveLevel === 3) countLevel3++;
 });
 
 // ----------------------------------------------------
 // TẦNG 3: PHÂN BỔ 3 MỨC ĐỘ NHẬN THỨC THEO CHUẨN BỘ GD&ĐT
 // ----------------------------------------------------
-console.log('\n--- [TẦNG 3] PHÂN BỔ 3 MỨC ĐỘ NHẬN THỨC CHUẨN BỘ GD&ĐT ---');
+console.log('\n--- [TẦNG 3] PHÂN BỔ MỨC ĐỘ CỦA10SEED LỊCH SỬ ---');
 console.log(`  • Mức 1 (Nhận Biết Nhanh Nhạy - Chiếc lá): ${countLevel1}/4`);
 console.log(`  • Mức 2 (Tính Toán Vững Vàng - Cành cây):   ${countLevel2}/4`);
 console.log(`  • Mức 3 (Thử Thách Thông Minh - Ngôi sao): ${countLevel3}/2`);
@@ -351,7 +380,7 @@ if (countLevel1 !== 4 || countLevel2 !== 4 || countLevel3 !== 2) {
 }
 
 console.log('\n====================================================');
-console.log('✅ 10/10 MÀN CHƠI TẠO SẴN ĐÃ ĐƯỢC KIỂM CHỨNG TOÁN HỌC THỰC TẾ!');
+console.log('✅ SEED HIỆN HÀNH HỢP LỆ; GIỮ10ID/ĐÁP ÁN LỊCH SỬ VÀ KIỂM CẢ PHẦN MỞ RỘNG!');
 console.log('   - Schema & Metadata: 100% HỢP LỆ');
 console.log('   - Deterministic Math Answers: 100% CHÍNH XÁC');
 console.log('   - Cognitive Distribution: 4 Mức 1, 4 Mức 2, 2 Mức 3');

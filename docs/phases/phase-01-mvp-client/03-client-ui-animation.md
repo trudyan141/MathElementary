@@ -1,5 +1,7 @@
 # Antigravity Brief — Phase 1 Game UI, Dynamic Components & Animation
 
+Scope hiện hành Founder12/10/2026: cả12bạn chọn được, dùng canonical model/action đã generate và derivative chọn bạn nhỏ; baseline3selectable/9locked dưới đây là scope nghiệm thu MVP lịch sử. Fit phụ kiện9bạn mở rộng vẫn có gate riêng. Owner: [character-asset-family.md](character-asset-family.md).
+
 Lịch sử triển khai/kiểm chứng xem [Nhật ký dự án](../../CHANGELOG.md); không append log vào đặc tả này.
 
 > **Latest acceptance 01/10/2026:** Founder xác nhận Phase1 DONE, map/closet fixed, baseline 266df0a. Implementation/QA pending trong nhật ký cũ ở file này đã được xác nhận đó thay thế; contracts/provenance vẫn có hiệu lực. Source/provider test evidence giữ riêng, không claim agent đã chạy cloud/browser. Next work [Phase2](../phase-02-admin-platform/README.md).

@@ -1,3 +1,4 @@
+import {completionControl} from './completionControl';
 import Phaser from 'phaser';
 import {art,framedArt,numberDisplay,mathSign} from './gameplayArt';
 import {mountainAct,type MountainWork,type MountainAction} from '../models/mountainActivity';
@@ -81,7 +82,7 @@ export class MountainActivityBoard {
  private numbers(values:number[],action:(n:number)=>void,y=940){
   const step=Math.max(230,64/this.ratio()+24);values.forEach((n,i)=>this.button((i-(values.length-1)/2)*step,y,n,()=>action(n)));
  }
- private confirm(action:()=>void,x=615,y=940,key='completion_button'){return this.button(x,y,undefined,action,key);}
+ private confirm(action:()=>void,x=615,y=940,key='completion_button'){if(key!=='completion_button')return this.button(x,y,undefined,action,key);const c=completionControl(this.o.scene,x,y,()=>{this.selected=c;this.o.manipulated();action();},this.o.reduced,this.ratio(),()=>!this.o.locked());this.o.board.add(c);this.o.register(c);return c;}
  private plank(length:number,x:number,y:number,ribbon=false,unit=U){
   const {scene,board}=this.o,c=scene.add.container(x+length*unit/2,y),width=length*unit;
   if(ribbon){const f=framedArt(scene,0,0,'mountain_ribbon','strip',50),scale=50/f.height;f.destroy();

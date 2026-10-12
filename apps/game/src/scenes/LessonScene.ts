@@ -161,13 +161,22 @@ export class LessonScene extends Phaser.Scene {
     icon.add(art(this,0,0,'caption_hint_mark',88));icon.setSize(112,112).setInteractive({useHandCursor:true}).on('pointerup',()=>this.revealAnswer());
     this.answerHint=icon;
   }
+  protected answerHintLabel():string|undefined{return undefined;}
   private revealAnswer(){
     if(this.answerReveal?.active||this.settled)return;
     const question=this.session.current,cx=this.scale.width/2,cy=205;
     const words:Record<string,string>={'left':'bên trái','right':'bên phải','shape_circle':'hình tròn','shape_square':'hình vuông','shape_triangle':'hình tam giác','shape_rectangle':'hình chữ nhật','>':'lớn hơn','<':'bé hơn','=':'bằng'};
-    const answerText=words[String(question.expected)]||String(question.expected);soundService.speakPrompt('Con đã cố gắng nhiều lần. Đáp án là '+answerText+'. Con vẫn thử lại câu này nhé.');
-    const card=this.add.container(cx,cy);card.add(art(this,0,0,'wooden_sign',180).setDisplaySize(320,128));
-    if(typeof question.expected==='number')card.add(numberDisplay(this,0,0,question.expected,64));
+    const custom=this.answerHintLabel(),answerText=custom||words[String(question.expected)]||String(question.expected);soundService.speakPrompt('Con đã cố gắng nhiều lần. Đáp án là '+answerText+'. Con vẫn thử lại câu này nhé.');
+    const card=this.add.container(cx,custom?170:cy);
+    if(custom){
+      const text=this.add.text(0,0,custom,{fontFamily:'Nunito',fontSize:'40px',fontStyle:'bold',color:'#5C3D2E',align:'center',wordWrap:{width:440},padding:{top:6,bottom:6}}).setOrigin(.5),height=Math.max(160,text.height+72);
+      card.add([art(this,0,0,'phase3_calendar_cell',height).setDisplaySize(550,height),text]);
+      this.requirements?.setVisible(false);card.setSize(550,height).setInteractive({useHandCursor:true}).once('pointerup',()=>card.destroy());
+      card.once('destroy',()=>{if(this.requirements?.active)this.requirements.setVisible(true);});
+      this.time.delayedCall(8000,()=>{if(card.active)card.destroy();});
+    }else card.add(art(this,0,0,'wooden_sign',180).setDisplaySize(320,128));
+    if(custom){/* The explanatory card above contains semantic labels, never answer encodings. */}
+    else if(typeof question.expected==='number')card.add(numberDisplay(this,0,0,question.expected,64));
     else if(['>','<','='].includes(question.expected))card.add(mathSign(this,0,0,question.expected,64));
     else card.add(this.add.text(0,0,answerText,{fontFamily:'Nunito',fontSize:'34px',color:'#FFF8EE'}).setOrigin(.5));
     this.answerReveal=card;this.answerHint?.destroy();this.answerHint=undefined;

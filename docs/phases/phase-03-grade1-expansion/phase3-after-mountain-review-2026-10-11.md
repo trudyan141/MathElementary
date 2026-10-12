@@ -1,10 +1,10 @@
-# Phase 3 — nối Núi vào client, rồi làm đảo cuối
+# Phase 3 — chốt tuyến Núi, làm Lâu Đài và nghiệm thu sáu đảo
 
 Tài liệu review tiếng Việt cho Founder. Đây là bản kế hoạch trong workspace; môi trường không cung cấp Antigravity Interactive Artifact Plan native. Giữ nguyên [plan Núi](measurement-mountain-founder-review-2026-10-09.md) và mọi quyết định/game đã duyệt. Trạng thái, xác nhận Founder và bằng chứng API nằm duy nhất ở [nhật ký Núi](../../CHANGELOG.md#measurement-mountain-plan-2026-10-09).
 
 ## Mục tiêu kế tiếp
 
-Hoàn tất một tuyến Núi trên game của bé: **overview → đường Núi → game đã publish → boss mười nhiệm vụ → thưởng → trở về overview**, rồi chuyển sang thiết kế Lâu Đài Thời Gian. Không sửa lại các trò đã được Founder kiểm chỉ để làm tích hợp, không tạo thêm bản sao game và không ép số trạm theo bảng lịch sử.
+Chốt một tuyến Núi trên game của bé: **overview → đường Núi → game đã publish → boss mười nhiệm vụ → thưởng → trở về overview**, rồi làm [Lâu Đài Thời Gian theo plan riêng](time-castle-founder-review-2026-10-11.md). Bảng G5 bên dưới là tiêu chí đối chiếu phần còn thiếu; kiểm evidence hiện hành ở nhật ký trước khi làm, không dựng lại capability/snapshot đã có. Không sửa lại các trò đã được Founder kiểm chỉ để làm tích hợp, không tạo thêm bản sao game và không ép số trạm theo bảng lịch sử.
 
 Phân biệt ba việc: game publish trong Kho game; bản đồ publish trong Admin; đảo được client phục vụ và mở theo progression. Có renderer chạy được trong saved preview chưa chứng minh đảo đã vào tuyến chơi của bé. API local cũng chưa chứng minh production đã deploy.
 
@@ -24,11 +24,11 @@ Phân biệt ba việc: game publish trong Kho game; bản đồ publish trong A
 
 ## 2. Lâu Đài Thời Gian — gate G6/3.D–3.E
 
-Sau khi G5 Núi đạt, lập plan riêng từ các ý tưởng còn giữ tại [plan mở rộng](founder-review-plan-2026-10-03.md#đảo-6--lâu-đài-thời-gian-18-placement-đề-xuất). Số18 là proposal lịch sử, không bắt buộc làm đủ hoặc thành catalog độc lập.
+Sau khi G5 Núi đạt, triển khai [plan riêng Lâu Đài Thời Gian](time-castle-founder-review-2026-10-11.md): đề xuất12trạm thường+1boss, TC-N1 lắp hai kim và TC-N2 lịch hẹn hai bạn; từng trạm có thao tác/feedback/art/Admin/replay. Plan giữ bảng đối chiếu đủ các ý tưởng tại [plan mở rộng](founder-review-plan-2026-10-03.md#đảo-6--lâu-đài-thời-gian-18-placement-đề-xuất). Số18 là proposal lịch sử, không bắt buộc làm đủ hoặc thành catalog độc lập.
 
 - **Bối cảnh:** tháp đồng hồ, sân lâu đài và lịch tuần; chọn actor/boss theo cast canonical, không bê đạo cụ xưởng Núi sang nếu không hợp.
 - **Kiến thức vừa sức:** giờ đúng với kim phút ở12; thứ trong tuần; hôm qua/hôm nay/ngày mai từ dữ kiện đề. Chỉ dùng truy vấn lịch/ngày khi đã chốt giới hạn, tránh biến thành bài tính ngày tháng phức tạp.
-- **Bản sắc mới:** tối thiểu một nhiệm vụ thực sự mới, ví dụ bé lật từng tờ lịch để đưa nhân vật tới ngày hẹn; cần giải thích khác template lịch cũ ở state/thao tác/điểm hoàn thành, không chỉ đổi skin. Đây là ứng viên để review, chưa chốt mechanic hay generate.
+- **Bản sắc mới:** tối thiểu một nhiệm vụ thực sự mới; plan riêng đề xuất lắp/chấm vai trò hai kim và xếp/chấm lịch hẹn đồng thời của hai bạn. Ý tưởng lật từng tờ lịch để đến ngày hẹn vẫn giữ làm ứng viên; riêng lật lịch của K3 cũ không được tính là game mới nếu chỉ đổi skin. Các ứng viên phải được review trước mechanic/generation phụ thuộc.
 - **Từng màn:** ghi bé nhìn gì, chạm/kéo ra sao, đích thả rõ, đúng/sai giữ gì, animation có diễn tiến, câu nói ngắn dễ hiểu, cỡ chữ/số thật và asset hợp bối cảnh. Reuse canonical UI/avatar/actor khi phù hợp; tạo mới gap độc lập, không crop mockup.
 - **Thứ tự:** kiểm kê source và assets → plan tiếng Việt review → map/concept → production gap → code từng màn → mẫu Tạo/Sửa/OCR/compiler/replay/Admin draft → Founder manual → publish placement; boss và release là gate riêng. Game thường hai lượt, SGK tùy chọn.
 
@@ -42,7 +42,7 @@ Chốt evidence source và Founder manual riêng; local khác production. Deploy
 
 1. Đối chiếu map/revision Admin và nối G5 Núi theo cơ chế chung.
 2. Bàn giao tuyến Núi trên client để Founder xem; chốt ảnh gallery và release thực tế.
-3. Lập plan riêng Lâu Đài Thời Gian, triển khai từng màn có bản sắc mới.
+3. Chốt và triển khai [plan riêng Lâu Đài Thời Gian](time-castle-founder-review-2026-10-11.md), từng màn có bản sắc mới.
 4. Thực hiện 3.F và bàn giao/release theo phạm vi được duyệt.
 
 ## Founder kiểm tuyến client như thế nào

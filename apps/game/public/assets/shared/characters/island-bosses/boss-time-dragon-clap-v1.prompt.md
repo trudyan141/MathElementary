@@ -1,0 +1,5 @@
+# boss_time_dragon_clap
+
+Independent built-in image_gen production source, no mockup extraction. Runtime frames/geometry in shared manifest; Founder QA required.
+
+Create a TWO-FRAME animation sprite sheet of exactly the canonical friendly mint baby dragon in the reference, for clapping at a child's success. Preserve its mint scales, cream belly, lavender wings, small peach horns, gold medallion, proportions, face and clothing identity. TWO full body poses side by side, same size and foot baseline: LEFT hands held apart in front of chest, RIGHT palms touching together in front of chest. Both smiling happily. Flat opaque colored-paper cutout look, pastel chibi storybook, thick chocolate #5C3D2E outline, no cast shadow, no exterior glow, no fuzzy halo, no haze, no background; all outside pixels alpha ZERO. Wide landscape sheet with generous clear separation and 10% margins, no clipping; left center25% right75%, full bodies y10%-90%. NO text or numbers. Hands must visibly differ, showing a genuine clap, no stars or props.

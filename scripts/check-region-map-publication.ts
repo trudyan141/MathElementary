@@ -1,4 +1,5 @@
 import {mapReviewPreset} from '../packages/shared-types/src/region-map-presets';
+import {timeCastleDraftSet} from '../apps/web/src/lib/time-castle-draft-set';
 import {shapeCityDraftSet} from '../apps/web/src/lib/shape-city-draft-set';
 import assert from 'node:assert/strict';
 import type {Pool} from 'pg';
@@ -58,6 +59,17 @@ async function main(){
   const multis=cityRows.map(p=>p.isBoss?p:{...p,mechanicType:'review_manifest',gameplayData:shapeCityDraftSet().at(-1)!.gameplayData});
   assert(!inspectMapPublication(cityDraft,multis,true,null).ready,'Boss pool requires ten atomic sources, not just ten ordinary nodes');
  }finally{cityAsset.nativeSeamReady=oldSeam;cityAsset.repeatApproved=oldApproval;}
+ const castleConfig=mapReviewPreset('time_castle')!,castleDraft:RegionMapRevision={...draft,regionId:'time_castle',config:castleConfig};
+ const castleRows:PublicationPlacement[]=timeCastleDraftSet().map((p,i)=>({placementId:'castle-p'+i,levelId:'castle-g'+i,contentVersionId:'castle-v'+i,order:i+1,nameVi:p.nameVi,status:'published',isBoss:p.isBoss,prerequisiteId:i?'castle-p'+(i-1):null,mechanicType:p.mechanicType,gameplayData:p.gameplayData,questionPromptVi:p.questionPromptVi,worldId:'time_castle'}));
+ const castleAsset=RIVER_MAP_ASSETS[castleConfig.backgroundAssetId],castleApproval=castleAsset.repeatApproved;
+ assert.equal(castleAsset.nativeSeamReady,false,'Founder repeat approval is not a seamless certificate');
+ try{
+  castleAsset.repeatApproved=false;assert(!inspectMapPublication(castleDraft,castleRows,true,null).ready);
+  castleAsset.repeatApproved=true;assert(inspectMapPublication(castleDraft,castleRows,true,null).ready);
+  assert(!inspectMapPublication(castleDraft,castleRows,false,null).ready,'Release requires active authoring');
+  assert(!inspectMapPublication(castleDraft,castleRows.slice(0,-1),true,null).ready,'Final boss is required');
+  assert(!inspectMapPublication(castleDraft,castleRows.map((p,i)=>({...p,status:i===0?'hidden':p.status})),true,null).ready,'Hidden content cannot be restored by a preset');
+ }finally{castleAsset.repeatApproved=castleApproval;}
  console.log('PASS: publication capability/seam/dynamic-count/minimum-ten-sources/boss/geometry/compiler/prior prerequisite gates, no payload mutation, manual QA validation, draft+catalog CAS, serializable promotion of existing immutable map pointer only, rollback/release/concurrency handling. Mock DB; real Admin publish/manual Canvas pending.');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

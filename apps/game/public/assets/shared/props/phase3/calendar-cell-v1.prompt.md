@@ -8,3 +8,5 @@ Use case: illustration-story. Production runtime asset for Math for Kids, Vietna
 - Content frame measured from alpha>16, no mockup pixels.
 - Consumers: 03K, 03GPlus.
 - Status: agent-inspected-awaiting-Founder-QA.
+
+Reusable header/body frames use the original runtime sprite only (no mockup extraction or pixel edits): header=(270,284,716,116), body=(270,400,716,571). Appointment cards render header60px + body175px, width330px; ordinal32px at header center. Other consumers retain the unchanged content frame.

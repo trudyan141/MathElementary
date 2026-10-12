@@ -1,0 +1,5 @@
+# castle_workshop_bg
+
+Independent built-in image_gen production source, never extracted from a mockup. Canonical frames in asset-manifest; no pixel edits.
+
+Production standalone GAME BACKGROUND illustration, illustration-story. Math for Vietnamese grade 1 kids, warm Chibi Storybook 2D, soft chocolate brown #5C3D2E outlines, warm cream, mint, lavender, honey wood, soft matte light. Wide 16:9, crisp. Interior of a friendly pastel castle clockmaker workshop, low wood workbench across lower centre with EMPTY horizontal surface, round arched windows left and right, tiny decorative empty shelves only at far edges. Upper 30 percent and centre 65 percent must be clean open uncluttered cream wall and empty foreground for runtime math props and Vietnamese instruction panel; level ground bottom for actors. No assembled clocks, no clock hands, no digits, no text, no characters, no buttons, no UI, no symbols, no watermark, no photorealism, no 3D, no black lines. This is environment art only, not mockup or complete game screen. Whole background opaque.

@@ -13,10 +13,11 @@ function stop(){worker?.destroy();worker=undefined;host?.remove();host=undefined
 export function subscribeGalleryBatch(listener:(update:Update)=>void){listeners.add(listener);if(jobId||latest.running)listener(latest);return()=>{listeners.delete(listener);};}
 export const galleryBatchRunning=()=>latest.running;
 async function jsonRequest(url:string,body?:unknown){
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+ // R2 upload and server file verification share the index's bounded 30s budget.
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
  try{const response=await fetch(url,{credentials:'include',cache:'no-store',...(body!==undefined?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}),signal:controller.signal});
   const result=await response.json();if(!response.ok)throw Object.assign(Error(galleryResponseError(result,response.status,'Job ảnh',typeof (body as {id?:unknown})?.id==='string'?(body as {id:string}).id:undefined)),{code:result.code});return result;
- }catch(error){throw Object.assign(Error(controller.signal.aborted?galleryError('GALLERY_REQUEST_TIMEOUT','Yêu cầu quá12 giây.','Job ảnh'):galleryCaughtError(error,'GALLERY_REQUEST_FAILED','Job ảnh')),{code:(error as {code?:string})?.code});}finally{clearTimeout(timer);}
+ }catch(error){throw Object.assign(Error(controller.signal.aborted?galleryError('GALLERY_REQUEST_TIMEOUT','Yêu cầu quá30 giây.','Job ảnh'):galleryCaughtError(error,'GALLERY_REQUEST_FAILED','Job ảnh')),{code:(error as {code?:string})?.code});}finally{clearTimeout(timer);}
 }
 const serverStatus=(id?:string)=>jsonRequest('/api/admin/games/template-images/rebuild/status'+(id?'?batchId='+encodeURIComponent(id):''));
 async function verify(job:BatchJob,current:number){

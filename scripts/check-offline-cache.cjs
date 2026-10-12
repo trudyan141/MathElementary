@@ -30,12 +30,18 @@ async function dispatch(type,event){let work;handlers[type]({...event,waitUntil:
  await dispatch('fetch',{request:{method:'GET',url:'http://game'+asset}});const count=requests.length;failing=asset;
  await dispatch('fetch',{request:{method:'GET',url:'http://game'+asset}});assert.equal(requests.length,count,'Cached art works offline');
  failing='http://game/';const page=await dispatch('fetch',{request:{method:'GET',mode:'navigate',url:'http://game/?level=2'}});assert.equal(page.url,'/index.html');
- const forest=contract.ART.find(url=>(contract.ORIGINALS[url]||'').includes('forest-path-panoramic'));
+ const forest=legacyArt;assert.equal(typeof forest,'string','Offline fixture must remove a real warmed asset');
  cache(contract.ASSET_CACHE).stored.delete(forest);failing=forest;
  await dispatch('message',{data:{type:'WARM_FOREST',heroId:'chibi_dino'},source:{postMessage:m=>messages.push(m)}});assert.equal(messages.at(-1).ready,false);
  failing='';await dispatch('message',{data:{type:'WARM_FOREST',heroId:'chibi_dino'},source:{postMessage:m=>messages.push(m)}});assert.equal(messages.at(-1).ready,true);
  assert.ok(!requests.some(url=>url.includes('/api/')));
  assert.ok(!requests.some(url=>(contract.ORIGINALS[url]||'').includes('/heroes/miu/miu-think')));
+ for(const slug of ['tho','gautruc','duahau','caodo','phihanhgia','phuthuy','cuubong','hovan','rongcon']){
+  const actor=contract.ART.find(url=>(contract.ORIGINALS[url]||'').includes('/heroes/'+slug+'/'+slug+'-think-v1.png'));assert(actor,'New companion action is registered offline');cache(contract.ASSET_CACHE).stored.delete(actor);const start=requests.length;
+  await dispatch('message',{data:{type:'WARM_FOREST',heroId:'chibi_'+slug},source:{postMessage:m=>messages.push(m)}});assert.equal(messages.at(-1).heroId,'chibi_'+slug);assert.equal(messages.at(-1).ready,true);assert(requests.slice(start).includes(actor),'New companion warm actually fetches its action');
+ }
+ assert(contract.ART.some(url=>(contract.ORIGINALS[url]||'').endsWith('rongcon-selection-blink-v1.webp')),'Selection WebP is cached too');
+ const countMessages=messages.length;await dispatch('message',{data:{type:'WARM_FOREST',heroId:'unknown_avatar'},source:{postMessage:m=>messages.push(m)}});assert.equal(messages.length,countMessages);
  const before=requests.length;await dispatch('install',{});assert.equal(requests.length,before,'A new shell must reuse persistent static blobs');
  cache(contract.ASSET_CACHE).stored.set('/assets/media/unreferenced-old.webp',{ok:true});await dispatch('activate',{});
  assert.ok(!registry.has(legacy));assert.ok(cache(contract.ASSET_CACHE).stored.has(asset));assert.ok(!cache(contract.ASSET_CACHE).stored.has('/assets/media/unreferenced-old.webp'));

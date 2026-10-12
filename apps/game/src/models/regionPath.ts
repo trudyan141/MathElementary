@@ -59,7 +59,7 @@ export function levelAccess(levels: readonly LevelStepData[], levelId: string,
   completed: readonly string[], fastTrack = false): LevelAccess {
   const index = levels.findIndex(level => level.levelId === levelId);
   if (index === 0) return completed.includes(levelId) ? 'completed' : 'available';
-  if (index < 0) return 'available';
+  if (index < 0) return 'locked';
   const done = new Set(completed);
   if (done.has(levelId)) return 'completed';
   return fastTrack || levels.slice(0, index).every(level => done.has(level.levelId)) ? 'available' : 'locked';
@@ -101,7 +101,7 @@ export function hopPoint(start: { x: number; y: number }, end: { x: number; y: n
 const dynamicBlueprints = new Map<string, any>();
 const bossBlueprintSnapshots = new Map<string, any>();
 const publishedVersions = new Map<string, any>();
-try{const saved=JSON.parse(localStorage.getItem('math_published_addition_versions')||'[]');if(Array.isArray(saved))for(const level of saved)if(['number_forest','addition_village','subtraction_river','shape_city','measurement_mountain'].includes(level?.worldId)&&typeof level.contentVersionId==='string')publishedVersions.set(level.contentVersionId,level);}catch{}
+try{const saved=JSON.parse(localStorage.getItem('math_published_addition_versions')||'[]');if(Array.isArray(saved))for(const level of saved)if(['number_forest','addition_village','subtraction_river','shape_city','measurement_mountain','time_castle'].includes(level?.worldId)&&typeof level.contentVersionId==='string')publishedVersions.set(level.contentVersionId,level);}catch{}
 
 let activeRegion='number_forest';
 const regionCatalogs=new Map<string,PathCatalogEntry[]>();
@@ -140,7 +140,7 @@ export function setDynamicCatalog(catalog: PathCatalogEntry[], fullLevels?: any[
       if(!lvl.isBoss)gameApi.reconcileCampaignPolicy(lvl.levelId,blueprint.campaignConfig);
       if(lvl.contentVersionId)publishedVersions.set(lvl.contentVersionId,blueprint);
     }
-    try{localStorage.setItem('math_published_addition_versions',JSON.stringify([...publishedVersions.values()].filter(level=>['number_forest','addition_village','subtraction_river','shape_city','measurement_mountain'].includes(level.worldId))));}catch{}
+    try{localStorage.setItem('math_published_addition_versions',JSON.stringify([...publishedVersions.values()].filter(level=>['number_forest','addition_village','subtraction_river','shape_city','measurement_mountain','time_castle'].includes(level.worldId))));}catch{}
   }
 }
 

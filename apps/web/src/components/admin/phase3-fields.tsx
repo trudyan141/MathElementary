@@ -1,4 +1,5 @@
 'use client';
+import {TimeCastleFields} from './time-castle-fields';
 import {MountainActivityFields} from './mountain-activity-fields';
 import {MOUNTAIN_ACTIVITY_PROFILES} from '../../../../../packages/shared-types/src/mountain-activities';
 import {ShapeCityFields} from './shape-city-fields';
@@ -38,6 +39,7 @@ export function Phase3TeacherEditor({profile,data,onChange}:{profile:string;data
   const values:string[]=data[key]??[];
   return <FieldGroup className="rounded-lg border p-4"><p className="font-medium">{label}</p>{values.map((value,i)=><div key={i} className="flex flex-wrap items-end gap-3"><div className="min-w-40 flex-1"><TeacherSelect label={`Mảnh ${i+1}`} value={value} options={options} onChange={v=>patch({[key]:values.map((old,n)=>n===i?v:old)})}/></div><Button type="button" variant="outline" disabled={values.length<=min} onClick={()=>patch({[key]:values.filter((_,n)=>n!==i)})}>Xóa mảnh</Button></div>)}<Button type="button" variant="outline" disabled={values.length>=max||!options.length} onClick={()=>patch({[key]:[...values,options[0][0]]})}>Thêm mảnh</Button></FieldGroup>;
  };
+ if(data.castleVersion===1)return <TimeCastleFields data={data} onChange={onChange}/>;
  if(MOUNTAIN_ACTIVITY_PROFILES.some(p=>p[0]===profile))return <MountainActivityFields data={data} onChange={onChange}/>;
  if(data.cityVersion===1)return <ShapeCityFields data={data} onChange={onChange}/>;
  if(profile==='mountain-plank-compare')return <FieldGroup>

@@ -3,6 +3,7 @@
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/src/components/ui/tooltip";
 import { Button } from "@/src/components/ui/button";
 import { TwoPlayMigration } from "@/src/components/admin/two-play-migration";
+import { TimeCastleDraftSet } from '@/src/components/admin/time-castle-draft-set';
 import { MountainDraftSet } from "@/src/components/admin/mountain-draft-set";
 import { useState,useEffect } from "react";
 import {useSavedAdminFilters} from "@/src/components/admin/use-saved-admin-filters";
@@ -142,6 +143,7 @@ export default function GameBank() {
 
       <AdminQueryError query={query} />
       <TwoPlayMigration onApplied={() => { void query.refetch(); }} />
+      {grade==='1'&&region==='time_castle'&&<TimeCastleDraftSet onSaved={() => { void query.refetch(); }} />}
       {grade==='1'&&region==='measurement_mountain'&&<MountainDraftSet onSaved={() => { void query.refetch(); }} />}
       {message && <Notice tone="success">{message}</Notice>}
       {actionError && !deleteTarget && (

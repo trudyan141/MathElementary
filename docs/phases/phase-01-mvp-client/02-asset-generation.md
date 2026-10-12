@@ -1,9 +1,13 @@
 # Phase 1 — Asset Generation Prompt Catalog
 
+Scope hiện hành Founder12/10/2026: cả12bạn chọn được, dùng canonical model/action đã generate và derivative chọn bạn nhỏ; baseline3selectable/9locked dưới đây là scope nghiệm thu MVP lịch sử. Fit phụ kiện9bạn mở rộng vẫn có gate riêng. Owner: [character-asset-family.md](character-asset-family.md).
+
 
 > **Scope nhân vật Phase 1 — Founder xác nhận 01/10/2026:** Chỉ `chibi_bo_superman`, `chibi_miu_cat`, `chibi_dino` được chọn. Hoàn thiện asset/action mà các màn thực sự cần cho cả 3; 9 ID còn lại trong catalog 12 nhân vật hiển thị khóa/Sắp ra mắt và chưa generate/unlock ở Phase 1. Catalog identity 12 nhân vật được giữ cho giai đoạn sau. Mọi checklist “đủ 12” dưới đây phải được hiểu theo scope này, không phải điều kiện hoàn tất MVP.
 
 > Đây là nguồn prompt cho asset Phase 1. Mockup chỉ tham khảo style, palette, chất liệu, bố cục và khoảng trống; **không phải chuẩn để sao chép từng hình ảnh**. Chuẩn runtime là Art Bible + identity/model asset đã duyệt + asset manifest dùng chung. Lập registry toàn phase và duyệt phần nền tảng tối thiểu cho consumer đầu tiên; sau đó, với từng màn hình, chỉ tạo asset còn thiếu, dựng màn đó, chạy và nghiệm thu rồi mới chuyển tiếp. Không cần tạo toàn bộ assets trước khi code.
+
+Phạm vi mở rộng asset chín bạn theo yêu cầu mới: [bộ family nhân vật](character-asset-family.md). Scope MVP phía trên là baseline về quyền chọn; không còn là lệnh cấm tạo asset mở rộng.
 
 ## 1. Cách dùng catalog
 

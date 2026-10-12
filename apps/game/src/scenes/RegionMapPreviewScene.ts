@@ -1,3 +1,4 @@
+import {loadShared} from '../ui/gameplayArt';
 import {PATH_TRAIL_STYLE} from '../ui/pathTrailStyle';
 import {drawRiverMapTrail} from '../ui/riverMapTrail';
 import Phaser from 'phaser';
@@ -22,11 +23,12 @@ export class RegionMapPreviewScene extends Phaser.Scene {
   constructor(private authoring:MapPreviewInput,private report:(type:string,message?:string)=>void){super('RegionMapPreviewScene');}
   preload(){
     this.load.on('loaderror',()=>{this.failed=true;this.report('MAP_PREVIEW_ERROR','Không tải được asset bản đồ.');});
+    loadShared(this,[this.authoring.heroId]);
     this.load.image('river_map_tile',MAP_PREVIEW_ASSETS[this.authoring.config.backgroundAssetId].path);
     const assets:Record<string,string>={
       path_step_node:'props/ui/path-step-node.png',wooden_sign:'props/ui/wooden-sign.png',wooden_lock_small:'props/ui/wooden-lock-small.png',
       boss_flag_marker:'props/ui/boss-flag-marker.png',icon_star:'props/ui/icon-star.png',chibi_soft_glow:'fx/chibi-soft-glow.png',
-      nene_idle:'characters/nene/nene-idle.png',chibi_bo_superman:'characters/heroes/bo/bo-idle.png',chibi_miu_cat:'characters/heroes/miu/miu-idle.png',chibi_dino:'characters/heroes/dino/dino-idle.png',
+      nene_idle:'characters/nene/nene-idle.png',
     };
     for(const [key,path] of Object.entries(assets))if(!key.startsWith('chibi_')||key==='chibi_soft_glow'||key===this.authoring.heroId)this.load.image(key,'assets/shared/'+path);
   }

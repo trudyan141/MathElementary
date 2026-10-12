@@ -140,3 +140,11 @@ Tên và URL gốc quản lý bản đồ lấy từ `admin-map-navigation.ts` d
 - Thêm lớp/đảo tương lai: đăng ký metadata đúng grade/region, runtime/layout/background/preview, release capability, compiler và published placements; map mới dùng immutable Admin-first revisions. Không chỉ bật capability cho một map chưa triển khai. UI/route/state storage dùng chung, không thêm menu riêng cho từng đảo.
 
 Kiểm source: `pnpm check:map-management`, `check:region-map-publication`, `check:region-map-snapshot`, typecheck Web/Game; QA thật preview/publish/close/client do Founder manual theo quyền browser hiện hành.
+
+## Lâu Đài — bộ bản nháp TG01–TG13
+
+Kho game có action rõ ràng **Lưu 13 bản nháp Lâu Đài** khi chọn Lớp1/vùng time_castle. Các proposal deterministic là dữ liệu authoring, không phải catalog client. Mỗi station TG01–TG13 được bind với blueprint Admin qua authoring set `time-castle-approved-2026-10-11`; POST idempotent, giữ ID/revision đã sửa/ẩn/xóa và từ chối trùng mẫu không có provenance thay vì ghi đè. Không ghi khi mount; từng lần lưu phải có server confirmation, timeout hữu hạn và tiếp tục từ phần còn thiếu. PublishImmediately luôn false; campaign thường2/boss1, SGK tùy chọn.
+
+TG01–TG12 là các mẫu công khai `castle-*` trong nhóm Thời gian, có teacher controls cho Tạo/Sửa/OCR review. TG13 dùng B10 với published_region/time_castle, Rồng canonical và pool12 profile; không tạo mechanic boss riêng. Preview bản nháp nhận pool nguồn Admin cùng lớp/vùng có immutable revision và placement, pin chỉ trong memory của preview; không đưa draft vào cache client/offline. Preview review này không tạo bằng chứng đủ điều kiện xuất bản: action accept vẫn yêu cầu10 nguồn published/revision hiện hành và proof toàn lượt.
+
+Compiler/replay/scoring và renderer chung được mô tả tại [contract Lâu Đài](mechanic-contracts.md#lâu-đài--castleversion1). Gallery dùng fingerprint live từ renderer/model/default/asset/font và runtime revision; card vẫn chỉ tải ảnh WebP đã lưu. Tạo ảnh/resume/Thử lại ảnh cần action được phép và server xác nhận. Cách lưu cả bộ nháp không cấp quyền tự mở browser, chơi test, xuất bản, release hoặc deploy.

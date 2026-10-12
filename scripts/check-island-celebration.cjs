@@ -21,6 +21,10 @@ const grade2=model.islandCelebrationFor(result,{...level,gradeLevel:2},true,'chi
 const yeti=model.islandCelebrationFor(result,{worldId:'measurement_mountain'},true,'child-a');assert.equal(yeti.clapAsset,'boss_measurement_yeti_clap');
 const lion=model.islandCelebrationFor(result,{worldId:'addition_village'},true,'child-a');assert.equal(lion.clapAsset,'boss_addition_lion_clap');assert(model.claimCelebration(lion));
 const beaver=model.islandCelebrationFor(result,{worldId:'subtraction_river',mechanicType:'review_manifest',gameplayData:{bossActorAssetId:'boss_subtraction_beaver'}},true,'child-a');assert.equal(beaver.clapAsset,'boss_subtraction_beaver_clap');assert(model.claimCelebration(beaver));assert(!model.claimCelebration(beaver));assert.equal(model.islandCelebrationFor(result,{worldId:'subtraction_river',campaignConfig:{boss:{actorAssetId:'boss_subtraction_beaver'}}},true,'child-a').clapAsset,beaver.clapAsset);
+const dragon=model.islandCelebrationFor(result,{worldId:'time_castle',gradeLevel:1},true,'child-a');assert.equal(dragon.clapAsset,'boss_time_dragon_clap');assert(!dragon.message.includes('hoàn thành cả sáu'));
+const regionIds=Object.keys(model.ISLAND_CELEBRATIONS),catalogs=Object.fromEntries(regionIds.map((worldId,i)=>[worldId,[{levelId:'published-boss-'+i,worldId,gradeLevel:1,isBoss:true,status:'published'}]])),completed=regionIds.map((_,i)=>'published-boss-'+i);
+const regions=model.completedKingdomRegions(completed,catalogs);assert.equal(regions.length,6);assert(model.islandCelebrationFor(result,{worldId:'time_castle',gradeLevel:1},true,'child-a',regions).message.includes('hoàn thành cả sáu'));
+assert.equal(model.completedKingdomRegions(completed.slice(1),catalogs).length,5);assert.equal(model.completedKingdomRegions([],catalogs).length,0);assert.equal(model.completedKingdomRegions(completed,{...catalogs,time_castle:[{...catalogs.time_castle[0],isBoss:false}]}).length,5);
 class Node{
  constructor(x=0,y=0){Object.assign(this,{x,y,active:true,list:[],data:{},scaleX:1,scaleY:1,visible:true,width:0,height:0});}
  add(nodes){for(const child of Array.isArray(nodes)?nodes:[nodes]){child.parent=this;this.list.push(child);}return this;}
@@ -30,7 +34,7 @@ class Node{
 let applause=0,stopped=0,spoken=0;const audio={soundService:{playIslandApplause(){applause++;return {stop(){stopped++;},pause(){},resume(){}};},speakPrompt(){spoken++;}}};
 const art={art(_s,x,y,key,h){assert(assets[key]);const n=new Node(x,y);n.key=key;n.width=h*1.65;n.height=h;return n;},framedArt(_s,x,y,key,frame,h){assert(assets[key].frames[frame]);const n=new Node(x,y);n.height=h;n.frame=frame;return n;},gameButton(_s,x,y,label,action,reduced,width){const n=new Node(x,y);n.label=label;n.action=action;n.width=width;n.height=100;return n;}};
 const {IslandCelebrationModal,celebrationLayout}=load('apps/game/src/ui/islandCelebrationModal.ts',{'phaser':{},'./gameplayArt':art,'../services/audio':audio,'../../public/assets/shared/asset-manifest.json':manifest});
-for(const info of [model.islandCelebrationFor(result,level,true,'child-a'),lion,beaver,yeti])for(const [width,height,reduced] of [[1920,1080,false],[1280,720,true],[844,390,false]]){
+for(const info of [model.islandCelebrationFor(result,level,true,'child-a'),lion,beaver,yeti,dragon])for(const [width,height,reduced] of [[1920,1080,false],[1280,720,true],[844,390,false]]){
  const timers=[],tweens=[],input={topOnly:false},scene={scale:{width,height},game:{canvas:{clientWidth:width}},input,cache:{audio:{get(){return {};}}},
  add:{rectangle:(x,y)=>new Node(x,y),container:(x,y,children)=>new Node(x,y).add(children||[]),text:(x,y,value,style)=>{const n=new Node(x,y);n.text=value;n.width=style.wordWrap.width;const avg=Number.parseInt(style.fontSize)*.54;n.height=Math.ceil(value.length/Math.floor(n.width/avg))*(Number.parseInt(style.fontSize)+style.lineSpacing)+14;return n;}},
  time:{addEvent(config){const timer={config,remove(){this.removed=true;}};timers.push(timer);return timer;},delayedCall(delay,callback){return this.addEvent({delay,callback});}},
@@ -68,7 +72,7 @@ let activeChild='victory-child',activeAvatar='chibi_dino';
 const {VictoryScene}=load('apps/game/src/scenes/VictoryScene.ts',{
  '../services/practiceSession':{},'../services/preferences':{prefersReducedMotion:()=>false},'phaser':{Scene:class{}},
  '../../public/assets/shared/asset-manifest.json':manifest,'../models/regionPath':{blueprintForLevel:()=>({blueprint:adminBoss,screenId:'03GPlus'}),getActiveCatalog:()=>[{levelId:current.levelId,isBoss:true}]},
- '../services/api':{gameApi:{getProfile:()=>({childId:activeChild}),getChosenAvatarId:()=>activeAvatar}},'../services/audio':{soundService:{stopVoice(){}}},
+ '../services/api':{gameApi:{getCachedLearningCatalog:()=>[],getProfile:()=>({childId:activeChild,completedLevels:[]}),getChosenAvatarId:()=>activeAvatar}},'../services/audio':{soundService:{stopVoice(){}}},
  '../ui/gameplayArt':{HERO_IDS:['chibi_dino','chibi_miu_cat']},'../services/pinnedRuntime':{isPreviewWindow:()=>preview},
  '../models/islandCelebration':model,'../ui/islandCelebrationModal':{IslandCelebrationModal:MockModal},
  '../../public/assets/shared/audio/sfx/celebration-sound-manifest.json':JSON.parse(fs.readFileSync(root+'/apps/game/public/assets/shared/audio/sfx/celebration-sound-manifest.json')),

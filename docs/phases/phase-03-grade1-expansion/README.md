@@ -1,6 +1,6 @@
 # Phase 3 — điều hướng hiện hành
 
-Bước tiếp theo sau game Núi: [plan review nối client → Lâu Đài → 3.F](phase3-after-mountain-review-2026-10-11.md). Trạng thái/evidence chỉ ở nhật ký; không đồng nhất publish game với release đảo.
+Lâu Đài: [plan/gameplay](time-castle-founder-review-2026-10-11.md) và [contract bản đồ/chinh phục](time-castle-map-contract.md). Phần tiếp nối là nghiệm thu [3.F](verification-and-release.md) theo catalog Admin hiện hành của sáu vùng. [Plan nối Núi → Lâu Đài → 3.F](phase3-after-mountain-review-2026-10-11.md) giữ checklist tuyến client. Trạng thái/evidence chỉ ở nhật ký; không đồng nhất publish game với release đảo.
 
 
 Núi DL03–DL15: [contract phần còn lại](measurement-mountain-remaining-contract.md) chốt các mẫu mới, state/geometry/replay, production art, bộ bản nháp Admin và boss pool; tiến độ chỉ ở nhật ký Núi.

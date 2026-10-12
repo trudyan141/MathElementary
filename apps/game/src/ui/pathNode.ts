@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { art } from './gameplayArt';
 import type {LevelStepData} from '../models/regionPath';
 /** Canonical node composition shared by played maps and Admin map preview. */
 export function createPathNode(scene: Phaser.Scene, level: LevelStepData) {
@@ -32,8 +33,9 @@ export function footAnchoredMapActor(scene:Phaser.Scene,key:string,visibleHeight
       chibi_dino: { x: 92, y: 310, height: 311 },
       nene_idle: { x: 486, y: 918, height: 806 }
     };
-    const sprite = scene.add.image(0, 0, key);
     const anchor = anchors[key];
+    if(!anchor)return art(scene,0,0,key,visibleHeight).setOrigin(.5,1);
+    const sprite = scene.add.image(0, 0, key);
     if (anchor) sprite.setOrigin(anchor.x / sprite.width, anchor.y / sprite.height).setScale(visibleHeight / anchor.height);
     else sprite.setOrigin(.5, 1).setScale(visibleHeight / sprite.height);
     return sprite;

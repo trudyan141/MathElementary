@@ -1,11 +1,13 @@
 # Tài liệu dự án — đọc theo công việc
 
-Bước tiếp theo sau game Núi: [plan review nối client → Lâu Đài → 3.F](phases/phase-03-grade1-expansion/phase3-after-mountain-review-2026-10-11.md). Trạng thái/evidence chỉ ở nhật ký; không đồng nhất publish game với release đảo.
+Lâu Đài: [plan/gameplay](phases/phase-03-grade1-expansion/time-castle-founder-review-2026-10-11.md), [contract map/chinh phục](phases/phase-03-grade1-expansion/time-castle-map-contract.md), rồi [nghiệm thu sáu đảo3.F](phases/phase-03-grade1-expansion/verification-and-release.md). [Plan nối Núi → Lâu Đài → 3.F](phases/phase-03-grade1-expansion/phase3-after-mountain-review-2026-10-11.md) giữ checklist tuyến client. Trạng thái/evidence chỉ ở nhật ký; không đồng nhất publish game với release đảo.
 
 
 Núi DL03–DL15: [contract phần còn lại](phases/phase-03-grade1-expansion/measurement-mountain-remaining-contract.md) chốt các mẫu mới, state/geometry/replay, production art, bộ bản nháp Admin và boss pool; tiến độ chỉ ở nhật ký Núi.
 
 Bắt đầu bằng [AGENTS](../AGENTS.md) và [router](../router/AGENTS.md). [Documentation policy](documentation-policy.md) sở hữu quy trình đọc/ghi/gộp/xóa. Mỗi nội dung có owner bên dưới; tiến độ/evidence/approval/pending chỉ ghi tại [CHANGELOG](CHANGELOG.md).
+
+Bộ model/action 12 bạn Chibi: [owner family nhân vật](phases/phase-01-mvp-client/character-asset-family.md), registry shared và prompt từng asset.
 
 ## Tìm nhanh
 
@@ -43,6 +45,7 @@ Dựng hoặc sửa UX/UI: đọc [workflow quyết định UX và review toàn 
 | Sông Trừ | [Plan 15 trạm](phases/phase-03-grade1-expansion/subtraction-river-founder-review-2026-10-05.md) | [delivery](phases/phase-03-grade1-expansion/subtraction-river-delivery.md), [art/audio](phases/phase-03-grade1-expansion/subtraction-river-art-and-audio.md) |
 | Thành Phố Hình Khối | [Plan Founder review](phases/phase-03-grade1-expansion/shape-city-founder-review-2026-10-07.md) | mechanic/Admin/shared workflow; tiến độ và quyết định tại CHANGELOG feature `shape_city` |
 | Đỉnh Núi Đo Lường | [Plan Founder review](phases/phase-03-grade1-expansion/measurement-mountain-founder-review-2026-10-09.md) | Đề xuất từng trạm, bốn game mới MN01–MN04, art riêng, audit I1–I3 và Admin/map/boss; tiến độ và quyết định tại CHANGELOG feature `measurement_mountain` |
+| Lâu Đài Thời Gian | [Plan Founder review đảo cuối](phases/phase-03-grade1-expansion/time-castle-founder-review-2026-10-11.md) | TG01–TG13 đề xuất, hai họ trò mới TC-N1/TC-N2, cast/art/map/Admin/client, đối chiếu18ýtưởng và gate3.F; tiến độ/duyệt tại CHANGELOG feature `time_castle` |
 | Bản đồ Núi — G1 | [Concept và storyboard](phases/phase-03-grade1-expansion/measurement-mountain-map-contract.md) | Review phong cảnh/ground band trước art runtime; geometry và pipeline dùng chung Sông/City |
 | Núi — DL01 | [Ván nào dài hơn?](phases/phase-03-grade1-expansion/measurement-mountain-dl01-contract.md) | Plan chi tiết hai ván không số, storyboard nhận đồ, asset/context, Admin/replay; trạng thái tại nhật ký Núi |
 | Núi — DL02 | [Cột cờ nào cao hơn?](phases/phase-03-grade1-expansion/measurement-mountain-dl02-contract.md) | Hai cột chung mặt sàn, cờ sau đáp án, family sân/cột/cờ và input/replay/Admin; trạng thái tại nhật ký Núi |

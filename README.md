@@ -1,6 +1,22 @@
+Gallery batch/upload/status có deadline30giây, resume từ trạng thái server khi hết hạn; không mất ảnh đã lưu. Capture/handshake có deadline riêng theo [contract gallery](docs/phases/phase-03-grade1-expansion/admin-game-gallery.md).
+
+Kiểm gate hồi quy dùng catalog/seed mở rộng và campaign theo revision; OCR hợp lệ lưu nháp/pending, Admin xác nhận preview đúng revision rồi mới xuất bản. Preview không đọc bộ nhớ hồ sơ/map của bé; ID trạm thiếu trong catalog được khóa. Chạy `pnpm check:phase1` và `pnpm check:phase2` cùng các check domain khi sửa luồng này.
+
+Lâu Đài dùng [contract map/chinh phục sáu đảo](docs/phases/phase-03-grade1-expansion/time-castle-map-contract.md): Admin lưu nháp/xuất bản map qua pipeline chung, client đọc snapshot published; popup Rồng có hai frame vỗ tay và chỉ chúc hoàn tất Vương Quốc khi đủ boss sáu vùng của đúng hồ sơ. Gate cuối theo [3.F](docs/phases/phase-03-grade1-expansion/verification-and-release.md), evidence tại [nhật ký](docs/CHANGELOG.md#time-castle-plan-2026-10-11).
+
+NPC hướng dẫn Lâu Đài đứng ở lề trái trong mọi game thường/nguồn boss; lề phải dành cho Rồng và tiến độ. Token Cú/Rùa ở các bài hẹn vẫn theo ô chọn. [Contract Lâu Đài](docs/phases/phase-03-grade1-expansion/mechanic-contracts.md#lâu-đài--castleversion1).
+
+TG09 ẩn tên thứ của ngày đích bằng “?”, giữ số ngày và cho thẻ bay vào khi chạm/kéo. TG10/TG11 dùng chung header xanh cao hơn, số1–2–3 căn giữa. [Contract lịch/hẹn](docs/phases/phase-03-grade1-expansion/mechanic-contracts.md#lâu-đài--castleversion1).
+
+Bài Hôm qua đặt ô đích bên trái Hôm nay. Các bài thứ còn thiếu/hôm qua/ngày mai cho chạm hoặc kéo thẻ vào ô “?”, hiện rõ thứ đã chọn trước khi chấm; vé ngày–giờ đặt tên thứ trong header xanh. [Contract lịch Lâu Đài](docs/phases/phase-03-grade1-expansion/mechanic-contracts.md#lâu-đài--castleversion1).
+
+Nút làm xong trong các game dùng chuông Chibi chung: bấm rung chuông và phát tiếng chuông, rồi chấm theo luật của trò. [Contract chuông](docs/phases/phase-03-grade1-expansion/mechanic-contracts.md#chuông-hoàn-thành-dùng-chung).
+
+TG02 lắp đồng hồ: nhãn Kim giờ/Kim phút nằm trong header xanh cao hơn; thả kim chọn ngay ô nhận; chạm Kim giờ/Kim phút để đổi điều khiển. Ô mint và dấu sao trên ô/mặt số chỉ kim đang chỉnh; kéo mặt số hoặc +1 chỉ đổi kim đó. [Contract Thời gian](docs/phases/phase-03-grade1-expansion/mechanic-contracts.md#lâu-đài--castleversion1).
+
 Núi dùng authored snapshot chung Sông/City, prerequisite boss City hoặc Vượt cấp chung; capability không tự xuất bản/mở map Admin. [Các bước Founder kiểm client](docs/phases/phase-03-grade1-expansion/phase3-after-mountain-review-2026-10-11.md#founder-kiểm-tuyến-client-như-thế-nào).
 
-Lộ trình sau game Núi: hoàn tất snapshot/API/map availability và tuyến client trước Lâu Đài Thời Gian, rồi nghiệm thu sáu đảo 3.F. [Plan review](docs/phases/phase-03-grade1-expansion/phase3-after-mountain-review-2026-10-11.md); publish game, publish map, release client và deploy là các bước riêng.
+Lộ trình sau Núi: [plan đảo cuối Lâu Đài Thời Gian](docs/phases/phase-03-grade1-expansion/time-castle-founder-review-2026-10-11.md) đề xuất12trạm thường+1boss, hai họ trò mới lắp hai kim/lịch hẹn; có action lưu cả bộ TG01–TG13 ở Kho game → Lớp1 → Lâu Đài để Founder test chung trước publish; sau đó nghiệm thu sáu đảo3.F. [Checklist tiếp nối](docs/phases/phase-03-grade1-expansion/phase3-after-mountain-review-2026-10-11.md); publish game, publish map, release client và deploy là các bước riêng.
 
 Boss Núi DL15 dùng bố cục chung cho giới thiệu và hoàn thành: hai hàng cờ phía trên cửa, số10 riêng bên trái, trạm đóng/mở không bị che; nút Giúp bạn ấy thẳng tâm cửa. [Contract Núi](docs/phases/phase-03-grade1-expansion/measurement-mountain-remaining-contract.md#dl15-cờ-không-che-trạm-ngắm-sao).
 
@@ -76,6 +92,9 @@ Miu có pose cùng nhân vật với đỉnh đầu trống chỉ khi thử/mặ
 > Game hỗ trợ học toán vui vẻ; tham chiếu SGK **"Kết nối tri thức với cuộc sống"** là tùy chọn, không bắt buộc bám sát hay phủ đủ chương trình.
 
 ---
+
+
+Bộ model/action của12bạn Chibi theo [character-asset-family.md](docs/phases/phase-01-mvp-client/character-asset-family.md). Cả12bạn chọn được theo catalog client/server chung, lưu hồ sơ và vào bản đồ/gameplay bằng đúng `chosenAvatarId`. Màn tạo hồ sơ chỉ preload24strip blink/greet WebP256px; roster chỉ tải blink của hồ sơ đang có. Build/deploy Game và Web cùng revision để API nhận9ID mới; không migration/ENV mới. Phụ kiện tủ đồ9bạn mới chờ fit riêng, màn hiện thông báo an toàn; không gắn đồ/nhân vật thay thế. Source checks không thay Founder Canvas/device QA.
 
 ## 📌 1. Giới Thiệu Dự Án & Triết Lý Thiết Kế
 

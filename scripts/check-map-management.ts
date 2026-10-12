@@ -8,7 +8,7 @@ import {isMapExplicitlyClosed} from '../apps/web/src/lib/map-release-control';
 import {RegionMapConflict,RegionMapNotFound} from '../apps/web/src/lib/region-map-store';
 assert(mapImplemented(1,'number_forest'));assert(mapImplemented(1,'addition_village'));assert(mapImplemented(1,'subtraction_river'));
 for(const grade of [2,3,4,5])assert(!mapImplemented(grade,'subtraction_river'));
-assert(mapImplemented(1,'shape_city'));assert(mapImplemented(1,'measurement_mountain'));assert(!mapImplemented(1,'time_castle'));
+assert(mapImplemented(1,'shape_city'));assert(mapImplemented(1,'measurement_mountain'));assert(mapImplemented(1,'time_castle'));
 for(const body of [null,{}, {action:'delete',expectedRevision:0},{action:'close',expectedRevision:-1},{action:'close',expectedRevision:0,grade:2}])assert.throws(()=>validateMapControl(body));
 for(const region of ['number_forest','addition_village','subtraction_river','shape_city']){
  const preset=mapReviewPreset(region)!;assert.deepEqual(validateMapReviewConfig(preset),preset);assert(MAP_PREVIEW_ASSETS[preset.backgroundAssetId]);
@@ -17,7 +17,7 @@ for(const region of ['number_forest','addition_village','subtraction_river','sha
 assert.equal(mapReviewPreset('shape_city')?.regionId,'shape_city');
 // Review and draft availability must never grant release to an unfinished island.
 assert(isMapAuthoringRegion('measurement_mountain'));assert(isAuthoredMapRegion('measurement_mountain'));
-assert(!isMapAuthoringRegion('time_castle'));assert(!isMapAuthoringRegion('unknown'));
+assert(isMapAuthoringRegion('time_castle'));assert(isAuthoredMapRegion('time_castle'));assert(!isMapAuthoringRegion('unknown'));
 const mountain=mapReviewPreset('measurement_mountain')!;
 assert.deepEqual(validateMapReviewConfig(mountain),mountain);assert(MAP_PREVIEW_ASSETS[mountain.backgroundAssetId]);
 assert(isMapBackgroundReady(mountain.backgroundAssetId));

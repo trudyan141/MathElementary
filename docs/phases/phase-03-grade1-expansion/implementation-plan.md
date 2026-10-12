@@ -11,14 +11,14 @@ Game bổ trợ Toán lớp 1 trên sáu đảo, không yêu cầu phủ toàn b
 | Sông Trừ | [Plan đã chốt 15 trạm](subtraction-river-founder-review-2026-10-05.md), [delivery/API](subtraction-river-delivery.md), [art/audio](subtraction-river-art-and-audio.md) |
 | Thành Phố Hình Khối | [Plan thiết kế](shape-city-founder-review-2026-10-07.md) giữ đầy đủ HK01–HK19/SC01–SC05 để truy vết; tuyến chơi dùng placements/revisions Admin hiện hành, không lấy bộ đề xuất làm catalog. [Contract game](shape-city-games-contract.md) và [map](shape-city-map-contract.md) tách publication game khỏi release đảo; xác nhận Founder, catalog kiểm gần nhất và gate kế tiếp chỉ ở [nhật ký](../../CHANGELOG.md#shape-city-plan-2026-10-07) |
 | Đỉnh Núi Đo Lường | [Plan Founder review](measurement-mountain-founder-review-2026-10-09.md) thiết kế15trạm với bốn mini game mới MN01–MN04 và art riêng, giữ đối chiếu đủ18ý tưởng/variation cũ. [Contract G1](measurement-mountain-map-contract.md) quy định concept/storyboard/geometry và pipeline bản đồ chung; số thiết kế không là catalog live. Tiến độ, xác nhận Founder, API evidence và gate hiện hành tại [nhật ký](../../CHANGELOG.md#measurement-mountain-plan-2026-10-09) |
-| Lâu Đài Thời Gian | Giữ ý tưởng/bảng review tại [plan mở rộng](founder-review-plan-2026-10-03.md); chốt riêng sau gói Núi, trước tích hợp 3.F |
+| Lâu Đài Thời Gian | [Plan Founder review đảo cuối](time-castle-founder-review-2026-10-11.md): đề xuất12trạm thường+1boss, hai họ game mới lắp hai kim/lịch hẹn, map/art/Admin/client và gate đóng Phase3. Giữ đủ18ý tưởng cũ qua bảng đối chiếu; catalog/revision thật và lần duyệt chỉ ở [nhật ký](../../CHANGELOG.md#time-castle-plan-2026-10-11) |
 | Catalog/mechanic | [Audit baseline](catalog-source-audit-2026-10-04.md), [contract mechanic](mechanic-contracts.md), [Admin integration](content-admin-integration.md) |
 
 Số trạm thiết kế không giới hạn catalog Admin động. Khi cần số/thứ tự hiện tại, dùng [quy trình kiểm dữ liệu live](../../documentation-policy.md#dữ-liệu-admin-động-và-số-trạm); xem [ví dụ tiếp Phase 3](../../documentation-policy.md#ví-dụ-lệnh-kiểm-tra-và-làm-tiếp-phase-3).
 
 ## Bước tiếp theo sau bộ game Núi
 
-Theo [plan review tiếp nối](phase3-after-mountain-review-2026-10-11.md): hoàn tất G5 nối Núi vào snapshot/API/overview/path/progression/kết quả trước khi chuyển Lâu Đài Thời Gian, rồi 3.F sáu đảo. Publish game khác publish map và release client; evidence hiện hành ở nhật ký, không suy renderer preview là đảo đã playable.
+Theo [plan review tiếp nối](phase3-after-mountain-review-2026-10-11.md): chốt gate client/release Núi bằng evidence hiện hành, triển khai [Lâu Đài Thời Gian](time-castle-founder-review-2026-10-11.md) từng màn, rồi3.F sáu đảo. Không dựng lại phần tích hợp đã có hoặc yêu cầu duyệt lại gameplay đã chốt; phần manual còn thiếu giữ trong checklist. Publish game khác publish map và release client; evidence hiện hành ở nhật ký, không suy renderer preview là đảo đã playable.
 
 ## Gates
 

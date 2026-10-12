@@ -176,7 +176,7 @@ export async function POST(request: NextRequest) {
         if(assigned.rowCount){const row=assigned.rows[0];await client.query('COMMIT');return NextResponse.json({success:true,blueprintId:row.blueprint_id,versionId:row.active_version_id,status:row.lifecycle_status,reused:true});}
         const existing=await client.query(`SELECT b.blueprint_id,b.active_version_id,b.lifecycle_status FROM game_blueprints b JOIN game_blueprint_versions v ON v.blueprint_id=b.blueprint_id WHERE b.region_id=$1 AND v.gameplay_payload->>'authoringSet'=$2 AND v.gameplay_payload->>'stationCode'=$3 ORDER BY v.version_number DESC LIMIT 1`,[regionId,gameplayData.authoringSet,gameplayData.stationCode]);
         if(existing.rowCount){const row=existing.rows[0];await bindAuthoringEntry(client,gameplayData.authoringSet,gameplayData.stationCode,row.blueprint_id);await client.query('COMMIT');return NextResponse.json({success:true,blueprintId:row.blueprint_id,versionId:row.active_version_id,status:row.lifecycle_status,reused:true});}
-        if(regionId==='measurement_mountain'){
+        if(['measurement_mountain','time_castle'].includes(regionId)){
           const duplicate=await client.query(`SELECT b.blueprint_id FROM game_blueprints b JOIN game_blueprint_versions v ON v.version_id=b.active_version_id WHERE b.region_id=$1 AND v.grade_level=$2 AND (v.gameplay_payload->>'profile'=$3 OR v.name_vi=$4) LIMIT 1`,[regionId,body.gradeLevel??1,gameplayData.profile,nameVi]);
           if(duplicate.rowCount)throw Error(`Đã có game cùng mẫu/nội dung (${duplicate.rows[0].blueprint_id}). Hãy kiểm game đó trước khi tạo thêm; không tự ghi đè hoặc khôi phục.`);
         }

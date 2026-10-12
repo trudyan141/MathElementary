@@ -40,7 +40,7 @@ export interface ChildProfile {
   parentId: string;
   nickname: string;          // Biệt danh gọi trong game (vd: "Bé Bo", "Bông")
   fullName?: string;         // Tên khai sinh (nếu cha mẹ muốn lưu)
-  chosenAvatarId: string;    // 3 MVP selectable, 9 catalog IDs locked; (vd: "chibi_bo_superman")
+  chosenAvatarId: string;    // 12 selectable canonical companions; (vd: "chibi_bo_superman")
   currentWorld: string;      // Mặc định: "number_forest"
   currentLevel: string;      // Màn đang chơi (vd: "nf_001")
   completedLevels: string[]; // Danh sách ID màn đã vượt qua

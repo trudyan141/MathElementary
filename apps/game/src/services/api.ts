@@ -207,7 +207,7 @@ export class GameApiService {
   }
 
   setChosenAvatar(avatarId: string, nickname?: string): ChildProfile {
-    if (!isSelectableAvatar(avatarId)) throw new Error('Avatar is not selectable in Phase 1');
+    if (!isSelectableAvatar(avatarId)) throw new Error('Avatar is not selectable');
     // Legacy caller: only metadata of the active slot, never create another slot.
     this.activeProfile.chosenAvatarId = avatarId;
     if (nickname) {
@@ -522,6 +522,7 @@ export class GameApiService {
     try{const saved=JSON.parse(localStorage.getItem(regionId==='addition_village'?'math_published_addition_catalog':'math_published_catalog_'+regionId)||'[]');return Array.isArray(saved)?saved.filter(level=>level.status==='published'&&(regionId!=='addition_village'||typeof level.contentVersionId==='string')):[];}catch{return [];}
   }
   private mapAvailability:Record<string,boolean>=(()=>{
+    if(isPreviewWindow())return {};
     try{const value=JSON.parse(localStorage.getItem('math_map_availability_grade1')||'{}');return Object.fromEntries(Object.entries(value).filter(([key,v])=>typeof key==='string'&&typeof v==='boolean'));}catch{return {};}
   })() as Record<string,boolean>;
   isMapAvailable(region:string){return this.mapAvailability[region]!==false;}

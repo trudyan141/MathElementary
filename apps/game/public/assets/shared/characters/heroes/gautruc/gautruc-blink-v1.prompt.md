@@ -1,0 +1,9 @@
+# chibi_gautruc_blink
+
+Built-in image_gen original production atlas of this canonical model, never mockup pixels. Identity reference: gautruc-idle-v1.png. Source: /Users/trunglk/.codex/generated_images/01a12fbb-e0c6-7121-ae3e-2e6b177cf3e5/exec-953004a3-0c19-4547-9982-7a9e68a555df.png.
+
+Named frames: open, closed. Generated alpha noise below8 cleared; actor silhouettes packed proportionally into384px cells, feet baseline376px; lossless WebP.
+
+## Exact generation prompt
+
+Use case: illustration-story. Production animation atlas of the EXACT child from the reference image, preserve face, panda knit hat, cream/charcoal striped sweater, mint shorts, brown shoes and plush bamboo; warm 2D Chibi Storybook matte pastel cel shading, thick chocolate brown #5C3D2E outlines. Generate a clean 2048x2048 transparent PNG, STRICT 4 columns x 4 rows equal cells. Exactly 13 separate full-body poses placed row-major, one centered entirely inside each cell with 10% transparent margin, identical child scale throughout, no overlap. Row 1: eyes open neutral; eyes closed blink SAME neutral pose; lifting free hand to greet; free hand waving. Row 2: hand on chin thoughtful; thumbs up encouraging; both arms raised celebration; airborne joyful jump. Row 3: knees bent soft landing; neutral front view; right-facing side profile nose points right; back view face hidden. Row 4: left-facing side profile nose points left in first cell; remaining THREE cells entirely empty transparent. Bamboo can be held in other hand or tucked at side while arms act. Keep full hat, shoes, hands visible, no crop. Eyes-open and closed pair must otherwise match. True clean alpha, NO halo/shadow/background/checkerboard/grid/labels/text/numbers/UI/watermark. This is an original runtime SPRITE ATLAS, not mockup art.

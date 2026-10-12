@@ -1,0 +1,5 @@
+# castle_clock_hands
+
+Independent built-in image_gen production source, never extracted from a mockup. Canonical frames in asset-manifest; no pixel edits.
+
+FLAT CUTOUT SPRITE SHEET, transparent alpha. Two clock hands drawn like opaque colored-paper stickers with hard crisp edges. No lighting effects whatsoever. Left short hour hand at x25%, a plain rounded GOLD rectangle shaft with a small triangular arrow tip and round pivot bottom. Right long minute hand at x75%, a plain slim LAVENDER rectangle shaft, small triangular arrow tip, round pivot bottom. Both upright. Pivot baseline y85%. Short hand top y40%, long hand top y15%. Thick uniform dark brown #5C3D2E outline, flat pastel color fills, little white highlight line strictly INSIDE each silhouette. Cartoon chibi game prop. No shadows inside or outside, no gradients outside, no glow, no aura, no feathered or translucent perimeter, no hazy halo. Every pixel outside outlines must be fully transparent alpha zero. Wide landscape sheet. No letters, numbers, logos, clocks, decorations.

@@ -15,6 +15,8 @@ Popup chặn thao tác xuống màn thưởng. Bố cục giữ đúng tỉ lệ
 
 Boss Sông kết thúc chơi thử bằng `VictoryScene` chung: sao lần lượt hiện, rương mở, hạt sồi bay về bộ đếm, avatar đã chọn/Nene và Hải Ly canonical nhún mừng trên nền vịnh. Reduced motion dùng trình bày tĩnh của màn thưởng. Preview chỉ minh họa quà theo campaign policy, không ghi thưởng/tiến độ hoặc lời chúc chinh phục lần đầu; nút đóng trở về trang preview. Lượt chơi thật tiếp tục dùng kết quả đã ghi và gate chinh phục đảo hiện hành. Không cần tạo revision nội dung mới khi chỉ cập nhật runtime trình bày.
 
+Lớp1 hoàn tất đủ sáu boss published dùng lời chúc hoàn thành Vương Quốc; bằng chứng lấy completedLevels của đúng bé và snapshot catalog Admin của từng vùng. Thiếu snapshot hoặc chỉ mở sớm đảo dùng lời chúc đảo thông thường. Xem [contract Lâu Đài](time-castle-map-contract.md).
+
 ## Điều kiện chỉ một lần
 
 - Kết quả phải thuộc bé đang hoạt động, là boss của vùng, `firstCompletion` từ luồng tiến độ hiện hành và hoàn thành đúng tất cả câu của lượt boss.
@@ -38,6 +40,7 @@ Tiến độ, kết quả, campaign runs và khóa popup đều tách theo hồ 
 | `boss_addition_lion_clap` | `apps/game/public/assets/shared/characters/island-bosses/boss-addition-lion-clap-v1.png` | Sư Tử Vàng đội mũ đầu bếp, frame `open` / `closed` |
 | `boss_subtraction_beaver_clap` | `apps/game/public/assets/shared/characters/island-bosses/boss-subtraction-beaver-clap-v1.png` | Hải Ly áo xanh khăn cam; frame `open` / `closed`, cùng637×831 và baseline |
 | `boss_geometry_robot_clap` | `apps/game/public/assets/shared/characters/island-bosses/boss-geometry-robot-clap-v1.png` | Robot Khối Mộc; open / closed cùng600×850, baseline alpha858; frame thật khép/mở hai bàn tay |
+| `boss_time_dragon_clap` | `apps/game/public/assets/shared/characters/island-bosses/boss-time-dragon-clap-v1.png` | Rồng xanh mint; open/closed660×852 cùng baseline |
 | `chibi_star_sparkle` | Shared registry hiện có | Pháo hoa ngôi sao, reuse canonical sprite |
 | `island_clear_applause` | `apps/game/public/assets/shared/audio/sfx/island-clear-v1.wav` | Vỗ tay và chuông lấp lánh, 3,2 giây |
 

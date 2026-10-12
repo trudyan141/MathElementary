@@ -1,3 +1,4 @@
+import { isSelectableAvatar } from '../../../packages/shared-types/src/avatars';
 import {validateMapReviewConfig} from '../../../packages/shared-types/src/region-map-presets';
 import Phaser from 'phaser';
 import { MAP_PREVIEW_ASSETS, isMapAuthoringRegion, type MapPlacement } from '../../../packages/shared-types/src/region-map';
@@ -39,7 +40,7 @@ if(origin&&/^https?:\/\//.test(origin)&&new URL(origin).origin===origin&&session
   try{
    const config=validateMapReviewConfig(b.config);
    if(!MAP_PREVIEW_ASSETS[config.backgroundAssetId])throw Error('Bản đồ chưa có background canonical để review.');
-   if(!['chibi_bo_superman','chibi_miu_cat','chibi_dino'].includes(b.heroId)||!['native','mirror'].includes(b.repeatMode)||!MAP_PREVIEW_PROGRESS.includes(b.progress))throw Error('Thông số preview không hợp lệ.');
+   if(!isSelectableAvatar(b.heroId)||!['native','mirror'].includes(b.repeatMode)||!MAP_PREVIEW_PROGRESS.includes(b.progress))throw Error('Thông số preview không hợp lệ.');
    if(!Array.isArray(b.placements)||b.placements.length>1000||b.placements.some((p:MapPlacement)=>!p||typeof p.placementId!=='string'||typeof p.levelId!=='string'||typeof p.contentVersionId!=='string'||typeof p.nameVi!=='string'||p.nameVi.length>300||!Number.isInteger(p.order)||p.order<1||typeof p.isBoss!=='boolean'||typeof p.status!=='string'))throw Error('Placements không hợp lệ.');
    if(b.layoutGuide!==undefined&&typeof b.layoutGuide!=='boolean')throw Error('Chế độ minh họa không hợp lệ.');
    if(b.layoutGuide&&(!isMapAuthoringRegion(config.regionId)||b.placements.length))throw Error('Chỉ minh họa bố cục khi chưa có trạm Admin; không trộn với tuyến thật.');

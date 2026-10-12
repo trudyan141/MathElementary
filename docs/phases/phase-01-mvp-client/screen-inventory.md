@@ -12,6 +12,8 @@
 
 > **Scope nhân vật Phase 1 — Founder xác nhận 01/10/2026:** Chỉ `chibi_bo_superman`, `chibi_miu_cat`, `chibi_dino` được chọn. Hoàn thiện asset/action mà các màn thực sự cần cho cả 3; 9 ID còn lại trong catalog 12 nhân vật hiển thị khóa/Sắp ra mắt và chưa generate/unlock ở Phase 1. Catalog identity 12 nhân vật được giữ cho giai đoạn sau. Mọi checklist “đủ 12” dưới đây phải được hiểu theo scope này, không phải điều kiện hoàn tất MVP.
 
+Phạm vi sản xuất art mở rộng chín bạn theo yêu cầu mới: [family nhân vật](character-asset-family.md). Scope MVP đã duyệt ở trên giữ quyền chọn ba bạn; bộ file mở rộng không tự mở khóa hoặc thay nghiệm thu Canvas.
+
 > **Căn cứ hệ thống:**
 > - [01-screen-mockups.md](01-screen-mockups.md) — Quy chuẩn gói công việc Phase 1.1.
 > - `docs/FULL_SCREEN_FLOW.md` (Bảng 1) — Nguồn chuẩn danh mục 23 màn hình/trạng thái client.
@@ -28,7 +30,7 @@
 | **00A** | Cổng vào thế giới game *(Home Landing)* | Cổng chào, phân luồng Bé & Phụ huynh, About tác giả | `00A_home_landing.png` | Đạt chuẩn Chibi Storybook viền nâu `#5C3D2E`, thể hiện cổng rừng, Nene, huy hiệu gỗ. Runtime thêm Tác giả mở modal Canvas với Chibi tác giả có idle/blink/wave/look hướng con trỏ và email liên hệ. | **Giữ nguyên tham chiếu; About là delta runtime riêng** |
 | **00B** | Đăng nhập Google 1-chạm | Xác thực gia đình qua Route Handlers | `00B_google_auth.png` | Đạt chuẩn khung giấy da, nút Google to bản, chìa khóa Nene cổ tích. | **Giữ nguyên tham chiếu** |
 | **00C** | Loading đầu game | Bootstrap → tải tài nguyên bắt buộc → 00A | `00C_loading.png` | **Đã có ảnh Founder bổ sung**; tham khảo rừng/track/actor, không runtime texture. | Thêm scope/animation/responsive và asset mapping; tiến độ thật, actor đúng profile khi sẵn sàng. |
-| **01** | Tạo hồ sơ & Chọn nhân vật | 1 ô input biệt danh + 3 avatar MVP chọn được, 9 thẻ khóa | `01_character_select.png` | Đạt chuẩn bố cục lưới chọn nhân vật Chibi và thẻ tên. | **Giữ nguyên tham chiếu** |
+| **01** | Tạo hồ sơ & Chọn nhân vật | 1 ô input biệt danh +12avatar chọn được, hai trang×6thẻ | `01_character_select.png` | Đạt chuẩn bố cục lưới chọn nhân vật Chibi và thẻ tên. | **Giữ nguyên tham chiếu** |
 | **02** | Bản đồ thế giới phiêu lưu *(World Map)* | 2 views tuần tự: `world-overview` → `region-level-path` | `02_world_map.png` + `02_region_level_path.png` (ngang) | **Đã chuẩn hóa 100% Landscape**: Do game ép xoay ngang toàn màn hình nên đã bỏ bản portrait `02_region_level_path_portrait.png`. Overview đủ sáu vùng, không node; path là viewport sample cuộn được theo chiều ngang. | Review layout; dùng canonical HUD/frame/actors/nodes, không sao chép khác biệt asset hay chữ tiếng Anh trong ảnh. |
 | **03** | Chạm & Đếm *(Tap & Count)* | Đếm trực quan từng vật thể, voice tiếng Việt | `03_tap_and_count.png` | Đạt chuẩn cành cây táo đỏ, Nene, bộ đếm số. | **Giữ nguyên tham chiếu** |
 | **03A** | Kéo thả vật thể *(Drag & Drop)* | Phép cộng gộp vào / phép trừ bớt ra | `03A_drag_and_drop.png` | Đạt chuẩn giỏ táo, cơ chế kéo thả, phản hồi trực quan. | **Giữ nguyên tham chiếu** |

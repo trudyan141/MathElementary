@@ -50,15 +50,19 @@ function fixture(klass,data,scenePlugin={},assetAudit=false){const scene=new kla
 if (require.main === module) {
 for(const id of ['nf_001','nf_002']){const round=new model.TapCountRound(catalog.blueprintForLevel(id).blueprint);assert.equal(round.tap(-1).accepted,false);assert.equal(round.tap(round.target).accepted,false);for(let i=0;i<round.target;i++){assert.equal(round.tap(i).accepted,true);assert.equal(round.tap(i).accepted,false);}assert.equal(round.counted.size,id==='nf_001'?4:7);}
 assert.throws(()=>new model.TapCountRound({...catalog.blueprintForLevel('nf_001').blueprint,deterministicValidation:{expectedAnswer:99}}));
-for(const [index,heroId]of ['chibi_bo_superman','chibi_miu_cat','chibi_dino'].entries()){
- gameApi.updateProfile({chosenAvatarId:heroId,completedLevels:[],totalStars:0,totalAcorns:0});
+for(const [index,heroId]of load(root+'/packages/shared-types/src/avatars.ts').SELECTABLE_AVATAR_IDS.entries()){
+ gameApi.updateProfile({childId:'counting-child-'+index,chosenAvatarId:heroId,completedLevels:[],totalStars:0,totalAcorns:0});
  let f=fixture(TapCountScene,{levelId:'nf_001'});assert.equal(f.scene.heroId,heroId);assert.ok(f.scene.tokenViews.get(0).hitWidth>=180);
- f.scene.update(0,125);f.scene.count(0);f.scene.count(0);assert.equal(f.scene.round.counted.size,1,'Duplicate token is ignored');f.scene.count(1);f.scene.count(2);f.scene.count(3);f.scene.count(3);
- assert.equal(f.scene.settled,true);assert.equal(gameApi.getProfile().totalStars,3);assert.equal(gameApi.getProfile().totalAcorns,30);
- f.flushFeedback();assert.equal(started.at(-1).key,'VictoryScene');assert.equal(started.at(-1).data.result.chosenAvatarId,heroId);
- let result=started.at(-1).data.result;let v=fixture(VictoryScene,{result});v.scene.finishSequence();assert.equal(v.scene.sequenceFinished,true);v.scene.continueToMap();assert.equal(started.at(-1).key,'WorldMapScene');assert.equal(registry.get('number-forest-path-focus').levelId,'nf_002');
- f=fixture(TapCountScene,{levelId:'nf_001'});for(let i=0;i<4;i++)f.scene.count(i);assert.equal(registry.get('last-level-result').acorns,5,'Replay gives 5 acorns for diligence');assert.equal(gameApi.getProfile().totalStars,3);assert.equal(gameApi.getProfile().totalAcorns,35);
- f=fixture(TapCountScene,{levelId:'nf_002'});for(let i=0;i<7;i++)f.scene.count(i);assert.equal(f.scene.round.counted.size,7);assert.equal(gameApi.getProfile().totalAcorns,65);
+ f.scene.update(0,125);f.scene.count(0);f.scene.count(0);assert.equal(f.scene.round.counted.size,1);for(let i=1;i<f.scene.round.target;i++)f.scene.count(i);
+ assert(f.scene.settled);assert.equal(gameApi.getProfile().totalAcorns,0,'One play cannot award a multi-play station');f.flushFeedback();
+ const required=gameApi.getCampaignPlaysRequired('nf_001',catalog.blueprintForLevel('nf_001').blueprint.campaignConfig);
+ for(let play=1;play<required;play++){const next=started.at(-1);assert.equal(next.key,'Gameplay03Scene');assert(next.data.campaignReplay&&next.data.practice);f=fixture(TapCountScene,next.data);for(let i=0;i<f.scene.round.target;i++)f.scene.count(i);f.flushFeedback();}
+ assert.equal(gameApi.getProfile().totalStars,0);assert.equal(gameApi.getProfile().totalAcorns,3,'Exactly one first-cycle reward');assert.equal(started.at(-1).key,'VictoryScene');assert.equal(started.at(-1).data.result.chosenAvatarId,heroId);
+ let result=started.at(-1).data.result;let v=fixture(VictoryScene,{result});v.scene.finishSequence();assert(v.scene.sequenceFinished);v.scene.continueToMap();assert.equal(started.at(-1).key,'WorldMapScene');
+ for(let play=0;play<required;play++){f=fixture(TapCountScene,{levelId:'nf_001'});for(let i=0;i<f.scene.round.target;i++)f.scene.count(i);f.flushFeedback();}
+ assert.equal(gameApi.getProfile().totalStars,0);assert.equal(gameApi.getProfile().totalAcorns,4,'Replay cycle awards exactly one diligence acorn');
+ for(let play=0;play<required;play++){f=fixture(TapCountScene,{levelId:'nf_002'});for(let i=0;i<f.scene.round.target;i++)f.scene.count(i);f.flushFeedback();}
+ assert.equal(gameApi.getProfile().totalAcorns,7);
 }
 gameApi.updateProfile({completedLevels:[]});let locked=fixture(TapCountScene,{levelId:'nf_002'});assert.ok(locked.scene.error,'Direct URL cannot unlock station 2');
 let wrongHero=fixture(VictoryScene,{result:{...registry.get('last-level-result'),chosenAvatarId:'another-avatar'}});assert.equal(wrongHero.scene.result,undefined,'Victory cannot substitute a different hero');
