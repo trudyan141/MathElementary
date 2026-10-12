@@ -3,7 +3,7 @@ import {apiUrl} from './apiUrl';
 import type {MapRegionId} from '../../../../packages/shared-types/src/region-map';
 interface Storage {getItem(key:string):string|null;setItem(key:string,value:string):void;removeItem(key:string):void}
 interface Entry {snapshot?:RegionMapSnapshot;fetchedAt:number;pending?:Promise<RegionMapSnapshot>}
-interface Observer {alive:()=>boolean;fresh?:(snapshot:RegionMapSnapshot)=>void;error?:(error:unknown)=>void}
+interface Observer {waitForFresh?:boolean;alive:()=>boolean;fresh?:(snapshot:RegionMapSnapshot)=>void;error?:(error:unknown)=>void}
 const TTL=30_000,TIMEOUT=8_000;
 /** Admin provenance only. No authored map, level seed or child progression lives here. */
 export class RegionMapSnapshotClient {
@@ -42,7 +42,7 @@ export class RegionMapSnapshotClient {
   }
   const pending=entry.pending;
   const current=()=>this.epoch===epoch&&this.entries.get(regionId)===entry&&observer.alive();
-  if(cached){void pending.then(snapshot=>{if(current())observer.fresh?.(snapshot);}).catch(error=>{if(current())observer.error?.(error);});return cached;}
+  if(cached&&!observer.waitForFresh){void pending.then(snapshot=>{if(current())observer.fresh?.(snapshot);}).catch(error=>{if(current())observer.error?.(error);});return cached;}
   try{const snapshot=await pending;if(!current())throw Error('Map scene expired');observer.fresh?.(snapshot);return snapshot;}
   catch(error){if(current())observer.error?.(error);throw error;}
  }

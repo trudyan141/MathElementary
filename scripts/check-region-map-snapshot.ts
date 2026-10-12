@@ -74,6 +74,12 @@ async function main(){
  const p=client.read(region),q=client.read(region);await Promise.resolve();assert.equal(calls,1);resolve(ready);assert.deepEqual(await p,ready);await q;
  let fresh:RegionMapSnapshot|undefined;const cached=await client.read(region,{alive:()=>true,fresh:v=>{fresh=v;}});assert.deepEqual(cached,ready);resolve(empty);await new Promise(r=>setTimeout(r,0));assert.equal(fresh!.levels.length,0);assert.equal(client.peek(region)!.levels.length,0);
  const reload=new RegionMapSnapshotClient(async()=>closed,storage,()=>now);assert.equal(reload.peek(region)!.levels.length,0);await reload.read(region);await new Promise(r=>setTimeout(r,0));assert.equal(reload.peek(region)!.released,false);
+ let freshResolved=false;
+ const forceFresh=new RegionMapSnapshotClient(async()=>new Promise(r=>{resolve=r;}),storage,()=>now);
+ assert.equal(forceFresh.peek(region)!.released,false);
+ const waiting=forceFresh.read(region,{alive:()=>true,waitForFresh:true}).then(value=>{freshResolved=true;return value;});
+ await Promise.resolve();assert.equal(freshResolved,false,'Unlock waits instead of returning a cached closed snapshot');
+ resolve(ready);assert.equal((await waiting).released,true,'Fresh publication replaces the stale negative');
  now=30001;assert.equal(reload.peek(region),null);assert.equal(new RegionMapSnapshotClient(async()=>ready,storage,()=>now).peek(region),null);
  const stale=new RegionMapSnapshotClient(async()=>new Promise(r=>{resolve=r;}),storage,()=>now);const old=stale.read(region);await Promise.resolve();stale.clear();resolve(ready);await assert.rejects(old);assert.equal(stale.peek(region),null);assert.equal(disk.size,0);
  let alive=true,observed=0;now=0;const guarded=new RegionMapSnapshotClient(async()=>ready,storage,()=>now);await guarded.read(region);const guardedCached=guarded.read(region,{alive:()=>alive,fresh:()=>observed++});alive=false;await guardedCached;await new Promise(r=>setTimeout(r,0));assert.equal(observed,0);

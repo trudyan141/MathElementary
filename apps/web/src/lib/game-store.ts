@@ -50,12 +50,16 @@ export async function writeProfile(parentId:string,input:Partial<ChildProfile>,c
  }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
 }
 /** Serialize gesture grants with parent toggles on the same child row. */
-export async function saveIslandUnlockTap(parentId:string,childId:string,regionId:string,tapId:string){
+export async function saveIslandUnlockTap(parentId:string,childId:string,regionId:string,tapId:string|string[]){
  if(!pool)throw new Error('Database unavailable');const client=await pool.connect();
  try{await client.query('BEGIN');
   const profile=(await client.query('SELECT profile FROM game_child_profiles WHERE parent_id=$1 AND child_id=$2 FOR UPDATE',[parentId,childId])).rows[0]?.profile as ChildProfile|undefined;
   if(!profile){await client.query('ROLLBACK');return null;}
-  const result=recordIslandUnlockTap(profile,regionId,tapId,Date.now());
+  const tapIds=Array.isArray(tapId)?tapId:[tapId],now=Date.now();
+  let result=recordIslandUnlockTap(profile,regionId,tapIds[0],now);
+  let unlocked=result.unlocked,count=result.count;
+  for(const id of tapIds.slice(1)){result=recordIslandUnlockTap(result.profile,regionId,id,now);unlocked ||= result.unlocked;count=Math.max(count,result.count);}
+  result={...result,unlocked,count};
   if(result.profile!==profile){result.profile.updatedAt=new Date().toISOString();await client.query('UPDATE game_child_profiles SET profile=$1,updated_at=now() WHERE child_id=$2 AND parent_id=$3',[result.profile,childId,parentId]);}
   await client.query('COMMIT');return result;
  }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}

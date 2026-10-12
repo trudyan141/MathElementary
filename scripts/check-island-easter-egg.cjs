@@ -65,7 +65,7 @@ const route = isolated(path.join(root, 'apps/web/src/app/api/learning/island-unl
   'next/server': { NextResponse: { json: (body, options = {}) => ({ body, status: options.status || 200 }) } },
   '@/src/lib/access': { parentFor: async () => parent, validOrigin: () => origin },
   '@/src/lib/pool': { pool: fakePool },
-  '@/src/lib/map-management': { listManagedMaps: async () => [{ regionId: 'addition_village', available }, { regionId: 'subtraction_river', available }] },
+  '@/src/lib/map-management': { listManagedMaps: async () => ['addition_village','subtraction_river','shape_city','measurement_mountain','time_castle'].map(regionId=>({regionId,available})) },
   '@/src/lib/published-region-map': { readPublishedRegionMap: async () => ({ released: riverReady, map: {}, levels: [{ isBoss: true }, ...Array.from({ length: 10 }, () => ({ isBoss: false }))] }) },
   '@/src/lib/game-store': store,
 });
@@ -76,11 +76,23 @@ const request = (tapId, regionId = 'addition_village', childId = 'child-a') => (
   parent = null; assert.equal((await route.POST(request('no-session'))).status, 401); parent = 'parent-a';
   assert.equal((await route.POST(request('other-child', 'addition_village', 'child-b'))).status, 404);
   available = false; assert.equal((await route.POST(request('closed'))).status, 409); available = true;
-  assert.equal((await route.POST(request('future', 'shape_city'))).status, 409);
+  assert.equal((await route.POST(request('future', 'unknown_island'))).status, 409);
   riverReady = false; assert.equal((await route.POST(request('river', 'subtraction_river'))).status, 409); riverReady = true;
   const answers = await Promise.all(Array.from({ length: 5 }, (_, i) => route.POST(request('concurrent-' + i))));
   assert.equal(answers.filter(answer => answer.body.unlocked).length, 1);
   assert.equal(policy.hasIslandEasterEggAccess(stored, 'addition_village'), true);
+  for(const region of ['subtraction_river','shape_city','measurement_mountain','time_castle']){
+    stored=clone(base);
+    const taps=await Promise.all(Array.from({length:5},(_,i)=>route.POST(request(region+i,region))));
+    assert.equal(taps.filter(answer=>answer.body.unlocked).length,1,region+' grants exactly once');
+    assert(policy.hasIslandEasterEggAccess(stored,region));
+    assert.equal(stored.completedLevels.length,base.completedLevels.length);
+    riverReady=false;assert.equal((await route.POST(request('closed-'+region,region))).status,409);riverReady=true;
+  }
+  stored=clone(base);
+  const batched=await route.POST({json:async()=>({childId:'child-a',regionId:'measurement_mountain',tapIds:['b1','b2','b3','b4','b5']})});
+  assert.equal(batched.status,200);assert.equal(batched.body.unlocked,true);assert(policy.hasIslandEasterEggAccess(stored,'measurement_mountain'));
+  assert.equal((await route.POST({json:async()=>({childId:'child-a',regionId:'measurement_mountain',tapIds:['same','same']})})).status,400);
   await Promise.all([store.saveIslandUnlockTap('parent-a', 'child-a', 'subtraction_river', 'in-flight'), store.writeProfile('parent-a', { childId: 'child-a', isFastTrackEnabled: false })]);
   assert.equal(stored.islandEasterEgg.parentOverride, false);
   assert.equal((await route.POST(request('after-off'))).status, 403);
@@ -127,6 +139,7 @@ const request = (tapId, regionId = 'addition_village', childId = 'child-a') => (
   for (let i = 0; i < 4; i++) assert.equal(await gameApi.tapPublishedIsland('addition_village'), 'pending');
   assert.equal(await gameApi.tapPublishedIsland('addition_village'), 'unlocked');
   gameApi.refreshMapAvailability = async () => { gameApi.mapAvailability.shape_city = false; return true; };
+  for(let i=0;i<4;i++)assert.equal(await gameApi.tapPublishedIsland('shape_city'),'pending');
   assert.equal(await gameApi.tapPublishedIsland('shape_city'), 'error');
   gameApi.refreshMapAvailability = refreshAvailability;
 
@@ -134,10 +147,38 @@ const request = (tapId, regionId = 'addition_village', childId = 'child-a') => (
   gameApi.activeProfile = clone(base);
   let finishGrant;
   setFetchHandler(async () => new Promise(resolve => { finishGrant = () => resolve({ ok: true, json: async () => ({ profile: clone(granted.profile) }) }); }));
+  for(let i=0;i<4;i++)await gameApi.tapPublishedIsland('addition_village');
   const late = gameApi.tapPublishedIsland('addition_village');
   gameApi.activeProfile = clone(off); finishGrant();
-  assert.equal(await late, 'pending');
+  assert.equal(await late, 'blocked');
   assert.equal(policy.hasAnyEarlyIslandAccess(gameApi.getProfile()), false);
+
+  // Account discovery counts immediately; one batch request, optimistic callback before response.
+  gameApi.activeProfile=clone(base);gameApi.islandGestureTaps.clear();
+  let requests=0,optimistic=0,resolveBatch;
+  setFetchHandler(async (_url,init)=>{
+    requests++;const body=JSON.parse(init.body);
+    assert.equal(body.tapIds.length,5);assert.equal(new Set(body.tapIds).size,5);
+    return new Promise(resolve=>{resolveBatch=()=>resolve({ok:true,json:async()=>({profile:clone(granted.profile)})});});
+  });
+  for(let i=0;i<4;i++)assert.equal(await gameApi.tapPublishedIsland('addition_village',()=>optimistic++),'pending');
+  assert.equal(requests,0,'First four taps make no API requests');
+  const batch=gameApi.tapPublishedIsland('addition_village',()=>optimistic++);
+  assert.equal(optimistic,1,'Fifth tap opens visually before server confirmation');assert.equal(requests,1);
+  assert(!policy.hasIslandEasterEggAccess(gameApi.getProfile(),'addition_village'),'Optimism never writes a durable grant');
+  assert.equal(await gameApi.tapPublishedIsland('addition_village',()=>optimistic++),'pending');assert.equal(requests,1,'Repeated tap while pending is deduped');
+  for(let i=0;i<4;i++)assert.equal(await gameApi.tapPublishedIsland('measurement_mountain'),'pending');
+  resolveBatch();assert.equal(await batch,'unlocked');assert(policy.hasIslandEasterEggAccess(gameApi.getProfile(),'addition_village'));
+  gameApi.activeProfile=clone(base);gameApi.islandGestureTaps.clear();
+  setFetchHandler(async()=>({ok:false,json:async()=>({reason:'unavailable'})}));
+  for(let i=0;i<4;i++)await gameApi.tapPublishedIsland('shape_city');
+  assert.equal(await gameApi.tapPublishedIsland('shape_city',()=>optimistic++),'error');
+  assert(!policy.hasIslandEasterEggAccess(gameApi.getProfile(),'shape_city'),'Server rejection leaves no saved grant');
+  // Live availability reads share one request and a finite30s cache.
+  gameApi.mapAvailabilityFetchedAt=0;let finishAvailability;requests=0;
+  setFetchHandler(async()=>{requests++;return new Promise(resolve=>{finishAvailability=()=>resolve({ok:true,json:async()=>({gradeLevel:1,regions:[{regionId:'shape_city',available:true}]})});});});
+  const av1=refreshAvailability.call(gameApi),av2=refreshAvailability.call(gameApi);assert.equal(requests,1);
+  finishAvailability();assert(await av1);assert(await av2);assert(await refreshAvailability.call(gameApi));assert.equal(requests,1,'Availability is not refetched on every click');
 
   const profileRoute = isolated(path.join(root, 'apps/web/src/app/api/child-profile/route.ts'), {
     'next/server': { NextResponse: { json: (body, options = {}) => ({ body, status: options.status || 200 }) } },
@@ -185,14 +226,27 @@ const request = (tapId, regionId = 'addition_village', childId = 'child-a') => (
   accessSnapshot={...accessSnapshot,released:false};assert(!await access.hasAuthoredRegionAccess(policy.setParentFastTrack(normal,true),'shape_city'));
   // The river uses the existing canonical reveal, even if the old seen marker exists.
   let revealCalls = 0, revealOptions;
-  const mapObservers=new Map();
+  const mapObservers=new Map();let tapReady=false;
   const { WorldMapScene } = isolated(path.join(root, 'apps/game/src/scenes/WorldMapScene.ts'), {
     phaser: { Scene: class {} },
-    '../services/regionMapSnapshot':{regionMapSnapshots:{read:async(region,observer)=>{mapObservers.set(region,observer);return {schemaVersion:1,source:'database',regionId:region,gradeLevel:1,released:false,map:null,catalogRevisionId:region+'-closed',levels:[]};}}},
+    '../services/regionMapSnapshot':{regionMapSnapshots:{read:async(region,observer)=>{mapObservers.set(region,observer);return {schemaVersion:1,source:'database',regionId:region,gradeLevel:1,released:tapReady,map:tapReady?{}:null,catalogRevisionId:region+'-closed',levels:tapReady?[{isBoss:true},...Array.from({length:10},()=>({isBoss:false}))]:[]};}}},
     '../ui/additionReveal': { ADDITION_REVEAL_ART: [], additionReveal: (...args) => { revealCalls++; revealOptions = args[7]; return () => {}; } },
   });
   gameApi.activeProfile = clone(granted.profile);
   const world = new WorldMapScene(), values = new Map();
+  // Preload must cover the colored runtime landmark even while every island is locked.
+  const queuedImages=new Map();
+  world.textures={exists:()=>false};world.load={image:(key,url)=>queuedImages.set(key,url)};
+  const requiredImages=world.queueMapAssets('world-overview');
+  for(const region of world.worldRegions){
+    assert(requiredImages.includes(region.textureKey),region.id+' colored texture is required before opening');
+    assert(queuedImages.has(region.textureKey));
+    const imagePath=path.join(root,'apps/game/public',queuedImages.get(region.textureKey));
+    assert(fs.existsSync(imagePath),region.id+' canonical image exists');
+    assert.equal(fs.readFileSync(imagePath).subarray(1,4).toString(),'PNG');
+    if(region.id!=='number_forest')assert(requiredImages.includes(region.textureKey+'_gray'));
+  }
+
   const seenKey = 'math_island_reveal_v2:child-a:1:subtraction_river';
   values.set(seenKey, true); values.set(policy.islandUnlockRevealKey('child-a', 'subtraction_river'), true);
   world.registry = { get: key => values.get(key), set: (key, value) => values.set(key, value) };
@@ -225,5 +279,78 @@ const request = (tapId, regionId = 'addition_village', childId = 'child-a') => (
   const stale=mapObservers.get('shape_city');world.viewEpoch++;
   stale.fresh({...world.mapSnapshot('shape_city'),catalogRevisionId:'stale-response'});
   assert.notEqual(world.mapSnapshot('shape_city').catalogRevisionId,'stale-response','Shutdown/epoch changes reject delayed City response');
+  world.regionGroups=[];world.scale={width:2560,height:1080};
+  let navX;world.rightNavigation={setPosition:x=>{navX=x;}};
+  world.handleResize();assert.equal(navX,2410);
+  world.scale.width=1920;world.handleResize();assert.equal(navX,1770,'Right actions follow a narrower full browser');
+  tapReady=true;world.mapSnapshots={};world.currentView='world-overview';
+  const originalTap=gameApi.tapPublishedIsland,originalAvailability=gameApi.isMapAvailable,originalRefreshAvailability=gameApi.refreshMapAvailability;
+  gameApi.refreshMapAvailability=async()=>true;
+  const counted=[];gameApi.isMapAvailable=()=>true;gameApi.tapPublishedIsland=async region=>{counted.push(region);return 'pending';};
+  for(const region of ['addition_village','subtraction_river','shape_city','measurement_mountain','time_castle'])await world.tapLockedPublishedIsland(region);
+  assert.deepEqual(counted,['addition_village','subtraction_river','shape_city','measurement_mountain','time_castle'],'Initial snapshot loading does not discard island taps');
+  // Exercise the actual registered pointer handlers, not only the tap policy.
+  class Display {
+    constructor(x=0,y=0,key=''){this.x=x;this.y=y;this.key=key;this.handlers={};this.children=[];this.active=true;}
+    setDepth(){return this;} setDisplaySize(){return this;} setInteractive(){return this;}
+    setScale(){return this;} setAlpha(){return this;} setOrigin(){return this;} setAngle(){return this;}
+    setPosition(x,y){this.x=x;this.y=y;return this;}
+    add(objects){this.children.push(...(Array.isArray(objects)?objects:[objects]));return this;}
+    on(event,callback){this.handlers[event]=callback;return this;}
+  }
+  world.add={container:(x,y,children=[])=>new Display(x,y).add(children),image:(x,y,key)=>new Display(x,y,key),text:(x,y)=>new Display(x,y)};
+  const movingTargets=[];
+  world.tweens={killTweensOf(){},add(config){movingTargets.push(config.targets);if(config.x&&typeof config.x==='object')config.targets.x=config.x.from;}};
+  world.overviewContainer=new Display();world.reducedMotion=false;world.refreshManagedOverview=()=>{};
+  for(const regionId of ['addition_village','subtraction_river','shape_city','measurement_mountain','time_castle']){
+    world.scale.width=2560;world.regionGroups=[];
+    world.createLockedGrayscaleIsland({id:regionId,nameVi:regionId,textureKey:'island_'+regionId,relX:.2,relY:.7,width:500,height:300});
+    const group=world.regionGroups[0].group,hit=group.children.find(child=>child.key==='island_'+regionId+'_gray');
+    world.scale.width=1920;world.handleResize();assert.equal(group.x,384);
+    let taps=0;gameApi.tapPublishedIsland=async region=>{assert.equal(region,regionId);taps++;return 'pending';};
+    for(let i=0;i<10;i++){
+      hit.handlers.pointerdown({id:1});
+      assert.equal(group.x,384,regionId+' stays at its resized position during press');
+      assert(!movingTargets.includes(group)&&!movingTargets.includes(hit),'Feedback never moves the input target');
+      hit.handlers.pointerup({id:1});
+    }
+    await world.islandTapQueue;assert.equal(taps,10,regionId+' counts every completed rapid click after resize');
+    hit.handlers.pointerup({id:1});await world.islandTapQueue;assert.equal(taps,10,'Release alone cannot count twice');
+    hit.handlers.pointerdown({id:1});hit.handlers.pointerout();hit.handlers.pointerup({id:1});
+    await world.islandTapQueue;assert.equal(taps,10,'Actual pointer exit cancels the tap');
+  }
+  // Open successive islands without reload, including a stale negative for the next island.
+  gameApi.activeProfile=clone(base);let availableAgain=false;
+  gameApi.isMapAvailable=region=>region!=='measurement_mountain'||availableAgain;
+  gameApi.refreshMapAvailability=async()=>{availableAgain=true;return true;};
+  world.mapSnapshots.measurement_mountain={released:false,map:null,levels:[]};
+  gameApi.tapPublishedIsland=async region=>{
+    const result=apply(gameApi.activeProfile,region,region+'-'+Date.now()+'-'+Math.random(),Date.now());
+    gameApi.activeProfile=result.profile;return result.unlocked?'unlocked':'pending';
+  };
+  for(const region of ['shape_city','measurement_mountain','time_castle']){
+    for(let i=0;i<5;i++)await world.tapLockedPublishedIsland(region);
+    assert(policy.hasIslandEasterEggAccess(gameApi.activeProfile,region),region+' unlocks after the preceding grant');
+  }
+  assert.equal(mapObservers.get('measurement_mountain').waitForFresh,true,'A stale closed map must await the server snapshot');
+  assert(policy.hasIslandEasterEggAccess(gameApi.activeProfile,'shape_city'),'Opening Mountain preserves City grant');
+  // Actual scene rolls optimistic art back, and confirmation does not replay the reveal.
+  gameApi.activeProfile=clone(base);gameApi.isMapAvailable=()=>true;
+  let settleOptimism,refreshes=0;
+  world.refreshManagedOverview=()=>{refreshes++;};
+  gameApi.tapPublishedIsland=async(_region,open)=>{open();return new Promise(resolve=>{settleOptimism=resolve;});};
+  const opening=world.tapLockedPublishedIsland('shape_city');
+  assert(world.optimisticIslands.has('shape_city'));assert.equal(refreshes,1);
+  const openingKey=policy.islandUnlockRevealKey('child-a','shape_city');
+  values.set(openingKey,false); // The finite animation has already acknowledged the visual reveal.
+  gameApi.activeProfile={...clone(base),islandEasterEgg:{revision:1,unlockedRegionIds:['shape_city']}};
+  settleOptimism('unlocked');await opening;
+  assert(!world.optimisticIslands.has('shape_city'));assert.equal(values.get(openingKey),false,'Confirmation never replays an acknowledged reveal');assert.equal(refreshes,1);
+  const failing=world.tapLockedPublishedIsland('measurement_mountain');
+  assert(world.optimisticIslands.has('measurement_mountain'));
+  settleOptimism('error');await failing;
+  assert(!world.optimisticIslands.has('measurement_mountain'));assert.equal(refreshes,3,'Error rebuilds locked art after the optimistic rebuild');
+  assert.equal(values.get(policy.islandUnlockRevealKey('child-a','measurement_mountain')),false);
+  gameApi.tapPublishedIsland=originalTap;gameApi.isMapAvailable=originalAvailability;gameApi.refreshMapAvailability=originalRefreshAvailability;
   console.log('PASS: five/60s boundary + expiry, per-island/child isolation, dedupe, atomic server gesture/parent-off, release/auth guards, no station/reward grant, stale sync rejection and canonical island reveal. No browser/live API/DB/ENV.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

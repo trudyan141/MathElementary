@@ -21,7 +21,7 @@ import { EventStore } from './eventStore';
 import {normalizeGameplayPolicy,type GameplayPolicy} from '../../../../packages/shared-types/src/gameplay-policy';
 import type {BossChildRun} from '../models/bossRun';
 import { ADDITION_LEVELS } from '../../../../packages/shared-types/src/addition-island';
-import { hasIslandEasterEggAccess, islandUnlockRevealKey, mergeIslandAccess, recordIslandUnlockTap } from '../../../../packages/shared-types/src/island-easter-egg';
+import { ISLAND_UNLOCK_TAPS, ISLAND_UNLOCK_WINDOW_MS, hasIslandEasterEggAccess, islandUnlockRevealKey, mergeIslandAccess, recordIslandUnlockTap } from '../../../../packages/shared-types/src/island-easter-egg';
 
 
 const STORAGE_KEY_PROFILE = 'math_kids_active_child_profile';
@@ -49,7 +49,7 @@ export class GameApiService {
   private inboxCache = new ReadCache<any[]>(30_000);
   inboxStatus: 'idle' | 'fresh' | 'offline' | 'expired' | 'error' = 'idle';
   private advanceProfileGeneration() {
-    this.profileGeneration++; this.inboxCache.clear(); this.inboxStatus = 'idle';
+    this.profileGeneration++; this.islandGestureTaps.clear(); this.inboxCache.clear(); this.inboxStatus = 'idle';
   }
   constructor() {
     if(isPreviewWindow()){this.activeProfile=this.getDefaultProfile();this.ready=Promise.resolve();return;}
@@ -235,22 +235,35 @@ export class GameApiService {
   }
 
   /** Only island entry is granted. Station prerequisites and rewards are untouched. */
-  async tapPublishedIsland(regionId:string):Promise<'pending'|'unlocked'|'blocked'|'error'>{
+  private islandGestureTaps=new Map<string,{id:string;at:number}[]>();
+  private islandUnlockInFlight=new Set<string>();
+  async tapPublishedIsland(regionId:string,onOptimistic?:()=>void):Promise<'pending'|'unlocked'|'blocked'|'error'>{
     if(isPreviewWindow())return 'error';
     const profile=this.activeProfile,childId=profile.childId,generation=this.profileGeneration,tapId=safeUUID();
     const current=()=>generation===this.profileGeneration&&childId===this.activeProfile.childId;
-    if(profile.islandEasterEgg?.parentOverride===false)return 'blocked';
+    const key=generation+':'+childId+':'+regionId;
+    if(profile.islandEasterEgg?.parentOverride===false){this.islandGestureTaps.clear();return 'blocked';}
+    if(profile.isFastTrackEnabled||hasIslandEasterEggAccess(profile,regionId))return 'pending';
+    const pendingKey=generation+':'+childId+':'+regionId;
+    if(this.islandUnlockInFlight.has(pendingKey))return 'pending';
+    const now=Date.now(),taps=(this.islandGestureTaps.get(key)||[]).filter(tap=>now-tap.at<=ISLAND_UNLOCK_WINDOW_MS);
+    taps.push({id:tapId,at:now});this.islandGestureTaps.set(key,taps);
+    if(taps.length<ISLAND_UNLOCK_TAPS)return 'pending';
+    this.islandGestureTaps.delete(key);this.islandUnlockInFlight.add(pendingKey);
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
     try{
+      onOptimistic?.();
       let result:{profile:ChildProfile;blocked:boolean};
       if(profile.parentId===GUEST_PARENT_ID){
         // A guest can discover the secret locally, but cannot invent a release.
         const fresh=await this.refreshMapAvailability();
         if(!current()||!fresh||this.mapAvailability[regionId]!==true)return 'error';
-        result=recordIslandUnlockTap(this.activeProfile,regionId,tapId,Date.now());
+        let guestProfile=this.activeProfile;
+        result=recordIslandUnlockTap(guestProfile,regionId,taps[0].id,Date.now());
+        for(const tap of taps.slice(1))result=recordIslandUnlockTap(result.profile,regionId,tap.id,Date.now());
       }else{
         const response=await fetch(apiUrl('/api/learning/island-unlock'),{method:'POST',credentials:'include',signal:controller.signal,
-          headers:{'Content-Type':'application/json'},body:JSON.stringify({childId,regionId,tapId})});
+          headers:{'Content-Type':'application/json'},body:JSON.stringify({childId,regionId,tapIds:taps.map(tap=>tap.id)})});
         const body=await response.json();
         if(!current())return 'error';
         if(!response.ok&&body.reason!=='parent-off')return 'error';
@@ -261,9 +274,9 @@ export class GameApiService {
       const hadAccess=hasIslandEasterEggAccess(this.activeProfile,regionId);
       this.saveLocalProfile(mergeIslandAccess(this.activeProfile,result.profile));
       const unlocked=!hadAccess&&hasIslandEasterEggAccess(this.activeProfile,regionId);
-      if(unlocked){try{localStorage.setItem(islandUnlockRevealKey(childId,regionId),'true');}catch{}}
-      return unlocked?'unlocked':result.blocked?'blocked':'pending';
-    }catch{return 'error';}finally{clearTimeout(timer);}
+      if(unlocked&&!onOptimistic){try{localStorage.setItem(islandUnlockRevealKey(childId,regionId),'true');}catch{}}
+      return unlocked||hasIslandEasterEggAccess(this.activeProfile,regionId)?'unlocked':result.blocked||this.activeProfile.islandEasterEgg?.parentOverride===false?'blocked':'error';
+    }catch{return 'error';}finally{clearTimeout(timer);this.islandUnlockInFlight.delete(pendingKey);}
   }
 
   async refreshIslandAccess():Promise<boolean>{
@@ -526,7 +539,15 @@ export class GameApiService {
     try{const value=JSON.parse(localStorage.getItem('math_map_availability_grade1')||'{}');return Object.fromEntries(Object.entries(value).filter(([key,v])=>typeof key==='string'&&typeof v==='boolean'));}catch{return {};}
   })() as Record<string,boolean>;
   isMapAvailable(region:string){return this.mapAvailability[region]!==false;}
-  async refreshMapAvailability(){
+  private mapAvailabilityFetchedAt=0;
+  private mapAvailabilityPending?:Promise<boolean>;
+  async refreshMapAvailability(force=false):Promise<boolean>{
+    if(this.mapAvailabilityPending)return this.mapAvailabilityPending;
+    if(!force&&Date.now()-this.mapAvailabilityFetchedAt<30_000)return true;
+    const pending=this.fetchMapAvailability();this.mapAvailabilityPending=pending;
+    try{return await pending;}finally{if(this.mapAvailabilityPending===pending)this.mapAvailabilityPending=undefined;}
+  }
+  private async fetchMapAvailability(){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
     try{
       const response=await fetch(apiUrl('/api/learning/map-availability?gradeLevel=1'),{cache:'no-store',signal:controller.signal});
@@ -534,6 +555,7 @@ export class GameApiService {
       const body=await response.json();if(body.gradeLevel!==1||!Array.isArray(body.regions))return false;
       this.mapAvailability={number_forest:false,addition_village:false,subtraction_river:false,shape_city:false,measurement_mountain:false,time_castle:false};
       for(const entry of body.regions)if(typeof entry.regionId==='string'&&typeof entry.available==='boolean')this.mapAvailability[entry.regionId]=entry.available;
+      this.mapAvailabilityFetchedAt=Date.now();
       try{localStorage.setItem('math_map_availability_grade1',JSON.stringify(this.mapAvailability));}catch{}
       return true;
     }catch{return false;}finally{clearTimeout(timer);}

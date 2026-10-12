@@ -60,6 +60,9 @@ interface LevelNodeView {
 export class WorldMapScene extends Phaser.Scene {
   private unbuiltIslandTaps = new UnbuiltIslandTaps();
   private closeAuthorEasterEgg?: () => void;
+  private optimisticIslands=new Set<string>();
+  private islandTapQueue: Promise<void> = Promise.resolve();
+  private rightNavigation?: Phaser.GameObjects.Container;
   // State
   private currentView: 'world-overview' | 'region-level-path' = 'world-overview';
   private chosenAvatarKey: string = '';
@@ -142,7 +145,7 @@ export class WorldMapScene extends Phaser.Scene {
   private authoredConfig():RegionMapConfig|undefined{return this.mapSnapshot(this.selectedRegionId)?.map?.config;}
   private layoutLevels(){return layoutPath(getActiveCatalog(this.selectedRegionId),this.scale.height,this.selectedRegionId,this.authoredConfig());}
   private riverPlayable(regionId:AuthoredMapRegionId='subtraction_river'){const snapshot=this.mapSnapshot(regionId);return !!snapshot?.released&&!!snapshot.map&&snapshot.levels.filter(p=>p.isBoss).length===1&&snapshot.levels.filter(p=>!p.isBoss).length>=10;}
-  private isRiverUnlocked(regionId:AuthoredMapRegionId='subtraction_river'){if(!gameApi.isMapAvailable(regionId))return false;const profile=gameApi.getProfile();return this.riverPlayable(regionId)&&(profile.isFastTrackEnabled||hasIslandEasterEggAccess(profile,regionId)||gameApi.getCachedLearningCatalog(MAP_PREDECESSORS[regionId]).some(level=>level.isBoss&&profile.completedLevels.includes(level.levelId)));}
+  private isRiverUnlocked(regionId:AuthoredMapRegionId='subtraction_river'){if(!gameApi.isMapAvailable(regionId))return false;const profile=gameApi.getProfile();return this.riverPlayable(regionId)&&(profile.isFastTrackEnabled||hasIslandEasterEggAccess(profile,regionId)||profile.islandEasterEgg?.parentOverride!==false&&this.optimisticIslands.has(regionId)||gameApi.getCachedLearningCatalog(MAP_PREDECESSORS[regionId]).some(level=>level.isBoss&&profile.completedLevels.includes(level.levelId)));}
 
 
   // 6 Hòn Đảo Vùng Đất Đại lục Lớp 1 (Kích thước chuẩn không bị cắt clip)
@@ -234,18 +237,12 @@ export class WorldMapScene extends Phaser.Scene {
       else image('02_forest_path_panoramic_bg', 'assets/phase1/backgrounds/02/forest-path-panoramic.webp');
     }
 
-    // 2. Tải 6 hòn đảo Chibi
-    if (view === 'world-overview') {
-      image('island_number_forest', 'assets/phase1/props/nature/island-number-forest.png');
-      image('island_addition_village', 'assets/phase1/props/nature/island-addition-village.png');
-      image('island_subtraction_river','assets/phase1/props/nature/island-subtraction-river.png');
-      image('island_shape_city','assets/phase1/props/nature/island-shape-city.png');
+    // Load both states from the same landmark inventory before any normal/optimistic unlock.
+    if(view==='world-overview')for(const region of this.worldRegions){
+      const file=region.textureKey.replaceAll('_','-');
+      image(region.textureKey,'assets/phase1/props/nature/'+file+'.png');
+      if(region.id!=='number_forest')image(region.textureKey+'_gray','assets/phase1/derivatives/'+file+'-gray-v1.png');
     }
-    if (view === 'world-overview') image('island_addition_village_gray', 'assets/phase1/derivatives/island-addition-village-gray-v1.png');
-    if (view === 'world-overview') image('island_subtraction_river_gray', 'assets/phase1/derivatives/island-subtraction-river-gray-v1.png');
-    if (view === 'world-overview') image('island_shape_city_gray', 'assets/phase1/derivatives/island-shape-city-gray-v1.png');
-    if (view === 'world-overview') image('island_measurement_mountain_gray', 'assets/phase1/derivatives/island-measurement-mountain-gray-v1.png');
-    if (view === 'world-overview') image('island_time_castle_gray', 'assets/phase1/derivatives/island-time-castle-gray-v1.png');
 
     // 3. Tải Top Bar & UI Props Chibi
     image('hud_top_bar', 'assets/shared/props/ui/hud-top-bar.png');
@@ -272,6 +269,7 @@ export class WorldMapScene extends Phaser.Scene {
   init(data: { view?: 'world-overview' | 'region-level-path'; regionId?: string; resume?: boolean } = {}) {
     this.closeAuthorEasterEgg?.();
     this.unbuiltIslandTaps.reset();
+    this.optimisticIslands.clear();
     this.currentView = data.view || 'world-overview';
     this.resumeFromProfile = Boolean(data.resume);
     this.selectedRegionId = data.regionId || resumeRegion(gameApi.getProfile());
@@ -509,7 +507,7 @@ export class WorldMapScene extends Phaser.Scene {
   }
   private isAdditionIslandUnlocked(): boolean {
     const profile=gameApi.getProfile();
-    return gameApi.isMapAvailable('addition_village')&&(profile.isFastTrackEnabled || hasIslandEasterEggAccess(profile,'addition_village') ||
+    return gameApi.isMapAvailable('addition_village')&&(profile.isFastTrackEnabled || hasIslandEasterEggAccess(profile,'addition_village') || profile.islandEasterEgg?.parentOverride!==false&&this.optimisticIslands.has('addition_village') ||
       profile.islandEasterEgg?.parentOverride!==false&&this.completedLevels.some(id=>/^av_\d{3}$/.test(id)) || FOREST_CATALOG.every(level => this.completedLevels.includes(level.levelId)));
   }
   private onIslandPermissionFocus=()=>{void this.refreshIslandPermissions();};
@@ -530,14 +528,48 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   private async tapLockedPublishedIsland(regionId:string){
-    const eligible=regionId==='addition_village'?gameApi.isMapAvailable(regionId)&&gameApi.getCachedLearningCatalog(regionId).some(level=>level.isBoss):isAuthoredMapRegion(regionId)&&gameApi.isMapAvailable(regionId)&&this.riverPlayable(regionId);
-    if(!eligible)return;
     const epoch=this.viewEpoch,childId=gameApi.getProfile().childId;
-    const result=await gameApi.tapPublishedIsland(regionId);
-    if(epoch!==this.viewEpoch||childId!==gameApi.getProfile().childId||!this.sys.isActive())return;
-    if(result==='unlocked'){
+    const alive=()=>epoch===this.viewEpoch&&childId===gameApi.getProfile().childId&&this.sys.isActive();
+    // A rapid tap during initial prefetch must wait for readiness, not become an unbuilt-island tap.
+    if(isAuthoredMapRegion(regionId)&&(!this.riverPlayable(regionId)||!gameApi.isMapAvailable(regionId))){
+      // A closed snapshot can predate Admin publication. Never decide from that stale negative.
+      try{
+        const [snapshot,freshAvailability]=await Promise.all([
+          regionMapSnapshots.read(regionId,{alive,waitForFresh:true}),gameApi.refreshMapAvailability(true)
+        ]);
+        if(!alive())return;
+        if(!freshAvailability){soundService.speakPrompt('Chưa kiểm tra được đảo. Con thử lại khi có kết nối nhé.');return;}
+        this.mapSnapshots[regionId]=snapshot;
+      }catch{if(alive())soundService.speakPrompt('Chưa kiểm tra được đảo. Con thử lại khi có kết nối nhé.');return;}
+    }
+    if(!alive())return;
+    const eligible=regionId==='addition_village'?gameApi.isMapAvailable(regionId):isAuthoredMapRegion(regionId)&&gameApi.isMapAvailable(regionId)&&this.riverPlayable(regionId);
+    if(!eligible){
+      if(!this.unbuiltIslandTaps.tap(regionId)||this.closeAuthorEasterEgg||AUTHOR_EASTER_EGG_ART.some(key=>!this.textures.exists(key)))return;
+      this.closeAuthorEasterEgg=showAuthorEasterEgg(this,this.reducedMotion,()=>{this.closeAuthorEasterEgg=undefined;});
+      return;
+    }
+    const result=await gameApi.tapPublishedIsland(regionId,()=>{
+      if(!alive())return;
+      this.optimisticIslands.add(regionId);
+      try{localStorage.setItem(islandUnlockRevealKey(childId,regionId),'true');}catch{}
       this.registry.set(islandUnlockRevealKey(childId,regionId),true);
       if(this.currentView==='world-overview')this.refreshManagedOverview();
+    });
+    if(epoch!==this.viewEpoch||childId!==gameApi.getProfile().childId||!this.sys.isActive())return;
+    const wasOptimistic=this.optimisticIslands.has(regionId);
+    if(result!=='pending'||gameApi.getProfile().islandEasterEgg?.parentOverride===false)this.optimisticIslands.delete(regionId);
+    if(result==='unlocked'){
+      if(!wasOptimistic){
+        this.registry.set(islandUnlockRevealKey(childId,regionId),true);
+        if(this.currentView==='world-overview')this.refreshManagedOverview();
+      }
+    }else if(wasOptimistic&&result!=='pending'){
+      this.finishAdditionReveal?.();this.finishRiverReveal?.();
+      this.registry.set(islandUnlockRevealKey(childId,regionId),false);
+      try{localStorage.removeItem(islandUnlockRevealKey(childId,regionId));}catch{}
+      this.refreshManagedOverview();
+      soundService.speakPrompt(result==='blocked'?'Cha mẹ đã tắt quyền mở sớm. Con chơi theo đường đi nhé.':'Chưa xác nhận được quyền mở đảo. Con thử lại nhé.');
     }else if(result==='blocked')soundService.speakPrompt('Cha mẹ đã tắt quyền mở sớm. Con chơi theo đường đi nhé.');
     else if(result==='error')soundService.speakPrompt('Chưa lưu được. Con thử lại khi có kết nối nhé.');
   }
@@ -746,6 +778,7 @@ export class WorldMapScene extends Phaser.Scene {
   /** Move the selected child and Nene, never the island landmark. */
   private hopToIsland(region: RegionData, destination: Phaser.GameObjects.Container): void {
     if (this.islandHopping || this.viewTransitioning || this.currentView !== 'world-overview') return;
+    if(this.optimisticIslands.has(region.id)){soundService.speakPrompt('Đang lưu quyền mở đảo. Con chờ một chút nhé.');return;}
     const hero = this.overviewHero, nene = this.overviewNene;
     if (!hero?.active || !nene?.active) return;
     this.islandHopping = true;
@@ -889,7 +922,7 @@ export class WorldMapScene extends Phaser.Scene {
     });
     const releaseClouds = () => {
       this.tweens.killTweensOf(lockSprite);
-      lockSprite.setAngle(0);
+      lockSprite.setPosition(lockCenter.x,lockCenter.y).setAngle(0);
       moveClouds(false);
     };
     let pressedPointerId: number | undefined;
@@ -900,10 +933,11 @@ export class WorldMapScene extends Phaser.Scene {
       pressedPointerId = undefined;
       if (!completedTap) return;
       if (this.currentView !== 'world-overview' || this.viewTransitioning || this.islandHopping || this.closeAuthorEasterEgg) return;
-      if(region.id==='addition_village'||isAuthoredMapRegion(region.id)&&this.riverPlayable(region.id)){void this.tapLockedPublishedIsland(region.id);return;}
-      if (!this.unbuiltIslandTaps.tap(region.id)) return;
-      if (AUTHOR_EASTER_EGG_ART.some(key => !this.textures.exists(key))) return;
-      this.closeAuthorEasterEgg = showAuthorEasterEgg(this, this.reducedMotion, () => { this.closeAuthorEasterEgg = undefined; });
+      const epoch=this.viewEpoch,childId=gameApi.getProfile().childId;
+      // Counts run immediately; an in-flight confirmation never queues taps on another island.
+      if(epoch!==this.viewEpoch||childId!==gameApi.getProfile().childId||!this.sys.isActive())return;
+      const task=this.tapLockedPublishedIsland(region.id).catch(()=>{});
+      this.islandTapQueue=Promise.all([this.islandTapQueue,task]).then(()=>{});
     });
 
     // Khi click vào đảo xám: Rung nhẹ và Sóc Nene phát giọng đọc tiếng Việt
@@ -911,10 +945,11 @@ export class WorldMapScene extends Phaser.Scene {
       pressedPointerId = pointer.id;
       moveClouds(true);
       soundService.playSoftRetry();
-      this.tweens.killTweensOf(islandGroup);
+      // Keep the hit target fixed: moving the island cancels taps via pointerout after resize.
+      this.tweens.killTweensOf(lockSprite);
       if (!this.reducedMotion) this.tweens.add({
-        targets: islandGroup,
-        x: { from: posX, to: posX + 5 },
+        targets: lockSprite,
+        x: { from: lockCenter.x, to: lockCenter.x + 5 },
         duration: 50,
         yoyo: true,
         repeat: 3
@@ -1332,11 +1367,13 @@ export class WorldMapScene extends Phaser.Scene {
   // - Cả Icon và Số lượng 3 & 5 nằm CHÍNH GIỮA rãnh theo cả 2 trục ngang và dọc!
   // ===========================================================================
   private createTopHUD(): void {
-    const mailbox=framedArt(this, this.scale.width-150,230,'quest_mailbox','closed',125).setDepth(35);
+    this.rightNavigation=this.add.container(this.scale.width-150,0).setDepth(35);
+    this.hudContainer.add(this.rightNavigation);
+    const mailbox=framedArt(this, 0,230,'quest_mailbox','closed',125).setDepth(35);
     mailbox.setInteractive({useHandCursor:true}).on('pointerup',()=>this.scene.start('RemediationQuestScene'));
-    this.hudContainer.add(mailbox);
+    this.rightNavigation.add(mailbox);
     const navigation = (y: number, key: string, label: string, target: string) => {
-      const control = this.add.container(this.scale.width - 150, y).setDepth(35);
+      const control = this.add.container(0, y).setDepth(35);
       control.add([art(this, 0, -10, key, 100), this.add.text(0, 65, label, {
         fontFamily: "'Baloo 2', Nunito, sans-serif", fontSize: '24px', color: '#FFF8EE',
         stroke: '#5C3D2E', strokeThickness: 4, padding: {top: 6, bottom: 6}
@@ -1346,7 +1383,7 @@ export class WorldMapScene extends Phaser.Scene {
       control.on('pointerdown', () => { pressed = true; if (!this.reducedMotion) control.setScale(1.04, .96); });
       control.on('pointerout', () => { pressed = false; control.setScale(1); });
       control.on('pointerup', () => { control.setScale(1); if (pressed) { if(target==='FamilySettingsScene')this.scene.start(target,{returnScene:'WorldMapScene',returnView:this.currentView,regionId:this.selectedRegionId});else this.scene.start(target); } pressed = false; });
-      this.hudContainer.add(control);
+      this.rightNavigation!.add(control);
     };
     navigation(405, 'wardrobe_navigation', 'Tủ đồ', 'ClosetScene');
     navigation(600, 'pause_gear', 'Cài đặt', 'FamilySettingsScene');
@@ -1488,6 +1525,9 @@ export class WorldMapScene extends Phaser.Scene {
         .setDisplaySize(Math.max(width, 1920), Math.max(height, 1080));
     }
 
+    // Keep all right-side actions inside the resized canvas in both map views.
+    this.rightNavigation?.setPosition(width-150,0);
+
     // Căn giữa Top HUD liền khối
     const hudY = 78;
     const barScale = 0.44;
@@ -1596,6 +1636,7 @@ export class WorldMapScene extends Phaser.Scene {
     window.removeEventListener('focus',this.onIslandPermissionFocus);
     this.closeAuthorEasterEgg?.();
     this.unbuiltIslandTaps.reset();
+    this.optimisticIslands.clear();
     this.viewEpoch++; soundService.stopVoice();
     this.pendingCatalogApply = undefined;this.pendingMapApplies.clear();
     this.finishViewTransition = undefined;

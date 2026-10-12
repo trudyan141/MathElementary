@@ -14,9 +14,11 @@ export async function POST(request: NextRequest) {
     const parent = await parentFor(request);
     if (!parent) return NextResponse.json({ success: false }, { status: 401 });
     const body = await request.json();
+    const tapIds=body?.tapIds??[body?.tapId];
     if (!body || typeof body.childId !== 'string' || !body.childId || body.childId.length > 150 ||
         typeof body.regionId !== 'string' || body.regionId.length > 100 ||
-        typeof body.tapId !== 'string' || !body.tapId || body.tapId.length > 150)
+        !Array.isArray(tapIds)||tapIds.length<1||tapIds.length>5||new Set(tapIds).size!==tapIds.length||
+        tapIds.some((id:unknown)=>typeof id!=='string'||!id||id.length>150))
       return NextResponse.json({ success: false }, { status: 400 });
     if (!pool) return NextResponse.json({ success: false }, { status: 503 });
     const target = (await listManagedMaps(pool, 1)).find(region => region.regionId === body.regionId);
@@ -27,7 +29,7 @@ export async function POST(request: NextRequest) {
           snapshot.levels.filter(level => !level.isBoss).length < 10)
         return NextResponse.json({ success: false, reason: 'unavailable' }, { status: 409 });
     }
-    const result = await saveIslandUnlockTap(parent, body.childId, body.regionId, body.tapId);
+    const result = await saveIslandUnlockTap(parent, body.childId, body.regionId, tapIds);
     if (!result) return NextResponse.json({ success: false }, { status: 404 });
     return NextResponse.json({ success: !result.blocked, ...result, reason: result.blocked ? 'parent-off' : undefined },
       { status: result.blocked ? 403 : 200, headers: { 'Cache-Control': 'no-store' } });
