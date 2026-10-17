@@ -31,6 +31,22 @@ const nextConfig = {
   },
   experimental: {
     serverComponentsExternalPackages: ['ws', 'bufferutil', 'utf-8-validate'],
+    outputFileTracingExcludes: {
+      '*': [
+        'docs/**',
+        './docs/**',
+        '../../docs/**',
+        'scripts/**',
+        './scripts/**',
+        '../../scripts/**',
+        'tests/**',
+        './tests/**',
+        '../../tests/**',
+        '.local/**',
+        './.local/**',
+        '../../.local/**',
+      ],
+    },
   },
 };
 

@@ -394,6 +394,12 @@ Lỗi này xảy ra do trong cài đặt Vercel, ô **Ignored Build Step** đang
      (Chỉ dùng 1 dấu `../`, không dùng `../../`).
 3. Làm tương tự cho project **`math-elementary-game`** (nếu có dùng thì điền `bash ../scripts/ignore-build-game.sh` hoặc để `Default`).
 
+#### 3️⃣ Tối ưu dung lượng Serverless Functions (Functions Storage) cho Next.js:
+
+Để tránh Vercel Serverless Functions bị phình to do `@vercel/nft` vô tình gom toàn bộ tài liệu Markdown, test và scripts vào bundle Lambda khi build:
+- Cấu hình `experimental.outputFileTracingExcludes` trong `apps/web/next.config.mjs` đã chặn triệt để các thư mục `docs/`, `tests/`, `scripts/`, `.local/` (cả đường dẫn cục bộ lẫn monorepo root `../../`).
+- Phân hệ Game (`apps/game`) dùng Vite đóng gói 100% tĩnh (`dist/`) phục vụ trên Edge CDN, không có Serverless Functions nên không phát sinh chi phí Functions Storage.
+
 ---
 
 ### Bước B4: Cách Deploy Lên Vercel

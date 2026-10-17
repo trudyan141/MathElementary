@@ -1,5 +1,17 @@
 # Nhật ký dự án
 
+<a id="vercel-deployment-size-optimization-2026-10-17"></a>
+<!-- log-meta: {"taskId":"vercel-deployment-size-optimization-2026-10-17","features":["deployment","vercel_optimization","serverless"],"ids":["apps/web","apps/game"],"eventDate":"2026-10-17","updatedAt":"2026-10-17","status":"closed","decisionStatus":"active","owner":"SETUP_AND_DEPLOYMENT.md"} -->
+
+## Tối ưu dung lượng deploy Vercel và chặn Serverless Functions phình to — 17/10/2026
+
+**Founder yêu cầu tối ưu dung lượng deploy:** Thêm cấu hình `outputFileTracingExcludes` để chặn Next.js không đóng gói `docs/`, `tests/`, `scripts/` và `.local/` vào Vercel Serverless Functions, xử lý cho cả 2 source Game và Admin.
+
+1. **Phân hệ Admin & Backend API (`apps/web` - Next.js 14):** Cập nhật `experimental.outputFileTracingExcludes` trong `apps/web/next.config.mjs` cho route glob `'*'` bao phủ các thư mục `docs/**`, `tests/**`, `scripts/**`, `.local/**` cùng các tiền tố monorepo `../../`. Kiểm chứng `next build`: toàn bộ 74 file `*.nft.json` không còn bất kỳ file nào từ các thư mục loại trừ (trước đó có 6 file `docs/` bị gom vết). Các file JSON runtime được Webpack nhúng trực tiếp vào bundle JS.
+2. **Phân hệ Game Client (`apps/game` - Vite + Phaser 4.2.1):** Ứng dụng là Single Page Application tĩnh 100% Canvas, Vite đóng gói trực tiếp ra `dist/` và triển khai trên Edge CDN (như cấu hình trong `apps/game/vercel.json`), hoàn toàn không tạo hoặc tiêu thụ quota Serverless Functions Storage trên Vercel.
+
+Files: `apps/web/next.config.mjs`, `SETUP_AND_DEPLOYMENT.md`, `docs/CHANGELOG.md`. Kiểm chứng: Web/Game typecheck PASS, `next build` PASS (0 files docs/scripts/tests/.local trong trace), `pnpm check:docs` và `pnpm check:docs-log-policy` PASS. Không browser/Git mutation/ENV read.
+
 <a id="world-map-navigation-unlock-2026-10-12"></a>
 <!-- log-meta: {"taskId":"world-map-navigation-unlock-2026-10-12","features":["world_map","island_unlock"],"ids":["02","addition_village","subtraction_river","shape_city","measurement_mountain","time_castle"],"eventDate":"2026-10-12","updatedAt":"2026-10-12","status":"open","decisionStatus":"active","owner":"docs/FULL_SCREEN_FLOW.md"} -->
 
