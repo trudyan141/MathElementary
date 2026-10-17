@@ -247,27 +247,52 @@ export class GameApiService {
     const pendingKey=generation+':'+childId+':'+regionId;
     if(this.islandUnlockInFlight.has(pendingKey))return 'pending';
     const now=Date.now(),taps=(this.islandGestureTaps.get(key)||[]).filter(tap=>now-tap.at<=ISLAND_UNLOCK_WINDOW_MS);
-    taps.push({id:tapId,at:now});this.islandGestureTaps.set(key,taps);
+    if(taps.length<ISLAND_UNLOCK_TAPS)taps.push({id:tapId,at:now});this.islandGestureTaps.set(key,taps);
     if(taps.length<ISLAND_UNLOCK_TAPS)return 'pending';
     this.islandGestureTaps.delete(key);this.islandUnlockInFlight.add(pendingKey);
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+    let confirmed=false;
     try{
       onOptimistic?.();
       let result:{profile:ChildProfile;blocked:boolean};
       if(profile.parentId===GUEST_PARENT_ID){
         // A guest can discover the secret locally, but cannot invent a release.
-        const fresh=await this.refreshMapAvailability();
+        let fresh=await this.refreshMapAvailability();
+        if(!current())return 'error';
+        if(!fresh)fresh=await this.refreshMapAvailability(true);
         if(!current()||!fresh||this.mapAvailability[regionId]!==true)return 'error';
         let guestProfile=this.activeProfile;
         result=recordIslandUnlockTap(guestProfile,regionId,taps[0].id,Date.now());
         for(const tap of taps.slice(1))result=recordIslandUnlockTap(result.profile,regionId,tap.id,Date.now());
       }else{
-        const response=await fetch(apiUrl('/api/learning/island-unlock'),{method:'POST',credentials:'include',signal:controller.signal,
-          headers:{'Content-Type':'application/json'},body:JSON.stringify({childId,regionId,tapIds:taps.map(tap=>tap.id)})});
-        const body=await response.json();
-        if(!current())return 'error';
-        if(!response.ok&&body.reason!=='parent-off')return 'error';
-        if(body.profile?.childId!==childId||body.profile?.parentId!==profile.parentId)return 'error';
+        // A timed-out POST may already have committed. Read back before retrying the same IDs.
+        let body:{profile?:ChildProfile;reason?:string}|undefined;
+        for(let attempt=0;attempt<2;attempt++){
+          const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+          try{
+            const response=await fetch(apiUrl('/api/learning/island-unlock'),{method:'POST',credentials:'include',signal:controller.signal,
+              headers:{'Content-Type':'application/json'},body:JSON.stringify({childId,regionId,tapIds:taps.map(tap=>tap.id)})});
+            body=await response.json();
+            if(!body)throw new Error('Invalid island confirmation');
+            if(!current())return 'error';
+            if(!response.ok&&body.reason!=='parent-off'){
+              if(response.status<500)return 'error';
+              throw new Error('Island confirmation unavailable');
+            }
+            if(body.profile?.childId!==childId||body.profile?.parentId!==profile.parentId)throw new Error('Invalid island confirmation');
+            break;
+          }catch{
+            if(!current())return 'error';
+            await this.refreshIslandAccess(onOptimistic?regionId:undefined);
+            if(!current())return 'error';
+            if(this.activeProfile.islandEasterEgg?.parentOverride===false)return 'blocked';
+            if(hasIslandEasterEggAccess(this.activeProfile,regionId)){
+              confirmed=true;
+              return 'unlocked';
+            }
+            if(attempt===1)return 'error';
+          }finally{clearTimeout(timer);}
+        }
+        if(!body?.profile)return 'error';
         result={profile:body.profile,blocked:body.reason==='parent-off'};
       }
       if(!current())return 'error';
@@ -275,11 +300,16 @@ export class GameApiService {
       this.saveLocalProfile(mergeIslandAccess(this.activeProfile,result.profile));
       const unlocked=!hadAccess&&hasIslandEasterEggAccess(this.activeProfile,regionId);
       if(unlocked&&!onOptimistic){try{localStorage.setItem(islandUnlockRevealKey(childId,regionId),'true');}catch{}}
-      return unlocked||hasIslandEasterEggAccess(this.activeProfile,regionId)?'unlocked':result.blocked||this.activeProfile.islandEasterEgg?.parentOverride===false?'blocked':'error';
-    }catch{return 'error';}finally{clearTimeout(timer);this.islandUnlockInFlight.delete(pendingKey);}
+      confirmed=unlocked||hasIslandEasterEggAccess(this.activeProfile,regionId);
+      return confirmed?'unlocked':result.blocked||this.activeProfile.islandEasterEgg?.parentOverride===false?'blocked':'error';
+    }catch{return 'error';}finally{
+      this.islandUnlockInFlight.delete(pendingKey);
+      // Keep a failed gesture for a one-tap retry within its original 60-second window.
+      if(current()&&!confirmed&&this.activeProfile.islandEasterEgg?.parentOverride!==false)this.islandGestureTaps.set(key,taps);
+    }
   }
 
-  async refreshIslandAccess():Promise<boolean>{
+  async refreshIslandAccess(skipRevealRegion?:string):Promise<boolean>{
     const profile=this.activeProfile,generation=this.profileGeneration;
     if(profile.parentId===GUEST_PARENT_ID||isPreviewWindow())return false;
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
@@ -291,7 +321,7 @@ export class GameApiService {
       const previous=this.activeProfile;
       this.saveLocalProfile(mergeIslandAccess(previous,body.profile));
       for(const regionId of this.activeProfile.islandEasterEgg?.unlockedRegionIds||[]){
-        if(!hasIslandEasterEggAccess(previous,regionId)&&hasIslandEasterEggAccess(this.activeProfile,regionId)){try{localStorage.setItem(islandUnlockRevealKey(profile.childId,regionId),'true');}catch{}}
+        if(regionId!==skipRevealRegion&&!hasIslandEasterEggAccess(previous,regionId)&&hasIslandEasterEggAccess(this.activeProfile,regionId)){try{localStorage.setItem(islandUnlockRevealKey(profile.childId,regionId),'true');}catch{}}
       }
       return before!==JSON.stringify([this.activeProfile.isFastTrackEnabled,this.activeProfile.islandEasterEgg]);
     }catch{return false;}finally{clearTimeout(timer);}

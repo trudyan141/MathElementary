@@ -10,25 +10,27 @@ export const mapImplemented=(grade:number,region:string)=>grade===1&&['number_fo
 export async function listManagedMaps(db:Pool,grade:number){
  const regions=await db.query('SELECT region_id,name_vi,grade_level,is_active FROM game_region_catalogs WHERE grade_level=$1 ORDER BY order_index,region_id',[grade]);
  const heads=await db.query("SELECT to_regclass('game_region_map_heads') AS table_name");
- const maps=[];
- for(const region of regions.rows){
-  const control=await readMapControl(db,region.region_id);
-  const count=await db.query(`SELECT count(*) FILTER(WHERE NOT p.is_boss AND b.lifecycle_status='published')::int AS regular,
+ // Regions are independent; avoid serial network round trips across all six islands.
+ return Promise.all(regions.rows.map(async region=>{
+  const [control,count,headResult]=await Promise.all([
+   readMapControl(db,region.region_id),
+   db.query(`SELECT count(*) FILTER(WHERE NOT p.is_boss AND b.lifecycle_status='published')::int AS regular,
    count(*) FILTER(WHERE p.is_boss AND b.lifecycle_status='published')::int AS bosses
    FROM game_level_placements p JOIN game_blueprints b ON b.blueprint_id=p.blueprint_id
-   JOIN game_blueprint_versions v ON v.version_id=b.active_version_id WHERE p.region_id=$1 AND v.grade_level=$2`,[region.region_id,grade]);
+   JOIN game_blueprint_versions v ON v.version_id=b.active_version_id WHERE p.region_id=$1 AND v.grade_level=$2`,[region.region_id,grade]),
+   heads.rows[0]?.table_name?db.query('SELECT draft_revision_id,published_revision_id FROM game_region_map_heads WHERE region_id=$1',[region.region_id]):Promise.resolve(null),
+  ]);
   const stats=count.rows[0];
-  const head=heads.rows[0]?.table_name?(await db.query('SELECT draft_revision_id,published_revision_id FROM game_region_map_heads WHERE region_id=$1',[region.region_id])).rows[0]:null;
+  const head=headResult?.rows[0];
   const implemented=mapImplemented(grade,region.region_id);
   const hasPublished=isAuthoredMapRegion(region.region_id)?!!head?.published_revision_id:implemented&&stats.regular>0;
   let available=implemented&&region.is_active&&hasPublished&&stats.regular>0&&stats.bosses===1&&control?.is_open!==false;
   if(available&&isAuthoredMapRegion(region.region_id)){const snapshot=await readPublishedRegionMap(db,region.region_id);available=snapshot.released&&!!snapshot.map&&snapshot.levels.filter(p=>!p.isBoss).length>=10&&snapshot.levels.filter(p=>p.isBoss).length===1;}
-  maps.push({regionId:region.region_id,nameVi:region.name_vi,gradeLevel:grade,implemented,authoringAvailable:grade===1&&isMapAuthoringRegion(region.region_id),
+  return {regionId:region.region_id,nameVi:region.name_vi,gradeLevel:grade,implemented,authoringAvailable:grade===1&&isMapAuthoringRegion(region.region_id),
    status:!implemented?'unimplemented':available?'published':'closed',regularCount:stats.regular,bossCount:stats.bosses,
    releaseRevision:control?.revision||0,publishedRevisionId:head?.published_revision_id||null,
-   hasDraft:!!head?.draft_revision_id,available});
- }
- return maps;
+   hasDraft:!!head?.draft_revision_id,available};
+ }));
 }
 export function validateMapControl(value:unknown){
  const b=value as Record<string,unknown>;

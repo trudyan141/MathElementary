@@ -61,6 +61,7 @@ export class WorldMapScene extends Phaser.Scene {
   private unbuiltIslandTaps = new UnbuiltIslandTaps();
   private closeAuthorEasterEgg?: () => void;
   private optimisticIslands=new Set<string>();
+  private pendingIslandEntry?:string;
   private islandTapQueue: Promise<void> = Promise.resolve();
   private rightNavigation?: Phaser.GameObjects.Container;
   // State
@@ -270,6 +271,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.closeAuthorEasterEgg?.();
     this.unbuiltIslandTaps.reset();
     this.optimisticIslands.clear();
+    this.pendingIslandEntry=undefined;
     this.currentView = data.view || 'world-overview';
     this.resumeFromProfile = Boolean(data.resume);
     this.selectedRegionId = data.regionId || resumeRegion(gameApi.getProfile());
@@ -564,7 +566,13 @@ export class WorldMapScene extends Phaser.Scene {
         this.registry.set(islandUnlockRevealKey(childId,regionId),true);
         if(this.currentView==='world-overview')this.refreshManagedOverview();
       }
+      if(this.pendingIslandEntry===regionId){
+        this.pendingIslandEntry=undefined;
+        const entry=this.regionGroups.find(({region})=>region.id===regionId);
+        if(entry)this.hopToIsland(entry.region,entry.group);
+      }
     }else if(wasOptimistic&&result!=='pending'){
+      if(this.pendingIslandEntry===regionId)this.pendingIslandEntry=undefined;
       this.finishAdditionReveal?.();this.finishRiverReveal?.();
       this.registry.set(islandUnlockRevealKey(childId,regionId),false);
       try{localStorage.removeItem(islandUnlockRevealKey(childId,regionId));}catch{}
@@ -778,7 +786,8 @@ export class WorldMapScene extends Phaser.Scene {
   /** Move the selected child and Nene, never the island landmark. */
   private hopToIsland(region: RegionData, destination: Phaser.GameObjects.Container): void {
     if (this.islandHopping || this.viewTransitioning || this.currentView !== 'world-overview') return;
-    if(this.optimisticIslands.has(region.id)){soundService.speakPrompt('Đang lưu quyền mở đảo. Con chờ một chút nhé.');return;}
+    if(this.optimisticIslands.has(region.id)){this.pendingIslandEntry=region.id;soundService.speakPrompt('Đang lưu quyền mở đảo. Con chờ một chút nhé.');return;}
+    this.pendingIslandEntry=undefined;
     const hero = this.overviewHero, nene = this.overviewNene;
     if (!hero?.active || !nene?.active) return;
     this.islandHopping = true;
@@ -1637,6 +1646,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.closeAuthorEasterEgg?.();
     this.unbuiltIslandTaps.reset();
     this.optimisticIslands.clear();
+    this.pendingIslandEntry=undefined;
     this.viewEpoch++; soundService.stopVoice();
     this.pendingCatalogApply = undefined;this.pendingMapApplies.clear();
     this.finishViewTransition = undefined;

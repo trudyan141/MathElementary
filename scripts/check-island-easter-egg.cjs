@@ -141,6 +141,14 @@ const request = (tapId, regionId = 'addition_village', childId = 'child-a') => (
   gameApi.refreshMapAvailability = async () => { gameApi.mapAvailability.shape_city = false; return true; };
   for(let i=0;i<4;i++)assert.equal(await gameApi.tapPublishedIsland('shape_city'),'pending');
   assert.equal(await gameApi.tapPublishedIsland('shape_city'), 'error');
+  gameApi.activeProfile={...clone(base),childId:'guest-recovery',parentId:'usr_parent_demo'};
+  gameApi.islandGestureTaps.clear();let guestReads=0;
+  gameApi.refreshMapAvailability=async(force)=>{
+    guestReads++;if(guestReads===1)return false;
+    assert.equal(force,true);gameApi.mapAvailability.addition_village=true;return true;
+  };
+  for(let i=0;i<4;i++)await gameApi.tapPublishedIsland('addition_village');
+  assert.equal(await gameApi.tapPublishedIsland('addition_village'),'unlocked');assert.equal(guestReads,2);
   gameApi.refreshMapAvailability = refreshAvailability;
 
   // Out-of-order grant response is ignored after a more recent parent OFF.
@@ -174,6 +182,47 @@ const request = (tapId, regionId = 'addition_village', childId = 'child-a') => (
   for(let i=0;i<4;i++)await gameApi.tapPublishedIsland('shape_city');
   assert.equal(await gameApi.tapPublishedIsland('shape_city',()=>optimistic++),'error');
   assert(!policy.hasIslandEasterEggAccess(gameApi.getProfile(),'shape_city'),'Server rejection leaves no saved grant');
+  // Lost POST responses can hide a committed grant. Read back without a second write.
+  gameApi.activeProfile=clone(base);gameApi.islandGestureTaps.clear();
+  let recoveryPosts=0;
+  setFetchHandler(async(url,init)=>{
+    if(init?.method==='POST'){recoveryPosts++;throw new Error('Response lost after commit');}
+    assert(url.includes('/api/child-profile?childId='));
+    return {ok:true,json:async()=>({profile:clone(granted.profile)})};
+  });
+  for(let i=0;i<4;i++)await gameApi.tapPublishedIsland('addition_village');
+  assert.equal(await gameApi.tapPublishedIsland('addition_village',()=>{}),'unlocked');
+  assert.equal(recoveryPosts,1,'Committed grants survive a lost POST response');
+  // A transient failure retries exactly the same five IDs, never requiring five new clicks.
+  gameApi.activeProfile=clone(base);gameApi.islandGestureTaps.clear();
+  let retryIds;recoveryPosts=0;
+  setFetchHandler(async(_url,init)=>{
+    if(init?.method!=='POST')return {ok:true,json:async()=>({profile:clone(base)})};
+    const ids=JSON.parse(init.body).tapIds;recoveryPosts++;
+    if(recoveryPosts===1){retryIds=ids;return {ok:false,status:503,json:async()=>({})};}
+    assert.deepEqual(ids,retryIds);
+    return {ok:true,json:async()=>({profile:clone(granted.profile)})};
+  });
+  for(let i=0;i<4;i++)await gameApi.tapPublishedIsland('addition_village');
+  assert.equal(await gameApi.tapPublishedIsland('addition_village'),'unlocked');assert.equal(recoveryPosts,2);
+  // Persistent failures finish; another tap resubmits the original gesture while still fresh.
+  gameApi.activeProfile=clone(base);gameApi.islandGestureTaps.clear();recoveryPosts=0;
+  setFetchHandler(async(_url,init)=>{
+    if(init?.method!=='POST')return {ok:true,json:async()=>({profile:clone(base)})};
+    recoveryPosts++;throw new Error('Offline');
+  });
+  for(let i=0;i<4;i++)await gameApi.tapPublishedIsland('addition_village');
+  assert.equal(await gameApi.tapPublishedIsland('addition_village'),'error');assert.equal(recoveryPosts,2);
+  setFetchHandler(async()=>({ok:true,json:async()=>({profile:clone(granted.profile)})}));
+  assert.equal(await gameApi.tapPublishedIsland('addition_village'),'unlocked','One tap retries a failed gesture');
+  // Parent OFF discovered during recovery must never retry a grant.
+  gameApi.activeProfile=clone(base);gameApi.islandGestureTaps.clear();recoveryPosts=0;
+  setFetchHandler(async(_url,init)=>{
+    if(init?.method!=='POST')return {ok:true,json:async()=>({profile:clone(off)})};
+    recoveryPosts++;throw new Error('Lost response');
+  });
+  for(let i=0;i<4;i++)await gameApi.tapPublishedIsland('addition_village');
+  assert.equal(await gameApi.tapPublishedIsland('addition_village'),'blocked');assert.equal(recoveryPosts,1);
   // Live availability reads share one request and a finite30s cache.
   gameApi.mapAvailabilityFetchedAt=0;let finishAvailability;requests=0;
   setFetchHandler(async()=>{requests++;return new Promise(resolve=>{finishAvailability=()=>resolve({ok:true,json:async()=>({gradeLevel:1,regions:[{regionId:'shape_city',available:true}]})});});});
@@ -339,16 +388,26 @@ const request = (tapId, regionId = 'addition_village', childId = 'child-a') => (
   let settleOptimism,refreshes=0;
   world.refreshManagedOverview=()=>{refreshes++;};
   gameApi.tapPublishedIsland=async(_region,open)=>{open();return new Promise(resolve=>{settleOptimism=resolve;});};
+  world.regionGroups=[{region:{id:'shape_city'},group:{active:true}}];
+  let queuedHops=0;
   const opening=world.tapLockedPublishedIsland('shape_city');
   assert(world.optimisticIslands.has('shape_city'));assert.equal(refreshes,1);
+  world.hopToIsland(world.regionGroups[0].region,world.regionGroups[0].group);
+  assert.equal(world.pendingIslandEntry,'shape_city','Entry click is kept during confirmation');
+  const actualHop=world.hopToIsland;
+  world.hopToIsland=()=>{queuedHops++;};
   const openingKey=policy.islandUnlockRevealKey('child-a','shape_city');
   values.set(openingKey,false); // The finite animation has already acknowledged the visual reveal.
   gameApi.activeProfile={...clone(base),islandEasterEgg:{revision:1,unlockedRegionIds:['shape_city']}};
   settleOptimism('unlocked');await opening;
   assert(!world.optimisticIslands.has('shape_city'));assert.equal(values.get(openingKey),false,'Confirmation never replays an acknowledged reveal');assert.equal(refreshes,1);
+  assert.equal(queuedHops,1,'Confirmed grant resumes entry exactly once');assert.equal(world.pendingIslandEntry,undefined);
+  world.hopToIsland=actualHop;
   const failing=world.tapLockedPublishedIsland('measurement_mountain');
   assert(world.optimisticIslands.has('measurement_mountain'));
+  world.pendingIslandEntry='measurement_mountain';
   settleOptimism('error');await failing;
+  assert.equal(world.pendingIslandEntry,undefined,'Rejected grant cancels queued entry');
   assert(!world.optimisticIslands.has('measurement_mountain'));assert.equal(refreshes,3,'Error rebuilds locked art after the optimistic rebuild');
   assert.equal(values.get(policy.islandUnlockRevealKey('child-a','measurement_mountain')),false);
   gameApi.tapPublishedIsland=originalTap;gameApi.isMapAvailable=originalAvailability;gameApi.refreshMapAvailability=originalRefreshAvailability;
