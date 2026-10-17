@@ -1,3 +1,7 @@
+/** Device fallback is independent of the optional Admin cloud policy. */
+export const BROWSER_FALLBACK_VOICE = 'en-US-AvaMultilingualNeural';
+export const BROWSER_FALLBACK_VERSION = 'browser-fallback-ava-v1';
+
 /** Public voice policy. Never contains host URLs, credentials or learner data. */
 export type VoiceProvider = 'vieneu' | 'edge';
 export interface VoicePolicy {

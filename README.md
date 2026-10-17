@@ -106,7 +106,7 @@ Bộ model/action của12bạn Chibi theo [character-asset-family.md](docs/phase
    - Phản hồi xúc giác sống động (**Game Juice**): Squash & Stretch nảy co dãn đàn hồi khi chạm, nam châm hút khi kéo-thả đúng ($< 50\text{px}$), rung nhẹ jiggle và âm thanh _bloop_ dịu êm khi chưa đúng.
 2. **Thiết Kế Thân Thiện Tâm Lý Trẻ (Zero-Text UI & Voice First):**
    - Vùng cảm ứng lớn (Hitbox $\ge 64\text{px} \times 88\text{px}$), phù hợp ngón tay nhỏ của trẻ trên màn hình cảm ứng.
-   - Không áp lực chữ viết: hướng dẫn của từng câu được đọc thành tiếng ngay khi hiện câu hỏi; cơ chế gợi ý sau 3 giây vẫn hoạt động độc lập. Giọng đọc mặc định browser/Web Speech (tùy thiết bị), tôn trọng cài đặt tắt tiếng/giọng đọc.
+   - Không áp lực chữ viết: hướng dẫn của từng câu được đọc thành tiếng ngay khi hiện câu hỏi; cơ chế gợi ý sau 3 giây vẫn hoạt động độc lập. Giọng đọc ưu tiên browser/Web Speech; thiếu API/giọng Việt, báo lỗi hoặc không bắt đầu sau 1,5s thì dùng Edge TTS giọng nữ Ava Natural đa ngôn ngữ từ backend. Tôn trọng tắt tiếng/giọng đọc.
    - Bài đếm hình 03Q xáo vị trí đáp án đúng ở từng câu; thường đổi vị trí so với câu trước, đôi lúc mới giữ nguyên vị trí hai câu liên tiếp.
 3. **Đánh Giá Năng Lực 3 Mức Độ Dịu Êm & Nút "Làm Lại Câu Sai":**
    - Áp dụng thang 3 mức độ nhận thức của Bộ GD&ĐT nhưng chuyển hóa thành biểu tượng thiên nhiên ấm áp:
@@ -376,7 +376,7 @@ R2_BUCKET_NAME=math-kids-temp-docs
 
 Founder chọn giọng sẵn có của browser/thiết bị để ưu tiên phản hồi ngay, không chờ tổng hợp cloud trên đường phát. Runtime đọc đúng câu hỏi thực tế, kể cả Chơi lại thay số. Chất lượng/giọng tùy browser/OS; không cam kết 0ms, natural hoặc cùng giọng trên mọi máy. **Tiếng Việt natural với phản hồi tức thì chưa giải được:** [AUDIO-001 OPEN](docs/phases/phase-02-admin-platform/open-issues.md#audio-001).
 
-Source default Edge OFF/browser ON; config DB/last-known-good có thể khác, chưa xác minh deployment trong lượt docs này. `/settings/voice` đã restyle theo [plan Admin UI cuối](docs/phases/phase-02-admin-platform/admin-ui-redesign-plan.md), giữ nhãn giới hạn và trạng thái thực từ API. Không tự bật provider/publish config. [Hướng dẫn](SETUP_AND_DEPLOYMENT.md#vietnamese-voice-worker).
+Browser là đường đọc ưu tiên. Fallback thiết bị qua `/api/voice` dùng nữ `en-US-AvaMultilingualNeural`, độc lập với công tắc cloud tùy chọn trong policy Admin; không sửa/publish policy DB. Backend Node.js dùng giao thức tương thích [rany2/edge-tts](https://github.com/rany2/edge-tts), trả MP3, không cần Python/API key; cần mạng và hosting backend. Cache riêng phân biệt revision/policy/fallback voice version; đổi câu/màn/mute hủy playback cũ. `/settings/voice` đã restyle theo [plan Admin UI cuối](docs/phases/phase-02-admin-platform/admin-ui-redesign-plan.md), giữ nhãn giới hạn và trạng thái thực từ API. Không tự bật provider/publish config. [Hướng dẫn](SETUP_AND_DEPLOYMENT.md#vietnamese-voice-worker).
 
 ---
 

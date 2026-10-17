@@ -1,4 +1,6 @@
+import { BROWSER_FALLBACK_VOICE } from '../../../../packages/shared-types/src/voice';
 import WebSocket from 'ws';
+import { generateSecMsGec } from './edge-tts/gec';
 import { randomUUID, createHash } from 'node:crypto';
 
 process.env.WS_NO_BUFFER_UTIL = '1';
@@ -25,8 +27,6 @@ try {
   // Môi trường Node tiêu chuẩn (không có Webpack shim) sẽ throw Cannot find module, an toàn bỏ qua
 }
 
-const WIN_EPOCH = 11644473600;
-const S_TO_NS = 1e9;
 const TRUSTED_CLIENT_TOKEN = '6A5AA1D4EAFF4E9FB37E23D68491D6F4';
 
 export interface EdgeVoiceInfo {
@@ -37,18 +37,10 @@ export interface EdgeVoiceInfo {
 }
 
 export const EDGE_VIETNAMESE_VOICES: EdgeVoiceInfo[] = [
+  { id: BROWSER_FALLBACK_VOICE, name: 'Ava (Nữ - Natural đa ngôn ngữ)', locale: 'en-US', gender: 'Female' },
   { id: 'vi-VN-HoaiMyNeural', name: 'Hoài My (Nữ - Truyền cảm)', locale: 'vi-VN', gender: 'Female' },
   { id: 'vi-VN-NamMinhNeural', name: 'Nam Minh (Nam - Ấm áp)', locale: 'vi-VN', gender: 'Male' },
 ];
-
-function generateSecMsGec(): string {
-  let ticks = Date.now() / 1000;
-  ticks += WIN_EPOCH;
-  ticks -= ticks % 300;
-  ticks *= S_TO_NS / 100;
-  const strToHash = `${Math.floor(ticks)}${TRUSTED_CLIENT_TOKEN}`;
-  return createHash('sha256').update(strToHash, 'ascii').digest('hex').toUpperCase();
-}
 
 // Bộ nhớ đệm LRU in-memory trên Vercel để các câu quen thuộc đọc trong 0ms
 const voiceCache = new Map<string, Buffer>();
@@ -60,7 +52,7 @@ function getCacheKey(text: string, voice: string, rate: number, pitch: number): 
 
 /**
  * Tổng hợp giọng đọc tiếng Việt bằng Microsoft Edge TTS trực tiếp trong Node.js
- * Hoàn toàn miễn phí, 0đ chi phí, không cần Python và không cần VPS!
+ * Giao thức tương thích rany2/edge-tts; không cần Python/API key. Hosting không mặc nhiên miễn phí.
  */
 export async function synthesizeEdgeTts(
   text: string,
@@ -84,7 +76,7 @@ export async function synthesizeEdgeTts(
   const requestId = randomUUID().replace(/-/g, '');
   const secMsGec = generateSecMsGec();
 
-  const url = `wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=${TRUSTED_CLIENT_TOKEN}&Sec-MS-GEC=${secMsGec}&Sec-MS-GEC-Version=1-143.0.3650.75&ConnectionId=${connectionId}`;
+  const url = `wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=${TRUSTED_CLIENT_TOKEN}&Sec-MS-GEC=${secMsGec}&Sec-MS-GEC-Version=2-143.0.3650.75&ConnectionId=${connectionId}`;
 
   const rateStr = rate >= 0 ? `+${rate}%` : `${rate}%`;
   const pitchStr = pitch >= 0 ? `+${pitch}Hz` : `${pitch}Hz`;
@@ -93,6 +85,8 @@ export async function synthesizeEdgeTts(
     let ws: WebSocket | null = null;
     const audioChunks: Buffer[] = [];
     let completed = false;
+    let audioBytes = 0;
+    const onAbort = () => { cleanup(); reject(new Error('Yêu cầu đọc giọng đã bị hủy')); };
 
     const timeout = setTimeout(() => {
       cleanup();
@@ -101,10 +95,13 @@ export async function synthesizeEdgeTts(
 
     const cleanup = () => {
       clearTimeout(timeout);
+      signal?.removeEventListener('abort', onAbort);
       if (ws) {
         try {
           ws.removeAllListeners();
-          ws.close();
+          ws.on('error', () => {});
+          if (ws.readyState === WebSocket.CONNECTING) ws.terminate();
+          else ws.close();
         } catch {
           // Ignore
         }
@@ -117,12 +114,7 @@ export async function synthesizeEdgeTts(
       return reject(new Error('Yêu cầu đọc giọng đã bị hủy'));
     }
 
-    if (signal) {
-      signal.addEventListener('abort', () => {
-        cleanup();
-        reject(new Error('Yêu cầu đọc giọng đã bị hủy'));
-      }, { once: true });
-    }
+    signal?.addEventListener('abort', onAbort, { once: true });
 
     try {
       ws = new WebSocket(url, {
@@ -133,6 +125,7 @@ export async function synthesizeEdgeTts(
           'Origin': 'chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold',
           'Accept-Encoding': 'gzip, deflate, br, zstd',
           'Accept-Language': 'en-US,en;q=0.9',
+          'Cookie': `muid=${randomUUID().replace(/-/g, '').toUpperCase()};`,
         },
       });
     } catch (err) {
@@ -143,7 +136,7 @@ export async function synthesizeEdgeTts(
     ws.on('open', () => {
       if (!ws) return;
 
-      const dateStr = new Date().toISOString();
+      const dateStr = new Date().toUTCString().replace('GMT', 'GMT+0000 (Coordinated Universal Time)');
       const configMsg = `X-Timestamp:${dateStr}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n` +
         JSON.stringify({
           context: {
@@ -165,8 +158,8 @@ export async function synthesizeEdgeTts(
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&apos;');
 
-      const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='vi-VN'><voice name='${voice}'><prosody pitch='${pitchStr}' rate='${rateStr}'>${escapedText}</prosody></voice></speak>`;
-      const ssmlMsg = `X-RequestId:${requestId}\r\nX-Timestamp:${dateStr}\r\nContent-Type:application/ssml+xml\r\nPath:ssml\r\n\r\n${ssml}`;
+      const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='vi-VN'><voice name='${voice}'><prosody pitch='${pitchStr}' rate='${rateStr}' volume='+0%'>${escapedText}</prosody></voice></speak>`;
+      const ssmlMsg = `X-RequestId:${requestId}\r\nX-Timestamp:${dateStr}Z\r\nContent-Type:application/ssml+xml\r\nPath:ssml\r\n\r\n${ssml}`;
       ws.send(ssmlMsg);
     });
 
@@ -179,6 +172,8 @@ export async function synthesizeEdgeTts(
             const headerStr = buffer.subarray(2, 2 + headerLen).toString('utf-8');
             if (headerStr.includes('Path:audio')) {
               const audioData = buffer.subarray(2 + headerLen);
+              audioBytes += audioData.length;
+              if (audioBytes > 4 * 1024 * 1024) { cleanup(); reject(new Error('Edge TTS audio exceeds limit')); return; }
               audioChunks.push(audioData);
             }
           }
@@ -213,12 +208,7 @@ export async function synthesizeEdgeTts(
     ws.on('close', () => {
       if (!completed) {
         cleanup();
-        if (audioChunks.length > 0) {
-          const finalAudio = Buffer.concat(audioChunks);
-          resolve(finalAudio);
-        } else {
-          reject(new Error('Kết nối Edge TTS bị đóng trước khi hoàn tất'));
-        }
+        reject(new Error('Kết nối Edge TTS bị đóng trước khi hoàn tất'));
       }
     });
   });

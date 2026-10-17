@@ -1,3 +1,4 @@
+import { BROWSER_FALLBACK_VOICE } from '../../../../packages/shared-types/src/voice';
 import type { VoiceCatalog, VoiceConfig, VoicePolicy } from '../../../../packages/shared-types/src/voice';
 import { synthesizeEdgeTts, EDGE_VIETNAMESE_VOICES } from './edge-tts-client';
 
@@ -5,7 +6,7 @@ const edgeCatalog: VoiceCatalog = {
   vieneu: { available: false, revision: 'disabled', voices: [] },
   edge: {
     available: true,
-    revision: 'edge-neural-v1',
+    revision: 'edge-neural-v2-multilingual',
     voices: EDGE_VIETNAMESE_VOICES,
   },
 };
@@ -37,13 +38,13 @@ export async function assertPublishableVoices(policy: VoicePolicy) {
 
 /**
  * Tổng hợp giọng đọc tiếng Việt bằng Microsoft Edge TTS trực tiếp trong Node.js trên Vercel.
- * Hoàn toàn miễn phí 100%, 0đ chi phí server, không cần Python hay VPS.
+ * Không cần API key/Python; hosting và khả dụng dịch vụ phụ thuộc deployment.
  */
 export async function synthesizeVoice(
   text: string,
   config: VoiceConfig,
   signal?: AbortSignal,
-  _provider?: 'vieneu' | 'edge'
+  _provider?: 'vieneu' | 'edge' | 'browser-fallback'
 ) {
   // Chọn giọng Edge TTS: ưu tiên primary.voiceId nếu là giọng Edge, hoặc secondary.voiceId, fallback về Hoài My
   let voiceId = config.policy.primary?.voiceId;
@@ -57,7 +58,8 @@ export async function synthesizeVoice(
   const rate = config.policy.secondary?.rate || 0;
   const pitch = config.policy.secondary?.pitch || 0;
 
-  const audioBuffer = await synthesizeEdgeTts(text, voiceId, rate, pitch, signal);
+  if (_provider === 'browser-fallback') voiceId = BROWSER_FALLBACK_VOICE;
+  const audioBuffer = await synthesizeEdgeTts(text, voiceId, _provider === 'browser-fallback' ? -5 : rate, _provider === 'browser-fallback' ? 0 : pitch, signal);
 
   return {
     data: new Uint8Array(audioBuffer),

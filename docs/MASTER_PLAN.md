@@ -1281,7 +1281,7 @@ Chặn triệt để: 3D render, photorealistic, CGI, bóng nhựa, neon glow,
 
 ### Phụ lục F — Cấu hình TTS Tiếng Việt
 
-> **Policy hiện hành — Founder 02/10/2026:** browser/Web Speech mặc định, giọng tùy browser/thiết bị để ưu tiên phản hồi ngay. Natural tiếng Việt + phản hồi tức thì chưa giải được: [AUDIO-001 OPEN](phases/phase-02-admin-platform/open-issues.md#audio-001). Source Edge OFF/browser ON; config DB/deployment chưa kiểm. Các mô tả chain/benchmark bên dưới là lịch sử nghiên cứu; không phải SLA hoặc policy mặc định mới. Trang Admin audio đã dựng tạm và được restyle trong plan Admin, không tự đổi provider/runtime.
+> **Policy hiện hành:** ưu tiên browser/Web Speech để phản hồi nhanh; thiếu API/giọng Việt, lỗi hoặc engine không bắt đầu trong1,5s → backend Edge TTS giọng nữ Natural đa ngôn ngữ Ava (`en-US-AvaMultilingualNeural`). Fallback này độc lập công tắc cloud tùy chọn của Admin, không sửa policy DB; cache riêng và hủy narration cũ theo lifecycle. [Hướng dẫn vận hành](../SETUP_AND_DEPLOYMENT.md#vietnamese-voice-worker). Natural tiếng Việt + phản hồi tức thì trên mọi thiết bị vẫn là [AUDIO-001 OPEN](phases/phase-02-admin-platform/open-issues.md#audio-001); mô tả VieNeu/benchmark bên dưới là lịch sử nghiên cứu, không phải SLA.
 
 **Founder chốt & triển khai 01/10/2026:**
 

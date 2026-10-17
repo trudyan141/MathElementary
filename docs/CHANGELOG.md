@@ -1,5 +1,20 @@
 # Nhật ký dự án
 
+<a id="lg-tv-edge-tts-fallback-2026-10-17"></a>
+<!-- log-meta: {"taskId":"lg-tv-edge-tts-fallback-2026-10-17","features":["speech","audio","edge_tts","lg_tv"],"ids":["AUDIO-001","apps/game","apps/web"],"eventDate":"2026-10-17","updatedAt":"2026-10-17","status":"in_progress","decisionStatus":"active","owner":"SETUP_AND_DEPLOYMENT.md"} -->
+
+## LG TV — giọng nữ Natural đa ngôn ngữ khi browser không đọc được — 17/10/2026
+
+Founder báo Speech của browser LG TV không chạy và yêu cầu Edge TTS fallback giọng nữ Natural đa ngôn ngữ. Đọc navigator/router/owner/phase1/audio skill và đối chiếu browserTts/audio/VoiceClient/API/worker đã có. Giữ browser ưu tiên; thiếu API/constructor/giọng Việt trả fallback ngay; engine lỗi hoặc không start1,5s/stall sau start thì chuyển fallback một lần, stop/mute/đổi câu/màn gỡ timer và bỏ narration cũ. Bỏ retry local bất đồng bộ sau lỗi để không chồng hai giọng. `browserFallback:true` dùng server-selected `en-US-AvaMultilingualNeural` rate-5%, pitch0, không bị policy secondary OFF cũ chặn; không publish/sửa DB policy. Cache có revision/text/policy/fallback voice version, dedupe và giới hạn cũ. Client mute/voice0/gesture unlock/manual-question priority giữ nguyên. Không đổi blueprint/default toán, immutable revision hay placement.
+
+**Kết nối thật:** server client cũ trả HTTP403. Đối chiếu upstream `rany2/edge-tts` commit `bd44c1d1aaebdc1db7f47456ee12431b42ec7cac`, port GECv2 sang TS, version2/MUID/timestamp/SSML volume; lưu source gốc và LGPLv3/GPLv3 license cạnh module `apps/web/src/lib/edge-tts/`. Không cần Python/API key runtime. Thêm byte cap4MiB, abort listener cleanup, đóng kết nối đang handshake an toàn, reject audio chưa turn.end. Terminal gọi trực tiếp Edge synth câu “Xin chào bé! Hello!” bằng Ava nhận14112byte MP3; không phải nghe/kiểm phát tiếng trên TV. Không tự mở browser, đọc ENV thật, kết nối DB hay Git mutation.
+
+**Files:** `browserTts.ts`, `audio.ts`, `voiceClient.ts`, shared `voice.ts`, `/api/voice/route.ts`, `voice-worker.ts`, `edge-tts-client.ts`, module/source/license GECv2; `scripts/check-voice.cjs` và fixture `scripts/fixtures/edge-gec-v2.json`. README/SETUP/MASTER_PLAN và owner AUDIO-001 cập nhật contract; `.env.example` giữ nguyên.
+
+**Kiểm chứng:** `pnpm check:voice` PASS GECv2 parity5vectors từ Python upstream (có biên5phút), thiếu giọng/engine im lặng/success/error/watchdog-stop cleanup, API fallback khi secondaryOFF/chọn đúng giọng nữ, cache/dedupe, stop/stale playback/volume0/mute/manual replay, CORS và revision/audit PostgreSQL in-memory. `pnpm typecheck` Game/Web và `pnpm check:template-gallery` PASS; gallery báo2targets đổi transitive fingerprint, giữ URL cũ. Audio-only không đổi layout/art; chưa tạo/lưu ảnh gallery thật hoặc kiểm production. `pnpm check:docs`, `pnpm check:docs-log-policy` và `git diff --check` PASS. Kiểm terminal câu Việt/Anh dài hơn với rate-5% nhận23040byte MP3; pre-aborted request reject đúng.
+
+**Bàn giao/pending:** cần triển khai đồng bộ Web+Game; Founder manual LG TV kiểm click/remote unlock, câu tiếng Việt/Anh, nghe lại, đổi màn khi đang tải, mute/volume0, mất mạng. Hosting/network có chi phí tùy môi trường, Edge không SLA; không cam kết phản hồi tức thì hoặc offline cho câu mới. AUDIO-001 về natural + tức thì vẫn OPEN. Không commit/push/deploy, không tự publish content/Admin policy. Manual TV và gallery server-confirm theo quyền Founder còn pending.
+
 <a id="vercel-deployment-size-optimization-2026-10-17"></a>
 <!-- log-meta: {"taskId":"vercel-deployment-size-optimization-2026-10-17","features":["deployment","vercel_optimization","serverless"],"ids":["apps/web","apps/game"],"eventDate":"2026-10-17","updatedAt":"2026-10-17","status":"closed","decisionStatus":"active","owner":"SETUP_AND_DEPLOYMENT.md"} -->
 

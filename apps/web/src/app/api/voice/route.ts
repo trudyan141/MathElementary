@@ -3,6 +3,7 @@ import { voiceConfigForRevision, VoiceSettingsError } from '@/src/lib/voice-sett
 import { synthesizeVoice } from '@/src/lib/voice-worker';
 import { admitVoiceRequest, voiceJson, voiceOriginAllowed } from '@/src/lib/voice-request';
 import { normalizeVoiceText } from '../../../../../../packages/shared-types/src/voice';
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export async function POST(request: NextRequest) {
   if (!voiceOriginAllowed(request, true)) return NextResponse.json({ error: 'Invalid origin' }, { status: 403 });
@@ -13,10 +14,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid voice text/revision' }, { status: 400 });
   try {
     const config = await voiceConfigForRevision(body.revision);
-    if (config.policy?.secondary?.enabled === false) {
+    if (body.browserFallback !== true && config.policy?.secondary?.enabled === false) {
       return NextResponse.json({ error: 'Edge TTS voice is disabled in current policy' }, { status: 404 });
     }
-    const audio = await synthesizeVoice(normalizeVoiceText(body.text), config, request.signal);
+    const audio = await synthesizeVoice(normalizeVoiceText(body.text), config, request.signal, body.browserFallback === true ? 'browser-fallback' : undefined);
     return new NextResponse(audio.data, { headers: { 'Content-Type': audio.mime, 'Cache-Control': 'private, no-store',
       'X-Voice-Provider': audio.provider, 'X-Voice-Id': audio.voiceId, 'X-Voice-Revision': config.revision } });
   } catch (error) {

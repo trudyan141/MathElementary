@@ -301,13 +301,16 @@ class SoundSynthesizer {
     if (pinned()?.thumbnail||this.isMuted||this.settings.voice===0) return;
     this.stopVoice();const generation=this.voiceGeneration;
 
+    let fallbackStarted = false;
     const playCloudFallback = () => {
       if (generation !== this.voiceGeneration || this.isMuted || !this.settings.voice) return;
+      if (fallbackStarted) return;
+      fallbackStarted = true;
+      this.audioUnavailable = true;
       const config = voiceClient.config;
-      const cloudEnabled = config?.policy?.secondary?.enabled !== false;
-      if (!cloudEnabled) return;
+      this.getContext();
 
-      void voiceClient.prepare(textVi, config).then(async voice => {
+      void voiceClient.prepare(textVi, config, true).then(async voice => {
         if (generation !== this.voiceGeneration || this.isMuted || !this.settings.voice) return;
         if (!voice || !this.ctx || this.ctx.state !== 'running') return;
         try {
@@ -317,7 +320,7 @@ class SoundSynthesizer {
           source.buffer = buffer; gain.gain.value = this.settings.voice; source.connect(gain); gain.connect(this.ctx.destination);
           source.onended = () => { source.disconnect(); gain.disconnect(); if (this.voiceSource === source) { this.voiceSource = undefined; this.voiceGain = undefined; } };
           source.start(); this.audioUnavailable = false;
-        } catch {}
+        } catch { if (generation === this.voiceGeneration) this.audioUnavailable = true; }
       });
     };
 
@@ -336,7 +339,7 @@ class SoundSynthesizer {
       onEnd: () => { if (generation === this.voiceGeneration) this.audioUnavailable = false; },
     });
     if (browserHandled) {
-      this.audioUnavailable = false;
+      if (!fallbackStarted) this.audioUnavailable = false;
       return;
     }
 

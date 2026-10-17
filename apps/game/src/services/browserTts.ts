@@ -7,6 +7,7 @@ import { isMobileDevice } from './mobileFullscreen';
  */
 const STORAGE_KEY = 'tts_voice_uri';
 let cachedVoice: SpeechSynthesisVoice | null = null;
+let speechTimer: ReturnType<typeof setTimeout> | undefined;
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 let voicesLoadedPromise: Promise<SpeechSynthesisVoice[]> | null = null;
 
@@ -151,6 +152,8 @@ export function unlockTTS(): void {
 }
 
 export function stopTTS(): void {
+  clearTimeout(speechTimer);
+  speechTimer = undefined;
   activeUtterance = null;
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
@@ -169,7 +172,7 @@ export interface SpeakOptions {
 }
 
 export function speak(text: string, { rate = 0.95, pitch = 1, volume = 1, onEnd, onError }: SpeakOptions = {}): boolean {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
+  if (typeof window === 'undefined' || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return false;
   const synth = window.speechSynthesis;
   if (!synth) return false;
 
@@ -178,6 +181,10 @@ export function speak(text: string, { rate = 0.95, pitch = 1, volume = 1, onEnd,
     if (!cachedVoice) {
       pickBestVoice();
     }
+
+    // Do not let a device without Vietnamese voices silently use an unrelated voice.
+    if (!cachedVoice) return false;
+    clearTimeout(speechTimer);
 
     // Desktop Chrome: cần cancel() để đánh thức speech engine nếu đang kẹt
     // Mobile WebKit (iOS): chỉ cancel khi đang nói dở để tránh hủy nhầm câu mới trong cùng tick
@@ -204,30 +211,32 @@ export function speak(text: string, { rate = 0.95, pitch = 1, volume = 1, onEnd,
     // Giữ tham chiếu ở module level để tránh bị V8 Garbage Collection của Chrome dọn rác
     activeUtterance = u;
 
+    const failed = (error: unknown) => {
+      if (activeUtterance !== u) return;
+      clearTimeout(speechTimer);
+      activeUtterance = null;
+      try { synth.cancel(); } catch {}
+      onError?.(error);
+    };
+    // Some TV engines expose the API but never emit start/end/error.
+    speechTimer = setTimeout(() => failed(new Error('Browser speech did not start')), 1500);
     u.onstart = () => {
+      if (activeUtterance !== u) return;
+      clearTimeout(speechTimer);
+      speechTimer = setTimeout(() => failed(new Error('Browser speech stalled')), Math.min(60000, Math.max(10000, normalized.length * 200)));
       // Khắc phục lỗi Chrome tự động pause ngay sau khi start
       if (synth.paused) synth.resume();
     };
 
     u.onend = () => {
-      if (activeUtterance === u) activeUtterance = null;
+      if (activeUtterance !== u) return;
+      clearTimeout(speechTimer);
+      activeUtterance = null;
       onEnd?.();
     };
-
-    u.onerror = async e => {
-      if (activeUtterance === u) activeUtterance = null;
-      if (e.error === 'canceled' || e.error === 'interrupted') return;
-      onError?.(e);
-
-      // Nếu lỗi thì fallback sang giọng local khác
-      try {
-        const vi = await getViVoices();
-        const local = vi.find(v => v.localService);
-        if (local && local !== cachedVoice) {
-          cachedVoice = local;
-          speak(text, { rate, pitch, volume, onEnd, onError });
-        }
-      } catch {}
+    u.onerror = e => {
+      // App cancellation clears activeUtterance first; engine cancellation must fall back.
+      failed(e);
     };
 
     synth.speak(u);
@@ -235,6 +244,7 @@ export function speak(text: string, { rate = 0.95, pitch = 1, volume = 1, onEnd,
 
     return true;
   } catch (error) {
+    clearTimeout(speechTimer);
     activeUtterance = null;
     onError?.(error);
     return false;

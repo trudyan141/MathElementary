@@ -2,15 +2,41 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const ts=require('../apps/web/node_modules/typescript'),{PGlite}=require('../apps/web/node_modules/@electric-sql/pglite');
 function load(file,imports={},globals={}){const module={exports:{}};const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;vm.runInNewContext(code,{module,exports:module.exports,require:id=>imports[id]||(id==='./pinnedRuntime'?{pinned:()=>undefined,isPreviewWindow:()=>false}:require(id)),console,Response,Headers,AbortController,setTimeout,clearTimeout,URL,URLSearchParams,performance,...globals});return module.exports;}
 (async()=>{
+ const {generateSecMsGec}=load('apps/web/src/lib/edge-tts/gec.ts',{}, {Buffer});
+ for(const fixture of JSON.parse(fs.readFileSync('scripts/fixtures/edge-gec-v2.json','utf8')))assert.equal(generateSecMsGec(fixture.seconds),fixture.token);
+ console.log('PASS: GEC v2 parity with pinned edge-tts upstream including 5-minute boundary.');
+ let socket;class Socket extends EventEmitter {
+   static CONNECTING=0;constructor(url,options){super();this.url=url;this.options=options;this.readyState=0;socket=this;}send(){}close(){this.readyState=3;}terminate(){this.readyState=3;this.emit('error',new Error('terminated'));}
+ }
+ const transport=load('apps/web/src/lib/edge-tts-client.ts',{'ws':{default:Socket},'./edge-tts/gec':{generateSecMsGec:()=> 'v2-token'},'../../../../packages/shared-types/src/voice':{BROWSER_FALLBACK_VOICE:'en-US-AvaMultilingualNeural'}},{Buffer,process:{env:{}}});
+ const packet=()=>{const header=Buffer.from('Path:audio\r\n');const result=Buffer.alloc(2+header.length+64);result.writeUInt16BE(header.length);header.copy(result,2);return result;};
+ const complete=transport.synthesizeEdgeTts('Đọc trọn câu');assert(socket.url.includes('Sec-MS-GEC-Version=2-'));assert(socket.options.headers.Cookie.startsWith('muid='));socket.emit('message',packet(),true);socket.emit('message',Buffer.from('Path:turn.end'),false);assert.equal((await complete).length,64);
+ const partial=transport.synthesizeEdgeTts('Không lấy âm thanh bị cắt');socket.emit('message',packet(),true);socket.emit('close');await assert.rejects(partial,/đóng trước/);
+ const controller=new AbortController(),aborted=transport.synthesizeEdgeTts('Hủy lúc handshake',undefined,0,0,controller.signal);controller.abort();await assert.rejects(aborted,/hủy/);assert.equal(socket.readyState,3);
+ console.log('PASS: Edge v2 transport, complete audio, truncated audio rejection and handshake abort cleanup.');
  const types=load('packages/shared-types/src/voice.ts');const defaults=types.DEFAULT_VOICE_POLICY;
  assert.equal(types.normalizeVoiceText('  2 + ? = 5.  '),'2 cộng dấu hỏi bằng 5.');assert.equal(types.normalizeVoiceText('Có bao nhiêu quả táo?'),'Có bao nhiêu quả táo?');
  assert.throws(()=>types.validateVoicePolicy({...defaults,primaryBudgetMs:defaults.deadlineMs}));
  let calls=0,release;const storage=new Map();const synth={getVoices:()=>[{name:'Vietnamese approved',lang:'vi-VN',voiceURI:'vi'},{name:'English',lang:'en-US'}]};
  const {VoiceClient}=load('apps/game/src/services/voiceClient.ts',{'./apiUrl':{apiUrl:v=>v},'./voiceStorage':{readVoiceAudio:async key=>storage.get(key),writeVoiceAudio:async(key,value)=>storage.set(key,value)},'../../../../packages/shared-types/src/voice':types},{localStorage:{getItem:()=>null,setItem(){}},navigator:{onLine:true},window:{speechSynthesis:synth},fetch:async(url)=>{calls++;if(url.endsWith('/config'))return new Response('{}',{status:503});return await new Promise(resolve=>release=()=>resolve(new Response(new Uint8Array(64),{headers:{'content-type':'audio/wav','x-voice-provider':'vieneu'}})));}});
- const client=new VoiceClient(); client.config.policy.secondary.enabled=true; const first=client.prepare('Câu mới 1'),second=client.prepare('Câu mới 1');await new Promise(setImmediate);assert.equal(calls,1);release();await Promise.all([first,second]);await client.prepare('Câu mới 1');assert.equal(calls,1);
- const config={revision:'new',policy:{...defaults,primary:{voiceId:'other'}}};const changed=client.prepare('Câu mới 1',config);await new Promise(setImmediate);assert.equal(calls,2);release();await changed;
+ const client=new VoiceClient(); client.config={...client.config,policy:{...defaults,secondary:{...defaults.secondary,enabled:true}}}; const first=client.prepare('Câu mới 1'),second=client.prepare('Câu mới 1');await new Promise(setImmediate);assert.equal(calls,1);release();await Promise.all([first,second]);await client.prepare('Câu mới 1');assert.equal(calls,1);
+ const config={revision:'new',policy:{...defaults,primary:{voiceId:'other'},secondary:{...defaults.secondary,enabled:true}}};const changed=client.prepare('Câu mới 1',config);await new Promise(setImmediate);assert.equal(calls,2);release();await changed;
  const old=client.config;await client.refresh(true);assert.equal(client.config,old,'Keep last-known-good policy on 503');assert.equal(client.browserVoice(),undefined);assert.equal(client.browserVoice({revision:'a',policy:{...defaults,browser:{...defaults.browser,approvedNames:['Vietnamese approved']}}}).name,'Vietnamese approved');
+ const disabled={revision:'disabled',policy:{...defaults,secondary:{...defaults.secondary,enabled:false}}};
+ assert.equal(await client.prepare('TV fallback',disabled),null);
+ const tvRequest=client.prepare('TV fallback',disabled,true);await new Promise(setImmediate);release();assert(await tvRequest,'Missing browser speech must bypass optional cloud policy');
  console.log('PASS: exact question/policy cache, request dedup, normalization, bounded validation, last-good config, approved installed browser voice.');
+ const timers=new Map();let timerId=0,utterance,errors=0;
+ const tvSynth={getVoices:()=>[],addEventListener(){},cancel(){},speak:u=>{utterance=u;}};
+ const browser=load('apps/game/src/services/browserTts.ts',{'./mobileFullscreen':{isMobileDevice:()=>false},'../../../../packages/shared-types/src/voice':types},{window:{speechSynthesis:tvSynth},SpeechSynthesisUtterance:class{constructor(text){this.text=text;}},localStorage:{getItem:()=>null},setTimeout:fn=>{timers.set(++timerId,fn);return timerId;},clearTimeout:id=>timers.delete(id)});
+ assert.equal(browser.speak('Xin chào'),false,'No Vietnamese voice uses cloud immediately');
+ tvSynth.getVoices=()=>[{lang:'vi-VN',name:'Vietnamese',voiceURI:'vi'}];
+ assert(browser.speak('Xin chào',{onError:()=>errors++}));
+ [...timers.values()][0]();assert.equal(errors,1,'Exposed but silent TV API times out');
+ browser.speak('Câu mới',{onError:()=>errors++});const oldEnd=utterance.onend;browser.stopTTS();oldEnd();assert.equal(timers.size,0,'Stopping clears watchdog');assert.equal(errors,1);
+ browser.speak('Đọc được',{onError:()=>errors++});utterance.onstart();utterance.onend();assert.equal(timers.size,0,'Successful speech clears watchdog');
+ browser.speak('Lỗi',{onError:()=>errors++});utterance.onerror({error:'synthesis-failed'});assert.equal(errors,2);assert.equal(timers.size,0);
+ console.log('PASS: TV missing voices, silent engine watchdog, working speech, errors, stop and timer cleanup.');
  const waiting=new Map(),sources=[];let decodes=0;
  class Context { constructor(){this.state='running';this.sampleRate=48000;this.currentTime=0;this.destination={};} createGain(){return {gain:{value:0},connect(){},disconnect(){}};}createBuffer(){return {};}createBufferSource(){const source={connect(){},disconnect(){},start(){this.started=true;},stop(){this.stopped=true;}};sources.push(source);return source;}async decodeAudioData(){decodes++;return {length:32,numberOfChannels:1};} }
  const audioVoice={config:types.DEFAULT_VOICE_CONFIG,refresh:async()=>{},browserVoice:()=>undefined,prepare:text=>new Promise(resolve=>waiting.set(text,resolve))};
@@ -29,8 +55,17 @@ function load(file,imports={},globals={}){const module={exports:{}};const code=t
  const request={url:'https://api.example.test/api/voice/config',nextUrl:{pathname:'/api/voice/config'},method:'OPTIONS',headers:new Headers({Origin:'https://game.example.test'})};
  const preflight=middleware(request);assert.equal(preflight.status,204);assert(preflight.headers.get('Access-Control-Allow-Headers').includes('If-None-Match'));assert(preflight.headers.get('Access-Control-Expose-Headers').includes('X-Voice-Provider'));
  request.headers=new Headers({Origin:'https://math-arbitrary.vercel.app'});assert.equal(middleware(request).status,403,'Voice rejects wildcard preview origins');
+ let requestedVoiceMode;const routeConfig={revision:'default-v1',policy:defaults};
+ const route=load('apps/web/src/app/api/voice/route.ts',{'next/server':{NextResponse},'@/src/lib/voice-settings':{voiceConfigForRevision:async()=>routeConfig,VoiceSettingsError:class extends Error{}},'@/src/lib/voice-worker':{synthesizeVoice:async(_text,_config,_signal,mode)=>{requestedVoiceMode=mode;return {data:new Uint8Array(64),mime:'audio/mpeg',provider:'edge',voiceId:types.BROWSER_FALLBACK_VOICE};}},'@/src/lib/voice-request':{admitVoiceRequest:()=>true,voiceOriginAllowed:()=>true,voiceJson:async req=>req.body},'../../../../../../packages/shared-types/src/voice':types});
+ assert.equal((await route.POST({body:{text:'Xin chào',revision:'default-v1'}})).status,404);
+ const fallbackResponse=await route.POST({body:{text:'Xin chào',revision:'default-v1',browserFallback:true}});
+ assert.equal(fallbackResponse.status,200);assert.equal(requestedVoiceMode,'browser-fallback');assert.equal(fallbackResponse.headers.get('X-Voice-Id'),types.BROWSER_FALLBACK_VOICE);
+ console.log('PASS: API fallback accepts disabled optional cloud policy and returns female voice metadata.');
  const edgeTtsMock = { synthesizeEdgeTts: async () => Buffer.alloc(64), EDGE_VIETNAMESE_VOICES: [{ id: 'vi-VN-HoaiMyNeural', name: 'Hoài My', locale: 'vi-VN', gender: 'Female' }] };
- const {voiceWorker}=load('apps/web/src/lib/voice-worker.ts',{'./edge-tts-client': edgeTtsMock}, {process:{env:{VOICE_WORKER_URL:'https://worker.example.test'}},fetch:async(_url,init)=>new Response(new ReadableStream({start(controller){controller.enqueue(new Uint8Array(64));init.signal.addEventListener('abort',()=>controller.error(new Error('aborted')));}}),{headers:{'Content-Type':'audio/wav'}})});
+ const {voiceWorker}=load('apps/web/src/lib/voice-worker.ts',{'./edge-tts-client': edgeTtsMock,'../../../../packages/shared-types/src/voice':types}, {process:{env:{VOICE_WORKER_URL:'https://worker.example.test'}},fetch:async(_url,init)=>new Response(new ReadableStream({start(controller){controller.enqueue(new Uint8Array(64));init.signal.addEventListener('abort',()=>controller.error(new Error('aborted')));}}),{headers:{'Content-Type':'audio/wav'}})});
+ let selectedVoice;
+ const worker=load('apps/web/src/lib/voice-worker.ts',{'./edge-tts-client':{...edgeTtsMock,synthesizeEdgeTts:async(_text,id)=>{selectedVoice=id;return Buffer.alloc(64);}},'../../../../packages/shared-types/src/voice':types});
+ await worker.synthesizeVoice('Xin chào',{revision:'old',policy:{...defaults,primary:{voiceId:'vi-VN-NamMinhNeural'}}},undefined,'browser-fallback');assert.equal(selectedVoice,types.BROWSER_FALLBACK_VOICE);
  await assert.rejects(voiceWorker('/speech',{},20),/aborted/,'Deadline includes response body, not just headers');
  console.log('PASS: exact-origin CORS/preflight/provider metadata and timeout through audio body consumption.');
  const beforeMigration=load('apps/web/src/lib/voice-settings.ts',{'./pool':{pool:{query:async()=>{throw Object.assign(new Error('Missing table'),{code:'42P01'});}}},'../../../../packages/shared-types/src/voice':types});

@@ -1,7 +1,7 @@
 import { isPreviewWindow } from './pinnedRuntime';
 import { readVoiceAudio, writeVoiceAudio } from './voiceStorage';
 import { apiUrl } from './apiUrl';
-import { DEFAULT_VOICE_CONFIG, normalizeVoiceText, validateVoicePolicy, type VoiceConfig } from '../../../../packages/shared-types/src/voice';
+import { BROWSER_FALLBACK_VERSION, DEFAULT_VOICE_CONFIG, normalizeVoiceText, validateVoicePolicy, type VoiceConfig } from '../../../../packages/shared-types/src/voice';
 
 export interface PreparedVoice { data: ArrayBuffer; provider: string; config: VoiceConfig }
 /** Small local cache. Audio/config never goes into the public static service-worker cache. */
@@ -40,12 +40,12 @@ export class VoiceClient {
     })();
     return this.refreshPending;
   }
-  prepare(text: string, config = this.config): Promise<PreparedVoice | null> {
+  prepare(text: string, config = this.config, browserFallback = false): Promise<PreparedVoice | null> {
     if(isPreviewWindow())return Promise.resolve(null);
-    if (config?.policy?.secondary?.enabled === false) return Promise.resolve(null);
+    if (!browserFallback && config?.policy?.secondary?.enabled === false) return Promise.resolve(null);
     const normalized = normalizeVoiceText(text);
     if (!normalized || normalized.length > 600) return Promise.resolve(null);
-    const key = JSON.stringify([config.revision, normalized, config.policy]);
+    const key = JSON.stringify([config.revision, normalized, config.policy, browserFallback ? BROWSER_FALLBACK_VERSION : null]);
     const cached = this.cache.get(key);
     if (cached) { this.cache.delete(key); this.cache.set(key, cached); return Promise.resolve(cached); }
     const inflight = this.pending.get(key); if (inflight) return inflight;
@@ -59,7 +59,7 @@ export class VoiceClient {
         if (stored) { const entry = {...stored, config}; this.remember(key, entry); return entry; }
         if (typeof navigator !== 'undefined' && !navigator.onLine) return null;
         const response = await fetch(apiUrl('/api/voice'), { method: 'POST', cache: 'no-store', signal: controller.signal,
-          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: normalized, revision: config.revision }) });
+          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: normalized, revision: config.revision, browserFallback }) });
         if (!response.ok) { if (response.status === 409) void this.refresh(true); throw new Error('Voice unavailable'); }
         if (!/^audio\/(wav|x-wav|mpeg)(;|$)/.test(response.headers.get('content-type') || '')) throw new Error('Invalid audio');
         const data = await response.arrayBuffer();

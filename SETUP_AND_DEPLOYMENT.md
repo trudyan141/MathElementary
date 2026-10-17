@@ -449,9 +449,9 @@ Vercel sẽ tự động bắt sự kiện và cập nhật cả 2 trang web tro
 
 <a id="vietnamese-voice-worker"></a>
 
-## Audio mặc định browser
+## Audio browser và fallback Edge TTS cho TV
 
-Dùng Web Speech/giọng có sẵn của browser/thiết bị để ưu tiên phản hồi ngay, không chờ cloud synth trên đường phát. Giọng/khả năng đọc phụ thuộc browser/OS và quyền phát; không bảo đảm natural, offline, 0ms hoặc cùng giọng mọi máy. Nếu không phát được, giữ visual help/feedback hiện có.
+Dùng Web Speech/giọng có sẵn của browser/thiết bị để ưu tiên phản hồi ngay, không chờ cloud synth trên đường phát. Giọng/khả năng đọc phụ thuộc browser/OS và quyền phát; không bảo đảm natural, offline, 0ms hoặc cùng giọng mọi máy. Thiếu Speech API/constructor hoặc giọng Việt → gọi ngay backend; lỗi tổng hợp hoặc không phát `onstart` trong 1,5s → chuyển sang Edge TTS. Có watchdog hữu hạn sau khi bắt đầu để phục hồi engine kẹt. Backend dùng giọng nữ Natural đa ngôn ngữ `en-US-AvaMultilingualNeural`, trả MP3 cho WebAudio đã unlock từ thao tác người dùng. Nếu mạng/provider/decode lỗi, giữ visual help và không chặn gameplay.
 
 **Vấn đề chưa giải:** [AUDIO-001 — natural tiếng Việt + phản hồi tức thì](docs/phases/phase-02-admin-platform/open-issues.md#audio-001), trạng thái OPEN. Các thử nghiệm VieNeu/Edge/cache trước đây không chứng minh đáp ứng cả hai yêu cầu trên thiết bị mục tiêu.
 
@@ -461,7 +461,9 @@ Trang đã được restyle theo [plan Admin UI cuối](docs/phases/phase-02-adm
 
 ### Local và Vercel
 
-- Source default đã có Edge OFF (`secondary.enabled=false`), browser ON. Config đã publish trong DB hoặc last-known-good ở game có thể override; chỉ Founder kiểm active policy khi manual QA, không đọc ENV/DB để giả định cấu hình trong lượt docs này.
+- Triển khai đồng bộ **Web và Game**. `secondary.enabled=false` vẫn tắt cloud tùy chọn, nhưng request `browserFallback:true` được phép dùng giọng nữ cố định do server chọn, độc lập policy cloud cũ; không publish lại cấu hình DB. API giữ origin whitelist/rate limit/giới hạn600ký tự/revision; kết nối upstream có timeout8s và giới hạn4MiB.
+- Giao thức Edge theo [upstream](https://github.com/rany2/edge-tts/tree/bd44c1d1aaebdc1db7f47456ee12431b42ec7cac): GECv2/MUID, Node.js `ws`; không cần Python hoặc API key mới. Port GECv2 và license LGPL/GPL nằm trong `apps/web/src/lib/edge-tts/`; giữ attribution/license khi phân phối. Hosting/băng thông không mặc nhiên miễn phí, Edge không có SLA.
+- Cache audio riêng giữ revision/text/policy và fallback version, dedupe; stop/mute/chuyển câu/màn loại playback cũ. Chạy `pnpm check:voice`, `pnpm typecheck`; Founder kiểm TV LG bằng remote: chạm đầu để unlock, nghe lại, đổi câu/màn khi đang tải, mute, mất mạng.
 - Không cần thêm TTS key cho browser default. OAuth/Neon và cấu hình vận hành Admin hiện có vẫn theo hướng dẫn tương ứng; không xóa biến/worker hay tuyên bố production tự sẵn sàng.
 - Founder manual kiểm trên browser/thiết bị mục tiêu, mute/gesture unlock, câu mới/rapid count/pause/scene change; agent không tự mở browser.
 

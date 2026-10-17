@@ -8,8 +8,8 @@ File này lưu vấn đề cần giải quyết sau; trạng thái delivery/gate
 
 - **Trạng thái: OPEN**, cập nhật Founder 02/10/2026.
 - **Vấn đề:** chưa tìm được cách đọc câu tiếng Việt động đủ natural và phản hồi tức thì trên browser/thiết bị mục tiêu. Synth phía server có độ trễ; giọng browser tùy OS/browser và chưa đồng nhất chất lượng.
-- **Quyết định tạm:** dùng Web Speech/giọng browser sẵn có mặc định để ưu tiên phản hồi ngay, không chờ network synth. Chất lượng/giọng phụ thuộc thiết bị; không cam kết natural, offline hoặc 0ms trên mọi máy.
-- **Evidence source:** `packages/shared-types/src/voice.ts` default Edge OFF/browser ON; `apps/game/src/services/audio.ts` gọi browser trực tiếp khi cloud OFF. Cấu hình DB/last-known-good có thể override default; chưa kiểm DB/deployment trong lượt docs này.
+- **Luồng hiện hành:** ưu tiên Web Speech; thiếu API/giọng Việt, lỗi hoặc không bắt đầu trong1,5s dùng backend Edge TTS giọng nữ Ava Natural đa ngôn ngữ. Fallback không phụ thuộc cloud toggle Admin, cần mạng/provider; không cam kết offline hoặc phản hồi tức thì trên mọi máy.
+- **Contract:** `browserTts.ts` phát hiện giọng/timeout; `audio.ts` chuyển fallback, hủy câu cũ và giữ mute; `/api/voice` chọn voice cố định cho `browserFallback:true`, không publish DB. Hướng dẫn tại [SETUP](../../../SETUP_AND_DEPLOYMENT.md#vietnamese-voice-worker); evidence triển khai/kiểm thực tế ở nhật ký tập trung.
 - **Admin:** `/settings/voice` đã dựng tạm; tiếp tục làm đẹp trong [plan Admin UI](admin-ui-redesign-plan.md). Preview tại máy Admin không chứng minh trải nghiệm trên máy bé. Giữ nhãn issue và phân biệt source default với active revision; không tự bật/publish cloud để sửa UI.
 - **Không chặn:** CSS/components/shell và redesign các trang Admin.
 - **Chưa nghiệm thu:** giải pháp VieNeu/Edge/cache cho natural + phản hồi tức thì. Các benchmark trước đây là bằng chứng thử nghiệm, không phải SLA thiết bị.
